@@ -4,6 +4,10 @@ import { initializeInstagramLoginSettings } from '../superadmin/instagramLoginSe
 // This module is deferred, so the document is already parsed when it runs.
 initializeInstagramLoginSettings();
 
+if (window.jQuery?.fn?.selectize) {
+  window.jQuery.fn.selectize.defaults.allowEmptyOption = true;
+}
+
 const swapIcons = button =>
   button.querySelectorAll('span').forEach(icon => {
     icon.classList.toggle('hidden');
