@@ -202,6 +202,7 @@ en:
       signing_key:
         limit_reached: 'An inbox can have at most %{limit} signing keys'
     contacts:
+      blocked: 'Contact is blocked'
       import:
         failed: File is blank
       export:
