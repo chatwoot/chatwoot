@@ -41,6 +41,7 @@ class Integrations::Hook < ApplicationRecord
   validate :validate_cloudflare_realtimekit_credentials, if: :validate_cloudflare_realtimekit_credentials?
   validate :validate_google_translate_credentials, if: -> { google_translate? && settings_changed_or_enabling? }
   validate :validate_dialogflow_configuration, if: -> { dialogflow? && settings_changed_or_enabling? }
+  validate :validate_leadsquared_endpoint_url, if: :leadsquared_endpoint_url_changed?
   validates :app_id, uniqueness: { scope: [:account_id], unless: -> { app.present? && app.params[:allow_multiple_hooks].present? } }
 
   # TODO: This seems to be only used for slack at the moment
@@ -105,6 +106,10 @@ class Integrations::Hook < ApplicationRecord
 
   def google_translate?
     app_id == 'google_translate'
+  end
+
+  def leadsquared?
+    app_id == 'leadsquared'
   end
 
   def disable
@@ -222,6 +227,17 @@ class Integrations::Hook < ApplicationRecord
     configuration = Integrations::Dialogflow::Configuration.new(settings)
     errors.add(:base, I18n.t('errors.dialogflow.invalid_credentials')) unless configuration.valid_credentials?
     errors.add(:base, I18n.t('errors.dialogflow.invalid_region')) unless configuration.valid_region?
+  end
+
+  def leadsquared_endpoint_url_changed?
+    leadsquared? && settings_value(settings, 'endpoint_url') != settings_value(settings_in_database, 'endpoint_url')
+  end
+
+  def validate_leadsquared_endpoint_url
+    endpoint_url = settings_value(settings, 'endpoint_url')
+    return if endpoint_url.blank? || Crm::Leadsquared::Api::BaseClient.valid_endpoint_url?(endpoint_url)
+
+    errors.add(:base, I18n.t('errors.leadsquared.invalid_endpoint_url'))
   end
 
   def settings_api_key(value)
