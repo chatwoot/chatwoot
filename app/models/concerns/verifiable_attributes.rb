@@ -16,6 +16,10 @@ module VerifiableAttributes
     mark['digest'] == verified_value_digest(self[attribute])
   end
 
+  def any_attribute_verified?
+    VERIFIABLE_ATTRIBUTES.any? { |attribute| attribute_verified?(attribute) }
+  end
+
   # Writes the values a trusted source vouches for and marks each one.
   def assign_verified_attributes(attributes, source:)
     raise ArgumentError, "Unknown verification source: #{source}" unless VERIFICATION_SOURCES.include?(source)
