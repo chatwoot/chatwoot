@@ -111,6 +111,59 @@ describe ContactInboxWithContactBuilder do
       expect(contact_inbox.contact.id).to be(contact.id)
     end
 
+    context 'when only identifier matches are allowed for identified contacts' do
+      it 'creates a new contact without the email when the email belongs to an identified contact' do
+        contact_inbox = described_class.new(
+          source_id: '123456',
+          inbox: inbox,
+          contact_attributes: { name: 'Visitor', email: contact.email, phone_number: '+1234567890' },
+          only_match_identified_contacts_by_identifier: true
+        ).perform
+
+        expect(contact_inbox.contact.id).not_to eq(contact.id)
+        expect(contact_inbox.contact.email).to be_nil
+        expect(contact_inbox.contact.phone_number).to eq('+1234567890')
+        expect(contact_inbox.contact.name).to eq('Visitor')
+      end
+
+      it 'creates a new contact without the phone number when it belongs to an identified contact' do
+        contact_inbox = described_class.new(
+          source_id: '123456',
+          inbox: inbox,
+          contact_attributes: { name: 'Visitor', email: 'visitor@example.com', phone_number: contact.phone_number },
+          only_match_identified_contacts_by_identifier: true
+        ).perform
+
+        expect(contact_inbox.contact.id).not_to eq(contact.id)
+        expect(contact_inbox.contact.email).to eq('visitor@example.com')
+        expect(contact_inbox.contact.phone_number).to be_nil
+      end
+
+      it 'uses the identified contact when the identifier matches' do
+        contact_inbox = described_class.new(
+          source_id: '123456',
+          inbox: inbox,
+          contact_attributes: { identifier: contact.identifier, email: contact.email },
+          only_match_identified_contacts_by_identifier: true
+        ).perform
+
+        expect(contact_inbox.contact.id).to eq(contact.id)
+      end
+
+      it 'uses a contact without an identifier that has the same email' do
+        email_contact = create(:contact, account: account, email: 'visitor@example.com')
+
+        contact_inbox = described_class.new(
+          source_id: '123456',
+          inbox: inbox,
+          contact_attributes: { email: 'visitor@example.com', phone_number: contact.phone_number },
+          only_match_identified_contacts_by_identifier: true
+        ).perform
+
+        expect(contact_inbox.contact.id).to eq(email_contact.id)
+      end
+    end
+
     it 'reuses contact if it exists with the same source_id in a Facebook inbox when creating for Instagram inbox' do
       instagram_source_id = '123456789'
 
