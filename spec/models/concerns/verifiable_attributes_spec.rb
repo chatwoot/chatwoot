@@ -77,6 +77,21 @@ RSpec.describe VerifiableAttributes do
     end
   end
 
+  describe 'what a trusted write changes' do
+    it 'changes the marks when a stored value is verified for the first time' do
+      contact.assign_verified_attributes({ email: 'visitor@example.com' }, source: 'jwt')
+
+      expect(contact.changed).to eq(['verified_attributes'])
+    end
+
+    it 'changes nothing when the same value is verified again' do
+      verify(email: 'visitor@example.com')
+      contact.assign_verified_attributes({ email: 'visitor@example.com' }, source: 'jwt')
+
+      expect(contact.changed?).to be(false)
+    end
+  end
+
   describe 'a write without a trusted source' do
     before { verify(name: 'Priya', email: 'priya@example.com') }
 

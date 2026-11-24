@@ -154,8 +154,8 @@ class ContactIdentifyAction
     assign_contact_values(writable_params.slice(*@attributes_to_update).reject { |_k, v| v.blank? })
     @contact.attributes = { custom_attributes: custom_attributes, additional_attributes: additional_attributes }
     @contact.discard_invalid_attrs if discard_invalid_attrs
-    # A trusted value that the contact already stores changes no column, but its mark still has to be stored.
-    @contact.save! if @contact.changed? || !visitor_input?
+    # A new mark changes verified_attributes, so the contact is stored even when it already holds the trusted values.
+    @contact.save! if @contact.changed?
     enqueue_avatar_job
   end
 
