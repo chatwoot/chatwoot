@@ -46,6 +46,73 @@ RSpec.describe 'Public Inbox Contacts API', type: :request do
         expect(api_channel.account.contacts.find_by(identifier: 'contact-identifier')).not_to be_nil
       end
     end
+
+    context 'with an existing source id' do
+      let(:contact_hash) { OpenSSL::HMAC.hexdigest('sha256', api_channel.hmac_token, contact.identifier) }
+      let(:other_hash) { OpenSSL::HMAC.hexdigest('sha256', api_channel.hmac_token, 'other-identifier') }
+
+      it 'returns the existing contact inbox without a hash when identity validation is not mandatory' do
+        post "/public/api/v1/inboxes/#{api_channel.identifier}/contacts", params: { source_id: contact_inbox.source_id }
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['source_id']).to eq(contact_inbox.source_id)
+      end
+
+      it 'rejects a hash for a different identifier' do
+        post "/public/api/v1/inboxes/#{api_channel.identifier}/contacts",
+             params: { source_id: contact_inbox.source_id, identifier: 'other-identifier', identifier_hash: other_hash }
+
+        expect(response).to have_http_status(:unauthorized)
+        expect(response.parsed_body).not_to have_key('pubsub_token')
+        expect(contact_inbox.reload.hmac_verified).to be(false)
+      end
+
+      it 'returns and verifies the existing contact inbox with a hash for its contact' do
+        post "/public/api/v1/inboxes/#{api_channel.identifier}/contacts",
+             params: { source_id: contact_inbox.source_id, identifier: contact.identifier, identifier_hash: contact_hash }
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['source_id']).to eq(contact_inbox.source_id)
+        expect(contact_inbox.reload.hmac_verified).to be(true)
+      end
+
+      context 'when identity validation is mandatory' do
+        before { api_channel.update!(hmac_mandatory: true) }
+
+        it 'rejects a request without a hash' do
+          post "/public/api/v1/inboxes/#{api_channel.identifier}/contacts", params: { source_id: contact_inbox.source_id }
+
+          expect(response).to have_http_status(:unauthorized)
+          expect(response.parsed_body).not_to have_key('pubsub_token')
+          expect(response.parsed_body).not_to have_key('source_id')
+        end
+
+        it 'rejects a hash for a different identifier' do
+          post "/public/api/v1/inboxes/#{api_channel.identifier}/contacts",
+               params: { source_id: contact_inbox.source_id, identifier: 'other-identifier', identifier_hash: other_hash }
+
+          expect(response).to have_http_status(:unauthorized)
+          expect(response.parsed_body).not_to have_key('pubsub_token')
+          expect(contact_inbox.reload.hmac_verified).to be(false)
+        end
+
+        it 'returns the existing contact inbox with a hash for its contact' do
+          post "/public/api/v1/inboxes/#{api_channel.identifier}/contacts",
+               params: { source_id: contact_inbox.source_id, identifier: contact.identifier, identifier_hash: contact_hash }
+
+          expect(response).to have_http_status(:success)
+          expect(response.parsed_body['source_id']).to eq(contact_inbox.source_id)
+        end
+
+        it 'creates a new contact inbox for an unknown source id with a hash for the submitted identifier' do
+          post "/public/api/v1/inboxes/#{api_channel.identifier}/contacts",
+               params: { source_id: 'new-source-id', identifier: 'other-identifier', identifier_hash: other_hash }
+
+          expect(response).to have_http_status(:success)
+          expect(response.parsed_body['source_id']).to eq('new-source-id')
+        end
+      end
+    end
   end
 
   describe 'GET /public/api/v1/inboxes/{identifier}/contact/{source_id}' do

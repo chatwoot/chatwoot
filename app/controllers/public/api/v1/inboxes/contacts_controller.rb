@@ -1,5 +1,6 @@
 class Public::Api::V1::Inboxes::ContactsController < Public::Api::V1::InboxesController
   before_action :contact_inbox, except: [:create]
+  before_action :existing_contact_inbox, only: [:create]
   before_action :process_hmac
 
   def show; end
@@ -27,6 +28,12 @@ class Public::Api::V1::Inboxes::ContactsController < Public::Api::V1::InboxesCon
 
   def contact_inbox
     @contact_inbox = @inbox_channel.inbox.contact_inboxes.find_by!(source_id: params[:id])
+  end
+
+  def existing_contact_inbox
+    return if params[:source_id].blank?
+
+    @contact_inbox = @inbox_channel.inbox.contact_inboxes.find_by(source_id: params[:source_id])
   end
 
   def process_hmac
