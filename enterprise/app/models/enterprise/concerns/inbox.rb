@@ -1,6 +1,8 @@
 module Enterprise::Concerns::Inbox
   extend ActiveSupport::Concern
 
+  CREATE_LIMIT_LOCK_NAMESPACE = -1
+
   included do
     has_one :captain_inbox, dependent: :destroy, class_name: 'CaptainInbox'
     has_one :captain_assistant,
@@ -25,7 +27,9 @@ module Enterprise::Concerns::Inbox
   end
 
   def ensure_create_permitted
-    ::Account.lock.find(account_id)
+    self.class.connection.execute(
+      self.class.sanitize_sql_array(['SELECT pg_advisory_xact_lock(?, ?)', CREATE_LIMIT_LOCK_NAMESPACE, account_id])
+    )
     raise CustomExceptions::Inbox::LimitExceeded.new({}) if account.inboxes.count >= account.usage_limits[:inboxes]
   end
 end
