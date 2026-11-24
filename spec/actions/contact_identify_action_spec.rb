@@ -324,5 +324,32 @@ describe ContactIdentifyAction do
         described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
       end
     end
+
+    context 'when the session is verified' do
+      before do
+        contact.update!(identifier: 'customer-1')
+        contact_inbox.update!(hmac_verified: true)
+      end
+
+      it 'does not merge a Client API session into another contact by email' do
+        api_contact_inbox = create(:contact_inbox, contact: contact, inbox: create(:channel_api, account: account).inbox, hmac_verified: true)
+        email_contact = create(:contact, account: account, email: 'customer@test.com')
+
+        result = described_class.new(contact: contact, contact_inbox: api_contact_inbox, params: { email: 'customer@test.com' }).perform
+
+        expect(result.id).to eq contact.id
+        expect(result.email).to be_nil
+        expect(email_contact.reload).to be_present
+      end
+
+      it 'still merges a widget session into a contact without an identifier by email' do
+        email_contact = create(:contact, account: account, email: 'customer@test.com')
+
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: { email: 'customer@test.com' }).perform
+
+        expect(result.id).to eq email_contact.id
+        expect(result.identifier).to eq 'customer-1'
+      end
+    end
   end
 end

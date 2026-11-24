@@ -81,6 +81,11 @@ class ContactIdentifyAction
       return false
     end
 
+    if verified_api_session_joining?(existing_contact)
+      @attributes_to_update.delete(key)
+      return false
+    end
+
     return true if params[:identifier].blank? && anonymous_widget_visitor_on_open_inbox?
 
     # we want to prevent merging contacts with different identifiers
@@ -102,6 +107,10 @@ class ContactIdentifyAction
     return false if contact_inbox.hmac_verified?
 
     @contact.identifier.blank? && contact_inbox.inbox.web_widget? && !contact_inbox.inbox.channel.hmac_mandatory
+  end
+
+  def verified_api_session_joining?(existing_contact)
+    existing_contact.id != @contact.id && contact_inbox.hmac_verified? && contact_inbox.inbox.api?
   end
 
   # case: contact 1: email: 1@test.com, phone: 123456789
