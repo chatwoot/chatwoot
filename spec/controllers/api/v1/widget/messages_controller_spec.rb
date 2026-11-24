@@ -235,6 +235,32 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
         expect(conversation.messages.last.attachments.first.file_type).to eq('image')
       end
 
+      it 'creates attachment message from an unattached signed blob id' do
+        blob = get_blob_for('spec/assets/avatar.png', 'image/png')
+        post api_v1_widget_messages_url,
+             params: { website_token: web_widget.website_token, message: { content: 'hello world', attachments: [blob.signed_id] } },
+             headers: { 'X-Auth-Token' => token },
+             as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(conversation.messages.last.attachments.first.file.blob).to eq(blob)
+      end
+
+      it 'rejects a signed blob id attached in another account' do
+        blob = get_blob_for('spec/assets/avatar.png', 'image/png')
+        other_account = create(:account)
+        create(:message, account: other_account).attachments.create!(account: other_account, file_type: :image, file: blob)
+
+        expect do
+          post api_v1_widget_messages_url,
+               params: { website_token: web_widget.website_token, message: { content: 'hello world', attachments: [blob.signed_id] } },
+               headers: { 'X-Auth-Token' => token },
+               as: :json
+        end.not_to change(Attachment, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
       it 'does not reopen conversation when conversation is muted' do
         conversation.mute!
 

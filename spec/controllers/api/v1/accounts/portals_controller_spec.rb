@@ -283,6 +283,18 @@ RSpec.describe 'Api::V1::Accounts::Portals', type: :request do
         expect(portal.reload.logo).not_to be_attached
       end
 
+      it 'ignores a logo blob attached in another account' do
+        other_portal = create(:portal, account: create(:account))
+        other_portal.logo.attach(io: Rails.root.join('spec/assets/avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+
+        put "/api/v1/accounts/#{account.id}/portals/#{portal.slug}",
+            params: { portal: { name: portal.name }, blob_id: other_portal.logo.blob.signed_id },
+            headers: admin.create_new_auth_token
+
+        expect(response).to have_http_status(:success)
+        expect(portal.reload.logo).not_to be_attached
+      end
+
       it 'does not allow associating an inbox from another account' do
         other_account = create(:account)
         foreign_inbox = create(:inbox, account: other_account)
