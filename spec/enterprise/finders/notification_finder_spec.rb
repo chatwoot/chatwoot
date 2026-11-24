@@ -31,4 +31,22 @@ RSpec.describe NotificationFinder do
 
     expect(notification_finder.notifications).to contain_exactly(assigned_notification, reassigned_notification)
   end
+
+  it 'keeps notifications for participating conversations when the role also manages unassigned conversations' do
+    account.account_users.find_by(user: agent).custom_role.update!(
+      permissions: %w[conversation_unassigned_manage conversation_participating_manage]
+    )
+    create(:conversation_participant, account: account, conversation: reassigned_notification.primary_actor, user: agent)
+
+    expect(notification_finder.notifications).to contain_exactly(assigned_notification, reassigned_notification)
+  end
+
+  it 'keeps notifications for conversations reachable through a team' do
+    team = create(:team, account: account)
+    create(:team_member, team: team, user: agent)
+    team_notification = create(:notification, account: account, user: agent,
+                                              primary_actor: create(:conversation, account: account, team: team, assignee: agent))
+
+    expect(notification_finder.notifications).to include(team_notification)
+  end
 end
