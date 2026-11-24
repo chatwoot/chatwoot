@@ -174,6 +174,10 @@ class Portal < ApplicationRecord
     config_value('social_profiles') || {}
   end
 
+  def widget_data
+    { slug: slug, config: { allowed_locales: config&.dig('allowed_locales') } }
+  end
+
   def remove_locale!(locale)
     transaction do
       update!(config: {
