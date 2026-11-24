@@ -31,6 +31,10 @@ const isAttributeTypeLink = computed(
   () => props.attribute.attributeDisplayType === 'link'
 );
 
+const isLinkValue = computed(
+  () => isAttributeTypeLink.value && isValidURL(props.attribute.value)
+);
+
 const isAttributeTypeText = computed(
   () => props.attribute.attributeDisplayType === 'text'
 );
@@ -138,7 +142,7 @@ const handleInputUpdate = async () => {
       @click="toggleEditValue(!isEditingView)"
     >
       <a
-        v-if="isAttributeTypeLink && attribute.value && isEditingView"
+        v-if="isLinkValue && isEditingView"
         :href="attribute.value"
         target="_blank"
         rel="noopener noreferrer"
