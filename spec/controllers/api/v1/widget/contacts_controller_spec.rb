@@ -188,6 +188,67 @@ RSpec.describe '/api/v1/widget/contacts', type: :request do
     end
   end
 
+  describe 'PATCH /api/v1/widget/contact on a verified session' do
+    let!(:other_contact) { create(:contact, account: account, identifier: 'other-identifier', name: 'Other') }
+    let(:other_identifier_hash) { OpenSSL::HMAC.hexdigest('sha256', web_widget.hmac_token, 'other-identifier') }
+
+    before do
+      contact.update!(identifier: 'own-identifier')
+      contact_inbox.update!(hmac_verified: true)
+    end
+
+    it 'rejects a different identifier without an identifier_hash' do
+      patch '/api/v1/widget/contact',
+            params: { website_token: web_widget.website_token, identifier: 'other-identifier', name: 'Changed' },
+            headers: { 'X-Auth-Token' => token },
+            as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(other_contact.reload.name).to eq('Other')
+      expect(contact_inbox.reload.contact_id).to eq(contact.id)
+    end
+
+    it 'rejects a new identifier without an identifier_hash' do
+      patch '/api/v1/widget/contact',
+            params: { website_token: web_widget.website_token, identifier: 'new-identifier' },
+            headers: { 'X-Auth-Token' => token },
+            as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(contact.reload.identifier).to eq('own-identifier')
+    end
+
+    it 'allows a different identifier with a valid identifier_hash' do
+      patch '/api/v1/widget/contact',
+            params: { website_token: web_widget.website_token, identifier: 'other-identifier', identifier_hash: other_identifier_hash },
+            headers: { 'X-Auth-Token' => token },
+            as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(contact_inbox.reload.contact_id).to eq(other_contact.id)
+    end
+
+    it 'allows the same identifier without an identifier_hash' do
+      patch '/api/v1/widget/contact',
+            params: { website_token: web_widget.website_token, identifier: 'own-identifier', name: 'Updated' },
+            headers: { 'X-Auth-Token' => token },
+            as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(contact.reload.name).to eq('Updated')
+    end
+
+    it 'allows updates without an identifier' do
+      patch '/api/v1/widget/contact',
+            params: { website_token: web_widget.website_token, name: 'Updated' },
+            headers: { 'X-Auth-Token' => token },
+            as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(contact.reload.name).to eq('Updated')
+    end
+  end
+
   describe 'PATCH /api/v1/widget/contact/set_user' do
     let(:params) { { website_token: web_widget.website_token, identifier: 'test' } }
     let(:web_widget) { create(:channel_widget, account: account, hmac_mandatory: true) }
