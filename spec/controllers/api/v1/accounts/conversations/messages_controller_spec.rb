@@ -192,10 +192,47 @@ RSpec.describe 'Conversation Messages API', type: :request do
         end
       end
 
+      context 'when message_type is not a message type name' do
+        [0, 1, 2, 3, '0', 'unknown'].each do |message_type|
+          it "rejects message_type #{message_type.inspect}" do
+            post api_v1_account_conversation_messages_url(account_id: account.id, conversation_id: conversation.display_id),
+                 params: { content: 'test-message', message_type: message_type },
+                 headers: agent.create_new_auth_token,
+                 as: :json
+
+            expect(response).to have_http_status(:unprocessable_entity)
+            expect(response.parsed_body['error']).to eq('Message type is not supported')
+            expect(conversation.messages.count).to eq(0)
+          end
+        end
+
+        it 'still creates an outgoing message when message_type is given by name' do
+          post api_v1_account_conversation_messages_url(account_id: account.id, conversation_id: conversation.display_id),
+               params: { content: 'test-message', message_type: 'outgoing' },
+               headers: agent.create_new_auth_token,
+               as: :json
+
+          expect(response).to have_http_status(:success)
+          message = conversation.messages.last
+          expect(message.message_type).to eq('outgoing')
+          expect(message.sender).to eq(agent)
+        end
+      end
+
       context 'when api inbox' do
         let(:api_channel) { create(:channel_api, account: account) }
         let(:api_inbox) { create(:inbox, channel: api_channel, account: account) }
         let(:conversation) { create(:conversation, inbox: api_inbox, account: account) }
+
+        it 'rejects an incoming message when message_type is an integer' do
+          post api_v1_account_conversation_messages_url(account_id: account.id, conversation_id: conversation.display_id),
+               params: { content: 'test-message', message_type: 0 },
+               headers: agent.create_new_auth_token,
+               as: :json
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(conversation.messages.count).to eq(0)
+        end
 
         it 'reopens the conversation with new incoming message' do
           create(:message, conversation: conversation, account: account)
