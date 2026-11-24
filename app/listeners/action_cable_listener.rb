@@ -48,10 +48,8 @@ class ActionCableListener < BaseListener
 
   def first_reply_created(event)
     message, account = extract_message_and_account(event)
-    conversation = message.conversation
-    tokens = user_tokens(account, conversation.inbox.members)
 
-    broadcast(account, tokens, FIRST_REPLY_CREATED, message.push_event_data)
+    broadcast(account, inbox_user_tokens(message.conversation), FIRST_REPLY_CREATED, message.push_event_data)
   end
 
   def conversation_created(event)
@@ -143,7 +141,7 @@ class ActionCableListener < BaseListener
   def broadcast_to_inbox_members(event, event_name, **metadata)
     conversation, account = extract_conversation_and_account(event)
 
-    broadcast(account, user_tokens(account, conversation.inbox.members), event_name, conversation.push_event_data.merge(metadata))
+    broadcast(account, inbox_user_tokens(conversation), event_name, conversation.push_event_data.merge(metadata))
   end
 
   def account_token(account)
