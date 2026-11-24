@@ -1,6 +1,10 @@
 module Enterprise::NotificationFinder
   private
 
+  def all_conversations_accessible?
+    super && account_user.custom_role_id.blank?
+  end
+
   def accessible_conversations
     conversations = super
     return conversations if account_user&.custom_role_id.blank?

@@ -30,7 +30,7 @@ class NotificationFinder
 
   def accessible_notifications
     notifications = current_user.notifications.where(account_id: @current_account.id)
-    return notifications if account_user&.administrator?
+    return notifications if all_conversations_accessible?
 
     notifications.where(primary_actor_type: 'Conversation', primary_actor_id: accessible_conversations.select(:id))
   end
@@ -47,8 +47,14 @@ class NotificationFinder
     @notifications = accessible_notifications
   end
 
+  def all_conversations_accessible?
+    account_user&.administrator?
+  end
+
   def accessible_conversations
     conversations = @current_account.conversations
+    return conversations if account_user&.administrator?
+
     conversations.where(inbox_id: current_user.inboxes.where(account_id: @current_account.id).select(:id))
                  .or(conversations.where(team_id: current_user.teams.where(account_id: @current_account.id).select(:id)))
   end

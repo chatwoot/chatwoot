@@ -49,4 +49,10 @@ RSpec.describe NotificationFinder do
 
     expect(notification_finder.notifications).to include(team_notification)
   end
+
+  it 'applies the custom role to an administrator who has one' do
+    account.account_users.find_by(user: agent).update!(role: :administrator)
+
+    expect(notification_finder.notifications).to contain_exactly(assigned_notification)
+  end
 end
