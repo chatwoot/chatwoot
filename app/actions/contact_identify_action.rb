@@ -115,6 +115,8 @@ class ContactIdentifyAction
     end
 
     identified_contact.update!(key => nil)
+    Rails.logger.info "[CONTACT_IDENTIFY] Moved #{key} from contact #{identified_contact.id} to contact #{@contact.id} " \
+                      "in account #{account.id}"
     true
   end
 
@@ -132,10 +134,14 @@ class ContactIdentifyAction
   # case: contact 1: email: 1@test.com, phone: 123456789
   # params: email: 2@test.com, phone: 123456789
   # we don't want to overwrite 1@test.com since email parameter takes higer priority
+  #
+  # A phone number from a trusted source follows the same rule. The other contact may be a real WhatsApp or SMS contact,
+  # and channels do not mark the phone numbers they supply as verified yet. Until they do, the number stays with that contact.
   def mergable_phone_contact?
     return true if kept_email.blank?
 
     if existing_phone_number_contact.email.present? && existing_phone_number_contact.email != kept_email
+      log_skipped_phone_number unless visitor_input?
       @attributes_to_update.delete(:phone_number)
       return false
     end
@@ -143,14 +149,20 @@ class ContactIdentifyAction
   end
 
   # A visitor cannot change a verified email, so the contact keeps it whatever the request sends.
+  # A trusted source can, so its request compares the email it sends.
   def kept_email
-    @contact.attribute_verified?(:email) ? @contact.email : params[:email]
+    protected_from_visitor?(:email) ? @contact.email : params[:email]
   end
 
   # A visitor cannot change a verified value. The contact can be another one after a merge,
   # so this reads the marks of the contact that is written.
   def writable_params
     params.reject { |attribute, _value| protected_from_visitor?(attribute) }
+  end
+
+  def log_skipped_phone_number
+    Rails.logger.info "[CONTACT_IDENTIFY] Skipped verified phone_number of contact #{@contact.id}: " \
+                      "contact #{existing_phone_number_contact.id} holds it with another email in account #{account.id}"
   end
 
   def update_contact
