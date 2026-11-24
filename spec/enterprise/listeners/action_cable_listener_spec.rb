@@ -51,6 +51,11 @@ describe ActionCableListener do
       Events::Base.new(:'message.created', Time.zone.now, message: message)
     end
 
+    def assignment_change_event(assignee)
+      conversation.update!(assignee: assignee)
+      Events::Base.new(:'assignee.changed', Time.zone.now, conversation: conversation, changed_attributes: conversation.previous_changes)
+    end
+
     def recipients_for
       tokens = []
       allow(ActionCableBroadcastJob).to receive(:perform_later) { |members, *| tokens.concat(members) }
@@ -100,6 +105,19 @@ describe ActionCableListener do
 
         expect(recipients_for { listener.assignee_changed(event) }).to include(agent.pubsub_token)
       end
+
+      it 'sends the assignment event to the agent when the conversation is assigned away from them' do
+        conversation.update!(assignee: agent)
+        event = assignment_change_event(other_agent)
+
+        expect(recipients_for { listener.assignee_changed(event) }).to include(agent.pubsub_token)
+      end
+
+      it 'does not send the assignment event when the agent could not open the conversation before' do
+        event = assignment_change_event(admin)
+
+        expect(recipients_for { listener.assignee_changed(event) }).not_to include(agent.pubsub_token)
+      end
     end
 
     context 'with conversation_unassigned_manage' do
@@ -109,6 +127,13 @@ describe ActionCableListener do
         event = message_event
 
         expect(recipients_for { listener.message_created(event) }).not_to include(agent.pubsub_token)
+      end
+
+      it 'sends the assignment event when an unassigned conversation is assigned to someone else' do
+        conversation.update!(assignee: nil)
+        event = assignment_change_event(other_agent)
+
+        expect(recipients_for { listener.assignee_changed(event) }).to include(agent.pubsub_token)
       end
 
       it 'sends events for unassigned conversations' do
