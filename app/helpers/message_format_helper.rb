@@ -10,7 +10,10 @@ module MessageFormatHelper
     CommonMarker.render_doc(message_content).to_plaintext.strip
   end
 
-  def render_message_content(message_content)
-    ChatwootMarkdownRenderer.new(message_content).render_message
+  def render_notification_content(message_content)
+    plain_text = transform_user_mention_content(message_content)
+    return '' if plain_text.blank?
+
+    ActionController::Base.helpers.simple_format(ERB::Util.html_escape(plain_text))
   end
 end
