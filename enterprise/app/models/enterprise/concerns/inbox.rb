@@ -27,9 +27,10 @@ module Enterprise::Concerns::Inbox
   end
 
   def ensure_create_permitted
-    self.class.connection.execute(
-      self.class.sanitize_sql_array(['SELECT pg_advisory_xact_lock(?, ?)', CREATE_LIMIT_LOCK_NAMESPACE, account_id])
+    lock = Arel::Nodes::NamedFunction.new(
+      'pg_advisory_xact_lock', [Arel::Nodes.build_quoted(CREATE_LIMIT_LOCK_NAMESPACE), Arel::Nodes.build_quoted(account_id)]
     )
+    self.class.connection.select_value(Arel::SelectManager.new.project(lock))
     raise CustomExceptions::Inbox::LimitExceeded.new({}) if account.inboxes.count >= account.usage_limits[:inboxes]
   end
 end
