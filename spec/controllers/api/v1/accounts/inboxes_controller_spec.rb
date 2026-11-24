@@ -1180,6 +1180,60 @@ RSpec.describe 'Inboxes API', type: :request do
         expect(email_channel.reload.smtp_port).to eq(587)
         expect(email_channel.reload.smtp_authentication).to eq('plain')
       end
+
+      it 'returns a generic error when the imap connection fails unexpectedly' do
+        allow(Net::IMAP).to receive(:new).and_raise(Errno::ECONNRESET, 'unexpected server reply')
+
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{email_inbox.id}",
+              headers: admin.create_new_auth_token,
+              params: { channel: { imap_enabled: true, imap_address: 'imap.example.com', imap_port: 993, imap_login: 'user' } },
+              as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['message']).to eq(I18n.t('errors.inboxes.imap.connection_error'))
+      end
+
+      it 'returns a tls error when the imap handshake fails' do
+        allow(Net::IMAP).to receive(:new).and_raise(OpenSSL::SSL::SSLError, 'certificate details')
+
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{email_inbox.id}",
+              headers: admin.create_new_auth_token,
+              params: { channel: { imap_enabled: true, imap_address: 'imap.example.com', imap_port: 993, imap_login: 'user' } },
+              as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['message']).to eq(I18n.t('errors.inboxes.imap.ssl_error'))
+      end
+
+      it 'returns a generic error when the smtp server replies unexpectedly' do
+        smtp_connection = double
+        allow(smtp_connection).to receive(:open_timeout=)
+        allow(smtp_connection).to receive(:start).and_raise(Net::SMTPUnknownError, 'unexpected server reply')
+        allow(Net::SMTP).to receive(:new).and_return(smtp_connection)
+
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{email_inbox.id}",
+              headers: admin.create_new_auth_token,
+              params: { channel: { smtp_enabled: true, smtp_address: 'smtp.example.com', smtp_port: 587 } },
+              as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['message']).to eq(I18n.t('errors.inboxes.smtp.smtp_error'))
+      end
+
+      it 'returns a connection error when the smtp connection is reset' do
+        smtp_connection = double
+        allow(smtp_connection).to receive(:open_timeout=)
+        allow(smtp_connection).to receive(:start).and_raise(Errno::ECONNRESET, 'unexpected server reply')
+        allow(Net::SMTP).to receive(:new).and_return(smtp_connection)
+
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{email_inbox.id}",
+              headers: admin.create_new_auth_token,
+              params: { channel: { smtp_enabled: true, smtp_address: 'smtp.example.com', smtp_port: 587 } },
+              as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['message']).to eq(I18n.t('errors.inboxes.smtp.connection_error'))
+      end
     end
 
     context 'when handling CSAT configuration' do
