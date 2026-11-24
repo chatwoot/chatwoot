@@ -1,17 +1,19 @@
 require 'ssrf_filter'
 
 module SafeMailServer
+  MAX_ADDRESSES = 3
+
   class DisallowedAddressError < SocketError; end
 
   module_function
 
   def resolve(host)
-    return host unless ChatwootApp.chatwoot_cloud?
+    return [host] unless ChatwootApp.chatwoot_cloud?
 
     addresses = SsrfFilter::DEFAULT_RESOLVER.call(host.to_s)
     raise DisallowedAddressError, "#{host} is not a public address" unless addresses.present? && addresses.all? { |ip| public_address?(ip) }
 
-    (addresses.find(&:ipv4?) || addresses.first).to_s
+    addresses.partition(&:ipv4?).flatten.first(MAX_ADDRESSES).map(&:to_s)
   end
 
   def public_address?(ip)

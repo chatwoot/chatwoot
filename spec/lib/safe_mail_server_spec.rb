@@ -12,8 +12,8 @@ RSpec.describe SafeMailServer do
     context 'when running on cloud' do
       before { allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true) }
 
-      it 'returns a public address, preferring IPv4' do
-        expect(described_class.resolve('mail.example.com')).to eq('93.184.216.34')
+      it 'returns the public addresses, IPv4 first' do
+        expect(described_class.resolve('mail.example.com')).to eq(['93.184.216.34', '2606:2800:220:1::1'])
       end
 
       %w[127.0.0.1 10.1.2.3 172.16.0.1 192.168.1.1 169.254.169.254 100.64.0.1 0.0.0.0 224.0.0.1 ::1 fd00::1 fe80::1 ::ffff:127.0.0.1].each do |ip|
@@ -35,8 +35,8 @@ RSpec.describe SafeMailServer do
       before { allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(false) }
 
       it 'returns the configured host unchanged' do
-        expect(described_class.resolve('127.0.0.1')).to eq('127.0.0.1')
-        expect(described_class.resolve('mail.internal')).to eq('mail.internal')
+        expect(described_class.resolve('127.0.0.1')).to eq(['127.0.0.1'])
+        expect(described_class.resolve('mail.internal')).to eq(['mail.internal'])
       end
     end
   end
@@ -44,11 +44,13 @@ RSpec.describe SafeMailServer do
   describe SafeMailServer::ImapClient do
     before { allow(Socket).to receive(:tcp).and_raise(Errno::ECONNREFUSED) }
 
-    it 'connects to the resolved address on cloud' do
+    it 'connects to each resolved address in order on cloud' do
       allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
 
       expect { described_class.new('mail.example.com', port: 993, ssl: true) }.to raise_error(Errno::ECONNREFUSED)
-      expect(Socket).to have_received(:tcp).with('93.184.216.34', 993, connect_timeout: anything)
+      expect(Socket).to have_received(:tcp).with('93.184.216.34', 993, connect_timeout: anything).ordered
+      expect(Socket).to have_received(:tcp).with('2606:2800:220:1::1', 993, connect_timeout: anything).ordered
+      expect(Socket).to have_received(:tcp).twice
     end
 
     it 'does not connect to a private address on cloud' do
@@ -77,6 +79,7 @@ RSpec.describe SafeMailServer do
     it 'connects smtp to the resolved address and keeps the hostname for tls' do
       expect { smtp.start }.to raise_error(Errno::ECONNREFUSED)
       expect(Socket).to have_received(:tcp).with('93.184.216.34', 587, nil, nil, connect_timeout: anything)
+      expect(Socket).to have_received(:tcp).with('2606:2800:220:1::1', 587, nil, nil, connect_timeout: anything)
       expect(smtp.address).to eq('mail.example.com')
     end
   end
