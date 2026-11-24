@@ -3,7 +3,7 @@ require 'open3'
 require 'tmpdir'
 
 # This exercises a Bash installer function, which has no Ruby class to describe.
-RSpec.describe 'Linux installer Ruby selection' do # rubocop:disable RSpec/DescribeClass
+RSpec.describe 'Linux installer setup_chatwoot' do # rubocop:disable RSpec/DescribeClass
   let(:installer_path) { File.expand_path('../../deployment/setup_20.04.sh', __dir__) }
   let(:setup_function) { File.read(installer_path, encoding: 'UTF-8').match(/^function setup_chatwoot\(\) \{.*?^\}/m)[0] }
   let(:installation_commands) do
@@ -64,6 +64,31 @@ RSpec.describe 'Linux installer Ruby selection' do # rubocop:disable RSpec/Descr
         expect(status.success?).to be(true), "#{stdout}\n#{stderr}"
         expect(stdout).to include("Bundler accepted Ruby #{ruby_version}")
       end
+    end
+  end
+
+  it 'restricts the env file to its owner before writing values' do
+    mode_check = <<~'BASH'
+      sed() {
+        if [ -z "$(find .env -perm 600)" ]; then
+          printf 'env file is not 600 before write\n' >&2
+          return 1
+        fi
+        command sed "$@"
+      }
+      export -f sed
+    BASH
+
+    Dir.mktmpdir do |directory|
+      stdout, stderr, status = Open3.capture3(
+        { 'EXPECTED_RUBY_VERSION' => '3.4.13', 'LC_ALL' => 'C' },
+        'bash', '-s',
+        stdin_data: "#{installation_commands}\n#{mode_check}\n#{setup_function}\nsetup_chatwoot\n",
+        chdir: directory, umask: 0o022
+      )
+
+      expect(status.success?).to be(true), "#{stdout}\n#{stderr}"
+      expect(File.stat(File.join(directory, 'chatwoot/.env')).mode & 0o777).to eq(0o600)
     end
   end
 end
