@@ -148,6 +148,12 @@ RSpec.describe Inbox do
         expect { new_inbox.save! }.to raise_error(CustomExceptions::Inbox::LimitExceeded, 'Account limit exceeded. Upgrade to a higher plan')
       end
 
+      it 'locks the account row before checking the limit' do
+        expect(Account).to receive(:lock).and_call_original
+
+        build(:inbox, account: create(:account)).save!
+      end
+
       it 'does not block updates to existing inboxes when the account is at the limit' do
         inbox = account.inboxes.first
         inbox.name = 'Updated Inbox'

@@ -25,6 +25,7 @@ module Enterprise::Concerns::Inbox
   end
 
   def ensure_create_permitted
+    ::Account.lock.find(account_id)
     raise CustomExceptions::Inbox::LimitExceeded.new({}) if account.inboxes.count >= account.usage_limits[:inboxes]
   end
 end
