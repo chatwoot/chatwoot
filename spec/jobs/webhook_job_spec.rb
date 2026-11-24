@@ -9,6 +9,10 @@ RSpec.describe WebhookJob do
   let(:payload) { { name: 'test' } }
   let(:webhook_type) { :account_webhook }
 
+  it 'does not log job arguments' do
+    expect(described_class.log_arguments?).to be(false)
+  end
+
   it 'queues the job' do
     expect { job }.to have_enqueued_job(described_class)
       .with(url, payload, webhook_type)
