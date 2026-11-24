@@ -1234,6 +1234,35 @@ RSpec.describe 'Inboxes API', type: :request do
         expect(response).to have_http_status(:unprocessable_entity)
         expect(response.parsed_body['message']).to eq(I18n.t('errors.inboxes.smtp.connection_error'))
       end
+
+      context 'when running on cloud' do
+        before do
+          allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+          allow(Socket).to receive(:tcp).and_call_original
+        end
+
+        it 'does not connect to a private imap host' do
+          patch "/api/v1/accounts/#{account.id}/inboxes/#{email_inbox.id}",
+                headers: admin.create_new_auth_token,
+                params: { channel: { imap_enabled: true, imap_address: '127.0.0.1', imap_port: 143, imap_login: 'user' } },
+                as: :json
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response.parsed_body['message']).to eq(I18n.t('errors.inboxes.imap.socket_error'))
+          expect(Socket).not_to have_received(:tcp).with('127.0.0.1', any_args)
+        end
+
+        it 'does not connect to a private smtp host' do
+          patch "/api/v1/accounts/#{account.id}/inboxes/#{email_inbox.id}",
+                headers: admin.create_new_auth_token,
+                params: { channel: { smtp_enabled: true, smtp_address: '10.0.0.5', smtp_port: 25 } },
+                as: :json
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response.parsed_body['message']).to eq(I18n.t('errors.inboxes.smtp.connection_error'))
+          expect(Socket).not_to have_received(:tcp).with('10.0.0.5', any_args)
+        end
+      end
     end
 
     context 'when handling CSAT configuration' do

@@ -28,7 +28,7 @@ module Api::V1::InboxesHelper
   def validate_smtp(channel_data)
     return unless channel_data.key?('smtp_enabled') && channel_data[:smtp_enabled]
 
-    smtp = Net::SMTP.new(channel_data[:smtp_address], channel_data[:smtp_port])
+    smtp = Net::SMTP.new(channel_data[:smtp_address], channel_data[:smtp_port]).extend(SafeMailServer::Connection)
 
     set_smtp_encryption(channel_data, smtp)
     check_smtp_connection(channel_data, smtp)
@@ -63,7 +63,7 @@ module Api::V1::InboxesHelper
   end
 
   def build_imap_connection(channel_data)
-    Net::IMAP.new(channel_data[:imap_address], port: channel_data[:imap_port], ssl: channel_data[:imap_enable_ssl])
+    SafeMailServer::ImapClient.new(channel_data[:imap_address], port: channel_data[:imap_port], ssl: channel_data[:imap_enable_ssl])
   end
 
   def check_smtp_connection(channel_data, smtp)
