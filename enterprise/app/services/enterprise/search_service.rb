@@ -43,6 +43,12 @@ module Enterprise::SearchService
     account_user&.agent? && account_user.custom_role_id.present? && account_user.permissions.exclude?('conversation_manage')
   end
 
+  def conversation_search_scope
+    scope = super
+    ids = SearchIndexing::ConversationSearch.new(current_account, search_query, accessable_inbox_ids).ids
+    ids.nil? ? scope : scope.where(id: ids)
+  end
+
   def build_where_conditions
     conditions = { account_id: current_account.id }
     conditions[:inbox_id] = accessable_inbox_ids unless should_skip_inbox_filtering?

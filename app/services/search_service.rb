@@ -31,7 +31,7 @@ class SearchService
   end
 
   def filter_conversations
-    conversations_query = accessible_conversations
+    conversations_query = conversation_search_scope
                           .joins('INNER JOIN contacts ON conversations.contact_id = contacts.id')
                           .where("cast(conversations.display_id as text) ILIKE :search OR contacts.name ILIKE :search OR contacts.email
                             ILIKE :search OR contacts.phone_number ILIKE :search OR contacts.identifier ILIKE :search
@@ -45,6 +45,10 @@ class SearchService
     @conversations = conversations_query.order('conversations.created_at DESC')
                                         .page(params[:page])
                                         .per(15)
+  end
+
+  def conversation_search_scope
+    accessible_conversations
   end
 
   def filter_messages
