@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useVuelidate } from '@vuelidate/core';
 import { required } from '@vuelidate/validators';
 import { isValidURL } from 'dashboard/helper/URLHelper.js';
+import { isSafeHttpLink } from 'shared/helpers/documentHelper';
 import { getRegexp } from 'shared/helpers/Validators';
 
 import Input from 'dashboard/components-next/input/Input.vue';
@@ -32,7 +33,7 @@ const isAttributeTypeLink = computed(
 );
 
 const isLinkValue = computed(
-  () => isAttributeTypeLink.value && isValidURL(props.attribute.value)
+  () => isAttributeTypeLink.value && isSafeHttpLink(props.attribute.value)
 );
 
 const isAttributeTypeText = computed(

@@ -14,17 +14,24 @@ const mountAttribute = (value, attributeDisplayType = 'link') =>
   });
 
 describe('OtherAttribute', () => {
-  it('renders an http or https link value as an anchor', () => {
-    const wrapper = mountAttribute('https://www.chatwoot.com');
+  it.each([
+    'https://www.chatwoot.com',
+    'http://example.com/path?q=1',
+    'https://example.technology',
+    'HTTPS://chatwoot.com',
+  ])('renders %s as an anchor', value => {
+    const wrapper = mountAttribute(value);
 
     const anchor = wrapper.get('a');
-    expect(anchor.attributes('href')).toBe('https://www.chatwoot.com');
-    expect(anchor.text()).toBe('https://www.chatwoot.com');
+    expect(anchor.attributes('href')).toBe(value);
+    expect(anchor.text()).toBe(value);
   });
 
   it.each([
     // eslint-disable-next-line no-script-url
     'javascript:alert(1)//',
+    // eslint-disable-next-line no-script-url
+    'javascript:alert(1)//\nhttps://chatwoot.com',
     'data:text/html,hello',
     'vbscript:msgbox(1)',
     'www.chatwoot.com',
