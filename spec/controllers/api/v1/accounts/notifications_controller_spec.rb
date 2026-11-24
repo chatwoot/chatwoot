@@ -32,6 +32,52 @@ RSpec.describe 'Notifications API', type: :request do
         expect(response_json['data']['payload'].first['primary_actor']).not_to be_nil
       end
     end
+
+    context 'when an agent is removed from the conversation inbox' do
+      let(:agent) { create(:user, account: account, role: :agent) }
+      let(:inbox) { create(:inbox, account: account) }
+      let(:other_inbox) { create(:inbox, account: account) }
+      let!(:notification) do
+        create(:notification, account: account, user: agent, primary_actor: create(:conversation, account: account, inbox: inbox))
+      end
+      let!(:other_notification) do
+        create(:notification, account: account, user: agent, primary_actor: create(:conversation, account: account, inbox: other_inbox))
+      end
+
+      before do
+        create(:inbox_member, user: agent, inbox: inbox)
+        create(:inbox_member, user: agent, inbox: other_inbox).destroy!
+      end
+
+      it 'returns only notifications for conversations the agent can still access' do
+        get "/api/v1/accounts/#{account.id}/notifications",
+            headers: agent.create_new_auth_token,
+            as: :json
+
+        response_json = response.parsed_body
+        expect(response).to have_http_status(:success)
+        expect(response_json['data']['payload'].pluck('id')).to eq([notification.id])
+        expect(response_json['data']['meta']['unread_count']).to eq 1
+        expect(response_json['data']['meta']['count']).to eq 1
+      end
+
+      it 'excludes the notification from the unread count' do
+        get "/api/v1/accounts/#{account.id}/notifications/unread_count",
+            headers: agent.create_new_auth_token,
+            as: :json
+
+        expect(response.parsed_body).to eq 1
+      end
+
+      it 'does not update the notification' do
+        patch "/api/v1/accounts/#{account.id}/notifications/#{other_notification.id}",
+              headers: agent.create_new_auth_token,
+              as: :json
+
+        expect(response).to have_http_status(:not_found)
+        expect(other_notification.reload.read_at).to be_nil
+      end
+    end
   end
 
   describe 'POST /api/v1/accounts/{account.id}/notifications/read_all' do
