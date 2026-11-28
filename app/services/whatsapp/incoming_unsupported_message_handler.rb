@@ -24,8 +24,17 @@ module Whatsapp::IncomingUnsupportedMessageHandler
     true
   end
 
+  # Source ids are looked up across all inboxes, so only fill a placeholder this inbox owns.
   def replaceable_placeholder?(existing_message)
-    message_type != 'unsupported' && existing_message.content_attributes['is_unsupported'].present?
+    message_type != 'unsupported' &&
+      existing_message.inbox_id == inbox.id &&
+      existing_message.content_attributes['is_unsupported'].present?
+  end
+
+  # A media delivery whose download failed brings no content. Leave the placeholder as it was
+  # so a later delivery of the same wamid can still fill it.
+  def unfilled_placeholder?
+    @message.persisted? && @message.content.blank? && @message.attachments.empty?
   end
 
   def replace_unsupported_placeholder(placeholder)

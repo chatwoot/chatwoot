@@ -83,6 +83,8 @@ class Whatsapp::IncomingMessageBaseService
     create_message(message, source_id: message[:id])
     attach_files
     attach_location if message_type == 'location'
+    return if unfilled_placeholder?
+
     @message.save!
   end
 
@@ -162,10 +164,11 @@ class Whatsapp::IncomingMessageBaseService
       source_id: (source_id || message[:id]).to_s,
       content_attributes: message_content_attributes(content_attributes_source)
     }
-    # The first message built from a delivery that fills an unsupported placeholder reuses that row.
+    # The first message built from a delivery that fills an unsupported placeholder reuses that row,
+    # keeping the delivery status that status webhooks may already have advanced.
     if @unsupported_placeholder
       @message = @unsupported_placeholder
-      @message.assign_attributes(attributes)
+      @message.assign_attributes(attributes.except(:status))
       @unsupported_placeholder = nil
     else
       @message = @conversation.messages.build(attributes)
