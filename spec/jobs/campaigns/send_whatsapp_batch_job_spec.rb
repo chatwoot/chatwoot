@@ -111,6 +111,22 @@ RSpec.describe Campaigns::SendWhatsappBatchJob do
     manager.unlock(key)
   end
 
+  it 'continues the campaign when another worker picks up the next batch as soon as it is enqueued' do
+    contacts = create_list(:contact, 3, account: account)
+    contacts.each { |contact| contact.update_labels([label.title]) }
+    campaign.processing!
+    service = Whatsapp::OneoffCampaignService.new(campaign: campaign)
+    allow(Whatsapp::OneoffCampaignService).to receive(:new).and_return(service)
+    allow(service).to receive(:process_contacts)
+    allow(described_class).to receive(:perform_later) { |*args| described_class.perform_now(*args) }
+
+    described_class.perform_now(campaign)
+
+    expect(service).to have_received(:process_contacts).with(contacts.first(2))
+    expect(service).to have_received(:process_contacts).with([contacts.last])
+    expect(campaign.reload).to be_completed
+  end
+
   it 'releases the lock after a batch fails so another execution can continue' do
     campaign.processing!
     allow(Whatsapp::OneoffCampaignService).to receive(:new).and_return(sender)
