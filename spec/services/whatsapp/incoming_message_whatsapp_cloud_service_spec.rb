@@ -685,6 +685,47 @@ describe Whatsapp::IncomingMessageWhatsappCloudService do
           'ctwa_clid' => 'AfhcQdP2E4A8wWpeb1FqUzUi'
         )
       end
+
+      context 'when a coexistence placeholder arrives before the real message with the same wamid' do
+        let(:placeholder_params) do
+          unsupported_params = referral_params.deep_dup
+          placeholder = unsupported_params.dig(:entry, 0, :changes, 0, :value, :messages, 0)
+          placeholder.delete(:referral)
+          placeholder.delete(:text)
+          placeholder[:type] = 'unsupported'
+          placeholder[:errors] = [{ code: 131_060, title: 'This message is not supported on this device.' }]
+          unsupported_params
+        end
+
+        it 'replaces the placeholder with the real content and keeps the referral' do
+          described_class.new(inbox: whatsapp_channel.inbox, params: placeholder_params).perform
+          described_class.new(inbox: whatsapp_channel.inbox, params: referral_params).perform
+
+          messages = whatsapp_channel.inbox.messages.where(source_id: 'wamid.CTWA_REFERRAL_MESSAGE')
+          expect(messages.count).to eq(1)
+          message = messages.first
+          expect(message.content).to eq('Hello nielekeze')
+          expect(message.content_attributes).not_to have_key('is_unsupported')
+          expect(message.content_attributes['referral']).to include(
+            'source_id' => '52558118838064',
+            'ctwa_clid' => 'AfhcQdP2E4A8wWpeb1FqUzUi'
+          )
+        end
+
+        it 'ignores repeated deliveries of either payload once the placeholder is replaced' do
+          described_class.new(inbox: whatsapp_channel.inbox, params: placeholder_params).perform
+          described_class.new(inbox: whatsapp_channel.inbox, params: referral_params).perform
+          message = whatsapp_channel.inbox.messages.find_by!(source_id: 'wamid.CTWA_REFERRAL_MESSAGE')
+
+          expect do
+            described_class.new(inbox: whatsapp_channel.inbox, params: referral_params).perform
+            described_class.new(inbox: whatsapp_channel.inbox, params: placeholder_params).perform
+          end.not_to(change { message.reload.updated_at })
+
+          expect(whatsapp_channel.inbox.messages.count).to eq(1)
+          expect(message.content).to eq('Hello nielekeze')
+        end
+      end
     end
 
     context 'when message is a reply (has context)' do
