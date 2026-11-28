@@ -18,7 +18,7 @@ class WebhookListener < BaseListener
   def conversation_created(event)
     conversation = extract_conversation_and_account(event)[0]
     inbox = conversation.inbox
-    payload = conversation.webhook_data.merge(event: __method__.to_s)
+    payload = conversation.webhook_data.merge(event: __method__.to_s, messages: first_message_webhook_data(conversation))
     deliver_webhook_payloads(payload, inbox)
   end
 
@@ -116,6 +116,12 @@ class WebhookListener < BaseListener
   end
 
   private
+
+  # This runs in a background job, so replies (automations, out-of-office messages, bots) may already exist.
+  # Send the message that started the conversation instead of the latest one.
+  def first_message_webhook_data(conversation)
+    [conversation.messages.where(account_id: conversation.account_id).chat.first&.webhook_push_event_data].compact
+  end
 
   def handle_typing_status(event_name, event)
     conversation = event.data[:conversation]
