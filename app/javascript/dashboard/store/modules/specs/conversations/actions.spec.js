@@ -477,6 +477,27 @@ describe('#actions', () => {
         ['getConversation', 20],
       ]);
     });
+
+    it('adds the attachments of an updated incoming message to the conversation attachments', () => {
+      const localCommit = vi.fn();
+      const message = {
+        id: 1,
+        message_type: 0,
+        conversation_id: 10,
+        status: 'sent',
+        attachments: [{ id: 5, file_type: 'image' }],
+      };
+
+      actions.updateMessage(
+        { commit: localCommit, dispatch: vi.fn(), rootGetters: {}, state: {} },
+        message
+      );
+
+      expect(localCommit.mock.calls).toEqual([
+        [types.ADD_MESSAGE, message],
+        [types.ADD_CONVERSATION_ATTACHMENTS, message],
+      ]);
+    });
   });
 
   describe('#markMessagesRead', () => {

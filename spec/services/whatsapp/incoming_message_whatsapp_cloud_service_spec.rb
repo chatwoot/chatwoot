@@ -726,6 +726,21 @@ describe Whatsapp::IncomingMessageWhatsappCloudService do
           expect(message.content).to eq('Hello nielekeze')
         end
 
+        it 'keeps a referral that only came with the placeholder' do
+          placeholder_with_referral = placeholder_params.deep_dup
+          placeholder_with_referral.dig(:entry, 0, :changes, 0, :value, :messages, 0)[:referral] =
+            referral_params.dig(:entry, 0, :changes, 0, :value, :messages, 0, :referral)
+          real_without_referral = referral_params.deep_dup
+          real_without_referral.dig(:entry, 0, :changes, 0, :value, :messages, 0).delete(:referral)
+
+          described_class.new(inbox: whatsapp_channel.inbox, params: placeholder_with_referral).perform
+          described_class.new(inbox: whatsapp_channel.inbox, params: real_without_referral).perform
+
+          message = whatsapp_channel.inbox.messages.find_by!(source_id: 'wamid.CTWA_REFERRAL_MESSAGE')
+          expect(message.content).to eq('Hello nielekeze')
+          expect(message.content_attributes['referral']).to include('ctwa_clid' => 'AfhcQdP2E4A8wWpeb1FqUzUi')
+        end
+
         it 'leaves a placeholder that belongs to another inbox untouched' do
           other_inbox = create(:channel_whatsapp, provider: 'whatsapp_cloud', sync_templates: false, validate_provider_config: false).inbox
           other_placeholder = create(:message, inbox: other_inbox, account: other_inbox.account, source_id: 'wamid.CTWA_REFERRAL_MESSAGE',

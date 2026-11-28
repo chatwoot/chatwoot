@@ -164,11 +164,10 @@ class Whatsapp::IncomingMessageBaseService
       source_id: (source_id || message[:id]).to_s,
       content_attributes: message_content_attributes(content_attributes_source)
     }
-    # The first message built from a delivery that fills an unsupported placeholder reuses that row,
-    # keeping the delivery status that status webhooks may already have advanced.
+    # The first message built from a delivery that fills an unsupported placeholder reuses that row.
     if @unsupported_placeholder
       @message = @unsupported_placeholder
-      @message.assign_attributes(attributes.except(:status))
+      @message.assign_attributes(placeholder_fill_attributes(attributes))
       @unsupported_placeholder = nil
     else
       @message = @conversation.messages.build(attributes)

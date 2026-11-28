@@ -31,6 +31,14 @@ module Whatsapp::IncomingUnsupportedMessageHandler
       existing_message.content_attributes['is_unsupported'].present?
   end
 
+  # Keep the delivery status that status webhooks may already have advanced, and a referral that
+  # only came with the placeholder delivery.
+  def placeholder_fill_attributes(attributes)
+    placeholder_referral = @unsupported_placeholder.content_attributes.slice('referral')
+    content_attributes = placeholder_referral.merge(attributes[:content_attributes].deep_stringify_keys)
+    attributes.except(:status).merge(content_attributes: content_attributes)
+  end
+
   # A media delivery whose download failed brings no content. Leave the placeholder as it was
   # so a later delivery of the same wamid can still fill it.
   def unfilled_placeholder?
