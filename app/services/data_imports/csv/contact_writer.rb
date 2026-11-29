@@ -15,6 +15,7 @@ class DataImports::Csv::ContactWriter
     contact = matched_contact || @account.contacts.new
     outcome = contact.new_record? ? 'created' : 'updated'
     assign_fields(contact)
+    mark_imported_contact_as_lead(contact)
     raise ActiveRecord::RecordInvalid, contact unless contact.valid?
 
     Contacts::SyncAttributes.new(contact).perform
@@ -24,6 +25,15 @@ class DataImports::Csv::ContactWriter
   end
 
   private
+
+  # A CSV row is an explicit contact record supplied by the account, not an
+  # anonymous website visitor. Without this, name-only rows stay visitors and
+  # disappear from contact lists that resolve leads only (crm_v2).
+  def mark_imported_contact_as_lead(contact)
+    return unless contact.new_record?
+
+    contact.contact_type = 'lead'
+  end
 
   def matched_contact
     contacts = %w[identifier email phone_number].filter_map do |field|
