@@ -117,10 +117,13 @@ class WebhookListener < BaseListener
 
   private
 
-  # This runs in a background job, so replies (automations, out-of-office messages, bots) may already exist.
-  # Send the message that started the conversation instead of the latest one.
+  # This runs in a background job, so replies (automations, out-of-office messages, bots) may already exist,
+  # and some channels (e.g. Telegram media) save the contact's message after the conversation and such a reply.
+  # Send the contact's first message, or the first chat message for conversations without one.
   def first_message_webhook_data(conversation)
-    [conversation.messages.where(account_id: conversation.account_id).chat.first&.webhook_push_event_data].compact
+    messages = conversation.messages.where(account_id: conversation.account_id).chat
+    first_message = messages.incoming.first || messages.first
+    [first_message&.webhook_push_event_data].compact
   end
 
   def handle_typing_status(event_name, event)
