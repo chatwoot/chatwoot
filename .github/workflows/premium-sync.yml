@@ -45,10 +45,14 @@ jobs:
           echo "Tag alvo: $TAG"
 
       - name: Sync develop with upstream
+        # O GITHUB_TOKEN não tem o escopo `workflows`, então o push falha quando o
+        # upstream altera arquivos de workflow. O espelho é best-effort: premium
+        # continua sendo atualizada pelas tags de release de qualquer forma.
+        continue-on-error: true
         run: |
           git checkout -B develop origin/develop
           git merge --ff-only upstream/develop
-          git push origin develop
+          git push origin develop || echo "AVISO: develop não espelhada (rode scripts/sync-develop.sh localmente)"
 
       - name: Merge upstream tag into premium
         run: |
