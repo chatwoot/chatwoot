@@ -74,6 +74,9 @@ jobs:
             git fetch origin
             git reset --hard origin/premium
             git checkout premium
+            # Ajustes específicos deste servidor (não versionados).
+            sed -i 's|      - POSTGRES_PASSWORD=.*|      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}|' docker-compose.production.yaml
+            sed -i "s|      - '127.0.0.1:3000:3000'|      - '3000:3000'|" docker-compose.production.yaml
             ./scripts/apply-premium.sh ${{ needs.sync-and-merge.outputs.target_tag }}
             docker compose -f docker-compose.production.yaml -f docker-compose.premium.yml exec -T rails bundle exec rails db:chatwoot_prepare
             echo "Deploy concluido"
