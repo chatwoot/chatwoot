@@ -242,7 +242,13 @@ const buildReplacementPairsUncached = (translations, locale) => {
     const wdFmt = new Intl.DateTimeFormat(locale, { weekday: 'long' });
     // Jan 1, 2024 is a Monday — aligns with EN_WEEKDAYS_LIST[0]='monday'
     EN_WEEKDAYS_LIST.forEach((en, i) => {
-      addPair(wdFmt.format(new Date(2024, 0, i + 1)), en);
+      const weekdayName = wdFmt.format(new Date(2024, 0, i + 1));
+      addPair(weekdayName, en);
+      // Portuguese weekdays are commonly written without the "-feira"
+      // suffix ("segunda" for "segunda-feira"), so accept the first part too.
+      if (weekdayName.includes('-')) {
+        addPair(weekdayName.split('-')[0], en);
+      }
     });
   } catch {
     /* locale not supported */

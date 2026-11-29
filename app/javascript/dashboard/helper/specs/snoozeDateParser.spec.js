@@ -1770,6 +1770,34 @@ describe('generateDateSuggestions — localized input regressions', () => {
       expect(results[0].date.getMinutes()).toBe(0);
     });
   });
+
+  describe('pt-BR weekday names without the "-feira" suffix', () => {
+    const options = {
+      translations: { AT: 'às' },
+      locale: 'pt-BR',
+    };
+
+    it('parses the full weekday name "segunda-feira" (Monday)', () => {
+      const results = generateDateSuggestions('segunda-feira', now, options);
+      expect(results.length).toBeGreaterThan(0);
+      expect(results[0].date.getDate()).toBe(19);
+      expect(results[0].date.getHours()).toBe(9);
+    });
+
+    it('parses the short weekday name "segunda" (Monday)', () => {
+      const results = generateDateSuggestions('segunda', now, options);
+      expect(results.length).toBeGreaterThan(0);
+      expect(results[0].date.getDate()).toBe(19);
+      expect(results[0].date.getHours()).toBe(9);
+    });
+
+    it('parses "terça às 15" (Tuesday at 3pm)', () => {
+      const results = generateDateSuggestions('terça às 15', now, options);
+      expect(results.length).toBeGreaterThan(0);
+      expect(results[0].date.getDate()).toBe(20);
+      expect(results[0].date.getHours()).toBe(15);
+    });
+  });
 });
 
 describe('no-space duration suggestions', () => {
