@@ -30,5 +30,12 @@ RSpec.describe DataImports::Csv::ContactWriter do
       expect(contact.reload.contact_type).to eq('customer')
       expect(existing.reload.name).to eq('Updated')
     end
+
+    it 'does not promote a row without any identity field' do
+      contact, = write_contact('name' => '', 'email' => '')
+
+      expect(contact.reload.contact_type).to eq('visitor')
+      expect(account.contacts.resolved_contacts(use_crm_v2: true)).not_to include(contact.reload)
+    end
   end
 end
