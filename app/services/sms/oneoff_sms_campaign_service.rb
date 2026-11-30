@@ -21,13 +21,13 @@ class Sms::OneoffSmsCampaignService
       next if contact.phone_number.blank?
 
       content = Liquid::CampaignTemplateService.new(campaign: campaign, contact: contact).call(campaign.message)
-      send_message(to: contact.phone_number, content: content)
+      send_message(contact: contact, content: content)
     end
   end
 
-  def send_message(to:, content:)
-    channel.send_text_message(to, content)
+  def send_message(contact:, content:)
+    channel.send_text_message(contact.phone_number, content)
   rescue StandardError => e
-    Rails.logger.error("[SMS Campaign #{campaign.id}] Failed to send to #{to}: #{e.message}")
+    Rails.logger.error("[SMS Campaign #{campaign.id}] Failed to send to contact_id=#{contact.id}: #{e.message}")
   end
 end
