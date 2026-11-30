@@ -47,10 +47,11 @@ class Whatsapp::CloudTemplateSyncService
   end
 
   def adopt_webhook_messaging_account
+    failed_business_account_id = @whatsapp_channel.provider_config['business_account_id']
     messaging_account_id = @whatsapp_channel.provider_config['webhook_messaging_account_id']
     return false if messaging_account_id.blank? || !phone_number_listed_under?(messaging_account_id)
 
-    @whatsapp_channel.adopt_webhook_messaging_account!(messaging_account_id)
+    @whatsapp_channel.adopt_webhook_messaging_account!(messaging_account_id, replacing: failed_business_account_id)
   end
 
   # Sending and webhook setup use api_key with the new account, and template sync uses the template token,

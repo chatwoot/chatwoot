@@ -149,7 +149,7 @@ RSpec.describe Channel::Whatsapp do
     before { channel.record_webhook_messaging_account('987654321') }
 
     it 'makes the recorded webhook account the business account' do
-      expect(channel.adopt_webhook_messaging_account!('987654321')).to be(true)
+      expect(channel.adopt_webhook_messaging_account!('987654321', replacing: '123456789')).to be(true)
 
       expect(channel.reload.provider_config['business_account_id']).to eq('987654321')
       expect(channel.provider_config).not_to have_key('webhook_messaging_account_id')
@@ -158,7 +158,7 @@ RSpec.describe Channel::Whatsapp do
     it 'drops the templates of the previous account' do
       channel.update!(message_templates: [{ 'name' => 'old_template' }])
 
-      channel.adopt_webhook_messaging_account!('987654321')
+      channel.adopt_webhook_messaging_account!('987654321', replacing: '123456789')
 
       expect(channel.reload.message_templates).to eq({})
     end
@@ -171,7 +171,7 @@ RSpec.describe Channel::Whatsapp do
         expect(described_class.connection.open_transactions).to eq(open_transactions)
       end
 
-      channel.adopt_webhook_messaging_account!('987654321')
+      channel.adopt_webhook_messaging_account!('987654321', replacing: '123456789')
     end
 
     it 'keeps config changes saved after the channel was loaded' do
@@ -179,15 +179,24 @@ RSpec.describe Channel::Whatsapp do
       channel.provider_config['api_key'] = 'rotated_key'
       channel.save!(validate: false)
 
-      stale_channel.adopt_webhook_messaging_account!('987654321')
+      stale_channel.adopt_webhook_messaging_account!('987654321', replacing: '123456789')
 
       expect(channel.reload.provider_config).to include('api_key' => 'rotated_key', 'business_account_id' => '987654321')
     end
 
     it 'does not switch when the recorded account changed since it was checked' do
-      expect(channel.adopt_webhook_messaging_account!('111111111')).to be(false)
+      expect(channel.adopt_webhook_messaging_account!('111111111', replacing: '123456789')).to be(false)
 
       expect(channel.reload.provider_config['business_account_id']).to eq('123456789')
+    end
+
+    it 'does not switch when the business account changed since its templates failed' do
+      channel.provider_config['business_account_id'] = '555555555'
+      channel.save!(validate: false)
+
+      expect(channel.adopt_webhook_messaging_account!('987654321', replacing: '123456789')).to be(false)
+
+      expect(channel.reload.provider_config['business_account_id']).to eq('555555555')
     end
   end
 
