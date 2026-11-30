@@ -3,6 +3,7 @@ import { computed, reactive, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useVuelidate } from '@vuelidate/core';
+import snakecaseKeys from 'snakecase-keys';
 import {
   email as emailRule,
   required,
@@ -53,7 +54,7 @@ const state = reactive({
   smtpPassword: '',
   smtpDomain: '',
   smtpEncryption: 'starttls',
-  smtpVerifyMode: 'none',
+  smtpOpensslVerifyMode: 'none',
   smtpAuthentication: 'login',
 });
 
@@ -97,37 +98,23 @@ watch(
   }
 );
 
-const buildChannelPayload = () => ({
-  type: 'email',
-  email: state.email,
-  imap_enabled: true,
-  imap_address: state.imapAddress,
-  imap_port: state.imapPort,
-  imap_login: state.imapLogin,
-  imap_password: state.imapPassword,
-  imap_enable_ssl: state.imapEnableSSL,
-  imap_authentication: state.imapAuthentication,
-  smtp_enabled: isSMTPConfigured.value,
-  smtp_address: state.smtpAddress,
-  smtp_port: state.smtpPort,
-  smtp_login: state.smtpLogin,
-  smtp_password: state.smtpPassword,
-  smtp_domain: state.smtpDomain,
-  smtp_enable_ssl_tls: state.smtpEncryption === 'ssl',
-  smtp_enable_starttls_auto: state.smtpEncryption === 'starttls',
-  smtp_openssl_verify_mode: state.smtpVerifyMode,
-  smtp_authentication: state.smtpAuthentication,
-});
-
 async function createChannel() {
   const isValid = await v$.value.$validate();
   if (!isValid) return;
 
   try {
+    const { channelName, smtpEncryption, ...connection } = state;
     const emailChannel = await store.dispatch('inboxes/createChannel', {
-      name: state.channelName.trim(),
+      name: channelName.trim(),
       defer_imap_fetch: true,
-      channel: buildChannelPayload(),
+      channel: {
+        ...snakecaseKeys(connection),
+        type: 'email',
+        imap_enabled: true,
+        smtp_enabled: isSMTPConfigured.value,
+        smtp_enable_ssl_tls: smtpEncryption === 'ssl',
+        smtp_enable_starttls_auto: smtpEncryption === 'starttls',
+      },
     });
 
     router.replace({
@@ -311,7 +298,7 @@ async function createChannel() {
               {{ t('INBOX_MGMT.SMTP.OPEN_SSL_VERIFY_MODE') }}
             </span>
             <Select
-              v-model="state.smtpVerifyMode"
+              v-model="state.smtpOpensslVerifyMode"
               :options="selectOptions(SMTP_VERIFY_OPTIONS)"
             />
           </label>

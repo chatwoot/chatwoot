@@ -569,6 +569,7 @@ RSpec.describe 'Inboxes API', type: :request do
       let(:admin) { create(:user, account: account, role: :administrator) }
       let(:valid_params) { { name: 'test', channel: { type: 'web_widget', website_url: 'test.com' } } }
 
+      let(:imap_connection) { instance_double(Net::IMAP, disconnected?: false, disconnect: nil, login: nil) }
       let(:imap_creation_attributes) do
         {
           type: 'email', email: 'support@example.com', imap_enabled: true,
@@ -610,7 +611,6 @@ RSpec.describe 'Inboxes API', type: :request do
       end
 
       it 'creates an IMAP inbox and queues the default fetch' do
-        imap_connection = instance_double(Net::IMAP, disconnected?: false, disconnect: nil, login: nil)
         allow(Net::IMAP).to receive(:new).and_return(imap_connection)
 
         expect do
@@ -627,7 +627,7 @@ RSpec.describe 'Inboxes API', type: :request do
       end
 
       it 'defers both immediate and scheduled imports until the wizard saves agents' do
-        allow(Net::IMAP).to receive(:new).and_return(instance_double(Net::IMAP, disconnected?: false, disconnect: nil, login: nil))
+        allow(Net::IMAP).to receive(:new).and_return(imap_connection)
         headers = admin.create_new_auth_token
         post "/api/v1/accounts/#{account.id}/inboxes",
              headers: headers,
@@ -651,7 +651,6 @@ RSpec.describe 'Inboxes API', type: :request do
 
       [{}, { imap_enable_ssl: true }, { imap_enable_ssl: false }, { imap_enable_ssl: nil }].each do |ssl_attributes|
         it "validates IMAP with the persisted SSL setting for #{ssl_attributes.inspect}" do
-          imap_connection = instance_double(Net::IMAP, disconnected?: false, disconnect: nil, login: nil)
           ssl = ssl_attributes.fetch(:imap_enable_ssl, true)
           allow(Net::IMAP).to receive(:new).and_return(imap_connection)
 
@@ -695,11 +694,7 @@ RSpec.describe 'Inboxes API', type: :request do
         expect do
           post "/api/v1/accounts/#{account.id}/inboxes",
                headers: admin.create_new_auth_token,
-               params: {
-                 name: 'Support',
-                 channel: { type: 'email', email: 'support@example.com', imap_enabled: true,
-                            imap_address: 'imap.example.com', imap_port: 993 }
-               }, as: :json
+               params: { name: 'Support', channel: imap_creation_attributes }, as: :json
         end.not_to change(Inbox, :count)
 
         expect(response).to have_http_status(:unprocessable_entity)
@@ -710,23 +705,12 @@ RSpec.describe 'Inboxes API', type: :request do
       it 'does not queue an initial IMAP import for a Cloud default-plan account' do
         allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
         InstallationConfig.find_or_initialize_by(name: 'CHATWOOT_CLOUD_PLANS').update!(value: [{ 'name' => 'Hacker' }])
-        imap_connection = instance_double(Net::IMAP, disconnected?: false)
         allow(Net::IMAP).to receive(:new).and_return(imap_connection)
-        allow(imap_connection).to receive(:login)
-        allow(imap_connection).to receive(:disconnect)
 
         expect do
           post "/api/v1/accounts/#{account.id}/inboxes",
                headers: admin.create_new_auth_token,
-               params: {
-                 name: 'Support',
-                 channel: {
-                   type: 'email', email: 'support@example.com', imap_enabled: true,
-                   imap_address: 'imap.example.com', imap_port: 993,
-                   imap_login: 'support@example.com', imap_password: 'password',
-                   imap_enable_ssl: true, imap_authentication: 'login'
-                 }
-               }, as: :json
+               params: { name: 'Support', channel: imap_creation_attributes }, as: :json
         end.not_to have_enqueued_job(Inboxes::FetchImapEmailsJob)
 
         expect(response).to have_http_status(:success)

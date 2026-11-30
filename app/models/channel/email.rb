@@ -80,6 +80,10 @@ class Channel::Email < ApplicationRecord
     !ChatwootApp.chatwoot_cloud? || !default_plan?(account)
   end
 
+  def enqueue_imap_fetch
+    ::Inboxes::FetchImapEmailsJob.perform_later(self) if imap_fetchable?
+  end
+
   def complete_imap_setup!
     return unless imap_setup_pending?
 
@@ -88,7 +92,7 @@ class Channel::Email < ApplicationRecord
 
       update!(provider_config: provider_config.except('imap_setup_pending'))
     end
-    ::Inboxes::FetchImapEmailsJob.perform_later(self) if imap_fetchable?
+    enqueue_imap_fetch
   end
 
   private

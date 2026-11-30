@@ -14,13 +14,6 @@ module Api::V1::Accounts::Concerns::EmailChannelCreation
     render json: { message: e }, status: :unprocessable_entity
   end
 
-  def enqueue_initial_imap_fetch
-    return unless @inbox.channel.is_a?(Channel::Email)
-    return unless @inbox.channel.imap_fetchable?
-
-    ::Inboxes::FetchImapEmailsJob.perform_later(@inbox.channel)
-  end
-
   def defer_imap_fetch_for_setup(channel)
     return unless channel.is_a?(Channel::Email) && channel.imap_enabled?
     return unless ActiveModel::Type::Boolean.new.cast(params[:defer_imap_fetch])

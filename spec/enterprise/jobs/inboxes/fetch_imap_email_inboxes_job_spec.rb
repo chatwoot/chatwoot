@@ -9,8 +9,6 @@ RSpec.describe Inboxes::FetchImapEmailInboxesJob do
 
     before do
       allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
-      premium_account.custom_attributes['plan_name'] = 'Startups'
-      InstallationConfig.where(name: 'DEPLOYMENT_ENV').first_or_create!(value: 'cloud')
       InstallationConfig.find_or_initialize_by(name: 'CHATWOOT_CLOUD_PLANS').update!(value: [{ 'name' => 'Hacker' }])
     end
 

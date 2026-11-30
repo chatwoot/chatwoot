@@ -46,10 +46,8 @@ const emailProviderList = computed(() => {
       icon: 'i-woot-gmail',
     },
     {
-      title: t('INBOX_MGMT.ADD.EMAIL_CHANNEL.SETUP_OPTIONS.FORWARDING.TITLE'),
-      description: t(
-        'INBOX_MGMT.ADD.EMAIL_CHANNEL.SETUP_OPTIONS.FORWARDING.DESCRIPTION'
-      ),
+      title: t('INBOX_MGMT.EMAIL_PROVIDERS.FORWARDING.TITLE'),
+      description: t('INBOX_MGMT.EMAIL_PROVIDERS.FORWARDING.DESCRIPTION'),
       isEnabled: isForwardingEnabled.value,
       key: 'forwarding',
       icon: 'i-lucide-forward',

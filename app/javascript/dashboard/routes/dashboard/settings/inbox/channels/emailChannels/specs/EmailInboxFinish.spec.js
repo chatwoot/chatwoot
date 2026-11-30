@@ -12,18 +12,18 @@ vi.mock('dashboard/composables/store.js', () => ({
 }));
 
 describe('EmailInboxFinish', () => {
+  const mountFinish = inbox =>
+    shallowMount(EmailInboxFinish, {
+      props: { inbox, inboxId: 1 },
+      global: { mocks: { $t: translate }, stubs: ['router-link', 'woot-code'] },
+    });
+
   it.each([true, false])(
     'describes incoming mail without promising SMTP when SMTP is %s',
     smtpEnabled => {
-      const wrapper = shallowMount(EmailInboxFinish, {
-        props: {
-          inbox: { imap_enabled: true, smtp_enabled: smtpEnabled },
-          inboxId: 1,
-        },
-        global: {
-          mocks: { $t: translate },
-          stubs: ['router-link', 'woot-code'],
-        },
+      const wrapper = mountFinish({
+        imap_enabled: true,
+        smtp_enabled: smtpEnabled,
       });
 
       expect(wrapper.find('p').text()).toBe(
@@ -35,15 +35,9 @@ describe('EmailInboxFinish', () => {
   it.each([true, false])(
     'brands the completion message with IMAP enabled: %s',
     imapEnabled => {
-      const wrapper = shallowMount(EmailInboxFinish, {
-        props: {
-          inbox: { imap_enabled: imapEnabled, forwarding_enabled: true },
-          inboxId: 1,
-        },
-        global: {
-          mocks: { $t: translate },
-          stubs: ['router-link', 'woot-code'],
-        },
+      const wrapper = mountFinish({
+        imap_enabled: imapEnabled,
+        forwarding_enabled: true,
       });
 
       expect(wrapper.text()).toContain('Acme Support');
@@ -52,12 +46,9 @@ describe('EmailInboxFinish', () => {
   );
 
   it('links to settings instead of asking for a forwarding rule when neither method is enabled', () => {
-    const wrapper = shallowMount(EmailInboxFinish, {
-      props: {
-        inbox: { imap_enabled: false, forwarding_enabled: false },
-        inboxId: 1,
-      },
-      global: { mocks: { $t: translate }, stubs: ['router-link', 'woot-code'] },
+    const wrapper = mountFinish({
+      imap_enabled: false,
+      forwarding_enabled: false,
     });
 
     expect(wrapper.text()).not.toContain('forwarding rule');

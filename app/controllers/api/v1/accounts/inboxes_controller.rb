@@ -44,7 +44,7 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
       )
       @inbox.save!
     end
-    enqueue_initial_imap_fetch
+    @inbox.channel.enqueue_imap_fetch if @inbox.email?
   end
 
   def update

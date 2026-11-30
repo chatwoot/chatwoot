@@ -554,12 +554,6 @@
         "API": {
           "ERROR_MESSAGE": "We were not able to save the email channel"
         },
-        "SETUP_OPTIONS": {
-          "FORWARDING": {
-            "TITLE": "Email forwarding",
-            "DESCRIPTION": "Use a forwarding address"
-          }
-        },
         "FINISH_MESSAGE_FORWARDING": "Your email inbox is ready. Set up a forwarding rule in your email provider to start receiving conversations in Chatwoot.",
         "FINISH_MESSAGE_IMAP_SMTP": "Your email inbox is connected. Chatwoot will fetch new emails from your mailbox.",
         "FINISH_MESSAGE_NO_FORWARDING": "Your inbox has been created. Connect your mailbox in email settings to start receiving emails.",
@@ -1786,6 +1780,10 @@
       "SCRIPT_SETTINGS": "\n      window.chatwootSettings = {options};"
     },
     "EMAIL_PROVIDERS": {
+      "FORWARDING": {
+        "TITLE": "Email forwarding",
+        "DESCRIPTION": "Use a forwarding address"
+      },
       "MICROSOFT": {
         "TITLE": "Microsoft",
         "DESCRIPTION": "Connect with Microsoft"
