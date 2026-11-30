@@ -157,7 +157,7 @@ class Channel::Whatsapp < ApplicationRecord
   # Callers must first confirm the phone number is listed under messaging_account_id.
   # Reloads under the lock so config edits made during that check are kept.
   def adopt_webhook_messaging_account!(messaging_account_id)
-    with_lock do
+    switched = with_lock do
       next false unless provider_config['webhook_messaging_account_id'] == messaging_account_id
 
       previous_business_account_id = provider_config['business_account_id']
@@ -165,11 +165,13 @@ class Channel::Whatsapp < ApplicationRecord
       # Templates belong to the Messaging account, so the old account's can no longer be sent.
       self.message_templates = {}
       save!(validate: false)
-      account.update_cache_key('inbox')
       Rails.logger.info("[WHATSAPP] Business account switched for account #{account_id} inbox #{inbox&.id}: " \
                         "#{previous_business_account_id} -> #{messaging_account_id}")
       true
     end
+    # After the commit, so dashboards that refetch see the cleared templates.
+    account.update_cache_key('inbox') if switched
+    switched
   end
 
   def send_contact_info_request(identifier, message)

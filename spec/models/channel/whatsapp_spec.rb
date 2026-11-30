@@ -163,6 +163,17 @@ RSpec.describe Channel::Whatsapp do
       expect(channel.reload.message_templates).to eq({})
     end
 
+    it 'refreshes the inbox cache key after the switch is committed' do
+      account = channel.account
+      allow(channel).to receive(:account).and_return(account)
+      open_transactions = described_class.connection.open_transactions
+      expect(account).to receive(:update_cache_key).with('inbox') do
+        expect(described_class.connection.open_transactions).to eq(open_transactions)
+      end
+
+      channel.adopt_webhook_messaging_account!('987654321')
+    end
+
     it 'keeps config changes saved after the channel was loaded' do
       stale_channel = described_class.find(channel.id)
       channel.provider_config['api_key'] = 'rotated_key'
