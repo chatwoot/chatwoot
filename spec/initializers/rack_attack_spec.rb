@@ -47,6 +47,20 @@ describe 'Rack::Attack auth throttles' do
     it 'skips JSON verification submissions carrying mfa_token' do
       expect(throttle_key('login/ip', json_env({ mfa_token: 'tok', otp_code: '123456' }))).to be_nil
     end
+
+    it 'keys on the client ip behind a proxy, not a client-supplied Forwarded header' do
+      env = form_env({ 'email' => 'a@example.com', 'password' => 'x' })
+      env.merge!('REMOTE_ADDR' => '10.0.0.1', 'HTTP_X_FORWARDED_FOR' => ip, 'HTTP_FORWARDED' => 'for=198.51.100.9')
+      expect(throttle_key('login/ip', env)).to eq(ip)
+    end
+  end
+
+  describe 'api/v1/widget/conversations' do
+    it 'keys on the client ip behind a proxy, not a client-supplied Forwarded header' do
+      env = form_env({ 'website_token' => 'widget-token' }, '/api/v1/widget/conversations')
+      env.merge!('REMOTE_ADDR' => '10.0.0.1', 'HTTP_X_FORWARDED_FOR' => ip, 'HTTP_FORWARDED' => 'for=198.51.100.9')
+      expect(throttle_key('api/v1/widget/conversations', env)).to eq("#{ip}:widget-token")
+    end
   end
 
   describe 'login/email' do
