@@ -48,11 +48,8 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
   end
 
   def update
-    continue_update = false
-
     ActiveRecord::Base.transaction do
-      continue_update = update_branded_email_layout
-      raise ActiveRecord::Rollback unless continue_update
+      raise ActiveRecord::Rollback unless update_branded_email_layout
 
       inbox_params = permitted_params.except(:channel, :csat_config)
       inbox_params[:csat_config] = format_csat_config(permitted_params[:csat_config]) if permitted_params[:csat_config].present?
@@ -60,8 +57,6 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
       update_channel if channel_update_required?
       update_inbox_working_hours
     end
-
-    return unless continue_update
   end
 
   def agent_bot
@@ -129,7 +124,8 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
   def validate_and_update_email_channel(channel_attributes)
     validate_email_channel(channel_attributes)
   rescue StandardError => e
-    render json: { message: e }, status: :unprocessable_entity and return
+    render json: { message: e }, status: :unprocessable_entity
+    raise ActiveRecord::Rollback
   end
 
   def reauthorize_and_update_channel(channel_attributes)

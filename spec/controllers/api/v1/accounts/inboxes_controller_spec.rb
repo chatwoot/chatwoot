@@ -1221,6 +1221,23 @@ RSpec.describe 'Inboxes API', type: :request do
       let(:email_channel) { create(:channel_email, account: account) }
       let(:email_inbox) { create(:inbox, channel: email_channel, account: account) }
 
+      it 'preserves the inbox and its working credentials when SMTP validation fails' do
+        email_channel.update!(smtp_enabled: true, smtp_password: 'working-password')
+        smtp = instance_double(Net::SMTP)
+        allow(Net::SMTP).to receive(:new).and_return(smtp)
+        allow(smtp).to receive(:open_timeout=)
+        allow(smtp).to receive(:start).and_raise(Net::SMTPAuthenticationError)
+        original_name = email_inbox.name
+
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{email_inbox.id}",
+              headers: admin.create_new_auth_token,
+              params: { name: 'Rejected update', channel: { smtp_enabled: true, smtp_password: 'wrong-password' } }, as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(email_channel.reload.smtp_password).to eq('working-password')
+        expect(email_inbox.reload.name).to eq(original_name)
+      end
+
       it 'updates smtp configuration with starttls encryption' do
         smtp_connection = double
         allow(smtp_connection).to receive(:open_timeout=).and_return(10)
