@@ -692,6 +692,19 @@
       "DESCRIPTION": "اپنے پچھلے انوائسز دیکھیں، بلنگ کی تفصیلات میں ترمیم کریں، یا اپنی سبسکرپشن منسوخ کریں۔.",
       "BUTTON_TXT": "بلنگ پورٹل پر جائیں"
     },
+    "LEGAL_COMPLIANCE": {
+      "TITLE": "Legal & Compliance",
+      "DPA": {
+        "TITLE": "Data Processing Agreement (DPA)",
+        "DESCRIPTION": "Sign a Data Processing Agreement between your organization and Chatwoot.",
+        "BUTTON_TXT": "Sign DPA"
+      },
+      "TRUST_CENTER": {
+        "TITLE": "Security & Compliance",
+        "DESCRIPTION": "Review our security practices and compliance documentation.",
+        "BUTTON_TXT": "Trust Center"
+      }
+    },
     "CAPTAIN": {
       "TITLE": "کپتان",
       "DESCRIPTION": "Captain AI کے استعمال اور کریڈٹس کا انتظام کریں۔.",
