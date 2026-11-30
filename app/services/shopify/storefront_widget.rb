@@ -89,17 +89,15 @@ class Shopify::StorefrontWidget
     raise ReauthorizationRequired, 'Shopify rejected the saved storefront credentials' if e.code == 401
 
     raise ProviderError, "Shopify storefront widget request failed (HTTP #{e.code})"
-  rescue Shopify::ApiContext::ConfigurationError,
+  rescue Shopify::OfflineToken::ReauthorizationRequired => e
+    raise ReauthorizationRequired, e.message
+  rescue Shopify::ApiContext::ConfigurationError, Shopify::OfflineToken::Error,
          ShopifyAPI::Errors::MaxHttpRetriesExceededError, Net::OpenTimeout, Net::ReadTimeout,
          SocketError, Errno::ECONNRESET, Errno::ECONNREFUSED => e
     raise ProviderError, "Shopify storefront widget request failed (#{e.class.name})"
   end
 
   def client
-    @client ||= begin
-      Shopify::ApiContext.setup!
-      session = ShopifyAPI::Auth::Session.new(shop: @hook.reference_id, access_token: @hook.access_token)
-      ShopifyAPI::Clients::Graphql::Admin.new(session: session, api_version: Shopify::ApiContext::API_VERSION)
-    end
+    @client ||= Shopify::ApiContext.admin_client(hook: @hook)
   end
 end
