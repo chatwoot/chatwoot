@@ -173,6 +173,23 @@ RSpec.describe Channel::Whatsapp do
       expect(channel.reload.provider_config['business_account_id']).to eq('123456789')
     end
 
+    context 'with a Cloud business management token' do
+      before do
+        allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+        created_channel.update!(business_management_token: 'business-token')
+      end
+
+      it 'checks the recorded account with the token template sync uses' do
+        stub_request(:get, 'https://graph.facebook.com/v14.0/987654321/message_templates?access_token=business-token')
+          .to_return(status: 200, body: { data: [] }.to_json, headers: json_headers)
+        stub_request(:get, 'https://graph.facebook.com/v14.0/987654321/phone_numbers?fields=id&limit=100&access_token=business-token')
+          .to_return(status: 200, body: { data: [{ id: '123456789' }] }.to_json, headers: json_headers)
+
+        expect(channel.adopt_webhook_account).to be(true)
+        expect(channel.reload.provider_config['business_account_id']).to eq('987654321')
+      end
+    end
+
     it 'does nothing without a recorded account' do
       other_channel = create(:channel_whatsapp, provider: 'whatsapp_cloud', sync_templates: false, validate_provider_config: false)
 
