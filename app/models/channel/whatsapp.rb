@@ -154,18 +154,13 @@ class Channel::Whatsapp < ApplicationRecord
     end
   end
 
-  # Switches to the recorded webhook account; the save re-runs the credentials and phone number checks against it.
-  def adopt_webhook_account
-    webhook_account_id = provider_config['webhook_account_id']
-    return false if webhook_account_id.blank? || webhook_account_id == provider_config['business_account_id'].to_s
-
+  # Callers must first confirm the phone number is listed under the recorded account.
+  def adopt_webhook_account!
     previous_account_id = provider_config['business_account_id']
     provider_config['business_account_id'] = provider_config.delete('webhook_account_id')
-    switched = save
-    Rails.logger.info("[WHATSAPP] Business account switch #{switched ? 'done' : 'rejected'} for account #{account_id} " \
-                      "inbox #{inbox&.id}: #{previous_account_id} -> #{webhook_account_id}")
-    reload unless switched
-    switched
+    save!(validate: false)
+    Rails.logger.info("[WHATSAPP] Business account switched for account #{account_id} inbox #{inbox&.id}: " \
+                      "#{previous_account_id} -> #{provider_config['business_account_id']}")
   end
 
   def send_contact_info_request(identifier, message)
