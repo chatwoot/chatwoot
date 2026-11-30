@@ -692,6 +692,19 @@
       "DESCRIPTION": "查看過去的發票、編輯帳單資訊或取消訂閱。",
       "BUTTON_TXT": "前往帳單入口"
     },
+    "LEGAL_COMPLIANCE": {
+      "TITLE": "Legal & Compliance",
+      "DPA": {
+        "TITLE": "Data Processing Agreement (DPA)",
+        "DESCRIPTION": "Sign a Data Processing Agreement between your organization and Chatwoot.",
+        "BUTTON_TXT": "Sign DPA"
+      },
+      "TRUST_CENTER": {
+        "TITLE": "Security & Compliance",
+        "DESCRIPTION": "Review our security practices and compliance documentation.",
+        "BUTTON_TXT": "Trust Center"
+      }
+    },
     "CAPTAIN": {
       "TITLE": "Captain",
       "DESCRIPTION": "管理 Captain AI 的用量和點數。",
