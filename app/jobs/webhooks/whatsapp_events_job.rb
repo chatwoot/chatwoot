@@ -99,10 +99,11 @@ class Webhooks::WhatsappEventsJob < MutexApplicationJob
 
   private
 
-  # Cloud API messages and statuses arrive through the Messaging account our app subscribed to, named in entry.id.
+  # Cloud API messages, statuses and calls arrive through the Messaging account our app subscribed to, named in entry.id.
+  # Calls confirm it too, so the first call after a reconnect already names the account on its Calls API requests.
   def confirm_messaging_account(channel, params)
     return unless channel.provider == 'whatsapp_cloud' && params[:object] == 'whatsapp_business_account'
-    return unless params.dig(:entry, 0, :changes, 0, :field) == 'messages'
+    return unless %w[messages calls].include?(params.dig(:entry, 0, :changes, 0, :field))
 
     channel.confirm_messaging_account(params.dig(:entry, 0, :id))
   end
