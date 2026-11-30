@@ -152,10 +152,11 @@ class ActionCableListener < BaseListener
 
   def broadcast_message_event(message, event_name, **extra)
     conversation = message.conversation
+    widget_inboxes, client_inboxes = message_contact_inboxes(conversation, message).partition { |contact_inbox| contact_inbox.inbox.web_widget? }
     data = message.push_event_data.merge(extra)
 
-    broadcast(conversation.account, inbox_user_tokens(conversation), event_name, data,
-              contact: { tokens: contact_tokens(message_contact_inboxes(conversation, message)), data: message.widget_push_event_data(data) })
+    broadcast(conversation.account, inbox_user_tokens(conversation) + contact_tokens(client_inboxes), event_name, data,
+              contact: { tokens: contact_tokens(widget_inboxes), data: message.widget_push_event_data(data) })
   end
 
   def broadcast_conversation_event(conversation, event_name)

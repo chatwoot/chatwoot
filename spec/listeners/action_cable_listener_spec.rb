@@ -104,7 +104,7 @@ describe ActionCableListener do
       )
     end
 
-    it 'sends verified sessions in other inboxes the contact payload' do
+    it 'sends each verified session the payload of its own inbox' do
       conversation.contact_inbox.update(hmac_verified: true)
       api_inbox = create(:inbox, account: account, channel: create(:channel_api, account: account))
       api_session = create(:contact_inbox, contact: conversation.contact, inbox: api_inbox, hmac_verified: true)
@@ -113,10 +113,10 @@ describe ActionCableListener do
       listener.message_created(event)
 
       expect(ActionCableBroadcastJob).to have_received(:perform_later).once.with(
-        a_collection_containing_exactly(agent.pubsub_token, admin.pubsub_token),
+        a_collection_containing_exactly(agent.pubsub_token, admin.pubsub_token, api_session.pubsub_token),
         'message.created',
         message.push_event_data.merge(account_id: account.id),
-        widget_members: a_collection_containing_exactly(conversation.contact_inbox.pubsub_token, api_session.pubsub_token),
+        widget_members: [conversation.contact_inbox.pubsub_token],
         widget_data: message.widget_push_event_data.merge(account_id: account.id)
       )
     end
@@ -134,7 +134,7 @@ describe ActionCableListener do
       )
     end
 
-    it 'sends a Client API session the contact payload and agents the full message' do
+    it 'sends a Client API session the full message in the agents job' do
       api_inbox = create(:inbox, account: account, channel: create(:channel_api, account: account))
       api_conversation = create(:conversation, account: account, inbox: api_inbox)
       api_message = create(:message, message_type: 'incoming', sender: api_conversation.contact,
@@ -144,11 +144,9 @@ describe ActionCableListener do
       listener.message_created(Events::Base.new(event_name, Time.zone.now, message: api_message))
 
       expect(ActionCableBroadcastJob).to have_received(:perform_later).once.with(
-        [admin.pubsub_token],
+        a_collection_containing_exactly(admin.pubsub_token, api_conversation.contact_inbox.pubsub_token),
         'message.created',
-        api_message.push_event_data.merge(account_id: account.id),
-        widget_members: [api_conversation.contact_inbox.pubsub_token],
-        widget_data: api_message.push_event_data.merge(sender: { type: 'contact' }, account_id: account.id)
+        api_message.push_event_data.merge(account_id: account.id)
       )
     end
 
