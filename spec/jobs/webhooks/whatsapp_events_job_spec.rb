@@ -284,13 +284,13 @@ RSpec.describe Webhooks::WhatsappEventsJob do
     it 'records the account a messages webhook arrives through' do
       job.perform_now(webhook_params('987654321', 'messages'))
 
-      expect(channel.reload.provider_config['webhook_account_id']).to eq('987654321')
+      expect(channel.reload.provider_config['webhook_messaging_account_id']).to eq('987654321')
     end
 
     it 'ignores accounts named by other webhook fields' do
       job.perform_now(webhook_params('987654321', 'account_update'))
 
-      expect(channel.reload.provider_config).not_to have_key('webhook_account_id')
+      expect(channel.reload.provider_config).not_to have_key('webhook_messaging_account_id')
     end
   end
 

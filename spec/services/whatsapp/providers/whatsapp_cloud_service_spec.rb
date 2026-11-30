@@ -531,7 +531,7 @@ describe Whatsapp::Providers::WhatsappCloudService do
         end
 
         it 'switches to the account its webhooks arrive on and syncs its templates' do
-          whatsapp_channel.record_webhook_account('987654321')
+          whatsapp_channel.record_webhook_messaging_account('987654321')
           stub_phone_numbers('test_key', [%w[111], %w[123456789]])
 
           subject.sync_templates
@@ -541,16 +541,17 @@ describe Whatsapp::Providers::WhatsappCloudService do
         end
 
         it 'keeps the stored account when the number is not listed under the recorded one' do
-          whatsapp_channel.record_webhook_account('987654321')
+          whatsapp_channel.record_webhook_messaging_account('987654321')
           stub_phone_numbers('test_key', [%w[111]])
 
           subject.sync_templates
 
-          expect(whatsapp_channel.reload.provider_config).to include('business_account_id' => '123456789', 'webhook_account_id' => '987654321')
+          expect(whatsapp_channel.reload.provider_config)
+            .to include('business_account_id' => '123456789', 'webhook_messaging_account_id' => '987654321')
         end
 
         it 'keeps the stored account when the recorded one cannot be read' do
-          whatsapp_channel.record_webhook_account('987654321')
+          whatsapp_channel.record_webhook_messaging_account('987654321')
           stub_request(:get, phone_numbers_url).to_return(status: 400, headers: response_headers, body: not_a_messaging_account.to_json)
 
           subject.sync_templates
@@ -567,7 +568,7 @@ describe Whatsapp::Providers::WhatsappCloudService do
         it 'checks the recorded account with the Cloud business management token template sync uses' do
           allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
           whatsapp_channel.update!(business_management_token: 'business-token')
-          whatsapp_channel.record_webhook_account('987654321')
+          whatsapp_channel.record_webhook_messaging_account('987654321')
           stub_phone_numbers('business-token', [%w[123456789]])
 
           subject.sync_templates
@@ -577,14 +578,15 @@ describe Whatsapp::Providers::WhatsappCloudService do
       end
 
       it 'keeps the stored business account when templates fail for another reason' do
-        whatsapp_channel.record_webhook_account('987654321')
+        whatsapp_channel.record_webhook_messaging_account('987654321')
         stub_request(:get, 'https://graph.facebook.com/v14.0/123456789/message_templates')
           .with(headers: { 'Authorization' => 'Bearer test_key' })
           .to_return(status: 401)
 
         subject.sync_templates
 
-        expect(whatsapp_channel.reload.provider_config).to include('business_account_id' => '123456789', 'webhook_account_id' => '987654321')
+        expect(whatsapp_channel.reload.provider_config)
+          .to include('business_account_id' => '123456789', 'webhook_messaging_account_id' => '987654321')
       end
 
       it 'updates message_templates_last_updated even when template request fails' do

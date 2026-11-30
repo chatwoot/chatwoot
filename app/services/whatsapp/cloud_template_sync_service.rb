@@ -39,26 +39,26 @@ class Whatsapp::CloudTemplateSyncService
 
   def handle_failure(response, after)
     # The stored id is no longer a Messaging account, so retry through the one our webhooks arrive on.
-    return fetch_templates if after.nil? && not_a_messaging_account?(response) && adopt_webhook_account
+    return fetch_templates if after.nil? && not_a_messaging_account?(response) && adopt_webhook_messaging_account
 
     Rails.logger.warn "[WHATSAPP] Template sync failed for account #{@whatsapp_channel.account_id} " \
                       "inbox #{@whatsapp_channel.inbox&.id}: #{response.code} #{error_body(response)&.dig('message')}"
     []
   end
 
-  def adopt_webhook_account
-    webhook_account_id = @whatsapp_channel.provider_config['webhook_account_id']
-    return false if webhook_account_id.blank? || !phone_number_listed_under?(webhook_account_id)
+  def adopt_webhook_messaging_account
+    messaging_account_id = @whatsapp_channel.provider_config['webhook_messaging_account_id']
+    return false if messaging_account_id.blank? || !phone_number_listed_under?(messaging_account_id)
 
-    @whatsapp_channel.adopt_webhook_account!(webhook_account_id)
+    @whatsapp_channel.adopt_webhook_messaging_account!(messaging_account_id)
   end
 
   # The template token must see this number under the new account, which also proves it can manage that account.
-  def phone_number_listed_under?(account_id)
-    phone_numbers = Whatsapp::FacebookApiClient.new(@whatsapp_channel.template_access_token).fetch_all_phone_numbers(account_id)
+  def phone_number_listed_under?(messaging_account_id)
+    phone_numbers = Whatsapp::FacebookApiClient.new(@whatsapp_channel.template_access_token).fetch_all_phone_numbers(messaging_account_id)
     return true if phone_numbers.any? { |phone| phone['id'] == @whatsapp_channel.provider_config['phone_number_id'].to_s }
 
-    Rails.logger.warn "[WHATSAPP] Business account switch rejected for inbox #{@whatsapp_channel.inbox&.id}: number not under #{account_id}"
+    Rails.logger.warn "[WHATSAPP] Business account switch rejected for inbox #{@whatsapp_channel.inbox&.id}: number not under #{messaging_account_id}"
     false
   rescue RuntimeError => e
     Rails.logger.warn "[WHATSAPP] Business account switch rejected for inbox #{@whatsapp_channel.inbox&.id}: #{e.message}"

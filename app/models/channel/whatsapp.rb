@@ -143,28 +143,28 @@ class Channel::Whatsapp < ApplicationRecord
   delegate :api_headers, to: :provider_service
 
   # Meta can move a number to another Messaging account; its messages webhooks then name the new account in entry.id.
-  def record_webhook_account(account_id)
-    account_id = account_id.to_s
-    return if account_id.blank? || account_id == provider_config['business_account_id'].to_s
-    return if account_id == provider_config['webhook_account_id']
+  def record_webhook_messaging_account(messaging_account_id)
+    messaging_account_id = messaging_account_id.to_s
+    return if messaging_account_id.blank? || messaging_account_id == provider_config['business_account_id'].to_s
+    return if messaging_account_id == provider_config['webhook_messaging_account_id']
 
     with_lock do
-      provider_config['webhook_account_id'] = account_id
+      provider_config['webhook_messaging_account_id'] = messaging_account_id
       save!(validate: false)
     end
   end
 
-  # Callers must first confirm the phone number is listed under webhook_account_id.
+  # Callers must first confirm the phone number is listed under messaging_account_id.
   # Reloads under the lock so config edits made during that check are kept.
-  def adopt_webhook_account!(webhook_account_id)
+  def adopt_webhook_messaging_account!(messaging_account_id)
     with_lock do
-      next false unless provider_config['webhook_account_id'] == webhook_account_id
+      next false unless provider_config['webhook_messaging_account_id'] == messaging_account_id
 
-      previous_account_id = provider_config['business_account_id']
-      provider_config['business_account_id'] = provider_config.delete('webhook_account_id')
+      previous_business_account_id = provider_config['business_account_id']
+      provider_config['business_account_id'] = provider_config.delete('webhook_messaging_account_id')
       save!(validate: false)
       Rails.logger.info("[WHATSAPP] Business account switched for account #{account_id} inbox #{inbox&.id}: " \
-                        "#{previous_account_id} -> #{webhook_account_id}")
+                        "#{previous_business_account_id} -> #{messaging_account_id}")
       true
     end
   end
