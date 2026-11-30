@@ -17,7 +17,7 @@ RSpec.describe Captain::Tools::ResolveConversationTool do
   end
 
   describe 'resolving a conversation' do
-    before { account.enable_features('captain_integration_v2') }
+    before { account.enable_features('captain_integration') }
 
     it 'marks resolved and enqueues an activity message with the reason' do
       tool.perform(tool_context, reason: 'Possible spam')
@@ -109,6 +109,16 @@ RSpec.describe Captain::Tools::ResolveConversationTool do
 
       expect(result).to include('already resolved')
       expect(Conversations::ActivityMessageJob).not_to have_been_enqueued
+    end
+  end
+
+  describe 'when a playground call cannot resolve a conversation' do
+    let(:tool_context) { Struct.new(:state).new({ source: 'playground' }) }
+
+    it 'marks the result as an error for run details' do
+      result = tool.perform(tool_context, reason: 'Possible spam')
+
+      expect(result).to eq('ERROR: Conversation not found')
     end
   end
 end

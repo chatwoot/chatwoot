@@ -1,5 +1,5 @@
 <script setup>
-import { computed, h, reactive, ref } from 'vue';
+import { computed, reactive, ref, toRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useToggle, useElementSize } from '@vueuse/core';
 import { useVuelidate } from '@vuelidate/core';
@@ -14,6 +14,8 @@ import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import Policy from 'dashboard/components/policy.vue';
+import ScenarioToolSuggestions from './ScenarioToolSuggestions.vue';
+import { useScenarioToolSuggestions } from './useScenarioToolSuggestions';
 
 const props = defineProps({
   id: {
@@ -82,6 +84,16 @@ const state = reactive({
   instruction: '',
 });
 
+const {
+  suggestions,
+  isChecking,
+  linkMissingTools,
+  keepSuggestion,
+  keepAllSuggestions,
+  removeSuggestion,
+  resetSuggestions,
+} = useScenarioToolSuggestions(toRef(state, 'instruction'));
+
 const instructionContentRef = ref();
 
 const [isEditing, toggleEditing] = useToggle();
@@ -98,6 +110,7 @@ const startEdit = () => {
     instruction: props.instruction,
     tools: props.tools,
   });
+  resetSuggestions();
   toggleEditing(true);
 };
 
@@ -121,10 +134,16 @@ const descriptionError = computed(() =>
     : ''
 );
 
-const onClickUpdate = () => {
+const onClickUpdate = async () => {
   v$.value.$touch();
   if (v$.value.$invalid) return;
+  if (await linkMissingTools()) return;
   emit('update', { ...state });
+  toggleEditing(false);
+};
+
+const onClickCancel = () => {
+  resetSuggestions();
   toggleEditing(false);
 };
 
@@ -136,12 +155,6 @@ const instructionError = computed(() =>
 
 const LINK_INSTRUCTION_CLASS =
   '[&_a[href^="tool://"]]:text-n-iris-11 [&_a:not([href^="tool://"])]:text-n-slate-12 [&_a]:pointer-events-none [&_a]:cursor-default';
-
-const renderInstruction = instruction => () =>
-  h('p', {
-    class: `text-sm text-n-slate-12 py-4 mb-0 prose prose-sm min-w-0 break-words max-w-none ${LINK_INSTRUCTION_CLASS}`,
-    innerHTML: instruction,
-  });
 </script>
 
 <template>
@@ -213,8 +226,10 @@ const renderInstruction = instruction => () =>
         @click="needsOverlay ? toggleInstructionExpanded() : null"
       >
         <div ref="instructionContentRef">
-          <component
-            :is="renderInstruction(formatMessage(instruction, false))"
+          <p
+            v-dompurify-html:toolLinks="formatMessage(instruction, false)"
+            class="text-sm text-n-slate-12 py-4 mb-0 prose prose-bubble min-w-0 break-words max-w-none"
+            :class="LINK_INSTRUCTION_CLASS"
           />
         </div>
 
@@ -276,17 +291,26 @@ const renderInstruction = instruction => () =>
         :show-character-count="false"
         enable-captain-tools
       />
+      <ScenarioToolSuggestions
+        v-if="suggestions.length"
+        :suggestions="suggestions"
+        @keep="keepSuggestion"
+        @keep-all="keepAllSuggestions"
+        @remove="removeSuggestion"
+      />
       <div class="flex items-center gap-3">
         <Button
           faded
           slate
           sm
           :label="t('CAPTAIN.ASSISTANTS.SCENARIOS.UPDATE.CANCEL')"
-          @click="toggleEditing(false)"
+          @click="onClickCancel"
         />
         <Button
           sm
           :label="t('CAPTAIN.ASSISTANTS.SCENARIOS.UPDATE.UPDATE')"
+          :is-loading="isChecking"
+          :disabled="isChecking"
           @click="onClickUpdate"
         />
       </div>

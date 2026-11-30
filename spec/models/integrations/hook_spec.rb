@@ -9,6 +9,50 @@ RSpec.describe Integrations::Hook do
     it { is_expected.to validate_presence_of(:account_id) }
   end
 
+  describe 'inbox ownership' do
+    let(:account) { create(:account) }
+
+    it 'rejects a nonexistent inbox ID' do
+      missing_inbox_id = create(:inbox, account: account).id + 1
+      record = build(:integrations_hook, :dialogflow, account: account, inbox_id: missing_inbox_id)
+
+      expect(record).not_to be_valid
+      expect(record.errors[:inbox_id]).to include('must belong to the same account as the hook')
+    end
+
+    it 'allows an inbox belonging to the same account' do
+      inbox = create(:inbox, account: account)
+      record = build(:integrations_hook, :dialogflow, account: account, inbox: inbox)
+
+      expect(record).to be_valid
+    end
+
+    it 'rejects an inbox belonging to another account' do
+      record = build(:integrations_hook, :dialogflow, account: account, inbox: create(:inbox))
+
+      expect(record).not_to be_valid
+      expect(record.errors[:inbox_id]).to include('must belong to the same account as the hook')
+    end
+
+    it 'rejects new disabled hooks with a foreign inbox' do
+      record = build(:integrations_hook, :dialogflow, account: account, inbox: create(:inbox), status: :disabled)
+
+      expect(record).not_to be_valid
+      expect(record.errors[:inbox_id]).to include('must belong to the same account as the hook')
+    end
+
+    it 'preserves account integrations without an inbox' do
+      expect(build(:integrations_hook, account: account, inbox: nil)).to be_valid
+    end
+
+    it 'still requires an inbox for Dialogflow' do
+      record = build(:integrations_hook, :dialogflow, account: account, inbox: nil)
+
+      expect(record).not_to be_valid
+      expect(record.errors[:inbox_id]).to include("can't be blank")
+    end
+  end
+
   describe 'associations' do
     it { is_expected.to belong_to(:account) }
   end
@@ -31,19 +75,50 @@ RSpec.describe Integrations::Hook do
     end
   end
 
+  describe 'Shopify shop identity' do
+    let(:account) { create(:account) }
+
+    before do
+      InstallationConfig.where(name: 'ENABLE_SHOPIFY_INTEGRATION').first_or_initialize.update!(value: true)
+      account.enable_features!('shopify_integration')
+    end
+
+    it 'normalizes the shop domain before validation' do
+      hook = create(:integrations_hook, :shopify, account: account, reference_id: 'My-Store.MyShopify.Com')
+
+      expect(hook.reference_id).to eq('my-store.myshopify.com')
+    end
+
+    it 'rejects invalid shop domains' do
+      hook = build(:integrations_hook, :shopify, account: account, reference_id: 'example.com')
+
+      expect(hook).not_to be_valid
+      expect(hook.errors[:reference_id]).to be_present
+    end
+
+    it 'enforces global case-insensitive shop uniqueness across accounts' do
+      create(:integrations_hook, :shopify, account: account, reference_id: 'my-store.myshopify.com')
+      second_account = create(:account)
+      second_account.enable_features!('shopify_integration')
+
+      duplicate_hook = build(
+        :integrations_hook,
+        :shopify,
+        account: second_account,
+        reference_id: 'MY-STORE.MYSHOPIFY.COM'
+      )
+
+      expect(duplicate_hook).not_to be_valid
+      expect(duplicate_hook.errors[:reference_id]).to include('has already been taken')
+    end
+  end
+
   describe 'scopes' do
     let(:account) { create(:account) }
     let(:inbox) { create(:inbox, account: account) }
     let!(:account_hook) { create(:integrations_hook, account: account, app_id: 'webhook') }
     let!(:inbox_hook) do
-      create(:integrations_hook,
-             account: account,
-             app_id: 'dialogflow',
-             inbox: inbox,
-             settings: {
-               project_id: 'test-project',
-               credentials: { type: 'service_account' }
-             })
+      create(:integrations_hook, :dialogflow, account: account, inbox: inbox)
     end
 
     it 'returns account hooks' do
@@ -140,10 +215,9 @@ RSpec.describe Integrations::Hook do
 
     it 'skips validation when an enabled openai hook is saved without changing the api key' do
       allow(Integrations::Openai::KeyValidator).to receive(:valid?).and_return(true)
-      hook = create(:integrations_hook, :openai, account: account, settings: { 'api_key' => 'sk-good', 'label_suggestion' => false })
+      hook = create(:integrations_hook, :openai, account: account, settings: { 'api_key' => 'sk-good' })
 
       allow(Integrations::Openai::KeyValidator).to receive(:valid?).and_return(false)
-      hook.settings['label_suggestion'] = true
 
       expect(hook.save).to be true
     end
@@ -175,6 +249,35 @@ RSpec.describe Integrations::Hook do
       hook = build(:integrations_hook, account: account, app_id: 'slack')
 
       expect(hook).to be_valid
+    end
+  end
+
+  describe 'google translate credential validation' do
+    let!(:hook) do
+      allow(Integrations::GoogleTranslate::CredentialsValidator).to receive(:valid?).and_return(true)
+      create(:integrations_hook, :google_translate)
+    end
+
+    it 'rejects a broken key saved on an existing hook' do
+      allow(Integrations::GoogleTranslate::CredentialsValidator).to receive(:valid?).and_return(false)
+
+      expect(hook.update(settings: { project_id: 'test', credentials: { 'private_key' => 'sample' } })).to be(false)
+      expect(hook.errors[:base]).to include(I18n.t('errors.google_translate.invalid_credentials'))
+    end
+
+    it 'does not call Google when disabling a hook' do
+      expect(Integrations::GoogleTranslate::CredentialsValidator).not_to receive(:valid?)
+
+      hook.update!(status: :disabled)
+    end
+
+    it 'rejects enabling a hook with unsupported stored credentials' do
+      allow(Integrations::GoogleTranslate::CredentialsValidator).to receive(:valid?).and_call_original
+      hook.update!(status: :disabled)
+      hook.update_columns(settings: hook.settings.merge('credentials' => {})) # rubocop:disable Rails/SkipsModelValidations
+
+      expect(hook.update(status: :enabled)).to be(false)
+      expect(hook.reload).to be_disabled
     end
   end
 

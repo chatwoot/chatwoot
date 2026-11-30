@@ -3,6 +3,43 @@ require 'rails_helper'
 RSpec.describe 'Conversation Messages API', type: :request do
   let!(:account) { create(:account) }
 
+  describe 'translating a message with Google' do
+    let(:admin) { create(:user, account: account, role: :administrator) }
+    let(:conversation) { create(:conversation, account: account) }
+    let(:message) { create(:message, account: account, conversation: conversation, content: 'Hello') }
+    let(:hook) { create(:integrations_hook, :google_translate, account: account) }
+    let(:client_class) { Google::Cloud::Translate::V3::TranslationService::Client }
+    let(:client) { instance_double(client_class, translate_text: translation) }
+    let(:translation) { Google::Cloud::Translate::V3::TranslateTextResponse.new(translations: [{ translated_text: 'Bonjour' }]) }
+    let(:path) { translate_api_v1_account_conversation_message_url(account_id: account.id, conversation_id: conversation.display_id, id: message.id) }
+
+    before do
+      account.update!(translation_provider: 'google_translate')
+      allow(Integrations::GoogleTranslate::CredentialsValidator).to receive(:valid?).and_return(true)
+      allow(client_class).to receive(:new).and_return(client)
+    end
+
+    it 'translates a message when the hook has a service account key' do
+      hook
+
+      post path, params: { target_language: 'fr' }, headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(message.reload.translations).to eq('fr' => 'Bonjour')
+    end
+
+    it 'rejects an unsupported token URL on a stored credential before opening the client' do
+      credentials = hook.settings.fetch('credentials').merge('token_uri' => 'https://example.test/token')
+      hook.update_columns(settings: hook.settings.merge('credentials' => credentials)) # rubocop:disable Rails/SkipsModelValidations
+
+      post path, params: { target_language: 'fr' }, headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('errors.google_translate.invalid_credentials'))
+      expect(client_class).not_to have_received(:new)
+    end
+  end
+
   describe 'POST /api/v1/accounts/{account.id}/conversations/<id>/messages' do
     let!(:inbox) { create(:inbox, account: account) }
     let!(:conversation) { create(:conversation, inbox: inbox, account: account) }
@@ -98,10 +135,104 @@ RSpec.describe 'Conversation Messages API', type: :request do
         expect(conversation.messages.last.attachments.first.file_type).to eq('image')
       end
 
+      context 'when forwarding an email' do
+        let(:inbox) { create(:channel_email, account: account).inbox }
+        let(:forwarded_message) { create(:message, conversation: conversation, account: account, message_type: :incoming) }
+        let(:forwarded_attachment) do
+          attachment = forwarded_message.attachments.new(account_id: account.id, file_type: :image)
+          attachment.file.attach(io: Rails.root.join('spec/assets/avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+          attachment.save!
+          attachment
+        end
+
+        it 'creates the forward with the edited html, recipients and reused attachments' do
+          params = {
+            content: 'Please handle this',
+            to_emails: 'vendor@example.com',
+            email_html_content: '<p>Please handle this</p><p>Edited body</p>',
+            content_attributes: { forwarded_message_id: forwarded_message.id }.to_json,
+            forwarded_attachment_ids: [forwarded_attachment.id]
+          }
+
+          post api_v1_account_conversation_messages_url(account_id: account.id, conversation_id: conversation.display_id),
+               params: params,
+               headers: agent.create_new_auth_token
+
+          expect(response).to have_http_status(:success)
+          forward = conversation.messages.outgoing.last
+          expect(forward.content).to eq('Please handle this')
+          expect(forward.content_attributes['forwarded_message_id']).to eq(forwarded_message.id)
+          expect(forward.content_attributes['to_emails']).to eq(['vendor@example.com'])
+          expect(forward.content_attributes.dig('email', 'html_content', 'reply')).to eq('<p>Please handle this</p><p>Edited body</p>')
+          expect(forward.attachments.map { |attachment| attachment.file.blob }).to eq([forwarded_attachment.file.blob])
+        end
+
+        it 'rejects a forwarded message that belongs to another conversation' do
+          other_message = create(:message, account: account)
+
+          post api_v1_account_conversation_messages_url(account_id: account.id, conversation_id: conversation.display_id),
+               params: { content: 'Please handle this', content_attributes: { forwarded_message_id: other_message.id } },
+               headers: agent.create_new_auth_token,
+               as: :json
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response.parsed_body['error']).to include('Couldn\'t find Message')
+          expect(conversation.messages.outgoing).to be_empty
+        end
+
+        it 'rejects a forward without a recipient' do
+          post api_v1_account_conversation_messages_url(account_id: account.id, conversation_id: conversation.display_id),
+               params: { content: 'Please handle this', content_attributes: { forwarded_message_id: forwarded_message.id } },
+               headers: agent.create_new_auth_token,
+               as: :json
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response.parsed_body['error']).to eq('Forwarded emails need a recipient')
+          expect(conversation.messages.outgoing).to be_empty
+        end
+      end
+
+      context 'when message_type is not a message type name' do
+        [0, 1, 2, 3, '0', 'unknown'].each do |message_type|
+          it "rejects message_type #{message_type.inspect}" do
+            post api_v1_account_conversation_messages_url(account_id: account.id, conversation_id: conversation.display_id),
+                 params: { content: 'test-message', message_type: message_type },
+                 headers: agent.create_new_auth_token,
+                 as: :json
+
+            expect(response).to have_http_status(:unprocessable_entity)
+            expect(response.parsed_body['error']).to eq('Message type is not supported')
+            expect(conversation.messages.count).to eq(0)
+          end
+        end
+
+        it 'still creates an outgoing message when message_type is given by name' do
+          post api_v1_account_conversation_messages_url(account_id: account.id, conversation_id: conversation.display_id),
+               params: { content: 'test-message', message_type: 'outgoing' },
+               headers: agent.create_new_auth_token,
+               as: :json
+
+          expect(response).to have_http_status(:success)
+          message = conversation.messages.last
+          expect(message.message_type).to eq('outgoing')
+          expect(message.sender).to eq(agent)
+        end
+      end
+
       context 'when api inbox' do
         let(:api_channel) { create(:channel_api, account: account) }
         let(:api_inbox) { create(:inbox, channel: api_channel, account: account) }
         let(:conversation) { create(:conversation, inbox: api_inbox, account: account) }
+
+        it 'rejects an incoming message when message_type is an integer' do
+          post api_v1_account_conversation_messages_url(account_id: account.id, conversation_id: conversation.display_id),
+               params: { content: 'test-message', message_type: 0 },
+               headers: agent.create_new_auth_token,
+               as: :json
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(conversation.messages.count).to eq(0)
+        end
 
         it 'reopens the conversation with new incoming message' do
           create(:message, conversation: conversation, account: account)
@@ -149,7 +280,7 @@ RSpec.describe 'Conversation Messages API', type: :request do
 
       it 'creates a new outgoing input select message' do
         create(:agent_bot_inbox, inbox: inbox, agent_bot: agent_bot)
-        select_item1 = build(:bot_message_select)
+        select_item1 = build(:bot_message_select).merge(description: 'First option description')
         select_item2 = build(:bot_message_select)
         params = { content_type: 'input_select', content_attributes: { items: [select_item1, select_item2] } }
 
@@ -162,6 +293,7 @@ RSpec.describe 'Conversation Messages API', type: :request do
         expect(conversation.messages.count).to eq(1)
         expect(conversation.messages.first.content_type).to eq(params[:content_type])
         expect(conversation.messages.first.content).to be_nil
+        expect(conversation.messages.first.content_attributes['items'].first['description']).to eq('First option description')
       end
 
       it 'creates a new outgoing cards message' do
@@ -240,6 +372,16 @@ RSpec.describe 'Conversation Messages API', type: :request do
         expect(message.reload.content_attributes['bcc_emails']).to be_nil
       end
 
+      it 'keeps the forward marker on a deleted forwarded email' do
+        message.update!(content_attributes: { forwarded_message_id: 1, to_emails: ['vendor@example.com'] })
+
+        delete "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/messages/#{message.id}",
+               headers: agent.create_new_auth_token,
+               as: :json
+
+        expect(message.reload.content_attributes).to eq('forwarded_message_id' => 1, 'deleted' => true)
+      end
+
       it 'deletes interactive messages' do
         interactive_message = create(
           :message, message_type: :outgoing, content: 'test', content_type: 'input_select',
@@ -274,7 +416,9 @@ RSpec.describe 'Conversation Messages API', type: :request do
   end
 
   describe 'POST /api/v1/accounts/{account.id}/conversations/:conversation_id/messages/:id/retry' do
-    let(:message) { create(:message, account: account, status: :failed, content_attributes: { external_error: 'error' }) }
+    let(:message) do
+      create(:message, account: account, status: :failed, content_attributes: { external_error: 'error', to_emails: ['vendor@example.com'] })
+    end
 
     context 'when it is an unauthenticated user' do
       it 'returns unauthorized' do
@@ -290,14 +434,15 @@ RSpec.describe 'Conversation Messages API', type: :request do
         create(:inbox_member, inbox: message.conversation.inbox, user: agent)
       end
 
-      it 'retries the message' do
+      it 'retries the message and keeps its delivery details' do
         post "/api/v1/accounts/#{account.id}/conversations/#{message.conversation.display_id}/messages/#{message.id}/retry",
              headers: agent.create_new_auth_token,
              as: :json
 
         expect(response).to have_http_status(:success)
         expect(message.reload.status).to eq('sent')
-        expect(message.reload.content_attributes['external_error']).to be_nil
+        expect(message.content_attributes['external_error']).to be_nil
+        expect(message.content_attributes['to_emails']).to eq(['vendor@example.com'])
       end
     end
 

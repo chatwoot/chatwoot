@@ -7,7 +7,7 @@
       "404": "There are no active conversations in this group."
     },
     "FAILED_TO_SEND": "Failed to send",
-    "FETCH_ERROR": "Couldn't load conversations. Please try again.",
+    "FETCH_ERROR": "Učitavanje razgovora nije uspjelo. Pokušajte ponovno.",
     "TAB_HEADING": "Conversations",
     "MENTION_HEADING": "Mentions",
     "UNATTENDED_HEADING": "Unattended",
@@ -45,12 +45,10 @@
     },
     "CHAT_TIME_STAMP": {
       "CREATED": {
-        "LATEST": "Created",
         "OLDEST": "Kreirano:"
       },
       "LAST_ACTIVITY": {
-        "NOT_ACTIVE": "Zadnja aktivnost:",
-        "ACTIVE": "Zadnja aktivnost"
+        "NOT_ACTIVE": "Zadnja aktivnost:"
       }
     },
     "SORT_ORDER_ITEMS": {
@@ -82,7 +80,7 @@
         "TEXT": "Priority: Highest first, Created: Oldest first"
       },
       "unread": {
-        "TEXT": "Unread Count: Highest first"
+        "TEXT": "Broj nepročitanih: od najvećeg"
       }
     },
     "ATTACHMENTS": {
