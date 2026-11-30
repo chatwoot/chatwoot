@@ -692,6 +692,19 @@
       "DESCRIPTION": "Veja suas faturas anteriores, edite seus detalhes de cobrança, ou cancele sua assinatura.",
       "BUTTON_TXT": "Ir para o portal de cobrança"
     },
+    "LEGAL_COMPLIANCE": {
+      "TITLE": "Jurídico e Conformidade",
+      "DPA": {
+        "TITLE": "Acordo de Tratamento de Dados (DPA)",
+        "DESCRIPTION": "Assine um Acordo de Tratamento de Dados entre sua organização e o Chatwoot.",
+        "BUTTON_TXT": "Assinar DPA"
+      },
+      "TRUST_CENTER": {
+        "TITLE": "Segurança e Conformidade",
+        "DESCRIPTION": "Consulte nossas práticas de segurança e a documentação de conformidade.",
+        "BUTTON_TXT": "Central de Confiança"
+      }
+    },
     "CAPTAIN": {
       "TITLE": "Captain",
       "DESCRIPTION": "Gerenciar uso e créditos para o Captain AI.",
