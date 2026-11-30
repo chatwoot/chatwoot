@@ -2,210 +2,178 @@ require 'rails_helper'
 
 # Checks one rule:
 #
-#   A session that did not pass identity validation never changes a contact that another session verified.
+#   A session that did not pass identity validation does not change who a contact is, or where its email goes,
+#   once another session of the contact is verified.
 #
-# The rule has three parts. Such a session cannot write the contact's details, cannot add its own details
-# when it joins the contact, and cannot merge the contact into another one.
-#
-# The examples cover these dimensions:
-#   - whether the session is verified, and whether another session of the contact is verified
-#   - each detail a session can send
-#   - each detail that can match a visitor to the contact, or the contact to another one
-# A combination the rule allows keeps the behaviour it had before the rule.
+# The rule has three parts. Such a session does not write the contact's identifier or email, does not fill them
+# when it joins the contact, and does not merge the contact into another one. Everything else works as before.
 describe ContactIdentifyAction do
   let(:account) { create(:account) }
   # A web widget inbox that does not require identity validation
   let(:inbox) { create(:inbox, account: account) }
-  let(:owner_details) do
-    { identifier: 'customer-1', name: 'Customer', email: 'customer@test.com', phone_number: '+14155550100',
-      custom_attributes: { 'plan' => 'pro' }, additional_attributes: { 'city' => 'Kochi' } }
+  let!(:owner) do
+    create(:contact, account: account, identifier: 'customer-1', name: 'Customer', email: 'customer@test.com', phone_number: '+14155550100')
   end
-  let!(:owner) { create(:contact, account: account, **owner_details) }
 
   def identify(contact, session, params)
     described_class.new(contact: contact, contact_inbox: session, params: params).perform
   end
 
-  def details_of(contact)
-    contact.reload.attributes.slice('identifier', 'name', 'email', 'phone_number', 'custom_attributes', 'additional_attributes').symbolize_keys
-  end
-
-  # Each detail a session can send, with the value the contact holds after an allowed write
+  # Each detail a session can send, the value the contact holds after the write, and whether the rule locks it
   writes = {
-    name: [{ name: 'Visitor' }, 'Visitor'],
-    email: [{ email: 'visitor@test.com' }, 'visitor@test.com'],
-    phone_number: [{ phone_number: '+14155550101' }, '+14155550101'],
-    identifier: [{ identifier: 'visitor-1' }, 'visitor-1'],
-    custom_attributes: [{ custom_attributes: { plan: 'free' } }, { 'plan' => 'free' }],
-    additional_attributes: [{ additional_attributes: { city: 'Pune' } }, { 'city' => 'Pune' }]
+    identifier: ['visitor-1', 'visitor-1', true],
+    email: ['visitor@test.com', 'visitor@test.com', true],
+    name: ['Visitor', 'Visitor', false],
+    phone_number: ['+14155550101', '+14155550101', false],
+    custom_attributes: [{ plan: 'free' }, { 'plan' => 'free' }, false],
+    additional_attributes: [{ city: 'Pune' }, { 'city' => 'Pune' }, false]
   }
 
   describe 'a write from a session that belongs to the contact' do
-    [true, false].each do |session_verified|
-      [true, false].each do |another_session_verified|
-        may_write = session_verified || !another_session_verified
+    [true, false].product([true, false]).each do |session_verified, another_verified|
+      writes.each do |attribute, (value, stored_value, lockable)|
+        locked = lockable && another_verified && !session_verified
 
-        context "when the session is #{session_verified ? 'verified' : 'not verified'} " \
-                "and #{another_session_verified ? 'another session is verified' : 'no other session is verified'}" do
-          let!(:session) { create(:contact_inbox, contact: owner, inbox: inbox, hmac_verified: session_verified) }
+        it "#{locked ? 'keeps' : 'changes'} #{attribute} when session verified is #{session_verified} " \
+           "and another session verified is #{another_verified}" do
+          session = create(:contact_inbox, contact: owner, inbox: inbox, hmac_verified: session_verified)
+          create(:contact_inbox, contact: owner, inbox: inbox, hmac_verified: another_verified)
+          original_value = owner[attribute]
 
-          before { create(:contact_inbox, contact: owner, inbox: inbox, hmac_verified: another_session_verified) }
+          identify(owner, session, { attribute => value })
 
-          writes.each do |attribute, (params, stored_value)|
-            if may_write
-              it "changes #{attribute}" do
-                identify(owner, session, params)
-
-                expect(owner.reload.public_send(attribute)).to eq stored_value
-              end
-            else
-              it "leaves the contact as it is when the request sends #{attribute}" do
-                expect { identify(owner, session, params) }.not_to(change { owner.reload.attributes })
-              end
-            end
-          end
-
-          it "#{may_write ? 'fetches' : 'does not fetch'} an avatar" do
-            expectation = may_write ? :to : :not_to
-            expect(Avatar::AvatarFromUrlJob).public_send(expectation, receive(:perform_later))
-
-            identify(owner, session, { avatar_url: 'https://chatwoot-assets.local/sample.png' })
-          end
+          expect(owner.reload[attribute]).to eq(locked ? original_value : stored_value)
         end
       end
     end
-  end
 
-  describe 'a write when the verified session is on another inbox' do
-    let!(:session) { create(:contact_inbox, contact: owner, inbox: inbox) }
+    it 'keeps the email when the verified session is on another inbox' do
+      session = create(:contact_inbox, contact: owner, inbox: inbox)
+      create(:contact_inbox, contact: owner, inbox: create(:channel_api, account: account).inbox, hmac_verified: true)
 
-    before { create(:contact_inbox, contact: owner, inbox: create(:channel_api, account: account).inbox, hmac_verified: true) }
+      identify(owner, session, { email: 'visitor@test.com' })
 
-    it 'leaves the contact as it is' do
-      expect { identify(owner, session, { name: 'Visitor', email: 'visitor@test.com' }) }.not_to(change { owner.reload.attributes })
+      expect(owner.reload.email).to eq 'customer@test.com'
+    end
+
+    it 'keeps a blank email blank' do
+      owner.update!(email: nil)
+      session = create(:contact_inbox, contact: owner, inbox: inbox)
+      create(:contact_inbox, contact: owner, inbox: inbox, hmac_verified: true)
+
+      identify(owner, session, { email: 'visitor@test.com' })
+
+      expect(owner.reload.email).to be_nil
     end
   end
 
   describe 'a visitor who joins the contact' do
-    let!(:visitor) do
-      create(:contact, account: account, name: 'Visitor', custom_attributes: { 'seat' => '12A' }, additional_attributes: { 'browser' => 'Firefox' })
-    end
+    let!(:visitor) { create(:contact, account: account, custom_attributes: { 'seat' => '12A' }) }
     let!(:session) { create(:contact_inbox, contact: visitor, inbox: inbox) }
-    let(:typed_details) { { name: 'Typed name', custom_attributes: { plan: 'free' } } }
 
-    # Each detail that can match the visitor to the contact
-    match_routes = {
+    {
       email: { email: 'customer@test.com' },
       phone_number: { phone_number: '+14155550100' },
       identifier: { identifier: 'customer-1' }
-    }
+    }.each do |route, matching_detail|
+      it "joins by #{route} and adds its other details" do
+        create(:contact_inbox, contact: owner, inbox: inbox, hmac_verified: true)
 
-    match_routes.each do |route, matching_detail|
-      context "when the visitor matches a contact with a verified session by #{route}" do
-        before { create(:contact_inbox, contact: owner, inbox: inbox, hmac_verified: true) }
+        result = identify(visitor, session, matching_detail.merge(name: 'Typed name'))
 
-        it 'joins the contact and adds none of its details' do
-          result = identify(visitor, session, matching_detail.merge(typed_details))
-
-          expect(result.id).to eq owner.id
-          expect(session.reload.contact_id).to eq owner.id
-          expect(Contact.exists?(visitor.id)).to be(false)
-          expect(details_of(owner)).to eq owner_details
-        end
-      end
-
-      context "when the visitor matches a contact with no verified session by #{route}" do
-        it 'joins the contact and adds its details' do
-          result = identify(visitor, session, matching_detail.merge(typed_details))
-
-          expect(result.id).to eq owner.id
-          expect(Contact.exists?(visitor.id)).to be(false)
-          expect(details_of(owner)).to eq owner_details.merge(
-            name: 'Typed name', custom_attributes: { 'plan' => 'free', 'seat' => '12A' },
-            additional_attributes: { 'city' => 'Kochi', 'browser' => 'Firefox' }
-          )
-        end
+        expect(result.id).to eq owner.id
+        expect(session.reload.contact_id).to eq owner.id
+        expect(owner.reload).to have_attributes(identifier: 'customer-1', email: 'customer@test.com', name: 'Typed name',
+                                                custom_attributes: { 'seat' => '12A' })
       end
     end
 
-    context 'when the session is verified and matches a contact with a verified session by identifier' do
-      before do
-        session.update!(hmac_verified: true)
-        create(:contact_inbox, contact: owner, inbox: inbox, hmac_verified: true)
-      end
+    [true, false].each do |owner_verified|
+      it "#{owner_verified ? 'does not fill' : 'fills'} a blank email when a session of the contact verified is #{owner_verified}" do
+        owner.update!(email: nil)
+        visitor.update!(email: 'visitor@test.com')
+        create(:contact_inbox, contact: owner, inbox: inbox, hmac_verified: owner_verified)
 
-      it 'joins the contact and adds its details' do
-        identify(visitor, session, { identifier: 'customer-1' }.merge(typed_details))
+        identify(visitor, session, { phone_number: '+14155550100' })
 
-        expect(details_of(owner)).to include(name: 'Typed name', custom_attributes: { 'plan' => 'free', 'seat' => '12A' })
+        expect(session.reload.contact_id).to eq owner.id
+        expect(owner.reload.email).to eq(owner_verified ? nil : 'visitor@test.com')
       end
+    end
+
+    it 'fills a blank email when the joining session is verified' do
+      owner.update!(email: nil)
+      visitor.update!(email: 'visitor@test.com')
+      session.update!(hmac_verified: true)
+
+      identify(visitor, session, { identifier: 'customer-1' })
+
+      expect(owner.reload.email).to eq 'visitor@test.com'
+    end
+
+    it 'does not merge the contact into another one in the same request' do
+      create(:contact_inbox, contact: owner, inbox: inbox, hmac_verified: true)
+      other = create(:contact, account: account, phone_number: '+14155550103')
+
+      result = identify(visitor, session, { email: 'customer@test.com', phone_number: '+14155550103' })
+
+      expect(result.id).to eq owner.id
+      expect(owner.reload.phone_number).to eq '+14155550100'
+      expect(other.reload.phone_number).to eq '+14155550103'
     end
   end
 
   describe 'a session that belongs to the contact and matches another contact' do
-    # Each detail that can match the session's contact to another contact
-    merge_routes = {
-      email: { email: 'other@test.com' },
-      phone_number: { phone_number: '+14155550103' },
-      identifier: { identifier: 'customer-2' }
-    }
+    {
+      email: 'other@test.com',
+      phone_number: '+14155550103',
+      identifier: 'customer-2'
+    }.each do |route, value|
+      context "when it matches by #{route}" do
+        let!(:other) { create(:contact, { route => value }.merge(account: account)) }
+        let!(:session) { create(:contact_inbox, contact: owner, inbox: inbox) }
 
-    merge_routes.each do |route, params|
-      context "when the request matches another contact by #{route}" do
-        let!(:other) { create(:contact, account: account, name: 'Other', **params) }
-
-        it 'keeps both contacts as they are when the session is not verified and another session is verified' do
-          session = create(:contact_inbox, contact: owner, inbox: inbox)
+        it 'keeps both contacts when another session is verified' do
           create(:contact_inbox, contact: owner, inbox: inbox, hmac_verified: true)
-
           rows_before = [owner.reload.attributes, other.reload.attributes]
 
-          identify(owner, session, params)
+          identify(owner, session, { route => value })
 
           expect([owner.reload.attributes, other.reload.attributes]).to eq rows_before
           expect(session.reload.contact_id).to eq owner.id
         end
 
-        it 'merges the contact into the other one when the session is verified' do
-          session = create(:contact_inbox, contact: owner, inbox: inbox, hmac_verified: true)
+        it 'still stores the name when another session is verified' do
+          create(:contact_inbox, contact: owner, inbox: inbox, hmac_verified: true)
 
-          result = identify(owner, session, params)
+          identify(owner, session, { route => value }.merge(name: 'Typed name'))
 
-          expect(result.id).to eq other.id
-          expect(Contact.exists?(owner.id)).to be(false)
+          expect(owner.reload.name).to eq 'Typed name'
         end
 
-        it 'merges the contact into the other one when no session is verified' do
-          session = create(:contact_inbox, contact: owner, inbox: inbox)
-
-          result = identify(owner, session, params)
-
-          expect(result.id).to eq other.id
+        it 'merges the contacts when no session is verified' do
+          expect(identify(owner, session, { route => value }).id).to eq other.id
           expect(Contact.exists?(owner.id)).to be(false)
         end
       end
     end
+
+    it 'merges the contacts when the session is verified' do
+      other = create(:contact, account: account, email: 'other@test.com')
+      session = create(:contact_inbox, contact: owner, inbox: inbox, hmac_verified: true)
+
+      expect(identify(owner, session, { email: 'other@test.com' }).id).to eq other.id
+    end
   end
 
-  describe 'a visitor who joins, then writes, then matches another contact' do
-    let!(:visitor) { create(:contact, account: account, name: 'Visitor') }
-    let!(:session) { create(:contact_inbox, contact: visitor, inbox: inbox) }
-    let!(:other) { create(:contact, account: account, name: 'Other', phone_number: '+14155550103') }
+  it 'keeps the name when a session sends the email of its own contact and the caller retains names' do
+    owner.update!(identifier: nil)
+    create(:contact_inbox, contact: owner, inbox: inbox, hmac_verified: true)
+    session = create(:contact_inbox, contact: owner, inbox: inbox)
 
-    before { create(:contact_inbox, contact: owner, inbox: inbox, hmac_verified: true) }
+    described_class.new(contact: owner, contact_inbox: session, params: { email: 'customer@test.com', name: 'Typed name' },
+                        retain_original_contact_name: true).perform
 
-    it 'leaves the contact with a verified session as it was after every step' do
-      joined = identify(visitor, session, { email: 'customer@test.com', name: 'Typed name' })
-      expect(joined.id).to eq owner.id
-      expect(details_of(owner)).to eq owner_details
-
-      identify(joined, session.reload, { email: 'visitor@test.com', name: 'Typed name', custom_attributes: { plan: 'free' } })
-      expect(details_of(owner)).to eq owner_details
-
-      result = identify(owner.reload, session.reload, { phone_number: '+14155550103' })
-      expect(result.id).to eq owner.id
-      expect(details_of(owner)).to eq owner_details
-      expect(other.reload).to have_attributes(name: 'Other', phone_number: '+14155550103', identifier: nil)
-    end
+    expect(owner.reload.name).to eq 'Customer'
   end
 end

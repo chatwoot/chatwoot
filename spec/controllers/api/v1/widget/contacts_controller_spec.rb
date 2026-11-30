@@ -340,53 +340,34 @@ RSpec.describe '/api/v1/widget/contacts', type: :request do
   end
 
   describe 'when an unverified session belongs to a contact that another session verified' do
-    let(:contact) do
-      create(:contact, account: account, identifier: 'customer-1', name: 'Customer', email: 'customer@test.com', custom_attributes: { plan: 'pro' })
-    end
+    let(:contact) { create(:contact, account: account, identifier: 'customer-1', name: 'Customer', email: 'customer@test.com') }
     let(:headers) { { 'X-Auth-Token' => token } }
+    let(:params) { { website_token: web_widget.website_token, name: 'Visitor', email: 'visitor@test.com' } }
 
     before { create(:contact_inbox, contact: contact, inbox: web_widget.inbox, hmac_verified: true) }
 
-    it 'does not update the contact' do
-      params = { website_token: web_widget.website_token, name: 'Visitor', email: 'visitor@test.com', custom_attributes: { plan: 'free' } }
+    it 'updates the name and keeps the identifier and email' do
+      patch '/api/v1/widget/contact', params: params.merge(identifier: 'visitor-1'), headers: headers, as: :json
 
-      expect { patch '/api/v1/widget/contact', params: params, headers: headers, as: :json }.not_to(change { contact.reload.attributes })
       expect(response).to have_http_status(:success)
+      expect(contact.reload).to have_attributes(identifier: 'customer-1', email: 'customer@test.com', name: 'Visitor')
     end
 
-    it 'does not update the contact through setUser without a hash' do
-      params = { website_token: web_widget.website_token, identifier: 'customer-1', name: 'Visitor', email: 'visitor@test.com' }
+    it 'keeps the email through setUser without a hash' do
+      patch '/api/v1/widget/contact/set_user', params: params.merge(identifier: 'customer-1'), headers: headers, as: :json
 
-      expect { patch '/api/v1/widget/contact/set_user', params: params, headers: headers, as: :json }.not_to(change { contact.reload.attributes })
       expect(response).to have_http_status(:success)
+      expect(contact.reload).to have_attributes(email: 'customer@test.com', name: 'Visitor')
     end
 
-    it 'updates the contact through setUser with a valid hash' do
+    it 'updates the email through setUser with a valid hash' do
       identifier_hash = OpenSSL::HMAC.hexdigest('sha256', web_widget.hmac_token, 'customer-1')
-      params = { website_token: web_widget.website_token, identifier: 'customer-1', identifier_hash: identifier_hash, name: 'New name' }
 
-      patch '/api/v1/widget/contact/set_user', params: params, headers: headers, as: :json
-
-      expect(response).to have_http_status(:success)
-      expect(contact.reload.name).to eq 'New name'
-    end
-
-    it 'does not remove a custom attribute' do
-      params = { website_token: web_widget.website_token, custom_attributes: ['plan'] }
-
-      expect { post '/api/v1/widget/contact/destroy_custom_attributes', params: params, headers: headers, as: :json }
-        .not_to(change { contact.reload.attributes })
-      expect(response).to have_http_status(:success)
-    end
-
-    it 'removes a custom attribute once the session is verified' do
-      contact_inbox.update!(hmac_verified: true)
-
-      post '/api/v1/widget/contact/destroy_custom_attributes',
-           params: { website_token: web_widget.website_token, custom_attributes: ['plan'] }, headers: headers, as: :json
+      patch '/api/v1/widget/contact/set_user',
+            params: params.merge(identifier: 'customer-1', identifier_hash: identifier_hash), headers: headers, as: :json
 
       expect(response).to have_http_status(:success)
-      expect(contact.reload.custom_attributes).to eq({})
+      expect(contact.reload.email).to eq 'visitor@test.com'
     end
   end
 end

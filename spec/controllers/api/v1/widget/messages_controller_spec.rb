@@ -407,8 +407,8 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
     end
 
     context 'when the session belongs to a contact that another session verified' do
-      it 'stores the submitted email on the message and does not change the contact' do
-        contact.update!(identifier: 'customer-1', name: 'Customer', email: 'customer@test.com')
+      it 'stores the submitted email on the message and keeps the email of the contact' do
+        contact.update!(identifier: 'customer-1', email: 'customer@test.com')
         create(:contact_inbox, contact: contact, inbox: web_widget.inbox, hmac_verified: true)
         message = create(:message, content_type: 'input_email', account: account, inbox: web_widget.inbox, conversation: conversation)
 
@@ -419,7 +419,7 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
 
         expect(response).to have_http_status(:success)
         expect(message.reload.submitted_email).to eq 'visitor@test.com'
-        expect(contact.reload).to have_attributes(identifier: 'customer-1', name: 'Customer', email: 'customer@test.com')
+        expect(contact.reload.email).to eq 'customer@test.com'
       end
     end
 

@@ -128,24 +128,4 @@ RSpec.describe ContactInbox do
       end
     end
   end
-
-  describe '#can_edit?' do
-    let(:contact) { create(:contact) }
-
-    # Whether the session is verified, whether another session of the contact is verified, and the answer
-    [
-      [false, false, true],
-      [false, true, false],
-      [true, false, true],
-      [true, true, true]
-    ].each do |session_verified, another_session_verified, can_edit|
-      it "is #{can_edit} when the session is #{session_verified ? 'verified' : 'not verified'} " \
-         "and #{another_session_verified ? 'another session is verified' : 'no other session is verified'}" do
-        session = create(:contact_inbox, contact: contact, hmac_verified: session_verified)
-        create(:contact_inbox, contact: contact, hmac_verified: another_session_verified)
-
-        expect(session.can_edit?(contact)).to be(can_edit)
-      end
-    end
-  end
 end

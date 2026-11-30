@@ -7,8 +7,11 @@
 
 class ContactIdentifyAction
   include UrlHelper
-  # contact_inbox is the session that sent the request. Its inbox decides whether details alone can merge contacts,
-  # and ContactInbox#can_edit? decides whether it may change a contact.
+
+  # The identifier says who the contact is, and the email is where replies to the contact go
+  IDENTITY_ATTRIBUTES = [:identifier, :email].freeze
+
+  # contact_inbox is the session that sent the request. Its inbox decides whether details alone can merge contacts.
   pattr_initialize [:contact!, :params!, :contact_inbox!, { retain_original_contact_name: false, discard_invalid_attrs: false }]
 
   def perform
@@ -18,7 +21,7 @@ class ContactIdentifyAction
       merge_if_existing_identified_contact
       merge_if_existing_email_contact
       merge_if_existing_phone_number_contact
-      update_contact if contact_inbox.can_edit?(@contact)
+      update_contact
     end
     @contact
   end
@@ -49,9 +52,6 @@ class ContactIdentifyAction
   end
 
   def process_contact_merge(mergee_contact)
-    # Merging removes the session's current contact, which is also a change to it
-    return unless contact_inbox.can_edit?(@contact)
-
     @contact = merge_contact(mergee_contact, @contact)
     @attributes_to_update.delete(:name) if retain_original_contact_name
   end
@@ -76,17 +76,20 @@ class ContactIdentifyAction
 
   def merge_contacts?(existing_contact, key)
     return if existing_contact.blank?
+    return true if can_merge_into?(existing_contact)
 
+    # we will remove attribute from update list
+    @attributes_to_update.delete(key)
+    false
+  end
+
+  def can_merge_into?(existing_contact)
+    # The merged contact takes the identifier and email of the existing one
+    return false if existing_contact != @contact && identity_locked?(@contact)
     return true if params[:identifier].blank? && anonymous_widget_visitor_on_open_inbox?
 
     # we want to prevent merging contacts with different identifiers
-    if existing_contact.identifier.present? && existing_contact.identifier != params[:identifier]
-      # we will remove attribute from update list
-      @attributes_to_update.delete(key)
-      return false
-    end
-
-    true
+    existing_contact.identifier.blank? || existing_contact.identifier == params[:identifier]
   end
 
   # An anonymous widget visitor can join an identified contact by entering its email or phone number.
@@ -113,7 +116,14 @@ class ContactIdentifyAction
     true
   end
 
+  # A session that did not pass identity validation cannot change the identity of a contact that another session verified
+  def identity_locked?(contact)
+    !contact_inbox.hmac_verified? && contact.any_session_verified?
+  end
+
   def update_contact
+    @attributes_to_update -= IDENTITY_ATTRIBUTES if identity_locked?(@contact)
+
     @contact.attributes = params.slice(*@attributes_to_update).reject do |_k, v|
       v.blank?
     end.merge({ custom_attributes: custom_attributes, additional_attributes: additional_attributes })
@@ -139,8 +149,7 @@ class ContactIdentifyAction
       account: account,
       base_contact: base_contact,
       mergee_contact: merge_contact,
-      # The session can join a contact it cannot change, but it must not add its details to that contact
-      keep_base_attributes: !contact_inbox.can_edit?(base_contact)
+      excluded_attributes: identity_locked?(base_contact) ? IDENTITY_ATTRIBUTES : []
     ).perform
   end
 
