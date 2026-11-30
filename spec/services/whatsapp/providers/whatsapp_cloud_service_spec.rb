@@ -508,6 +508,47 @@ describe Whatsapp::Providers::WhatsappCloudService do
         subject.sync_templates
       end
 
+      context 'when the stored business account is not a Messaging account' do
+        let(:not_a_messaging_account) do
+          { error: { message: 'Invalid parameter', type: 'OAuthException', code: 100, error_subcode: 2_388_339 } }
+        end
+
+        before do
+          stub_request(:get, 'https://graph.facebook.com/v14.0/123456789/message_templates')
+            .with(headers: { 'Authorization' => 'Bearer test_key' })
+            .to_return(status: 400, headers: response_headers, body: not_a_messaging_account.to_json)
+        end
+
+        it 'switches to the account its webhooks arrive on and syncs its templates' do
+          whatsapp_channel.record_webhook_account('987654321')
+          stub_request(:get, 'https://graph.facebook.com/v14.0/987654321/message_templates')
+            .with(headers: { 'Authorization' => 'Bearer test_key' })
+            .to_return(status: 200, headers: response_headers, body: { data: [{ id: '1', name: 'moved_template' }] }.to_json)
+
+          subject.sync_templates
+
+          expect(whatsapp_channel.reload.provider_config['business_account_id']).to eq('987654321')
+          expect(whatsapp_channel.message_templates).to eq([{ 'id' => '1', 'name' => 'moved_template' }])
+        end
+
+        it 'keeps the stored account when no other account was recorded' do
+          subject.sync_templates
+
+          expect(whatsapp_channel.reload.provider_config['business_account_id']).to eq('123456789')
+        end
+      end
+
+      it 'keeps the stored business account when templates fail for another reason' do
+        whatsapp_channel.record_webhook_account('987654321')
+        stub_request(:get, 'https://graph.facebook.com/v14.0/123456789/message_templates')
+          .with(headers: { 'Authorization' => 'Bearer test_key' })
+          .to_return(status: 401)
+
+        subject.sync_templates
+
+        expect(whatsapp_channel.reload.provider_config).to include('business_account_id' => '123456789', 'webhook_account_id' => '987654321')
+      end
+
       it 'updates message_templates_last_updated even when template request fails' do
         stub_request(:get, 'https://graph.facebook.com/v14.0/123456789/message_templates')
           .with(headers: { 'Authorization' => 'Bearer test_key' })

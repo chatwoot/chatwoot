@@ -142,6 +142,32 @@ class Channel::Whatsapp < ApplicationRecord
   delegate :media_url, to: :provider_service
   delegate :api_headers, to: :provider_service
 
+  # Meta can move a number to another Messaging account; its messages webhooks then name the new account in entry.id.
+  def record_webhook_account(account_id)
+    account_id = account_id.to_s
+    return if account_id.blank? || account_id == provider_config['business_account_id'].to_s
+    return if account_id == provider_config['webhook_account_id']
+
+    with_lock do
+      provider_config['webhook_account_id'] = account_id
+      save!(validate: false)
+    end
+  end
+
+  # Switches to the recorded webhook account; the save re-runs the credentials and phone number checks against it.
+  def adopt_webhook_account
+    webhook_account_id = provider_config['webhook_account_id']
+    return false if webhook_account_id.blank? || webhook_account_id == provider_config['business_account_id'].to_s
+
+    previous_account_id = provider_config['business_account_id']
+    provider_config['business_account_id'] = provider_config.delete('webhook_account_id')
+    switched = save
+    Rails.logger.info("[WHATSAPP] Business account switch #{switched ? 'done' : 'rejected'} for account #{account_id} " \
+                      "inbox #{inbox&.id}: #{previous_account_id} -> #{webhook_account_id}")
+    reload unless switched
+    switched
+  end
+
   def send_contact_info_request(identifier, message)
     raise NotImplementedError, 'Contact information requests require a WhatsApp Cloud provider' unless provider == 'whatsapp_cloud'
 

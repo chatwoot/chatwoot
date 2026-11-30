@@ -121,6 +121,66 @@ RSpec.describe Channel::Whatsapp do
     end
   end
 
+  describe '#record_webhook_account' do
+    let(:channel) { create(:channel_whatsapp, provider: 'whatsapp_cloud', sync_templates: false, validate_provider_config: false) }
+
+    it 'records an account that differs from the stored business account' do
+      channel.record_webhook_account('987654321')
+
+      expect(channel.reload.provider_config).to include('business_account_id' => '123456789', 'webhook_account_id' => '987654321')
+    end
+
+    it 'ignores the stored business account' do
+      channel.record_webhook_account('123456789')
+
+      expect(channel.reload.provider_config).not_to have_key('webhook_account_id')
+    end
+
+    it 'does not save again for an account it already recorded' do
+      channel.record_webhook_account('987654321')
+
+      expect { channel.record_webhook_account('987654321') }.not_to(change { channel.reload.updated_at })
+    end
+  end
+
+  describe '#adopt_webhook_account' do
+    let(:created_channel) { create(:channel_whatsapp, provider: 'whatsapp_cloud', sync_templates: false, validate_provider_config: false) }
+    # A fresh instance, because the factory skips credential validation on the instance it creates.
+    let(:channel) { described_class.find(created_channel.id) }
+    let(:json_headers) { { 'Content-Type' => 'application/json' } }
+
+    before do
+      created_channel.record_webhook_account('987654321')
+      stub_request(:get, 'https://graph.facebook.com/v14.0/987654321/message_templates?access_token=test_key')
+        .to_return(status: 200, body: { data: [] }.to_json, headers: json_headers)
+    end
+
+    it 'switches to the recorded account when the phone number belongs to it' do
+      stub_request(:get, 'https://graph.facebook.com/v14.0/987654321/phone_numbers?fields=id&limit=100&access_token=test_key')
+        .to_return(status: 200, body: { data: [{ id: '123456789' }] }.to_json, headers: json_headers)
+
+      expect(channel.adopt_webhook_account).to be(true)
+      expect(channel.reload.provider_config['business_account_id']).to eq('987654321')
+      expect(channel.provider_config).not_to have_key('webhook_account_id')
+    end
+
+    it 'keeps the stored account when the phone number does not belong to the recorded one' do
+      stub_request(:get, 'https://graph.facebook.com/v14.0/987654321/phone_numbers?fields=id&limit=100&access_token=test_key')
+        .to_return(status: 200, body: { data: [{ id: 'another_phone_id' }] }.to_json, headers: json_headers)
+
+      expect(channel.adopt_webhook_account).to be(false)
+      expect(channel.provider_config).to include('business_account_id' => '123456789', 'webhook_account_id' => '987654321')
+      expect(channel.reload.provider_config['business_account_id']).to eq('123456789')
+    end
+
+    it 'does nothing without a recorded account' do
+      other_channel = create(:channel_whatsapp, provider: 'whatsapp_cloud', sync_templates: false, validate_provider_config: false)
+
+      expect(other_channel.adopt_webhook_account).to be(false)
+      expect(other_channel.reload.provider_config['business_account_id']).to eq('123456789')
+    end
+  end
+
   describe 'app secret' do
     let(:account) { create(:account) }
     let(:manual_config) { { 'api_key' => 'test_key', 'phone_number_id' => '123456789', 'source' => 'manual_setup_v2' } }
