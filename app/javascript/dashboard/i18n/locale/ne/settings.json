@@ -692,6 +692,19 @@
       "DESCRIPTION": "तपाईंका अघिल्ला बिलहरू हेर्नुहोस्, बिलिङ विवरण सम्पादन गर्नुहोस्, वा सदस्यता रद्द गर्नुहोस्।",
       "BUTTON_TXT": "बिलिङ पोर्टलमा जानु"
     },
+    "LEGAL_COMPLIANCE": {
+      "TITLE": "Legal & Compliance",
+      "DPA": {
+        "TITLE": "Data Processing Agreement (DPA)",
+        "DESCRIPTION": "Sign a Data Processing Agreement between your organization and Chatwoot.",
+        "BUTTON_TXT": "Sign DPA"
+      },
+      "TRUST_CENTER": {
+        "TITLE": "Security & Compliance",
+        "DESCRIPTION": "Review our security practices and compliance documentation.",
+        "BUTTON_TXT": "Trust Center"
+      }
+    },
     "CAPTAIN": {
       "TITLE": "क्याप्टेन",
       "DESCRIPTION": "क्याप्टेन AI को प्रयोग र क्रेडिटहरू व्यवस्थापन गर्नुहोस्।",
