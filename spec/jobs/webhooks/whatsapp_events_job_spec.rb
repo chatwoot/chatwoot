@@ -319,7 +319,17 @@ RSpec.describe Webhooks::WhatsappEventsJob do
       end
     end
 
-    context 'when the webhook is not a messages or calls event' do
+    context 'when the webhook is a WhatsApp Business app echo' do
+      let(:field) { 'smb_message_echoes' }
+
+      it 'confirms the stored WABA id' do
+        job.perform_now(status_webhook)
+
+        expect(channel.reload.provider_config['messaging_account_id']).to eq(entry_id)
+      end
+    end
+
+    context 'when the webhook is not a messages, calls or echo event' do
       let(:field) { 'account_update' }
 
       it 'does not confirm the stored WABA id' do
