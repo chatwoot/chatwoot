@@ -118,6 +118,28 @@ describe ActionCableListener do
 
         expect(recipients_for { listener.assignee_changed(event) }).not_to include(agent.pubsub_token)
       end
+
+      it 'sends a private note to the agent when the note mentions them' do
+        bystander = create(:user, account: account, role: :agent)
+        create(:inbox_member, inbox: inbox, user: bystander)
+        custom_role = AccountUser.find_by(account: account, user: agent).custom_role
+        AccountUser.find_by(account: account, user: bystander).update!(custom_role: custom_role)
+        note = create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :outgoing,
+                                private: true, sender: other_agent, content: "Hi [@Agent](mention://user/#{agent.id}/Agent)")
+        event = Events::Base.new(:'message.created', Time.zone.now, message: note)
+
+        recipients = recipients_for { listener.message_created(event) }
+
+        expect(recipients).to include(agent.pubsub_token)
+        expect(recipients).not_to include(bystander.pubsub_token)
+      end
+
+      it 'sends a single broadcast for a message without a mention' do
+        event = message_event
+
+        expect(ActionCableBroadcastJob).to receive(:perform_later).once
+        listener.message_created(event)
+      end
     end
 
     context 'with conversation_unassigned_manage' do

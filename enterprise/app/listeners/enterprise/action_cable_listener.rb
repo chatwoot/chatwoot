@@ -25,7 +25,40 @@ module Enterprise::ActionCableListener
     broadcast(account, tokens, ASSIGNEE_CHANGED, conversation.push_event_data.merge(automatic_assignment: automatic_assignment?(event)))
   end
 
+  def message_created(event)
+    super
+    message = event.data[:message]
+    tokens = mentioned_agent_tokens(message)
+    return if tokens.empty?
+
+    broadcast(message.account, tokens, MESSAGE_CREATED, message.push_event_data)
+  end
+
   private
+
+  def mentioned_agent_tokens(message)
+    return [] unless message.private? && message.content.to_s.include?('mention://')
+
+    user_ids = mentioned_user_ids(message)
+    return [] if user_ids.empty?
+
+    conversation = message.conversation
+    assignment = current_assignment(conversation)
+    custom_role_agents(conversation).filter_map do |agent|
+      agent[:token] if user_ids.include?(agent[:user_id]) && joins_through_mention?(agent, assignment)
+    end
+  end
+
+  def joins_through_mention?(agent, assignment)
+    !agent_permitted?(agent, assignment) && agent_permitted?(agent.merge(participant: true), assignment)
+  end
+
+  def mentioned_user_ids(message)
+    user_ids = message.content.scan(%r{\(mention://user/(\d+)/(.+?)\)}).map(&:first)
+    team_ids = message.content.scan(%r{\(mention://team/(\d+)/(.+?)\)}).map(&:first)
+    user_ids += message.account.teams.joins(:team_members).where(id: team_ids).pluck('team_members.user_id') if team_ids.present?
+    user_ids.map(&:to_i).uniq
+  end
 
   def inbox_user_tokens(conversation)
     tokens = super
