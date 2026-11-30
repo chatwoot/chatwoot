@@ -20,7 +20,6 @@ apt install -y \
     libgmp-dev libncurses5-dev libffi-dev libgdbm5 libgdbm-dev sudo
 
 adduser --disabled-login --gecos "" chatwoot
-chmod 750 /home/chatwoot
 
 sudo -i -u chatwoot bash << EOF
 gpg --keyserver hkp://keyserver.ubuntu.com  --recv-keys 409B6B1796C275462A1703113804BB82D39DC0E3 7D2BAF1CF37B13E2069D6956105BD0E739499BDB
@@ -57,7 +56,7 @@ fi
 bundle
 yarn
 
-install -m 600 .env.example .env
+cp .env.example .env
 sed -i -e "/SECRET_KEY_BASE/ s/=.*/=$secret/" .env
 sed -i -e '/REDIS_URL/ s/=.*/=redis:\/\/localhost:6379/' .env
 sed -i -e '/POSTGRES_HOST/ s/=.*/=localhost/' .env
