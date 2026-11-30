@@ -141,6 +141,7 @@ RSpec.describe Message do
             source_id: message.conversation.contact_inbox.source_id
           },
           last_activity_at: message.conversation.last_activity_at.to_i,
+          last_message_at: message.conversation.last_message_at&.to_f,
           unread_count: message.conversation.unread_incoming_messages.count
         },
         sentiment: {},
@@ -450,6 +451,11 @@ RSpec.describe Message do
       expect(message.webhook_data.key?(:attachments)).to be false
     end
 
+    it 'contains the message status' do
+      message = create(:message, status: :delivered)
+      expect(message.webhook_data[:status]).to eq('delivered')
+    end
+
     it 'uses raw content without markdown rendering for webhook content' do
       message = create(:message, content: 'Test **bold** content')
 
@@ -472,6 +478,31 @@ RSpec.describe Message do
     it 'updates conversation last_activity_at when created' do
       message.save!
       expect(message.created_at).to eq message.conversation.last_activity_at
+    end
+
+    it 'keeps the latest public message across internal activity and delayed messages' do
+      conversation = message.conversation
+      account = conversation.account
+      newest = Time.current.change(usec: 123_456)
+      public_reply = create(:message, :bot_message, conversation: conversation, account: account, created_at: newest)
+      create(:message, conversation: conversation, account: account, created_at: newest + 1.minute, private: true)
+      create(:message, conversation: conversation, account: account, created_at: newest + 2.minutes, message_type: :activity)
+      create(:message, conversation: conversation, account: account, created_at: newest - 1.minute)
+      public_reply.update!(status: :read)
+
+      expect(conversation.reload.last_message_at).to eq(newest)
+      expect(conversation.push_event_data[:last_message_at]).to eq(newest.to_f)
+      template = create(:message, conversation: conversation, account: account, message_type: :template, created_at: newest + 1.hour)
+      expect(template.push_event_data[:conversation][:last_message_at]).to eq((newest + 1.hour).to_f)
+    end
+
+    it 'rolls back the message if its conversation activity cannot be saved' do
+      conversation = message.conversation
+      allow(conversation).to receive(:record_message_activity!).and_raise(ActiveRecord::StatementInvalid)
+
+      expect { message.save! }.to raise_error(ActiveRecord::StatementInvalid)
+      expect(conversation.messages).to be_empty
+      expect(conversation.reload.last_message_at).to be_nil
     end
 
     it 'updates contact last_activity_at when created' do
@@ -914,6 +945,52 @@ RSpec.describe Message do
         message = build(:message, conversation: conversation, account: account, message_type: :incoming)
         expect(message).not_to receive(:reindex_for_search)
         message.save!
+      end
+    end
+  end
+
+  describe '#csat_survey_expired?' do
+    let(:sent_at) { Time.zone.local(2026, 11, 1, 23, 0, 0) }
+    let(:csat_message) { create(:message, content_type: 'input_csat', created_at: sent_at) }
+
+    it 'accepts responses until exactly 14 elapsed days by default' do
+      travel_to(sent_at + 14.days - 1.second) do
+        expect(csat_message.csat_survey_expired?).to be(false)
+      end
+      travel_to(sent_at + 14.days) do
+        expect(csat_message.csat_survey_expired?).to be(true)
+      end
+    end
+
+    it 'uses the current inbox setting for outstanding surveys' do
+      csat_message.inbox.update!(csat_config: { response_window_days: 1 })
+
+      travel_to(sent_at + 24.hours) do
+        expect(csat_message.csat_survey_expired?).to be(true)
+        csat_message.inbox.update!(csat_config: { response_window_days: 2 })
+        expect(csat_message.csat_survey_expired?).to be(false)
+      end
+    end
+
+    it 'measures elapsed hours across daylight saving changes' do
+      Time.use_zone('America/New_York') do
+        csat_message.update!(created_at: Time.zone.local(2026, 3, 7, 12))
+        csat_message.inbox.update!(csat_config: { response_window_days: 1 })
+
+        travel_to(csat_message.created_at + 24.hours - 1.second) do
+          expect(csat_message.csat_survey_expired?).to be(false)
+        end
+        travel_to(csat_message.created_at + 24.hours) do
+          expect(csat_message.csat_survey_expired?).to be(true)
+        end
+      end
+    end
+
+    it 'is false for messages that are not CSAT surveys' do
+      text_message = create(:message, content_type: 'text', created_at: sent_at)
+
+      travel_to(sent_at + 30.days) do
+        expect(text_message.csat_survey_expired?).to be(false)
       end
     end
   end
