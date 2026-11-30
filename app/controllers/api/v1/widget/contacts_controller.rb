@@ -27,8 +27,10 @@ class Api::V1::Widget::ContactsController < Api::V1::Widget::BaseController
 
   # TODO : clean up this with proper routes delete contacts/custom_attributes
   def destroy_custom_attributes
-    @contact.custom_attributes = @contact.custom_attributes.excluding(params[:custom_attributes])
-    @contact.save!
+    if @contact_inbox.can_edit?(@contact)
+      @contact.custom_attributes = @contact.custom_attributes.excluding(params[:custom_attributes])
+      @contact.save!
+    end
     render :update
   end
 

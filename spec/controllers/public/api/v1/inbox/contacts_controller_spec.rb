@@ -124,6 +124,31 @@ RSpec.describe 'Public Inbox Contacts API', type: :request do
       expect(contact_inbox.reload.hmac_verified).to be(false)
     end
 
+    context 'when an unverified session belongs to a contact that another session verified' do
+      before do
+        contact.update!(name: 'Customer')
+        create(:contact_inbox, contact: contact, inbox: api_channel.inbox, hmac_verified: true)
+      end
+
+      it 'does not update the contact' do
+        expect do
+          patch "/public/api/v1/inboxes/#{api_channel.identifier}/contacts/#{contact_inbox.source_id}",
+                params: { name: 'John Smith', email: 'john@test.com' }
+        end.not_to(change { contact.reload.attributes })
+        expect(response).to have_http_status(:success)
+      end
+
+      it 'updates the contact when the request carries a valid hash' do
+        identifier_hash = OpenSSL::HMAC.hexdigest('sha256', api_channel.hmac_token, 'existing-identifier')
+
+        patch "/public/api/v1/inboxes/#{api_channel.identifier}/contacts/#{contact_inbox.source_id}",
+              params: { name: 'John Smith', identifier: 'existing-identifier', identifier_hash: identifier_hash }
+
+        expect(response).to have_http_status(:success)
+        expect(contact.reload.name).to eq 'John Smith'
+      end
+    end
+
     it 'does not merge an anonymous session into an identified contact with the same email' do
       anonymous_contact = create(:contact, account: api_channel.account)
       anonymous_session = create(:contact_inbox, contact: anonymous_contact, inbox: api_channel.inbox)

@@ -406,6 +406,23 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
       end
     end
 
+    context 'when the session belongs to a contact that another session verified' do
+      it 'stores the submitted email on the message and does not change the contact' do
+        contact.update!(identifier: 'customer-1', name: 'Customer', email: 'customer@test.com')
+        create(:contact_inbox, contact: contact, inbox: web_widget.inbox, hmac_verified: true)
+        message = create(:message, content_type: 'input_email', account: account, inbox: web_widget.inbox, conversation: conversation)
+
+        put api_v1_widget_message_url(message.id),
+            params: { website_token: web_widget.website_token, contact: { email: 'visitor@test.com' } },
+            headers: { 'X-Auth-Token' => token },
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(message.reload.submitted_email).to eq 'visitor@test.com'
+        expect(contact.reload).to have_attributes(identifier: 'customer-1', name: 'Customer', email: 'customer@test.com')
+      end
+    end
+
     context 'when put request is made for a contact with stored details' do
       it 'returns presence flags instead of the stored contact details' do
         contact.update!(phone_number: '+15555550100', custom_attributes: { plan: 'pro' })

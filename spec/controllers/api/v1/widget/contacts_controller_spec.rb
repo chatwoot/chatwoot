@@ -338,4 +338,55 @@ RSpec.describe '/api/v1/widget/contacts', type: :request do
       end
     end
   end
+
+  describe 'when an unverified session belongs to a contact that another session verified' do
+    let(:contact) do
+      create(:contact, account: account, identifier: 'customer-1', name: 'Customer', email: 'customer@test.com', custom_attributes: { plan: 'pro' })
+    end
+    let(:headers) { { 'X-Auth-Token' => token } }
+
+    before { create(:contact_inbox, contact: contact, inbox: web_widget.inbox, hmac_verified: true) }
+
+    it 'does not update the contact' do
+      params = { website_token: web_widget.website_token, name: 'Visitor', email: 'visitor@test.com', custom_attributes: { plan: 'free' } }
+
+      expect { patch '/api/v1/widget/contact', params: params, headers: headers, as: :json }.not_to(change { contact.reload.attributes })
+      expect(response).to have_http_status(:success)
+    end
+
+    it 'does not update the contact through setUser without a hash' do
+      params = { website_token: web_widget.website_token, identifier: 'customer-1', name: 'Visitor', email: 'visitor@test.com' }
+
+      expect { patch '/api/v1/widget/contact/set_user', params: params, headers: headers, as: :json }.not_to(change { contact.reload.attributes })
+      expect(response).to have_http_status(:success)
+    end
+
+    it 'updates the contact through setUser with a valid hash' do
+      identifier_hash = OpenSSL::HMAC.hexdigest('sha256', web_widget.hmac_token, 'customer-1')
+      params = { website_token: web_widget.website_token, identifier: 'customer-1', identifier_hash: identifier_hash, name: 'New name' }
+
+      patch '/api/v1/widget/contact/set_user', params: params, headers: headers, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(contact.reload.name).to eq 'New name'
+    end
+
+    it 'does not remove a custom attribute' do
+      params = { website_token: web_widget.website_token, custom_attributes: ['plan'] }
+
+      expect { post '/api/v1/widget/contact/destroy_custom_attributes', params: params, headers: headers, as: :json }
+        .not_to(change { contact.reload.attributes })
+      expect(response).to have_http_status(:success)
+    end
+
+    it 'removes a custom attribute once the session is verified' do
+      contact_inbox.update!(hmac_verified: true)
+
+      post '/api/v1/widget/contact/destroy_custom_attributes',
+           params: { website_token: web_widget.website_token, custom_attributes: ['plan'] }, headers: headers, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(contact.reload.custom_attributes).to eq({})
+    end
+  end
 end

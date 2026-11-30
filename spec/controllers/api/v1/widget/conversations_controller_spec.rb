@@ -76,6 +76,19 @@ RSpec.describe '/api/v1/widget/conversations/toggle_typing', type: :request do
       expect(contact.reload).to have_attributes(email: 'contact-email@chatwoot.com', phone_number: '+919745313456', name: 'contact-name')
     end
 
+    it 'does not change a contact that another session verified' do
+      contact.update!(identifier: 'customer-1', name: 'Customer', email: 'customer@test.com')
+      create(:contact_inbox, contact: contact, inbox: web_widget.inbox, hmac_verified: true)
+
+      post '/api/v1/widget/conversations',
+           headers: { 'X-Auth-Token' => token },
+           params: conversation_params,
+           as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(contact.reload).to have_attributes(identifier: 'customer-1', name: 'Customer', email: 'customer@test.com', phone_number: nil)
+    end
+
     it 'creates a conversation with correct message and custom attributes' do
       post '/api/v1/widget/conversations',
            headers: { 'X-Auth-Token' => token },
