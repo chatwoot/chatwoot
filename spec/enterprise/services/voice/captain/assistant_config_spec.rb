@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Voice::Captain::AssistantConfig do
   let(:account) { create(:account) }
-  let(:assistant) { create(:captain_assistant, account: account) }
+  let(:assistant) { create(:captain_assistant, account: account, config: { 'product_name' => 'Acme' }) }
   let(:voice) { 'Elliot' }
   let(:time_zone) { 'UTC' }
   let(:config) do
@@ -32,12 +32,29 @@ RSpec.describe Voice::Captain::AssistantConfig do
     expect(handoff[:messages]).to eq([{ type: 'request-start', content: described_class::HANDOFF_PHRASE }])
   end
 
-  describe 'call details in the prompt' do
+  describe 'the system prompt' do
     let(:time_zone) { 'Asia/Kolkata' }
+
+    it 'uses the chat prompt, so Captain stays on the product' do
+      expect(system_prompt).to include('You will not answer anything about other products or events outside of the product Acme')
+      expect(system_prompt).to include('# Core Rules', '# Human Handoff Protocol')
+    end
+
+    it 'adds the phone call rules' do
+      expect(system_prompt).to include('# Phone Call', 'say goodbye and end the call')
+    end
+
+    it 'leaves out citations and scenarios, which calls do not support' do
+      assistant.update!(config: assistant.config.merge('feature_citation' => true))
+      create(:captain_scenario, assistant: assistant, account: account)
+
+      expect(system_prompt).not_to include('# Citations')
+      expect(system_prompt).not_to include('handoff_to_')
+    end
 
     it 'gives the current time in the inbox time zone' do
       travel_to Time.utc(2026, 11, 26, 20, 0) do
-        expect(system_prompt).to include('The current time is Friday, November 27, 2026 01:30 AM IST (Asia/Kolkata)')
+        expect(system_prompt).to include('Current time: Friday, November 27, 2026 01:30 AM IST (Asia/Kolkata)')
       end
     end
 
