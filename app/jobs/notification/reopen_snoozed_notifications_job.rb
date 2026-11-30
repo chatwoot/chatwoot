@@ -12,6 +12,8 @@ class Notification::ReopenSnoozedNotificationsJob < ApplicationJob
   private
 
   def update_notification(notification)
+    return notification.update_columns(snoozed_until: nil) unless reopenable?(notification) # rubocop:disable Rails/SkipsModelValidations
+
     updated_meta = (notification.meta || {}).merge('last_snoozed_at' => notification.snoozed_until)
 
     notification.update!(
@@ -21,5 +23,11 @@ class Notification::ReopenSnoozedNotificationsJob < ApplicationJob
       meta: updated_meta,
       read_at: nil
     )
+  end
+
+  def reopenable?(notification)
+    return true unless notification.primary_actor_type == 'Conversation'
+
+    NotificationFinder.new(notification.user, notification.account).conversation_accessible?(notification.primary_actor_id)
   end
 end
