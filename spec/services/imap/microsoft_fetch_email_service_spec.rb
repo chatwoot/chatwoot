@@ -20,6 +20,7 @@ RSpec.describe Imap::MicrosoftFetchEmailService do
         'XOAUTH2', microsoft_channel.imap_login, microsoft_channel.provider_config['access_token']
       )
       allow(imap).to receive(:select).with('INBOX')
+      allow(imap).to receive(:disconnect)
 
       allow(Microsoft::RefreshOauthTokenService).to receive(:new).and_return(refresh_token_service)
       allow(refresh_token_service).to receive(:access_token).and_return(microsoft_channel.provider_config['access_token'])

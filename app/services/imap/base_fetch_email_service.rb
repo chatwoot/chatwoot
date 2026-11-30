@@ -11,9 +11,12 @@ class Imap::BaseFetchEmailService
 
   # Yields each new email as soon as its body is fetched. The caller saves it before the next body is
   # downloaded, so a sync holds one email in memory instead of up to MAX_MESSAGES_PER_SYNC.
+  # The connection is closed even when a fetch raises, so a failed sync does not leave a socket and
+  # net-imap's reader thread open in the worker.
   def perform(&)
     fetch_emails(&)
-    terminate_imap_connection
+  ensure
+    terminate_imap_connection if @imap_client
   end
 
   private
@@ -143,13 +146,26 @@ class Imap::BaseFetchEmailService
     imap.select('INBOX')
     Rails.logger.info "[IMAP::FETCH_EMAIL_SERVICE] IMAP connection established for #{channel.email}"
     imap
+  rescue StandardError
+    # A failed login never reaches @imap_client, so close this socket here before the job handles the error.
+    disconnect_imap(imap) if imap
+    raise
   end
 
+  # A dropped socket makes logout raise EOFError, Errno::EPIPE or an SSL error, which are not Net::IMAP::Error.
   def terminate_imap_connection
-    imap_client.logout
-  rescue Net::IMAP::Error => e
-    Rails.logger.info "Logout failed for #{channel.email} - #{e.message}."
-    imap_client.disconnect
+    @imap_client.logout
+  rescue Net::IMAP::Error, IOError, SystemCallError, OpenSSL::SSL::SSLError => e
+    Rails.logger.info "[IMAP::FETCH_EMAIL_SERVICE] Logout failed for #{channel.email} - #{e.class}: #{e.message}"
+  ensure
+    disconnect_imap(@imap_client)
+  end
+
+  # net-imap re-raises socket shutdown errors from disconnect. Rescue them so they never hide the error that ended the fetch.
+  def disconnect_imap(imap)
+    imap.disconnect
+  rescue IOError, SystemCallError, OpenSSL::SSL::SSLError => e
+    Rails.logger.info "[IMAP::FETCH_EMAIL_SERVICE] Disconnect failed for #{channel.email} - #{e.class}: #{e.message}"
   end
 
   def build_mail_from_string(raw_email_content)

@@ -19,6 +19,7 @@ RSpec.describe Imap::FetchEmailService do
         'plain', imap_email_channel.imap_login, imap_email_channel.imap_password
       )
       allow(imap).to receive(:select).with('INBOX')
+      allow(imap).to receive(:disconnect)
     end
 
     context 'when using CRAM-MD5 authentication' do
