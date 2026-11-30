@@ -245,6 +245,11 @@ class Message < ApplicationRecord
     true
   end
 
+  # Use elapsed seconds so each configured day is 24 hours, including across daylight saving changes.
+  def csat_survey_expired?
+    input_csat? && Time.current >= created_at + inbox.csat_response_window_days.days.in_seconds
+  end
+
   def forwarded?
     content_attributes['forwarded_message_id'].present?
   end
