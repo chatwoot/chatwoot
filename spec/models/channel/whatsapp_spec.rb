@@ -146,13 +146,29 @@ RSpec.describe Channel::Whatsapp do
   describe '#adopt_webhook_account!' do
     let(:channel) { create(:channel_whatsapp, provider: 'whatsapp_cloud', sync_templates: false, validate_provider_config: false) }
 
-    it 'makes the recorded webhook account the business account' do
-      channel.record_webhook_account('987654321')
+    before { channel.record_webhook_account('987654321') }
 
-      channel.adopt_webhook_account!
+    it 'makes the recorded webhook account the business account' do
+      expect(channel.adopt_webhook_account!('987654321')).to be(true)
 
       expect(channel.reload.provider_config['business_account_id']).to eq('987654321')
       expect(channel.provider_config).not_to have_key('webhook_account_id')
+    end
+
+    it 'keeps config changes saved after the channel was loaded' do
+      stale_channel = described_class.find(channel.id)
+      channel.provider_config['api_key'] = 'rotated_key'
+      channel.save!(validate: false)
+
+      stale_channel.adopt_webhook_account!('987654321')
+
+      expect(channel.reload.provider_config).to include('api_key' => 'rotated_key', 'business_account_id' => '987654321')
+    end
+
+    it 'does not switch when the recorded account changed since it was checked' do
+      expect(channel.adopt_webhook_account!('111111111')).to be(false)
+
+      expect(channel.reload.provider_config['business_account_id']).to eq('123456789')
     end
   end
 

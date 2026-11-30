@@ -50,8 +50,7 @@ class Whatsapp::CloudTemplateSyncService
     webhook_account_id = @whatsapp_channel.provider_config['webhook_account_id']
     return false if webhook_account_id.blank? || !phone_number_listed_under?(webhook_account_id)
 
-    @whatsapp_channel.adopt_webhook_account!
-    true
+    @whatsapp_channel.adopt_webhook_account!(webhook_account_id)
   end
 
   # The template token must see this number under the new account, which also proves it can manage that account.
