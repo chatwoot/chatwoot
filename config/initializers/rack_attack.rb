@@ -22,7 +22,10 @@ class Rack::Attack
     # You may need to specify a method to fetch the correct remote IP address
     # if the web server is behind a load balancer.
     def remote_ip
-      @remote_ip ||= (env['action_dispatch.remote_ip'] || ip).to_s
+      @remote_ip ||= begin
+        peer = get_header('REMOTE_ADDR').to_s.split(',').last.to_s.strip
+        peer.present? && !trusted_proxy?(peer) ? peer : (env['action_dispatch.remote_ip'] || ip).to_s
+      end
     end
 
     def allowed_ip?

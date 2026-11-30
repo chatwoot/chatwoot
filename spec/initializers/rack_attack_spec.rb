@@ -53,6 +53,13 @@ describe 'Rack::Attack auth throttles' do
       env.merge!('REMOTE_ADDR' => '10.0.0.1', 'HTTP_X_FORWARDED_FOR' => ip, 'HTTP_FORWARDED' => 'for=198.51.100.9')
       expect(throttle_key('login/ip', env)).to eq(ip)
     end
+
+    it 'keys on a public peer address, not a client-supplied X-Forwarded-For' do
+      env = form_env({ 'email' => 'a@example.com', 'password' => 'x' })
+      env['HTTP_X_FORWARDED_FOR'] = '198.51.100.9'
+      env['action_dispatch.remote_ip'] = '198.51.100.9'
+      expect(throttle_key('login/ip', env)).to eq(ip)
+    end
   end
 
   describe 'api/v1/widget/conversations' do
