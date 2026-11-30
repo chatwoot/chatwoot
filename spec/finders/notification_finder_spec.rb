@@ -3,18 +3,12 @@ require 'rails_helper'
 RSpec.describe NotificationFinder do
   let!(:account) { create(:account) }
   let!(:user) { create(:user, account: account) }
-  let!(:inbox) { create(:inbox, account: account) }
   let(:notification_finder) { described_class.new(user, account, params) }
 
-  def create_notification(*traits, conversation: create(:conversation, account: account, inbox: inbox))
-    create(:notification, *traits, account: account, user: user, primary_actor: conversation)
-  end
-
   before do
-    create(:inbox_member, user: user, inbox: inbox)
-    create_notification(:snoozed)
-    2.times { create_notification(:read) }
-    3.times { create_notification }
+    create(:notification, :snoozed, account: account, user: user)
+    create_list(:notification, 2, :read, account: account, user: user)
+    create_list(:notification, 3, account: account, user: user)
   end
 
   describe '#notifications' do
@@ -101,41 +95,47 @@ RSpec.describe NotificationFinder do
     end
   end
 
-  describe 'conversation access' do
+  describe '#accessible_conversation_ids' do
     let(:params) { {} }
-    let(:other_inbox) { create(:inbox, account: account) }
-    let!(:other_inbox_notification) { create_notification(conversation: create(:conversation, account: account, inbox: other_inbox)) }
+    let(:inbox) { create(:inbox, account: account) }
+    let(:inbox_conversation) { create(:conversation, account: account, inbox: inbox) }
+    let(:other_conversation) { create(:conversation, account: account, inbox: create(:inbox, account: account)) }
+    let(:conversation_ids) { [inbox_conversation.id, other_conversation.id] }
 
-    it 'excludes notifications for conversations in inboxes the user is not a member of' do
-      expect(notification_finder.notifications).not_to include(other_inbox_notification)
-      expect(notification_finder.unread_count).to eq(3)
-      expect(notification_finder.count).to eq(3)
-      expect { notification_finder.accessible_notifications.find(other_inbox_notification.id) }.to raise_error(ActiveRecord::RecordNotFound)
+    before { create(:inbox_member, user: user, inbox: inbox) }
+
+    it 'returns only the conversations in inboxes the user is a member of' do
+      expect(notification_finder.accessible_conversation_ids(conversation_ids)).to contain_exactly(inbox_conversation.id)
+      expect(notification_finder.conversation_accessible?(inbox_conversation.id)).to be(true)
+      expect(notification_finder.conversation_accessible?(other_conversation.id)).to be(false)
     end
 
-    it 'excludes notifications once the user is removed from the inbox' do
+    it 'drops conversations once the user is removed from the inbox' do
       inbox.inbox_members.find_by(user: user).destroy!
 
-      expect(notification_finder.notifications).to be_empty
-      expect(notification_finder.unread_count).to eq(0)
+      expect(notification_finder.accessible_conversation_ids(conversation_ids)).to be_empty
     end
 
-    it 'includes notifications for conversations reachable through a team the user belongs to' do
+    it 'includes conversations reachable through a team the user belongs to' do
       team = create(:team, account: account)
       create(:team_member, team: team, user: user)
-      other_inbox_notification.primary_actor.update!(team: team)
+      other_conversation.update!(team: team)
 
-      expect(notification_finder.notifications).to include(other_inbox_notification)
-      expect(notification_finder.unread_count).to eq(4)
+      expect(notification_finder.accessible_conversation_ids(conversation_ids)).to match_array(conversation_ids)
     end
 
-    context 'when the user is an administrator' do
-      before { account.account_users.find_by(user: user).update!(role: :administrator) }
+    it 'returns every conversation for an administrator' do
+      account.account_users.find_by(user: user).update!(role: :administrator)
 
-      it 'includes notifications for every conversation in the account' do
-        expect(notification_finder.notifications).to include(other_inbox_notification)
-        expect(notification_finder.unread_count).to eq(4)
-      end
+      expect(notification_finder.accessible_conversation_ids(conversation_ids)).to match_array(conversation_ids)
+    end
+
+    it 'keeps notifications for conversations the user cannot access in the list and counts' do
+      create(:notification, account: account, user: user, primary_actor: other_conversation)
+
+      expect(notification_finder.notifications.map(&:primary_actor_id)).to include(other_conversation.id)
+      expect(notification_finder.unread_count).to eq(4)
+      expect(notification_finder.count).to eq(4)
     end
   end
 end

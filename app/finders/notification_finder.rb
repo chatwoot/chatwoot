@@ -28,11 +28,14 @@ class NotificationFinder
     @notifications.count
   end
 
-  def accessible_notifications
-    notifications = current_user.notifications.where(account_id: @current_account.id)
-    return notifications if all_conversations_accessible?
+  def accessible_conversation_ids(conversation_ids)
+    return conversation_ids if conversation_ids.blank? || all_conversations_accessible?
 
-    notifications.where(primary_actor_type: 'Conversation', primary_actor_id: accessible_conversations.select(:id))
+    accessible_conversations.where(id: conversation_ids).pluck(:id)
+  end
+
+  def conversation_accessible?(conversation_id)
+    accessible_conversation_ids([conversation_id]).include?(conversation_id)
   end
 
   private
@@ -44,7 +47,7 @@ class NotificationFinder
   end
 
   def find_all_notifications
-    @notifications = accessible_notifications
+    @notifications = current_user.notifications.where(account_id: @current_account.id)
   end
 
   def all_conversations_accessible?
