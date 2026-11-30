@@ -1,6 +1,6 @@
 {
   "CANNED_MGMT": {
-    "HEADER": "Canned Responses",
+    "HEADER": "Predlošci odgovora",
     "LEARN_MORE": "Saznajte više o unaprijed pripremljenim odgovorima",
     "DESCRIPTION": "Unaprijed pripremljeni odgovori su već napisani predlošci za odgovore koji vam pomažu da brzo odgovorite na razgovor. Agenti mogu upisati znak '/' nakon kojeg slijedi kratki kod za umetanje unaprijed pripremljenog odgovora tijekom razgovora.",
     "COUNT": "{n} canned response | {n} canned responses",
