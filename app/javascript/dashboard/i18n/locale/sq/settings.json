@@ -692,6 +692,19 @@
       "DESCRIPTION": "Shiko faturat e mëparshme, redakto detajet e faturimit, ose anulo abonimin tënd.",
       "BUTTON_TXT": "Shko te portali i faturimit"
     },
+    "LEGAL_COMPLIANCE": {
+      "TITLE": "Legal & Compliance",
+      "DPA": {
+        "TITLE": "Data Processing Agreement (DPA)",
+        "DESCRIPTION": "Sign a Data Processing Agreement between your organization and Chatwoot.",
+        "BUTTON_TXT": "Sign DPA"
+      },
+      "TRUST_CENTER": {
+        "TITLE": "Security & Compliance",
+        "DESCRIPTION": "Review our security practices and compliance documentation.",
+        "BUTTON_TXT": "Trust Center"
+      }
+    },
     "CAPTAIN": {
       "TITLE": "Captain",
       "DESCRIPTION": "Menaxhoni përdorimin dhe kreditë për Captain AI.",
