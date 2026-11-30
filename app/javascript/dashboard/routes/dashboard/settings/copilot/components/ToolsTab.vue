@@ -36,10 +36,8 @@ const knowledgeDescription = computed(() => {
   if (!assistants.value.length) {
     return t('COPILOT_SETTINGS.TOOLS.GROUPS.FAQS.NO_ASSISTANTS');
   }
-  const assistant = findSearchedAssistant(props.settings, assistants.value);
-  if (!assistant) return t('COPILOT_SETTINGS.TOOLS.GROUPS.FAQS.NONE');
   return t('COPILOT_SETTINGS.TOOLS.GROUPS.FAQS.DESCRIPTION', {
-    name: assistant.name,
+    name: findSearchedAssistant(props.settings, assistants.value).name,
   });
 });
 

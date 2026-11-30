@@ -692,7 +692,6 @@
         "FAQS": {
           "TITLE": "Assistant FAQs",
           "DESCRIPTION": "Searches the approved FAQs of {name}.",
-          "NONE": "Turned off. Choose an assistant in Knowledge to let Copilot search its FAQs.",
           "NO_ASSISTANTS": "Searches assistant FAQs once you create an assistant in Captain.",
           "CHOOSE": "Choose assistant"
         },
@@ -731,7 +730,7 @@
     },
     "KNOWLEDGE": {
       "TITLE": "Assistant knowledge",
-      "DESCRIPTION": "When an agent asks about your product, Copilot searches the approved FAQs of the assistant you turn on here. You can turn on one assistant at a time.",
+      "DESCRIPTION": "When an agent asks about your product, Copilot searches the approved FAQs of the assistant you turn on here. One assistant is always on, and turning on another switches to it.",
       "TABLE": {
         "ASSISTANT": "Assistant",
         "FAQS": "Approved FAQs",

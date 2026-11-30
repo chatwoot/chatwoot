@@ -45,9 +45,9 @@ const searchedAssistantId = computed(
   () => findSearchedAssistant(props.settings, assistants.value)?.id
 );
 
-// Only one assistant is searched, so turning one on turns the others off, and turning it off leaves none
+// Copilot always runs as one assistant, so turning one on turns the others off, and the one that is on stays on
 const toggleAssistant = (id, enabled) => {
-  emit('update', { assistant_id: enabled ? id : null });
+  if (enabled) emit('update', { assistant_id: id });
 };
 
 onMounted(() => {
