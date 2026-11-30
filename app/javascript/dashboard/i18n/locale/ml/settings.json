@@ -692,6 +692,19 @@
       "DESCRIPTION": "നിങ്ങളുടെ മുൻ ഇൻവോയിസുകൾ കാണുക, ബില്ലിംഗ് വിശദാംശങ്ങൾ തിരുത്തുക, അല്ലെങ്കിൽ സബ്സ്ക്രിപ്ഷൻ റദ്ദാക്കുക.",
       "BUTTON_TXT": "ബില്ലിംഗ് പോർട്ടലിലേക്ക് പോകുക"
     },
+    "LEGAL_COMPLIANCE": {
+      "TITLE": "Legal & Compliance",
+      "DPA": {
+        "TITLE": "Data Processing Agreement (DPA)",
+        "DESCRIPTION": "Sign a Data Processing Agreement between your organization and Chatwoot.",
+        "BUTTON_TXT": "Sign DPA"
+      },
+      "TRUST_CENTER": {
+        "TITLE": "Security & Compliance",
+        "DESCRIPTION": "Review our security practices and compliance documentation.",
+        "BUTTON_TXT": "Trust Center"
+      }
+    },
     "CAPTAIN": {
       "TITLE": "ക്യാപ്റ്റൻ",
       "DESCRIPTION": "ക്യാപ്റ്റൻ AI-യുടെ ഉപയോഗവും ക്രെഡിറ്റുകളും നിയന്ത്രിക്കുക.",
