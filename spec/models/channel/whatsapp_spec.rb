@@ -155,6 +155,14 @@ RSpec.describe Channel::Whatsapp do
       expect(channel.provider_config).not_to have_key('webhook_messaging_account_id')
     end
 
+    it 'drops the templates of the previous account' do
+      channel.update!(message_templates: [{ 'name' => 'old_template' }])
+
+      channel.adopt_webhook_messaging_account!('987654321')
+
+      expect(channel.reload.message_templates).to eq({})
+    end
+
     it 'keeps config changes saved after the channel was loaded' do
       stale_channel = described_class.find(channel.id)
       channel.provider_config['api_key'] = 'rotated_key'

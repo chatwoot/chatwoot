@@ -565,15 +565,42 @@ describe Whatsapp::Providers::WhatsappCloudService do
           expect(whatsapp_channel.reload.provider_config['business_account_id']).to eq('123456789')
         end
 
-        it 'checks the recorded account with the Cloud business management token template sync uses' do
-          allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
-          whatsapp_channel.update!(business_management_token: 'business-token')
+        it 'clears the old account templates when the new account has none' do
+          whatsapp_channel.update!(message_templates: [{ 'name' => 'old_template' }])
           whatsapp_channel.record_webhook_messaging_account('987654321')
-          stub_phone_numbers('business-token', [%w[123456789]])
+          stub_phone_numbers('test_key', [%w[123456789]])
+          stub_request(:get, 'https://graph.facebook.com/v14.0/987654321/message_templates')
+            .to_return(status: 200, headers: response_headers, body: { data: [] }.to_json)
 
           subject.sync_templates
 
           expect(whatsapp_channel.reload.provider_config['business_account_id']).to eq('987654321')
+          expect(whatsapp_channel.message_templates).to eq({})
+        end
+
+        it 'checks the recorded account with both the business management token and the api key' do
+          allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+          whatsapp_channel.update!(business_management_token: 'business-token')
+          whatsapp_channel.record_webhook_messaging_account('987654321')
+          stub_phone_numbers('business-token', [%w[123456789]])
+          stub_phone_numbers('test_key', [%w[123456789]])
+
+          subject.sync_templates
+
+          expect(whatsapp_channel.reload.provider_config['business_account_id']).to eq('987654321')
+        end
+
+        it 'keeps the stored account when the api key cannot read the recorded one' do
+          allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+          whatsapp_channel.update!(business_management_token: 'business-token')
+          whatsapp_channel.record_webhook_messaging_account('987654321')
+          stub_phone_numbers('business-token', [%w[123456789]])
+          stub_request(:get, phone_numbers_url).with(headers: { 'Authorization' => 'Bearer test_key' })
+                                               .to_return(status: 400, headers: response_headers, body: not_a_messaging_account.to_json)
+
+          subject.sync_templates
+
+          expect(whatsapp_channel.reload.provider_config['business_account_id']).to eq('123456789')
         end
       end
 

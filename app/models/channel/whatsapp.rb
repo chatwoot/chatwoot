@@ -142,7 +142,7 @@ class Channel::Whatsapp < ApplicationRecord
   delegate :media_url, to: :provider_service
   delegate :api_headers, to: :provider_service
 
-  # Meta can move a number to another Messaging account; its messages webhooks then name the new account in entry.id.
+  # Meta can move a number to another Messaging account; its messages, calls and echo webhooks then name the new account in entry.id.
   def record_webhook_messaging_account(messaging_account_id)
     messaging_account_id = messaging_account_id.to_s
     return if messaging_account_id.blank? || messaging_account_id == provider_config['business_account_id'].to_s
@@ -162,7 +162,10 @@ class Channel::Whatsapp < ApplicationRecord
 
       previous_business_account_id = provider_config['business_account_id']
       provider_config['business_account_id'] = provider_config.delete('webhook_messaging_account_id')
+      # Templates belong to the Messaging account, so the old account's can no longer be sent.
+      self.message_templates = {}
       save!(validate: false)
+      account.update_cache_key('inbox')
       Rails.logger.info("[WHATSAPP] Business account switched for account #{account_id} inbox #{inbox&.id}: " \
                         "#{previous_business_account_id} -> #{messaging_account_id}")
       true

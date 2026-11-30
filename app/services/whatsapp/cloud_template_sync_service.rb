@@ -53,9 +53,16 @@ class Whatsapp::CloudTemplateSyncService
     @whatsapp_channel.adopt_webhook_messaging_account!(messaging_account_id)
   end
 
-  # The template token must see this number under the new account, which also proves it can manage that account.
+  # Sending and webhook setup use api_key with the new account, and template sync uses the template token,
+  # so both must see this number under it.
   def phone_number_listed_under?(messaging_account_id)
-    phone_numbers = Whatsapp::FacebookApiClient.new(@whatsapp_channel.template_access_token).fetch_all_phone_numbers(messaging_account_id)
+    [@whatsapp_channel.template_access_token, @whatsapp_channel.provider_config['api_key']].uniq.all? do |token|
+      phone_number_listed_for_token?(token, messaging_account_id)
+    end
+  end
+
+  def phone_number_listed_for_token?(token, messaging_account_id)
+    phone_numbers = Whatsapp::FacebookApiClient.new(token).fetch_all_phone_numbers(messaging_account_id)
     return true if phone_numbers.any? { |phone| phone['id'] == @whatsapp_channel.provider_config['phone_number_id'].to_s }
 
     Rails.logger.warn "[WHATSAPP] Business account switch rejected for inbox #{@whatsapp_channel.inbox&.id}: number not under #{messaging_account_id}"
