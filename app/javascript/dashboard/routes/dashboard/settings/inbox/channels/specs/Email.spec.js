@@ -5,8 +5,8 @@ import ChannelSelector from 'dashboard/components/ChannelSelector.vue';
 import PageHeader from '../../../SettingsSubPageHeader.vue';
 import inboxMgmt from 'dashboard/i18n/locale/en/inboxMgmt.json';
 
-const account = ref({ features: { inbound_emails: true }, domain: '' });
-const globalConfig = ref({ inboundEmailDomainPresent: false });
+const account = ref({});
+const globalConfig = ref({});
 
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: key => key }) }));
 vi.mock('dashboard/composables/useAccount', () => ({
@@ -42,15 +42,16 @@ describe('Email provider selection', () => {
   });
 
   it.each([
-    ['', false, true, false],
-    ['mail.example.com', false, true, true],
-    ['', true, true, true],
-    ['mail.example.com', true, false, false],
+    [false, true, false],
+    [true, true, true],
+    [true, false, false],
   ])(
-    'checks account and installation forwarding configuration',
-    (domain, installationDomain, enabled, expected) => {
-      account.value = { domain, features: { inbound_emails: enabled } };
-      globalConfig.value = { inboundEmailDomainPresent: installationDomain };
+    'gates forwarding on the effective domain and account feature',
+    (domainPresent, enabled, expected) => {
+      account.value = {
+        inbound_email_domain_present: domainPresent,
+        features: { inbound_emails: enabled },
+      };
       const wrapper = shallowMount(Email, {
         global: { mocks: { $t: key => key } },
       });

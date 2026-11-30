@@ -36,7 +36,10 @@ describe('EmailInboxFinish', () => {
     'brands the completion message with IMAP enabled: %s',
     imapEnabled => {
       const wrapper = shallowMount(EmailInboxFinish, {
-        props: { inbox: { imap_enabled: imapEnabled }, inboxId: 1 },
+        props: {
+          inbox: { imap_enabled: imapEnabled, forwarding_enabled: true },
+          inboxId: 1,
+        },
         global: {
           mocks: { $t: translate },
           stubs: ['router-link', 'woot-code'],
@@ -47,4 +50,18 @@ describe('EmailInboxFinish', () => {
       expect(wrapper.text()).not.toContain('Chatwoot');
     }
   );
+
+  it('links to settings instead of asking for a forwarding rule when neither method is enabled', () => {
+    const wrapper = shallowMount(EmailInboxFinish, {
+      props: {
+        inbox: { imap_enabled: false, forwarding_enabled: false },
+        inboxId: 1,
+      },
+      global: { mocks: { $t: translate }, stubs: ['router-link', 'woot-code'] },
+    });
+
+    expect(wrapper.text()).not.toContain('forwarding rule');
+    expect(wrapper.find('woot-code-stub').exists()).toBe(false);
+    expect(wrapper.find('router-link-stub').exists()).toBe(true);
+  });
 });

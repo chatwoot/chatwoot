@@ -26,8 +26,7 @@ const isAChatwootInstance = getters['globalConfig/isAChatwootInstance'];
 const isForwardingEnabled = computed(
   () =>
     currentAccount.value?.features?.[FEATURE_FLAGS.INBOUND_EMAILS] &&
-    (currentAccount.value?.domain ||
-      globalConfig.value.inboundEmailDomainPresent)
+    currentAccount.value.inbound_email_domain_present
 );
 
 const emailProviderList = computed(() => {

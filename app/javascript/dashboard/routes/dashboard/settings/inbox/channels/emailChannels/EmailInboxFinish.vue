@@ -17,25 +17,26 @@ const props = defineProps({
 const { t } = useI18n();
 const { replaceInstallationName } = useBranding();
 
+const showForwardingAddress = computed(
+  () => !props.inbox.imap_enabled && props.inbox.forwarding_enabled
+);
 const message = computed(() => {
-  return replaceInstallationName(
-    props.inbox.imap_enabled
-      ? t('INBOX_MGMT.ADD.EMAIL_CHANNEL.FINISH_MESSAGE_IMAP_SMTP')
-      : t('INBOX_MGMT.ADD.EMAIL_CHANNEL.FINISH_MESSAGE_FORWARDING')
-  );
+  if (props.inbox.imap_enabled) {
+    return t('INBOX_MGMT.ADD.EMAIL_CHANNEL.FINISH_MESSAGE_IMAP_SMTP');
+  }
+  return showForwardingAddress.value
+    ? t('INBOX_MGMT.ADD.EMAIL_CHANNEL.FINISH_MESSAGE_FORWARDING')
+    : t('INBOX_MGMT.ADD.EMAIL_CHANNEL.FINISH_MESSAGE_NO_FORWARDING');
 });
 </script>
 
 <template>
   <div class="w-full text-center flex flex-col items-center">
     <p class="text-base text-n-slate-11 mt-4 max-w-2xl leading-7">
-      {{ message }}
+      {{ replaceInstallationName(message) }}
     </p>
 
-    <div
-      v-if="!inbox.imap_enabled && inbox.forwarding_enabled"
-      class="w-full max-w-xl mt-8"
-    >
+    <div v-if="showForwardingAddress" class="w-full max-w-xl mt-8">
       <p class="mb-4 font-medium text-n-slate-11">
         {{ $t('INBOX_MGMT.ADD.EMAIL_CHANNEL.FORWARDING_ADDRESS_LABEL') }}
       </p>
@@ -45,10 +46,7 @@ const message = computed(() => {
       </p>
     </div>
 
-    <p
-      v-if="inbox.imap_enabled"
-      class="mt-8 text-sm text-n-slate-11 pb-4 max-w-xl leading-6"
-    >
+    <p v-else class="mt-8 text-sm text-n-slate-11 pb-4 max-w-xl leading-6">
       <router-link
         :to="{
           name: 'settings_inbox_show',
