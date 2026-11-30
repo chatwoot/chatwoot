@@ -75,12 +75,27 @@ class Channel::Email < ApplicationRecord
   end
 
   def imap_fetchable?
-    return false if account.suspended? || !imap_enabled? || reauthorization_required?
+    return false if !imap_enabled? || imap_setup_pending? || account.suspended? || reauthorization_required?
 
     !ChatwootApp.chatwoot_cloud? || !default_plan?(account)
   end
 
+  def complete_imap_setup!
+    return unless imap_setup_pending?
+
+    with_lock do
+      return unless imap_setup_pending?
+
+      update!(provider_config: provider_config.except('imap_setup_pending'))
+    end
+    ::Inboxes::FetchImapEmailsJob.perform_later(self) if imap_fetchable?
+  end
+
   private
+
+  def imap_setup_pending?
+    provider_config&.dig('imap_setup_pending')
+  end
 
   def ensure_forward_to_email
     self.forward_to_email ||= "#{SecureRandom.hex}@#{account.inbound_email_domain}"

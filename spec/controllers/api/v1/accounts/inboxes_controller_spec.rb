@@ -610,29 +610,13 @@ RSpec.describe 'Inboxes API', type: :request do
       end
 
       it 'creates an IMAP inbox and queues the default fetch' do
-        imap_connection = instance_double(Net::IMAP, disconnected?: false)
-
+        imap_connection = instance_double(Net::IMAP, disconnected?: false, disconnect: nil, login: nil)
         allow(Net::IMAP).to receive(:new).and_return(imap_connection)
-        allow(imap_connection).to receive(:login)
-        allow(imap_connection).to receive(:disconnect)
 
         expect do
           post "/api/v1/accounts/#{account.id}/inboxes",
                headers: admin.create_new_auth_token,
-               params: {
-                 name: 'Support',
-                 channel: {
-                   type: 'email',
-                   email: 'support@example.com',
-                   imap_enabled: true,
-                   imap_address: 'imap.example.com',
-                   imap_port: 993,
-                   imap_login: 'support@example.com',
-                   imap_password: 'imap-password',
-                   imap_enable_ssl: true,
-                   imap_authentication: 'login'
-                 }
-               },
+               params: { name: 'Support', channel: imap_creation_attributes },
                as: :json
         end.to have_enqueued_job(Inboxes::FetchImapEmailsJob).with(a_kind_of(Channel::Email))
 
@@ -640,6 +624,29 @@ RSpec.describe 'Inboxes API', type: :request do
         channel = Channel::Email.find_by!(email: 'support@example.com')
         expect(channel.imap_enabled).to be true
         expect(channel.smtp_enabled).to be false
+      end
+
+      it 'defers both immediate and scheduled imports until the wizard saves agents' do
+        allow(Net::IMAP).to receive(:new).and_return(instance_double(Net::IMAP, disconnected?: false, disconnect: nil, login: nil))
+        headers = admin.create_new_auth_token
+        post "/api/v1/accounts/#{account.id}/inboxes",
+             headers: headers,
+             params: { name: 'Support', channel: imap_creation_attributes, defer_imap_fetch: true }, as: :json
+        expect(response).to have_http_status(:success)
+        inbox = account.inboxes.find(response.parsed_body.fetch('id'))
+        members_url = "/api/v1/accounts/#{account.id}/inbox_members"
+        agents = { inbox_id: inbox.id, user_ids: [admin.id] }
+
+        patch members_url, headers: headers, params: agents.merge(user_ids: [-1]), as: :json
+        expect(response).not_to have_http_status(:success)
+        Inboxes::FetchImapEmailInboxesJob.perform_now
+        expect(Inboxes::FetchImapEmailsJob).not_to have_been_enqueued
+
+        expect { patch members_url, headers: headers, params: agents, as: :json }
+          .to have_enqueued_job(Inboxes::FetchImapEmailsJob).with(inbox.channel)
+        expect(inbox.reload.members).to contain_exactly(admin)
+        expect { patch members_url, headers: headers, params: agents, as: :json }
+          .not_to have_enqueued_job(Inboxes::FetchImapEmailsJob)
       end
 
       [{}, { imap_enable_ssl: true }, { imap_enable_ssl: false }, { imap_enable_ssl: nil }].each do |ssl_attributes|

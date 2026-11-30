@@ -100,7 +100,8 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
   def create_channel
     return unless allowed_channel_types.include?(permitted_params[:channel][:type])
 
-    account_channels_method.create!(permitted_params(channel_type_from_params::EDITABLE_ATTRS)[:channel].except(:type))
+    attributes = permitted_params(channel_type_from_params::EDITABLE_ATTRS)[:channel].except(:type)
+    account_channels_method.create!(attributes) { |channel| defer_imap_fetch_for_setup(channel) }
   end
 
   def allowed_channel_types

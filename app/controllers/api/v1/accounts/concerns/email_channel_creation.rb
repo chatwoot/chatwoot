@@ -20,4 +20,11 @@ module Api::V1::Accounts::Concerns::EmailChannelCreation
 
     ::Inboxes::FetchImapEmailsJob.perform_later(@inbox.channel)
   end
+
+  def defer_imap_fetch_for_setup(channel)
+    return unless channel.is_a?(Channel::Email) && channel.imap_enabled?
+    return unless ActiveModel::Type::Boolean.new.cast(params[:defer_imap_fetch])
+
+    channel.provider_config = { 'imap_setup_pending' => true }
+  end
 end

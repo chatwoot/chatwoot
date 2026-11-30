@@ -126,6 +126,7 @@ async function createChannel() {
   try {
     const emailChannel = await store.dispatch('inboxes/createChannel', {
       name: state.channelName.trim(),
+      defer_imap_fetch: true,
       channel: buildChannelPayload(),
     });
 
