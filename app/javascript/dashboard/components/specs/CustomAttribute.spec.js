@@ -33,3 +33,21 @@ describe('CustomAttribute copy', () => {
     expect(wrapper.emitted('copy')[0]).toEqual(['INV-2026-0417']);
   });
 });
+
+describe('CustomAttribute link', () => {
+  it('links an http(s) value', () => {
+    const value = 'https://www.chatwoot.com/pricing';
+    const wrapper = mountAttribute({ attributeType: 'link', value });
+
+    expect(wrapper.vm.hrefURL).toBe(value);
+    expect(wrapper.vm.urlValue).toBe(value);
+  });
+
+  it('does not link a multiline value that starts with another protocol', () => {
+    const value = 'data:text/html,hi\nhttps://www.chatwoot.com';
+    const wrapper = mountAttribute({ attributeType: 'link', value });
+
+    expect(wrapper.vm.hrefURL).toBe('');
+    expect(wrapper.vm.urlValue).toBe('---');
+  });
+});

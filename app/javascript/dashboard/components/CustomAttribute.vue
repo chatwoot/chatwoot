@@ -4,7 +4,7 @@ import { required, url } from '@vuelidate/validators';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import MultiselectDropdown from 'shared/components/ui/MultiselectDropdown.vue';
 import HelperTextPopup from 'dashboard/components/ui/HelperTextPopup.vue';
-import { isValidURL } from '../helper/URLHelper';
+import { isSafeHttpLink } from 'shared/helpers/documentHelper';
 import { getRegexp } from 'shared/helpers/Validators';
 import { useVuelidate } from '@vuelidate/core';
 import { emitter } from 'shared/helpers/mitt';
@@ -87,10 +87,10 @@ export default {
       return this.value !== null && this.value !== '';
     },
     urlValue() {
-      return isValidURL(this.value) ? this.value : '---';
+      return isSafeHttpLink(this.value) ? this.value : '---';
     },
     hrefURL() {
-      return isValidURL(this.value) ? this.value : '';
+      return isSafeHttpLink(this.value) ? this.value : '';
     },
     notAttributeTypeCheckboxAndList() {
       return !this.isAttributeTypeCheckbox && !this.isAttributeTypeList;
