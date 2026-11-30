@@ -281,10 +281,12 @@ RSpec.describe Webhooks::WhatsappEventsJob do
       params.deep_merge(entry: [params[:entry].first.merge(id: entry_id, changes: [params.dig(:entry, 0, :changes, 0).merge(field: field)])])
     end
 
-    it 'records the account a messages webhook arrives through' do
-      job.perform_now(webhook_params('987654321', 'messages'))
+    %w[messages calls smb_message_echoes].each do |field|
+      it "records the account a #{field} webhook arrives through" do
+        job.perform_now(webhook_params('987654321', field))
 
-      expect(channel.reload.provider_config['webhook_messaging_account_id']).to eq('987654321')
+        expect(channel.reload.provider_config['webhook_messaging_account_id']).to eq('987654321')
+      end
     end
 
     it 'ignores accounts named by other webhook fields' do

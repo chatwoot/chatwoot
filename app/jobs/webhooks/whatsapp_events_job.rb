@@ -1,4 +1,6 @@
 class Webhooks::WhatsappEventsJob < MutexApplicationJob
+  MESSAGING_ACCOUNT_FIELDS = %w[messages calls smb_message_echoes].freeze
+
   queue_as :low
   # Retry budget (19 × 2s = 38s) must exceed the 30s lock TTL set in `perform`, otherwise
   # a webhook that arrives just after the lock is acquired can exhaust retries before the
@@ -99,10 +101,11 @@ class Webhooks::WhatsappEventsJob < MutexApplicationJob
 
   private
 
-  # Cloud API messages and statuses arrive through the Messaging account our app subscribed to, named in entry.id.
+  # Cloud API messages, statuses, calls and Business app echoes arrive through the Messaging account our app subscribed to,
+  # named in entry.id. Other fields such as account_update can name a different business.
   def record_webhook_messaging_account(channel, params)
     return unless channel.provider == 'whatsapp_cloud' && params[:object] == 'whatsapp_business_account'
-    return unless params.dig(:entry, 0, :changes, 0, :field) == 'messages'
+    return unless MESSAGING_ACCOUNT_FIELDS.include?(params.dig(:entry, 0, :changes, 0, :field))
 
     channel.record_webhook_messaging_account(params.dig(:entry, 0, :id))
   end
