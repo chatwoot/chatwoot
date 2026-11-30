@@ -27,7 +27,7 @@ class NotificationSubscription < ApplicationRecord
     apns_voip: 3
   }.freeze
 
-  BROWSER_PUSH_HOSTS = %w[fcm.googleapis.com].freeze
+  BROWSER_PUSH_HOSTS = %w[fcm.googleapis.com jmt17.google.com].freeze
   BROWSER_PUSH_HOST_SUFFIXES = %w[.push.services.mozilla.com .notify.windows.com .push.apple.com].freeze
 
   enum :subscription_type, SUBSCRIPTION_TYPES
