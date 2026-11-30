@@ -40,7 +40,7 @@ describe('CustomAttribute link', () => {
     const wrapper = mountAttribute({ attributeType: 'link', value });
 
     expect(wrapper.vm.hrefURL).toBe(value);
-    expect(wrapper.vm.urlValue).toBe(value);
+    expect(wrapper.find('a').attributes('href')).toBe(value);
   });
 
   it('does not link a multiline value that starts with another protocol', () => {
@@ -48,6 +48,7 @@ describe('CustomAttribute link', () => {
     const wrapper = mountAttribute({ attributeType: 'link', value });
 
     expect(wrapper.vm.hrefURL).toBe('');
-    expect(wrapper.vm.urlValue).toBe('---');
+    expect(wrapper.find('a').exists()).toBe(false);
+    expect(wrapper.text()).toContain('https://www.chatwoot.com');
   });
 });

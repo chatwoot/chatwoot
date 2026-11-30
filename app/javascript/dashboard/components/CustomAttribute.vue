@@ -86,9 +86,6 @@ export default {
     hasValue() {
       return this.value !== null && this.value !== '';
     },
-    urlValue() {
-      return isSafeHttpLink(this.value) ? this.value : '---';
-    },
     hrefURL() {
       return isSafeHttpLink(this.value) ? this.value : '';
     },
@@ -276,13 +273,13 @@ export default {
         :class="{ 'is-editable': showActions }"
       >
         <a
-          v-if="isAttributeTypeLink"
+          v-if="isAttributeTypeLink && hrefURL"
           :href="hrefURL"
           target="_blank"
           rel="noopener noreferrer"
           class="group-hover:bg-n-slate-3 group-hover:dark:bg-n-solid-3 inline-block rounded-sm mb-0 break-all py-0.5 px-1"
         >
-          {{ urlValue }}
+          {{ hrefURL }}
         </a>
         <p
           v-else
