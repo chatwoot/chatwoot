@@ -1613,7 +1613,10 @@
                 "message_updated",
                 "webwidget_triggered",
                 "conversation_typing_on",
-                "conversation_typing_off"
+                "conversation_typing_off",
+                "article_created",
+                "article_updated",
+                "article_deleted"
               ]
             },
             "description": "The list of subscribed events"
@@ -3411,6 +3414,13 @@
             "type": "object",
             "description": "CSAT survey configuration.",
             "properties": {
+              "response_window_days": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 14,
+                "description": "Number of elapsed days after the survey is sent during which responses and changes are accepted. Applies to outstanding surveys too.",
+                "example": 1
+              },
               "display_type": {
                 "type": "string",
                 "description": "Display style for the CSAT survey.",
@@ -3581,6 +3591,13 @@
             "type": "object",
             "description": "CSAT survey configuration.",
             "properties": {
+              "response_window_days": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 14,
+                "description": "Number of elapsed days after the survey is sent during which responses and changes are accepted. Applies to outstanding surveys too.",
+                "example": 1
+              },
               "display_type": {
                 "type": "string",
                 "description": "Display style for the CSAT survey.",
@@ -4649,7 +4666,10 @@
                 "contact_updated",
                 "webwidget_triggered",
                 "conversation_typing_on",
-                "conversation_typing_off"
+                "conversation_typing_off",
+                "article_created",
+                "article_updated",
+                "article_deleted"
               ]
             },
             "description": "The events you want to subscribe to.",

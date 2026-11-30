@@ -1,6 +1,6 @@
 {
   "name": "@chatwoot/chatwoot",
-  "version": "4.20.1",
+  "version": "4.20.2",
   "license": "MIT",
   "scripts": {
     "eslint": "eslint app/**/*.{js,vue}",
@@ -37,6 +37,7 @@
     "@breezystack/lamejs": "^1.2.7",
     "@chatwoot/captain-avatar": "0.2.0",
     "@chatwoot/jumpbar": "^0.1.3",
+    "@chatwoot/natural-date": "^0.1.0",
     "@chatwoot/ninja-keys": "1.2.3",
     "@chatwoot/pico-search": "0.6.2",
     "@chatwoot/prosemirror-schema": "1.4.6",
