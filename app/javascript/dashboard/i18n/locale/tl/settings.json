@@ -692,6 +692,19 @@
       "DESCRIPTION": "Tingnan ang iyong mga nakaraang invoice, i-edit ang iyong mga detalye sa pagsingil, o kanselahin ang iyong subscription.",
       "BUTTON_TXT": "Pumunta sa portal ng pagsingil"
     },
+    "LEGAL_COMPLIANCE": {
+      "TITLE": "Legal & Compliance",
+      "DPA": {
+        "TITLE": "Data Processing Agreement (DPA)",
+        "DESCRIPTION": "Sign a Data Processing Agreement between your organization and Chatwoot.",
+        "BUTTON_TXT": "Sign DPA"
+      },
+      "TRUST_CENTER": {
+        "TITLE": "Security & Compliance",
+        "DESCRIPTION": "Review our security practices and compliance documentation.",
+        "BUTTON_TXT": "Trust Center"
+      }
+    },
     "CAPTAIN": {
       "TITLE": "Kapitan",
       "DESCRIPTION": "Pamahalaan ang paggamit at mga kredito para sa Captain AI.",
