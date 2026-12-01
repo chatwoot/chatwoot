@@ -38,9 +38,12 @@ class Api::V1::Accounts::CannedResponsesController < Api::V1::Accounts::BaseCont
     params.key?(:files) ? permitted.merge(files: file_blobs) : permitted
   end
 
-  # An id that matches no upload resolves to nil
+  # An id that matches no upload this account can use resolves to nil.
+  # One id past the limit is enough for the model to reject the list.
   def file_blobs
-    @file_blobs ||= params[:files].uniq.map { |signed_id| ActiveStorage::Blob.find_signed(signed_id.to_s) }
+    @file_blobs ||= params[:files].uniq.first(Message::NUMBER_OF_PERMITTED_ATTACHMENTS + 1).map do |signed_id|
+      AccountBlobFinder.new(Current.account).find_signed(signed_id)
+    end
   end
 
   def canned_responses
