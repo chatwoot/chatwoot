@@ -135,6 +135,45 @@ RSpec.describe 'Conversation Messages API', type: :request do
         expect(conversation.messages.last.attachments.first.file_type).to eq('image')
       end
 
+      context 'when attachments are passed as signed blob ids' do
+        let(:blob) { get_blob_for('spec/assets/avatar.png', 'image/png') }
+
+        def create_message_with_blob
+          post api_v1_account_conversation_messages_url(account_id: account.id, conversation_id: conversation.display_id),
+               params: { content: 'test-message', attachments: [blob.signed_id] },
+               headers: agent.create_new_auth_token,
+               as: :json
+        end
+
+        def attach_blob_to_message_in(target_account)
+          message = create(:message, account: target_account)
+          message.attachments.create!(account: target_account, file_type: :image, file: blob)
+        end
+
+        it 'attaches an unattached blob' do
+          create_message_with_blob
+
+          expect(response).to have_http_status(:success)
+          expect(conversation.messages.last.attachments.first.file.blob).to eq(blob)
+        end
+
+        it 'attaches a blob already used in the same account' do
+          attach_blob_to_message_in(account)
+
+          create_message_with_blob
+
+          expect(response).to have_http_status(:success)
+          expect(conversation.messages.last.attachments.first.file.blob).to eq(blob)
+        end
+
+        it 'rejects a blob attached in another account' do
+          attach_blob_to_message_in(create(:account))
+
+          expect { create_message_with_blob }.not_to change(Attachment, :count)
+          expect(response).to have_http_status(:unprocessable_entity)
+        end
+      end
+
       context 'when forwarding an email' do
         let(:inbox) { create(:channel_email, account: account).inbox }
         let(:forwarded_message) { create(:message, conversation: conversation, account: account, message_type: :incoming) }
