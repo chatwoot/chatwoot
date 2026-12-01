@@ -52,6 +52,9 @@ const getMessageClasses = {
 };
 
 const primaryActor = computed(() => props.inboxItem?.primaryActor);
+const isAvailable = computed(
+  () => props.inboxItem?.available !== false && !!primaryActor.value
+);
 const meta = computed(() => primaryActor.value?.meta);
 const assigneeMeta = computed(() => meta.value?.sender);
 const isUnread = computed(() => !props.inboxItem?.readAt);
@@ -73,14 +76,23 @@ const lastActivityAt = computed(() => {
     : '';
 });
 
-const menuItems = computed(() => [
-  {
-    key: isUnread.value ? 'mark_as_read' : 'mark_as_unread',
-    icon: isUnread.value ? 'mail' : 'mail-unread',
-    label: t(`INBOX.MENU_ITEM.MARK_AS_${isUnread.value ? 'READ' : 'UNREAD'}`),
-  },
-  { key: 'delete', icon: 'delete', label: t('INBOX.MENU_ITEM.DELETE') },
-]);
+const menuItems = computed(() => {
+  const deleteItem = {
+    key: 'delete',
+    icon: 'delete',
+    label: t('INBOX.MENU_ITEM.DELETE'),
+  };
+  if (!isAvailable.value) return [deleteItem];
+
+  return [
+    {
+      key: isUnread.value ? 'mark_as_read' : 'mark_as_unread',
+      icon: isUnread.value ? 'mail' : 'mail-unread',
+      label: t(`INBOX.MENU_ITEM.MARK_AS_${isUnread.value ? 'READ' : 'UNREAD'}`),
+    },
+    deleteItem,
+  ];
+});
 
 const messageClasses = computed(() => ({
   emphasis: isUnread.value
@@ -92,6 +104,13 @@ const messageClasses = computed(() => ({
 }));
 
 const messageParts = computed(() => {
+  if (!isAvailable.value) {
+    return {
+      senderLabel: '',
+      message: t('INBOX.LIST.CONVERSATION_UNAVAILABLE'),
+    };
+  }
+
   const body = props.inboxItem?.pushMessageBody || '';
   if (body.startsWith(': ')) {
     return { senderLabel: '', message: body.slice(2) };
@@ -158,14 +177,15 @@ onBeforeMount(contextMenuActions.close);
 <template>
   <div
     role="button"
-    class="flex flex-col w-full gap-1 p-3 transition-all duration-300 ease-in-out cursor-pointer"
+    class="flex flex-col w-full gap-1 p-3 transition-all duration-300 ease-in-out"
+    :class="{ 'cursor-pointer': isAvailable }"
     @contextmenu="contextMenuActions.open($event)"
-    @click="emit('click')"
+    @click="isAvailable && emit('click')"
   >
     <div class="flex items-start gap-2">
       <Avatar
-        :name="assigneeMeta.name"
-        :src="assigneeMeta.thumbnail"
+        :name="assigneeMeta?.name || ''"
+        :src="assigneeMeta?.thumbnail"
         :size="20"
         rounded-full
         class="mt-1"
@@ -228,6 +248,7 @@ onBeforeMount(contextMenuActions.close);
       </div>
       <div class="flex items-center flex-shrink-0 gap-2">
         <SLACardLabel
+          v-if="isAvailable"
           v-show="hasSlaThreshold"
           ref="slaCardLabel"
           :conversation="primaryActor"
@@ -243,7 +264,7 @@ onBeforeMount(contextMenuActions.close);
           class="[&>svg]:size-4"
         />
         <div
-          v-if="inboxIcon"
+          v-if="isAvailable && inboxIcon"
           v-tooltip.left="inbox?.name"
           class="flex items-center justify-center flex-shrink-0 rounded-full bg-n-alpha-2 size-4"
         >

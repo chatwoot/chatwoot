@@ -43,17 +43,18 @@ RSpec.describe Concerns::Agentable do
   end
 
   describe '#agent' do
-    it 'omits unsupported temperature for the account model override' do
-      account.update!(captain_models: { 'assistant' => 'gpt-5-mini' })
+    it 'uses the account model override' do
+      account.update!(captain_models: { 'assistant' => 'gpt-5.1' })
 
       expect(Agents::Agent).to receive(:new).with(
         name: 'Test Agent',
         instructions: instance_of(Proc),
         tools: [],
-        model: 'gpt-5-mini',
-        temperature: nil,
+        model: 'gpt-5.1',
+        temperature: 0.8,
+        thinking: { effort: :none },
         protocol: :responses,
-        response_schema: Captain::ResponseSchema
+        response_schema: Captain::HandoffResponseSchema
       )
 
       dummy_instance.agent
@@ -179,20 +180,20 @@ RSpec.describe Concerns::Agentable do
     end
 
     it 'returns account override model when present' do
-      create(:installation_config, name: 'CAPTAIN_OPEN_AI_MODEL', value: 'gpt-5-mini')
+      create(:installation_config, name: 'CAPTAIN_OPEN_AI_MODEL', value: 'gpt-5.1')
       account.update!(captain_models: { 'assistant' => 'gpt-5.2' })
 
       expect(dummy_instance.send(:agent_model)).to eq('gpt-5.2')
     end
 
     it 'returns the installation model when account override is absent' do
-      create(:installation_config, name: 'CAPTAIN_OPEN_AI_MODEL', value: 'gpt-5-mini')
+      create(:installation_config, name: 'CAPTAIN_OPEN_AI_MODEL', value: 'gpt-5.1')
 
-      expect(dummy_instance.send(:agent_model)).to eq('gpt-5-mini')
+      expect(dummy_instance.send(:agent_model)).to eq('gpt-5.1')
     end
 
     it 'returns the Captain V2 default when Captain V2 is enabled' do
-      create(:installation_config, name: 'CAPTAIN_OPEN_AI_MODEL', value: 'gpt-5-mini')
+      create(:installation_config, name: 'CAPTAIN_OPEN_AI_MODEL', value: 'gpt-5.1')
       account.enable_features!('captain_integration')
 
       expect(dummy_instance.send(:agent_model)).to eq('gpt-5.2')
@@ -207,8 +208,8 @@ RSpec.describe Concerns::Agentable do
   end
 
   describe '#agent_response_schema' do
-    it 'returns Captain::ResponseSchema' do
-      expect(dummy_instance.send(:agent_response_schema)).to eq(Captain::ResponseSchema)
+    it 'returns Captain::HandoffResponseSchema' do
+      expect(dummy_instance.send(:agent_response_schema)).to eq(Captain::HandoffResponseSchema)
     end
 
     it 'defines complete structured response parts with nested citation indexes' do
@@ -223,6 +224,13 @@ RSpec.describe Concerns::Agentable do
       expect(response_part.dig('citation_indexes', 'items', 'type')).to eq('integer')
       expect(response_part.dig('citation_indexes', 'items', 'minimum')).to eq(1)
       expect(schema['properties']).not_to have_key('response')
+    end
+
+    it 'requires a boolean handoff decision before the response parts in the handoff schema' do
+      schema = Captain::HandoffResponseSchema.new.to_json_schema
+
+      expect(schema['required']).to contain_exactly('reasoning', 'handoff', 'response_parts')
+      expect(schema['properties'].keys).to eq(%w[reasoning handoff response_parts])
     end
   end
 

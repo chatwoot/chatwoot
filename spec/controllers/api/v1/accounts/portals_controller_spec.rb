@@ -118,6 +118,16 @@ RSpec.describe 'Api::V1::Accounts::Portals', type: :request do
         expect(json_response['custom_domain']).to eql('support.chatwoot.dev')
       end
 
+      it 'creates portal with the documentation layout by default' do
+        post "/api/v1/accounts/#{account.id}/portals",
+             params: { portal: { name: 'test_portal', slug: 'test_kbase' } },
+             headers: admin.create_new_auth_token
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body.dig('config', 'layout')).to eq('documentation')
+        expect(Portal.find_by(slug: 'test_kbase').config['layout']).to eq('documentation')
+      end
+
       it 'creates portal when custom_domain is omitted from request body' do
         portal_params = {
           portal: {
@@ -189,7 +199,7 @@ RSpec.describe 'Api::V1::Accounts::Portals', type: :request do
               { 'articles_count' => 0, 'categories_count' => 0, 'code' => 'es', 'draft' => true }
             ],
             'default_locale' => 'en',
-            'layout' => 'classic',
+            'layout' => 'documentation',
             'social_profiles' => {},
             'locale_translations' => {},
             'popular_content' => {},
@@ -270,6 +280,18 @@ RSpec.describe 'Api::V1::Accounts::Portals', type: :request do
 
         expect(response).to have_http_status(:success)
         expect(response.parsed_body['dark_logo']['blob_id']).to eq(blob.signed_id)
+        expect(portal.reload.logo).not_to be_attached
+      end
+
+      it 'ignores a logo blob attached in another account' do
+        other_portal = create(:portal, account: create(:account))
+        other_portal.logo.attach(io: Rails.root.join('spec/assets/avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+
+        put "/api/v1/accounts/#{account.id}/portals/#{portal.slug}",
+            params: { portal: { name: portal.name }, blob_id: other_portal.logo.blob.signed_id },
+            headers: admin.create_new_auth_token
+
+        expect(response).to have_http_status(:success)
         expect(portal.reload.logo).not_to be_attached
       end
 
@@ -372,6 +394,87 @@ RSpec.describe 'Api::V1::Accounts::Portals', type: :request do
         expect(response).to have_http_status(:success)
         expect(portal.reload.dark_logo).not_to be_attached
         expect(portal.logo).to be_attached
+      end
+    end
+  end
+
+  describe 'DELETE /api/v1/accounts/{account.id}/portals/{portal.slug}/remove_locale' do
+    let!(:portal) { create(:portal, slug: 'portal-locales', account_id: account.id, config: { allowed_locales: %w[en es], default_locale: 'en' }) }
+
+    context 'when it is an unauthenticated user' do
+      it 'returns unauthorized' do
+        delete "/api/v1/accounts/#{account.id}/portals/#{portal.slug}/remove_locale", params: { locale: 'es' }
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
+    context 'when it is an authenticated user' do
+      it 'throws error if agent' do
+        delete "/api/v1/accounts/#{account.id}/portals/#{portal.slug}/remove_locale",
+               params: { locale: 'es' },
+               headers: agent.create_new_auth_token,
+               as: :json
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+
+      it 'removes the locale with its articles and categories' do
+        es_category = create(:category, portal: portal, locale: 'es', slug: 'es-category')
+        es_article = create(:article, portal: portal, account: account, category: es_category, locale: 'es')
+        es_uncategorized_article = create(:article, portal: portal, account: account, locale: 'es')
+        en_article = create(:article, portal: portal, account: account, locale: 'en')
+
+        delete "/api/v1/accounts/#{account.id}/portals/#{portal.slug}/remove_locale",
+               params: { locale: 'es' },
+               headers: admin.create_new_auth_token,
+               as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['config']['allowed_locales'].pluck('code')).to eq(%w[en])
+        expect(portal.reload.allowed_locale_codes).to eq(%w[en])
+        expect(Article.where(id: [es_article.id, es_uncategorized_article.id])).to be_empty
+        expect(Category.where(id: es_category.id)).to be_empty
+        expect(portal.articles).to contain_exactly(en_article)
+      end
+
+      it 'removes the translations and popular content saved for the locale' do
+        portal.update!(config: {
+                         locale_translations: { en: { name: 'Help Center' }, es: { name: 'Centro de ayuda' } },
+                         popular_content: { en: { article_ids: [1] }, es: { article_ids: [2] } }
+                       })
+
+        delete "/api/v1/accounts/#{account.id}/portals/#{portal.slug}/remove_locale",
+               params: { locale: 'es' },
+               headers: admin.create_new_auth_token,
+               as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(portal.reload.config['locale_translations']).to eq({ 'en' => { 'name' => 'Help Center' } })
+        expect(portal.config['popular_content']).to eq({ 'en' => { 'article_ids' => [1] } })
+      end
+
+      it 'does not remove the default locale' do
+        delete "/api/v1/accounts/#{account.id}/portals/#{portal.slug}/remove_locale",
+               params: { locale: 'en' },
+               headers: admin.create_new_auth_token,
+               as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(portal.reload.allowed_locale_codes).to eq(%w[en es])
+      end
+
+      it 'rejects a list of locales' do
+        en_article = create(:article, portal: portal, account: account, locale: 'en')
+        es_article = create(:article, portal: portal, account: account, locale: 'es')
+
+        delete "/api/v1/accounts/#{account.id}/portals/#{portal.slug}/remove_locale",
+               params: { locale: %w[en es] },
+               headers: admin.create_new_auth_token,
+               as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(portal.articles).to contain_exactly(en_article, es_article)
       end
     end
   end

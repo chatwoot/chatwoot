@@ -51,6 +51,14 @@ class Api::V1::Accounts::PortalsController < Api::V1::Accounts::BaseController
     head :ok
   end
 
+  def remove_locale
+    locale = params.permit(:locale).require(:locale)
+    return render_could_not_create_error(I18n.t('portals.remove_locale.default_locale')) if locale == @portal.default_locale
+
+    @portal.remove_locale!(locale)
+    render :update
+  end
+
   def send_instructions
     email = permitted_params[:email]
     return render_could_not_create_error(I18n.t('portals.send_instructions.email_required')) if email.blank?
@@ -73,7 +81,7 @@ class Api::V1::Accounts::PortalsController < Api::V1::Accounts::BaseController
   private
 
   def attach_blob(attachment, blob_id)
-    blob = ActiveStorage::Blob.find_signed(blob_id.to_s)
+    blob = AccountBlobFinder.new(Current.account).find_signed(blob_id)
     attachment.attach(blob) if blob
   end
 

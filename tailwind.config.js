@@ -3,6 +3,7 @@ import { colors } from './theme/colors';
 import { icons } from './theme/icons';
 const defaultTheme = require('tailwindcss/defaultTheme');
 const plugin = require('tailwindcss/plugin');
+const jumpbar = require('@chatwoot/jumpbar/tailwind');
 const {
   iconsPlugin,
   getIconCollections,
@@ -22,6 +23,7 @@ const defaultSansFonts = [
 
 const tailwindConfig = {
   darkMode: 'class',
+  presets: [jumpbar],
   content: [
     './enterprise/app/views/**/*.erb',
     './app/javascript/widget/**/*.vue',
@@ -33,12 +35,32 @@ const tailwindConfig = {
     './app/javascript/dashboard/components-next/**/*.vue',
     './app/javascript/dashboard/helper/**/*.js',
     './app/javascript/dashboard/composables/**/*.js',
+    './app/javascript/dashboard/modules/**/*.js',
     './app/javascript/dashboard/components-next/**/*.js',
     './app/javascript/dashboard/routes/dashboard/**/**/*.js',
+    './node_modules/@chatwoot/jumpbar/dist/*.js',
     './app/views/**/*.erb',
   ],
   theme: {
     extend: {
+      colors: {
+        jumpbar: {
+          background: colors.n.background,
+          foreground: colors.n.slate[12],
+          'muted-foreground': colors.n.slate[11],
+          'subtle-foreground': colors.n.slate[10],
+          muted: colors.n.alpha[2],
+          subtle: colors.n.alpha[1],
+          border: colors.n.weak,
+          ring: colors.n.strong.replace('<alpha-value>', '0.5'),
+          primary: colors.n.brand,
+          'primary-soft': `${colors.n.brand}1a`,
+          overlay: colors.n.alpha.black1,
+          online: colors.n.teal[10],
+          busy: colors.n.amber[10],
+          offline: colors.n.slate[10],
+        },
+      },
       fontFamily: {
         sans: defaultSansFonts,
         inter: ['Inter', ...defaultSansFonts],
@@ -275,6 +297,9 @@ const tailwindConfig = {
       'scale-in': {
         '0%': { opacity: 0, transform: 'scale(0.97)' },
       },
+      'zoom-in': {
+        '0%': { opacity: 0, transform: 'scale(0.9)' },
+      },
       'sheet-in': {
         from: { opacity: 0, transform: 'translateY(-1rem)' },
         to: { opacity: 1, transform: 'translateY(0)' },
@@ -297,6 +322,7 @@ const tailwindConfig = {
       twinkle: 'twinkle 0.9s ease-in-out infinite',
       'fade-in': 'fade-in 0.3s ease-out',
       'scale-in': 'scale-in 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
+      'zoom-in': 'zoom-in 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
       'sheet-in': 'sheet-in 0.2s ease-out',
       'page-progress':
         'page-progress 8s cubic-bezier(0.1, 0.8, 0.2, 1) 0.15s forwards',
