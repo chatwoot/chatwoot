@@ -32,7 +32,10 @@ module Llm::Config
     private
 
     def configure_ruby_llm
+      RubyLLM::Provider.register(:bedrock_openai, Llm::BedrockProvider)
       RubyLLM.configure do |config|
+        config.bedrock_openai_api_key = bedrock_config('CAPTAIN_BEDROCK_API_KEY')
+        config.bedrock_openai_region = bedrock_config('CAPTAIN_BEDROCK_REGION')
         config.openai_api_key = system_api_key if system_api_key.present?
         config.openai_api_base = "#{openai_endpoint.chomp('/')}/v1" if openai_endpoint.present?
         config.model_registry_file = Rails.root.join('config/llm_models.json').to_s
@@ -43,6 +46,10 @@ module Llm::Config
 
     def system_api_key
       InstallationConfig.find_by(name: 'CAPTAIN_OPEN_AI_API_KEY')&.value
+    end
+
+    def bedrock_config(name)
+      InstallationConfig.find_by(name: name)&.value.presence
     end
 
     def openai_endpoint

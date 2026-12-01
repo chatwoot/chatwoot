@@ -1,6 +1,8 @@
 providers:
   openai:
     display_name: 'OpenAI'
+  bedrock_openai:
+    display_name: 'Amazon Bedrock'
 
 models:
   gpt-5.1:
@@ -33,6 +35,12 @@ models:
     provider: openai
     display_name: 'GPT-6.1 Sol'
     credit_multiplier: 2
+  us.amazon.ergo-1.0:
+    provider: bedrock_openai
+    display_name: 'Amazon Ergo 1.0'
+    credit_multiplier: 2
+    # The Bedrock model card does not list temperature, so it is not sent.
+    temperature: false
   gpt-transcribe:
     provider: openai
     display_name: 'GPT Transcribe'
@@ -55,6 +63,7 @@ features:
         gpt-6-sol,
         gpt-5.1,
         gpt-5.2,
+        us.amazon.ergo-1.0,
       ]
     default: gpt-6-luna
     internal: true
@@ -66,6 +75,7 @@ features:
         gpt-6-sol,
         gpt-5.1,
         gpt-5.2,
+        us.amazon.ergo-1.0,
       ]
     default: gpt-6-luna
   assistant:
@@ -77,6 +87,7 @@ features:
         gpt-6-sol,
         gpt-5.1,
         gpt-5.2,
+        us.amazon.ergo-1.0,
       ]
     default: gpt-6-luna
   # Copilot. Reasoning stays off: at medium the model asked agents
@@ -90,11 +101,12 @@ features:
         gpt-6-sol,
         gpt-5.1,
         gpt-5.2,
+        us.amazon.ergo-1.0,
       ]
     default: gpt-5.2
   # Links the tools a scenario instruction describes in plain words. Runs when an admin saves a scenario.
   scenario_tool_suggestion:
-    models: [gpt-6-luna, gpt-6.1-terra, gpt-6-sol, gpt-5.1, gpt-5.2]
+    models: [gpt-6-luna, gpt-6.1-terra, gpt-6-sol, gpt-5.1, gpt-5.2, us.amazon.ergo-1.0]
     default: gpt-6-sol
     internal: true
   document_faq_generation:
@@ -106,6 +118,7 @@ features:
         gpt-6-sol,
         gpt-5.1,
         gpt-5.2,
+        us.amazon.ergo-1.0,
       ]
     default: gpt-6-luna
   conversation_faq_generation:
@@ -116,6 +129,7 @@ features:
         gpt-6-sol,
         gpt-5.1,
         gpt-5.2,
+        us.amazon.ergo-1.0,
       ]
     default: gpt-5.2
   conversation_faq_matching:
@@ -126,6 +140,7 @@ features:
         gpt-6-sol,
         gpt-5.1,
         gpt-5.2,
+        us.amazon.ergo-1.0,
       ]
     default: gpt-6-luna
   pdf_faq_generation:
@@ -139,20 +154,21 @@ features:
         gpt-6-sol,
         gpt-5.1,
         gpt-5.2,
+        us.amazon.ergo-1.0,
       ]
     default: gpt-5.2
   onboarding_content_generation:
     models:
-      [gpt-6-luna, gpt-6.1-terra, gpt-6-sol, gpt-5.1, gpt-5.2]
+      [gpt-6-luna, gpt-6.1-terra, gpt-6-sol, gpt-5.1, gpt-5.2, us.amazon.ergo-1.0]
     default: gpt-6-luna
   help_center_query_translation:
-    models: [gpt-6-luna]
+    models: [gpt-6-luna, us.amazon.ergo-1.0]
     default: gpt-6-luna
   message_translation:
-    models: [gpt-6-luna, gpt-6.1-terra, gpt-6-sol, gpt-6.1-sol, gpt-5.2]
+    models: [gpt-6-luna, gpt-6.1-terra, gpt-6-sol, gpt-6.1-sol, gpt-5.2, us.amazon.ergo-1.0]
     default: gpt-6-luna
   language_detection:
-    models: [gpt-6-luna]
+    models: [gpt-6-luna, us.amazon.ergo-1.0]
     default: gpt-6-luna
   audio_transcription:
     models: [gpt-transcribe]

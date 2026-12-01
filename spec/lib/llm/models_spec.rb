@@ -39,9 +39,9 @@ RSpec.describe Llm::Models do
       expect(described_class.feature_keys).to include('copilot_workflows')
     end
 
-    it 'offers only supported OpenAI models for conversation completion' do
+    it 'offers only supported models for conversation completion' do
       expect(described_class.models_for('conversation_completion')).to eq(
-        %w[gpt-6-luna gpt-6.1-terra gpt-6-sol gpt-5.1 gpt-5.2]
+        %w[gpt-6-luna gpt-6.1-terra gpt-6-sol gpt-5.1 gpt-5.2 us.amazon.ergo-1.0]
       )
     end
   end
