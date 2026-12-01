@@ -166,6 +166,33 @@ RSpec.describe 'Canned Responses API', type: :request do
         expect(account.canned_responses.find_by(short_code: 'guide').files.blobs).to eq([blob])
       end
 
+      it 'does not create the canned response with a file attached in another account' do
+        create(:canned_response, account: create(:account)).files.attach(blob)
+
+        post "/api/v1/accounts/#{account.id}/canned_responses",
+             params: { short_code: 'guide', content: 'Here is the guide', files: [blob.signed_id] },
+             headers: agent.create_new_auth_token,
+             as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(account.canned_responses.count).to eq(1)
+      end
+
+      it 'stops looking files up once the list is over the limit' do
+        signed_ids = Array.new(Message::NUMBER_OF_PERMITTED_ATTACHMENTS + 5) do |index|
+          ActiveStorage::Blob.create_and_upload!(io: StringIO.new('notes'), filename: "notes-#{index}.txt", content_type: 'text/plain').signed_id
+        end
+        allow(ActiveStorage::Blob).to receive(:find_signed).and_call_original
+
+        post "/api/v1/accounts/#{account.id}/canned_responses",
+             params: { short_code: 'guide', content: 'Here is the guide', files: signed_ids },
+             headers: agent.create_new_auth_token,
+             as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(ActiveStorage::Blob).to have_received(:find_signed).exactly(Message::NUMBER_OF_PERMITTED_ATTACHMENTS + 1).times
+      end
+
       it 'does not create the canned response when a file id is not a string' do
         post "/api/v1/accounts/#{account.id}/canned_responses",
              params: { short_code: 'guide', content: 'Here is the guide', files: [123] },
