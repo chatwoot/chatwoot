@@ -64,7 +64,7 @@ class Message < ApplicationRecord
     }
   }.to_json.freeze
 
-  # What push_event_data reads from each message
+  # What push_event_data reads from each message, except the conversation, which the caller supplies
   PAYLOAD_PRELOADS = [:inbox, { attachments: { file_attachment: :blob }, sender: [:account, :account_users, { avatar_attachment: :blob }] }].freeze
 
   before_validation :ensure_content_type
