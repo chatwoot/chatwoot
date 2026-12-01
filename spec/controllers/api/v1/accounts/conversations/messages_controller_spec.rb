@@ -379,6 +379,27 @@ RSpec.describe 'Conversation Messages API', type: :request do
         expect(response).to conform_schema(200)
         expect(JSON.parse(response.body, symbolize_names: true)[:meta][:contact][:id]).to eq(conversation.contact_id)
       end
+
+      it 'runs the same number of statements for a page with 2 and with 5 attachments' do
+        headers = agent.create_new_auth_token
+        2.times { create(:message, :with_attachment, account: account, inbox: conversation.inbox, conversation: conversation) }
+        for_two = statement_count(headers, 2)
+
+        3.times { create(:message, :with_attachment, account: account, inbox: conversation.inbox, conversation: conversation) }
+        for_five = statement_count(headers, 5)
+
+        expect(for_five).to eq(for_two)
+      end
+
+      def statement_count(headers, attachment_count)
+        statements = []
+        callback = ->(_name, _start, _finish, _id, payload) { statements << payload[:sql] unless payload[:name].in?(%w[SCHEMA TRANSACTION]) }
+        ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') do
+          get "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/messages", headers: headers, as: :json
+        end
+        expect(response.parsed_body['payload'].sum { |message| message['attachments'].to_a.size }).to eq(attachment_count)
+        statements.size
+      end
     end
   end
 

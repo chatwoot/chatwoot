@@ -153,8 +153,8 @@ class Message < ApplicationRecord
   after_update_commit :dispatch_update_event
   after_commit :reindex_for_search, if: :should_index?, on: [:create, :update]
 
-  def self.preload_payload(messages)
-    ActiveRecord::Associations::Preloader.new(records: messages, associations: PAYLOAD_PRELOADS).call
+  def self.preload_payload(messages, available_records: [])
+    ActiveRecord::Associations::Preloader.new(records: messages, associations: PAYLOAD_PRELOADS, available_records: available_records).call
   end
 
   def channel_token
