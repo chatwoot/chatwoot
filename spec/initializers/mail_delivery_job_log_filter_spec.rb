@@ -32,12 +32,14 @@ describe MailDeliveryJobLogFilter do
 
   it 'filters sensitive keys in mailer params and keeps the rest' do
     job = ActionMailer::MailDeliveryJob.new('AdministratorNotifications::ChannelNotificationsMailer', 'example', 'deliver_now',
-                                            params: { account_id: 1, access_token: 'params-token' }, args: [1])
+                                            params: { account_id: 1, access_token: 'params-token',
+                                                      redirect_url: 'https://example.com/?code=redirect-code' },
+                                            args: [1])
 
     info = args_info(job)
 
-    expect(info).to include('account_id: 1', 'access_token: "[FILTERED]"', 'args: [1]')
-    expect(info).not_to include('params-token')
+    expect(info).to include('account_id: 1', 'access_token: "[FILTERED]"', 'redirect_url: "[FILTERED]"', 'args: [1]')
+    expect(info).not_to include('params-token', 'redirect-code')
   end
 
   it 'does not change the job arguments' do

@@ -1,5 +1,5 @@
 module MailDeliveryJobLogFilter
-  FILTER = ActiveSupport::ParameterFilter.new([:secret, :password, /(?<!website_)token/i])
+  FILTER = ActiveSupport::ParameterFilter.new([:secret, :password, :redirect_url, /(?<!website_)token/i])
   MASK = ActiveSupport::ParameterFilter::FILTERED
 
   private
