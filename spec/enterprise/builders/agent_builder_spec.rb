@@ -167,7 +167,7 @@ RSpec.describe AgentBuilder do
       it 'refuses the user when they sign in through the other account identity provider' do
         existing_user.update!(provider: 'saml')
 
-        expect { builder.perform }.to raise_error(ActiveRecord::RecordInvalid)
+        expect { builder.perform }.to raise_error(ActiveRecord::RecordInvalid, /signs in with SAML through another account/)
         expect(existing_user.reload.accounts).not_to include(account)
       end
 
