@@ -10,6 +10,12 @@ class EnterpriseAccountAPI extends ApiClient {
     return axios.post(`${this.url}checkout`);
   }
 
+  reconnectShopify(pendingInstallToken) {
+    return axios.post(`${this.url}reconnect_shopify`, {
+      pending_install_token: pendingInstallToken,
+    });
+  }
+
   subscription() {
     return axios.post(`${this.url}subscription`);
   }
@@ -41,6 +47,10 @@ class EnterpriseAccountAPI extends ApiClient {
   // Topup packages for the account's billing currency.
   getTopupOptions() {
     return axios.get(`${this.url}topup_options`);
+  }
+
+  getLegalCompliance({ signal } = {}) {
+    return axios.get(`${this.url}legal_compliance`, { signal });
   }
 }
 

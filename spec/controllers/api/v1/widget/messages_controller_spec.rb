@@ -28,6 +28,34 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
         expect(json_response['meta']).not_to be_empty
       end
 
+      it 'returns only the type for a contact sender' do
+        contact.update!(email: 'stored@example.com', phone_number: '+15555550100')
+        create(:message, account: account, inbox: web_widget.inbox, conversation: conversation, message_type: :incoming, sender: contact)
+
+        get api_v1_widget_messages_url,
+            params: { website_token: web_widget.website_token },
+            headers: { 'X-Auth-Token' => token },
+            as: :json
+
+        senders = response.parsed_body['payload'].pluck('sender').compact
+        contact_senders = senders.select { |sender| sender['type'] == 'contact' }
+        expect(contact_senders).to be_present
+        expect(contact_senders).to all(eq('type' => 'contact'))
+      end
+
+      it 'keeps the agent details for an agent sender' do
+        agent = create(:user, account: account)
+        create(:message, account: account, inbox: web_widget.inbox, conversation: conversation, message_type: :outgoing, sender: agent)
+
+        get api_v1_widget_messages_url,
+            params: { website_token: web_widget.website_token },
+            headers: { 'X-Auth-Token' => token },
+            as: :json
+
+        senders = response.parsed_body['payload'].pluck('sender').compact
+        expect(senders).to include(hash_including('id' => agent.id, 'name' => agent.name, 'type' => 'user'))
+      end
+
       it 'returns empty messages', :skip_before do
         get api_v1_widget_messages_url,
             params: { website_token: web_widget.website_token },
@@ -207,6 +235,32 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
         expect(conversation.messages.last.attachments.first.file_type).to eq('image')
       end
 
+      it 'creates attachment message from an unattached signed blob id' do
+        blob = get_blob_for('spec/assets/avatar.png', 'image/png')
+        post api_v1_widget_messages_url,
+             params: { website_token: web_widget.website_token, message: { content: 'hello world', attachments: [blob.signed_id] } },
+             headers: { 'X-Auth-Token' => token },
+             as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(conversation.messages.last.attachments.first.file.blob).to eq(blob)
+      end
+
+      it 'rejects a signed blob id attached in another account' do
+        blob = get_blob_for('spec/assets/avatar.png', 'image/png')
+        other_account = create(:account)
+        create(:message, account: other_account).attachments.create!(account: other_account, file_type: :image, file: blob)
+
+        expect do
+          post api_v1_widget_messages_url,
+               params: { website_token: web_widget.website_token, message: { content: 'hello world', attachments: [blob.signed_id] } },
+               headers: { 'X-Auth-Token' => token },
+               as: :json
+        end.not_to change(Attachment, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
       it 'does not reopen conversation when conversation is muted' do
         conversation.mute!
 
@@ -243,9 +297,103 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
         expect(conversation.reload.open?).to be(true)
       end
     end
+
+    context 'when the sender is the contact' do
+      it 'returns only the type' do
+        contact.update!(email: 'stored@example.com', phone_number: '+15555550100')
+
+        post api_v1_widget_messages_url,
+             params: { website_token: web_widget.website_token, message: { content: 'hello world', timestamp: Time.current } },
+             headers: { 'X-Auth-Token' => token },
+             as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['sender']).to eq('type' => 'contact')
+      end
+    end
   end
 
   describe 'PUT /api/v1/widget/messages' do
+    context 'when put request submits a CSAT rating' do
+      let(:sent_at) { Time.zone.local(2026, 11, 1, 23, 0, 0) }
+      let(:csat_message) do
+        create(:message, content_type: 'input_csat', account: account, inbox: web_widget.inbox,
+                         conversation: conversation, created_at: sent_at)
+      end
+      let(:csat_params) do
+        {
+          website_token: web_widget.website_token,
+          message: { submitted_values: { csat_survey_response: { rating: 5, feedback_message: 'great' } } }
+        }
+      end
+
+      def submit_csat_rating
+        put api_v1_widget_message_url(csat_message.id), params: csat_params, headers: { 'X-Auth-Token' => token }, as: :json
+      end
+
+      it 'records the rating on the last day of the response window' do
+        travel_to(sent_at + 14.days - 1.second) { submit_csat_rating }
+
+        expect(response).to have_http_status(:success)
+        expect(csat_message.reload.content_attributes.dig('submitted_values', 'csat_survey_response', 'rating')).to eq(5)
+      end
+
+      it 'uses the configured response window and leaves the existing rating unchanged after expiry' do
+        csat_message.inbox.update!(csat_config: { response_window_days: 1 })
+        csat_message.update!(submitted_values: { csat_survey_response: { rating: 2 } })
+
+        travel_to(sent_at + 24.hours) { submit_csat_rating }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body).to eq(
+          'error' => 'You cannot update the CSAT survey after 1 day',
+          'error_code' => 'csat_survey_expired'
+        )
+        expect(csat_message.reload.content_attributes.dig('submitted_values', 'csat_survey_response', 'rating')).to eq(2)
+      end
+
+      it 'rejects the rating once the response window has passed' do
+        travel_to(sent_at.to_date + 15.days) { submit_csat_rating }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body).to eq(
+          'error' => 'You cannot update the CSAT survey after 14 days',
+          'error_code' => 'csat_survey_expired'
+        )
+        expect(csat_message.reload.content_attributes['submitted_values']).to be_nil
+      end
+
+      it 'returns the query timeout error without marking a valid survey as expired' do
+        csat_message
+        allow(Message).to receive(:where).and_call_original
+        allow(Message).to receive(:where).with(conversation_id: a_kind_of(ActiveRecord::Relation))
+                                         .and_raise(ActiveRecord::QueryCanceled)
+
+        travel_to(sent_at + 14.days - 1.second) { submit_csat_rating }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body).to eq('error' => I18n.t('errors.database.query_canceled'))
+      end
+
+      it 'keeps the existing rating when a change arrives after the response window' do
+        csat_message.update!(submitted_values: { csat_survey_response: { rating: 2, feedback_message: 'slow' } })
+
+        travel_to(sent_at.to_date + 15.days) { submit_csat_rating }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(csat_message.reload.content_attributes.dig('submitted_values', 'csat_survey_response', 'rating')).to eq(2)
+      end
+
+      it 'updates an existing rating within the response window' do
+        csat_message.update!(submitted_values: { csat_survey_response: { rating: 2, feedback_message: 'slow' } })
+
+        travel_to(sent_at + 1.day) { submit_csat_rating }
+
+        expect(response).to have_http_status(:success)
+        expect(csat_message.reload.content_attributes.dig('submitted_values', 'csat_survey_response', 'rating')).to eq(5)
+      end
+    end
+
     context 'when put request targets a message from another visitor in the same inbox' do
       it 'does not update the foreign message' do
         other_contact = create(:contact, account: account, email: nil)
@@ -284,6 +432,37 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
       end
     end
 
+    context 'when put request is made for a contact with stored details' do
+      it 'returns presence flags instead of the stored contact details' do
+        contact.update!(phone_number: '+15555550100', custom_attributes: { plan: 'pro' })
+        message = create(:message, content_type: 'input_email', account: account, inbox: web_widget.inbox, conversation: conversation)
+
+        put api_v1_widget_message_url(message.id),
+            params: { website_token: web_widget.website_token, contact: { email: Faker::Internet.email } },
+            headers: { 'X-Auth-Token' => token },
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['contact']).to eq('has_email' => true, 'has_name' => true, 'has_phone_number' => true)
+      end
+    end
+
+    context 'when put request is made with the email of an identified contact' do
+      it 'merges the visitor into the identified contact' do
+        message = create(:message, content_type: 'input_email', account: account, inbox: web_widget.inbox, conversation: conversation)
+        identified_contact = create(:contact, account: account, identifier: 'customer-1', email: 'customer@test.com')
+
+        put api_v1_widget_message_url(message.id),
+            params: { website_token: web_widget.website_token, contact: { email: 'customer@test.com' } },
+            headers: { 'X-Auth-Token' => token },
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(conversation.reload.contact_id).to eq identified_contact.id
+        expect { contact.reload }.to raise_error(ActiveRecord::RecordNotFound)
+      end
+    end
+
     context 'when put request is made with invalid email' do
       it 'rescues the error' do
         message = create(:message, account: account, content_type: 'input_email', inbox: web_widget.inbox, conversation: conversation)
@@ -312,6 +491,19 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
         message.reload
         expect(existing_contact.reload.name).to eq('John Doe')
         expect { contact.reload }.to raise_error(ActiveRecord::RecordNotFound)
+      end
+
+      it 'returns the presence flags of the contact it merged into' do
+        message = create(:message, account: account, content_type: 'input_email', inbox: web_widget.inbox, conversation: conversation)
+        create(:contact, account: account, email: 'bob@acme.com', name: 'Bob')
+
+        put api_v1_widget_message_url(message.id),
+            params: { website_token: web_widget.website_token, contact: { email: 'bob@acme.com' } },
+            headers: { 'X-Auth-Token' => token },
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['contact']['has_email']).to be true
       end
 
       it 'ignores the casing of email, updates message in conversation and deletes the current contact' do

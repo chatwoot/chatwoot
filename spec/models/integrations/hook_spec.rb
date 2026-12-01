@@ -9,6 +9,50 @@ RSpec.describe Integrations::Hook do
     it { is_expected.to validate_presence_of(:account_id) }
   end
 
+  describe 'inbox ownership' do
+    let(:account) { create(:account) }
+
+    it 'rejects a nonexistent inbox ID' do
+      missing_inbox_id = create(:inbox, account: account).id + 1
+      record = build(:integrations_hook, :dialogflow, account: account, inbox_id: missing_inbox_id)
+
+      expect(record).not_to be_valid
+      expect(record.errors[:inbox_id]).to include('must belong to the same account as the hook')
+    end
+
+    it 'allows an inbox belonging to the same account' do
+      inbox = create(:inbox, account: account)
+      record = build(:integrations_hook, :dialogflow, account: account, inbox: inbox)
+
+      expect(record).to be_valid
+    end
+
+    it 'rejects an inbox belonging to another account' do
+      record = build(:integrations_hook, :dialogflow, account: account, inbox: create(:inbox))
+
+      expect(record).not_to be_valid
+      expect(record.errors[:inbox_id]).to include('must belong to the same account as the hook')
+    end
+
+    it 'rejects new disabled hooks with a foreign inbox' do
+      record = build(:integrations_hook, :dialogflow, account: account, inbox: create(:inbox), status: :disabled)
+
+      expect(record).not_to be_valid
+      expect(record.errors[:inbox_id]).to include('must belong to the same account as the hook')
+    end
+
+    it 'preserves account integrations without an inbox' do
+      expect(build(:integrations_hook, account: account, inbox: nil)).to be_valid
+    end
+
+    it 'still requires an inbox for Dialogflow' do
+      record = build(:integrations_hook, :dialogflow, account: account, inbox: nil)
+
+      expect(record).not_to be_valid
+      expect(record.errors[:inbox_id]).to include("can't be blank")
+    end
+  end
+
   describe 'associations' do
     it { is_expected.to belong_to(:account) }
   end
@@ -35,9 +79,7 @@ RSpec.describe Integrations::Hook do
     let(:account) { create(:account) }
 
     before do
-      allow(GlobalConfigService).to receive(:load)
-        .with('ENABLE_SHOPIFY_INTEGRATION', 'false')
-        .and_return(true)
+      InstallationConfig.where(name: 'ENABLE_SHOPIFY_INTEGRATION').first_or_initialize.update!(value: true)
       account.enable_features!('shopify_integration')
     end
 
@@ -76,14 +118,7 @@ RSpec.describe Integrations::Hook do
     let(:inbox) { create(:inbox, account: account) }
     let!(:account_hook) { create(:integrations_hook, account: account, app_id: 'webhook') }
     let!(:inbox_hook) do
-      create(:integrations_hook,
-             account: account,
-             app_id: 'dialogflow',
-             inbox: inbox,
-             settings: {
-               project_id: 'test-project',
-               credentials: { type: 'service_account' }
-             })
+      create(:integrations_hook, :dialogflow, account: account, inbox: inbox)
     end
 
     it 'returns account hooks' do
@@ -152,6 +187,51 @@ RSpec.describe Integrations::Hook do
     end
   end
 
+  describe 'leadsquared endpoint url validation' do
+    let(:account) { create(:account) }
+
+    before do
+      account.enable_features('crm_integration')
+      allow(Crm::SetupJob).to receive(:perform_later)
+    end
+
+    def leadsquared_hook(endpoint_url)
+      build(:integrations_hook, :leadsquared, account: account,
+                                              settings: { 'access_key' => 'key', 'secret_key' => 'secret', 'endpoint_url' => endpoint_url })
+    end
+
+    it 'allows a LeadSquared API endpoint' do
+      expect(leadsquared_hook('https://api-in21.leadsquared.com/v2/')).to be_valid
+    end
+
+    it 'allows a blank endpoint' do
+      expect(build(:integrations_hook, :leadsquared, account: account, settings: { 'access_key' => 'key', 'secret_key' => 'secret' })).to be_valid
+    end
+
+    it 'rejects an endpoint outside LeadSquared' do
+      hook = leadsquared_hook('https://example.com/v2/')
+
+      expect(hook).not_to be_valid
+      expect(hook.errors[:base]).to include(I18n.t('errors.leadsquared.invalid_endpoint_url'))
+    end
+
+    it 'rejects changing the endpoint of an existing hook to another host' do
+      hook = leadsquared_hook('https://api.leadsquared.com/v2/')
+      hook.save!
+
+      expect(hook.update(settings: hook.settings.merge('endpoint_url' => 'http://10.0.0.1/v2/'))).to be(false)
+      expect(hook.errors[:base]).to include(I18n.t('errors.leadsquared.invalid_endpoint_url'))
+    end
+
+    it 'does not block other updates when the endpoint is unchanged' do
+      hook = leadsquared_hook('https://api.leadsquared.com/v2/')
+      hook.save!
+      hook.update_column(:settings, hook.settings.merge('endpoint_url' => 'https://example.com/v2/')) # rubocop:disable Rails/SkipsModelValidations
+
+      expect(hook.update(settings: hook.settings.merge('enable_conversation_activity' => true))).to be(true)
+    end
+  end
+
   describe 'openai api key validation' do
     let(:account) { create(:account) }
 
@@ -180,10 +260,9 @@ RSpec.describe Integrations::Hook do
 
     it 'skips validation when an enabled openai hook is saved without changing the api key' do
       allow(Integrations::Openai::KeyValidator).to receive(:valid?).and_return(true)
-      hook = create(:integrations_hook, :openai, account: account, settings: { 'api_key' => 'sk-good', 'label_suggestion' => false })
+      hook = create(:integrations_hook, :openai, account: account, settings: { 'api_key' => 'sk-good' })
 
       allow(Integrations::Openai::KeyValidator).to receive(:valid?).and_return(false)
-      hook.settings['label_suggestion'] = true
 
       expect(hook.save).to be true
     end
@@ -215,6 +294,35 @@ RSpec.describe Integrations::Hook do
       hook = build(:integrations_hook, account: account, app_id: 'slack')
 
       expect(hook).to be_valid
+    end
+  end
+
+  describe 'google translate credential validation' do
+    let!(:hook) do
+      allow(Integrations::GoogleTranslate::CredentialsValidator).to receive(:valid?).and_return(true)
+      create(:integrations_hook, :google_translate)
+    end
+
+    it 'rejects a broken key saved on an existing hook' do
+      allow(Integrations::GoogleTranslate::CredentialsValidator).to receive(:valid?).and_return(false)
+
+      expect(hook.update(settings: { project_id: 'test', credentials: { 'private_key' => 'sample' } })).to be(false)
+      expect(hook.errors[:base]).to include(I18n.t('errors.google_translate.invalid_credentials'))
+    end
+
+    it 'does not call Google when disabling a hook' do
+      expect(Integrations::GoogleTranslate::CredentialsValidator).not_to receive(:valid?)
+
+      hook.update!(status: :disabled)
+    end
+
+    it 'rejects enabling a hook with unsupported stored credentials' do
+      allow(Integrations::GoogleTranslate::CredentialsValidator).to receive(:valid?).and_call_original
+      hook.update!(status: :disabled)
+      hook.update_columns(settings: hook.settings.merge('credentials' => {})) # rubocop:disable Rails/SkipsModelValidations
+
+      expect(hook.update(status: :enabled)).to be(false)
+      expect(hook.reload).to be_disabled
     end
   end
 

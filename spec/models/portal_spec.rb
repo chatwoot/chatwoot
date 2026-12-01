@@ -88,6 +88,32 @@ RSpec.describe Portal do
     end
   end
 
+  describe '#layout' do
+    let(:account) { create(:account) }
+
+    it 'stores the documentation layout on a new portal' do
+      portal = create(:portal, account_id: account.id)
+
+      expect(portal.reload.config['layout']).to eq('documentation')
+    end
+
+    it 'keeps the layout chosen while creating the portal' do
+      portal = create(:portal, account_id: account.id, config: { layout: 'classic' })
+
+      expect(portal.reload.layout).to eq('classic')
+    end
+
+    it 'keeps a portal without a stored layout on classic when it is saved again' do
+      portal = build(:portal, account_id: account.id)
+      portal.save!(validate: false)
+
+      portal.update!(name: 'Renamed portal')
+
+      expect(portal.reload.layout).to eq('classic')
+      expect(portal.config).not_to have_key('layout')
+    end
+  end
+
   describe '#localized_value' do
     let!(:account) { create(:account) }
     let!(:portal) do
@@ -148,6 +174,73 @@ RSpec.describe Portal do
       portal = create(:portal, account_id: account.id, name: 'Help Center', page_title: 'Help Center | Acme')
 
       expect(portal.display_title).to eq('Help Center | Acme')
+    end
+  end
+
+  describe '#help_center_url' do
+    let(:portal) { build(:portal) }
+
+    it 'uses the custom domain over the configured Help Center URL and adds https' do
+      portal.custom_domain = 'docs.example.com'
+
+      with_modified_env(HELPCENTER_URL: 'https://help.example.com') do
+        expect(portal.help_center_url).to eq('https://docs.example.com')
+      end
+    end
+
+    it 'uses HELPCENTER_URL before FRONTEND_URL and drops a trailing slash' do
+      with_modified_env(HELPCENTER_URL: 'https://help.example.com/', FRONTEND_URL: 'https://app.example.com') do
+        expect(portal.help_center_url).to eq('https://help.example.com')
+      end
+    end
+  end
+
+  describe 'search indexing' do
+    let!(:account) { create(:account) }
+    let(:author) { create(:user, account: account) }
+    let!(:portal) { create(:portal, account_id: account.id) }
+    let!(:visible_article) { create(:article, portal: portal, account: account, author: author, status: :published) }
+    let!(:hidden_article) do
+      create(:article, portal: portal, account: account, author: author, status: :published, meta: { 'noindex' => true })
+    end
+
+    before { create(:article, portal: portal, account: account, author: author, status: :draft) }
+
+    it 'is enabled by default' do
+      expect(portal.search_indexing_disabled?).to be(false)
+    end
+
+    it 'returns published articles that are not hidden from search' do
+      expect(portal.search_indexable_articles).to contain_exactly(visible_article)
+      expect(portal.search_indexable_articles).not_to include(hidden_article)
+    end
+
+    it 'leaves out articles whose public locale is a draft or not allowed' do
+      portal.update!(config: portal.config.merge('allowed_locales' => %w[en es fr], 'draft_locales' => ['es']))
+      draft_locale_article = create(:article, portal: portal, account: account, author: author, status: :published, locale: 'es')
+      removed_locale_article = create(:article, portal: portal, account: account, author: author, status: :published, locale: 'de')
+      public_category = create(:category, portal: portal, account: account, locale: 'fr', slug: 'public-fr')
+      draft_category = create(:category, portal: portal, account: account, locale: 'es', slug: 'draft-es')
+      in_public_category = create(:article, portal: portal, account: account, author: author, status: :published,
+                                            locale: 'es', category: public_category)
+      in_draft_category = create(:article, portal: portal, account: account, author: author, status: :published,
+                                           locale: 'en', category: draft_category)
+
+      expect(portal.search_indexable_articles).to include(visible_article, in_public_category)
+      expect(portal.search_indexable_articles).not_to include(draft_locale_article, removed_locale_article, in_draft_category)
+    end
+
+    it 'returns no articles when the portal is hidden from search' do
+      portal.update!(config: portal.config.merge('disable_search_indexing' => true))
+
+      expect(portal.search_indexing_disabled?).to be(true)
+      expect(portal.search_indexable_articles).to be_empty
+    end
+
+    it 'rejects a non-boolean disable_search_indexing value' do
+      portal.config = portal.config.merge('disable_search_indexing' => 'true')
+
+      expect(portal).not_to be_valid
     end
   end
 end

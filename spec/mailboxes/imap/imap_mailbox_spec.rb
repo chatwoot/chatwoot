@@ -91,6 +91,18 @@ RSpec.describe Imap::ImapMailbox do
       end
     end
 
+    context 'when the whole body of the email is a file' do
+      let(:inbound_mail) { create_inbound_email_from_fixture('standalone_attachment.eml') }
+
+      it 'creates a message with the file as an attachment' do
+        class_instance.process(inbound_mail.mail, channel)
+
+        last_message = conversation.messages.last
+        expect(last_message.content).to be_nil
+        expect(last_message.attachments.map { |attachment| attachment.file.filename.to_s }).to eq(['Købsordre_1001.PDF'])
+      end
+    end
+
     context 'when the email has 15 or more attachments' do
       let(:inbound_mail) { create_inbound_email_from_fixture('multiple_attachments.eml') }
 
@@ -112,6 +124,36 @@ RSpec.describe Imap::ImapMailbox do
         expect(conversation.contact.email).to eq(contact.email)
         expect(conversation.additional_attributes['source']).to eq('email')
         expect(conversation.messages.empty?).to be false
+      end
+    end
+
+    context 'when another fetch job has already saved the email' do
+      let(:inbound_mail) { create_inbound_email_from_mail(from: 'email@gmail.com', to: 'imap@gmail.com', subject: 'Hello!') }
+
+      it 'does not create a second conversation or message' do
+        create(:message, account: account, inbox: inbox, source_id: inbound_mail.mail.message_id)
+
+        expect do
+          class_instance.process(inbound_mail.mail, channel)
+        end.to not_change(Conversation, :count).and not_change(Message, :count)
+      end
+    end
+
+    context 'when another fetch job saves the email after this job cached its fetch-stage duplicate check' do
+      let(:inbound_mail) { create_inbound_email_from_mail(from: 'email@gmail.com', to: 'imap@gmail.com', subject: 'Hello!') }
+      let(:message_id) { inbound_mail.mail.message_id }
+
+      it 'does not create a second conversation or message' do
+        ActiveRecord::Base.cache do
+          inbox.messages.exists?(source_id: message_id)
+          # The other job writes on its own connection, so this job's query cache is not cleared
+          ActiveRecord::Base.uncached(dirties: false) { create(:message, account: account, inbox: inbox, source_id: message_id) }
+
+          class_instance.process(inbound_mail.mail, channel)
+        end
+
+        expect(inbox.messages.where(source_id: message_id).count).to eq(1)
+        expect(inbox.conversations.count).to eq(1)
       end
     end
 

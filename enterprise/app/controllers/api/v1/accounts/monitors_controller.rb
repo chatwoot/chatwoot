@@ -15,7 +15,7 @@ class Api::V1::Accounts::MonitorsController < Api::V1::Accounts::EnterpriseAccou
     page = params[:page] ? ConversationMonitors::Buckets.integer!(params[:page]) : 1
     raise CustomExceptions::MonitorParametersError, 'invalid_page' unless page.between?(1, 100_000)
 
-    scope = Current.account.conversation_monitors.visible.order(created_at: :desc, id: :desc)
+    scope = indexed_monitors.order(created_at: :desc, id: :desc)
     render json: { payload: scope.offset((page - 1) * 20).limit(20).map { |monitor| serialize(monitor) },
                    meta: { total_count: scope.count, page: page, configured: ConversationMonitors::Configuration.configured?, usage: usage } }
   end
@@ -46,6 +46,7 @@ class Api::V1::Accounts::MonitorsController < Api::V1::Accounts::EnterpriseAccou
   def update
     attributes = update_params
     version = ConversationMonitors::Buckets.integer!(params[:collection_version]) if attributes.key?('condition')
+    join_slack_channel!(attributes['slack_channel_id']) if attributes['slack_channel_id'].present?
     ConversationMonitors::Update.new(@monitor, attributes, collection_version: version).perform
     render json: serialize(@monitor)
   end
@@ -75,7 +76,10 @@ class Api::V1::Accounts::MonitorsController < Api::V1::Accounts::EnterpriseAccou
   end
 
   def destroy
-    @monitor.with_lock { @monitor.update!(deleted_at: Time.current, data_revision: @monitor.data_revision + 1) }
+    @monitor.with_lock do
+      @monitor.update!(deleted_at: Time.current, data_revision: @monitor.data_revision + 1)
+      @monitor.disable_automations!
+    end
     tombstone = { account_id: @monitor.account_id, monitor_id: @monitor.id, data_revision: @monitor.data_revision, deleted: true }
     ConversationMonitors::BroadcastJob.perform_later(@monitor.id, tombstone)
     head :no_content
@@ -114,6 +118,12 @@ class Api::V1::Accounts::MonitorsController < Api::V1::Accounts::EnterpriseAccou
 
   private
 
+  def indexed_monitors
+    raise CustomExceptions::MonitorParametersError, 'invalid_parameters' if params.key?(:active) && params[:active] != 'true'
+
+    params.key?(:active) ? Current.account.conversation_monitors.active : Current.account.conversation_monitors.visible
+  end
+
   def usage
     @usage ||= ConversationMonitors::Usage.new(Current.account.id).snapshot
   end
@@ -138,7 +148,7 @@ class Api::V1::Accounts::MonitorsController < Api::V1::Accounts::EnterpriseAccou
 
   def update_params
     validate_icon_parameters!
-    attributes = params.permit(:name, :condition, :paused, :icon, :icon_color).to_h
+    attributes = params.permit(:name, :condition, :paused, :icon, :icon_color, :slack_channel_id).to_h
     valid_text = { 'name' => 100, 'condition' => ConversationMonitors::Monitor::MAX_CONDITION_LENGTH }.slice(*params.keys).all? do |key, limit|
       valid_text_parameter?(key, limit)
     end
@@ -146,6 +156,14 @@ class Api::V1::Accounts::MonitorsController < Api::V1::Accounts::EnterpriseAccou
     raise CustomExceptions::MonitorParametersError, 'invalid_parameters' unless attributes.any? && valid_text && valid_state
 
     attributes.transform_values { |value| value.is_a?(String) ? value.strip : value }
+  end
+
+  def join_slack_channel!(channel_id)
+    hook = Current.account.hooks.find_by(app_id: 'slack')
+    return unless hook
+    return if Integrations::Slack::ChannelBuilder.new(hook: hook).join(channel_id)
+
+    raise CustomExceptions::MonitorParametersError, 'invalid_slack_channel'
   end
 
   def valid_text_parameter?(key, limit)

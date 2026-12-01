@@ -91,6 +91,22 @@ describe Messages::MessageBuilder do
     end
   end
 
+  describe '#perform when message_type is not a message type name' do
+    let(:channel_api) { create(:channel_api, account: account) }
+    let(:conversation) { create(:conversation, inbox: channel_api.inbox, account: account) }
+
+    [0, 1, 2, 3, '0', 'unknown'].each do |message_type|
+      context "when message_type is #{message_type.inspect}" do
+        let(:params) { ActionController::Parameters.new({ content: 'test', message_type: message_type }) }
+
+        it 'raises without creating a message' do
+          expect { message_builder }.to raise_error('Message type is not supported')
+          expect(conversation.messages.count).to eq(0)
+        end
+      end
+    end
+  end
+
   describe '#perform when message_type is incoming' do
     context 'when channel is not api' do
       let(:params) do
@@ -218,6 +234,31 @@ describe Messages::MessageBuilder do
 
         expect(message.content_attributes[:cc_emails]).to eq ['test1@test.com', 'test2@test.com', 'test3@test.com']
         expect(message.content_attributes[:bcc_emails]).to eq ['test1@test.com', 'test2@test.com', 'test3@test.com']
+      end
+
+      it 'saves the subject on the message' do
+        params = ActionController::Parameters.new({ content: 'test', subject: 'Refund approved' })
+
+        message = described_class.new(user, conversation, params).perform
+
+        expect(message.content_attributes.dig(:email, :subject)).to eq 'Refund approved'
+        expect(message.content_attributes.dig(:email, :html_content, :full)).to be_present
+      end
+
+      it 'does not save a blank subject' do
+        params = ActionController::Parameters.new({ content: 'test', subject: ' ' })
+
+        message = described_class.new(user, conversation, params).perform
+
+        expect(message.content_attributes[:email]).not_to have_key(:subject)
+      end
+
+      it 'does not save the subject on a private note' do
+        params = ActionController::Parameters.new({ content: 'test', subject: 'Refund approved', private: true })
+
+        message = described_class.new(user, conversation, params).perform
+
+        expect(message.content_attributes[:email]).to be_nil
       end
 
       context 'when forwarding a message' do
