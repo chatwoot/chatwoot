@@ -1,7 +1,7 @@
-<p>Hi {{user.available_name}},</p>
+<p>Hi {{ user.available_name | escape }},</p>
 
 <p>
-  You missed a call from {{ conversation.contact_name }} in {{ inbox.name }}.
+  You missed a call from {{ conversation.contact_name | escape }} in {{ inbox.name | escape }}.
 </p>
 
 <p>

@@ -10,7 +10,7 @@ class ActionCableBroadcastJob < ApplicationJob
     CONVERSATION_STATUS_CHANGED
   ].freeze
 
-  # widget_members are web widget sessions. They get widget_data, or the widget payload of a refreshed conversation.
+  # widget_members are contact sessions. They get widget_data, or the widget payload of a refreshed conversation.
   def perform(members, event_name, data, widget_members: [], widget_data: nil)
     return if members.blank? && widget_members.blank?
 

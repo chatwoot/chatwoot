@@ -102,7 +102,9 @@ Rails.application.routes.draw do
                 get :tools
               end
               resources :inboxes, only: [:index, :create, :destroy], param: :inbox_id
-              resources :scenarios
+              resources :scenarios do
+                post :tool_suggestions, on: :collection
+              end
             end
             resources :agent_sessions, only: [:show]
             resources :assistant_responses do
@@ -728,7 +730,7 @@ Rails.application.routes.draw do
   get 'hc/:slug/sitemap.xml', to: 'public/api/v1/portals#sitemap'
   get 'hc/:slug/:locale', to: 'public/api/v1/portals#show', as: :public_portal_locale
   get 'hc/:slug/:locale/search', to: 'public/api/v1/portals/search#index', as: :portal_search
-  get 'hc/:slug/:locale/articles', to: 'public/api/v1/portals/articles#index'
+  get 'hc/:slug/:locale/articles', to: 'public/api/v1/portals/articles#index', as: :public_portal_articles
   get 'hc/:slug/:locale/categories', to: 'public/api/v1/portals/categories#index'
   get 'hc/:slug/:locale/categories/:category_slug', to: 'public/api/v1/portals/categories#show', as: :public_portal_category
   get 'hc/:slug/:locale/categories/:category_slug/articles', to: 'public/api/v1/portals/articles#index'
