@@ -32,7 +32,7 @@ module PortalConfigSchema
   FOOTER_LINK_SCHEMA = {
     'type' => 'object',
     'properties' => {
-      'label' => { 'type' => 'string', 'minLength' => 1 },
+      'label' => { 'type' => 'string', 'pattern' => '\S' },
       # Rendered as an href on every public page, so only http(s) urls are accepted.
       'url' => { 'type' => 'string', 'pattern' => '^https?://[^\s/?#]\S*$' }
     },

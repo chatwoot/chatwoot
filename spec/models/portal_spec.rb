@@ -114,8 +114,8 @@ RSpec.describe Portal do
           expect(portal).not_to be_valid
         end
 
-        it 'rejects a footer link without a label' do
-          portal.update(config: { footer_columns: [{ name: 'Legal', links: [{ label: '', url: 'https://example.com/imprint' }] }] })
+        it 'rejects a footer link with a blank label' do
+          portal.update(config: { footer_columns: [{ name: 'Legal', links: [{ label: ' ', url: 'https://example.com/imprint' }] }] })
 
           expect(portal).not_to be_valid
         end
