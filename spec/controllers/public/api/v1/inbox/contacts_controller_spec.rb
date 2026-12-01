@@ -104,6 +104,19 @@ RSpec.describe 'Public Inbox Contacts API', type: :request do
           expect(response.parsed_body['source_id']).to eq(contact_inbox.source_id)
         end
 
+        it 'returns the same contact inbox when the same create is sent twice for a contact without an identifier' do
+          email_contact = create(:contact, account: api_channel.account, email: 'repeat@example.com', identifier: nil)
+          params = { source_id: 'repeat-source-id', identifier: 'other-identifier', identifier_hash: other_hash, email: email_contact.email }
+
+          2.times do
+            post "/public/api/v1/inboxes/#{api_channel.identifier}/contacts", params: params
+
+            expect(response).to have_http_status(:success)
+            expect(response.parsed_body['source_id']).to eq('repeat-source-id')
+          end
+          expect(email_contact.contact_inboxes.find_by(source_id: 'repeat-source-id').hmac_verified).to be(false)
+        end
+
         it 'creates a new contact inbox for an unknown source id with a hash for the submitted identifier' do
           post "/public/api/v1/inboxes/#{api_channel.identifier}/contacts",
                params: { source_id: 'new-source-id', identifier: 'other-identifier', identifier_hash: other_hash }

@@ -33,7 +33,8 @@ class Public::Api::V1::Inboxes::ContactsController < Public::Api::V1::InboxesCon
   def existing_contact_inbox
     return if params[:source_id].blank?
 
-    @contact_inbox = @inbox_channel.inbox.contact_inboxes.find_by(source_id: params[:source_id])
+    contact_inbox = @inbox_channel.inbox.contact_inboxes.find_by(source_id: params[:source_id])
+    @contact_inbox = contact_inbox if contact_inbox&.contact&.identifier.present?
   end
 
   def process_hmac
