@@ -2,16 +2,7 @@ import MarkdownIt from 'markdown-it';
 import mila from 'markdown-it-link-attributes';
 import mentionPlugin from './markdownIt/link';
 import linkifyHardBreakPlugin from './markdownIt/linkifyHardBreak';
-
-const PIXEL_VALUE_REGEX = /^(\d+)px$/;
-const MAX_IMAGE_SIZE_PX = 2000;
-
-const toPixelValue = value => {
-  const match = PIXEL_VALUE_REGEX.exec(value || '');
-  if (!match) return null;
-  const px = Number(match[1]);
-  return px >= 1 && px <= MAX_IMAGE_SIZE_PX ? `${px}px` : null;
-};
+import { sanitizePixelValue } from './sanitizeData';
 
 const parseImageUrl = src => {
   try {
@@ -26,7 +17,7 @@ const setImageSizing = inlineToken => {
   if (!imgSrc) return;
   const url = parseImageUrl(imgSrc);
   if (!url) return;
-  const width = toPixelValue(url.searchParams.get('cw_image_width'));
+  const width = sanitizePixelValue(url.searchParams.get('cw_image_width'));
   if (width) {
     inlineToken.attrSet(
       'style',
@@ -35,7 +26,7 @@ const setImageSizing = inlineToken => {
     return;
   }
   const rawHeight = url.searchParams.get('cw_image_height');
-  const height = rawHeight === 'auto' ? 'auto' : toPixelValue(rawHeight);
+  const height = rawHeight === 'auto' ? 'auto' : sanitizePixelValue(rawHeight);
   if (height) inlineToken.attrSet('style', `height: ${height};`);
 };
 
