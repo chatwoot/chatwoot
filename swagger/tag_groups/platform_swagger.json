@@ -973,6 +973,15 @@
       },
       "canned_response": {
         "type": "object",
+        "required": [
+          "id",
+          "account_id",
+          "short_code",
+          "content",
+          "created_at",
+          "updated_at",
+          "files"
+        ],
         "properties": {
           "id": {
             "type": "integer",
@@ -1003,6 +1012,13 @@
             "description": "Files attached to the canned response",
             "items": {
               "type": "object",
+              "required": [
+                "signed_id",
+                "filename",
+                "content_type",
+                "byte_size",
+                "file_url"
+              ],
               "properties": {
                 "signed_id": {
                   "type": "string",
@@ -3762,6 +3778,7 @@
           "files": {
             "type": "array",
             "description": "Signed ids of the uploaded files to attach, up to 15. The list replaces the files already attached; send an empty list to remove them all, or leave it out to keep them.",
+            "maxItems": 15,
             "items": {
               "type": "string"
             }
