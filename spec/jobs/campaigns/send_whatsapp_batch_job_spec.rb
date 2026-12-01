@@ -137,4 +137,29 @@ RSpec.describe Campaigns::SendWhatsappBatchJob do
     expect(campaign.reload).to be_completed
     expect(manager.locked?(key)).to be(false)
   end
+
+  it 'releases the Redis lock before enqueueing the continuation batch' do
+    contacts = create_list(:contact, 3, account: account)
+    contacts.each { |contact| contact.update_labels([label.title]) }
+    campaign.processing!
+    service = Whatsapp::OneoffCampaignService.new(campaign: campaign)
+    allow(Whatsapp::OneoffCampaignService).to receive(:new).and_return(service)
+    allow(service).to receive(:process_contacts)
+
+    key = format(Redis::Alfred::WHATSAPP_CAMPAIGN_MUTEX, campaign_id: campaign.id)
+    manager = Redis::LockManager.new
+    lock_states_at_enqueue = []
+
+    allow(described_class).to receive(:perform_later).and_wrap_original do |_method, enqueued_campaign, next_cursor|
+      lock_states_at_enqueue << manager.locked?(key)
+      described_class.perform_now(enqueued_campaign, next_cursor)
+    end
+
+    described_class.perform_now(campaign)
+
+    expect(lock_states_at_enqueue).to eq([false])
+    expect(campaign.reload).to be_completed
+    expect(service).to have_received(:process_contacts).with(contacts.first(2)).ordered
+    expect(service).to have_received(:process_contacts).with([contacts.last]).ordered
+  end
 end
