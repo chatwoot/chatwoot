@@ -1,10 +1,5 @@
 module Filters::FilterHelper
   def build_condition_query(model_filters, query_hash, current_index)
-    unless query_hash['attribute_key'].is_a?(String)
-      raise CustomExceptions::CustomFilter::InvalidAttribute.new(key: query_hash['attribute_key'],
-                                                                 allowed_keys: model_filters.keys)
-    end
-
     current_filter = model_filters[query_hash['attribute_key']]
 
     # Throw InvalidOperator Error if the attribute is a standard attribute
