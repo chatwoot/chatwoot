@@ -43,6 +43,7 @@ RSpec.describe 'Canned Responses API', type: :request do
             headers: agent.create_new_auth_token,
             as: :json
 
+        expect(response).to conform_schema(200)
         expect(response.parsed_body.first['files']).to eq(
           [{
             'signed_id' => blob.signed_id,
@@ -116,6 +117,7 @@ RSpec.describe 'Canned Responses API', type: :request do
              as: :json
 
         expect(response).to have_http_status(:success)
+        expect(response).to conform_schema(200)
         expect(account.canned_responses.find_by(short_code: 'guide').files.blobs).to eq([blob])
         expect(response.parsed_body['files'].pluck('signed_id')).to eq([blob.signed_id])
       end
@@ -127,7 +129,41 @@ RSpec.describe 'Canned Responses API', type: :request do
              as: :json
 
         expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to conform_schema(422)
         expect(account.canned_responses.count).to eq(1)
+      end
+
+      it 'does not create the canned response when a file no longer exists' do
+        signed_id = blob.signed_id
+        blob.purge
+
+        post "/api/v1/accounts/#{account.id}/canned_responses",
+             params: { short_code: 'guide', content: 'Here is the guide', files: [signed_id] },
+             headers: agent.create_new_auth_token,
+             as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(account.canned_responses.count).to eq(1)
+      end
+
+      it 'does not create the canned response when files is not a list' do
+        post "/api/v1/accounts/#{account.id}/canned_responses",
+             params: { short_code: 'guide', content: 'Here is the guide', files: blob.signed_id },
+             headers: agent.create_new_auth_token,
+             as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(account.canned_responses.count).to eq(1)
+      end
+
+      it 'attaches a file once when it is listed twice' do
+        post "/api/v1/accounts/#{account.id}/canned_responses",
+             params: { short_code: 'guide', content: 'Here is the guide', files: [blob.signed_id, blob.signed_id] },
+             headers: agent.create_new_auth_token,
+             as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(account.canned_responses.find_by(short_code: 'guide').files.blobs).to eq([blob])
       end
 
       it 'does not create the canned response when a file id is not a string' do
@@ -151,18 +187,19 @@ RSpec.describe 'Canned Responses API', type: :request do
              as: :json
 
         expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to conform_response_schema(422)
         expect(response.parsed_body['message']).to eq('Files cannot be more than 15')
         expect(account.canned_responses.count).to eq(1)
       end
     end
   end
 
-  describe 'PUT /api/v1/accounts/{account.id}/canned_responses/:id' do
+  describe 'PATCH /api/v1/accounts/{account.id}/canned_responses/:id' do
     let(:canned_response) { CannedResponse.last }
 
     context 'when it is an unauthenticated user' do
       it 'returns unauthorized' do
-        put "/api/v1/accounts/#{account.id}/canned_responses/#{canned_response.id}"
+        patch "/api/v1/accounts/#{account.id}/canned_responses/#{canned_response.id}"
 
         expect(response).to have_http_status(:unauthorized)
       end
@@ -174,10 +211,10 @@ RSpec.describe 'Canned Responses API', type: :request do
       it 'updates an existing canned response' do
         params = { short_code: 'B' }
 
-        put "/api/v1/accounts/#{account.id}/canned_responses/#{canned_response.id}",
-            params: params,
-            headers: agent.create_new_auth_token,
-            as: :json
+        patch "/api/v1/accounts/#{account.id}/canned_responses/#{canned_response.id}",
+              params: params,
+              headers: agent.create_new_auth_token,
+              as: :json
 
         expect(response).to have_http_status(:success)
         expect(canned_response.reload.short_code).to eq('B')
@@ -197,28 +234,29 @@ RSpec.describe 'Canned Responses API', type: :request do
         end
 
         it 'keeps the file when the request does not mention files' do
-          put "/api/v1/accounts/#{account.id}/canned_responses/#{canned_response.id}",
-              params: { short_code: 'B' },
-              headers: agent.create_new_auth_token,
-              as: :json
+          patch "/api/v1/accounts/#{account.id}/canned_responses/#{canned_response.id}",
+                params: { short_code: 'B' },
+                headers: agent.create_new_auth_token,
+                as: :json
 
           expect(canned_response.reload.files.blobs).to eq([blob])
         end
 
         it 'replaces the files with the listed ones' do
-          put "/api/v1/accounts/#{account.id}/canned_responses/#{canned_response.id}",
-              params: { content: 'Updated', files: [new_blob.signed_id] },
-              headers: agent.create_new_auth_token,
-              as: :json
+          patch "/api/v1/accounts/#{account.id}/canned_responses/#{canned_response.id}",
+                params: { content: 'Updated', files: [new_blob.signed_id] },
+                headers: agent.create_new_auth_token,
+                as: :json
 
+          expect(response).to conform_schema(200)
           expect(canned_response.reload.files.blobs).to eq([new_blob])
         end
 
         it 'removes every file when the request sends an empty list' do
-          put "/api/v1/accounts/#{account.id}/canned_responses/#{canned_response.id}",
-              params: { content: 'Updated', files: [] },
-              headers: agent.create_new_auth_token,
-              as: :json
+          patch "/api/v1/accounts/#{account.id}/canned_responses/#{canned_response.id}",
+                params: { content: 'Updated', files: [] },
+                headers: agent.create_new_auth_token,
+                as: :json
 
           expect(canned_response.reload.files).to be_empty
         end

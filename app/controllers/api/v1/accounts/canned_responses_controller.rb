@@ -2,10 +2,6 @@ class Api::V1::Accounts::CannedResponsesController < Api::V1::Accounts::BaseCont
   before_action :fetch_canned_response, only: [:update, :destroy]
   before_action :validate_files, only: [:create, :update]
 
-  rescue_from ActiveSupport::MessageVerifier::InvalidSignature do
-    render_could_not_create_error(I18n.t('errors.attachments.invalid'))
-  end
-
   def index
     @canned_responses = canned_responses.with_attached_files
   end
@@ -31,13 +27,20 @@ class Api::V1::Accounts::CannedResponsesController < Api::V1::Accounts::BaseCont
   end
 
   def validate_files
-    return if Array(params[:files]).all?(String)
+    return unless params.key?(:files)
+    return if params[:files].is_a?(Array) && file_blobs.all?
 
     render_could_not_create_error(I18n.t('errors.attachments.invalid'))
   end
 
   def canned_response_params
-    params.require(:canned_response).permit(:short_code, :content).merge(params.permit(files: []))
+    permitted = params.require(:canned_response).permit(:short_code, :content)
+    params.key?(:files) ? permitted.merge(files: file_blobs) : permitted
+  end
+
+  # An id that matches no upload resolves to nil
+  def file_blobs
+    @file_blobs ||= params[:files].uniq.map { |signed_id| ActiveStorage::Blob.find_signed(signed_id.to_s) }
   end
 
   def canned_responses
