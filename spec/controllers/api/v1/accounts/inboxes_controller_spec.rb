@@ -691,6 +691,19 @@ RSpec.describe 'Inboxes API', type: :request do
         json_response = response.parsed_body
         expect(json_response['allow_messages_after_resolved']).to be true
       end
+
+      it 'does not create an inbox linked to a portal from another account' do
+        other_portal = create(:portal)
+
+        expect do
+          post "/api/v1/accounts/#{account.id}/inboxes",
+               headers: admin.create_new_auth_token,
+               params: valid_params.merge(portal_id: other_portal.id),
+               as: :json
+        end.not_to change(Inbox, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
     end
   end
 
@@ -732,6 +745,18 @@ RSpec.describe 'Inboxes API', type: :request do
         expect(inbox.reload.enable_auto_assignment).to be_falsey
         expect(inbox.reload.portal_id).to eq(portal.id)
         expect(response.parsed_body['name']).to eq 'new test inbox'
+      end
+
+      it 'does not link the inbox to a portal from another account' do
+        other_portal = create(:portal)
+
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}",
+              headers: admin.create_new_auth_token,
+              params: { portal_id: other_portal.id },
+              as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(inbox.reload.portal_id).to be_nil
       end
 
       it 'updates api inbox when administrator' do
