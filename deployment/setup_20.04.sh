@@ -401,6 +401,7 @@ function save_pgpass() {
   if ! test -f "$file"; then
     (umask 077 && echo $pg_pass > /opt/chatwoot/config/.pg_pass)
   fi
+  chmod 600 "$file"
 }
 
 ##############################################################################
@@ -1116,7 +1117,7 @@ EOF
   local secret_file
   for secret_file in /home/chatwoot/chatwoot/.env /opt/chatwoot/config/.pg_pass; do
     if [ -f "$secret_file" ]; then
-      chmod 600 "$secret_file"
+      chmod o-rwx "$secret_file"
     fi
   done
 
