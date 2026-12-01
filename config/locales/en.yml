@@ -277,6 +277,8 @@ en:
         host_unreachable_error: Host unreachable, Please check the IMAP address, IMAP port and try again.
         connection_timed_out_error: Connection timed out for %{address}:%{port}
         connection_closed_error: Connection closed.
+        connection_error: Could not connect to IMAP server. Please check the IMAP address and port.
+        ssl_error: SSL/TLS error. Please verify your encryption settings.
       smtp:
         authentication_error: SMTP authentication failed. Please verify your login credentials.
         connection_error: Could not connect to SMTP server. Please check the server address and port.
