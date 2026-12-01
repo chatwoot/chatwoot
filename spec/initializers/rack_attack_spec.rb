@@ -177,6 +177,18 @@ describe 'Rack::Attack auth throttles' do
       end
     end
 
+    it 'keys by the query string token when the body also sends one, matching the controller params' do
+      env = form_env({ 'mfa_token' => 'body-token', 'otp_code' => '123456' })
+      env['QUERY_STRING'] = "mfa_token=#{mfa_token}"
+      expect(throttle_key('mfa_login/user', env)).to eq(user.id)
+    end
+
+    it 'keys by the query string token when the body sends an array' do
+      env = form_env({ 'mfa_token' => ['other-token'], 'otp_code' => '123456' })
+      env['QUERY_STRING'] = "mfa_token=#{mfa_token}"
+      expect(throttle_key('mfa_login/user', env)).to eq(user.id)
+    end
+
     it 'skips tokens issued for a different purpose' do
       setup_token = Mfa::SetupTokenService.new(user: user).generate_token
       expect(throttle_key('mfa_login/user', json_env({ mfa_token: setup_token, otp_code: '123456' }))).to be_nil
