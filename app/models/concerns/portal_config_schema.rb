@@ -34,7 +34,7 @@ module PortalConfigSchema
     'properties' => {
       'label' => { 'type' => 'string', 'minLength' => 1 },
       # Rendered as an href on every public page, so only http(s) urls are accepted.
-      'url' => { 'type' => 'string', 'pattern' => '^https?://\S+$' }
+      'url' => { 'type' => 'string', 'pattern' => '^https?://[^\s/?#]\S*$' }
     },
     'required' => %w[label url],
     'additionalProperties' => false

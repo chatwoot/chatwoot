@@ -147,6 +147,15 @@ describe('PortalHelper', () => {
       ).toBe(true);
     });
 
+    it('rejects a url without a host', () => {
+      expect(isFooterLinkValid({ label: 'Terms', url: 'https://?' })).toBe(
+        false
+      );
+      expect(isFooterLinkValid({ label: 'Terms', url: 'https:///terms' })).toBe(
+        false
+      );
+    });
+
     it('rejects a link without a label', () => {
       expect(
         isFooterLinkValid({ label: '', url: 'https://example.com/terms' })

@@ -67,7 +67,7 @@ export const buildFooterColumns = columns =>
     .filter(({ name, links }) => name || links.length);
 
 // Same rule as the server (PortalConfigSchema), so the form accepts what the API accepts.
-export const isFooterLinkUrlValid = url => /^https?:\/\/\S+$/.test(url);
+export const isFooterLinkUrlValid = url => /^https?:\/\/[^\s/?#]\S*$/.test(url);
 
 export const isFooterLinkValid = ({ label, url }) =>
   Boolean(label) && isFooterLinkUrlValid(url);
