@@ -4,7 +4,7 @@ module AssignmentHandler
 
   included do
     before_save :ensure_assignee_is_from_team
-    after_commit :notify_assignment_change, :process_assignment_changes
+    after_commit :notify_assignment_change, :process_assignment_changes, on: %i[create update]
   end
 
   private
