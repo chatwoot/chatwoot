@@ -1180,6 +1180,105 @@ RSpec.describe 'Inboxes API', type: :request do
         expect(email_channel.reload.smtp_port).to eq(587)
         expect(email_channel.reload.smtp_authentication).to eq('plain')
       end
+
+      it 'checks an smtp server without encryption when both protocols are off' do
+        smtp_connection = instance_double(Net::SMTP, :start => true, :finish => true, :open_timeout= => 10)
+        allow(Net::SMTP).to receive(:new).and_return(smtp_connection)
+        expect(smtp_connection).to receive(:disable_starttls)
+
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{email_inbox.id}",
+              headers: admin.create_new_auth_token,
+              params: {
+                channel: {
+                  smtp_enabled: true,
+                  smtp_address: 'smtp.example.com',
+                  smtp_port: 25,
+                  smtp_enable_ssl_tls: false,
+                  smtp_enable_starttls_auto: false
+                }
+              },
+              as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(email_channel.reload.smtp_address).to eq('smtp.example.com')
+      end
+
+      context 'when the connection check fails' do
+        let(:email_channel) do
+          create(:channel_email, account: account, imap_enabled: true, imap_address: 'old-imap.example.com', imap_password: 'old-password',
+                                 smtp_enabled: true, smtp_address: 'old-smtp.example.com', smtp_password: 'old-password')
+        end
+        let(:smtp_connection) { instance_double(Net::SMTP, :open_timeout= => 10) }
+        let(:stored_settings) { [email_channel.reload.attributes, email_inbox.reload.attributes, email_inbox.weekly_schedule] }
+
+        def update_inbox(channel_params)
+          patch "/api/v1/accounts/#{account.id}/inboxes/#{email_inbox.id}",
+                headers: admin.create_new_auth_token,
+                params: {
+                  name: 'New name',
+                  working_hours: [{ day_of_week: 0, open_hour: 9, open_minutes: 0, close_hour: 17, close_minutes: 0 }],
+                  channel: channel_params
+                },
+                as: :json
+        end
+
+        def expect_settings_unchanged
+          settings_before = stored_settings
+          yield
+          email_channel.reload
+          email_inbox.reload
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect([email_channel.attributes, email_inbox.attributes, email_inbox.weekly_schedule]).to eq(settings_before)
+        end
+
+        it 'keeps the stored settings when the imap server cannot be reached' do
+          allow(Net::IMAP).to receive(:new).and_raise(SocketError)
+
+          expect_settings_unchanged do
+            update_inbox(imap_enabled: true, imap_address: 'new-imap.example.com', imap_password: 'new-password')
+          end
+          expect(response.parsed_body['message']).to eq(I18n.t('errors.inboxes.imap.socket_error'))
+        end
+
+        it 'keeps the stored settings when the imap authentication mechanism is invalid' do
+          expect_settings_unchanged do
+            update_inbox(imap_enabled: true, imap_address: 'new-imap.example.com', imap_authentication: 'xoauth2')
+          end
+        end
+
+        it 'keeps the stored settings when the smtp server rejects the credentials' do
+          allow(Net::SMTP).to receive(:new).and_return(smtp_connection)
+          allow(smtp_connection).to receive(:start).and_raise(Net::SMTPAuthenticationError.new(nil))
+
+          expect_settings_unchanged do
+            update_inbox(smtp_enabled: true, smtp_address: 'new-smtp.example.com', smtp_password: 'new-password')
+          end
+          expect(response.parsed_body['message']).to eq(I18n.t('errors.inboxes.smtp.authentication_error'))
+        end
+
+        it 'keeps the reauthorization prompt' do
+          email_inbox
+          email_channel.prompt_reauthorization!
+          allow(Net::IMAP).to receive(:new).and_raise(SocketError)
+
+          update_inbox(imap_enabled: true, imap_address: 'new-imap.example.com')
+
+          expect(email_channel.reauthorization_required?).to be(true)
+        end
+
+        it 'does not open a connection for an agent' do
+          agent = create(:user, account: account, role: :agent)
+          create(:inbox_member, user: agent, inbox: email_inbox)
+          expect(Net::IMAP).not_to receive(:new)
+
+          patch "/api/v1/accounts/#{account.id}/inboxes/#{email_inbox.id}",
+                headers: agent.create_new_auth_token,
+                params: { channel: { imap_enabled: true, imap_address: 'new-imap.example.com' } },
+                as: :json
+
+          expect(response).to have_http_status(:unauthorized)
+        end
+      end
     end
 
     context 'when handling CSAT configuration' do
