@@ -201,6 +201,8 @@ RSpec.describe 'Api::V1::Accounts::Portals', type: :request do
             'default_locale' => 'en',
             'layout' => 'documentation',
             'social_profiles' => {},
+            'footer_text' => nil,
+            'footer_columns' => [],
             'locale_translations' => {},
             'popular_content' => {},
             'analytics' => {},
@@ -216,6 +218,42 @@ RSpec.describe 'Api::V1::Accounts::Portals', type: :request do
 
         expect(response).to have_http_status(:success)
         expect(portal.reload.config['analytics']).to eq('ga4_measurement_id' => 'G-ADMIN12345')
+      end
+
+      it 'updates the footer text and link columns' do
+        footer_columns = [{ name: 'Legal', links: [{ label: 'Imprint', url: 'https://example.com/imprint' }] }]
+
+        put "/api/v1/accounts/#{account.id}/portals/#{portal.slug}",
+            params: { portal: { config: { footer_text: '© Acme GmbH', footer_columns: footer_columns } } },
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['config']).to include(
+          'footer_text' => '© Acme GmbH',
+          'footer_columns' => [{ 'name' => 'Legal', 'links' => [{ 'label' => 'Imprint', 'url' => 'https://example.com/imprint' }] }]
+        )
+      end
+
+      it 'removes the footer columns when an empty list is sent' do
+        portal.update!(config: { footer_columns: [{ name: 'Legal', links: [{ label: 'Imprint', url: 'https://example.com/imprint' }] }] })
+
+        put "/api/v1/accounts/#{account.id}/portals/#{portal.slug}",
+            params: { portal: { config: { footer_columns: [] } } },
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(portal.reload.config['footer_columns']).to eq([])
+      end
+
+      it 'rejects footer columns that are not a list' do
+        put "/api/v1/accounts/#{account.id}/portals/#{portal.slug}",
+            params: { portal: { config: { footer_columns: { name: 'Legal', links: { label: 'Imprint' } } } } },
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
       end
 
       it 'preserves drafted locales when draft_locales is omitted' do
