@@ -125,6 +125,9 @@ class Message < ApplicationRecord
   scope :created_since, ->(datetime) { where('created_at > ?', datetime) }
   scope :chat, -> { where.not(message_type: :activity).where(private: false) }
   scope :non_activity_messages, -> { where.not(message_type: :activity).reorder('created_at desc') }
+  # Messages can share a created_at. Without the id, such a group could come back in any order,
+  # and a caller that pages backward by id from one of them would never load those with a higher id.
+  scope :latest_first, -> { reorder(created_at: :desc, id: :desc) }
   scope :today, -> { where("date_trunc('day', created_at) = ?", Date.current) }
   scope :not_forwarded, -> { where("(messages.content_attributes #>> '{}')::jsonb -> 'forwarded_message_id' IS NULL") }
   scope :voice_calls, -> { where(content_type: :voice_call) }

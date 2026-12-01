@@ -14,7 +14,7 @@ class MessageFinder
 
   private
 
-  # Reused instead of loaded again. The dashboard header renders the same contact object, with its loaded avatar.
+  # The preloader reuses these records instead of querying them. A contact's payload reads its account.
   # A record can be missing while its async deletion still runs.
   def conversation_records(page)
     records = [@conversation.inbox]
@@ -70,7 +70,7 @@ class MessageFinder
   # account_id lets Postgres use the (conversation_id, account_id, ...) index here.
   # On the after and between pages it would replace the primary key lookup with a read of the whole conversation.
   def latest_first_messages
-    messages.where(account_id: @conversation.account_id).reorder(created_at: :desc, id: :desc)
+    messages.where(account_id: @conversation.account_id).latest_first
   end
 
   def normalized_message_id(value)
