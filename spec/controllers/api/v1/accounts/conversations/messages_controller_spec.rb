@@ -380,6 +380,32 @@ RSpec.describe 'Conversation Messages API', type: :request do
         expect(JSON.parse(response.body, symbolize_names: true)[:meta][:contact][:id]).to eq(conversation.contact_id)
       end
 
+      it 'renders the sender of each message' do
+        contact_message = create(:message, account: account, conversation: conversation, sender: conversation.contact)
+        agent_message = create(:message, account: account, conversation: conversation, message_type: :outgoing, sender: agent)
+
+        get "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/messages", headers: agent.create_new_auth_token, as: :json
+
+        senders = response.parsed_body['payload'].to_h { |message| [message['id'], message['sender'].values_at('type', 'id')] }
+        expect(senders).to include(contact_message.id => ['contact', conversation.contact_id], agent_message.id => ['user', agent.id])
+      end
+
+      it 'renders the conversation contact in the header when the contact sent a message on the page' do
+        create(:message, account: account, conversation: conversation, sender: conversation.contact)
+
+        get "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/messages", headers: agent.create_new_auth_token, as: :json
+
+        expect(response.parsed_body['meta']['contact']).to eq(conversation.contact.reload.push_event_data.as_json)
+      end
+
+      it 'renders the conversation contact in the header when only an agent sent a message on the page' do
+        create(:message, account: account, conversation: conversation, message_type: :outgoing, sender: agent)
+
+        get "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/messages", headers: agent.create_new_auth_token, as: :json
+
+        expect(response.parsed_body['meta']['contact']).to eq(conversation.contact.reload.push_event_data.as_json)
+      end
+
       it 'runs the same number of statements for a page with 2 and with 5 attachments' do
         headers = agent.create_new_auth_token
         2.times { create(:message, :with_attachment, account: account, inbox: conversation.inbox, conversation: conversation) }
