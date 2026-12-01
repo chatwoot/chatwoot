@@ -11,7 +11,9 @@ module MessageFormatHelper
   end
 
   def render_notification_content(message_content)
-    plain_text = transform_user_mention_content(message_content)
+    return '' if message_content.blank?
+
+    plain_text = CommonMarker.render_doc(message_content).to_plaintext(:NOBREAKS).strip
     return '' if plain_text.blank?
 
     ActionController::Base.helpers.simple_format(ERB::Util.html_escape(plain_text))

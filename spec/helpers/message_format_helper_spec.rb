@@ -52,6 +52,11 @@ describe MessageFormatHelper do
       expect(helper.render_notification_content(content)).to eq '<p>[docs](https://example.com) ![](https://example.com/p.png)</p>'
     end
 
+    it 'does not break long lines' do
+      content = "#{'word ' * 40}end\nsame paragraph"
+      expect(helper.render_notification_content(content)).to eq "<p>#{'word ' * 40}end same paragraph</p>"
+    end
+
     it 'returns an empty string for blank content' do
       expect(helper.render_notification_content(nil)).to eq ''
     end
