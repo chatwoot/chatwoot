@@ -665,6 +665,7 @@
   "COPILOT_SETTINGS": {
     "TITLE": "Copilot",
     "DESCRIPTION": "Copilot helps your agents inside Chatwoot. Customers never see it.",
+    "LINK_TEXT": "Learn more about Copilot",
     "LOADING": "Loading Copilot settings...",
     "HOME_SCREEN": {
       "TITLE": "Show Copilot on the conversations home screen",
@@ -672,8 +673,7 @@
     },
     "TABS": {
       "GENERAL": "General",
-      "TOOLS": "Tools",
-      "KNOWLEDGE": "Knowledge"
+      "TOOLS": "Tools"
     },
     "TOOLS": {
       "BUILT_IN": {
@@ -705,17 +705,12 @@
         "CONNECTED": "Connected"
       },
       "CONNECT_LINEAR": "Connect",
-      "CONNECTED": {
-        "TITLE": "Connected by you",
-        "DESCRIPTION": "Tools from your other apps. For each connection, you choose which tools Copilot may use.",
-        "EMPTY": "You have not connected any tools for Copilot yet."
-      },
       "ADD_MORE": {
         "TITLE": "Add more",
         "DESCRIPTION": "Give Copilot tools from the apps your team already uses.",
         "CATALOG": {
           "TITLE": "From the catalog",
-          "DESCRIPTION": "Ready-made tools for common apps."
+          "DESCRIPTION": "Add ready-made tools for popular apps in a few clicks."
         },
         "MCP": {
           "TITLE": "MCP server",
@@ -723,26 +718,27 @@
         },
         "CUSTOM": {
           "TITLE": "Custom tool",
-          "DESCRIPTION": "Call your own API."
+          "DESCRIPTION": "Call your own API and choose what Copilot sends back."
         },
         "COMING_SOON": "Coming soon"
       }
     },
     "KNOWLEDGE": {
       "TITLE": "Assistant knowledge",
-      "DESCRIPTION": "When an agent asks about your product, Copilot searches the approved FAQs of the assistant you turn on here. One assistant is always on, and turning on another switches to it.",
+      "DESCRIPTION": "When an agent asks about your product, Copilot searches the approved FAQs of the assistant you choose here.",
       "TABLE": {
         "ASSISTANT": "Assistant",
         "FAQS": "Approved FAQs",
         "INBOXES": "Inboxes"
       },
-      "NO_FAQS": "Nothing to search",
+      "FAQS_COUNT": "No approved FAQs | {count} approved FAQ | {count} approved FAQs",
       "NO_INBOXES": "None",
-      "EMPTY": "There are no assistants in this account yet. Create one in Captain, and Copilot can search its FAQs.",
-      "SUGGEST": {
-        "TITLE": "Suggest an answer",
-        "DESCRIPTION": "A suggested reply is written by the assistant connected to the conversation's inbox, with that assistant's guidelines and FAQs. Change it in the assistant's own settings."
-      }
+      "EMPTY": {
+        "TITLE": "No assistants yet",
+        "DESCRIPTION": "Create an assistant in Captain, and Copilot can search its approved FAQs.",
+        "CREATE": "Create an assistant"
+      },
+      "SUGGEST_NOTE": "Suggested replies come from the assistant connected to the conversation's inbox, with that assistant's guidelines and FAQs."
     },
     "API": {
       "SUCCESS": "Copilot settings updated successfully.",

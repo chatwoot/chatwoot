@@ -831,12 +831,6 @@ const menuItems = computed(() => {
         //   to: accountScopedRoute('captain_settings_index'),
         // },
         {
-          name: 'Settings Copilot',
-          label: t('SIDEBAR.COPILOT'),
-          icon: 'i-woot-captain',
-          to: accountScopedRoute('copilot_settings_index'),
-        },
-        {
           name: 'Settings Agents',
           label: t('SIDEBAR.AGENTS'),
           icon: 'i-lucide-square-user',
@@ -920,6 +914,12 @@ const menuItems = computed(() => {
           label: t('SIDEBAR.AGENT_BOTS'),
           icon: 'i-lucide-bot',
           to: accountScopedRoute('agent_bots'),
+        },
+        {
+          name: 'Settings Copilot',
+          label: t('SIDEBAR.COPILOT'),
+          icon: 'i-woot-captain',
+          to: accountScopedRoute('copilot_settings_index'),
         },
         {
           name: 'Settings Macros',
