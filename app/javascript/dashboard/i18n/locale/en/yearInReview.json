@@ -1,64 +1,115 @@
 {
   "YEAR_IN_REVIEW": {
-    "TITLE": "Year in Review",
-    "LOADING": "Loading your year in review...",
-    "ERROR": "Failed to load year in review",
+    "TITLE": "Your {year}, wrapped",
+    "LOADING": "Counting up your year…",
+    "ERROR": "We couldn't load your year. Close this and try again in a minute.",
     "CLOSE": "Close",
+    "INTRO": {
+      "LEAD": "Hey {name}, this is",
+      "LEAD_WITHOUT_NAME": "Hey, this is",
+      "UNIT": "your year, wrapped",
+      "REMARK": "Let's look back at your year in conversations."
+    },
     "CONVERSATIONS": {
-      "TITLE": "You have handled",
-      "SUBTITLE": "conversations",
-      "FALLBACK": "This year wasn't about the numbers. It was about showing up.",
-      "COMPARISON": {
-        "0_50": "You showed up, and that's how every good inbox begins.",
-        "50_100": "You kept the replies flowing and the conversations alive.",
-        "100_500": "You handled serious volume and kept everything on track.",
-        "500_2000": "You kept things moving while the volume kept climbing.",
-        "2000_10000": "You ran high traffic through your inbox without breaking a sweat.",
-        "10000_PLUS": "That's a full city of customers knocking on your door. You made it look effortless."
+      "LEAD": "This year, you were assigned",
+      "UNIT": "conversation | conversations",
+      "REMARKS": {
+        "0_50": "Every inbox starts with a first reply. You showed up.",
+        "50_100": "Enough to know most of your regulars by name.",
+        "100_500": "That's a busy inbox, and you kept it moving.",
+        "500_2000": "The volume kept climbing. So did you.",
+        "2000_10000": "That's a small town's worth of customers.",
+        "10000_PLUS": "That's a whole city knocking on your door."
       }
+    },
+    "REPLIES": {
+      "LEAD": "You sent",
+      "UNIT": "reply | replies",
+      "PER_DAY": "That's about {count} for every day of the year."
+    },
+    "PRIVATE_NOTES": {
+      "LEAD": "Behind the scenes, you left",
+      "UNIT": "private note | private notes",
+      "REMARKS": {
+        "FEW": "Every one saved a teammate a question.",
+        "SOME": "That's a lot of context your team didn't have to ask for.",
+        "MANY": "Practically a second inbox, written just for your team."
+      }
+    },
+    "RESOLVED": {
+      "LEAD": "You resolved",
+      "REMARK": "Each one is a customer who left with an answer."
     },
     "BUSIEST_DAY": {
-      "TITLE": "Your busiest day was",
-      "MESSAGE": "{count} conversations that day.",
-      "COMPARISON": {
-        "0_5": "A warm-up lap that barely woke the inbox.",
-        "5_10": "Enough action to justify a second cup of coffee.",
-        "10_25": "Things got busy and the inbox stayed on its toes.",
-        "25_50": "A proper rush that barely broke a sweat.",
-        "50_100": "Controlled chaos, handled like a normal Tuesday.",
-        "100_500": "Absolute dumpster fire, somehow still shipping replies.",
-        "500_PLUS": "The inbox lost all chill and never slowed down."
+      "LEAD": "Your busiest day was",
+      "UNIT": "{count} conversation | {count} conversations",
+      "PEAK_HOUR": "Most of your replies went out around {hour}."
+    },
+    "FIRST_RESPONSE": {
+      "LEAD": "Customers heard back from you in",
+      "UNIT": "{unit} on average",
+      "UNITS": {
+        "SECONDS": "second | seconds",
+        "MINUTES": "minute | minutes",
+        "HOURS": "hour | hours",
+        "DAYS": "day | days"
+      },
+      "REMARKS": {
+        "UNDER_2_MINUTES": "Faster than most notifications.",
+        "UNDER_15_MINUTES": "Customers barely had time to wonder.",
+        "UNDER_2_HOURS": "A steady pace, with time to get it right.",
+        "LONGER": "You took the time to get it right."
       }
     },
-    "PERSONALITY": {
-      "TITLE": "Your support personality is",
-      "MESSAGES": {
-        "SWIFT_HELPER": "You replied in {time} on average. Faster than most notifications.",
-        "QUICK_RESPONDER": "You replied in {time} on average. The inbox barely waited.",
-        "STEADY_SUPPORT": "You replied in {time} on average. Calm pace, solid replies.",
-        "THOUGHTFUL_ADVISOR": "You replied in {time} on average. Took the time to get it right."
+    "CSAT": {
+      "LEAD": "Customers rated you",
+      "UNIT": "out of 5",
+      "FIVE_STARS": "{count} customer gave you 5 stars. | {count} customers gave you 5 stars.",
+      "TOTAL": "From {count} rating. | From {count} ratings."
+    },
+    "SUMMARY": {
+      "LEAD": "That's a wrap on",
+      "PER_DAY": "That's about {count} every day",
+      "THANKS": "Thanks for every reply, {name}.",
+      "THANKS_WITHOUT_NAME": "Thanks for every reply.",
+      "SEE_YOU": "See you in {nextYear}.",
+      "SHARE_CTA": "Share my year",
+      "LABELS": {
+        "CONVERSATIONS": "Conversations",
+        "REPLIES": "Replies sent",
+        "PRIVATE_NOTES": "Private notes",
+        "RESOLVED": "Resolved",
+        "BUSIEST_DAY": "Busiest day",
+        "FIRST_RESPONSE": "First reply time",
+        "CSAT": "Customer rating"
       }
     },
-    "THANK_YOU": {
-      "TITLE": "Congratulations on surviving the inbox of {year}.",
-      "MESSAGE": "Thank you for your incredible dedication to supporting customers throughout this year. Your hard work has made a real difference, and we're grateful to have you on this journey. Here's to making {nextYear} even better together!"
+    "SHARE_CARD": {
+      "LEAD": "{name}'s year on Chatwoot",
+      "LEAD_WITHOUT_NAME": "My year on Chatwoot",
+      "TAG": "{year} Wrapped",
+      "THANKS": "Thanks for every reply.\nSee you in {nextYear}."
     },
     "SHARE_MODAL": {
-      "TITLE": "Share Your Year in Review",
-      "PREPARING": "Preparing your image...",
-      "DOWNLOAD": "Download",
-      "SHARE_TITLE": "My {year} Year in Review",
-      "SHARE_TEXT": "Check out my {year} Year in Review with Chatwoot!",
-      "BRANDING": "Made with Chatwoot"
+      "TITLE": "Share your year",
+      "PREPARING": "Preparing your image…",
+      "DOWNLOAD": "Download image",
+      "SHARE": "Share",
+      "SHARE_TITLE": "My {year}, wrapped",
+      "SHARE_TEXT": "Here's my {year} in Chatwoot.",
+      "FAILED": "We couldn't create the image. Try again."
     },
     "BANNER": {
-      "TITLE": "Your {year} Year in Review is here",
-      "BUTTON": "See your impact"
+      "TITLE": "Your {year}, wrapped",
+      "DESCRIPTION": "Your year on Chatwoot is ready.",
+      "BUTTON": "Open my {year}",
+      "DISMISS": "Dismiss"
     },
     "NAVIGATION": {
       "PREVIOUS": "Previous",
       "NEXT": "Next",
-      "SHARE": "Share"
+      "SHARE": "Share",
+      "GO_TO_SLIDE": "Go to slide {number}"
     }
   }
 }

@@ -1,74 +1,78 @@
 class YearInReviewBuilder
-  attr_reader :account, :user_id, :year
+  attr_reader :account, :user, :year, :time_zone
 
-  def initialize(account:, user_id:, year:)
+  def initialize(account:, user:, year:, time_zone:)
     @account = account
-    @user_id = user_id
+    @user = user
     @year = year
+    @time_zone = ActiveSupport::TimeZone[time_zone]
   end
 
   def build
     {
       year: year,
-      total_conversations: total_conversations_count,
-      busiest_day: busiest_day_data,
-      support_personality: support_personality_data
+      total_conversations: assigned_conversations.count,
+      replies_sent: replies.count,
+      private_notes_sent: private_notes.count,
+      resolved_conversations: resolved_events.count,
+      busiest_day: busiest_day,
+      busiest_hour: busiest_hour,
+      avg_first_response_seconds: average_first_response_seconds,
+      csat: csat_summary
     }
   end
 
   private
 
   def year_range
-    @year_range ||= begin
-      start_time = Time.zone.local(year, 1, 1).beginning_of_day
-      end_time = Time.zone.local(year, 12, 31).end_of_day
-      start_time..end_time
-    end
+    @year_range ||= time_zone.local(year).all_year
   end
 
-  def total_conversations_count
-    account.conversations
-           .where(assignee_id: user_id, created_at: year_range)
-           .count
+  def assigned_conversations
+    account.conversations.where(assignee_id: user.id, created_at: year_range)
   end
 
-  def busiest_day_data
-    daily_counts = account.conversations
-                          .where(assignee_id: user_id, created_at: year_range)
-                          .group_by_day(:created_at, range: year_range, time_zone: Time.zone)
-                          .count
+  def replies
+    account.messages.where(sender: user, message_type: :outgoing, private: false, created_at: year_range)
+  end
 
-    return nil if daily_counts.empty?
+  def private_notes
+    account.messages.where(sender: user, private: true, created_at: year_range)
+  end
 
-    busiest_date, count = daily_counts.max_by { |_date, cnt| cnt }
+  def resolved_events
+    account.reporting_events.where(name: 'conversation_resolved', user_id: user.id, created_at: year_range)
+  end
 
-    return nil if count.zero?
+  def busiest_day
+    date, count = assigned_conversations.group_by_day(:created_at, time_zone: time_zone).count.max_by { |_date, total| total }
+    return if date.nil?
+
+    { date: date.iso8601, count: count }
+  end
+
+  def busiest_hour
+    hour, count = replies.reorder(nil).group_by_hour_of_day(:created_at, time_zone: time_zone).count.max_by { |_hour, total| total }
+    # Groupdate fills every hour of the day, so an agent with no replies still gets 24 zero buckets.
+    hour if count.positive?
+  end
+
+  def average_first_response_seconds
+    account.reporting_events
+           .where(name: 'first_response', user_id: user.id, created_at: year_range)
+           .average(:value)
+           &.round
+  end
+
+  def csat_summary
+    responses = account.csat_survey_responses.where(assigned_agent_id: user.id, created_at: year_range)
+    total = responses.count
+    return if total.zero?
 
     {
-      date: busiest_date.strftime('%b %d'),
-      count: count
+      total: total,
+      average_rating: responses.average(:rating).to_f.round(1),
+      five_star_count: responses.where(rating: 5).count
     }
-  end
-
-  def support_personality_data
-    response_time = average_response_time
-
-    return { avg_response_time_seconds: 0 } if response_time.nil?
-
-    {
-      avg_response_time_seconds: response_time.to_i
-    }
-  end
-
-  def average_response_time
-    avg_time = account.reporting_events
-                      .where(
-                        name: 'first_response',
-                        user_id: user_id,
-                        created_at: year_range
-                      )
-                      .average(:value)
-
-    avg_time&.to_f
   end
 end

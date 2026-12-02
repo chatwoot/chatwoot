@@ -1,24 +1,17 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { toPng } from 'html-to-image';
+import interVariable from 'shared/assets/fonts/Inter/InterVariable.woff2?url';
 
 const props = defineProps({
-  show: {
-    type: Boolean,
-    default: false,
-  },
-  slideElement: {
+  target: {
     type: Object,
     default: null,
   },
-  slideBackground: {
-    type: String,
-    required: true,
-  },
   year: {
-    type: [Number, String],
-    default: '',
+    type: Number,
+    required: true,
   },
 });
 
@@ -26,214 +19,158 @@ const emit = defineEmits(['close']);
 
 const { t } = useI18n();
 
-const isGenerating = ref(false);
-const shareImageUrl = ref(null);
+// The card is drawn at 576 x 720 CSS pixels and exported at 1080 x 1350.
+const CARD_WIDTH = 576;
+const CARD_HEIGHT = 720;
+const IMAGE_PIXEL_RATIO = 1.875;
 
-const generateImage = async () => {
-  if (!props.slideElement) return;
+const isGenerating = ref(true);
+const hasFailed = ref(false);
+const imageUrl = ref(null);
 
-  isGenerating.value = true;
-  try {
-    let slideElement = props.slideElement;
+const fileName = `chatwoot-${props.year}-wrapped.png`;
 
-    if (slideElement && '$el' in slideElement) {
-      slideElement = slideElement.$el;
-    }
-
-    if (!slideElement) {
-      // eslint-disable-next-line no-console
-      console.error('No slide element found');
-      return;
-    }
-
-    const colorMap = {
-      'bg-[#5BD58A]': '#5BD58A',
-      'bg-[#60a5fa]': '#60a5fa',
-      'bg-[#fb923c]': '#fb923c',
-      'bg-[#f87171]': '#f87171',
-      'bg-[#fbbf24]': '#fbbf24',
-    };
-    const bgColor = colorMap[props.slideBackground] || '#ffffff';
-
-    const dataUrl = await toPng(slideElement, {
-      pixelRatio: 1.2,
-      backgroundColor: bgColor,
-      // Skip font/CSS embedding to avoid CORS issues with CDN stylesheets
-      // See: https://github.com/bubkoo/html-to-image/issues/49#issuecomment-762222100
-      fontEmbedCSS: '',
-      cacheBust: true,
-    });
-
-    const img = new Image();
-    img.src = dataUrl;
-    await new Promise((resolve, reject) => {
-      img.onload = resolve;
-      img.onerror = reject;
-    });
-
-    const finalCanvas = document.createElement('canvas');
-    const borderSize = 20;
-    const bottomPadding = 50;
-
-    finalCanvas.width = img.width + borderSize * 2;
-    finalCanvas.height = img.height + borderSize * 2 + bottomPadding;
-
-    const ctx = finalCanvas.getContext('2d');
-
-    ctx.fillStyle = 'white';
-    ctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
-
-    ctx.drawImage(img, borderSize, borderSize);
-
-    ctx.fillStyle = '#1f2d3d';
-    ctx.font = 'normal 16px system-ui, -apple-system, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(
-      t('YEAR_IN_REVIEW.SHARE_MODAL.BRANDING'),
-      borderSize,
-      img.height + borderSize + 35
-    );
-
-    const logo = new Image();
-    logo.src = '/brand-assets/logo.svg';
-    await new Promise(resolve => {
-      logo.onload = resolve;
-    });
-
-    const logoHeight = 30;
-    const logoWidth = (logo.width / logo.height) * logoHeight;
-    const logoX = finalCanvas.width - borderSize - logoWidth;
-    const logoY = img.height + borderSize + 15;
-
-    ctx.drawImage(logo, logoX, logoY, logoWidth, logoHeight);
-
-    shareImageUrl.value = finalCanvas.toDataURL('image/png');
-  } catch (err) {
-    // Handle errors silently for now
-    // eslint-disable-next-line no-console
-    console.error('Failed to generate image:', err);
-  } finally {
-    isGenerating.value = false;
-  }
+const toDataUrl = async url => {
+  const blob = await (await fetch(url)).blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
 };
 
-const downloadImage = () => {
-  if (!shareImageUrl.value) return;
+// html-to-image can't read the app's cross-origin stylesheets, so embed the
+// Inter variable font the card uses. Without it the type would render in a
+// fallback font with different widths.
+const buildFontEmbedCSS = async () => {
+  const dataUrl = await toDataUrl(interVariable);
+  return `@font-face { font-family: 'Inter'; font-weight: 100 900; src: url(${dataUrl}) format('woff2'); }`;
+};
 
+const element = () => props.target?.$el || props.target;
+
+const downloadImage = () => {
   const link = document.createElement('a');
-  link.href = shareImageUrl.value;
-  link.download = `chatwoot-year-in-review-${props.year}.png`;
+  link.href = imageUrl.value;
+  link.download = fileName;
   link.click();
 };
 
 const shareImage = async () => {
-  if (!shareImageUrl.value) return;
+  const blob = await (await fetch(imageUrl.value)).blob();
+  const file = new File([blob], fileName, { type: 'image/png' });
+
+  if (!navigator.canShare?.({ files: [file] })) {
+    downloadImage();
+    return;
+  }
 
   try {
-    const response = await fetch(shareImageUrl.value);
-    const blob = await response.blob();
-    const file = new File([blob], `chatwoot-year-in-review-${props.year}.png`, {
-      type: 'image/png',
+    await navigator.share({
+      title: t('YEAR_IN_REVIEW.SHARE_MODAL.SHARE_TITLE', { year: props.year }),
+      text: t('YEAR_IN_REVIEW.SHARE_MODAL.SHARE_TEXT', { year: props.year }),
+      files: [file],
     });
-
-    if (
-      navigator.share &&
-      navigator.canShare &&
-      navigator.canShare({ files: [file] })
-    ) {
-      await navigator.share({
-        title: t('YEAR_IN_REVIEW.SHARE_MODAL.SHARE_TITLE', {
-          year: props.year,
-        }),
-        text: t('YEAR_IN_REVIEW.SHARE_MODAL.SHARE_TEXT', { year: props.year }),
-        files: [file],
-      });
-      return;
-    }
-
-    downloadImage();
-  } catch (err) {
-    // Fallback to download if sharing fails
-    downloadImage();
+  } catch {
+    // The user dismissed the share sheet; nothing to do.
   }
 };
 
-const close = () => {
-  shareImageUrl.value = null;
-  emit('close');
-};
-
-const handleOpen = async () => {
-  if (props.show && !shareImageUrl.value) {
-    await generateImage();
+onMounted(async () => {
+  // The card is parked off screen, where it would shrink to fit. Give it the
+  // image's size while it's captured: the export reads each part's live layout.
+  const card = element();
+  card.style.width = `${CARD_WIDTH}px`;
+  card.style.height = `${CARD_HEIGHT}px`;
+  try {
+    imageUrl.value = await toPng(card, {
+      width: CARD_WIDTH,
+      height: CARD_HEIGHT,
+      pixelRatio: IMAGE_PIXEL_RATIO,
+      fontEmbedCSS: await buildFontEmbedCSS(),
+      // The card is parked off screen; draw the copy at the image's origin.
+      style: {
+        position: 'static',
+        insetInlineStart: 'auto',
+        width: `${CARD_WIDTH}px`,
+        height: `${CARD_HEIGHT}px`,
+      },
+    });
+  } catch {
+    hasFailed.value = true;
+  } finally {
+    card.style.width = '';
+    card.style.height = '';
+    isGenerating.value = false;
   }
-};
-
-defineExpose({ handleOpen });
+});
 </script>
 
 <template>
-  <Teleport to="body">
+  <div
+    class="fixed inset-0 z-[10001] flex items-center justify-center p-4 bg-modal-backdrop-dark font-inter"
+    role="dialog"
+    aria-modal="true"
+    :aria-label="t('YEAR_IN_REVIEW.SHARE_MODAL.TITLE')"
+    @click.self="emit('close')"
+  >
     <div
-      v-if="show"
-      class="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-[10001]"
-      @click="close"
+      class="flex flex-col w-full max-w-md gap-5 p-5 bg-n-solid-1 rounded-3xl text-n-slate-12"
     >
-      <div v-if="isGenerating" class="flex items-center justify-center">
-        <div class="text-center">
-          <div
-            class="inline-block w-12 h-12 border-4 rounded-full border-white border-t-transparent animate-spin"
-          />
-          <p class="mt-4 text-sm text-white">
-            {{ t('YEAR_IN_REVIEW.SHARE_MODAL.PREPARING') }}
-          </p>
-        </div>
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl tracking-tight font-640">
+          {{ t('YEAR_IN_REVIEW.SHARE_MODAL.TITLE') }}
+        </h3>
+        <button
+          type="button"
+          class="flex items-center justify-center rounded-full size-9 hover:bg-n-alpha-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-slate-12"
+          :aria-label="t('YEAR_IN_REVIEW.CLOSE')"
+          @click="emit('close')"
+        >
+          <i class="i-lucide-x size-5" />
+        </button>
       </div>
 
       <div
-        v-else-if="shareImageUrl"
-        class="max-w-2xl w-full mx-4 flex flex-col gap-6 bg-slate-800 rounded-2xl p-6"
-        @click.stop
+        v-if="isGenerating"
+        class="flex flex-col items-center justify-center gap-3 h-96"
       >
-        <div class="flex items-center justify-between">
-          <h3 class="text-xl font-medium text-white">
-            {{ t('YEAR_IN_REVIEW.SHARE_MODAL.TITLE') }}
-          </h3>
-          <button
-            class="w-10 h-10 flex items-center justify-center rounded-full text-white hover:bg-white hover:bg-opacity-20 transition-colors"
-            @click="close"
-          >
-            <i class="i-lucide-x w-6 h-6" />
-          </button>
-        </div>
+        <span
+          class="inline-block border-4 rounded-full size-10 border-n-violet-4 border-t-n-violet-11 animate-spin"
+        />
+        <p class="text-sm">{{ t('YEAR_IN_REVIEW.SHARE_MODAL.PREPARING') }}</p>
+      </div>
 
-        <div>
-          <img
-            :src="shareImageUrl"
-            alt="Year in Review"
-            class="w-full h-auto"
-          />
-        </div>
+      <p v-else-if="hasFailed" class="py-16 text-center">
+        {{ t('YEAR_IN_REVIEW.SHARE_MODAL.FAILED') }}
+      </p>
 
+      <template v-else>
+        <img
+          :src="imageUrl"
+          :alt="t('YEAR_IN_REVIEW.SHARE_MODAL.SHARE_TITLE', { year })"
+          class="w-full h-auto shadow-sm rounded-2xl ring-1 ring-n-weak"
+        />
         <div class="flex gap-3">
           <button
-            class="flex-[2] px-4 py-3 flex items-center justify-center gap-2 rounded-full text-white bg-white bg-opacity-20 hover:bg-opacity-30 transition-colors"
+            type="button"
+            class="flex items-center justify-center flex-1 gap-2 px-4 text-base rounded-full h-11 font-640 bg-n-slate-12 text-n-solid-1 hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-n-slate-12"
             @click="downloadImage"
           >
-            <i class="i-lucide-download w-5 h-5" />
-            <span class="text-sm font-medium">{{
-              t('YEAR_IN_REVIEW.SHARE_MODAL.DOWNLOAD')
-            }}</span>
+            <i class="i-lucide-download size-5" />
+            {{ t('YEAR_IN_REVIEW.SHARE_MODAL.DOWNLOAD') }}
           </button>
-
           <button
-            class="w-10 h-10 flex items-center justify-center rounded-full text-white bg-white bg-opacity-20 hover:bg-opacity-30 transition-colors"
+            type="button"
+            class="flex items-center justify-center gap-2 px-5 text-base rounded-full h-11 font-640 bg-n-alpha-2 hover:bg-n-alpha-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-slate-12"
             @click="shareImage"
           >
-            <i class="i-lucide-share-2 w-5 h-5" />
+            <i class="i-lucide-share size-5" />
+            {{ t('YEAR_IN_REVIEW.SHARE_MODAL.SHARE') }}
           </button>
         </div>
-      </div>
+      </template>
     </div>
-  </Teleport>
+  </div>
 </template>

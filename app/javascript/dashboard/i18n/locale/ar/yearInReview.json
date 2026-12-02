@@ -1,64 +1,115 @@
 {
   "YEAR_IN_REVIEW": {
-    "TITLE": "Year in Review",
-    "LOADING": "Loading your year in review...",
-    "ERROR": "Failed to load year in review",
-    "CLOSE": "أغلق",
+    "TITLE": "عامك {year} في لمحة",
+    "LOADING": "نحسب حصيلة عامك…",
+    "ERROR": "تعذّر تحميل عامك. أغلق هذه النافذة وحاول مرة أخرى بعد دقيقة.",
+    "CLOSE": "إغلاق",
+    "INTRO": {
+      "LEAD": "مرحبًا {name}، هذا هو",
+      "LEAD_WITHOUT_NAME": "مرحبًا، هذا هو",
+      "UNIT": "عامك في لمحة",
+      "REMARK": "لنستعرض عامك في المحادثات."
+    },
     "CONVERSATIONS": {
-      "TITLE": "You have handled",
-      "SUBTITLE": "المحادثات",
-      "FALLBACK": "This year wasn't about the numbers. It was about showing up.",
-      "COMPARISON": {
-        "0_50": "You showed up, and that's how every good inbox begins.",
-        "50_100": "You kept the replies flowing and the conversations alive.",
-        "100_500": "You handled serious volume and kept everything on track.",
-        "500_2000": "You kept things moving while the volume kept climbing.",
-        "2000_10000": "You ran high traffic through your inbox without breaking a sweat.",
-        "10000_PLUS": "That's a full city of customers knocking on your door. You made it look effortless."
+      "LEAD": "هذا العام، أُسند إليك",
+      "UNIT": "محادثة | محادثات",
+      "REMARKS": {
+        "0_50": "كل صندوق وارد يبدأ بردّ أول. وأنت كنت حاضرًا.",
+        "50_100": "ما يكفي لتعرف معظم عملائك الدائمين بأسمائهم.",
+        "100_500": "صندوق وارد مزدحم، وأبقيته يسير.",
+        "500_2000": "ظل الحجم يزداد. وأنت أيضًا.",
+        "2000_10000": "هذا عدد عملاء بحجم بلدة صغيرة.",
+        "10000_PLUS": "هذه مدينة كاملة تطرق بابك."
       }
+    },
+    "REPLIES": {
+      "LEAD": "أرسلت",
+      "UNIT": "ردًا | ردود",
+      "PER_DAY": "أي نحو {count} لكل يوم من أيام السنة."
+    },
+    "PRIVATE_NOTES": {
+      "LEAD": "خلف الكواليس، تركت",
+      "UNIT": "ملاحظة خاصة | ملاحظات خاصة",
+      "REMARKS": {
+        "FEW": "كل واحدة وفّرت سؤالًا على أحد زملائك.",
+        "SOME": "هذا سياق كثير لم يضطر فريقك إلى السؤال عنه.",
+        "MANY": "تكاد تكون صندوق وارد ثانيًا، كُتب لفريقك وحده."
+      }
+    },
+    "RESOLVED": {
+      "LEAD": "حللت",
+      "REMARK": "كل واحدة منها عميل غادر وقد حصل على إجابة."
     },
     "BUSIEST_DAY": {
-      "TITLE": "Your busiest day was",
-      "MESSAGE": "{count} conversations that day.",
-      "COMPARISON": {
-        "0_5": "A warm-up lap that barely woke the inbox.",
-        "5_10": "Enough action to justify a second cup of coffee.",
-        "10_25": "Things got busy and the inbox stayed on its toes.",
-        "25_50": "A proper rush that barely broke a sweat.",
-        "50_100": "Controlled chaos, handled like a normal Tuesday.",
-        "100_500": "Absolute dumpster fire, somehow still shipping replies.",
-        "500_PLUS": "The inbox lost all chill and never slowed down."
+      "LEAD": "كان يومك الأكثر انشغالًا",
+      "UNIT": "{count} محادثة | {count} محادثات",
+      "PEAK_HOUR": "أُرسلت معظم ردودك نحو الساعة {hour}."
+    },
+    "FIRST_RESPONSE": {
+      "LEAD": "تلقى العملاء ردّك خلال",
+      "UNIT": "{unit} في المتوسط",
+      "UNITS": {
+        "SECONDS": "ثانية | ثوانٍ",
+        "MINUTES": "دقيقة | دقائق",
+        "HOURS": "ساعة | ساعات",
+        "DAYS": "يوم | أيام"
+      },
+      "REMARKS": {
+        "UNDER_2_MINUTES": "أسرع من معظم الإشعارات.",
+        "UNDER_15_MINUTES": "بالكاد وجد العملاء وقتًا للتساؤل.",
+        "UNDER_2_HOURS": "وتيرة ثابتة، مع وقت كافٍ لإتقان العمل.",
+        "LONGER": "أخذت الوقت الكافي لإتقان العمل."
       }
     },
-    "PERSONALITY": {
-      "TITLE": "Your support personality is",
-      "MESSAGES": {
-        "SWIFT_HELPER": "You replied in {time} on average. Faster than most notifications.",
-        "QUICK_RESPONDER": "You replied in {time} on average. The inbox barely waited.",
-        "STEADY_SUPPORT": "You replied in {time} on average. Calm pace, solid replies.",
-        "THOUGHTFUL_ADVISOR": "You replied in {time} on average. Took the time to get it right."
+    "CSAT": {
+      "LEAD": "قيّمك العملاء بـ",
+      "UNIT": "من 5",
+      "FIVE_STARS": "منحك {count} عميل 5 نجوم. | منحك {count} عملاء 5 نجوم.",
+      "TOTAL": "من {count} تقييم. | من {count} تقييمات."
+    },
+    "SUMMARY": {
+      "LEAD": "هكذا نختتم",
+      "PER_DAY": "أي نحو {count} يوميًا",
+      "THANKS": "شكرًا على كل ردّ يا {name}.",
+      "THANKS_WITHOUT_NAME": "شكرًا على كل ردّ.",
+      "SEE_YOU": "نراك في {nextYear}.",
+      "SHARE_CTA": "شارك عامي",
+      "LABELS": {
+        "CONVERSATIONS": "المحادثات",
+        "REPLIES": "الردود المرسلة",
+        "PRIVATE_NOTES": "الملاحظات الخاصة",
+        "RESOLVED": "المحلولة",
+        "BUSIEST_DAY": "اليوم الأكثر انشغالًا",
+        "FIRST_RESPONSE": "وقت الرد الأول",
+        "CSAT": "تقييم العملاء"
       }
     },
-    "THANK_YOU": {
-      "TITLE": "Congratulations on surviving the inbox of {year}.",
-      "MESSAGE": "Thank you for your incredible dedication to supporting customers throughout this year. Your hard work has made a real difference, and we're grateful to have you on this journey. Here's to making {nextYear} even better together!"
+    "SHARE_CARD": {
+      "LEAD": "عام {name} على Chatwoot",
+      "LEAD_WITHOUT_NAME": "عامي على Chatwoot",
+      "TAG": "{year} في لمحة",
+      "THANKS": "شكرًا على كل ردّ.\nنراك في {nextYear}."
     },
     "SHARE_MODAL": {
-      "TITLE": "Share Your Year in Review",
-      "PREPARING": "Preparing your image...",
-      "DOWNLOAD": "تحميل",
-      "SHARE_TITLE": "My {year} Year in Review",
-      "SHARE_TEXT": "Check out my {year} Year in Review with Chatwoot!",
-      "BRANDING": "Made with Chatwoot"
+      "TITLE": "شارك عامك",
+      "PREPARING": "جارٍ تجهيز صورتك…",
+      "DOWNLOAD": "تنزيل الصورة",
+      "SHARE": "مشاركة",
+      "SHARE_TITLE": "عامي {year} في لمحة",
+      "SHARE_TEXT": "هذا عامي {year} على Chatwoot.",
+      "FAILED": "تعذّر إنشاء الصورة. حاول مرة أخرى."
     },
     "BANNER": {
-      "TITLE": "Your {year} Year in Review is here",
-      "BUTTON": "See your impact"
+      "TITLE": "عامك {year} في لمحة",
+      "DESCRIPTION": "عامك على Chatwoot جاهز.",
+      "BUTTON": "افتح عامي {year}",
+      "DISMISS": "تجاهل"
     },
     "NAVIGATION": {
-      "PREVIOUS": "Previous",
+      "PREVIOUS": "السابق",
       "NEXT": "التالي",
-      "SHARE": "مشاركة"
+      "SHARE": "مشاركة",
+      "GO_TO_SLIDE": "انتقل إلى الشريحة {number}"
     }
   }
 }

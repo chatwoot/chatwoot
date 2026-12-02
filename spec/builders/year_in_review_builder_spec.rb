@@ -1,63 +1,86 @@
 require 'rails_helper'
 
 RSpec.describe YearInReviewBuilder, type: :model do
-  subject(:builder) { described_class.new(account: account, user_id: user.id, year: year) }
+  subject(:result) { described_class.new(account: account, user: user, year: year, time_zone: time_zone).build }
 
   let(:account) { create(:account) }
   let(:user) { create(:user, account: account) }
-  let(:year) { 2025 }
+  let(:year) { 2026 }
+  let(:time_zone) { 'UTC' }
 
-  describe '#build' do
-    context 'when there is no data for the year' do
-      it 'returns empty aggregates' do
-        result = builder.build
+  context 'when the user has no activity in the year' do
+    it 'returns zero counts and no highlights' do
+      expect(result).to eq(
+        year: year,
+        total_conversations: 0,
+        replies_sent: 0,
+        private_notes_sent: 0,
+        resolved_conversations: 0,
+        busiest_day: nil,
+        busiest_hour: nil,
+        avg_first_response_seconds: nil,
+        csat: nil
+      )
+    end
+  end
 
-        expect(result[:year]).to eq(year)
-        expect(result[:total_conversations]).to eq(0)
-        expect(result[:busiest_day]).to be_nil
-        expect(result[:support_personality]).to eq({ avg_response_time_seconds: 0 })
-      end
+  context 'when the user has activity in the year' do
+    let(:email_inbox) { create(:inbox, account: account, channel: create(:channel_email, account: account)) }
+    let(:web_inbox) { create(:inbox, account: account) }
+    let(:busiest_time) { Time.utc(year, 3, 10, 14, 0, 0) }
+    let(:other_time) { Time.utc(year, 3, 11, 9, 0, 0) }
+    let!(:email_conversation) { create(:conversation, account: account, inbox: email_inbox, assignee: user, created_at: busiest_time) }
+
+    before do
+      create(:conversation, account: account, inbox: email_inbox, assignee: user, created_at: busiest_time + 1.hour)
+      create(:conversation, account: account, inbox: web_inbox, assignee: user, created_at: other_time)
+
+      create_list(:message, 2, account: account, conversation: email_conversation, sender: user, message_type: :outgoing, created_at: busiest_time)
+      create(:message, account: account, conversation: email_conversation, sender: user, message_type: :outgoing, created_at: other_time)
+      create(:message, account: account, conversation: email_conversation, sender: user, message_type: :outgoing, private: true,
+                       created_at: other_time)
+
+      create(:reporting_event, account: account, user: user, name: 'conversation_resolved', value: 100, created_at: busiest_time)
+      create(:reporting_event, account: account, user: user, name: 'first_response', value: 30, created_at: busiest_time)
+      create(:reporting_event, account: account, user: user, name: 'first_response', value: 91, created_at: other_time)
+
+      create(:csat_survey_response, account: account, conversation: email_conversation, assigned_agent: user, rating: 5, created_at: busiest_time)
+      create(:csat_survey_response, account: account, conversation: email_conversation, assigned_agent: user, rating: 4, created_at: other_time)
     end
 
-    context 'when there is data for the year' do
-      let(:busiest_date) { Time.zone.local(year, 3, 10, 10, 0, 0) }
-      let(:other_date) { Time.zone.local(year, 3, 11, 10, 0, 0) }
+    it 'returns the year highlights' do
+      expect(result).to eq(
+        year: year,
+        total_conversations: 3,
+        replies_sent: 3,
+        private_notes_sent: 1,
+        resolved_conversations: 1,
+        busiest_day: { date: '2026-03-10', count: 2 },
+        busiest_hour: 14,
+        avg_first_response_seconds: 61,
+        csat: { total: 2, average_rating: 4.5, five_star_count: 1 }
+      )
+    end
 
-      before do
-        create(:conversation, account: account, assignee: user, created_at: busiest_date)
-        create(:conversation, account: account, assignee: user, created_at: busiest_date + 1.hour)
-        create(:conversation, account: account, assignee: user, created_at: other_date)
+    it 'ignores activity outside the year and from other agents' do
+      other_agent = create(:user, account: account)
+      create(:conversation, account: account, assignee: user, created_at: Time.utc(year - 1, 12, 31, 12))
+      create(:conversation, account: account, assignee: other_agent, created_at: busiest_time)
+      create(:reporting_event, account: account, user: user, name: 'first_response', value: 9999, created_at: Time.utc(year - 1, 6, 1))
+      create(:message, account: account, conversation: email_conversation, sender: other_agent, message_type: :outgoing, private: true,
+                       created_at: busiest_time)
 
-        create(
-          :reporting_event,
-          account: account,
-          user: user,
-          name: 'first_response',
-          value: 12.7,
-          created_at: busiest_date
-        )
-      end
+      expect(result[:total_conversations]).to eq(3)
+      expect(result[:private_notes_sent]).to eq(1)
+      expect(result[:avg_first_response_seconds]).to eq(61)
+    end
 
-      it 'returns total conversations count' do
-        expect(builder.build[:total_conversations]).to eq(3)
-      end
+    context 'with a time zone ahead of UTC' do
+      let(:time_zone) { 'Asia/Kolkata' }
 
-      it 'returns busiest day data' do
-        expect(builder.build[:busiest_day]).to eq({ date: busiest_date.strftime('%b %d'), count: 2 })
-      end
-
-      it 'returns support personality data' do
-        expect(builder.build[:support_personality]).to eq({ avg_response_time_seconds: 12 })
-      end
-
-      it 'scopes data to the provided year' do
-        create(:conversation, account: account, assignee: user, created_at: Time.zone.local(year - 1, 6, 1))
-        create(:reporting_event, account: account, user: user, name: 'first_response', value: 99, created_at: Time.zone.local(year - 1, 6, 1))
-
-        result = builder.build
-
-        expect(result[:total_conversations]).to eq(3)
-        expect(result[:support_personality]).to eq({ avg_response_time_seconds: 12 })
+      it 'groups busiest day and hour in that time zone' do
+        expect(result[:busiest_hour]).to eq(19)
+        expect(result[:busiest_day]).to eq({ date: '2026-03-10', count: 2 })
       end
     end
   end

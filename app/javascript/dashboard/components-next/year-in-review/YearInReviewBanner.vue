@@ -2,87 +2,74 @@
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useUISettings } from 'dashboard/composables/useUISettings';
-import { useStoreGetters } from 'dashboard/composables/store';
+import { useMapGetter } from 'dashboard/composables/store';
+import { useBranding } from 'shared/composables/useBranding';
 import YearInReviewModal from './YearInReviewModal.vue';
-import Icon from 'dashboard/components-next/icon/Icon.vue';
+import CaptainCharacter from './CaptainCharacter.vue';
+import PixelCorner from './PixelCorner.vue';
+import { REVIEW_YEAR, CAPTAIN_POSES } from './slides';
 
-const yearInReviewBannerImage =
-  '/assets/images/dashboard/year-in-review/year-in-review-sidebar.png';
 const { t } = useI18n();
+const { replaceInstallationName } = useBranding();
 const { uiSettings, updateUISettings } = useUISettings();
-const getters = useStoreGetters();
+const accountId = useMapGetter('getCurrentAccountId');
 const showModal = ref(false);
-const modalRef = ref(null);
 
-const currentYear = 2025;
-
-const isACustomBrandedInstance =
-  getters['globalConfig/isACustomBrandedInstance'];
-
-const bannerClosedKey = computed(() => {
-  const accountId = getters.getCurrentAccountId.value;
-  return `yir_closed_${accountId}_${currentYear}`;
-});
-
-const isBannerClosed = computed(() => {
-  return uiSettings.value?.[bannerClosedKey.value] === true;
-});
-
-const shouldShowBanner = computed(
-  () => !isBannerClosed.value && !isACustomBrandedInstance.value
+const dismissedKey = computed(
+  () => `yir_closed_${accountId.value}_${REVIEW_YEAR}`
+);
+const isDismissed = computed(
+  () => uiSettings.value?.[dismissedKey.value] === true
 );
 
-const openModal = () => {
-  showModal.value = true;
-};
-
-const closeModal = () => {
-  showModal.value = false;
-};
-
-const closeBanner = event => {
-  event.stopPropagation();
-  updateUISettings({ [bannerClosedKey.value]: true });
+const dismiss = () => {
+  updateUISettings({ [dismissedKey.value]: true });
 };
 </script>
 
 <template>
-  <div v-if="shouldShowBanner" class="relative">
+  <div class="w-full">
+    <!-- Wrapped's own look: soft violet, the pixel corner and Captain waving. -->
     <div
-      class="mx-2 my-1 p-3 bg-n-iris-9 rounded-lg cursor-pointer hover:shadow-md transition-all"
-      @click="openModal"
+      v-if="!isDismissed"
+      class="relative flex flex-col gap-3 p-3 mx-2 mb-1 overflow-hidden border rounded-2xl rounded-es-md bg-n-violet-3 border-n-violet-5 font-inter text-n-slate-12"
     >
-      <div class="flex items-start justify-between gap-2 mb-3">
-        <span
-          class="text-sm font-semibold text-white leading-tight tracking-tight flex-1"
-        >
-          {{ t('YEAR_IN_REVIEW.BANNER.TITLE', { year: currentYear }) }}
-        </span>
-        <button
-          class="inline-flex items-center justify-center rounded hover:bg-white hover:bg-opacity-20 transition-colors p-0"
-          @click="closeBanner"
-        >
-          <Icon
-            icon="i-lucide-x size-4 mt-0.5 text-n-slate-1 dark:text-n-slate-12"
-          />
-        </button>
-      </div>
-
-      <div class="flex flex-col gap-3">
-        <img
-          :src="yearInReviewBannerImage"
-          alt="Year in Review"
-          class="w-full h-auto rounded"
+      <PixelCorner
+        class="absolute top-0 w-32 h-20 end-0 text-n-violet-6 rtl:-scale-x-100"
+      />
+      <div class="relative flex items-start gap-2">
+        <CaptainCharacter
+          :pose="CAPTAIN_POSES.WAVE"
+          class="flex-shrink-0 w-12 -ms-1 -mt-1"
         />
+        <div class="flex flex-col flex-1 min-w-0 gap-0.5">
+          <p class="m-0 text-sm leading-tight tracking-tight font-640">
+            {{ t('YEAR_IN_REVIEW.BANNER.TITLE', { year: REVIEW_YEAR }) }}
+          </p>
+          <p class="m-0 text-xs leading-snug font-420 text-n-slate-11">
+            {{
+              replaceInstallationName(t('YEAR_IN_REVIEW.BANNER.DESCRIPTION'))
+            }}
+          </p>
+        </div>
         <button
-          class="w-full px-3 py-2 bg-white text-n-iris-9 text-xs font-medium rounded-mdtracking-tight"
-          @click.stop="openModal"
+          type="button"
+          class="flex items-center justify-center flex-shrink-0 p-0 rounded-full size-6 bg-n-solid-1/75 text-n-slate-12 hover:bg-n-solid-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-slate-12"
+          :aria-label="t('YEAR_IN_REVIEW.BANNER.DISMISS')"
+          @click="dismiss"
         >
-          {{ t('YEAR_IN_REVIEW.BANNER.BUTTON') }}
+          <i class="flex-shrink-0 i-lucide-x size-3.5" />
         </button>
       </div>
+      <button
+        type="button"
+        class="relative w-full px-3 py-2 text-xs rounded-full font-640 bg-n-slate-12 text-n-solid-1 hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-n-slate-12"
+        @click="showModal = true"
+      >
+        {{ t('YEAR_IN_REVIEW.BANNER.BUTTON', { year: REVIEW_YEAR }) }}
+      </button>
     </div>
 
-    <YearInReviewModal ref="modalRef" :show="showModal" @close="closeModal" />
+    <YearInReviewModal :show="showModal" @close="showModal = false" />
   </div>
 </template>
