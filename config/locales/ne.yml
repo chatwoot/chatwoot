@@ -158,6 +158,7 @@ ne:
       feature_not_enabled: यस खाताको लागि SAML सुविधा सक्षम गरिएको छैन
       sso_not_enabled: SAML SSO is not enabled for this installation
       multi_account_invitation_not_allowed: Users associated with another account cannot be added while SAML is enabled
+      saml_user_invitation_not_allowed: This user signs in with SAML through another account and cannot be added to this account
     csat_survey:
       expired:
         one: 'You cannot update the CSAT survey after %{count} day'
@@ -249,6 +250,8 @@ ne:
       invalid_region: 'Select a supported Dialogflow region.'
     google_translate:
       invalid_credentials: 'This Google Cloud key is not working. Check the project ID and key file and try again.'
+    leadsquared:
+      invalid_endpoint_url: 'Endpoint URL must be a LeadSquared API URL.'
     openai:
       invalid_api_key: 'OpenAI API key is invalid or revoked. Please check your key in your OpenAI dashboard.'
     inboxes:
@@ -259,6 +262,8 @@ ne:
         host_unreachable_error: सर्भर पहुँचमा छैन, कृपया IMAP ठेगाना, IMAP पोर्ट जाँच गर्नुहोस् र फेरि प्रयास गर्नुहोस्।.
         connection_timed_out_error: '%{address}:%{port} को लागि जडान समय समाप्त भयो'
         connection_closed_error: जडान बन्द भयो।.
+        connection_error: Could not connect to IMAP server. Please check the IMAP address and port.
+        ssl_error: SSL/TLS त्रुटि। कृपया आफ्नो इन्क्रिप्सन सेटिङ जाँच गर्नुहोस्।.
       smtp:
         authentication_error: SMTP प्रमाणीकरण असफल भयो। कृपया आफ्नो लगइन प्रमाण जाँच गर्नुहोस्।.
         connection_error: SMTP सर्भरमा जडान गर्न सकिएन। कृपया सर्भर ठेगाना तथा पोर्ट जाँच गर्नुहोस्।.
