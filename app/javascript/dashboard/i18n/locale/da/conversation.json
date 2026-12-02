@@ -223,16 +223,7 @@
         "ACTION_COUNT": "1 handling | {count} handlinger"
       },
       "MENTION": {
-        "SEARCH_PLACEHOLDER": "Søg agenter og teams",
-        "FILTER": {
-          "ALL": "Alle"
-        },
-        "AVAILABILITY": "Tilgængelighed",
-        "ROLE": "Rolle",
-        "AUTO_ASSIGN": "Tildel automatisk",
-        "ENABLED": "Aktiveret",
-        "DISABLED": "Deaktiveret",
-        "YOU_ARE_A_MEMBER": "Du er medlem af dette team"
+        "SEARCH_PLACEHOLDER": "Søg agenter og teams"
       }
     },
     "CUSTOM_SNOOZE": {
