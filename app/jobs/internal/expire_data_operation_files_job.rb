@@ -5,7 +5,7 @@ class Internal::ExpireDataOperationFilesJob < ApplicationJob
 
   def perform
     imports_to_expire.find_each { |record| expire_import(record) }
-    DataExport.where(status: [:completed, :failed], artifacts_expired_at: nil, completed_at: ...RETENTION.ago)
+    DataExport.where(status: [:completed, :failed], artifacts_expired_at: nil, completed_at: ..DataExport::FILE_RETENTION.ago)
               .find_each { |record| expire_export(record) }
   end
 
@@ -55,11 +55,14 @@ class Internal::ExpireDataOperationFilesJob < ApplicationJob
   end
 
   def expire_export(record)
-    record.with_lock do
-      next unless record.completed? || record.failed?
+    return unless record.expired?
 
-      record.update!(artifacts_expired_at: Time.current)
+    DataExports::Staging.purge_export!(record.id) if record.data_type == 'conversations'
+    record.with_lock do
+      next unless (record.completed? || record.failed?) && record.expired?
+
       record.export_file.purge_later
+      record.update!(artifacts_expired_at: Time.current)
     end
   end
 end
