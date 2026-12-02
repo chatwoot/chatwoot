@@ -16,12 +16,4 @@ RSpec.describe Whatsapp::CallCaptureJob do
 
     expect(described_class).to have_been_enqueued.with(call.id, 'call_recording_available', 'media_1')
   end
-
-  it 'drops media Meta refuses, without retrying' do
-    allow(service).to receive(:perform).and_raise(Whatsapp::CallCaptureService::MediaRejected)
-
-    described_class.perform_now(call.id, 'call_recording_available', 'media_1')
-
-    expect(described_class).not_to have_been_enqueued
-  end
 end

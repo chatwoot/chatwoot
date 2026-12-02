@@ -61,8 +61,7 @@ class Call < ApplicationRecord
   has_one_attached :recording
 
   # Snapshot the inbox's "Record calls" setting so every leg of a call agrees and a mid-call toggle can't change it.
-  # An outbound WhatsApp call sets it itself, to match what it already asked Meta for.
-  before_create { self.recording_enabled = inbox.channel.try(:recording_enabled?) if recording_enabled.nil? }
+  before_create { self.recording_enabled = inbox.channel.try(:recording_enabled?) }
 
   validates :provider_call_id, presence: true
   validates :provider, presence: true

@@ -69,15 +69,6 @@ describe Whatsapp::CallCaptureService do
 
       expect { capture('call_recording_available') }.to raise_error(described_class::MediaUnavailable)
     end
-
-    it 'gives up on media the channel token cannot read, flagging the token once' do
-      stub_request(:get, %r{graph\.facebook\.com/v13\.0/media_1}).to_return(status: 401, body: '{}')
-      allow(channel).to receive(:authorization_error!)
-      allow(call.inbox).to receive(:channel).and_return(channel)
-
-      expect { capture('call_recording_available') }.to raise_error(described_class::MediaRejected)
-      expect(channel).to have_received(:authorization_error!).once
-    end
   end
 
   describe 'a transcript' do

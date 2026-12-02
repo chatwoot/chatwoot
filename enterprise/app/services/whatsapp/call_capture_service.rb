@@ -7,12 +7,7 @@ class Whatsapp::CallCaptureService
   TRANSCRIPT_EVENTS = %w[call_transcript_available call_transcription_available].freeze
   EVENTS = [RECORDING_EVENT, *TRANSCRIPT_EVENTS].freeze
 
-  # Worth retrying: Meta hasn't made the media available yet, or rate-limited or failed the lookup
   class MediaUnavailable < StandardError; end
-  # Not worth retrying: the media is gone, or the channel's token can't read it
-  class MediaRejected < StandardError; end
-
-  RETRYABLE_LOOKUP_CODES = [404, 429].freeze
 
   pattr_initialize [:call!, :event!, :media_id!]
 
@@ -54,22 +49,10 @@ class Whatsapp::CallCaptureService
   # The webhook's own URL lasts 5 minutes; the media id gives a fresh one, so a retried job still downloads
   def download
     response = HTTParty.get(channel.media_url(media_id), headers: channel.api_headers)
-    check_lookup!(response)
-
-    url = response.parsed_response.is_a?(Hash) ? response.parsed_response['url'] : nil
-    raise MediaUnavailable, "media #{media_id} lookup returned no url" if url.blank?
+    url = response.parsed_response['url'] if response.success? && response.parsed_response.is_a?(Hash)
+    raise MediaUnavailable, "media #{media_id} lookup failed: #{response.code}" if url.blank?
 
     Down.download(url, headers: channel.api_headers)
-  end
-
-  def check_lookup!(response)
-    return if response.success?
-
-    message = "media #{media_id} lookup failed: #{response.code}"
-    raise MediaUnavailable, message if RETRYABLE_LOOKUP_CODES.include?(response.code) || response.code >= 500
-
-    channel.authorization_error! if response.unauthorized?
-    raise MediaRejected, message
   end
 
   def channel

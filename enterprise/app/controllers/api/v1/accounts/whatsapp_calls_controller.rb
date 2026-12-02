@@ -115,9 +115,7 @@ class Api::V1::Accounts::WhatsappCallsController < Api::V1::Accounts::BaseContro
     # fresh thread (@conversation nil until the dial succeeds) is created already assigned to the caller.
     claim_for_caller = @conversation.present? && @conversation.assigned_entity.nil?
 
-    # Decided once so what Meta records and what the call row says always agree
-    @recording_enabled = @inbox.channel.recording_enabled?
-    result = provider_service.initiate_call(call_recipient, params[:sdp_offer], record: @recording_enabled)
+    result = provider_service.initiate_call(call_recipient, params[:sdp_offer], record: @inbox.channel.recording_enabled?)
     provider_call_id = result.dig('calls', 0, 'id') || result['call_id']
 
     @conversation = open_conversation!
@@ -144,7 +142,7 @@ class Api::V1::Accounts::WhatsappCallsController < Api::V1::Accounts::BaseContro
     Current.account.calls.create!(
       provider: :whatsapp, inbox: @conversation.inbox, conversation: @conversation, contact: @conversation.contact,
       provider_call_id: provider_call_id, direction: :outgoing, status: 'ringing',
-      accepted_by_agent_id: Current.user.id, recording_enabled: @recording_enabled,
+      accepted_by_agent_id: Current.user.id,
       meta: { 'sdp_offer' => params[:sdp_offer], 'ice_servers' => Call.default_ice_servers,
               'agent_client' => RequestDeviceInfo.new(request).client_details }.compact
     )

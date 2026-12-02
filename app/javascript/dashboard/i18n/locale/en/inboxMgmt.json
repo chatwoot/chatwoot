@@ -899,7 +899,7 @@
         "LANGUAGE": "Announcement language",
         "PURPOSE": "Why calls are recorded",
         "PURPOSE_PLACEHOLDER": "quality and training",
-        "PURPOSE_REQUIRED": "Write the purpose in the announcement language. The default purpose is only available in English.",
+        "DEFAULT_IN_ENGLISH": "Without a purpose, callers hear the default announcement in English. Write one in the announcement language to use it.",
         "PURPOSE_HELP": "Both people hear \"The audio of this call will be recorded for the following purpose:\" (or \"recorded and transcribed\" when transcription is on), followed by this text. Write it in the announcement language.",
         "LANGUAGES": {
           "en": "English",

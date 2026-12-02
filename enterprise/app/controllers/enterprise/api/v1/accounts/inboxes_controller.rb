@@ -34,8 +34,6 @@ module Enterprise::Api::V1::Accounts::InboxesController
       'recording_enabled' => ActiveModel::Type::Boolean.new.cast(params[:recording_enabled]),
       'transcription_enabled' => ActiveModel::Type::Boolean.new.cast(params[:transcription_enabled])
     )
-    return render_could_not_create_error(channel.errors.full_messages.to_sentence) unless recording_announcement_valid?(channel)
-
     channel.save!(validate: false)
     @inbox.update_account_cache # bump inbox cache key so the cached inbox list refetches the new flags
     head :ok
@@ -48,14 +46,6 @@ module Enterprise::Api::V1::Accounts::InboxesController
   end
 
   private
-
-  # The save below skips channel validations, so turning recording on here checks the WhatsApp announcement rule itself
-  def recording_announcement_valid?(channel)
-    return true unless channel.respond_to?(:call_recording_purpose_in_announcement_language)
-
-    channel.call_recording_purpose_in_announcement_language
-    channel.errors.empty?
-  end
 
   def inbox_scope = super.with_attached_call_greeting_audio.with_attached_unanswered_call_audio.with_attached_out_of_hours_call_audio
 

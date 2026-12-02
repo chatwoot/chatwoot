@@ -111,8 +111,6 @@ describe('WhatsappCallingPage', () => {
           missed_call_message: 'We missed you, reply here.',
           call_recording_purpose: null,
           call_recording_announcement_language: 'en',
-          recording_enabled: true,
-          transcription_enabled: true,
         },
       },
     });
@@ -295,8 +293,6 @@ describe('WhatsappCallingPage', () => {
           missed_call_message: null,
           call_recording_purpose: null,
           call_recording_announcement_language: 'en',
-          recording_enabled: true,
-          transcription_enabled: true,
         },
       },
     });
@@ -329,7 +325,7 @@ describe('WhatsappCallingPage', () => {
     expect(InboxesAPI.setCallRecording).not.toHaveBeenCalled();
   });
 
-  it('asks for a purpose in the announcement language when it is not English', async () => {
+  it('says a non-English announcement without a purpose plays in English, without blocking the save', async () => {
     const wrapper = mountPage();
     await wrapper
       .get(
@@ -338,53 +334,17 @@ describe('WhatsappCallingPage', () => {
       .setValue('hi');
 
     expect(wrapper.text()).toContain(
-      'INBOX_MGMT.CALL_SETTINGS.RECORDING_ANNOUNCEMENT.PURPOSE_REQUIRED'
+      'INBOX_MGMT.CALL_SETTINGS.RECORDING_ANNOUNCEMENT.DEFAULT_IN_ENGLISH'
     );
-    expect(saveButton(wrapper).attributes('disabled')).toBeDefined();
+    expect(saveButton(wrapper).attributes('disabled')).toBeUndefined();
 
     await wrapper
       .find('#call-recording-purpose-52')
       .setValue('local testing ke liye');
 
     expect(wrapper.text()).not.toContain(
-      'INBOX_MGMT.CALL_SETTINGS.RECORDING_ANNOUNCEMENT.PURPOSE_REQUIRED'
+      'INBOX_MGMT.CALL_SETTINGS.RECORDING_ANNOUNCEMENT.DEFAULT_IN_ENGLISH'
     );
-    expect(saveButton(wrapper).attributes('disabled')).toBeUndefined();
-  });
-
-  it('saves recording off with a cleared non-English purpose, checking the purpose against the final state', async () => {
-    const wrapper = mountPage({
-      provider_config: {
-        calling_enabled: true,
-        call_recording_purpose: 'local testing ke liye',
-        call_recording_announcement_language: 'hi',
-      },
-    });
-    await wrapper.find('#call-recording-purpose-52').setValue('');
-    const record = wrapper
-      .findAllComponents(CallSettingsOption)
-      .find(
-        option =>
-          option.props('label') === 'INBOX_MGMT.CALL_SETTINGS.AFTER_CALL.RECORD'
-      );
-    await record.find('input').setValue(false);
-
-    expect(saveButton(wrapper).attributes('disabled')).toBeUndefined();
-    await saveButton(wrapper).trigger('click');
-    await flushPromises();
-
-    expect(dispatch).toHaveBeenCalledWith(
-      'inboxes/updateInbox',
-      expect.objectContaining({
-        channel: {
-          provider_config: expect.objectContaining({
-            call_recording_purpose: null,
-            recording_enabled: false,
-          }),
-        },
-      })
-    );
-    expect(InboxesAPI.setCallRecording).toHaveBeenCalled();
   });
 
   it('hides the recording announcement while recording is off', () => {

@@ -99,9 +99,6 @@ const buildSteps = (changed, values) => {
             call_recording_purpose: values.recordingPurpose.trim() || null,
             call_recording_announcement_language:
               values.recordingAnnouncementLanguage,
-            // What this save ends with, so the purpose rule is checked against it in either step order
-            recording_enabled: values.recordingEnabled,
-            transcription_enabled: values.transcriptionEnabled,
           },
         },
       })
@@ -125,10 +122,9 @@ const { form, isSaving, isDirty, save } = useCallSettingsForm(
   buildSteps
 );
 
-// The default purpose is English, so another announcement language needs a purpose written in it
-const isRecordingPurposeMissing = computed(
+// Without a purpose the inbox announces the English default, whatever language it picked
+const announcesDefaultInEnglish = computed(
   () =>
-    form.value.recordingEnabled &&
     !form.value.recordingAnnouncementLanguage.startsWith('en') &&
     !form.value.recordingPurpose.trim()
 );
@@ -398,20 +394,16 @@ const applyInboxHours = async () => {
             <TextArea
               :id="`call-recording-purpose-${inbox.id}`"
               v-model="form.recordingPurpose"
-              :placeholder="
-                form.recordingAnnouncementLanguage.startsWith('en')
-                  ? label('RECORDING_ANNOUNCEMENT.PURPOSE_PLACEHOLDER')
-                  : ''
-              "
+              :placeholder="label('RECORDING_ANNOUNCEMENT.PURPOSE_PLACEHOLDER')"
               :max-length="RECORDING_PURPOSE_MAX_LENGTH"
               show-character-count
               auto-height
             />
             <p
-              v-if="isRecordingPurposeMissing"
-              class="text-body-main text-n-ruby-11"
+              v-if="announcesDefaultInEnglish"
+              class="text-body-main text-n-amber-11"
             >
-              {{ label('RECORDING_ANNOUNCEMENT.PURPOSE_REQUIRED') }}
+              {{ label('RECORDING_ANNOUNCEMENT.DEFAULT_IN_ENGLISH') }}
             </p>
             <p class="text-body-main text-n-slate-11">
               {{ label('RECORDING_ANNOUNCEMENT.PURPOSE_HELP') }}
@@ -452,7 +444,7 @@ const applyInboxHours = async () => {
         <NextButton
           :label="label('SAVE')"
           :is-loading="isSaving"
-          :disabled="!isDirty || isTogglingCalling || isRecordingPurposeMissing"
+          :disabled="!isDirty || isTogglingCalling"
           @click="save"
         />
       </div>

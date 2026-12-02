@@ -9,7 +9,6 @@ module Enterprise::Channel::Whatsapp
       validate :call_routing_settings_valid
       validate :missed_call_message_valid
       validate :call_recording_announcement_valid
-      validate :call_recording_purpose_in_announcement_language
     end
   end
 
