@@ -93,6 +93,8 @@ ru:
     sessions:
       cannot_revoke_current: Вы не можете отменить текущую сессию.
   errors:
+    installation_config:
+      invalid_dpa_signing_url: 'DPA Signing URL must be an HTTPS link to %{host}.'
     bandwidth:
       token_request_failed: "Unable to reach Bandwidth authentication. Please try again later."
       invalid_configuration: 'Provide a valid Bandwidth account ID, application ID, client ID, and client secret.'
@@ -156,6 +158,14 @@ ru:
       feature_not_enabled: Функция SAML не включена для этой учетной записи
       sso_not_enabled: SSO SAML не включен для этой установки
       multi_account_invitation_not_allowed: Пользователи, связанные с другой учетной записью, не могут быть добавлены, когда SAML включен
+      saml_user_invitation_not_allowed: This user signs in with SAML through another account and cannot be added to this account
+    csat_survey:
+      expired:
+        one: 'You cannot update the CSAT survey after %{count} day'
+        few: 'You cannot update the CSAT survey after %{count} days'
+        many: 'You cannot update the CSAT survey after %{count} days'
+        other: 'You cannot update the CSAT survey after %{count} days'
+      invalid_response_window: 'Response window must be a positive whole number of days'
     conversations:
       anonymous_caller_reply: 'Messages cannot be sent because this caller’s phone number is unavailable.'
       resolved: Conversation is resolved and does not accept new messages
@@ -233,12 +243,17 @@ ru:
         already_accepted: 'Звонок уже принят другим агентом'
         no_recording: 'Файл записи не указан'
         recording_disabled: 'Call recording is disabled for this inbox'
-        no_message: 'Звонок не имеет связанных сообщений'
         sdp_offer_required: 'Необходимо указать sdp_offer'
         contact_phone_required: 'Требуется номер телефона контакта'
         permission_request_failed: 'Не удалось отправить запрос на разрешение вызова'
+        permission_window_closed: "This contact hasn't allowed calls and hasn't messaged you in the last 24 hours, so a call permission request can't be sent. Send them a message template first."
+    dialogflow:
+      invalid_credentials: 'Enter a JSON key from a Google Cloud service account for Dialogflow.'
+      invalid_region: 'Select a supported Dialogflow region.'
     google_translate:
       invalid_credentials: 'This Google Cloud key is not working. Check the project ID and key file and try again.'
+    leadsquared:
+      invalid_endpoint_url: 'Endpoint URL must be a LeadSquared API URL.'
     openai:
       invalid_api_key: 'OpenAI API ключ недействителен или аннулирован. Пожалуйста, проверьте ваш ключ в вашей панели OpenAI.'
     inboxes:
@@ -249,6 +264,8 @@ ru:
         host_unreachable_error: Хост недоступен. Проверьте адрес IMAP, порт IMAP и повторите попытку.
         connection_timed_out_error: Время ожидания соединения для %{address}:%{port} истекло
         connection_closed_error: Соединение закрыто.
+        connection_error: Could not connect to IMAP server. Please check the IMAP address and port.
+        ssl_error: Ошибка SSL/TLS. Проверьте настройки шифрования.
       smtp:
         authentication_error: Ошибка аутентификации SMTP. Пожалуйста, проверьте ваши учетные данные.
         connection_error: Не удалось подключиться к SMTP серверу. Пожалуйста, проверьте адрес сервера и порт.
@@ -382,15 +399,6 @@ ru:
   conversations:
     captain:
       handoff: 'Передача другому агенту для дальнейшей помощи.'
-    unverified_contact_match:
-      note: |-
-        This visitor entered contact details that belong to an existing contact. We couldn't verify the visitor's identity, so we didn't link this conversation to that contact or save these details.
-
-        %{matches}
-
-        If you confirm this visitor is the same person, merge the contacts from the contact panel.
-      email: '- Email: `%{value}`, matches [`%{contact_name}`](%{contact_url})'
-      phone_number: '- Phone: `%{value}`, matches [`%{contact_name}`](%{contact_url})'
     messages:
       instagram_story_content: '%{story_sender} упомянул Вас в истории: '
       instagram_deleted_story_content: Эта история больше недоступна.
@@ -594,6 +602,7 @@ ru:
         display: 'Preparing the results'
         get_report: 'Reading the reports'
         get_account_directory: 'Looking up agents, inboxes and teams'
+        search_chatwoot_docs: 'Searching the Chatwoot docs'
     documents:
       limit_exceeded: 'Превышен лимит документов'
       pdf_format_error: 'должен быть PDF файлом'
@@ -679,9 +688,9 @@ ru:
       results_for: "Результаты поиска для '%{query}'"
       no_results: "Ничего не найдено для '%{query}'"
       found_results:
-        one: Found 1 result
+        one: 'Found %{count} result'
         few: 'Найдено %{count} результатов'
-        many: 'Found %{count} results'
+        many: 'Найдено %{count} результатов'
         other: 'Найдено %{count} результатов'
       submit: Поиск
     toc_header: 'На этой странице'
@@ -904,6 +913,7 @@ ru:
         editor: 'Редактор'
         assistant: 'Ассистент'
         copilot_workflows: 'Copilot'
+        scenario_tool_suggestion: 'Scenario tool suggestions'
         document_faq_generation: 'Генерация FAQ документа'
         conversation_faq_generation: 'Генерация FAQ в диалоге'
         conversation_faq_matching: 'Соответствие FAQ в разговоре'

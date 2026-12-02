@@ -65,10 +65,7 @@
         "CANCEL": "ரத்துசெய்",
         "SUBMIT": "கடை இணைக்கவும்"
       },
-      "HELP_TEXT": {
-        "TITLE": "How to use the Shopify Integration?",
-        "BODY": "With this integration, your Shopify store ***{storeDomain}*** is connected to your Chatwoot workspace. Here's what you can do:\n\n**Track orders in conversations:** When you open a conversation, the Shopify sidebar will automatically display recent orders for the customer based on their email address. This gives your support team instant context without switching tabs.\n\n**Access order details:** View order status, fulfillment status, and total amount directly within the conversation panel."
-      },
+      "CONNECTED_DESCRIPTION": "View Shopify order details in the conversation sidebar.",
       "ERROR": "Shopify-க்கு இணைக்கும்போது பிழை ஏற்பட்டது. தயவுசெய்து மீண்டும் முயற்சிக்கவும் அல்லது பிரச்சினை தொடர்ந்தால் ஆதரவுடன் தொடர்பு கொள்ளவும்.",
       "PENDING_INSTALL": {
         "SUCCESS": "Shopify store connected successfully.",
@@ -78,6 +75,23 @@
         "TITLE": "Choose a workspace",
         "DESCRIPTION": "Select the workspace to connect to your Shopify store. To restore a previous connection, choose its original workspace.",
         "UNAVAILABLE": "No eligible workspace or valid installation was found. Restart installation or sign in as a workspace administrator."
+      },
+      "STOREFRONT_WIDGET": {
+        "TITLE": "Storefront chat",
+        "DESCRIPTION": "Choose the inbox that will receive shopper messages.",
+        "INBOX_LABEL": "Website inbox",
+        "SELECT_INBOX": "Select an inbox",
+        "NO_INBOXES": "Add a Website inbox in Settings → Inboxes to set up storefront chat.",
+        "SAVE": "Save inbox",
+        "CHANGE_INBOX": "Change inbox",
+        "STOREFRONT_LABEL": "Shopify theme",
+        "OPEN_THEME_EDITOR": "Open theme editor",
+        "ENABLE_IN_SHOPIFY": "If you previously pasted the Chatwoot snippet into your Shopify theme, remove it before enabling the app embed. In App embeds, turn on Chatwoot chat and save. Send a test message from your storefront and check that it arrives in the selected inbox.",
+        "RECONNECT": "Reconnect Shopify",
+        "RECONNECT_HELP": "Shopify rejected the saved connection. Reconnect your store to continue setting up storefront chat.",
+        "LOAD_ERROR": "Could not load your storefront chat settings.",
+        "SAVE_ERROR": "Could not save the inbox for storefront chat.",
+        "RETRY": "Try again"
       },
       "CUSTOM_APP": {
         "TITLE": "Connect using your own Shopify app",
@@ -166,7 +180,10 @@
             "CONTACT_UPDATED": "தொடர்பு புதுப்பிக்கப்பட்டது",
             "CONVERSATION_TYPING_ON": "உரையாடல் தட்டச்சு செய்கிறது",
             "CONVERSATION_TYPING_OFF": "உரையாடல் தட்டச்சு நிறுத்தப்பட்டது",
-            "INBOX_UPDATED": "Inbox updated"
+            "INBOX_UPDATED": "Inbox updated",
+            "ARTICLE_CREATED": "Help center article created",
+            "ARTICLE_UPDATED": "Help center article updated",
+            "ARTICLE_DELETED": "Help center article deleted"
           }
         },
         "NAME": {
@@ -351,7 +368,8 @@
     "DELETE": {
       "BUTTON_TEXT": "அழி",
       "API": {
-        "SUCCESS_MESSAGE": "இணைப்பு வெற்றிகரமாக நீக்கப்பட்டது"
+        "SUCCESS_MESSAGE": "இணைப்பு வெற்றிகரமாக நீக்கப்பட்டது",
+        "ERROR_MESSAGE": "Could not disconnect the integration. Please try again."
       }
     },
     "CONNECT": {
@@ -746,7 +764,8 @@
       "TITLE": "கோபைலட்",
       "AVATAR_LABEL": "Captain",
       "TRY_THESE_PROMPTS": "Try these prompts",
-      "MORE_PROMPTS": "More questions",
+      "ASK_PLACEHOLDER": "Ask about your conversations...",
+      "OPEN": "Open Copilot",
       "DISCLAIMER": "Copilot can make mistakes. Check important info.",
       "PANEL_TITLE": "Copilot உடன் துவங்குங்கள்",
       "KICK_OFF_MESSAGE": "விரைவான சுருக்கம் வேண்டும், முந்தைய உரையாடல்களை பார்க்க விரும்புகிறீர்களா அல்லது சிறந்த பதிலை உருவாக்க விரும்புகிறீர்களா? Copilot இங்கே வேகமாக உதவ.",
@@ -1352,6 +1371,13 @@
         "UPDATE": {
           "CANCEL": "ரத்துசெய்",
           "UPDATE": "Update changes"
+        },
+        "TOOL_SUGGESTIONS": {
+          "TITLE": "Linked a tool this scenario describes | Linked {count} tools this scenario describes",
+          "DESCRIPTION": "Captain only uses tools linked with {'@'}. Review them, then save.",
+          "KEEP_ALL": "Keep all",
+          "KEEP": "Keep",
+          "REMOVE": "நீக்கு"
         },
         "STATUS": {
           "ENABLED": "இயக்கப்பட்டது",
