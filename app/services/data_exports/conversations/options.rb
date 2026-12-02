@@ -13,7 +13,7 @@ class DataExports::Conversations::Options
     @account = account
     @options = options.stringify_keys
     @columns = @options.fetch('columns', DEFAULT_COLUMNS)
-    @filters = @options.fetch('filters', {})
+    @filters = normalize_filters(@options.fetch('filters', {}))
   end
 
   def validate!
@@ -40,6 +40,17 @@ class DataExports::Conversations::Options
   end
 
   private
+
+  def normalize_filters(filters)
+    return filters unless filters.is_a?(Hash)
+
+    filters.to_h do |key, values|
+      if DataExports::Conversations::Filters::OPTIONAL.include?(key) && values.is_a?(Array)
+        values = values.map { |value| value == 'none' ? nil : value }
+      end
+      [key, values]
+    end
+  end
 
   def valid_columns?
     columns.is_a?(Array) && columns.first == REQUIRED_COLUMN && columns.uniq == columns && (columns - available_columns).empty?

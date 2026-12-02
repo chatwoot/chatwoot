@@ -1,0 +1,90 @@
+require 'rails_helper'
+
+RSpec.describe 'Conversation data exports', type: :request do
+  let(:account) { create(:account) }
+  let(:admin) { create(:user, account: account, role: :administrator) }
+  let(:headers) { admin.create_new_auth_token }
+  let(:path) { "/api/v1/accounts/#{account.id}/data_exports" }
+  let(:columns) { %w[conversation_display_id status contact_name] }
+  let(:options) { { data_type: 'conversations', columns: columns, filters: { priorities: ['none'] } } }
+
+  before { account.enable_features!('reports') }
+
+  it 'previews the five newest matches without creating an entry or returning a transcript' do
+    records = create_list(:conversation, 6, account: account)
+    create(:conversation, priority: :high, account: account)
+    post "#{path}/preview", params: options.merge(include_message_history: true), headers: headers, as: :json
+    expect(response).to have_http_status(:ok)
+    expect(response).to conform_schema(200)
+    expect(response.parsed_body['rows'].map(&:keys)).to all(eq(columns))
+    expect(response.parsed_body['rows'].pluck('conversation_display_id')).to eq(records.last(5).reverse.map { |c| c.reload.display_id })
+    expect(response.parsed_body['file_format']).to eq('zip')
+    expect(account.data_exports).to be_empty
+  end
+
+  it 'queues an attempt, keeps the writer version internal and rejects a third export across both entry points', :aggregate_failures do
+    expect { post path, params: options, headers: headers, as: :json }.to have_enqueued_job(DataExports::ConversationsJob)
+    expect(response).to conform_schema(200)
+    expect(response.parsed_body.fetch('export_options').keys).to contain_exactly('columns', 'filters', 'include_message_history')
+    post path, params: {}, headers: headers, as: :json
+    expect(response).to have_http_status(:ok)
+    post "/api/v1/accounts/#{account.id}/contacts/export", params: {}, headers: headers, as: :json
+    expect(response).to have_http_status(:conflict)
+    expect(response.parsed_body).to include('code' => 'export_limit_reached', 'capacity' => { 'limit' => 2, 'in_use' => 2 })
+    get path, params: { status: 'active' }, headers: headers
+    expect(response.parsed_body['payload'].pluck('data_type')).to eq(%w[contacts conversations])
+    expect(response).to conform_schema(200)
+  end
+
+  it 'retries a failed entry with a new run token and rejects a healthy attempt' do
+    post path, params: options, headers: headers, as: :json
+    entry = account.data_exports.last
+    run_id = entry.active_run_id
+    post "#{path}/#{entry.id}/retry", headers: headers
+    expect(response).to have_http_status(:conflict)
+    entry.update!(status: :failed)
+    expect { post "#{path}/#{entry.id}/retry", headers: headers }.to have_enqueued_job(DataExports::ConversationsJob)
+    expect(response.parsed_body.fetch('id')).to eq(entry.id)
+    expect(entry.reload.active_run_id).not_to eq(run_id)
+  end
+
+  it 'rejects internal options, unauthorized accounts and unsupported status filters' do
+    post path, params: options.merge(schema_version: 1), headers: headers, as: :json
+    expect(response).to have_http_status(:unprocessable_entity)
+    get path, params: { status: 'unknown' }, headers: headers
+    expect(response).to have_http_status(:unprocessable_entity)
+    account.disable_features!('reports')
+    post path, params: options, headers: headers, as: :json
+    expect(response).to have_http_status(:unauthorized)
+    post "#{path}/preview", params: options, headers: headers, as: :json
+    expect(response).to have_http_status(:unauthorized)
+    expect(account.data_exports).to be_empty
+  end
+
+  context 'when Sidekiq runs the committed request' do
+    self.use_transactional_tests = false
+
+    after do
+      account.conversations.destroy_all
+      account.contacts.destroy_all
+      account.inboxes.destroy_all
+      account.destroy!
+      admin.destroy!
+    end
+
+    it 'selects matches at job execution and publishes a downloadable CSV' do
+      conversation = create(:conversation, account: account, priority: :high)
+      post path, params: options, headers: headers, as: :json
+      entry = account.data_exports.find(response.parsed_body.fetch('id'))
+      conversation.update!(priority: nil)
+      perform_enqueued_jobs(only: DataExports::ConversationsJob) do
+        perform_enqueued_jobs(only: DataExports::ConversationsJob)
+      end
+      expect(entry.reload).to be_completed
+      rows = CSV.parse(entry.export_file.download.delete_prefix("\uFEFF".b), headers: true)
+      expect(rows.map { |row| row['conversation_display_id'] }).to eq([conversation.reload.display_id.to_s])
+      get "#{path}/#{entry.id}/download", headers: headers
+      expect(response.parsed_body.fetch('download_url')).to include('/rails/active_storage/disk/')
+    end
+  end
+end
