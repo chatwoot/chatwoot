@@ -111,12 +111,28 @@ describe Whatsapp::CallCaptureService do
       capture('call_transcript_available')
     end
 
-    it 'keeps a transcript the call already has' do
+    it 'keeps a transcript the call already has, but still publishes it in case an earlier publish failed' do
       call.update!(transcript: 'earlier')
+      allow(Rails.configuration.dispatcher).to receive(:dispatch)
 
       capture('call_transcript_available')
 
       expect(call.reload.transcript).to eq('earlier')
+      expect(a_request(:get, media_download_url)).not_to have_been_made
+      expect(Rails.configuration.dispatcher).to have_received(:dispatch)
+        .with(Message::MESSAGE_UPDATED, anything, hash_including(message: message))
+    end
+
+    it 'publishes nothing when Meta sends an empty transcript' do
+      stub_request(:get, media_download_url).to_return(
+        status: 200, body: { transcript: { text: '', segments: [] } }.to_json, headers: { 'Content-Type' => 'application/json' }
+      )
+      allow(Rails.configuration.dispatcher).to receive(:dispatch)
+
+      capture('call_transcript_available')
+
+      expect(call.reload.transcript).to be_nil
+      expect(Rails.configuration.dispatcher).not_to have_received(:dispatch).with(Message::MESSAGE_UPDATED, anything, anything)
     end
   end
 end

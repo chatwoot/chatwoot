@@ -36,16 +36,17 @@ class Whatsapp::CallCaptureService
     call.message&.send_update_event if stored
   end
 
+  # Split like Voice::CallTranscriptionService, so a retry after a publish failure still publishes the stored transcript
   def store_transcript
-    return if call.transcript.present?
+    save_transcript if call.transcript.blank?
+    # The transcript is already stored, so this only reindexes and rebroadcasts the call bubble, as for Twilio
+    Voice::CallTranscriptionService.new(call: call).perform if call.transcript.present?
+  end
 
+  def save_transcript
     # Meta's flat rendering of the call, each turn prefixed with [Business] or [Customer]
     text = JSON.parse(download.read).dig('transcript', 'text')
-    return if text.blank?
-
-    call.update!(transcript: text)
-    # The transcript is already stored, so this only reindexes and rebroadcasts the call bubble, as for Twilio
-    Voice::CallTranscriptionService.new(call: call).perform
+    call.update!(transcript: text) if text.present?
   end
 
   # The webhook's own URL lasts 5 minutes; the media id gives a fresh one, so a retried job still downloads
