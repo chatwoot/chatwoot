@@ -223,16 +223,7 @@
         "ACTION_COUNT": "1 action | {count} actions"
       },
       "MENTION": {
-        "SEARCH_PLACEHOLDER": "Search agents and teams",
-        "FILTER": {
-          "ALL": "எல்லாம்"
-        },
-        "AVAILABILITY": "Availability",
-        "ROLE": "ஏஜென்ட் வகை",
-        "AUTO_ASSIGN": "Auto assign",
-        "ENABLED": "இயக்கப்பட்டது",
-        "DISABLED": "முடக்கப்பட்டது",
-        "YOU_ARE_A_MEMBER": "You are a member of this team"
+        "SEARCH_PLACEHOLDER": "Search agents and teams"
       }
     },
     "CUSTOM_SNOOZE": {
