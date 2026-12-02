@@ -10,10 +10,13 @@ class DataExports::CleanupJob < ApplicationJob
     end
   end
 
-  def perform(export_id, run_id = nil)
+  def perform(export_id, run_id = nil, final_pass: false)
     export = DataExport.find_by(id: export_id)
+    return if export && (run_id.nil? || DataExport.active.exists?(id: export_id, active_run_id: run_id))
+
+    # A superseded worker can have a bounded upload in flight when we delete its prefix.
+    self.class.set(wait: 1.day).perform_later(export_id, run_id, final_pass: true) unless final_pass
     return DataExports::Staging.purge_export!(export_id) unless export
-    return if run_id.nil? || DataExport.active.exists?(id: export_id, active_run_id: run_id)
 
     DataExports::Staging.new(export, run_id).purge_run!
     DataExportBatch.where(data_export_id: export_id, run_id: run_id).in_batches.delete_all
