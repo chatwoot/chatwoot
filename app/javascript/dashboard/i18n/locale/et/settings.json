@@ -434,7 +434,7 @@
     "SECURITY": "Turvalisus",
     "CAPTAIN_AI": "Kapten",
     "CONVERSATION_WORKFLOW": "Vestluse töövoog",
-    "COPILOT": "Kaassõitja"
+    "COPILOT": "Copilot"
   },
   "DATA_IMPORTS": {
     "HEADER": "Data",
@@ -663,7 +663,7 @@
     }
   },
   "COPILOT_SETTINGS": {
-    "TITLE": "Kaassõitja",
+    "TITLE": "Copilot",
     "DESCRIPTION": "Copilot helps your agents inside Chatwoot. Customers never see it.",
     "LINK_TEXT": "Learn more about Copilot",
     "LOADING": "Loading Copilot settings...",
