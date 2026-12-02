@@ -13,7 +13,7 @@ class Api::V1::Accounts::DataExportsController < Api::V1::Accounts::BaseControll
   def index
     history = export_history
     history = history.where(id: ...before_id) if params.key?(:before_id)
-    page = history.order(id: :desc).preload(:initiated_by, :export_file_attachment).limit(PAGE_SIZE + 1).to_a
+    page = history.order(id: :desc).preload(:initiated_by, export_file_attachment: :blob).limit(PAGE_SIZE + 1).to_a
     @has_more = page.size > PAGE_SIZE
     @data_exports = page.first(PAGE_SIZE)
   end

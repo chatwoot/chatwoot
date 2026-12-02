@@ -4,7 +4,7 @@ class DataExports::NotificationJob < ApplicationJob
   def self.enqueue_pending
     return unless ENV.fetch('SMTP_ADDRESS', nil).present? || Rails.env.development?
 
-    DataExport.where(data_type: 'conversations', status: :completed, notification_sent_at: nil, artifacts_expired_at: nil,
+    DataExport.where(status: :completed, notification_sent_at: nil, artifacts_expired_at: nil,
                      completed_at: DataExport::FILE_RETENTION.ago..).find_each do |export|
       perform_later(export) if export.requester_authorized?
     end
@@ -15,15 +15,11 @@ class DataExports::NotificationJob < ApplicationJob
       next unless data_export.downloadable? && data_export.notification_sent_at.nil? && data_export.requester_authorized?
 
       delivered = notification(data_export).deliver_now
-      data_export.update!(notification_sent_at: Time.current) if delivered?(data_export, delivered)
+      data_export.update!(notification_sent_at: Time.current) if delivered.is_a?(Mail::Message) && delivered.perform_deliveries
     end
   end
 
   private
-
-  def delivered?(export, delivery)
-    export.data_type == 'contacts' || (delivery.is_a?(Mail::Message) && delivery.perform_deliveries)
-  end
 
   def notification(export)
     mailer = AdministratorNotifications::AccountNotificationMailer.with(account: export.account)

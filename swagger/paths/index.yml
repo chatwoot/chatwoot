@@ -280,6 +280,8 @@
   $ref: ./application/contacts/labels.yml
 /api/v1/accounts/{account_id}/contacts/search:
   $ref: ./application/contacts/search.yml
+/api/v1/accounts/{account_id}/contacts/export:
+  $ref: ./application/contacts/export.yml
 /api/v1/accounts/{account_id}/contacts/filter:
   $ref: ./application/contacts/filter.yml
 /api/v1/accounts/{account_id}/contacts/{id}/contact_inboxes:
