@@ -17,6 +17,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import SettingsLayout from '../SettingsLayout.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import { POLL_INTERVAL_MS, formatDate } from './importStatus';
+import { exportErrorMessage } from './exportError';
 
 const route = useRoute();
 const { t } = useI18n();
@@ -61,6 +62,13 @@ const expired = computed(
       Date.parse(dataExport.value.expires_at) <= Date.now())
 );
 
+const recordProgress = computed(() => {
+  const { processed_records: done, total_records: total } = dataExport.value;
+  return conversations.value
+    ? t('DATA_EXPORTS.CONVERSATION_COUNT', { done, total })
+    : t('DATA_EXPORTS.CONTACT_COUNT', { done, total });
+});
+
 const summaryItems = computed(() => [
   {
     label: t('DATA_EXPORTS.SELECTION'),
@@ -103,14 +111,22 @@ const refresh = async () => {
   }
 };
 const download = async () => {
+  if (busy.value) return;
+  const current = generation;
   busy.value = true;
   try {
     const response = await DataExportsAPI.download(dataExport.value.id);
-    window.location.assign(response.data.download_url);
-  } catch {
+    if (active && current === generation)
+      window.location.assign(response.data.download_url);
+  } catch (error) {
+    if (!active || current !== generation) return;
     useAlert(t('DATA_EXPORTS.DOWNLOAD_ERROR'));
-  } finally {
+    if ([401, 403, 404].includes(error.response?.status))
+      dataExport.value = null;
     busy.value = false;
+    refresh();
+  } finally {
+    if (current === generation) busy.value = false;
   }
 };
 const retry = async () => {
@@ -125,15 +141,19 @@ const retry = async () => {
     dataExport.value = response.data;
     loadError.value = false;
   } catch (error) {
-    if (active && current === generation) {
-      useAlert(error?.response?.data?.message || t('DATA_EXPORTS.ERROR'));
-    }
-  } finally {
+    if (!active || current !== generation) return;
+    useAlert(exportErrorMessage(error, t));
     busy.value = false;
+    refresh();
+  } finally {
+    if (current === generation) busy.value = false;
   }
 };
 const stop = () => {
   active = false;
+  dataExport.value = null;
+  loading.value = true;
+  busy.value = false;
   refreshing.value = false;
   generation += 1;
   window.clearInterval(timer);
@@ -271,17 +291,7 @@ onBeforeUnmount(stop);
               v-if="running && dataExport.total_records !== null"
               class="text-label-small text-n-slate-11"
             >
-              {{
-                $t(
-                  conversations
-                    ? 'DATA_EXPORTS.CONVERSATION_COUNT'
-                    : 'DATA_EXPORTS.CONTACT_COUNT',
-                  {
-                    done: dataExport.processed_records,
-                    total: dataExport.total_records,
-                  }
-                )
-              }}
+              {{ recordProgress }}
             </p>
           </div>
         </section>
