@@ -433,7 +433,8 @@
     "DOCS": "문서 읽기",
     "SECURITY": "보안",
     "CAPTAIN_AI": "Captain",
-    "CONVERSATION_WORKFLOW": "대화 워크플로"
+    "CONVERSATION_WORKFLOW": "대화 워크플로",
+    "COPILOT": "Copilot"
   },
   "DATA_IMPORTS": {
     "HEADER": "Data",
@@ -661,6 +662,89 @@
       "ERROR": "Captain 설정 업데이트에 실패했습니다. 다시 시도하십시오."
     }
   },
+  "COPILOT_SETTINGS": {
+    "TITLE": "Copilot",
+    "DESCRIPTION": "Copilot helps your agents inside Chatwoot. Customers never see it.",
+    "LINK_TEXT": "Learn more about Copilot",
+    "LOADING": "Loading Copilot settings...",
+    "HOME_SCREEN": {
+      "TITLE": "Show Copilot on the conversations home screen",
+      "DESCRIPTION": "Agents see the Copilot ask bar and starter questions when no conversation is open. When this is off, they can still open Copilot from its button."
+    },
+    "TABS": {
+      "GENERAL": "일반",
+      "TOOLS": "도구"
+    },
+    "TOOLS": {
+      "BUILT_IN": {
+        "TITLE": "Built-in tools",
+        "DESCRIPTION": "Copilot can always use these tools. Each agent sees only what their role allows."
+      },
+      "GROUPS": {
+        "CONVERSATIONS": {
+          "TITLE": "Conversations, contacts and reports",
+          "DESCRIPTION": "Reads conversations, contacts, reports and your team list. Makes bulk changes only after the agent approves them."
+        },
+        "ARTICLES": {
+          "TITLE": "Help center articles",
+          "DESCRIPTION": "Searches and reads your help center articles."
+        },
+        "FAQS": {
+          "TITLE": "Assistant FAQs",
+          "DESCRIPTION": "Searches the approved FAQs of {name}.",
+          "NO_ASSISTANTS": "Searches assistant FAQs once you create an assistant in Captain.",
+          "CHOOSE": "Choose assistant"
+        },
+        "LINEAR": {
+          "TITLE": "Linear issues",
+          "DESCRIPTION": "Searches issues through your Linear integration.",
+          "NOT_CONNECTED_DESCRIPTION": "Connect Linear in Integrations to let Copilot search your issues."
+        }
+      },
+      "STATUS": {
+        "CONNECTED": "Connected"
+      },
+      "CONNECT_LINEAR": "연결",
+      "ADD_MORE": {
+        "TITLE": "Add more",
+        "DESCRIPTION": "Give Copilot tools from the apps your team already uses.",
+        "CATALOG": {
+          "TITLE": "From the catalog",
+          "DESCRIPTION": "Add ready-made tools for popular apps in a few clicks."
+        },
+        "MCP": {
+          "TITLE": "MCP server",
+          "DESCRIPTION": "Connect a server and choose which of its tools Copilot may use."
+        },
+        "CUSTOM": {
+          "TITLE": "Custom tool",
+          "DESCRIPTION": "Call your own API and choose what Copilot sends back."
+        },
+        "COMING_SOON": "곧 출시 예정"
+      }
+    },
+    "KNOWLEDGE": {
+      "TITLE": "Assistant knowledge",
+      "DESCRIPTION": "When an agent asks about your product, Copilot searches the approved FAQs of the assistant you choose here.",
+      "TABLE": {
+        "ASSISTANT": "어시스턴트",
+        "FAQS": "Approved FAQs",
+        "INBOXES": "받은 편지함"
+      },
+      "FAQS_COUNT": "No approved FAQs | {count} approved FAQ | {count} approved FAQs",
+      "NO_INBOXES": "없음",
+      "EMPTY": {
+        "TITLE": "No assistants yet",
+        "DESCRIPTION": "Create an assistant in Captain, and Copilot can search its approved FAQs.",
+        "CREATE": "어시스턴트 만들기"
+      },
+      "SUGGEST_NOTE": "Suggested replies come from the assistant connected to the conversation's inbox, with that assistant's guidelines and FAQs."
+    },
+    "API": {
+      "SUCCESS": "Copilot settings updated successfully.",
+      "ERROR": "Could not update Copilot settings. Please try again."
+    }
+  },
   "BILLING_SETTINGS": {
     "PAYMENT_RECOVERY": {
       "DESCRIPTION": "Your payment is past due. Update your payment method or pay the outstanding invoice in the billing portal to keep your subscription active.",
@@ -691,6 +775,19 @@
       "TITLE": "구독 관리",
       "DESCRIPTION": "이전 청구서를 보거나, 청구 세부 정보를 수정하거나, 구독을 취소합니다.",
       "BUTTON_TXT": "청구 포털로 이동"
+    },
+    "LEGAL_COMPLIANCE": {
+      "TITLE": "Legal & Compliance",
+      "DPA": {
+        "TITLE": "Data Processing Agreement (DPA)",
+        "DESCRIPTION": "Sign a Data Processing Agreement between your organization and Chatwoot.",
+        "BUTTON_TXT": "Sign DPA"
+      },
+      "TRUST_CENTER": {
+        "TITLE": "Security & Compliance",
+        "DESCRIPTION": "Review our security practices and compliance documentation.",
+        "BUTTON_TXT": "Trust Center"
+      }
     },
     "CAPTAIN": {
       "TITLE": "Captain",
