@@ -434,7 +434,7 @@
     "SECURITY": "Security",
     "CAPTAIN_AI": "キャプテン",
     "CONVERSATION_WORKFLOW": "Conversation Workflow",
-    "COPILOT": "コパイロット"
+    "COPILOT": "Copilot"
   },
   "DATA_IMPORTS": {
     "HEADER": "Data",
@@ -663,7 +663,7 @@
     }
   },
   "COPILOT_SETTINGS": {
-    "TITLE": "コパイロット",
+    "TITLE": "Copilot",
     "DESCRIPTION": "Copilot helps your agents inside Chatwoot. Customers never see it.",
     "LINK_TEXT": "Learn more about Copilot",
     "LOADING": "Loading Copilot settings...",
