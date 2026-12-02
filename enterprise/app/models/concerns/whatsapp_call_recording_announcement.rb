@@ -7,9 +7,13 @@ module Concerns::WhatsappCallRecordingAnnouncement
   DEFAULT_ANNOUNCEMENT_LANGUAGE = 'en'.freeze
   PURPOSE_MAX_LENGTH = 250
 
-  def call_recording_purpose
-    # Meta speaks the purpose after its own lead-in in the announcement language, so the default is English like that language
-    provider_config['call_recording_purpose'].presence || I18n.t('inbox.call_recording.default_purpose', locale: :en)
+  # What Meta speaks before recording: its own lead-in in the language, then the purpose. The default purpose is English,
+  # so it always goes with the English lead-in, whatever language is saved or was changed while a call rang.
+  def call_recording_announcement
+    purpose = provider_config['call_recording_purpose'].presence
+    return { purpose: purpose, announcement_language: call_recording_announcement_language } if purpose
+
+    { purpose: I18n.t('inbox.call_recording.default_purpose', locale: :en), announcement_language: DEFAULT_ANNOUNCEMENT_LANGUAGE }
   end
 
   def call_recording_announcement_language

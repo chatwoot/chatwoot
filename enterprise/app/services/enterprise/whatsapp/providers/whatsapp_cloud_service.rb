@@ -89,11 +89,7 @@ module Enterprise::Whatsapp::Providers::WhatsappCloudService
   def capture_params(record)
     return {} unless record
 
-    announcement = {
-      status: 'ENABLED',
-      purpose: whatsapp_channel.call_recording_purpose,
-      announcement_language: whatsapp_channel.call_recording_announcement_language
-    }
+    announcement = { status: 'ENABLED', **whatsapp_channel.call_recording_announcement }
     params = { recording: announcement }
     params[:transcription] = announcement if whatsapp_channel.transcription_enabled?
     params

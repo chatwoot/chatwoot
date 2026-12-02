@@ -12,13 +12,20 @@ RSpec.describe Channel::Whatsapp do
   end
 
   it 'announces recording in English for quality and training until the inbox chooses otherwise' do
-    expect(channel).to have_attributes(call_recording_purpose: 'quality and training', call_recording_announcement_language: 'en')
+    expect(channel.call_recording_announcement).to eq(purpose: 'quality and training', announcement_language: 'en')
   end
 
   it 'uses the purpose and language the inbox saved' do
     configure('call_recording_purpose' => 'melhorar o atendimento', 'call_recording_announcement_language' => 'pt')
 
-    expect(channel).to have_attributes(call_recording_purpose: 'melhorar o atendimento', call_recording_announcement_language: 'pt')
+    expect(channel.call_recording_announcement).to eq(purpose: 'melhorar o atendimento', announcement_language: 'pt')
+  end
+
+  # Recording is turned off with the purpose cleared while a recorded call still rings, and that call is then answered
+  it 'announces the default purpose in English even when another language is saved' do
+    configure('call_recording_announcement_language' => 'hi', 'call_recording_purpose' => nil)
+
+    expect(channel.call_recording_announcement).to eq(purpose: 'quality and training', announcement_language: 'en')
   end
 
   it 'accepts a purpose up to the limit Meta allows in a language Meta announces in' do
