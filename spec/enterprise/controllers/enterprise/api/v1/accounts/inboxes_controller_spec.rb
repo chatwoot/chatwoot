@@ -174,6 +174,22 @@ RSpec.describe 'Enterprise Inboxes API', type: :request do
         expect(response).to have_http_status(:ok)
         expect(channel.reload).to have_attributes(recording_enabled?: false, transcription_enabled?: false)
       end
+
+      it 'refuses to turn WhatsApp recording on with a non-English announcement and no purpose' do
+        account.enable_features!('channel_voice')
+        channel = create(:channel_whatsapp, account: account, provider: 'whatsapp_cloud', validate_provider_config: false, sync_templates: false)
+        announcement_settings = { 'calling_enabled' => true, 'recording_enabled' => false, 'call_recording_announcement_language' => 'hi' }
+        channel.update!(provider_config: channel.provider_config.merge(announcement_settings))
+
+        post "/api/v1/accounts/#{account.id}/inboxes/#{channel.inbox.id}/set_call_recording",
+             headers: admin.create_new_auth_token,
+             params: { recording_enabled: true, transcription_enabled: true },
+             as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['error']).to eq(I18n.t('inbox.call_recording.purpose_required'))
+        expect(channel.reload.recording_enabled?).to be false
+      end
     end
 
     context 'when the inbox has no calling' do
