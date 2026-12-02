@@ -50,6 +50,7 @@ class Captain::FollowUpService < Captain::BaseTaskService
       Change only what the agent asks for. Keep all other content, facts, and any signature exactly as in the previous result.
       Do not shorten, summarize, or drop sentences unless the agent asks.
       Output only the reply, no preamble, tags, or explanation.
+      #{Captain::ChannelFormatting.rule_for(conversation&.inbox)}
     PROMPT
   end
 

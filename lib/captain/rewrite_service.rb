@@ -28,7 +28,8 @@ class Captain::RewriteService < Captain::BaseTaskService
 
     system_prompt = render_liquid_template(template, {
                                              'conversation_context' => conversation.to_llm_text(include_contact_details: true),
-                                             'draft_message' => content
+                                             'draft_message' => content,
+                                             'formatting_rule' => Captain::ChannelFormatting.rule_for(conversation.inbox)
                                            })
 
     call_llm_with_prompt(system_prompt, content)
