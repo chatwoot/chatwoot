@@ -29,9 +29,11 @@ class DataExports::Conversations::Measurements
   end
 
   def boundary_events(name, direction)
-    event = @account.reporting_events.where(name: name)
-                    .where(ReportingEvent.arel_table[:conversation_id].eq(Conversation.arel_table[:id]))
-                    .where.not(event_end_time: nil).order(event_end_time: direction, id: direction).limit(1).select(:id)
-    @events.where(id: @conversations.select(event.arel))
+    table = ReportingEvent.arel_table
+    events = @account.reporting_events.where(name: name).where(table[:conversation_id].eq(Conversation.arel_table[:id]))
+    events = events.where.not(event_end_time: nil) if name == 'conversation_resolved'
+    event_time = Arel::Nodes::NamedFunction.new('COALESCE', [table[:event_end_time], table[:created_at]])
+    boundary = events.order(event_time.public_send(direction), id: direction).limit(1).select(:id)
+    @events.where(id: @conversations.select(boundary.arel))
   end
 end
