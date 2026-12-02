@@ -223,16 +223,7 @@
         "ACTION_COUNT": "1 action | {count} actions"
       },
       "MENTION": {
-        "SEARCH_PLACEHOLDER": "Search agents and teams",
-        "FILTER": {
-          "ALL": "すべて"
-        },
-        "AVAILABILITY": "利用可能期間",
-        "ROLE": "ロール",
-        "AUTO_ASSIGN": "Auto assign",
-        "ENABLED": "有効です",
-        "DISABLED": "無効です",
-        "YOU_ARE_A_MEMBER": "You are a member of this team"
+        "SEARCH_PLACEHOLDER": "Search agents and teams"
       }
     },
     "CUSTOM_SNOOZE": {
