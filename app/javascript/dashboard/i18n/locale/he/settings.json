@@ -434,7 +434,7 @@
     "SECURITY": "אבטחה",
     "CAPTAIN_AI": "קפטן",
     "CONVERSATION_WORKFLOW": "Conversation Workflow",
-    "COPILOT": "טייס משנה"
+    "COPILOT": "Copilot"
   },
   "DATA_IMPORTS": {
     "HEADER": "Data",
@@ -663,7 +663,7 @@
     }
   },
   "COPILOT_SETTINGS": {
-    "TITLE": "טייס משנה",
+    "TITLE": "Copilot",
     "DESCRIPTION": "Copilot helps your agents inside Chatwoot. Customers never see it.",
     "LINK_TEXT": "Learn more about Copilot",
     "LOADING": "Loading Copilot settings...",
