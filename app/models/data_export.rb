@@ -40,8 +40,18 @@ class DataExport < ApplicationRecord
   enum :status, { pending: 0, processing: 1, completed: 2, failed: 3 }
 
   validates :name, presence: true
-  validates :data_type, inclusion: { in: ['contacts'] }
+  validates :data_type, inclusion: { in: %w[contacts conversations] }
   validates :export_options, presence: true
+
+  scope :active, -> { where(status: [:pending, :processing]) }
+
+  def retryable?
+    artifacts_expired_at.nil? && (failed? || stalled?)
+  end
+
+  def owns_run?(run_id)
+    processing? && active_run_id == run_id
+  end
 
   def stalled?
     (pending? || processing?) && updated_at <= DataImport::IMPORT_STALLED_AFTER.ago
@@ -53,6 +63,6 @@ class DataExport < ApplicationRecord
 
   def requester_authorized?
     membership = account.account_users.find_by(user_id: initiated_by_id)
-    membership && ContactPolicy.new({ user: initiated_by, account: account, account_user: membership }, Contact).export?
+    membership && DataExportPolicy.new({ user: initiated_by, account: account, account_user: membership }, self).show?
   end
 end
