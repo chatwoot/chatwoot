@@ -223,16 +223,7 @@
         "ACTION_COUNT": "1 action | {count} actions"
       },
       "MENTION": {
-        "SEARCH_PLACEHOLDER": "Search agents and teams",
-        "FILTER": {
-          "ALL": "Tất cả"
-        },
-        "AVAILABILITY": "Khả dụng",
-        "ROLE": "Loại nhà cung cấp",
-        "AUTO_ASSIGN": "Auto assign",
-        "ENABLED": "Bật",
-        "DISABLED": "Không bật",
-        "YOU_ARE_A_MEMBER": "You are a member of this team"
+        "SEARCH_PLACEHOLDER": "Search agents and teams"
       }
     },
     "CUSTOM_SNOOZE": {
