@@ -1,12 +1,14 @@
 <script setup>
 import { ref } from 'vue';
 import ExportFilterChoices from './ExportFilterChoices.vue';
+import { useExportLabels } from './useExportLabels';
 import { DATE_FIELDS } from './selection';
 
 defineProps({ options: { type: Object, required: true } });
 const dates = defineModel('dates', { type: Object, required: true });
 const choices = defineModel('choices', { type: Object, required: true });
 const details = ref(null);
+const { fieldLabels, dateModeLabels } = useExportLabels();
 const modes = ['any', 'before', 'after', 'between'];
 defineExpose({
   open: () => {
@@ -24,16 +26,16 @@ defineExpose({
     <div class="mt-4 flex flex-col gap-4">
       <fieldset v-for="key in DATE_FIELDS" :key="key">
         <legend class="mb-1 text-sm font-medium">
-          {{ $t(`CONVERSATION_EXPORT.FIELDS.${key}`) }}
+          {{ fieldLabels[key] }}
         </legend>
         <div class="flex flex-wrap items-center gap-2">
           <select
             v-model="dates[key].mode"
-            :aria-label="$t(`CONVERSATION_EXPORT.FIELDS.${key}`)"
+            :aria-label="fieldLabels[key]"
             class="mb-0 w-auto"
           >
             <option v-for="mode in modes" :key="mode" :value="mode">
-              {{ $t(`CONVERSATION_EXPORT.MODES.${mode}`) }}
+              {{ dateModeLabels[mode] }}
             </option>
           </select>
           <input
@@ -59,7 +61,7 @@ defineExpose({
           :key="key"
           v-model="choices[key]"
           :options="items"
-          :label="$t(`CONVERSATION_EXPORT.FIELDS.${key}`)"
+          :label="fieldLabels[key]"
         />
       </div>
     </div>

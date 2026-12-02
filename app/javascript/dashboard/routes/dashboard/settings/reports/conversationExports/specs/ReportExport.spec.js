@@ -90,13 +90,35 @@ describe('report export connections', () => {
     wrapper.unmount();
   });
 
-  it('refreshes capacity after a create conflict', async () => {
-    const full = { payload: [], capacity: { limit: 2, in_use: 2 } };
+  it('explains a rejected export if capacity already recovered', async () => {
+    DataExportsAPI.get.mockResolvedValue({ data: activity });
+    DataExportsAPI.create.mockRejectedValueOnce({
+      response: {
+        status: 409,
+        data: { ...activity, code: 'export_limit_reached' },
+      },
+    });
+    const wrapper = mountFlow();
+    await flushPromises();
+    const drawer = wrapper.getComponent(Drawer);
+    drawer.vm.$emit('submit', selection);
+    await flushPromises();
+    expect(drawer.props('activity').capacity.in_use).toBe(0);
+    expect(drawer.props('error')).toBe('DATA_EXPORTS.SLOT_AVAILABLE');
+    wrapper.unmount();
+  });
+
+  it('uses conflict capacity immediately and clears it after a slot opens', async () => {
+    const full = {
+      code: 'export_limit_reached',
+      payload: [],
+      capacity: { limit: 2, in_use: 2 },
+    };
     DataExportsAPI.get
       .mockResolvedValueOnce({ data: activity })
-      .mockResolvedValueOnce({ data: full });
+      .mockResolvedValueOnce({ data: activity });
     DataExportsAPI.create.mockRejectedValueOnce({
-      response: { status: 409, data: {} },
+      response: { status: 409, data: full },
     });
     const wrapper = mountFlow();
     await flushPromises();
@@ -104,6 +126,10 @@ describe('report export connections', () => {
     drawer.vm.$emit('submit', selection);
     await flushPromises();
     expect(drawer.props('activity')).toEqual(full);
+    drawer.vm.$emit('refresh');
+    await flushPromises();
+    expect(drawer.props('activity')).toEqual(activity);
+    expect(drawer.props('error')).toBe('');
     wrapper.unmount();
   });
 });

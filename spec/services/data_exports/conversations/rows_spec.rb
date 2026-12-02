@@ -18,4 +18,18 @@ RSpec.describe DataExports::Conversations::Rows do
     expect(rows.pluck('avg_next_response_time_seconds')).to eq([0, 300])
     expect(rows.pluck('resolution_time_seconds')).to eq([nil, 50])
   end
+
+  it 'keeps the persisted contact ID and empty association values while dependent deletion is pending' do
+    id = thread.contact_id
+    thread.contact.destroy!
+    thread.inbox.destroy!
+    keys = %w[contact_id contact_name contact_country inbox_name channel]
+    expect(described_class.new(account: account, columns: keys).for_ids([thread.id])).to eq([keys.zip([id, nil, nil, nil, nil]).to_h])
+  end
+
+  it 'exports a recorded first response duration even when the event has no end timestamp' do
+    account.reporting_events.create!(conversation: thread, name: 'first_response', value: 42)
+    rows = described_class.new(account: account, columns: ['first_response_time_seconds']).for_ids([thread.id])
+    expect(rows).to eq([{ 'first_response_time_seconds' => 42 }])
+  end
 end

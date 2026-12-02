@@ -599,6 +599,8 @@
     "ERROR": "Could not load or start this export. Please try again.",
     "LOAD_ERROR": "Could not load this export. Please try again.",
     "RETRY": "Retry",
+    "SLOT_AVAILABLE": "Your export did not start because both slots were in use. A slot is now available. Please try again.",
+    "RETRY_UNAVAILABLE": "This export is no longer eligible for retry.",
     "LOAD_OLDER": "Load older exports",
     "LOAD_OLDER_ERROR": "Could not load older exports. Try again.",
     "DOWNLOAD_ERROR": "This file is no longer available. Refresh the page to see its current status.",
@@ -623,13 +625,7 @@
     "REMOVE_COLUMN": "Remove {column}",
     "CHOICE_COUNT": "{field} ({count})",
     "FIND_CHOICE": "Search {field}",
-    "NO_CHOICES": "No matches",
-    "CONVERSATION_STATUS": {
-      "open": "Open",
-      "pending": "Pending",
-      "resolved": "Resolved",
-      "snoozed": "Snoozed"
-    }
+    "NO_CHOICES": "No matches"
   },
   "CAPTAIN_SETTINGS": {
     "TITLE": "Captain Settings",

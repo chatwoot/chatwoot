@@ -8,7 +8,7 @@ vi.mock('vue-router', async importOriginal => ({
   useRoute: () => ({ params: { accountId: 1, dataExportId: 7 } }),
 }));
 vi.mock('dashboard/api/dataExports', () => ({
-  default: { show: vi.fn(), retry: vi.fn() },
+  default: { show: vi.fn(), retry: vi.fn(), download: vi.fn() },
 }));
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: key => key }) }));
@@ -133,6 +133,50 @@ describe('export detail loading', () => {
       expect(DataExportsAPI.show).toHaveBeenCalledTimes(4);
     }
   );
+
+  it('ignores a download response after leaving the detail', async () => {
+    DataExportsAPI.show.mockResolvedValue({
+      data: { ...record, downloadable: true, status: 'completed' },
+    });
+    let finish;
+    DataExportsAPI.download.mockReturnValue(
+      new Promise(resolve => {
+        finish = resolve;
+      })
+    );
+    wrapper = mountDetail();
+    await flushPromises();
+    await wrapper
+      .findAll('button')
+      .find(button => button.text() === 'DATA_EXPORTS.DOWNLOAD')
+      .trigger('click');
+    wrapper.unmount();
+    wrapper = null;
+    finish({ data: { download_url: '#stale-export' } });
+    await flushPromises();
+    expect(window.location.hash).not.toBe('#stale-export');
+  });
+
+  it('removes a revoked entry after its download is rejected', async () => {
+    DataExportsAPI.show
+      .mockResolvedValueOnce({
+        data: { ...record, downloadable: true, status: 'completed' },
+      })
+      .mockRejectedValueOnce({ response: { status: 403 } });
+    DataExportsAPI.download.mockRejectedValueOnce({
+      response: { status: 403 },
+    });
+    wrapper = mountDetail();
+    await flushPromises();
+    await wrapper
+      .findAll('button')
+      .find(button => button.text() === 'DATA_EXPORTS.DOWNLOAD')
+      .trigger('click');
+    await flushPromises();
+    expect(wrapper.text()).not.toContain('Contacts export');
+    expect(wrapper.text()).not.toContain('DATA_EXPORTS.DOWNLOAD');
+    expect(wrapper.text()).toContain('DATA_EXPORTS.LOAD_ERROR');
+  });
 
   it('shows a persistent error with Retry after an initial failure and recovers on success', async () => {
     DataExportsAPI.show.mockRejectedValueOnce(new Error('Unavailable'));

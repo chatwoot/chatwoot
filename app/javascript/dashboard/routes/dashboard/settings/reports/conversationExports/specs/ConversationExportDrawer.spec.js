@@ -1,5 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import Drawer from '../ConversationExportDrawer.vue';
+import { createI18n } from 'vue-i18n';
+import reportMessages from 'dashboard/i18n/locale/en/report.json';
 import {
   dateSelection,
   exportFilters,
@@ -7,8 +9,19 @@ import {
 } from '../selection';
 import columns from '../columns.json';
 
-vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: key => key }) }));
+const i18n = createI18n({
+  legacy: false,
+  locale: 'fr',
+  fallbackLocale: 'en',
+  missingWarn: false,
+  fallbackWarn: false,
+  messages: {
+    en: reportMessages,
+    fr: { CONVERSATION_EXPORT: { COLUMNS: { status: 'Statut' } } },
+  },
+});
 const global = {
+  plugins: [i18n],
   stubs: {
     SidePanel: {
       methods: { open() {}, close() {} },
@@ -83,6 +96,43 @@ describe('Conversation export drawer', () => {
       activity: { capacity: { limit: 2, in_use: 1 }, payload: [] },
     });
     expect(submit.attributes('disabled')).toBeUndefined();
+    wrapper.unmount();
+  });
+
+  it('shows translated column labels with a per-column fallback', async () => {
+    const wrapper = mountDrawer(
+      vi.fn().mockResolvedValue({ rows: [{ conversation_display_id: 9 }] })
+    );
+    await flushPromises();
+    expect(wrapper.findAll('th').map(header => header.text())).toEqual([
+      'Conversation display ID',
+      'Created at',
+      'Inbox',
+      'Assignee',
+      'Statut',
+    ]);
+    wrapper.unmount();
+  });
+
+  it('removes a selected Enterprise column if entitlement changes while open', async () => {
+    const preview = vi.fn().mockResolvedValue({ rows: [] });
+    const wrapper = mountDrawer(preview);
+    await wrapper.setProps({
+      availableColumns: [...columns.base, 'sla_status'],
+    });
+    wrapper
+      .getComponent({ name: 'ExportColumns' })
+      .vm.$emit('update:modelValue', ['sla_status']);
+    await flushPromises();
+    expect(preview.mock.lastCall[0].columns).toEqual([
+      'conversation_display_id',
+      'sla_status',
+    ]);
+    await wrapper.setProps({ availableColumns: columns.base });
+    await flushPromises();
+    expect(preview.mock.lastCall[0].columns).toEqual([
+      'conversation_display_id',
+    ]);
     wrapper.unmount();
   });
 

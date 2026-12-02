@@ -15,10 +15,10 @@ class DataExports::Staging
   end
 
   def upload(prefix, kind, io)
-    raise ArgumentError, 'Exports require private storage.' if @service.public?
+    raise ArgumentError, 'Exports require private storage.' unless DataExports::Storage.private?(@service)
 
     io.rewind
-    @service.upload(prefix + FILES.fetch(kind), io)
+    DataExports::Storage.primary(@service).upload(prefix + FILES.fetch(kind), io)
   end
 
   def download(prefix, kind, &)

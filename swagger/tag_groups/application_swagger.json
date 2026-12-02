@@ -1851,6 +1851,71 @@
         }
       }
     },
+    "/api/v1/accounts/{account_id}/contacts/export": {
+      "post": {
+        "tags": [
+          "Contacts"
+        ],
+        "operationId": "contactExport",
+        "summary": "Queue a contact export from Contacts",
+        "description": "The existing Contacts endpoint returns an empty success response. The export appears in the account export history.",
+        "security": [
+          {
+            "userBearerAuth": []
+          },
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/contact_export_options"
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "data_type"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The contact export was queued."
+          },
+          "401": {
+            "description": "Authentication or export permission required."
+          },
+          "422": {
+            "description": "Invalid contact export options."
+          },
+          "409": {
+            "description": "Both account export slots are occupied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_export_capacity_conflict"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/accounts/{account_id}/contacts/filter": {
       "post": {
         "tags": [
@@ -2184,7 +2249,14 @@
             "description": "Invalid export options."
           },
           "409": {
-            "description": "The two account slots are occupied, or the entry cannot be retried."
+            "description": "Both account export slots are occupied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_export_capacity_conflict"
+                }
+              }
+            }
           }
         }
       },
@@ -2230,37 +2302,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "payload",
-                    "has_more"
-                  ],
-                  "properties": {
-                    "payload": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/data_export"
-                      }
-                    },
-                    "has_more": {
-                      "type": "boolean"
-                    },
-                    "capacity": {
-                      "type": "object",
-                      "required": [
-                        "limit",
-                        "in_use"
-                      ],
-                      "properties": {
-                        "limit": {
-                          "type": "integer"
-                        },
-                        "in_use": {
-                          "type": "integer"
-                        }
-                      }
-                    }
-                  }
+                  "$ref": "#/components/schemas/data_export_page"
                 }
               }
             }
@@ -2443,7 +2485,32 @@
             "description": "Export unavailable in this account."
           },
           "409": {
-            "description": "The two account slots are occupied, or the entry cannot be retried."
+            "description": "The account is at capacity or this export cannot be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/data_export_capacity_conflict"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "code"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "export_retry_unavailable"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
           }
         }
       }
@@ -16953,6 +17020,61 @@
             }
           }
         }
+      },
+      "data_export_page": {
+        "type": "object",
+        "required": [
+          "payload",
+          "has_more"
+        ],
+        "properties": {
+          "payload": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/data_export"
+            }
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "capacity": {
+            "type": "object",
+            "required": [
+              "limit",
+              "in_use"
+            ],
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "in_use": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "data_export_capacity_conflict": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/data_export_page"
+          },
+          {
+            "type": "object",
+            "required": [
+              "code",
+              "capacity"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "export_limit_reached"
+                ]
+              }
+            }
+          }
+        ]
       }
     },
     "parameters": {

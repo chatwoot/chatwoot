@@ -1,6 +1,5 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import ExportColumns from './ExportColumns.vue';
@@ -8,6 +7,7 @@ import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
 import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
 import ExportFilters from './ExportFilters.vue';
 import catalog from './columns.json';
+import { useExportLabels } from './useExportLabels';
 import { DATE_FIELDS, dateSelection, exportFilters } from './selection';
 
 const props = defineProps({
@@ -23,7 +23,7 @@ const props = defineProps({
   entryRoute: { type: Function, required: true },
 });
 const emit = defineEmits(['close', 'submit', 'refresh']);
-const { t } = useI18n();
+const { columnLabels } = useExportLabels();
 const panel = ref(null);
 const filtersPanel = ref(null);
 const dates = ref(
@@ -49,8 +49,16 @@ const columnOptions = computed(() =>
     .filter(key => key !== requiredColumn)
     .map(value => ({
       value,
-      label: t(`CONVERSATION_EXPORT.COLUMNS.${value}`),
+      label: columnLabels.value[value],
     }))
+);
+watch(
+  () => props.availableColumns,
+  available => {
+    optionalColumns.value = optionalColumns.value.filter(key =>
+      available.includes(key)
+    );
+  }
 );
 const history = ref(false);
 const filters = computed(() => exportFilters(dates.value, choices.value));
@@ -127,14 +135,15 @@ onMounted(() => panel.value.open());
         </p>
         <ExportColumns v-model="optionalColumns" :options="columnOptions" />
       </details>
-      <label class="flex cursor-pointer items-center gap-2 font-medium"
-        ><Checkbox v-model="history" />{{
-          $t('CONVERSATION_EXPORT.HISTORY')
-        }}</label
-      >
+      <label class="flex cursor-pointer items-center gap-2 font-medium">
+        <Checkbox v-model="history" />
+        <span>{{ $t('CONVERSATION_EXPORT.HISTORY') }}</span>
+      </label>
       <p class="text-n-slate-11">
         {{
-          $t(history ? 'CONVERSATION_EXPORT.ZIP' : 'CONVERSATION_EXPORT.CSV')
+          history
+            ? $t('CONVERSATION_EXPORT.ZIP')
+            : $t('CONVERSATION_EXPORT.CSV')
         }}
       </p>
       <h3 class="font-medium">{{ $t('CONVERSATION_EXPORT.PREVIEW') }}</h3>
@@ -178,7 +187,7 @@ onMounted(() => panel.value.open());
                 scope="col"
                 class="whitespace-nowrap bg-n-slate-2 p-2 text-start"
               >
-                {{ $t(`CONVERSATION_EXPORT.COLUMNS.${key}`) }}
+                {{ columnLabels[key] }}
               </th>
             </tr>
           </thead>
@@ -216,8 +225,12 @@ onMounted(() => panel.value.open());
           :to="entryRoute(entry.id)"
           class="block text-n-iris-11 underline"
         >
-          {{ entry.name }} ·
-          {{ $t(`DATA_IMPORTS.STATUS.${entry.status.toUpperCase()}`) }}
+          <span>{{ entry.name }}</span>
+          <span class="ms-1">{{
+            entry.status === 'pending'
+              ? $t('DATA_IMPORTS.STATUS.PENDING')
+              : $t('DATA_IMPORTS.STATUS.PROCESSING')
+          }}</span>
           <span v-if="entry.total_records != null">{{
             $t('CONVERSATION_EXPORT.COUNTS', {
               done: entry.processed_records,
@@ -243,11 +256,9 @@ onMounted(() => panel.value.open());
         />
         <Button
           :label="
-            $t(
-              selection && !Object.keys(filters).length
-                ? 'CONVERSATION_EXPORT.EXPORT_ALL'
-                : 'CONVERSATION_EXPORT.EXPORT'
-            )
+            selection && !Object.keys(filters).length
+              ? $t('CONVERSATION_EXPORT.EXPORT_ALL')
+              : $t('CONVERSATION_EXPORT.EXPORT')
           "
           :disabled="!canExport"
           :is-loading="submitting"
