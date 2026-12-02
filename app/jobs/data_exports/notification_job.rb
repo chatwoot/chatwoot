@@ -12,9 +12,18 @@ class DataExports::NotificationJob < ApplicationJob
     data_export.with_lock do
       next unless data_export.downloadable? && data_export.notification_sent_at.nil? && data_export.requester_authorized?
 
-      mailer = AdministratorNotifications::AccountNotificationMailer.with(account: data_export.account)
-      mailer.data_export_complete(data_export).deliver_now
+      notification(data_export).deliver_now
       data_export.update!(notification_sent_at: Time.current)
     end
+  end
+
+  private
+
+  def notification(export)
+    mailer = AdministratorNotifications::AccountNotificationMailer.with(account: export.account)
+    return mailer.data_export_complete(export) unless export.data_type == 'contacts'
+
+    url = "#{ENV.fetch('FRONTEND_URL')}/app/accounts/#{export.account_id}/settings/data/exports/#{export.id}"
+    mailer.contact_export_complete(url, export.initiated_by.email)
   end
 end

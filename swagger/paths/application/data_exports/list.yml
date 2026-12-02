@@ -1,0 +1,47 @@
+tags:
+  - Contacts
+  - Conversations
+operationId: dataExportList
+summary: List data exports
+description: List authorized entries. The active filter also reports account-wide capacity across both types.
+security:
+  - userBearerAuth: []
+  - userApiKey: []
+parameters:
+  - name: status
+    in: query
+    schema:
+      type: string
+      enum: [active]
+  - name: before_id
+    in: query
+    schema:
+      type: integer
+      minimum: 1
+responses:
+  '200':
+    description: A page of export entries, newest ID first.
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [payload, has_more]
+          properties:
+            payload:
+              type: array
+              items:
+                $ref: '#/components/schemas/data_export'
+            has_more:
+              type: boolean
+            capacity:
+              type: object
+              required: [limit, in_use]
+              properties:
+                limit:
+                  type: integer
+                in_use:
+                  type: integer
+  '401':
+    description: Authentication or export permission required.
+  '422':
+    description: Invalid export options.

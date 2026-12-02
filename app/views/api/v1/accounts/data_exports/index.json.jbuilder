@@ -4,3 +4,5 @@ json.payload do
   end
 end
 json.has_more @has_more
+json.capacity @capacity if @capacity
+json.code @error_code if @error_code

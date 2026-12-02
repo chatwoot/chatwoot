@@ -1,4 +1,5 @@
 class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
+  include DataExportCapacity
   wrap_parameters format: []
 
   include Sift

@@ -23,6 +23,14 @@ RSpec.describe DataExports::NotificationJob do
     expect(record.reload.notification_sent_at).to be_present
   end
 
+  it 'preserves account-customized contact export emails' do
+    create(:email_template, account: account, name: 'contact_export_complete',
+                            body: '<p>Custom contact export <a href="{{ action_url }}">Open</a></p>')
+    DataExports::ContactsJob.perform_now(record, record.active_run_id)
+    described_class.perform_now(record)
+    expect(ActionMailer::Base.deliveries.last.body.decoded).to include('Custom contact export', "settings/data/exports/#{record.id}")
+  end
+
   it 'delivers the conversation entry to its requester without a signed file URL' do
     export = account.data_exports.create!(initiated_by: admin, data_type: 'conversations', name: 'Conversations', status: :completed,
                                           completed_at: Time.current, export_options: { schema_version: 1 },
