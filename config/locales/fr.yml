@@ -158,6 +158,7 @@ fr:
       feature_not_enabled: La fonctionnalité SAML n'est pas activée pour ce compte
       sso_not_enabled: SAML SSO n'est pas activé pour cette installation
       multi_account_invitation_not_allowed: Users associated with another account cannot be added while SAML is enabled
+      saml_user_invitation_not_allowed: This user signs in with SAML through another account and cannot be added to this account
     csat_survey:
       expired:
         one: 'You cannot update the CSAT survey after %{count} day'
@@ -249,6 +250,8 @@ fr:
       invalid_region: 'Select a supported Dialogflow region.'
     google_translate:
       invalid_credentials: 'This Google Cloud key is not working. Check the project ID and key file and try again.'
+    leadsquared:
+      invalid_endpoint_url: 'Endpoint URL must be a LeadSquared API URL.'
     openai:
       invalid_api_key: 'La clé API OpenAI est invalide ou révoquée. Veuillez vérifier votre clé dans votre tableau de bord OpenAI.'
     inboxes:
@@ -259,6 +262,8 @@ fr:
         host_unreachable_error: Hôte injoignable, veuillez vérifier l'adresse IMAP, le port IMAP et réessayer.
         connection_timed_out_error: La connexion a expiré pour %{address}:%{port}
         connection_closed_error: Connexion fermée.
+        connection_error: Could not connect to IMAP server. Please check the IMAP address and port.
+        ssl_error: Erreur SSL/TLS. Veuillez vérifier vos paramètres de chiffrement.
       smtp:
         authentication_error: L'authentification SMTP a échoué. Veuillez vérifier vos identifiants de connexion.
         connection_error: Impossible de se connecter au serveur SMTP. Veuillez vérifier l'adresse et le port du serveur.
