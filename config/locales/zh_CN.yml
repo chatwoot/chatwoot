@@ -158,6 +158,7 @@ zh_CN:
       feature_not_enabled: 此账户未启用 SAML 功能
       sso_not_enabled: 此安装环境未启用 SAML SSO
       multi_account_invitation_not_allowed: Users associated with another account cannot be added while SAML is enabled
+      saml_user_invitation_not_allowed: This user signs in with SAML through another account and cannot be added to this account
     csat_survey:
       expired:
         other: 'You cannot update the CSAT survey after %{count} days'
@@ -248,6 +249,8 @@ zh_CN:
       invalid_region: 'Select a supported Dialogflow region.'
     google_translate:
       invalid_credentials: 'This Google Cloud key is not working. Check the project ID and key file and try again.'
+    leadsquared:
+      invalid_endpoint_url: 'Endpoint URL must be a LeadSquared API URL.'
     openai:
       invalid_api_key: 'OpenAI API 密钥无效或已被撤销，请在 OpenAI 控制台中检查您的密钥。'
     inboxes:
@@ -258,6 +261,8 @@ zh_CN:
         host_unreachable_error: 主机无法访问。请检查 IMAP 地址，然后重试。
         connection_timed_out_error: 连接超时 %{address}:%{port}
         connection_closed_error: 连接已关闭。
+        connection_error: Could not connect to IMAP server. Please check the IMAP address and port.
+        ssl_error: SSL/TLS 错误，请检查加密设置。
       smtp:
         authentication_error: SMTP 身份验证失败，请检查登录凭据。
         connection_error: 无法连接 SMTP 服务器，请检查服务器地址和端口。
