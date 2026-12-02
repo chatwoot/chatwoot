@@ -223,16 +223,7 @@
         "ACTION_COUNT": "1 radnja | {count} radnji"
       },
       "MENTION": {
-        "SEARCH_PLACEHOLDER": "Pretraži djelatnike i timove",
-        "FILTER": {
-          "ALL": "Sve"
-        },
-        "AVAILABILITY": "Raspoloživost",
-        "ROLE": "Uloga",
-        "AUTO_ASSIGN": "Automatski dodijeli",
-        "ENABLED": "Omogućeno",
-        "DISABLED": "Onemogućeno",
-        "YOU_ARE_A_MEMBER": "Član ste ovog tima"
+        "SEARCH_PLACEHOLDER": "Pretraži djelatnike i timove"
       }
     },
     "CUSTOM_SNOOZE": {
