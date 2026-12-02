@@ -22,18 +22,20 @@ class Whatsapp::CallCaptureService
 
   private
 
+  # Like the transcript, a retry after a failed rebroadcast skips the download but still rebroadcasts
   def store_recording
-    return if call.recording.attached?
+    attach_recording unless call.recording.attached?
+    # Rebroadcast the call bubble so connected clients pick up its recording_url
+    call.message&.send_update_event if call.recording.attached?
+  end
 
+  def attach_recording
     file = download
-    stored = call.with_lock do
-      next false if call.recording.attached?
+    call.with_lock do
+      next if call.recording.attached?
 
       call.recording.attach(io: file, filename: "call-recording-#{call.id}.ogg", content_type: file.content_type.presence || 'audio/ogg')
-      true
     end
-    # Rebroadcast the call bubble so connected clients pick up its recording_url
-    call.message&.send_update_event if stored
   end
 
   # Split like Voice::CallTranscriptionService, so a retry after a publish failure still publishes the stored transcript

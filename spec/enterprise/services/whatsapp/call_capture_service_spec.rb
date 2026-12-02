@@ -46,13 +46,16 @@ describe Whatsapp::CallCaptureService do
         .with(Message::MESSAGE_UPDATED, anything, hash_including(message: message))
     end
 
-    it 'keeps the first recording when Meta delivers it again' do
+    it 'keeps the first recording when Meta delivers it again, but still rebroadcasts it in case an earlier one failed' do
       call.recording.attach(io: Rails.root.join('spec/assets/sample.ogg').open, filename: 'first.ogg', content_type: 'audio/ogg')
+      allow(Rails.configuration.dispatcher).to receive(:dispatch)
 
       capture('call_recording_available')
 
       expect(call.reload.recording.filename.to_s).to eq('first.ogg')
       expect(a_request(:get, media_download_url)).not_to have_been_made
+      expect(Rails.configuration.dispatcher).to have_received(:dispatch)
+        .with(Message::MESSAGE_UPDATED, anything, hash_including(message: message))
     end
 
     it 'fails so the job retries when Meta cannot find the media yet' do
