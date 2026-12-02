@@ -99,6 +99,9 @@ const buildSteps = (changed, values) => {
             call_recording_purpose: values.recordingPurpose.trim() || null,
             call_recording_announcement_language:
               values.recordingAnnouncementLanguage,
+            // What this save ends with, so the purpose rule is checked against it in either step order
+            recording_enabled: values.recordingEnabled,
+            transcription_enabled: values.transcriptionEnabled,
           },
         },
       })

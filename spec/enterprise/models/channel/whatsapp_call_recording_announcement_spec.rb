@@ -41,6 +41,13 @@ RSpec.describe Channel::Whatsapp do
     expect(channel).to be_valid
   end
 
+  it 'reports a language that is not text as invalid instead of failing' do
+    configure('call_recording_announcement_language' => 42)
+
+    expect(channel).not_to be_valid
+    expect(channel.errors.full_messages).to eq([invalid_message])
+  end
+
   it 'does not need a purpose while the inbox does not record calls' do
     configure('call_recording_announcement_language' => 'hi', 'recording_enabled' => false)
 
