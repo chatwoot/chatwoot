@@ -223,16 +223,7 @@
         "ACTION_COUNT": "1 işlem | {count} işlem"
       },
       "MENTION": {
-        "SEARCH_PLACEHOLDER": "Temsilci ve ekiplerde ara",
-        "FILTER": {
-          "ALL": "Hepsi"
-        },
-        "AVAILABILITY": "Uygunluk",
-        "ROLE": "Rol",
-        "AUTO_ASSIGN": "Otomatik ata",
-        "ENABLED": "Etkin",
-        "DISABLED": "Devre dışı",
-        "YOU_ARE_A_MEMBER": "Bu ekibin bir üyesisiniz"
+        "SEARCH_PLACEHOLDER": "Temsilci ve ekiplerde ara"
       }
     },
     "CUSTOM_SNOOZE": {
