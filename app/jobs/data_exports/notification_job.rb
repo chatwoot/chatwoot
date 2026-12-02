@@ -12,8 +12,7 @@ class DataExports::NotificationJob < ApplicationJob
 
   def perform(data_export)
     data_export.with_lock do
-      next unless data_export.completed? && data_export.notification_sent_at.nil? && data_export.requester_authorized?
-      next if data_export.data_type == 'conversations' && !data_export.downloadable?
+      next unless data_export.downloadable? && data_export.notification_sent_at.nil? && data_export.requester_authorized?
 
       delivered = notification(data_export).deliver_now
       data_export.update!(notification_sent_at: Time.current) if delivered?(data_export, delivered)
