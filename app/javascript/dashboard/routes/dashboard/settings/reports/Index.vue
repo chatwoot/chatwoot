@@ -30,6 +30,10 @@ export default {
     ReportContainer,
     V4Button,
   },
+  beforeRouteUpdate(to, from) {
+    if (to.params.accountId !== from.params.accountId)
+      this.exportFilters = null;
+  },
   setup() {
     return { canExport: useConversationExportAccess() };
   },
@@ -151,6 +155,7 @@ export default {
   />
   <div class="flex flex-col">
     <ReportFilters
+      :key="$route.params.accountId"
       :show-entity-filter="false"
       show-group-by
       @filter-change="onFilterChange"

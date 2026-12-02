@@ -27,4 +27,8 @@ responses:
   '422':
     description: Invalid export options.
   '409':
-    description: The two account slots are occupied, or the entry cannot be retried.
+    description: Both account export slots are occupied.
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/data_export_capacity_conflict'

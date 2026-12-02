@@ -1,0 +1,17 @@
+type: object
+required: [payload, has_more]
+properties:
+  payload:
+    type: array
+    items:
+      $ref: '#/components/schemas/data_export'
+  has_more:
+    type: boolean
+  capacity:
+    type: object
+    required: [limit, in_use]
+    properties:
+      limit:
+        type: integer
+      in_use:
+        type: integer

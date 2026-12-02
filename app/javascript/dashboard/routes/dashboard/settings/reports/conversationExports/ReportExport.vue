@@ -12,6 +12,7 @@ import DataExportsAPI from 'dashboard/api/dataExports';
 import ConversationExportDrawer from './ConversationExportDrawer.vue';
 import catalog from './columns.json';
 import { POLL_INTERVAL_MS } from '../../data/importStatus';
+import { exportErrorMessage } from '../../data/exportError';
 
 defineProps({ initialFilters: { type: Object, required: true } });
 const emit = defineEmits(['close']);
@@ -25,7 +26,7 @@ const activityError = ref(false);
 const submitting = ref(false);
 const error = ref('');
 let mounted = true;
-const { run, isPending } = useAbortableRequest();
+const { run, abort, isPending } = useAbortableRequest();
 
 const historyRoute = computed(() =>
   accountScopedRoute('settings_data_imports', {}, { tab: 'export' })
@@ -40,7 +41,7 @@ const availableColumns = computed(() => [
   ...(isEnterprise && enabled(FEATURE_FLAGS.SLA) ? catalog.sla : []),
 ]);
 
-const noSelection = label => ({ id: 'none', name: t(label) });
+const noSelection = name => ({ id: 'none', name });
 const entities = getter =>
   store.getters[getter].map(item => ({
     id: item.id,
@@ -49,27 +50,38 @@ const entities = getter =>
 const filterOptions = computed(() => ({
   inbox_ids: entities('inboxes/getInboxes'),
   label_ids: [
-    noSelection('CONVERSATION_EXPORT.NO_LABEL'),
+    noSelection(t('CONVERSATION_EXPORT.NO_LABEL')),
     ...entities('labels/getLabels'),
   ],
   assignee_ids: [
-    noSelection('CONVERSATION_EXPORT.UNASSIGNED'),
+    noSelection(t('CONVERSATION_EXPORT.UNASSIGNED')),
     ...entities('agents/getAgents'),
   ],
   team_ids: [
-    noSelection('CONVERSATION_EXPORT.NO_TEAM'),
+    noSelection(t('CONVERSATION_EXPORT.NO_TEAM')),
     ...entities('teams/getTeams'),
   ],
-  statuses: ['open', 'pending', 'resolved', 'snoozed'].map(id => ({
-    id,
-    name: t(`DATA_EXPORTS.CONVERSATION_STATUS.${id}`),
-  })),
+  statuses: [
+    { id: 'open', name: t('CHAT_LIST.CHAT_STATUS_FILTER_ITEMS.open.TEXT') },
+    {
+      id: 'pending',
+      name: t('CHAT_LIST.CHAT_STATUS_FILTER_ITEMS.pending.TEXT'),
+    },
+    {
+      id: 'resolved',
+      name: t('CHAT_LIST.CHAT_STATUS_FILTER_ITEMS.resolved.TEXT'),
+    },
+    {
+      id: 'snoozed',
+      name: t('CHAT_LIST.CHAT_STATUS_FILTER_ITEMS.snoozed.TEXT'),
+    },
+  ],
   priorities: [
-    noSelection('CONVERSATION_EXPORT.NO_PRIORITY'),
-    ...['low', 'medium', 'high', 'urgent'].map(id => ({
-      id,
-      name: t(`CONVERSATION.PRIORITY.OPTIONS.${id.toUpperCase()}`),
-    })),
+    noSelection(t('CONVERSATION_EXPORT.NO_PRIORITY')),
+    { id: 'low', name: t('CONVERSATION.PRIORITY.OPTIONS.LOW') },
+    { id: 'medium', name: t('CONVERSATION.PRIORITY.OPTIONS.MEDIUM') },
+    { id: 'high', name: t('CONVERSATION.PRIORITY.OPTIONS.HIGH') },
+    { id: 'urgent', name: t('CONVERSATION.PRIORITY.OPTIONS.URGENT') },
   ],
 }));
 
@@ -103,8 +115,16 @@ const submit = async selection => {
     if (mounted) await router.push(entryRoute(data.id));
   } catch (exception) {
     if (!mounted) return;
-    error.value = exception.response?.data?.message || t('DATA_EXPORTS.ERROR');
-    if (exception.response?.status === 409) await refreshActivity();
+    const response = exception.response?.data;
+    if (response?.code === 'export_limit_reached') {
+      abort();
+      activity.value = response;
+      activityError.value = false;
+      if (response.capacity.in_use < response.capacity.limit)
+        error.value = exportErrorMessage(exception, t);
+    } else {
+      error.value = exportErrorMessage(exception, t);
+    }
   } finally {
     submitting.value = false;
   }

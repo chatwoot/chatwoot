@@ -63,7 +63,7 @@ class DataExport < ApplicationRecord
   end
 
   def downloadable?
-    completed? && !expired? && download_expires_in.positive? && export_file.attached?
+    completed? && !expired? && download_expires_in.positive? && export_file.attached? && DataExports::Storage.private?(export_file.blob.service)
   end
 
   def expires_at
@@ -80,8 +80,7 @@ class DataExport < ApplicationRecord
     (expires_at - Time.current).floor.clamp(0, DOWNLOAD_URL_TTL.to_i)
   end
 
-  def requester_authorized?
-    membership = account.account_users.find_by(user_id: initiated_by_id)
+  def requester_authorized?(membership = account.account_users.find_by(user_id: initiated_by_id))
     membership && DataExportPolicy.new({ user: initiated_by, account: account, account_user: membership }, self).show?
   end
 

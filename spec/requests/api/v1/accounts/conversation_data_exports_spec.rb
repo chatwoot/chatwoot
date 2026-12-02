@@ -30,6 +30,7 @@ RSpec.describe 'Conversation data exports', type: :request do
     expect(response).to have_http_status(:ok)
     post "/api/v1/accounts/#{account.id}/contacts/export", params: {}, headers: headers, as: :json
     expect(response).to have_http_status(:conflict)
+    expect(response).to conform_schema(409)
     expect(response.parsed_body).to include('code' => 'export_limit_reached', 'capacity' => { 'limit' => 2, 'in_use' => 2 })
     get path, params: { status: 'active' }, headers: headers
     expect(response.parsed_body['payload'].pluck('data_type')).to eq(%w[contacts conversations])
@@ -42,10 +43,60 @@ RSpec.describe 'Conversation data exports', type: :request do
     run_id = entry.active_run_id
     post "#{path}/#{entry.id}/retry", headers: headers
     expect(response).to have_http_status(:conflict)
+    expect(response).to conform_schema(409)
     entry.update!(status: :failed)
     expect { post "#{path}/#{entry.id}/retry", headers: headers }.to have_enqueued_job(DataExports::ConversationsJob)
     expect(response.parsed_body.fetch('id')).to eq(entry.id)
     expect(entry.reload.active_run_id).not_to eq(run_id)
+  end
+
+  it 'preserves the unset choice when saved filters are used for another preview' do
+    unprioritized = create(:conversation, account: account)
+    urgent = create(:conversation, account: account, priority: :urgent)
+    create(:conversation, account: account, priority: :low)
+    post path, params: options.merge(filters: { priorities: %w[urgent none] }), headers: headers, as: :json
+    saved = response.parsed_body.fetch('export_options')
+    post "#{path}/preview", params: saved.merge(data_type: 'conversations'), headers: headers, as: :json
+    ids = response.parsed_body.fetch('rows').pluck('conversation_display_id')
+    expect(ids).to contain_exactly(urgent.reload.display_id, unprioritized.reload.display_id)
+  end
+
+  it 'keeps history accessible while a disabled Reports feature blocks new conversation attempts' do
+    post path, params: options, headers: headers, as: :json
+    entry = account.data_exports.last
+    entry.update!(status: :failed)
+    account.disable_features!('reports')
+    get "#{path}/#{entry.id}", headers: headers
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body.fetch('can_retry')).to be(false)
+    post "#{path}/#{entry.id}/retry", headers: headers
+    expect(response).to have_http_status(:unauthorized)
+    expect(entry.reload).to be_failed
+  end
+
+  it 'hides retry in detail and history when the original requester has lost access' do
+    requester = create(:user, account: account, role: :administrator)
+    post path, params: options, headers: requester.create_new_auth_token, as: :json
+    entry = account.data_exports.last
+    entry.update!(status: :failed)
+    account.account_users.find_by!(user: requester).update!(role: :agent)
+    get path, headers: headers
+    expect(response.parsed_body.fetch('payload').sole.fetch('can_retry')).to be(false)
+    get "#{path}/#{entry.id}", headers: headers
+    expect(response.parsed_body.fetch('can_retry')).to be(false)
+    post "#{path}/#{entry.id}/retry", headers: headers
+    expect(response).to have_http_status(:unauthorized)
+  end
+
+  it 'withholds previously published files when their storage service becomes public' do
+    entry = account.data_exports.create!(name: 'Legacy contacts', data_type: 'contacts', export_options: { column_names: ['name'] },
+                                         status: :completed, completed_at: Time.current, initiated_by: admin)
+    entry.export_file.attach(io: StringIO.new('name'), filename: 'contacts.csv', content_type: 'text/csv')
+    allow(entry.export_file.blob.service).to receive(:public?).and_return(true)
+    get "#{path}/#{entry.id}", headers: headers
+    expect(response.parsed_body.fetch('downloadable')).to be(false)
+    get "#{path}/#{entry.id}/download", headers: headers
+    expect(response).to have_http_status(:not_found)
   end
 
   it 'rejects internal options, unauthorized accounts and unsupported status filters' do

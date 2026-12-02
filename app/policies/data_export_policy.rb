@@ -20,7 +20,7 @@ class DataExportPolicy < ApplicationPolicy
   end
 
   def retry?
-    show?
+    show? && (record.data_type == 'contacts' || account.feature_enabled?('reports'))
   end
 
   def download?

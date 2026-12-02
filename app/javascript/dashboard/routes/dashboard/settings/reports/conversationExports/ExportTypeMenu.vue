@@ -11,13 +11,19 @@ const { t } = useI18n();
 const open = ref(false);
 const trigger = ref(null);
 const items = computed(() => {
-  const types = props.conversations
-    ? ['contacts', 'conversations']
-    : ['contacts'];
-  return types.map(type => ({
-    action: type,
-    label: t(`DATA_IMPORTS.TYPES.${type.toUpperCase()}`),
-  }));
+  const contacts = {
+    action: 'contacts',
+    label: t('DATA_IMPORTS.TYPES.CONTACTS'),
+  };
+  return props.conversations
+    ? [
+        contacts,
+        {
+          action: 'conversations',
+          label: t('DATA_IMPORTS.TYPES.CONVERSATIONS'),
+        },
+      ]
+    : [contacts];
 });
 const close = () => {
   open.value = false;

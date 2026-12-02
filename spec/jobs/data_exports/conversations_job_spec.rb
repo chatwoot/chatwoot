@@ -60,6 +60,20 @@ RSpec.describe DataExports::ConversationsJob do
     end
   end
 
+  it 'fails the attempt without publishing a partial file when committed transcript data is missing' do
+    create(:conversation, account: account)
+    described_class.perform_now(export, run_id)
+    batch = DataExportBatch.for_run(export, run_id).sole
+    described_class.perform_now(export, run_id, batch.id)
+    ActiveStorage::Blob.service.delete("#{batch.reload.storage_prefix}messages.jsonl")
+    clear_enqueued_jobs
+    perform_enqueued_jobs(only: described_class) { described_class.perform_later(export, run_id) }
+
+    expect(export.reload).to be_failed
+    expect(export.export_file).not_to be_attached
+    expect(DataExports::CleanupJob).to have_been_enqueued.with(export.id, run_id)
+  end
+
   it 'stops on permission loss between selection and publication' do
     create(:conversation, account: account)
     described_class.perform_now(export, run_id)
