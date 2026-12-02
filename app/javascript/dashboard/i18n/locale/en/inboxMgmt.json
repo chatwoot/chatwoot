@@ -889,7 +889,31 @@
         "RECORD": "Record calls",
         "TRANSCRIBE": "Transcribe recordings",
         "TRANSCRIBE_HELP": "Turned into text with Captain and shown with the call. Needs recording on.",
-        "RECORD_HELP": "The recording is attached to the conversation."
+        "RECORD_HELP": "The recording is attached to the conversation.",
+        "WHATSAPP_RECORD_HELP": "WhatsApp records the call after telling both people why, and the recording is attached to the conversation.",
+        "WHATSAPP_TRANSCRIBE_HELP": "WhatsApp turns the call into text, shown with the call. Needs recording on."
+      },
+      "RECORDING_ANNOUNCEMENT": {
+        "TITLE": "Recording announcement",
+        "DESCRIPTION": "What WhatsApp tells both people before it records the call.",
+        "LANGUAGE": "Announcement language",
+        "PURPOSE": "Why calls are recorded",
+        "PURPOSE_PLACEHOLDER": "quality and training",
+        "PURPOSE_HELP": "Both people hear \"The audio of this call will be recorded for the following purpose:\" (or \"recorded and transcribed\" when transcription is on), followed by this text. Write it in the announcement language.",
+        "LANGUAGES": {
+          "en": "English",
+          "nl": "Dutch",
+          "fr": "French",
+          "de": "German",
+          "hi": "Hindi",
+          "it": "Italian",
+          "kn": "Kannada",
+          "pt": "Portuguese (Brazil)",
+          "es": "Spanish (Latin America)",
+          "es_ES": "Spanish (Spain)",
+          "te": "Telugu",
+          "vi": "Vietnamese"
+        }
       },
       "PLAY": "Play",
       "PLAY_AFTER_SAVE": "Save changes to record and play the new message",

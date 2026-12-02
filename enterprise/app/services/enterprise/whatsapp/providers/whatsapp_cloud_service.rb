@@ -10,8 +10,9 @@ module Enterprise::Whatsapp::Providers::WhatsappCloudService
     call_api('pre_accept_call', call_action_body(call_id, 'pre_accept', sdp_answer))
   end
 
-  def accept_call(call_id, sdp_answer)
-    call_api('accept_call', call_action_body(call_id, 'accept', sdp_answer))
+  # record: true asks Meta to record (and transcribe, when the inbox does) after its spoken announcement
+  def accept_call(call_id, sdp_answer, record: false)
+    call_api('accept_call', call_action_body(call_id, 'accept', sdp_answer).merge(capture_params(record)))
   end
 
   def reject_call(call_id)
@@ -35,9 +36,9 @@ module Enterprise::Whatsapp::Providers::WhatsappCloudService
     response.parsed_response
   end
 
-  def initiate_call(recipient, sdp_offer)
+  def initiate_call(recipient, sdp_offer, record: false)
     response = HTTParty.post(
-      "#{calls_phone_id_path}/calls", headers: api_headers, body: initiate_call_body(recipient, sdp_offer)
+      "#{calls_phone_id_path}/calls", headers: api_headers, body: initiate_call_body(recipient, sdp_offer, record)
     )
     process_initiate_call_response(response)
   end
@@ -76,11 +77,26 @@ module Enterprise::Whatsapp::Providers::WhatsappCloudService
     }.to_json
   end
 
-  def initiate_call_body(recipient, sdp_offer)
+  def initiate_call_body(recipient, sdp_offer, record)
     {
       messaging_product: 'whatsapp', **call_recipient_params(recipient), action: 'connect',
-      session: { sdp: sdp_offer, sdp_type: 'offer' }
+      session: { sdp: sdp_offer, sdp_type: 'offer' }, **capture_params(record)
     }.to_json
+  end
+
+  # Meta delivers each one after the call through the call_recording_available / call_transcription_available webhooks.
+  # With both, callers hear one combined announcement built from the recording object.
+  def capture_params(record)
+    return {} unless record
+
+    announcement = {
+      status: 'ENABLED',
+      purpose: whatsapp_channel.call_recording_purpose,
+      announcement_language: whatsapp_channel.call_recording_announcement_language
+    }
+    params = { recording: announcement }
+    params[:transcription] = announcement if whatsapp_channel.transcription_enabled?
+    params
   end
 
   def call_recipient_params(recipient)

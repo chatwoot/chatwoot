@@ -17,6 +17,7 @@ class Whatsapp::IncomingCallService
     case payload[:event]
     when 'connect' then handle_connect(payload)
     when 'terminate' then handle_terminate(payload)
+    when *Whatsapp::CallCaptureService::EVENTS then handle_capture(payload)
     else Rails.logger.warn "[WHATSAPP CALL] Unknown call event: #{payload[:event]}"
     end
   end
@@ -130,6 +131,15 @@ class Whatsapp::IncomingCallService
       call.update!(meta: (call.meta || {}).merge('sdp_answer' => sdp_answer))
       broadcast(call, 'voice_call.outbound_connected', sdp_answer: sdp_answer)
     end
+  end
+
+  # Meta's recording or transcript of a call we asked it to capture, downloaded off the webhook thread
+  def handle_capture(payload)
+    call = Call.whatsapp.find_by(inbox_id: inbox.id, provider_call_id: payload[:id])
+    media_id = payload.dig(:call_recording, :audio, :id) || payload.dig(:call_transcript, :document, :id)
+    return Rails.logger.warn("[WHATSAPP CALL] #{payload[:event]} for unknown call #{payload[:id]}") if call.nil? || media_id.blank?
+
+    Whatsapp::CallCaptureJob.perform_later(call.id, payload[:event], media_id)
   end
 
   def handle_terminate(payload)

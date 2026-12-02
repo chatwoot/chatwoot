@@ -29,6 +29,43 @@ describe Whatsapp::Providers::WhatsappCloudService do
     end
   end
 
+  describe 'call recording' do
+    let(:announcement) { { status: 'ENABLED', purpose: 'quality and training', announcement_language: 'en' } }
+
+    it 'asks Meta to record and transcribe an accepted call after announcing why' do
+      stub_request(:post, calls_url)
+        .with(body: { messaging_product: 'whatsapp', call_id: 'WACALL', action: 'accept',
+                      session: { sdp: 'sdp_answer', sdp_type: 'answer' },
+                      recording: announcement, transcription: announcement }.to_json)
+        .to_return(status: 200, body: '{}', headers: headers)
+
+      expect(service.accept_call('WACALL', 'sdp_answer', record: true)).to be true
+    end
+
+    it 'uses the inbox purpose and language and leaves out transcription when the inbox does not transcribe' do
+      whatsapp_channel.update!(provider_config: whatsapp_channel.provider_config.merge(
+        'call_recording_purpose' => 'melhorar o atendimento', 'call_recording_announcement_language' => 'pt',
+        'transcription_enabled' => false
+      ))
+      stub_request(:post, calls_url)
+        .with(body: { messaging_product: 'whatsapp', to: '15551234567', action: 'connect',
+                      session: { sdp: 'sdp_offer', sdp_type: 'offer' },
+                      recording: { status: 'ENABLED', purpose: 'melhorar o atendimento', announcement_language: 'pt' } }.to_json)
+        .to_return(status: 200, body: { calls: [{ id: 'wacall_1' }] }.to_json, headers: headers)
+
+      expect(service.initiate_call('15551234567', 'sdp_offer', record: true)).to eq('calls' => [{ 'id' => 'wacall_1' }])
+    end
+
+    it 'sends no recording or transcription for a call that is not recorded' do
+      stub_request(:post, calls_url)
+        .with(body: { messaging_product: 'whatsapp', call_id: 'WACALL', action: 'accept',
+                      session: { sdp: 'sdp_answer', sdp_type: 'answer' } }.to_json)
+        .to_return(status: 200, body: '{}', headers: headers)
+
+      expect(service.accept_call('WACALL', 'sdp_answer')).to be true
+    end
+  end
+
   describe 'calling settings' do
     let(:settings_url) { 'https://graph.facebook.com/v22.0/123456789/settings' }
 
