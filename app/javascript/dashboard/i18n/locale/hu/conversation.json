@@ -223,16 +223,7 @@
         "ACTION_COUNT": "1 művelet | {count} művelet"
       },
       "MENTION": {
-        "SEARCH_PLACEHOLDER": "Ügynökök és csapatok keresése",
-        "FILTER": {
-          "ALL": "Mind"
-        },
-        "AVAILABILITY": "Elérhetőség",
-        "ROLE": "Agent Type",
-        "AUTO_ASSIGN": "Automatikus hozzárendelés",
-        "ENABLED": "Engedélyezve",
-        "DISABLED": "Letiltva",
-        "YOU_ARE_A_MEMBER": "Ön ennek a csapatnak a tagja"
+        "SEARCH_PLACEHOLDER": "Ügynökök és csapatok keresése"
       }
     },
     "CUSTOM_SNOOZE": {
