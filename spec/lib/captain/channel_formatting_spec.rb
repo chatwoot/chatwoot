@@ -21,5 +21,13 @@ RSpec.describe Captain::ChannelFormatting do
 
       expect(described_class.rule_for(inbox)).to include('bulleted lists')
     end
+
+    it 'lists the private note formats for a note, whatever the channel can send' do
+      inbox = create(:channel_sms).inbox
+
+      expect(described_class.rule_for(inbox, private_note: true)).to include(
+        'Format with only bold, italic, inline code, links, strikethrough, bulleted lists, numbered lists, code blocks, block quotes.'
+      )
+    end
   end
 end

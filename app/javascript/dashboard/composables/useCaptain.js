@@ -116,6 +116,7 @@ export function useCaptain() {
           content: content || draftMessage.value,
           operation,
           conversationId: conversationId.value,
+          isPrivateNote: options.isPrivateNote,
         },
         options.signal
       );
@@ -181,10 +182,20 @@ export function useCaptain() {
    * @param {AbortSignal} [options.signal] - AbortSignal to cancel the request.
    * @returns {Promise<{message: string, followUpContext: Object}>} The follow-up response and updated context.
    */
-  const followUp = async ({ followUpContext, message, signal }) => {
+  const followUp = async ({
+    followUpContext,
+    message,
+    isPrivateNote,
+    signal,
+  }) => {
     try {
       const result = await TasksAPI.followUp(
-        { followUpContext, message, conversationId: conversationId.value },
+        {
+          followUpContext,
+          message,
+          conversationId: conversationId.value,
+          isPrivateNote,
+        },
         signal
       );
       const {
