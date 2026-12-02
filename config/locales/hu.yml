@@ -158,6 +158,7 @@ hu:
       feature_not_enabled: SAML feature not enabled for this account
       sso_not_enabled: SAML SSO is not enabled for this installation
       multi_account_invitation_not_allowed: SAML használata esetén nem adhat hozzá másik fiókhoz tartozó felhasználót
+      saml_user_invitation_not_allowed: This user signs in with SAML through another account and cannot be added to this account
     csat_survey:
       expired:
         one: 'You cannot update the CSAT survey after %{count} day'
@@ -249,6 +250,8 @@ hu:
       invalid_region: 'Select a supported Dialogflow region.'
     google_translate:
       invalid_credentials: 'Ez a Google Cloud-kulcs nem működik. Ellenőrizze a projektazonosítót és a kulcsfájlt, majd próbálja újra.'
+    leadsquared:
+      invalid_endpoint_url: 'Endpoint URL must be a LeadSquared API URL.'
     openai:
       invalid_api_key: 'Az OpenAI API kulcs érvénytelen vagy visszavonták. Ellenőrizze a kulcsot az OpenAI irányítópultján.'
     inboxes:
@@ -259,6 +262,8 @@ hu:
         host_unreachable_error: A host nem érhető el, kérlek ellenőrizd az IMAP címet és portot, majd próbáld újra.
         connection_timed_out_error: A kapcsolódás timeoutolt a %{address}:%{port}-n
         connection_closed_error: Kapcsolódás bezárva.
+        connection_error: Could not connect to IMAP server. Please check the IMAP address and port.
+        ssl_error: SSL/TLS error. Please verify your encryption settings.
       smtp:
         authentication_error: SMTP authentication failed. Please verify your login credentials.
         connection_error: Could not connect to SMTP server. Please check the server address and port.
