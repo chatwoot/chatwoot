@@ -6,12 +6,23 @@ class DataExportsAPI extends ApiClient {
     super('data_exports', { accountScoped: true });
   }
 
-  get({ beforeId } = {}) {
-    return axios.get(this.url, { params: { before_id: beforeId } });
+  get({ beforeId, status, signal } = {}) {
+    return axios.get(this.url, {
+      params: { before_id: beforeId, status },
+      signal,
+    });
   }
 
   download(id) {
     return axios.get(`${this.url}/${id}/download`);
+  }
+
+  preview(selection, signal) {
+    return axios.post(`${this.url}/preview`, selection, { signal });
+  }
+
+  retry(id) {
+    return axios.post(`${this.url}/${id}/retry`);
   }
 
   rerun(id) {

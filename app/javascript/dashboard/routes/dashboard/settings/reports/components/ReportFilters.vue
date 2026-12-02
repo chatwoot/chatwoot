@@ -177,7 +177,13 @@ const updateURLParams = () => {
     range: selectedDateRange.value,
   });
 
-  router.replace({ query: { ...params } });
+  if (
+    route.name === 'conversation_reports' &&
+    route.query.action === 'export'
+  ) {
+    params.action = 'export';
+  }
+  router.replace({ query: params });
 };
 
 const emitChange = () => {
