@@ -4,7 +4,6 @@ import { useAlert, useTrack } from 'dashboard/composables';
 import ReportFilters from './components/ReportFilters.vue';
 import { GROUP_BY_FILTER } from './constants';
 import { REPORTS_EVENTS } from '../../../../helper/AnalyticsHelper/events';
-import { generateFileName } from 'dashboard/helper/downloadHelper';
 import ReportContainer from './ReportContainer.vue';
 import ReportExport from './conversationExports/ReportExport.vue';
 import { reportExportFilters } from './conversationExports/selection';
@@ -98,20 +97,6 @@ export default {
         groupBy: groupBy?.period,
         businessHours,
       };
-    },
-    downloadConversationReports() {
-      const { from, to } = this;
-      const fileName = generateFileName({
-        type: 'conversation',
-        to,
-        businessHours: this.businessHours,
-      });
-      this.$store.dispatch('downloadConversationsSummaryReports', {
-        from,
-        to,
-        fileName,
-        businessHours: this.businessHours,
-      });
     },
     onFilterChange(filters) {
       const { from, to, groupBy, businessHours } = filters;

@@ -6,7 +6,6 @@
     "HISTORY": "Full message history",
     "REQUIRED_ID": "Conversation display ID is always the first column.",
     "ADD_COLUMN": "Add a column",
-    "SEARCH_COLUMNS": "Search columns",
     "CSV": "CSV with one row per conversation.",
     "ZIP": "ZIP with the conversation CSV, all messages including activity and private notes, and a manifest.",
     "PREVIEW": "Preview · up to 5 conversations",

@@ -27,10 +27,6 @@ class DataExportPolicy < ApplicationPolicy
     show?
   end
 
-  def rerun?
-    show?
-  end
-
   class Scope < Scope
     def resolve
       types = []

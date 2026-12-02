@@ -9,4 +9,3 @@ json.can_retry data_export.retryable?
 json.initiated_by data_export.initiated_by&.slice(:id, :name, :email)
 json.stalled data_export.stalled?
 json.downloadable data_export.downloadable?
-json.can_rerun !conversation && (data_export.completed? || data_export.failed? || data_export.stalled?)
