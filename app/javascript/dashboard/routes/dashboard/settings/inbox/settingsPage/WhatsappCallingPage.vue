@@ -122,6 +122,14 @@ const { form, isSaving, isDirty, save } = useCallSettingsForm(
   buildSteps
 );
 
+// The default purpose is English, so another announcement language needs a purpose written in it
+const isRecordingPurposeMissing = computed(
+  () =>
+    form.value.recordingEnabled &&
+    !form.value.recordingAnnouncementLanguage.startsWith('en') &&
+    !form.value.recordingPurpose.trim()
+);
+
 const callingEnabled = ref(!!props.inbox.provider_config?.calling_enabled);
 const isTogglingCalling = ref(false);
 watch(
@@ -387,11 +395,21 @@ const applyInboxHours = async () => {
             <TextArea
               :id="`call-recording-purpose-${inbox.id}`"
               v-model="form.recordingPurpose"
-              :placeholder="label('RECORDING_ANNOUNCEMENT.PURPOSE_PLACEHOLDER')"
+              :placeholder="
+                form.recordingAnnouncementLanguage.startsWith('en')
+                  ? label('RECORDING_ANNOUNCEMENT.PURPOSE_PLACEHOLDER')
+                  : ''
+              "
               :max-length="RECORDING_PURPOSE_MAX_LENGTH"
               show-character-count
               auto-height
             />
+            <p
+              v-if="isRecordingPurposeMissing"
+              class="text-body-main text-n-ruby-11"
+            >
+              {{ label('RECORDING_ANNOUNCEMENT.PURPOSE_REQUIRED') }}
+            </p>
             <p class="text-body-main text-n-slate-11">
               {{ label('RECORDING_ANNOUNCEMENT.PURPOSE_HELP') }}
             </p>
@@ -431,7 +449,7 @@ const applyInboxHours = async () => {
         <NextButton
           :label="label('SAVE')"
           :is-loading="isSaving"
-          :disabled="!isDirty || isTogglingCalling"
+          :disabled="!isDirty || isTogglingCalling || isRecordingPurposeMissing"
           @click="save"
         />
       </div>

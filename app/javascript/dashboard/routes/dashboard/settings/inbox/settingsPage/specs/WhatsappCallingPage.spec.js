@@ -325,6 +325,29 @@ describe('WhatsappCallingPage', () => {
     expect(InboxesAPI.setCallRecording).not.toHaveBeenCalled();
   });
 
+  it('asks for a purpose in the announcement language when it is not English', async () => {
+    const wrapper = mountPage();
+    await wrapper
+      .get(
+        'select[aria-label="INBOX_MGMT.CALL_SETTINGS.RECORDING_ANNOUNCEMENT.LANGUAGE"]'
+      )
+      .setValue('hi');
+
+    expect(wrapper.text()).toContain(
+      'INBOX_MGMT.CALL_SETTINGS.RECORDING_ANNOUNCEMENT.PURPOSE_REQUIRED'
+    );
+    expect(saveButton(wrapper).attributes('disabled')).toBeDefined();
+
+    await wrapper
+      .find('#call-recording-purpose-52')
+      .setValue('local testing ke liye');
+
+    expect(wrapper.text()).not.toContain(
+      'INBOX_MGMT.CALL_SETTINGS.RECORDING_ANNOUNCEMENT.PURPOSE_REQUIRED'
+    );
+    expect(saveButton(wrapper).attributes('disabled')).toBeUndefined();
+  });
+
   it('hides the recording announcement while recording is off', () => {
     const wrapper = mountPage({ recording_enabled: false });
 

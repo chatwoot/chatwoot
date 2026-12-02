@@ -25,4 +25,12 @@ module Concerns::WhatsappCallRecordingAnnouncement
 
     errors.add(:base, I18n.t('inbox.call_recording.invalid', max: PURPOSE_MAX_LENGTH))
   end
+
+  # The default purpose is English, so a recorded call announced in another language needs a purpose written in it
+  def call_recording_purpose_in_announcement_language
+    return if provider_config['call_recording_purpose'].present? || !recording_enabled?
+    return if call_recording_announcement_language.start_with?('en')
+
+    errors.add(:base, I18n.t('inbox.call_recording.purpose_required'))
+  end
 end

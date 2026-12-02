@@ -28,6 +28,25 @@ RSpec.describe Channel::Whatsapp do
     expect(channel).to be_valid
   end
 
+  it 'needs a purpose written in the announcement language when it is not English' do
+    configure('call_recording_announcement_language' => 'hi')
+
+    expect(channel).not_to be_valid
+    expect(channel.errors.full_messages).to include(I18n.t('inbox.call_recording.purpose_required'))
+  end
+
+  it 'uses the English default purpose for an English variant' do
+    configure('call_recording_announcement_language' => 'en_GB')
+
+    expect(channel).to be_valid
+  end
+
+  it 'does not need a purpose while the inbox does not record calls' do
+    configure('call_recording_announcement_language' => 'hi', 'recording_enabled' => false)
+
+    expect(channel).to be_valid
+  end
+
   {
     'a purpose over the limit' => { 'call_recording_purpose' => 'a' * (Concerns::WhatsappCallRecordingAnnouncement::PURPOSE_MAX_LENGTH + 1) },
     'a purpose that is not text' => { 'call_recording_purpose' => 42 },

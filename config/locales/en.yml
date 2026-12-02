@@ -71,6 +71,7 @@ en:
     call_recording:
       default_purpose: 'quality and training'
       invalid: 'Choose a supported announcement language and a recording purpose of %{max} characters or fewer'
+      purpose_required: 'Write why calls are recorded in the announcement language'
     call_routing:
       invalid_settings: 'Choose who rings, a ring interval of %{step_min} to %{step_max} seconds, a wrap-up time of 0 to %{cooldown_max} seconds and what happens outside business hours'
   auth:
