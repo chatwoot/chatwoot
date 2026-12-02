@@ -94,6 +94,6 @@ remove_orphan_conversations_job:
   queue: housekeeping
 
 recover_data_exports_job:
-  cron: '*/5 * * * *'
+  cron: '0 * * * *'
   class: 'Internal::RecoverDataExportsJob'
   queue: housekeeping
