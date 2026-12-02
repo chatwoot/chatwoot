@@ -49,9 +49,9 @@ class DataExports::Conversations::Filters
     return false unless valid_bounds?(values)
 
     bounds = values.transform_values do |stamp|
-      return false unless stamp.is_a?(String) && stamp.end_with?('Z')
+      return false unless stamp.is_a?(String) && stamp.match?(/[Tt].+Z\z/)
 
-      Time.iso8601(stamp)
+      DateTime.rfc3339(stamp)
     end
     bounds.size == 1 || bounds.fetch('gte') < bounds.fetch('lt')
   rescue ArgumentError
