@@ -697,6 +697,15 @@ describe Whatsapp::IncomingCallService do
         .to have_enqueued_job(Whatsapp::CallCaptureJob).with(call.id, 'call_transcript_available', 'media_transcript')
     end
 
+    it 'still stores a recording that arrives after calling was turned off' do
+      call
+      channel.update!(provider_config: channel.provider_config.merge('calling_enabled' => false))
+      params = call_payload(event: 'call_recording_available', call_recording: { type: 'audio', audio: { id: 'media_audio' } })
+
+      expect { described_class.new(inbox: inbox, params: params).perform }
+        .to have_enqueued_job(Whatsapp::CallCaptureJob).with(call.id, 'call_recording_available', 'media_audio')
+    end
+
     it 'ignores a recording for a call this inbox does not have' do
       params = call_payload(event: 'call_recording_available', call_recording: { type: 'audio', audio: { id: 'media_audio' } })
 

@@ -5,9 +5,14 @@ class Whatsapp::IncomingCallService
   TERMINATE_TOMBSTONE_TTL = 60
 
   def perform
+    captures, events = Array(params[:calls]).map(&:with_indifferent_access).partition do |payload|
+      Whatsapp::CallCaptureService::EVENTS.include?(payload[:event])
+    end
+    # A recording or transcript belongs to a call that already happened, so keep it even if calling was turned off since
+    captures.each { |payload| handle_capture(payload) }
     return unless inbox.channel.voice_enabled?
 
-    Array(params[:calls]).each { |c| handle_event(c.with_indifferent_access) }
+    events.each { |payload| handle_event(payload) }
     Array(params[:statuses]).each { |s| handle_status(s.with_indifferent_access) }
   end
 
@@ -17,7 +22,6 @@ class Whatsapp::IncomingCallService
     case payload[:event]
     when 'connect' then handle_connect(payload)
     when 'terminate' then handle_terminate(payload)
-    when *Whatsapp::CallCaptureService::EVENTS then handle_capture(payload)
     else Rails.logger.warn "[WHATSAPP CALL] Unknown call event: #{payload[:event]}"
     end
   end
