@@ -223,16 +223,7 @@
         "ACTION_COUNT": "1 acción | {count} acciones"
       },
       "MENTION": {
-        "SEARCH_PLACEHOLDER": "Buscar agentes y equipos",
-        "FILTER": {
-          "ALL": "Todos"
-        },
-        "AVAILABILITY": "Disponibilidad",
-        "ROLE": "Tipo de agente",
-        "AUTO_ASSIGN": "Auto asignar",
-        "ENABLED": "Activado",
-        "DISABLED": "Deshabilitado",
-        "YOU_ARE_A_MEMBER": "Eres un miembro de este equipo"
+        "SEARCH_PLACEHOLDER": "Buscar agentes y equipos"
       }
     },
     "CUSTOM_SNOOZE": {
