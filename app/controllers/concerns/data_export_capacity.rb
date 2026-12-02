@@ -11,7 +11,7 @@ module DataExportCapacity
     yield
   rescue DataExports::Admission::CapacityExceeded
     @capacity = DataExports::Admission.new(Current.account).capacity
-    @data_exports = policy_scope(Current.account.data_exports).active.order(id: :desc).limit(DataExports::Admission::LIMIT)
+    @data_exports = policy_scope(Current.account.data_exports).active.order(id: :desc).preload(:initiated_by).limit(DataExports::Admission::LIMIT)
     @has_more = false
     @error_code = 'export_limit_reached'
     render 'api/v1/accounts/data_exports/index', formats: [:json], status: :conflict
