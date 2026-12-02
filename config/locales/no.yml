@@ -710,7 +710,7 @@
       authors_others: "%{names} and %{count} others"
       primary_nav: Primary
     hero:
-      sub_title: Search for the articles here or browse the categories below.
+      sub_title: Søk etter artikler her, eller bla gjennom kategoriene nedenfor.
     common:
       home: Hjem
       last_updated_on: Last updated on %{last_updated_on}
@@ -741,7 +741,7 @@
         system: System
         light: Light
         dark: Dark
-      featured_articles: Featured Articles
+      featured_articles: Utvalgte artikler
       recommended: Recommended articles
       uncategorized: Uncategorized
     404:
