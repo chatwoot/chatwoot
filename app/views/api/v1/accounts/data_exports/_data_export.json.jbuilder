@@ -3,7 +3,7 @@ json.extract! data_export, :id, :name, :data_type, :status, :processed_records, 
 conversation = data_export.data_type == 'conversations'
 options = data_export.export_options
 json.export_options conversation ? options.slice('filters', 'columns', 'include_message_history') : options
-json.file_format conversation && options['include_message_history'] ? 'zip' : 'csv'
+json.file_format(conversation && options['include_message_history'] ? 'zip' : 'csv')
 json.expires_at data_export.expires_at
 json.can_retry data_export.retryable?
 json.initiated_by data_export.initiated_by&.slice(:id, :name, :email)
