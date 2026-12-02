@@ -28,7 +28,7 @@ module Api::V1::InboxesHelper
   def validate_smtp(channel_data)
     return unless channel_data.key?('smtp_enabled') && channel_data[:smtp_enabled]
 
-    smtp = Net::SMTP.new(channel_data[:smtp_address], channel_data[:smtp_port])
+    smtp = Net::SMTP.new(channel_data[:smtp_address], channel_data[:smtp_port]).extend(SafeMailServer::Connection)
 
     set_smtp_encryption(channel_data, smtp)
     check_smtp_connection(channel_data, smtp)
@@ -36,22 +36,24 @@ module Api::V1::InboxesHelper
 
   def check_imap_connection(channel_data, authentication)
     imap = open_imap_connection(channel_data, authentication)
-  rescue SocketError => e
-    raise StandardError, I18n.t('errors.inboxes.imap.socket_error')
-  rescue Net::IMAP::NoResponseError => e
-    raise StandardError, I18n.t('errors.inboxes.imap.no_response_error')
-  rescue Errno::EHOSTUNREACH => e
-    raise StandardError, I18n.t('errors.inboxes.imap.host_unreachable_error')
-  rescue Net::OpenTimeout => e
-    raise StandardError,
-          I18n.t('errors.inboxes.imap.connection_timed_out_error', address: channel_data[:imap_address], port: channel_data[:imap_port])
-  rescue Net::IMAP::Error => e
-    raise StandardError, I18n.t('errors.inboxes.imap.connection_closed_error')
   rescue StandardError => e
-    raise StandardError, e.message
+    raise StandardError, imap_error_message(e, channel_data)
   ensure
     imap.disconnect if imap.present? && !imap.disconnected?
     Rails.logger.error "[Api::V1::InboxesHelper] check_imap_connection failed with #{e.message}" if e.present?
+  end
+
+  def imap_error_message(error, channel_data)
+    case error
+    when SocketError then I18n.t('errors.inboxes.imap.socket_error')
+    when Net::IMAP::NoResponseError then I18n.t('errors.inboxes.imap.no_response_error')
+    when Errno::EHOSTUNREACH then I18n.t('errors.inboxes.imap.host_unreachable_error')
+    when Net::OpenTimeout
+      I18n.t('errors.inboxes.imap.connection_timed_out_error', address: channel_data[:imap_address], port: channel_data[:imap_port])
+    when Net::IMAP::Error then I18n.t('errors.inboxes.imap.connection_closed_error')
+    when OpenSSL::SSL::SSLError then I18n.t('errors.inboxes.imap.ssl_error')
+    else I18n.t('errors.inboxes.imap.connection_error')
+    end
   end
 
   def open_imap_connection(channel_data, authentication)
@@ -61,7 +63,7 @@ module Api::V1::InboxesHelper
   end
 
   def build_imap_connection(channel_data)
-    Net::IMAP.new(channel_data[:imap_address], port: channel_data[:imap_port], ssl: channel_data[:imap_enable_ssl])
+    SafeMailServer::ImapClient.new(channel_data[:imap_address], port: channel_data[:imap_port], ssl: channel_data[:imap_enable_ssl])
   end
 
   def check_smtp_connection(channel_data, smtp)
@@ -71,14 +73,12 @@ module Api::V1::InboxesHelper
     smtp.finish
   rescue Net::SMTPAuthenticationError
     raise StandardError, I18n.t('errors.inboxes.smtp.authentication_error')
-  rescue SocketError, Errno::ECONNREFUSED, Errno::EHOSTUNREACH, Errno::ENETUNREACH, Net::OpenTimeout
+  rescue SocketError, SystemCallError, IOError, Net::OpenTimeout, Net::ReadTimeout
     raise StandardError, I18n.t('errors.inboxes.smtp.connection_error')
   rescue OpenSSL::SSL::SSLError
     raise StandardError, I18n.t('errors.inboxes.smtp.ssl_error')
-  rescue Net::SMTPServerBusy, Net::SMTPSyntaxError, Net::SMTPFatalError
+  rescue StandardError
     raise StandardError, I18n.t('errors.inboxes.smtp.smtp_error')
-  rescue StandardError => e
-    raise StandardError, e.message
   end
 
   def set_smtp_encryption(channel_data, smtp)
