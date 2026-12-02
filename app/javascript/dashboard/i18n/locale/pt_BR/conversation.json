@@ -223,16 +223,7 @@
         "ACTION_COUNT": "1 ação | {count} ações"
       },
       "MENTION": {
-        "SEARCH_PLACEHOLDER": "Pesquisar agentes e times",
-        "FILTER": {
-          "ALL": "Todos"
-        },
-        "AVAILABILITY": "Disponibilidade",
-        "ROLE": "Função",
-        "AUTO_ASSIGN": "Atribuição automática",
-        "ENABLED": "Ativado",
-        "DISABLED": "Desativado",
-        "YOU_ARE_A_MEMBER": "Você faz parte deste time"
+        "SEARCH_PLACEHOLDER": "Pesquisar agentes e times"
       }
     },
     "CUSTOM_SNOOZE": {
