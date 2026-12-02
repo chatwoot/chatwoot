@@ -6,7 +6,7 @@ import {
   onDeactivated,
   onBeforeUnmount,
 } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import DataExportsAPI from 'dashboard/api/dataExports';
@@ -19,7 +19,6 @@ import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import { POLL_INTERVAL_MS, formatDate } from './importStatus';
 
 const route = useRoute();
-const router = useRouter();
 const { t } = useI18n();
 const dataExport = ref(null);
 const loading = ref(true);
@@ -44,14 +43,29 @@ const percent = computed(() =>
     : undefined
 );
 
+const conversations = computed(
+  () => dataExport.value?.data_type === 'conversations'
+);
+const selectionSummary = computed(() => {
+  const options = dataExport.value?.export_options || {};
+  if (conversations.value)
+    return Object.keys(options.filters || {}).length
+      ? t('CONVERSATION_EXPORT.FILTERED')
+      : t('CONVERSATION_EXPORT.ALL');
+  return options.scope_name || options.label || t('DATA_EXPORTS.ALL_CONTACTS');
+});
+const expired = computed(
+  () =>
+    dataExport.value?.artifacts_expired_at ||
+    (dataExport.value?.expires_at &&
+      Date.parse(dataExport.value.expires_at) <= Date.now())
+);
+
 const summaryItems = computed(() => [
   {
     label: t('DATA_EXPORTS.SELECTION'),
     icon: 'i-lucide-users',
-    value:
-      dataExport.value?.export_options.scope_name ||
-      dataExport.value?.export_options.label ||
-      t('DATA_EXPORTS.ALL_CONTACTS'),
+    value: selectionSummary.value,
   },
   {
     label: t('DATA_IMPORTS.DETAIL.CREATED'),
@@ -75,8 +89,12 @@ const refresh = async () => {
       dataExport.value = response.data;
       loadError.value = false;
     }
-  } catch {
-    if (active && current === generation) loadError.value = true;
+  } catch (error) {
+    if (active && current === generation) {
+      loadError.value = true;
+      if ([401, 403, 404].includes(error.response?.status))
+        dataExport.value = null;
+    }
   } finally {
     if (current === generation) {
       refreshing.value = false;
@@ -95,20 +113,21 @@ const download = async () => {
     busy.value = false;
   }
 };
-const rerun = async () => {
+const retry = async () => {
+  if (busy.value) return;
   busy.value = true;
   generation += 1;
   const current = generation;
   refreshing.value = false;
   try {
-    const response = await DataExportsAPI.rerun(dataExport.value.id);
+    const response = await DataExportsAPI.retry(dataExport.value.id);
     if (!active || current !== generation) return;
-    await router.replace({
-      name: 'settings_data_export_show',
-      params: { ...route.params, dataExportId: response.data.id },
-    });
+    dataExport.value = response.data;
+    loadError.value = false;
   } catch (error) {
-    useAlert(error?.response?.data?.message || t('DATA_EXPORTS.ERROR'));
+    if (active && current === generation) {
+      useAlert(error?.response?.data?.message || t('DATA_EXPORTS.ERROR'));
+    }
   } finally {
     busy.value = false;
   }
@@ -161,14 +180,14 @@ onBeforeUnmount(stop);
                 @click="refresh"
               />
               <Button
-                v-if="dataExport?.can_rerun"
-                :label="$t('DATA_EXPORTS.RERUN')"
+                v-if="dataExport?.can_retry"
+                :label="$t('DATA_EXPORTS.RETRY')"
                 icon="i-lucide-rotate-ccw"
                 slate
                 outline
                 size="sm"
                 :is-loading="busy"
-                @click="rerun"
+                @click="retry"
               />
               <Button
                 v-if="dataExport?.downloadable"
@@ -253,7 +272,15 @@ onBeforeUnmount(stop);
               class="text-label-small text-n-slate-11"
             >
               {{
-                $t('DATA_EXPORTS.ESTIMATE', { count: dataExport.total_records })
+                $t(
+                  conversations
+                    ? 'DATA_EXPORTS.CONVERSATION_COUNT'
+                    : 'DATA_EXPORTS.CONTACT_COUNT',
+                  {
+                    done: dataExport.processed_records,
+                    total: dataExport.total_records,
+                  }
+                )
               }}
             </p>
           </div>
@@ -272,7 +299,13 @@ onBeforeUnmount(stop);
               {{ $t('DATA_EXPORTS.FILE_READY') }}
             </h2>
             <p class="text-body-main text-n-slate-11">
-              {{ $t('DATA_EXPORTS.RETENTION') }}
+              {{
+                dataExport.expires_at
+                  ? $t('DATA_EXPORTS.EXPIRES', {
+                      date: formatDate(dataExport.expires_at),
+                    })
+                  : $t('DATA_EXPORTS.RETENTION')
+              }}
             </p>
           </div>
         </div>
@@ -285,7 +318,7 @@ onBeforeUnmount(stop);
         <Banner v-if="dataExport.stalled" color="amber" role="alert">
           {{ $t('DATA_EXPORTS.STALLED') }}
         </Banner>
-        <Banner v-if="dataExport.artifacts_expired_at" color="amber">
+        <Banner v-if="expired" color="amber">
           {{ $t('DATA_EXPORTS.EXPIRED') }}
         </Banner>
       </div>

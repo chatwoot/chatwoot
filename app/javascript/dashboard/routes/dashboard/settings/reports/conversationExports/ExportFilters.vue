@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import MultiSelect from 'dashboard/components-next/filter/inputs/MultiSelect.vue';
+import ExportFilterChoices from './ExportFilterChoices.vue';
 import { DATE_FIELDS } from './selection';
 
 defineProps({ options: { type: Object, required: true } });
@@ -54,12 +54,13 @@ defineExpose({
         </div>
       </fieldset>
       <div class="grid gap-4 sm:grid-cols-2">
-        <fieldset v-for="(items, key) in options" :key="key" class="min-w-0">
-          <legend class="mb-1 text-sm font-medium">
-            {{ $t(`CONVERSATION_EXPORT.FIELDS.${key}`) }}
-          </legend>
-          <MultiSelect v-model="choices[key]" :options="items" />
-        </fieldset>
+        <ExportFilterChoices
+          v-for="(items, key) in options"
+          :key="key"
+          v-model="choices[key]"
+          :options="items"
+          :label="$t(`CONVERSATION_EXPORT.FIELDS.${key}`)"
+        />
       </div>
     </div>
   </details>

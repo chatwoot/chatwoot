@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
-import ReorderableMultiSelect from 'dashboard/components-next/combobox/ReorderableMultiSelect.vue';
+import ExportColumns from './ExportColumns.vue';
 import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
 import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
 import ExportFilters from './ExportFilters.vue';
@@ -125,13 +125,7 @@ onMounted(() => panel.value.open());
         <p class="my-3 text-n-slate-11">
           {{ $t('CONVERSATION_EXPORT.REQUIRED_ID') }}
         </p>
-        <ReorderableMultiSelect
-          v-model="optionalColumns"
-          :options="columnOptions"
-          :max="columnOptions.length"
-          :add-label="$t('CONVERSATION_EXPORT.ADD_COLUMN')"
-          :search-placeholder="$t('CONVERSATION_EXPORT.SEARCH_COLUMNS')"
-        />
+        <ExportColumns v-model="optionalColumns" :options="columnOptions" />
       </details>
       <label class="flex cursor-pointer items-center gap-2 font-medium"
         ><Checkbox v-model="history" />{{
@@ -168,7 +162,13 @@ onMounted(() => panel.value.open());
           @click="filtersPanel.open()"
         />
       </div>
-      <div v-else class="overflow-x-auto rounded-lg border border-n-weak">
+      <div
+        v-else
+        tabindex="0"
+        role="region"
+        :aria-label="$t('CONVERSATION_EXPORT.PREVIEW')"
+        class="overflow-x-auto rounded-lg border border-n-weak"
+      >
         <table class="w-full text-start text-sm">
           <thead>
             <tr>
@@ -238,7 +238,7 @@ onMounted(() => panel.value.open());
         <Button
           ghost
           slate
-          :label="$t('GENERAL.CANCEL')"
+          :label="$t('DATA_EXPORTS.CANCEL')"
           @click="panel.close()"
         />
         <Button

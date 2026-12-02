@@ -16,8 +16,8 @@ const global = {
     },
     Button: { props: ['label'], template: '<button>{{ label }}</button>' },
     RouterLink: { template: '<a><slot/></a>' },
-    ReorderableMultiSelect: true,
-    MultiSelect: true,
+    ExportColumns: true,
+    ExportFilterChoices: true,
   },
   mocks: { $t: key => key },
 };
@@ -132,3 +132,33 @@ describe('conversation export filters', () => {
     expect(exportFilters(dates, {})).toBeNull();
   });
 });
+
+it.each([
+  [2026, 2, 8],
+  [2026, 10, 1],
+])(
+  'round trips a complete calendar day across offset changes (%i, %i, %i)',
+  (year, month, day) => {
+    const start = new Date(year, month, day);
+    const exclusiveEnd = new Date(year, month, day + 1);
+    const report = {
+      from: start.getTime() / 1000,
+      to: exclusiveEnd.getTime() / 1000 - 1,
+    };
+    const bounds = reportExportFilters(report).created_at;
+    expect(bounds).toEqual({
+      gte: start.toISOString(),
+      lt: exclusiveEnd.toISOString(),
+    });
+    expect(
+      exportFilters(
+        {
+          created_at: dateSelection(bounds),
+          last_activity_at: dateSelection(),
+          resolved_at: dateSelection(),
+        },
+        {}
+      ).created_at
+    ).toEqual(bounds);
+  }
+);
