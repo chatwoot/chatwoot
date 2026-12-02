@@ -223,16 +223,7 @@
         "ACTION_COUNT": "1 action | {count} actions"
       },
       "MENTION": {
-        "SEARCH_PLACEHOLDER": "Search agents and teams",
-        "FILTER": {
-          "ALL": "تمام"
-        },
-        "AVAILABILITY": "Availability",
-        "ROLE": "کردار",
-        "AUTO_ASSIGN": "Auto assign",
-        "ENABLED": "Enabled",
-        "DISABLED": "Disabled",
-        "YOU_ARE_A_MEMBER": "You are a member of this team"
+        "SEARCH_PLACEHOLDER": "Search agents and teams"
       }
     },
     "CUSTOM_SNOOZE": {
