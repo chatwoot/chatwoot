@@ -8,6 +8,7 @@
       "REPLIED_BELOW": "Il cliente ha risposto qui sotto"
     },
     "SELECT_A_CONVERSATION": "Seleziona una conversazione dal pannello a sinistra",
+    "SELECT_OR_ASK_COPILOT": "Select a conversation, or ask Copilot",
     "CSAT_REPLY_MESSAGE": "Valuta la conversazione",
     "404": "Siamo spiacenti, non siamo riusciti a trovare la conversazione. Riprova",
     "SWITCH_VIEW_LAYOUT": "Cambia layout",
@@ -170,6 +171,8 @@
       "SNOOZED_UNTIL_NEXT_WEEK": "Posticipata fino alla prossima settimana",
       "SNOOZED_UNTIL_NEXT_REPLY": "Posticipata fino alla prossima risposta",
       "WHATSAPP_CALL": "Avvia chiamata WhatsApp",
+      "WHATSAPP_CALL_CAN_CALL_BACK": "Can call back",
+      "WHATSAPP_CALL_CAN_CALL_BACK_UNTIL": "Can call back until {date}",
       "WHATSAPP_CALL_FAILED": "Impossibile avviare la chiamata WhatsApp.",
       "VOICE_CALL": "Avvia chiamata",
       "VOICE_CALL_FAILED": "Impossibile avviare la chiamata.",
@@ -220,16 +223,7 @@
         "ACTION_COUNT": "1 azione | {count} azioni"
       },
       "MENTION": {
-        "SEARCH_PLACEHOLDER": "Cerca agenti e team",
-        "FILTER": {
-          "ALL": "Tutte"
-        },
-        "AVAILABILITY": "Disponibilità",
-        "ROLE": "Ruolo",
-        "AUTO_ASSIGN": "Assegnazione automatica",
-        "ENABLED": "Abilitato",
-        "DISABLED": "Disabilitato",
-        "YOU_ARE_A_MEMBER": "Sei membro di questo team"
+        "SEARCH_PLACEHOLDER": "Cerca agenti e team"
       }
     },
     "CUSTOM_SNOOZE": {
@@ -550,11 +544,13 @@
         "PAID": "Pagato",
         "PARTIALLY_REFUNDED": "Parzialmente Rimborsato",
         "REFUNDED": "Rimborsato",
-        "VOIDED": "Annullato"
+        "VOIDED": "Annullato",
+        "EXPIRED": "Scaduto"
       },
       "FULFILLMENT_STATUS": {
         "FULFILLED": "Completato",
         "PARTIALLY_FULFILLED": "Parzialmente Completato",
+        "RESTOCKED": "Restocked",
         "UNFULFILLED": "Non Completato"
       }
     }
