@@ -126314,12 +126314,26 @@
       "text_tokens": {
         "standard": {
           "input_per_million": 1.1,
-          "output_per_million": 3.3
+          "output_per_million": 3.3,
+          "cache_read_input_per_million": 0.033,
+          "cache_write_input_per_million": 1.375
         }
       }
     },
     "metadata": {
-      "temperature": false
+      "temperature": false,
+      "reasoning_options": [
+        {
+          "type": "effort",
+          "values": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ]
     }
   }
 ]

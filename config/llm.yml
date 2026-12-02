@@ -43,6 +43,8 @@ models:
     temperature: false
     # With a forced JSON format, Ergo writes a tool call as its answer instead of calling the tool.
     json_format_with_tools: false
+    # Ergo always reasons and rejects none, so features that run without reasoning use its lowest effort.
+    reasoning_effort: low
   gpt-transcribe:
     provider: openai
     display_name: 'GPT Transcribe'
