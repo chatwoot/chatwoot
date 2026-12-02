@@ -63,7 +63,9 @@ class DataExport < ApplicationRecord
   end
 
   def downloadable?
-    completed? && !expired? && download_expires_in.positive? && export_file.attached?
+    return false unless completed? && artifacts_expired_at.nil? && export_file.attached?
+
+    data_type == 'contacts' || download_expires_in.positive?
   end
 
   def expires_at
