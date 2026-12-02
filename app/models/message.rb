@@ -64,6 +64,9 @@ class Message < ApplicationRecord
     }
   }.to_json.freeze
 
+  # What push_event_data reads from each message, except the conversation, which the caller supplies
+  PAYLOAD_PRELOADS = [:inbox, { attachments: { file_attachment: :blob }, sender: [:account, :account_users, { avatar_attachment: :blob }] }].freeze
+
   before_validation :ensure_content_type
   before_validation :prevent_message_flooding
   before_save :ensure_processed_message_content
@@ -150,6 +153,10 @@ class Message < ApplicationRecord
   after_update_commit :dispatch_update_event
   after_commit :reindex_for_search, if: :should_index?, on: [:create, :update]
 
+  def self.preload_payload(messages)
+    ActiveRecord::Associations::Preloader.new(records: messages, associations: PAYLOAD_PRELOADS).call
+  end
+
   def channel_token
     @token ||= inbox.channel.try(:page_access_token)
   end
@@ -173,7 +180,7 @@ class Message < ApplicationRecord
   def conversation_push_event_data
     {
       assignee_id: conversation.assignee_id,
-      unread_count: conversation.unread_incoming_messages.count,
+      unread_count: conversation.message_summary.unread_count,
       last_activity_at: conversation.last_activity_at.to_i,
       last_message_at: conversation.last_message_at&.to_f,
       contact_inbox: { source_id: conversation.contact_inbox.source_id }
@@ -243,6 +250,11 @@ class Message < ApplicationRecord
     return false if template? && %w[input_csat text].exclude?(content_type)
 
     true
+  end
+
+  # Use elapsed seconds so each configured day is 24 hours, including across daylight saving changes.
+  def csat_survey_expired?
+    input_csat? && Time.current >= created_at + inbox.csat_response_window_days.days.in_seconds
   end
 
   def forwarded?

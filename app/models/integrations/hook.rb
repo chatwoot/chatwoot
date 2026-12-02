@@ -41,6 +41,7 @@ class Integrations::Hook < ApplicationRecord
   validate :validate_cloudflare_realtimekit_credentials, if: :validate_cloudflare_realtimekit_credentials?
   validate :validate_google_translate_credentials, if: -> { google_translate? && settings_changed_or_enabling? }
   validate :validate_dialogflow_configuration, if: -> { dialogflow? && settings_changed_or_enabling? }
+  validates_with LeadsquaredEndpointValidator, if: -> { app_id == 'leadsquared' }
   validates :app_id, uniqueness: { scope: [:account_id], unless: -> { app.present? && app.params[:allow_multiple_hooks].present? } }
 
   # TODO: This seems to be only used for slack at the moment

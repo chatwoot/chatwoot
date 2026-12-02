@@ -4,7 +4,7 @@ RSpec.describe DataImports::Csv::ContactWriter do
   let(:account) { create(:account) }
 
   def write_contact(fields)
-    described_class.new(account, fields).perform
+    described_class.new(account).perform(fields)
   end
 
   describe 'contact type of imported rows' do

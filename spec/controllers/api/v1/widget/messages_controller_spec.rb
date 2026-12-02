@@ -235,6 +235,32 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
         expect(conversation.messages.last.attachments.first.file_type).to eq('image')
       end
 
+      it 'creates attachment message from an unattached signed blob id' do
+        blob = get_blob_for('spec/assets/avatar.png', 'image/png')
+        post api_v1_widget_messages_url,
+             params: { website_token: web_widget.website_token, message: { content: 'hello world', attachments: [blob.signed_id] } },
+             headers: { 'X-Auth-Token' => token },
+             as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(conversation.messages.last.attachments.first.file.blob).to eq(blob)
+      end
+
+      it 'rejects a signed blob id attached in another account' do
+        blob = get_blob_for('spec/assets/avatar.png', 'image/png')
+        other_account = create(:account)
+        create(:message, account: other_account).attachments.create!(account: other_account, file_type: :image, file: blob)
+
+        expect do
+          post api_v1_widget_messages_url,
+               params: { website_token: web_widget.website_token, message: { content: 'hello world', attachments: [blob.signed_id] } },
+               headers: { 'X-Auth-Token' => token },
+               as: :json
+        end.not_to change(Attachment, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
       it 'does not reopen conversation when conversation is muted' do
         conversation.mute!
 
@@ -288,6 +314,86 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
   end
 
   describe 'PUT /api/v1/widget/messages' do
+    context 'when put request submits a CSAT rating' do
+      let(:sent_at) { Time.zone.local(2026, 11, 1, 23, 0, 0) }
+      let(:csat_message) do
+        create(:message, content_type: 'input_csat', account: account, inbox: web_widget.inbox,
+                         conversation: conversation, created_at: sent_at)
+      end
+      let(:csat_params) do
+        {
+          website_token: web_widget.website_token,
+          message: { submitted_values: { csat_survey_response: { rating: 5, feedback_message: 'great' } } }
+        }
+      end
+
+      def submit_csat_rating
+        put api_v1_widget_message_url(csat_message.id), params: csat_params, headers: { 'X-Auth-Token' => token }, as: :json
+      end
+
+      it 'records the rating on the last day of the response window' do
+        travel_to(sent_at + 14.days - 1.second) { submit_csat_rating }
+
+        expect(response).to have_http_status(:success)
+        expect(csat_message.reload.content_attributes.dig('submitted_values', 'csat_survey_response', 'rating')).to eq(5)
+      end
+
+      it 'uses the configured response window and leaves the existing rating unchanged after expiry' do
+        csat_message.inbox.update!(csat_config: { response_window_days: 1 })
+        csat_message.update!(submitted_values: { csat_survey_response: { rating: 2 } })
+
+        travel_to(sent_at + 24.hours) { submit_csat_rating }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body).to eq(
+          'error' => 'You cannot update the CSAT survey after 1 day',
+          'error_code' => 'csat_survey_expired'
+        )
+        expect(csat_message.reload.content_attributes.dig('submitted_values', 'csat_survey_response', 'rating')).to eq(2)
+      end
+
+      it 'rejects the rating once the response window has passed' do
+        travel_to(sent_at.to_date + 15.days) { submit_csat_rating }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body).to eq(
+          'error' => 'You cannot update the CSAT survey after 14 days',
+          'error_code' => 'csat_survey_expired'
+        )
+        expect(csat_message.reload.content_attributes['submitted_values']).to be_nil
+      end
+
+      it 'returns the query timeout error without marking a valid survey as expired' do
+        csat_message
+        allow(Message).to receive(:where).and_call_original
+        allow(Message).to receive(:where).with(conversation_id: a_kind_of(ActiveRecord::Relation))
+                                         .and_raise(ActiveRecord::QueryCanceled)
+
+        travel_to(sent_at + 14.days - 1.second) { submit_csat_rating }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body).to eq('error' => I18n.t('errors.database.query_canceled'))
+      end
+
+      it 'keeps the existing rating when a change arrives after the response window' do
+        csat_message.update!(submitted_values: { csat_survey_response: { rating: 2, feedback_message: 'slow' } })
+
+        travel_to(sent_at.to_date + 15.days) { submit_csat_rating }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(csat_message.reload.content_attributes.dig('submitted_values', 'csat_survey_response', 'rating')).to eq(2)
+      end
+
+      it 'updates an existing rating within the response window' do
+        csat_message.update!(submitted_values: { csat_survey_response: { rating: 2, feedback_message: 'slow' } })
+
+        travel_to(sent_at + 1.day) { submit_csat_rating }
+
+        expect(response).to have_http_status(:success)
+        expect(csat_message.reload.content_attributes.dig('submitted_values', 'csat_survey_response', 'rating')).to eq(5)
+      end
+    end
+
     context 'when put request targets a message from another visitor in the same inbox' do
       it 'does not update the foreign message' do
         other_contact = create(:contact, account: account, email: nil)
