@@ -16,7 +16,8 @@ RSpec.describe DataExports::Publication do
 
   it 'attaches only the completed file and queues its notification once' do
     expect { expect(publish).to be(true) }.to have_enqueued_job(DataExports::NotificationJob).with(export)
-    expect(export.reload).to be_completed
+    expect(DataExports::ExpireJob).to have_been_enqueued.with(export.id).at(export.reload.expires_at)
+    expect(export).to be_completed
     expect(export.export_file.download).to eq("1,open\n")
     expect(export.download_expires_in).to eq(5.minutes.to_i)
     expect(publish).to be(false)
@@ -43,9 +44,20 @@ RSpec.describe DataExports::Publication do
     allow(ActiveStorage::Blob).to receive(:create_and_upload!).and_wrap_original do |original, **kwargs|
       original.call(**kwargs).tap { export.update!(active_run_id: SecureRandom.uuid) }
     end
-    expect { expect(publish).to be(false) }.to have_enqueued_job(ActiveStorage::PurgeJob)
+    expect { expect(publish).to be(false) }.to have_enqueued_job(DataExports::UnattachedFileJob).at(:no_wait)
     expect(export.reload).to be_processing
     expect(export.export_file).not_to be_attached
+  end
+
+  it 'retries an interrupted orphan deletion with its original storage key' do
+    blob = ActiveStorage::Blob.create_and_upload!(io: StringIO.new('orphan'), filename: 'orphan.csv', content_type: 'text/csv')
+    export.update!(status: :failed, completed_at: Time.current)
+    allow(blob.service).to receive(:delete).with(blob.key).and_raise(IOError)
+    expect { DataExports::UnattachedFileJob.perform_now(export.id, run_id, blob.key) }.to raise_error(IOError)
+    expect(ActiveStorage::Blob.exists?(key: blob.key)).to be(true)
+    allow(blob.service).to receive(:delete).and_call_original
+    DataExports::UnattachedFileJob.perform_now(export.id, run_id, blob.key)
+    expect(blob.service.exist?(blob.key)).to be(false)
   end
 
   it 'purges an orphaned candidate after the attempt loses ownership' do
