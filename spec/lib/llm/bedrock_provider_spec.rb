@@ -29,7 +29,8 @@ RSpec.describe Llm::BedrockProvider do
     expect(WebMock).to(have_requested(:post, url).with do |request|
       body = JSON.parse(request.body)
       request.headers['Authorization'] == 'Bearer bedrock-key' && body['model'] == model &&
-        body['messages'].pluck('role') == %w[system user] && !body.key?('temperature') && !body.key?('reasoning_effort')
+        body['messages'].pluck('role') == %w[system user] && body['max_completion_tokens'] == 8192 &&
+        !body.key?('temperature') && !body.key?('reasoning_effort')
     end)
   end
 

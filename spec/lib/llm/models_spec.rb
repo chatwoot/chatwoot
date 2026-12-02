@@ -59,6 +59,13 @@ RSpec.describe Llm::Models do
     end
   end
 
+  describe '.json_format_with_tools?' do
+    it 'keeps the forced JSON format unless a model opts out' do
+      expect(described_class.json_format_with_tools?('gpt-6-luna')).to be(true)
+      expect(described_class.json_format_with_tools?('us.amazon.ergo-1.0')).to be(false)
+    end
+  end
+
   describe '.feature_config' do
     it 'returns model metadata for a feature' do
       config = described_class.feature_config('editor')
