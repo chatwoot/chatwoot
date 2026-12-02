@@ -1,8 +1,10 @@
 class DataExports::Conversations::Rows
-  PROFILE = { 'contact_name' => :name, 'contact_id' => :id, 'contact_phone_number' => :phone_number, 'contact_email' => :email }.freeze
-  READERS = { 'conversation_id' => :id, 'conversation_display_id' => :display_id, 'first_reply_at' => :first_reply_created_at,
+  PROFILE = { 'contact_name' => :name, 'contact_phone_number' => :phone_number, 'contact_email' => :email }.freeze
+  READERS = { 'conversation_id' => :id, 'conversation_display_id' => :display_id, 'contact_id' => :contact_id,
+              'first_reply_at' => :first_reply_created_at,
               'labels' => :cached_label_list_array, 'status' => :status, 'priority' => :priority,
               'created_at' => :created_at, 'last_activity_at' => :last_activity_at }.freeze
+  NAMED_ASSOCIATIONS = { 'inbox_name' => :inbox, 'team_name' => :team, 'assignee_name' => :assigned_entity }.freeze
   PRELOADS = { 'channel' => { inbox: :channel }, 'inbox_name' => :inbox, 'team_name' => :team,
                'assignee_name' => [:assignee, :ai_assignee] }.freeze
 
@@ -38,21 +40,19 @@ class DataExports::Conversations::Rows
   end
 
   def attribute(record, key)
-    return record.contact.public_send(PROFILE.fetch(key)) if PROFILE.key?(key)
+    return record.contact&.public_send(PROFILE.fetch(key)) if PROFILE.key?(key)
 
-    return record.contact.additional_attributes['country'] if key == 'contact_country'
+    return record.contact&.additional_attributes&.fetch('country', nil) if key == 'contact_country'
     return record.public_send(READERS.fetch(key)) if READERS.key?(key)
 
     associated_attribute(record, key)
   end
 
   def associated_attribute(record, key)
-    case key
-    when 'inbox_name' then record.inbox.name
-    when 'channel' then record.inbox.inbox_type
-    when 'team_name' then record.team&.name
-    when 'assignee_name' then record.assigned_entity&.name
-    end
+    return record.inbox&.inbox_type if key == 'channel'
+
+    association = NAMED_ASSOCIATIONS[key]
+    record.public_send(association)&.name if association
   end
 end
 
