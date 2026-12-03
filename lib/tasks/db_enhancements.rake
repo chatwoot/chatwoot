@@ -29,3 +29,11 @@ db_namespace = namespace :db do
     end
   end
 end
+
+# Both upgrade and fresh-install paths provision search after the database is ready.
+# Rake invokes the setup task once when chatwoot_prepare also runs db:migrate.
+%w[db:migrate db:chatwoot_prepare].each do |task_name|
+  Rake::Task[task_name].enhance do
+    Rake::Task['search:setup_conversations'].invoke if ChatwootApp.advanced_search_allowed?
+  end
+end

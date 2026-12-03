@@ -5,8 +5,15 @@ Tracking: [CW-7523](https://linear.app/chatwoot/issue/CW-7523/opensearch-support
 ## Live indexing
 
 The `advanced_search_conversations` feature is off by default. No migration enables
-it for existing accounts. With OpenSearch configured, run
-`bundle exec rails search:setup_conversations` before deploying the indexing producers.
+it for existing accounts. When OpenSearch is configured, `db:chatwoot_prepare` and
+`db:migrate` automatically run `search:setup_conversations` after database preparation.
+This creates a missing conversation index without clearing an existing one. Community
+Edition and installations without OpenSearch skip this step. A provisioning failure
+fails the deployment command; correct the connection or permissions and rerun it.
+Already-completed database migrations remain applied.
+
+The explicit `bundle exec rails search:setup_conversations` command remains available
+for operators. Setup creates the index only; it does not enable the account flag or backfill data.
 After all web and worker processes run the new code, enable indexing for an account
 with `Account.find(account_id).enable_features!('advanced_search_conversations')`.
 Every conversation document includes `account_id` and `contact_id`. Contact details are
@@ -34,11 +41,11 @@ Contact edits and CSV contact imports do not enqueue conversation indexing.
 Conversation contact-ID changes (including merges), message activity and historical
 conversation imports capture the corresponding conversation updates. Deletes still enqueue cleanup when
 an account's writer flag has been disabled. This cleanup also runs for accounts whose
-flag was never enabled, so leaving the flag off does not remove the index setup step.
+flag was never enabled, which is why deployment provisions the index even with the flag off.
 
 ## Lifecycle and recovery
 
-Setup is explicit and never clears an existing index. The scheduled drain leaves
+Setup runs during deployment and never clears an existing index. The scheduled drain leaves
 IDs queued when the index is absent; normal application writes do not provision it.
 Do not delete/recreate an active index while jobs are running. Disable search reads,
 quiet indexing workers, provision/rebuild, and populate before restoring reads. Disable

@@ -43,7 +43,7 @@ RSpec.describe SearchIndexing::Conversations do
     expect { ConversationSearchIndexJob.perform_now }.to have_enqueued_job(Searchkick::ProcessQueueJob).with(class_name: 'Conversation')
   end
 
-  it 'only creates an index through explicit setup and leaves existing data intact' do
+  it 'creates a missing index through setup and leaves existing data intact' do
     allow(search_index).to receive(:exists?).and_return(false, true)
     allow(search_index).to receive(:index_options).and_return(mappings: described_class.name)
     allow(search_index).to receive(:create)
