@@ -2,6 +2,9 @@ module Enterprise::Conversations::FilterService
   private
 
   def indexed_filter_result
+    # Subclasses can narrow the SQL relation without an equivalent indexed scope.
+    return unless instance_of?(::Conversations::FilterService)
+
     result = ::SearchIndexing::ConversationFilter.new(@account, @user, @params).perform
     return unless result
 
