@@ -22,6 +22,7 @@ const mountPicker = ({
   searchKey = '',
   contactName = 'Jane Doe',
   cannedFilesChannel = { channelType: 'Channel::WebWidget' },
+  content = 'Hello {{contact.name}}, thanks for writing in.',
   files,
 } = {}) => {
   const store = createStore({
@@ -30,7 +31,7 @@ const mountPicker = ({
         {
           id: 1,
           short_code: 'greet',
-          content: 'Hello {{contact.name}}, thanks for writing in.',
+          content,
           files,
         },
       ],
@@ -104,6 +105,18 @@ describe('CannedResponse', () => {
     expect(onLine([pdf, image]).find('.prose + ul').text()).toBe('chart.png');
     expect(onLine([pdf]).find('.prose + ul').exists()).toBe(false);
     expect(onLine([pdf]).find('.i-lucide-paperclip').exists()).toBe(false);
+  });
+
+  it('shows an image the channel moves out of the text', () => {
+    const wrapper = mountPicker({
+      content:
+        'See ![](http://localhost:3000/rails/active_storage/blobs/redirect/signed-image/chart.png)',
+      files: [],
+      cannedFilesChannel: { channelType: 'Channel::Line' },
+    });
+
+    expect(wrapper.find('.i-lucide-paperclip').exists()).toBe(true);
+    expect(wrapper.find('.prose + ul').text()).toBe('chart.png');
   });
 
   it('shows no files when the editor does not attach them', () => {

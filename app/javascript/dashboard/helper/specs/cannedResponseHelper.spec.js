@@ -1,4 +1,8 @@
-import { CHANGE_TYPES, adaptCannedResponse } from '../cannedResponseHelper';
+import {
+  CHANGE_TYPES,
+  adaptCannedResponse,
+  getCannedAttachments,
+} from '../cannedResponseHelper';
 
 const IMAGE_URL =
   'http://localhost:3000/rails/active_storage/blobs/redirect/signed-image/dashboard.png';
@@ -209,5 +213,19 @@ describe('adaptCannedResponse', () => {
     );
 
     expect(changeTypes(preview)).toEqual([CHANGE_TYPES.FILE_SEPARATE]);
+  });
+});
+
+describe('getCannedAttachments', () => {
+  const response = { content: `Look\n\n![](${IMAGE_URL})`, files: [pdf] };
+  const signedIds = channel =>
+    getCannedAttachments(response, channel).map(file => file.signed_id);
+
+  it('lists what adaptCannedResponse attaches, without converting the text', () => {
+    expect(signedIds(WHATSAPP)).toEqual(['signed-image', 'signed-pdf']);
+    expect(signedIds(WEB)).toEqual(['signed-pdf']);
+    expect(getCannedAttachments(response, WHATSAPP)).toEqual(
+      adaptCannedResponse(response, WHATSAPP).attachments
+    );
   });
 });

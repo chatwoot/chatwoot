@@ -69,7 +69,7 @@ const hasFormatting = (content, type) =>
     ({ pattern }) => content.search(pattern) !== -1
   );
 
-export const canSendFile = (file, channel) => {
+const canSendFile = (file, channel) => {
   if (!file.signed_id) return false;
 
   const upload = {
@@ -85,21 +85,59 @@ export const canSendFile = (file, channel) => {
   return checkFileSizeLimit(upload, maxSize);
 };
 
-export const adaptCannedResponse = ({ content, files = [] }, channel) => {
+const getChannelFormatting = channel => {
   const channelType = getEffectiveChannelType(
     channel.channelType,
     channel.medium
   );
   const { marks, nodes } = getFormattingForEditor(channelType);
   const supported = [...marks, ...nodes];
-  // Channels that show images in the text also deliver files with the message
-  const isRichChannel = supported.includes('image');
-  const sendsFilesSeparately =
-    !isRichChannel && !SINGLE_MESSAGE_CHANNELS.includes(channelType);
 
+  return {
+    channelType,
+    marks,
+    nodes,
+    supported,
+    isRichChannel: supported.includes('image'),
+  };
+};
+
+const getSentAttachments = (
+  { content, files = [] },
+  channel,
+  isRichChannel
+) => {
   const images = isRichChannel ? [] : getInlineImages(content);
   const sentImages = images.filter(image => canSendFile(image, channel));
   const sentFiles = files.filter(file => canSendFile(file, channel));
+
+  return {
+    images,
+    sentImages,
+    sentFiles,
+    attachments: [...sentImages, ...sentFiles],
+  };
+};
+
+// The picker asks this for every response, so it leaves the text unconverted
+export const getCannedAttachments = (response, channel) =>
+  getSentAttachments(
+    response,
+    channel,
+    getChannelFormatting(channel).isRichChannel
+  ).attachments;
+
+export const adaptCannedResponse = (response, channel) => {
+  const { content, files = [] } = response;
+  const { channelType, marks, nodes, supported, isRichChannel } =
+    getChannelFormatting(channel);
+  const sendsFilesSeparately =
+    !isRichChannel && !SINGLE_MESSAGE_CHANNELS.includes(channelType);
+  const { images, sentImages, sentFiles, attachments } = getSentAttachments(
+    response,
+    channel,
+    isRichChannel
+  );
 
   // An image's markdown also reads as a link, so formatting is looked for in
   // the text around the images.
@@ -136,7 +174,7 @@ export const adaptCannedResponse = ({ content, files = [] }, channel) => {
       content,
       buildMessageSchema(marks, nodes)
     ),
-    attachments: [...sentImages, ...sentFiles],
+    attachments,
     changes,
   };
 };
