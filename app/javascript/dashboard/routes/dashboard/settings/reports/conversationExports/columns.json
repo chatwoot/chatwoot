@@ -8,7 +8,6 @@
   ],
   "base": [
     "conversation_display_id",
-    "conversation_id",
     "created_at",
     "last_activity_at",
     "last_resolved_at",
