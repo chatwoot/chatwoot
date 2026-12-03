@@ -1,7 +1,5 @@
 import { addDays, format, parseISO, startOfDay } from 'date-fns';
 
-export const DATE_FIELDS = ['created_at', 'last_activity_at', 'resolved_at'];
-
 export function dateSelection(bounds = {}) {
   const day = stamp => format(parseISO(stamp), 'yyyy-MM-dd');
   const previous = stamp => format(addDays(parseISO(stamp), -1), 'yyyy-MM-dd');
@@ -14,29 +12,44 @@ export function dateSelection(bounds = {}) {
   if (bounds.gte)
     return { mode: 'after', start: previous(bounds.gte), end: '' };
   if (bounds.lt) return { mode: 'before', start: day(bounds.lt), end: '' };
-  return { mode: 'any', start: '', end: '' };
+  return { mode: 'between', start: '', end: '' };
 }
 
-export function exportFilters(dates, choices) {
-  const filters = {};
-  Object.entries(choices).forEach(([key, values]) => {
-    if (values.length) filters[key] = values.map(item => item.id);
+// A missing field is unrestricted. A visible, unfinished row must be completed
+// or removed before the preview and export can run.
+export function initialFilterDraft(filters, options) {
+  const draft = {};
+  if (filters.created_at) draft.created_at = dateSelection(filters.created_at);
+  Object.keys(options).forEach(key => {
+    if (!filters[key]?.length) return;
+    draft[key] = filters[key].map(id => ({ id, name: String(id) }));
   });
-  const validDates = DATE_FIELDS.every(key => {
-    const { mode, start, end } = dates[key];
-    if (mode === 'any') return true;
-    if (!start || (mode === 'between' && (!end || end < start))) return false;
-    const day = startOfDay(parseISO(start));
-    if (mode === 'before') filters[key] = { lt: day.toISOString() };
-    if (mode === 'after') filters[key] = { gte: addDays(day, 1).toISOString() };
-    if (mode === 'between')
-      filters[key] = {
-        gte: day.toISOString(),
-        lt: addDays(startOfDay(parseISO(end)), 1).toISOString(),
-      };
-    return true;
-  });
-  return validDates ? filters : null;
+  return draft;
+}
+
+function createdAtBounds({ mode, start, end }) {
+  if (!start || (mode === 'between' && (!end || end < start))) return null;
+  const day = startOfDay(parseISO(start));
+  if (mode === 'before') return { lt: day.toISOString() };
+  if (mode === 'after') return { gte: addDays(day, 1).toISOString() };
+  return {
+    gte: day.toISOString(),
+    lt: addDays(startOfDay(parseISO(end)), 1).toISOString(),
+  };
+}
+
+export function exportFilters(draft) {
+  const { created_at: createdAt, ...choices } = draft;
+  if (Object.values(choices).some(items => !items.length)) return null;
+  const filters = Object.fromEntries(
+    Object.entries(choices).map(([key, items]) => [
+      key,
+      items.map(item => item.id),
+    ])
+  );
+  if (!createdAt) return filters;
+  const bounds = createdAtBounds(createdAt);
+  return bounds ? { ...filters, created_at: bounds } : null;
 }
 
 export function reportExportFilters(report) {

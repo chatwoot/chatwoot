@@ -1,14 +1,14 @@
 import { mount } from '@vue/test-utils';
 import ExportColumns from '../ExportColumns.vue';
-import ExportFilterChoices from '../ExportFilterChoices.vue';
 
 const translate = (key, values = {}) =>
   `${key} ${Object.values(values).join(' ')}`.trim();
 
-it('adds, reorders and removes a column with labelled native controls', async () => {
+it('pins the ID and lets you find, select, reorder and remove optional columns', async () => {
   const wrapper = mount(ExportColumns, {
     props: {
       modelValue: ['created_at', 'status'],
+      requiredLabel: 'Conversation display ID',
       options: [
         { value: 'created_at', label: 'Created at' },
         { value: 'status', label: 'Status' },
@@ -19,7 +19,27 @@ it('adds, reorders and removes a column with labelled native controls', async ()
     },
     global: { mocks: { $t: translate } },
   });
-  await wrapper.get('select').setValue('labels');
+  await wrapper.get('button[aria-expanded="false"]').trigger('click');
+  const checkbox = label =>
+    wrapper
+      .findAll('label')
+      .find(item => item.text() === label)
+      .get('input');
+  expect(checkbox('Conversation display ID').element.checked).toBe(true);
+  expect(checkbox('Conversation display ID').element.disabled).toBe(true);
+  const search = wrapper.get('input[type="search"]');
+  await search.setValue('  LAB  ');
+  expect(wrapper.findAll('label').map(item => item.text())).toEqual(['Labels']);
+  await checkbox('Labels').setValue(true);
+  await search.setValue('');
+  expect(
+    wrapper.get('button[aria-label="DATA_EXPORTS.MOVE_UP Created at"]').element
+      .disabled
+  ).toBe(true);
+  expect(
+    wrapper.get('button[aria-label="DATA_EXPORTS.MOVE_DOWN Labels"]').element
+      .disabled
+  ).toBe(true);
   expect(wrapper.props('modelValue')).toEqual([
     'created_at',
     'status',
@@ -33,40 +53,12 @@ it('adds, reorders and removes a column with labelled native controls', async ()
     'labels',
     'status',
   ]);
-  await wrapper
-    .get('button[aria-label="DATA_EXPORTS.REMOVE_COLUMN Created at"]')
-    .trigger('click');
+  await checkbox('Created at').setValue(false);
   expect(wrapper.props('modelValue')).toEqual(['labels', 'status']);
-  wrapper.unmount();
-});
-
-it('filters and selects choices without losing their API ids', async () => {
-  const wrapper = mount(ExportFilterChoices, {
-    props: {
-      label: 'Teams',
-      options: [
-        { id: 'none', name: 'No team' },
-        { id: 7, name: 'Support' },
-      ],
-      modelValue: [],
-      'onUpdate:modelValue': choices =>
-        wrapper.setProps({ modelValue: choices }),
-    },
-    global: { mocks: { $t: translate } },
-  });
-  const details = wrapper.get('details');
-  details.element.open = true;
-  await details.trigger('toggle');
-  const search = wrapper.get('input[type="search"]');
-  await search.setValue('support');
-  const box = wrapper.get('input[type="checkbox"]');
-  expect(box.element.labels[0].textContent).toContain('Support');
-  await box.setValue(true);
-  await search.setValue('no team');
-  await wrapper.get('input[type="checkbox"]').setValue(true);
-  expect(wrapper.props('modelValue').map(choice => choice.id)).toEqual([
-    7,
-    'none',
-  ]);
+  await search.setValue('absent');
+  expect(wrapper.get('[role="status"]').text()).toBe(
+    'CONVERSATION_EXPORT.NO_MATCHING_COLUMNS'
+  );
+  expect(wrapper.findAll('input[type="checkbox"]')).toHaveLength(0);
   wrapper.unmount();
 });
