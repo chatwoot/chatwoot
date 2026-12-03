@@ -20,12 +20,24 @@ RSpec.describe SearchIndexing::ConversationSearchQuery do
     expect(body[:sort]).to eq([{ _score: :desc }, { conversation_id: :desc }])
     expect(body[:query][:bool][:should]).to eq([
                                                  { bool: { filter: { term: { _index: Conversation.search_index.name } },
-                                                           must: { multi_match: { query: 'renewal', fields: %w[display_id_text mail_subject],
-                                                                                  type: 'phrase' } } } },
+                                                           should: [{ multi_match: { query: 'renewal', fields: %w[display_id_text mail_subject],
+                                                                                     type: 'phrase' } }], minimum_should_match: 1 } },
                                                  { bool: { filter: { term: { _index: 'messages_test' } }, must: message_query } }
                                                ])
     expect(Searchkick).to have_received(:search).with('renewal', model: Message, fields: described_class::MESSAGE_FIELDS,
                                                                  where: { created_at: { gte: since } })
+  end
+
+  %w[1 12].each do |display_id|
+    it "matches display ID #{display_id} without relying on trigram analysis" do
+      body = described_class.new(account, display_id, [42], since).body
+      conversation_query = body[:query][:bool][:should].first[:bool]
+
+      expect(conversation_query[:filter]).to eq(term: { _index: Conversation.search_index.name })
+      expect(conversation_query[:minimum_should_match]).to eq(1)
+      expect(conversation_query[:should]).to include(term: { display_id: display_id.to_i })
+      expect(body[:query][:bool][:filter]).to eq([{ term: { account_id: account.id } }, { terms: { inbox_id: [42] } }])
+    end
   end
 
   it 'counts matching messages for only the selected candidates, tenant, inboxes and message time window' do

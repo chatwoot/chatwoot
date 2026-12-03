@@ -37,9 +37,13 @@ class SearchIndexing::ConversationSearchQuery
   end
 
   def conversation_query
+    matches = [{ multi_match: { query: @query, fields: %w[display_id_text mail_subject], type: 'phrase' } }]
+    # One- and two-digit IDs produce no tokens in the trigram analyzer.
+    matches << { term: { display_id: @query.to_i } } if @query.match?(/\A\d{1,2}\z/)
+
     { bool: {
       filter: { term: { _index: Conversation.search_index.name } },
-      must: { multi_match: { query: @query, fields: %w[display_id_text mail_subject], type: 'phrase' } }
+      should: matches, minimum_should_match: 1
     } }
   end
 

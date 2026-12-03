@@ -337,24 +337,22 @@ const loadConversationPage = async page => {
 };
 
 const loadMore = async () => {
-  if (
-    selectedTab.value === 'conversations' &&
-    uiFlags.value.conversation.ranked
-  ) {
-    conversationCursors.value[pages.value.conversations + 1] =
-      uiFlags.value.conversation.nextCursor;
+  if (isFetchingAny.value || selectedTab.value === 'all') return;
+
+  if (selectedTab.value === 'conversations') {
+    if (uiFlags.value.conversation.ranked) {
+      conversationCursors.value[pages.value.conversations + 1] =
+        uiFlags.value.conversation.nextCursor;
+    }
     await loadConversationPage(pages.value.conversations + 1);
     return;
   }
 
   const SEARCH_ACTIONS = {
     contacts: 'conversationSearch/contactSearch',
-    conversations: 'conversationSearch/conversationSearch',
     messages: 'conversationSearch/messageSearch',
     articles: 'conversationSearch/articleSearch',
   };
-
-  if (uiFlags.value.isFetching || selectedTab.value === 'all') return;
 
   const tab = selectedTab.value;
   pages.value[tab] += 1;
@@ -376,7 +374,6 @@ const onTabChange = tab => {
 };
 
 onMounted(() => {
-  store.dispatch('conversationSearch/clearSearchResults');
   store.dispatch('agents/get');
 });
 
@@ -393,6 +390,8 @@ watch(
     );
     if (route.query.q) {
       onSearch(route.query.q);
+    } else {
+      clearSearchResult();
     }
   },
   { immediate: true }
