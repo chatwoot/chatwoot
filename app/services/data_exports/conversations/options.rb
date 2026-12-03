@@ -2,7 +2,7 @@ class DataExports::Conversations::Options
   VERSION = 1
   REQUIRED_COLUMN = 'conversation_display_id'.freeze
   DEFAULT_COLUMNS = %w[conversation_display_id created_at inbox_name assignee_name status].freeze
-  COLUMNS = %w[conversation_display_id conversation_id created_at last_activity_at last_resolved_at inbox_name team_name assignee_name contact_name
+  COLUMNS = %w[conversation_display_id created_at last_activity_at last_resolved_at inbox_name team_name assignee_name contact_name
                status priority labels contact_id channel contact_phone_number contact_email contact_country first_reply_at first_response_time_seconds
                resolution_time_seconds avg_next_response_time_seconds].freeze
   KEYS = %w[data_type columns filters include_message_history].freeze
