@@ -621,11 +621,7 @@
     "CONVERSATION_COUNT": "{done} of {total} conversations",
     "CANCEL": "Cancel",
     "MOVE_UP": "Move {column} up",
-    "MOVE_DOWN": "Move {column} down",
-    "REMOVE_COLUMN": "Remove {column}",
-    "CHOICE_COUNT": "{field} ({count})",
-    "FIND_CHOICE": "Search {field}",
-    "NO_CHOICES": "No matches"
+    "MOVE_DOWN": "Move {column} down"
   },
   "CAPTAIN_SETTINGS": {
     "TITLE": "Captain Settings",
