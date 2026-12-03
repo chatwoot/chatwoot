@@ -10,6 +10,34 @@ RSpec.describe 'Conversation data exports', type: :request do
 
   before { account.enable_features!('reports') }
 
+  %w[last_activity_at resolved_at].each do |filter|
+    it "rejects #{filter} as a filter for new previews and exports" do
+      body = options.merge(filters: { filter => { gte: 1.day.ago.utc.iso8601 } })
+      [path, "#{path}/preview"].each do |url|
+        post url, params: body, headers: headers, as: :json
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body.fetch('message')).to include(filter)
+        expect(response).not_to conform_request_schema
+      end
+      expect(account.data_exports).to be_empty
+    end
+  end
+
+  it 'keeps activity and resolution timestamps selectable as export columns' do
+    conversation = create(:conversation, account: account)
+    event = account.reporting_events.create!(conversation: conversation, name: 'conversation_resolved', value: 1, event_end_time: 1.minute.ago)
+    selected = %w[conversation_display_id last_activity_at last_resolved_at]
+    body = options.merge(columns: selected, filters: { created_at: { gte: 1.day.ago.utc.iso8601 } })
+    post "#{path}/preview", params: body, headers: headers, as: :json
+    expect(response).to have_http_status(:ok)
+    row = response.parsed_body.fetch('rows').sole
+    expect(row.values_at(*selected)).to eq([conversation.reload.display_id, conversation.last_activity_at.utc.iso8601(6),
+                                            event.event_end_time.utc.iso8601(6)])
+    post path, params: body, headers: headers, as: :json
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body.dig('export_options', 'columns')).to eq(selected)
+  end
+
   it 'previews the five newest matches without creating an entry or returning a transcript' do
     records = create_list(:conversation, 6, account: account)
     create(:conversation, priority: :high, account: account)
@@ -121,6 +149,29 @@ RSpec.describe 'Conversation data exports', type: :request do
       account.inboxes.destroy_all
       account.destroy!
       admin.destroy!
+    end
+
+    it 'retries an existing export with its original resolution and last activity filters' do
+      recent = 1.hour.ago
+      matched = create(:conversation, account: account, last_activity_at: recent)
+      inactive = create(:conversation, account: account, last_activity_at: 3.days.ago)
+      create(:conversation, account: account, last_activity_at: recent)
+      [matched, inactive].each do |conversation|
+        account.reporting_events.create!(conversation: conversation, name: 'conversation_resolved', value: 1, event_end_time: recent)
+      end
+      bounds = { 'gte' => 1.day.ago.utc.iso8601 }
+      saved = { 'schema_version' => 1, 'columns' => ['conversation_display_id'], 'include_message_history' => false,
+                'filters' => { 'resolved_at' => bounds, 'last_activity_at' => bounds } }
+      entry = account.data_exports.create!(name: 'Saved selection', data_type: 'conversations', initiated_by: admin,
+                                           status: :failed, completed_at: recent, export_options: saved)
+      perform_enqueued_jobs(only: DataExports::ConversationsJob) do
+        post "#{path}/#{entry.id}/retry", headers: headers, as: :json
+      end
+      expect(response).to have_http_status(:ok)
+      expect(entry.reload).to be_completed
+      expect(entry.export_options).to eq(saved)
+      rows = CSV.parse(entry.export_file.download.delete_prefix("\uFEFF".b), headers: true)
+      expect(rows.map { |row| row['conversation_display_id'] }).to eq([matched.reload.display_id.to_s])
     end
 
     it 'selects matches at job execution and publishes a downloadable CSV' do
