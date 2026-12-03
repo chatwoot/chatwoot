@@ -23,7 +23,6 @@ class ContactIdentity::Strategies::JwtStrategy < ContactIdentity::Strategies::Ba
   def verified_claims
     token = params[:identity_token]
     return unless token.is_a?(String)
-    return if signing_secrets.empty?
 
     # The token does not name its key, so it is valid when any key of the inbox signed it.
     claims, _header = JWT.decode(token, signing_secrets, true, algorithm: ALGORITHM)

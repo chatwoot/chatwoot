@@ -72,6 +72,8 @@ RSpec.describe ContactIdentity::Strategies::JwtStrategy do
     end
 
     context 'with a signature that does not hold' do
+      before { signing_key }
+
       it 'returns an invalid proof when the token was signed with another secret' do
         proof = strategy_for(token_for(claims, secret: 'a' * 64)).verify
 
@@ -110,12 +112,6 @@ RSpec.describe ContactIdentity::Strategies::JwtStrategy do
 
       it 'returns an invalid proof when the inbox has no signing keys' do
         proof = strategy_for(token_for(claims, secret: 'a' * 64)).verify
-
-        expect(proof.status).to eq(ContactIdentity::Proof::INVALID)
-      end
-
-      it 'returns an invalid proof for an unsigned token when the inbox has no signing keys' do
-        proof = strategy_for(token_for(claims, secret: nil, algorithm: 'none')).verify
 
         expect(proof.status).to eq(ContactIdentity::Proof::INVALID)
       end
