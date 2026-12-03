@@ -4,13 +4,13 @@ RSpec.describe DataExports::Conversations::Selection do
   let(:account) { create(:account) }
   let(:conversation) { create(:conversation, account: account) }
   let(:options) { { 'data_type' => 'conversations', 'filters' => filters } }
-  let(:filters) { { 'resolved_at' => { 'gte' => 1.day.ago.utc.iso8601 } } }
+  let(:filters) { { 'created_at' => { 'gte' => 1.day.ago.utc.iso8601 } } }
 
-  it 'selects a reopened conversation once for multiple qualifying resolutions' do
+  it 'selects a reopened conversation once for multiple qualifying resolutions on a saved export' do
     2.times do
       account.reporting_events.create!(conversation: conversation, name: 'conversation_resolved', value: 1, event_end_time: Time.current)
     end
-    selection = described_class.new(account: account, filters: filters)
+    selection = described_class.new(account: account, filters: { 'resolved_at' => { 'gte' => 1.day.ago.utc.iso8601 } })
     expect(selection.scope.pluck(:id)).to eq([conversation.id])
   end
 

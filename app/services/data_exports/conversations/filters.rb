@@ -1,5 +1,4 @@
 class DataExports::Conversations::Filters
-  DATES = %w[created_at last_activity_at resolved_at].freeze
   ASSOCIATIONS = { 'inbox_ids' => :inboxes, 'team_ids' => :teams, 'assignee_ids' => :users, 'label_ids' => :labels }.freeze
   OPTIONAL = %w[team_ids assignee_ids label_ids priorities].freeze
 
@@ -21,7 +20,7 @@ class DataExports::Conversations::Filters
   private
 
   def valid_filter?(key, values)
-    return valid_range?(values) if DATES.include?(key)
+    return valid_range?(values) if key == 'created_at'
     return false unless valid_choices?(key, values)
 
     choices = values.compact
