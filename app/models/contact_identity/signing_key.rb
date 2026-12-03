@@ -40,6 +40,9 @@ class ContactIdentity::SigningKey < ApplicationRecord
 
   def inbox_has_room_for_key
     return if inbox.blank?
+
+    # Two creates at the same time could both see room. Locking the inbox row makes the second one wait for the first.
+    Inbox.lock.find(inbox.id)
     return if inbox.contact_identity_signing_keys.count < MAX_KEYS_PER_INBOX
 
     errors.add(:base, I18n.t('errors.contact_identity.signing_key.limit_reached', limit: MAX_KEYS_PER_INBOX))

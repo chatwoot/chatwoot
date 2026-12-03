@@ -34,4 +34,16 @@ RSpec.describe ContactIdentity::SigningKey do
 
     expect(described_class.new(inbox: inbox)).to be_valid
   end
+
+  it 'locks the inbox before it counts the keys, so a second create waits for the first' do
+    queries = []
+    collect = ->(*, payload) { queries << payload[:sql] }
+
+    ActiveSupport::Notifications.subscribed(collect, 'sql.active_record') { described_class.create!(inbox: inbox) }
+
+    lock = queries.index { |sql| sql.include?('FROM "inboxes"') && sql.include?('FOR UPDATE') }
+    count = queries.index { |sql| sql.include?('COUNT(') && sql.include?('"contact_identity_signing_keys"') }
+    expect(lock).not_to be_nil
+    expect(lock).to be < count
+  end
 end
