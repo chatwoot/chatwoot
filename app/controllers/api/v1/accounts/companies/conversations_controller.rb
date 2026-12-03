@@ -4,7 +4,7 @@ class Api::V1::Accounts::Companies::ConversationsController < Api::V1::Accounts:
 
   def index
     conversations = Conversations::SortService.apply(company_conversations, params[:sort_by], account: Current.account)
-                                              .includes(:assignee, :contact, :inbox, :taggings)
+                                              .includes({ assignee: :account_users }, :contact, :inbox, :taggings)
                                               .preload(ai_assignee: { avatar_attachment: [:blob] })
                                               .page(params[:page] || 1)
     @conversations = Conversations::ListPayloadLoader.new(conversations).perform
