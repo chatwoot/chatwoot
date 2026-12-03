@@ -69,7 +69,7 @@ const hasFormatting = (content, type) =>
     ({ pattern }) => content.search(pattern) !== -1
   );
 
-const canSendFile = (file, channel) => {
+export const canSendFile = (file, channel) => {
   if (!file.signed_id) return false;
 
   const upload = {

@@ -12,9 +12,16 @@ const pdf = {
   content_type: 'application/pdf',
 };
 
+const image = {
+  signed_id: 'signed-image',
+  filename: 'chart.png',
+  content_type: 'image/png',
+};
+
 const mountPicker = ({
   searchKey = '',
   contactName = 'Jane Doe',
+  channelType = '',
   files,
 } = {}) => {
   const store = createStore({
@@ -34,7 +41,11 @@ const mountPicker = ({
   });
 
   return mount(CannedResponse, {
-    props: { searchKey, variables: { 'contact.name': contactName } },
+    props: {
+      searchKey,
+      channelType,
+      variables: { 'contact.name': contactName },
+    },
     global: {
       plugins: [store, [VueDOMPurifyHTML, domPurifyConfig]],
       stubs: { teleport: true },
@@ -81,6 +92,15 @@ describe('CannedResponse', () => {
 
     expect(fileList(mountPicker({ files: [pdf] })).text()).toBe('guide.pdf');
     expect(fileList(mountPicker({ files: [] })).exists()).toBe(false);
+  });
+
+  it('shows only the files the channel can take', () => {
+    const onLine = files =>
+      mountPicker({ files, channelType: 'Channel::Line' });
+
+    expect(onLine([pdf, image]).find('.prose + ul').text()).toBe('chart.png');
+    expect(onLine([pdf]).find('.prose + ul').exists()).toBe(false);
+    expect(onLine([pdf]).find('.i-lucide-paperclip').exists()).toBe(false);
   });
 
   it.each(['', 'hello'])(

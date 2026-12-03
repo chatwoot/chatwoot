@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { picoSearch } from '@chatwoot/pico-search';
 import { getFileInfo } from '@chatwoot/utils';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
+import { canSendFile } from 'dashboard/helper/cannedResponseHelper';
 import {
   resolveVariablesInMessage,
   stripUnsupportedFormatting,
@@ -30,6 +31,14 @@ const props = defineProps({
   schema: {
     type: Object,
     default: null,
+  },
+  channelType: {
+    type: String,
+    default: '',
+  },
+  medium: {
+    type: String,
+    default: '',
   },
 });
 
@@ -89,6 +98,13 @@ const records = computed(() =>
       id,
       content,
       files,
+      // Insertion drops the files the channel cannot take, so the picker hides them too
+      sendableFiles: (files ?? []).filter(file =>
+        canSendFile(file, {
+          channelType: props.channelType,
+          medium: props.medium,
+        })
+      ),
       shortCode,
       plainText,
       searchShortCode: normalizeForSearch(shortCode),
@@ -111,6 +127,7 @@ const items = computed(() =>
     id: record.id,
     content: record.content,
     files: record.files,
+    sendableFiles: record.sendableFiles,
     label: `/${record.shortCode}`,
     title: highlightMatches(`/${record.shortCode}`),
     subtitle: highlightMatches(buildSnippet(record.plainText)),
@@ -140,7 +157,7 @@ onMounted(() => store.dispatch('getCannedResponse'));
   >
     <template #trailing="{ item }">
       <Icon
-        v-if="item.files?.length"
+        v-if="item.sendableFiles.length"
         icon="i-lucide-paperclip"
         class="flex-shrink-0 size-3.5 ms-auto text-n-slate-10"
       />
@@ -151,7 +168,7 @@ onMounted(() => store.dispatch('getCannedResponse'));
         class="px-4 py-3 prose prose-bubble !max-w-none prose-a:text-n-brand"
       />
       <ul
-        v-if="item?.files?.length"
+        v-if="item?.sendableFiles.length"
         class="sticky bottom-0 flex gap-1.5 px-4 py-2 m-0 list-none bg-n-alpha-3 backdrop-blur-sm"
         :class="
           isStacked
@@ -160,7 +177,7 @@ onMounted(() => store.dispatch('getCannedResponse'));
         "
       >
         <li
-          v-for="file in item.files"
+          v-for="file in item.sendableFiles"
           :key="file.signed_id"
           class="flex items-center h-6 gap-1.5 px-2 rounded-md min-w-24 bg-n-alpha-2"
           :title="file.filename"
