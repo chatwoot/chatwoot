@@ -10,6 +10,15 @@ RSpec.describe 'Conversation data exports', type: :request do
 
   before { account.enable_features!('reports') }
 
+  it 'rejects the internal conversation ID as a column for new previews and exports' do
+    [path, "#{path}/preview"].each do |url|
+      post url, params: options.merge(columns: %w[conversation_display_id conversation_id]), headers: headers, as: :json
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).not_to conform_request_schema
+    end
+    expect(account.data_exports).to be_empty
+  end
+
   %w[last_activity_at resolved_at].each do |filter|
     it "rejects #{filter} as a filter for new previews and exports" do
       body = options.merge(filters: { filter => { gte: 1.day.ago.utc.iso8601 } })
@@ -184,6 +193,7 @@ RSpec.describe 'Conversation data exports', type: :request do
       end
       expect(entry.reload).to be_completed
       rows = CSV.parse(entry.export_file.download.delete_prefix("\uFEFF".b), headers: true)
+      expect(rows.headers).not_to include('conversation_id')
       expect(rows.map { |row| row['conversation_display_id'] }).to eq([conversation.reload.display_id.to_s])
       get "#{path}/#{entry.id}/download", headers: headers
       expect(response.parsed_body.fetch('download_url')).to include('/rails/active_storage/disk/')

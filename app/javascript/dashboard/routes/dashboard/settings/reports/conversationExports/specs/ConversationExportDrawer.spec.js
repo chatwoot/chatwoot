@@ -225,6 +225,36 @@ describe('Conversation export drawer', () => {
     wrapper.unmount();
   });
 
+  it('uses the same contact field names in the picker and preview', async () => {
+    const wrapper = mountDrawer(
+      vi.fn().mockResolvedValue({ rows: [{ conversation_display_id: 9 }] })
+    );
+    const picker = wrapper.getComponent({ name: 'ExportColumns' });
+    const contacts = picker
+      .props('options')
+      .filter(({ value }) => value.startsWith('contact_'));
+    const labels = contacts.map(({ label }) => label);
+    expect(labels).toEqual(
+      expect.arrayContaining([
+        'Contact ID',
+        'Contact name',
+        'Contact phone',
+        'Contact email',
+        'Contact country',
+      ])
+    );
+    picker.vm.$emit(
+      'update:modelValue',
+      contacts.map(({ value }) => value)
+    );
+    await flushPromises();
+    expect(wrapper.findAll('th').map(header => header.text())).toEqual([
+      'Conversation display ID',
+      ...labels,
+    ]);
+    wrapper.unmount();
+  });
+
   it('removes a selected Enterprise column if entitlement changes while open', async () => {
     const preview = vi.fn().mockResolvedValue({ rows: [] });
     const wrapper = mountDrawer(preview);
