@@ -86,6 +86,89 @@ describe('#MessageFormatter', () => {
     });
   });
 
+  describe('image sizing query params', () => {
+    it('sets width from cw_image_width', () => {
+      const message = '![](https://chatwoot.com/a.png?cw_image_width=300px)';
+      expect(new MessageFormatter(message).formattedMessage).toContain(
+        'style="width: 300px; max-width: 100%; height: auto;"'
+      );
+    });
+
+    it('prefers cw_image_width over cw_image_height', () => {
+      const message =
+        '![](https://chatwoot.com/a.png?cw_image_height=24px&cw_image_width=300px)';
+      expect(new MessageFormatter(message).formattedMessage).toContain(
+        'style="width: 300px; max-width: 100%; height: auto;"'
+      );
+    });
+
+    it('accepts the bounds of the allowed range', () => {
+      expect(
+        new MessageFormatter(
+          '![](https://chatwoot.com/a.png?cw_image_width=1px)'
+        ).formattedMessage
+      ).toContain('style="width: 1px;');
+      expect(
+        new MessageFormatter(
+          '![](https://chatwoot.com/a.png?cw_image_height=2000px)'
+        ).formattedMessage
+      ).toContain('style="height: 2000px;"');
+    });
+
+    it.each([
+      ['0px'],
+      ['2001px'],
+      ['99999px'],
+      ['100%25'],
+      ['10em'],
+      ['300'],
+      ['-5px'],
+      ['1.5px'],
+      ['auto'],
+      ['1px%20!important%3B%20position%3Afixed%3B%20inset%3A0'],
+      ['1px%3Bposition%3Afixed'],
+    ])('ignores cw_image_width=%s', value => {
+      const message = `![](https://chatwoot.com/a.png?cw_image_width=${value})`;
+      expect(new MessageFormatter(message).formattedMessage).not.toContain(
+        'style='
+      );
+    });
+
+    it.each([['0px'], ['2001px'], ['50vh'], ['24px%3B%20position%3Afixed']])(
+      'ignores cw_image_height=%s',
+      value => {
+        const message = `![](https://chatwoot.com/a.png?cw_image_height=${value})`;
+        expect(new MessageFormatter(message).formattedMessage).not.toContain(
+          'style='
+        );
+      }
+    );
+
+    it('falls back to a valid height when the width is ignored', () => {
+      const message =
+        '![](https://chatwoot.com/a.png?cw_image_width=1px%3Bposition%3Afixed&cw_image_height=48px)';
+      expect(new MessageFormatter(message).formattedMessage).toContain(
+        'style="height: 48px;"'
+      );
+    });
+
+    it('sets sizing for relative image URLs', () => {
+      const message = '![](/uploads/a.png?cw_image_height=24px)';
+      expect(new MessageFormatter(message).formattedMessage).toMatch(
+        '<p><img src="/uploads/a.png?cw_image_height=24px" alt="" style="height: 24px;" /></p>'
+      );
+    });
+
+    it.each([['a.png'], ['/uploads/a.png'], ['http://[']])(
+      'renders %s without throwing',
+      src => {
+        const formatter = new MessageFormatter(`Before ![](${src}) after`);
+        expect(() => formatter.formattedMessage).not.toThrow();
+        expect(formatter.formattedMessage).toContain('Before');
+      }
+    );
+  });
+
   describe('#disableImageRendering', () => {
     it('omits nested and reference images with relative URLs', () => {
       const message = `Before ![nested [alt]](/relative.png)

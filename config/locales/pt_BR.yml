@@ -93,6 +93,8 @@ pt_BR:
     sessions:
       cannot_revoke_current: Você não pode revogar a sessão atual.
   errors:
+    installation_config:
+      invalid_dpa_signing_url: 'A URL para assinar o DPA deve ser um link HTTPS para %{host}.'
     bandwidth:
       token_request_failed: "Não foi possível acessar o serviço de autenticação da Bandwidth. Por favor, tente novamente mais tarde."
       invalid_configuration: 'Informe um ID de conta, um ID de aplicativo, um ID de cliente e um segredo de cliente válidos da Bandwidth.'
@@ -156,6 +158,12 @@ pt_BR:
       feature_not_enabled: SAML não está habilitado para esta conta
       sso_not_enabled: O SSO via SAML não está habilitado para esta instalação
       multi_account_invitation_not_allowed: Usuários associados a outra conta não podem ser adicionados enquanto o SAML estiver habilitado
+      saml_user_invitation_not_allowed: Este usuário entra com SAML por outra conta e não pode ser adicionado a esta conta
+    csat_survey:
+      expired:
+        one: 'Você não pode alterar sua avaliação após %{count} dia'
+        other: 'Você não pode alterar sua avaliação após %{count} dias'
+      invalid_response_window: 'O prazo de resposta deve ser um número inteiro positivo de dias'
     conversations:
       anonymous_caller_reply: 'Não é possível enviar mensagens porque o número de telefone de quem está ligando não está disponível.'
       resolved: A conversa está resolvida e não aceita novas mensagens
@@ -233,12 +241,17 @@ pt_BR:
         already_accepted: 'Chamada já aceita por outro agente'
         no_recording: 'Nenhum arquivo de gravação fornecido'
         recording_disabled: 'A gravação de chamadas está desabilitada para esta caixa de entrada'
-        no_message: 'A chamada não possui mensagem associada'
         sdp_offer_required: 'sdp_offer é obrigatório'
         contact_phone_required: 'Número de telefone do contato é obrigatório'
         permission_request_failed: 'Falha ao enviar solicitação de permissão de chamada'
+        permission_window_closed: "Este contato ainda não autorizou chamadas e não enviou nenhuma mensagem nas últimas 24 horas. Para pedir permissão para ligar, envie primeiro um modelo de mensagem."
+    dialogflow:
+      invalid_credentials: 'Insira uma chave JSON de uma conta de serviço do Google Cloud para o Dialogflow.'
+      invalid_region: 'Selecione uma região compatível com o Dialogflow.'
     google_translate:
       invalid_credentials: 'Esta chave do Google Cloud não está funcionando. Verifique o ID do projeto e o arquivo da chave e tente novamente.'
+    leadsquared:
+      invalid_endpoint_url: 'A URL do endpoint deve ser uma URL da API do LeadSquared.'
     openai:
       invalid_api_key: 'A chave da API da OpenAI é inválida ou revogada. Por favor, verifique sua chave no seu painel da OpenAI.'
     inboxes:
@@ -249,6 +262,8 @@ pt_BR:
         host_unreachable_error: Servidor inacessível, por favor, verifique o endereço e a porta de IMAP e tente novamente.
         connection_timed_out_error: Tempo esgotado de conexão para %{address}:%{port}
         connection_closed_error: Conexão fechada.
+        connection_error: Não foi possível conectar ao servidor IMAP. Confira o endereço e a porta do servidor IMAP.
+        ssl_error: Erro de SSL/TLS. Por favor, verifique suas configurações de criptografia.
       smtp:
         authentication_error: Autenticação SMTP falhou. Por favor, verifique suas credenciais de acesso.
         connection_error: Não foi possível conectar ao servidor SMTP. Por favor, verifique o endereço do servidor e a porta.
@@ -382,15 +397,6 @@ pt_BR:
   conversations:
     captain:
       handoff: 'Transferindo para que outro agente dê assistência.'
-    unverified_contact_match:
-      note: |-
-        Este visitante informou dados de contato que pertencem a um contato existente. Como não foi possível verificar a identidade do visitante, a conversa não foi vinculada a esse contato e os dados não foram salvos.
-
-        %{matches}
-
-        Se você confirmar que o visitante é a mesma pessoa, mescle os contatos no painel de contato.
-      email: '- E-mail: `%{value}`, corresponde a [`%{contact_name}`](%{contact_url})'
-      phone_number: '- Telefone: `%{value}`, corresponde a [`%{contact_name}`](%{contact_url})'
     messages:
       instagram_story_content: '%{story_sender} mencionou você na conversa: '
       instagram_deleted_story_content: Este Story não está mais disponível.
@@ -563,7 +569,7 @@ pt_BR:
     copilot_message_required: A mensagem é obrigatória
     copilot_error: 'Conecte com um assistente a esta caixa de entrada para usar Copilot'
     copilot_limit: 'Você está sem créditos de Copilot. Pode comprar mais créditos na seção de faturamento.'
-    copilot_disabled: 'Copilot is not available on this account.'
+    copilot_disabled: 'O Copilot não está disponível nesta conta.'
     upgrade: 'Atualize seu plano para habilitar o Captain AI'
     disabled: 'O Captain AI está desativado para esta conta.'
     api_key_missing: 'A chave de API do Captain AI não está configurada.'
@@ -594,6 +600,7 @@ pt_BR:
         display: 'Preparando os resultados'
         get_report: 'Lendo os relatórios'
         get_account_directory: 'Consultando agentes, caixas de entrada e times'
+        search_chatwoot_docs: 'Pesquisando na documentação do Chatwoot'
     documents:
       limit_exceeded: 'Limite de documento excedido'
       pdf_format_error: 'Deve ser um arquivo PDF'
@@ -679,7 +686,7 @@ pt_BR:
       results_for: "Resultados da pesquisa para '%{query}'"
       no_results: "Nenhum resultado encontrado para '%{query}'"
       found_results:
-        one: Um resultado encontrado
+        one: 'Encontrado %{count} resultado'
         other: 'Encontrados %{count} resultados'
       submit: Pesquisar
     toc_header: 'Nesta página'
@@ -894,6 +901,7 @@ pt_BR:
         editor: 'Editores'
         assistant: 'Assistente'
         copilot_workflows: 'Copilot'
+        scenario_tool_suggestion: 'Sugestões de ferramentas para o cenário'
         document_faq_generation: 'Geração de FAQs para documentos'
         conversation_faq_generation: 'Geração de FAQs para conversas'
         conversation_faq_matching: 'Correspondência de FAQs da conversa'
