@@ -165,7 +165,7 @@ the account after reenabling to catch up. No account completion marker is writte
 ## Conversation filters
 
 The filter PR adds status, priority and assignment/team fields to the document.
-Run `bundle exec rails search:setup_conversations` to apply additive mappings, then
+Deployment preparation automatically applies the additive mappings; then
 reindex accounts to populate the additional fields. Filtering starts using the index
 for supported requests as soon as the PR is deployed and the account flag is on;
 there is no mapping-version or backfill-completion gate. Until populated, filters
