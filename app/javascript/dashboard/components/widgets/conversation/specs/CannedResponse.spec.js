@@ -6,6 +6,12 @@ import CannedResponse from '../CannedResponse.vue';
 
 const markup = '<form><input name=field></form><img src=x>';
 
+const pdf = {
+  signed_id: 'signed-pdf',
+  filename: 'guide.pdf',
+  content_type: 'application/pdf',
+};
+
 const mountPicker = ({
   searchKey = '',
   contactName = 'Jane Doe',
@@ -54,14 +60,27 @@ describe('CannedResponse', () => {
   });
 
   it('hands over the response with its files when it is selected', async () => {
-    const files = [{ signed_id: 'signed-pdf', filename: 'guide.pdf' }];
-    const wrapper = mountPicker({ files });
+    const wrapper = mountPicker({ files: [pdf] });
 
     await listItem(wrapper).trigger('click');
 
     expect(wrapper.emitted('replace')).toEqual([
-      ['Hello {{contact.name}}, thanks for writing in.', files],
+      ['Hello {{contact.name}}, thanks for writing in.', [pdf]],
     ]);
+  });
+
+  it('marks a response that has files', () => {
+    const marker = wrapper => listItem(wrapper).find('.i-lucide-paperclip');
+
+    expect(marker(mountPicker({ files: [pdf] })).exists()).toBe(true);
+    expect(marker(mountPicker({ files: [] })).exists()).toBe(false);
+  });
+
+  it('lists the files of the highlighted response under its preview', () => {
+    const fileList = wrapper => wrapper.find('.prose + ul');
+
+    expect(fileList(mountPicker({ files: [pdf] })).text()).toBe('guide.pdf');
+    expect(fileList(mountPicker({ files: [] })).exists()).toBe(false);
   });
 
   it.each(['', 'hello'])(

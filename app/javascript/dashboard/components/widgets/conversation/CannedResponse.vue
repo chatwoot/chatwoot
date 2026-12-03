@@ -2,6 +2,7 @@
 import { computed, ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { picoSearch } from '@chatwoot/pico-search';
+import { getFileInfo } from '@chatwoot/utils';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import {
   resolveVariablesInMessage,
@@ -9,6 +10,8 @@ import {
 } from 'dashboard/helper/editorHelper';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
 import { escapeHtml } from 'shared/helpers/HTMLSanitizer';
+import FileIcon from 'dashboard/components-next/icon/FileIcon.vue';
+import Icon from 'dashboard/components-next/icon/Icon.vue';
 import CaretAnchoredPicker from 'dashboard/components-next/preview-picker/CaretAnchoredPicker.vue';
 
 const props = defineProps({
@@ -135,11 +138,48 @@ onMounted(() => store.dispatch('getCannedResponse'));
     @close="emit('close')"
     @remove-trigger="emit('removeTrigger')"
   >
-    <template #preview="{ item }">
+    <template #trailing="{ item }">
+      <Icon
+        v-if="item.files?.length"
+        icon="i-lucide-paperclip"
+        class="flex-shrink-0 size-3.5 ms-auto text-n-slate-10"
+      />
+    </template>
+    <template #preview="{ item, isStacked }">
       <div
         v-dompurify-html="formatMessage(resolveContent(item?.content || ''))"
         class="px-4 py-3 prose prose-bubble !max-w-none prose-a:text-n-brand"
       />
+      <ul
+        v-if="item?.files?.length"
+        class="sticky bottom-0 flex gap-1.5 px-4 py-2 m-0 list-none bg-n-alpha-3 backdrop-blur-sm"
+        :class="
+          isStacked
+            ? 'overflow-x-auto no-scrollbar'
+            : 'flex-wrap overflow-y-auto max-h-[calc(100%-4rem)]'
+        "
+      >
+        <li
+          v-for="file in item.files"
+          :key="file.signed_id"
+          class="flex items-center h-6 gap-1.5 px-2 rounded-md min-w-24 bg-n-alpha-2"
+          :title="file.filename"
+        >
+          <Icon
+            v-if="file.content_type.startsWith('image/')"
+            icon="i-lucide-image"
+            class="flex-shrink-0 size-3.5 text-n-slate-11"
+          />
+          <FileIcon
+            v-else
+            :file-type="getFileInfo(file.filename).type"
+            class="flex-shrink-0 size-3.5"
+          />
+          <span class="truncate max-w-40 text-label-small text-n-slate-12">
+            {{ file.filename }}
+          </span>
+        </li>
+      </ul>
     </template>
   </CaretAnchoredPicker>
 </template>
