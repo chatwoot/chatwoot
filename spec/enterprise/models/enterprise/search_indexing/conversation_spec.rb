@@ -156,7 +156,7 @@ RSpec.describe Enterprise::SearchIndexing::Conversation do
   it 'does not reindex conversations for contact CSV updates' do
     conversation = create(:conversation, account: account)
     reindex_queue.clear
-    DataImports::Csv::ContactWriter.new(account, { 'email' => conversation.contact.email, 'name' => 'Imported name' }).perform
+    DataImports::Csv::ContactWriter.new(account).perform({ 'email' => conversation.contact.email, 'name' => 'Imported name' })
     expect(conversation.contact.reload.name).to eq('Imported name')
     expect(reindex_queue.length).to eq(0)
   end
