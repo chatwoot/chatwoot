@@ -97,6 +97,7 @@ const props = defineProps({
   channelType: { type: String, default: '' },
   conversationId: { type: Number, default: null },
   medium: { type: String, default: '' },
+  cannedFilesChannel: { type: Object, default: null },
   focusOnMount: { type: Boolean, default: true },
   // Global INSERT_INTO_RICH_EDITOR bus events (Copilot "Use this", article
   // links) are meant for the conversation reply editor only — other mounted
@@ -1040,8 +1041,7 @@ useEmitter(BUS_EVENTS.INSERT_INTO_RICH_EDITOR, content => {
       :search-key="cannedSearchKey"
       :variables="variables"
       :schema="editorSchema"
-      :channel-type="channelType"
-      :medium="medium"
+      :canned-files-channel="cannedFilesChannel"
       @close="dismissCannedResponses"
       @remove-trigger="removeSuggestionTrigger"
       @replace="onSelectCannedResponse"

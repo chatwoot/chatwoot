@@ -21,7 +21,7 @@ const image = {
 const mountPicker = ({
   searchKey = '',
   contactName = 'Jane Doe',
-  channelType = '',
+  cannedFilesChannel = { channelType: 'Channel::WebWidget' },
   files,
 } = {}) => {
   const store = createStore({
@@ -43,7 +43,7 @@ const mountPicker = ({
   return mount(CannedResponse, {
     props: {
       searchKey,
-      channelType,
+      cannedFilesChannel,
       variables: { 'contact.name': contactName },
     },
     global: {
@@ -96,11 +96,21 @@ describe('CannedResponse', () => {
 
   it('shows only the files the channel can take', () => {
     const onLine = files =>
-      mountPicker({ files, channelType: 'Channel::Line' });
+      mountPicker({
+        files,
+        cannedFilesChannel: { channelType: 'Channel::Line' },
+      });
 
     expect(onLine([pdf, image]).find('.prose + ul').text()).toBe('chart.png');
     expect(onLine([pdf]).find('.prose + ul').exists()).toBe(false);
     expect(onLine([pdf]).find('.i-lucide-paperclip').exists()).toBe(false);
+  });
+
+  it('shows no files when the editor does not attach them', () => {
+    const wrapper = mountPicker({ files: [pdf], cannedFilesChannel: null });
+
+    expect(wrapper.find('.prose + ul').exists()).toBe(false);
+    expect(wrapper.find('.i-lucide-paperclip').exists()).toBe(false);
   });
 
   it.each(['', 'hello'])(

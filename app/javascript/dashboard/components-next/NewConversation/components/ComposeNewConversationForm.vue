@@ -101,6 +101,13 @@ const inboxChannelType = computed(() => props.targetInbox?.channelType || '');
 
 const inboxMedium = computed(() => props.targetInbox?.medium || '');
 
+// This form takes attachments on these inboxes only
+const cannedFilesChannel = computed(() =>
+  inboxTypes.value.isEmailOrWebWidget
+    ? { channelType: inboxChannelType.value }
+    : null
+);
+
 const voiceCallEnabled = computed(() => isVoiceCallEnabled(props.targetInbox));
 
 const effectiveChannelType = computed(() =>
@@ -279,11 +286,12 @@ const handleAttachFile = files => {
 };
 
 const attachCannedFiles = response => {
-  if (!inboxTypes.value.isEmailOrWebWidget) return;
+  if (!cannedFilesChannel.value) return;
 
-  const { attachments } = adaptCannedResponse(response, {
-    channelType: inboxChannelType.value,
-  });
+  const { attachments } = adaptCannedResponse(
+    response,
+    cannedFilesChannel.value
+  );
   state.attachedFiles = [
     ...state.attachedFiles,
     ...attachments.map(file => ({
@@ -435,6 +443,7 @@ useKeyboardEvents({
         :has-errors="validationStates.isMessageInvalid"
         :channel-type="inboxChannelType"
         :medium="targetInbox?.medium || ''"
+        :canned-files-channel="cannedFilesChannel"
         :copilot="copilot"
         @attach-canned-files="attachCannedFiles"
       />

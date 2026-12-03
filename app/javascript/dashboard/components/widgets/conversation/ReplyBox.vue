@@ -407,6 +407,20 @@ export default {
         (this.isATiktokChannel && tiktokAttachmentSupported)
       );
     },
+    // What the files of a picked canned response are adapted to, null when none attach
+    cannedFilesChannel() {
+      if (!this.showFileUpload && !this.isOnPrivateNote) return null;
+
+      return {
+        channelType: this.isOnPrivateNote
+          ? 'Context::PrivateNote'
+          : this.channelType,
+        medium: this.inbox?.medium,
+        conversationType: this.conversationType,
+        isInstagramChannel: this.isAnInstagramChannel,
+        isOnPrivateNote: this.isOnPrivateNote,
+      };
+    },
     replyButtonLabel() {
       let sendMessageText = this.$t('CONVERSATION.REPLYBOX.SEND');
       if (this.isPrivate) {
@@ -1173,17 +1187,12 @@ export default {
     },
     // Canned response files are already uploaded, so they attach by signed id
     attachCannedFiles(response) {
-      if (!this.showFileUpload && !this.isOnPrivateNote) return;
+      if (!this.cannedFilesChannel) return;
 
-      const { attachments } = adaptCannedResponse(response, {
-        channelType: this.isOnPrivateNote
-          ? 'Context::PrivateNote'
-          : this.channelType,
-        medium: this.inbox?.medium,
-        conversationType: this.conversationType,
-        isInstagramChannel: this.isAnInstagramChannel,
-        isOnPrivateNote: this.isOnPrivateNote,
-      });
+      const { attachments } = adaptCannedResponse(
+        response,
+        this.cannedFilesChannel
+      );
       attachments.forEach(file => {
         this.attachedFiles.push({
           currentChatId: this.currentChat.id,
@@ -1522,6 +1531,7 @@ export default {
           allow-signature
           :channel-type="channelType"
           :medium="inbox.medium"
+          :canned-files-channel="cannedFilesChannel"
           @typing-off="onTypingOff"
           @typing-on="onTypingOn"
           @focus="onFocus"

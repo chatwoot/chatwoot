@@ -32,13 +32,9 @@ const props = defineProps({
     type: Object,
     default: null,
   },
-  channelType: {
-    type: String,
-    default: '',
-  },
-  medium: {
-    type: String,
-    default: '',
+  cannedFilesChannel: {
+    type: Object,
+    default: null,
   },
 });
 
@@ -87,6 +83,12 @@ const resolveContent = message =>
     props.schema
   );
 
+// Insertion drops the files its host cannot attach, so the picker hides them too
+const getSendableFiles = (files = []) =>
+  props.cannedFilesChannel
+    ? files.filter(file => canSendFile(file, props.cannedFilesChannel))
+    : [];
+
 // Raw content, so the open conversation's contact never changes the results
 const records = computed(() =>
   cannedResponses.value.map(({ id, short_code: shortCode, content, files }) => {
@@ -98,13 +100,7 @@ const records = computed(() =>
       id,
       content,
       files,
-      // Insertion drops the files the channel cannot take, so the picker hides them too
-      sendableFiles: (files ?? []).filter(file =>
-        canSendFile(file, {
-          channelType: props.channelType,
-          medium: props.medium,
-        })
-      ),
+      sendableFiles: getSendableFiles(files),
       shortCode,
       plainText,
       searchShortCode: normalizeForSearch(shortCode),

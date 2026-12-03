@@ -27,6 +27,7 @@ const props = defineProps({
   sendWithSignature: { type: Boolean, default: false },
   channelType: { type: String, default: '' },
   medium: { type: String, default: '' },
+  cannedFilesChannel: { type: Object, default: null },
 });
 
 const emit = defineEmits([
@@ -117,6 +118,7 @@ watch(
         :send-with-signature="sendWithSignature"
         :channel-type="channelType"
         :medium="medium"
+        :canned-files-channel="cannedFilesChannel"
         @input="handleInput"
         @focus="handleFocus"
         @blur="handleBlur"
