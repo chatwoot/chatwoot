@@ -23,6 +23,12 @@ const WEB = { channelType: 'Channel::WebWidget' };
 const EMAIL = { channelType: 'Channel::Email' };
 const WHATSAPP = { channelType: 'Channel::Whatsapp' };
 const SMS = { channelType: 'Channel::Sms' };
+const API = { channelType: 'Channel::Api' };
+const TWILIO_SMS = { channelType: 'Channel::TwilioSms', medium: 'sms' };
+const TWILIO_WHATSAPP = {
+  channelType: 'Channel::TwilioSms',
+  medium: 'whatsapp',
+};
 
 const changeTypes = preview => preview.changes.map(change => change.type);
 
@@ -173,9 +179,35 @@ describe('adaptCannedResponse', () => {
   it('uses the WhatsApp rules for a Twilio WhatsApp inbox', () => {
     const preview = adaptCannedResponse(
       { content: '**Bold** text', files: [] },
-      { channelType: 'Channel::TwilioSms', medium: 'whatsapp' }
+      TWILIO_WHATSAPP
     );
 
     expect(preview.changes).toEqual([]);
+  });
+
+  it.each([
+    ['an API inbox', API],
+    ['an SMS inbox', SMS],
+    ['a Twilio SMS inbox', TWILIO_SMS],
+  ])('does not report separate messages on %s', (_, channel) => {
+    const preview = adaptCannedResponse(
+      { content: `Guide attached\n\n![](${IMAGE_URL})`, files: [pdf] },
+      channel
+    );
+
+    expect(changeTypes(preview)).toEqual([CHANGE_TYPES.IMAGE_ATTACHED]);
+    expect(preview.attachments.map(file => file.signed_id)).toEqual([
+      'signed-image',
+      'signed-pdf',
+    ]);
+  });
+
+  it('reports separate messages on a Twilio WhatsApp inbox', () => {
+    const preview = adaptCannedResponse(
+      { content: 'Guide attached', files: [pdf] },
+      TWILIO_WHATSAPP
+    );
+
+    expect(changeTypes(preview)).toEqual([CHANGE_TYPES.FILE_SEPARATE]);
   });
 });

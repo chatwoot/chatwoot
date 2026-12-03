@@ -78,6 +78,7 @@
         "LINK": "Links are shown as text followed by the URL.",
         "LIST": "Lists are sent as plain lines.",
         "IMAGE_MOVED": "Images are moved out of the text and sent as separate messages after it.",
+        "IMAGE_ATTACHED": "Images are moved out of the text and sent as attachments.",
         "IMAGE_BLOCKED": "Images this channel can't send are removed from the text.",
         "FILE_SEPARATE": "Files are sent as separate messages after the text.",
         "FILE_BLOCKED": "{fileName} can't be sent on this channel."

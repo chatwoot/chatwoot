@@ -6,6 +6,7 @@ import {
   getFormattingForEditor,
   stripUnsupportedFormatting,
 } from 'dashboard/helper/editorHelper';
+import { INBOX_TYPES } from 'dashboard/helper/inbox';
 import {
   checkFileSizeLimit,
   isFileTypeAllowedForChannel,
@@ -20,6 +21,7 @@ export const CHANGE_TYPES = {
   LINK: 'link',
   LIST: 'list',
   IMAGE_MOVED: 'imageMoved',
+  IMAGE_ATTACHED: 'imageAttached',
   IMAGE_BLOCKED: 'imageBlocked',
   FILE_SEPARATE: 'fileSeparate',
   FILE_BLOCKED: 'fileBlocked',
@@ -36,6 +38,13 @@ const FORMATTING_CHANGES = {
   bulletList: CHANGE_TYPES.LIST,
   orderedList: CHANGE_TYPES.LIST,
 };
+
+// No images in the text, but the files still go out in the same message
+const SINGLE_MESSAGE_CHANNELS = [
+  INBOX_TYPES.API,
+  INBOX_TYPES.SMS,
+  INBOX_TYPES.TWILIO,
+];
 
 const IMAGE_MARKDOWN = /!\[[^\]]*\]\(([^)\s]+)[^)]*\)/g;
 // An uploaded image's URL carries the signed id of its blob
@@ -77,12 +86,16 @@ const canSendFile = (file, channel) => {
 };
 
 export const adaptCannedResponse = ({ content, files = [] }, channel) => {
-  const { marks, nodes } = getFormattingForEditor(
-    getEffectiveChannelType(channel.channelType, channel.medium)
+  const channelType = getEffectiveChannelType(
+    channel.channelType,
+    channel.medium
   );
+  const { marks, nodes } = getFormattingForEditor(channelType);
   const supported = [...marks, ...nodes];
   // Channels that show images in the text also deliver files with the message
   const isRichChannel = supported.includes('image');
+  const sendsFilesSeparately =
+    !isRichChannel && !SINGLE_MESSAGE_CHANNELS.includes(channelType);
 
   const images = isRichChannel ? [] : getInlineImages(content);
   const sentImages = images.filter(image => canSendFile(image, channel));
@@ -100,12 +113,16 @@ export const adaptCannedResponse = ({ content, files = [] }, channel) => {
   );
 
   if (sentImages.length) {
-    changes.push({ type: CHANGE_TYPES.IMAGE_MOVED });
+    changes.push({
+      type: sendsFilesSeparately
+        ? CHANGE_TYPES.IMAGE_MOVED
+        : CHANGE_TYPES.IMAGE_ATTACHED,
+    });
   }
   if (sentImages.length < images.length) {
     changes.push({ type: CHANGE_TYPES.IMAGE_BLOCKED });
   }
-  if (sentFiles.length && !isRichChannel) {
+  if (sentFiles.length && sendsFilesSeparately) {
     changes.push({ type: CHANGE_TYPES.FILE_SEPARATE });
   }
   files
