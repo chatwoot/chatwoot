@@ -1,11 +1,13 @@
 class YearInReviewBuilder
-  attr_reader :account, :user, :year, :time_zone
+  # Reviews are built ahead of time for everyone, so days and hours are in UTC.
+  TIME_ZONE = 'UTC'.freeze
 
-  def initialize(account:, user:, year:, time_zone:)
+  attr_reader :account, :user, :year
+
+  def initialize(account:, user:, year:)
     @account = account
     @user = user
     @year = year
-    @time_zone = ActiveSupport::TimeZone[time_zone]
   end
 
   def build
@@ -25,7 +27,7 @@ class YearInReviewBuilder
   private
 
   def year_range
-    @year_range ||= time_zone.local(year).all_year
+    @year_range ||= Time.utc(year).all_year
   end
 
   def assigned_conversations
@@ -45,14 +47,14 @@ class YearInReviewBuilder
   end
 
   def busiest_day
-    date, count = assigned_conversations.group_by_day(:created_at, time_zone: time_zone).count.max_by { |_date, total| total }
+    date, count = assigned_conversations.group_by_day(:created_at, time_zone: TIME_ZONE).count.max_by { |_date, total| total }
     return if date.nil?
 
     { date: date.iso8601, count: count }
   end
 
   def busiest_hour
-    hour, count = replies.reorder(nil).group_by_hour_of_day(:created_at, time_zone: time_zone).count.max_by { |_hour, total| total }
+    hour, count = replies.reorder(nil).group_by_hour_of_day(:created_at, time_zone: TIME_ZONE).count.max_by { |_hour, total| total }
     # Groupdate fills every hour of the day, so an agent with no replies still gets 24 zero buckets.
     hour if count.positive?
   end

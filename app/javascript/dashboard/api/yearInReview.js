@@ -6,8 +6,8 @@ class YearInReviewAPI extends ApiClient {
     super('year_in_review', { accountScoped: true, apiVersion: 'v2' });
   }
 
-  get({ timezone }) {
-    return axios.get(this.url, { params: { timezone } });
+  get() {
+    return axios.get(this.url);
   }
 }
 

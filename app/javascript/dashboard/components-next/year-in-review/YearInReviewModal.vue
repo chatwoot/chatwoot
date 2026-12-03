@@ -65,8 +65,7 @@ const fetchYearInReview = async () => {
   isLoading.value = true;
   hasError.value = false;
   try {
-    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const { data } = await YearInReviewAPI.get({ timezone });
+    const { data } = await YearInReviewAPI.get();
     yearData.value = data;
   } catch {
     hasError.value = true;

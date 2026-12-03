@@ -1,12 +1,11 @@
 require 'rails_helper'
 
 RSpec.describe YearInReviewBuilder, type: :model do
-  subject(:result) { described_class.new(account: account, user: user, year: year, time_zone: time_zone).build }
+  subject(:result) { described_class.new(account: account, user: user, year: year).build }
 
   let(:account) { create(:account) }
   let(:user) { create(:user, account: account) }
   let(:year) { 2026 }
-  let(:time_zone) { 'UTC' }
 
   context 'when the user has no activity in the year' do
     it 'returns zero counts and no highlights' do
@@ -75,13 +74,11 @@ RSpec.describe YearInReviewBuilder, type: :model do
       expect(result[:avg_first_response_seconds]).to eq(61)
     end
 
-    context 'with a time zone ahead of UTC' do
-      let(:time_zone) { 'Asia/Kolkata' }
+    it 'counts the year and groups days in UTC' do
+      create(:conversation, account: account, assignee: user, created_at: Time.utc(year, 12, 31, 23, 30))
+      create(:conversation, account: account, assignee: user, created_at: Time.utc(year + 1, 1, 1, 0, 30))
 
-      it 'groups busiest day and hour in that time zone' do
-        expect(result[:busiest_hour]).to eq(19)
-        expect(result[:busiest_day]).to eq({ date: '2026-03-10', count: 2 })
-      end
+      expect(result[:total_conversations]).to eq(4)
     end
   end
 end
