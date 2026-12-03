@@ -8,6 +8,7 @@
       "NO_NOTIFICATIONS": "沒有通知",
       "NOTE": "來自所有已訂閱收件匣的通知",
       "NO_MESSAGES_AVAILABLE": "糟糕！無法載入訊息",
+      "CONVERSATION_UNAVAILABLE": "Conversation no longer available",
       "SNOOZED_UNTIL": "延後至",
       "SNOOZED_UNTIL_TOMORROW": "延後至明天",
       "SNOOZED_UNTIL_NEXT_WEEK": "延後至下週"
