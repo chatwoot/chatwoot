@@ -4,10 +4,12 @@ Tracking: [CW-7523](https://linear.app/chatwoot/issue/CW-7523/opensearch-support
 
 ## Live indexing
 
-Run `bundle exec rails search:setup_conversations` to create the conversation index,
-with OpenSearch configured. The `advanced_search_conversations` feature is enabled
-by default for new accounts and enabled for existing accounts by migration. Every
-conversation document includes `account_id` and `contact_id`. Contact details are
+The `advanced_search_conversations` feature is off by default. No migration enables
+it for existing accounts. With OpenSearch configured, run
+`bundle exec rails search:setup_conversations` before deploying the indexing producers.
+After all web and worker processes run the new code, enable indexing for an account
+with `Account.find(account_id).enable_features!('advanced_search_conversations')`.
+Every conversation document includes `account_id` and `contact_id`. Contact details are
 excluded; contact indexing is a separate feature. Activity timestamps remain available
 for the planned conversation-filter migration.
 
@@ -31,7 +33,8 @@ Searchkick uses current primary records when jobs run and removes missing record
 Contact edits and CSV contact imports do not enqueue conversation indexing.
 Conversation contact-ID changes (including merges), message activity and historical
 conversation imports capture the corresponding conversation updates. Deletes still enqueue cleanup when
-an account's writer flag has been disabled.
+an account's writer flag has been disabled. This cleanup also runs for accounts whose
+flag was never enabled, so leaving the flag off does not remove the index setup step.
 
 ## Lifecycle and recovery
 
@@ -57,6 +60,8 @@ callbacks continue. The missed index update still requires reindexing for recove
 
 Before a code rollback, disable producers and drain/cancel this feature's queued,
 scheduled and retry jobs while their classes are available. Retain the index until
-its retirement is explicitly scheduled. Deployment enables live indexing when OpenSearch
-is configured; historical records require an explicit account reindex. Search reads
-remain on PostgreSQL until the later reader PRs are deployed.
+its retirement is explicitly scheduled. Enabling the account flag starts live indexing
+when OpenSearch is configured; historical records require an explicit account reindex.
+Search reads remain on PostgreSQL until the later reader PRs are deployed. Complete
+backfill for enabled accounts before deploying those PRs, which use the same flag
+to select OpenSearch reads. There is no separate read-activation flag or readiness marker.
