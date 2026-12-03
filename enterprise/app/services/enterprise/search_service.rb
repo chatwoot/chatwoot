@@ -50,7 +50,7 @@ module Enterprise::SearchService
   end
 
   def filter_conversations
-    return super unless should_run_advanced_search? && SearchIndexing::Conversations.enabled?(current_account)
+    return super unless SearchIndexing::Conversations.enabled?(current_account) && current_account.feature_enabled?('advanced_search')
 
     result = ranked_conversation_search.perform(cursor: params[:conversation_cursor], page: params[:page])
     @conversation_search = result.slice(:next_cursor, :has_more)

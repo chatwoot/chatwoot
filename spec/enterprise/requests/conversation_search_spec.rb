@@ -33,6 +33,42 @@ RSpec.describe 'Ranked conversation search', type: :request do
     expect(response.parsed_body['meta']).to eq('next_cursor' => nil, 'has_more' => false)
   end
 
+  context 'when the agent has a restricted custom role' do
+    include_context 'with conversation search queue'
+
+    let(:permissions) { ['conversation_participating_manage'] }
+    let(:other_conversation) { create(:conversation, account: account, inbox: inbox, assignee: create(:user, account: account)) }
+
+    before do
+      role = create(:custom_role, account: account, permissions: permissions)
+      account.account_users.find_by!(user: agent).update!(custom_role: role)
+      conversation.update!(assignee: agent)
+      hits = [other_conversation, conversation].map { |row| { '_score' => 10, 'fields' => { 'conversation_id' => [row.id] } } }
+      allow(client).to receive(:search).with(hash_including(index: [Conversation.search_index.name, 'messages_test']))
+                                       .and_return('_shards' => { 'failed' => 0 }, 'hits' => { 'hits' => hits })
+    end
+
+    it 'keeps ranked engine-only matches and excludes inaccessible conversations' do
+      get "/api/v1/accounts/#{account.id}/search/conversations", params: params, headers: headers
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.dig('payload', 'conversations').pluck('id')).to eq([conversation.display_id])
+      expect(response.parsed_body['meta']).to eq('next_cursor' => nil, 'has_more' => false)
+    end
+
+    context 'without conversation permissions' do
+      let(:permissions) { ['knowledge_base_manage'] }
+
+      it 'excludes all engine candidates' do
+        get "/api/v1/accounts/#{account.id}/search/conversations", params: params, headers: headers
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body.dig('payload', 'conversations')).to be_empty
+        expect(response.parsed_body['meta']).to eq('next_cursor' => nil, 'has_more' => false)
+      end
+    end
+  end
+
   it 'applies conversation activity dates to matches from either index' do
     get "/api/v1/accounts/#{account.id}/search/conversations", params: params.merge(since: 5.days.ago.to_i), headers: headers
     expect(response.parsed_body.dig('payload', 'conversations')).to be_empty
