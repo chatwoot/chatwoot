@@ -827,10 +827,12 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_25_100456) do
   end
 
   create_table "contact_identity_signing_keys", force: :cascade do |t|
+    t.bigint "account_id", null: false
     t.bigint "inbox_id", null: false
     t.string "secret", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_contact_identity_signing_keys_on_account_id"
     t.index ["inbox_id"], name: "index_contact_identity_signing_keys_on_inbox_id"
   end
 

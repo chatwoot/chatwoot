@@ -6,11 +6,13 @@
 #  secret     :string           not null
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
+#  account_id :bigint           not null
 #  inbox_id   :bigint           not null
 #
 # Indexes
 #
-#  index_contact_identity_signing_keys_on_inbox_id  (inbox_id)
+#  index_contact_identity_signing_keys_on_account_id  (account_id)
+#  index_contact_identity_signing_keys_on_inbox_id    (inbox_id)
 #
 class ContactIdentity::SigningKey < ApplicationRecord
   # HS256 needs a key of at least 32 bytes.
@@ -20,14 +22,21 @@ class ContactIdentity::SigningKey < ApplicationRecord
 
   self.table_name = 'contact_identity_signing_keys'
 
+  belongs_to :account
   belongs_to :inbox
 
   has_secure_token :secret, length: SECRET_LENGTH
   encrypts :secret if Chatwoot.encryption_configured?
 
+  # The key belongs to the inbox's account, so it is never set from outside
+  before_validation :set_account_from_inbox, on: :create
   validate :inbox_has_room_for_key, on: :create
 
   private
+
+  def set_account_from_inbox
+    self.account = inbox&.account
+  end
 
   def inbox_has_room_for_key
     return if inbox.blank?

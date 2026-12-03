@@ -9,6 +9,12 @@ RSpec.describe ContactIdentity::SigningKey do
     expect(signing_key.secret.bytesize).to be >= 32
   end
 
+  it 'takes its account from its inbox' do
+    signing_key = described_class.create!(inbox: inbox, account: create(:account))
+
+    expect(signing_key.reload.account_id).to eq inbox.account_id
+  end
+
   it 'allows two keys for an inbox' do
     described_class.create!(inbox: inbox)
 
