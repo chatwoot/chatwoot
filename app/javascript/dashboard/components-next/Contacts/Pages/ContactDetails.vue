@@ -66,7 +66,7 @@ const avatarSrc = computed(() => {
   return avatarUrl.value ? avatarUrl.value : contactData.value?.thumbnail;
 });
 
-const handleFormUpdate = updatedData => {
+const handleFormUpdate = ({ countryCode, ...updatedData }) => {
   Object.assign(contactData.value, updatedData);
 };
 
@@ -74,7 +74,7 @@ const updateContact = async () => {
   try {
     const { customAttributes, ...basicContactData } = contactData.value;
     await store.dispatch('contacts/update', {
-      ...basicContactData,
+      ...contactsFormRef.value.getUpdateParams(basicContactData),
       resolveLegacyCompany: true,
     });
     Object.assign(
@@ -105,6 +105,9 @@ const handleAvatarUpload = async ({ file, url }) => {
       avatar: file,
       isFormData: true,
     });
+    contactData.value.countryCode = store.getters['contacts/getContactById'](
+      props.selectedContact.id
+    ).countryCode;
     useAlert(t('CONTACTS_LAYOUT.DETAILS.AVATAR.UPLOAD.SUCCESS_MESSAGE'));
   } catch {
     useAlert(t('CONTACTS_LAYOUT.DETAILS.AVATAR.UPLOAD.ERROR_MESSAGE'));

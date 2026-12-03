@@ -56,6 +56,13 @@ watch(
   () => Object.assign(contactData.value, getInitialContactData())
 );
 
+watch(
+  () => props.countryCode,
+  countryCode => {
+    contactData.value.countryCode = countryCode;
+  }
+);
+
 const isFormInvalid = computed(() => contactsFormRef.value?.isFormInvalid);
 
 const countriesMap = computed(() => {
@@ -86,17 +93,21 @@ const formattedLocation = computed(() => {
     .join(' ');
 });
 
-const handleFormUpdate = updatedData => {
+const handleFormUpdate = ({ countryCode, ...updatedData }) => {
   Object.assign(contactData.value, updatedData);
 };
 
 const handleUpdateContact = () => {
-  emit('updateContact', contactData.value);
+  emit(
+    'updateContact',
+    contactsFormRef.value.getUpdateParams(contactData.value)
+  );
 };
 
 const onClickExpand = () => {
   emit('toggle');
   contactData.value = getInitialContactData();
+  contactsFormRef.value?.resetCountryCode();
 };
 
 const onClickViewDetails = () => emit('showContact', props.id);

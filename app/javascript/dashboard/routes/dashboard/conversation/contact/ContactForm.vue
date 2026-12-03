@@ -57,6 +57,7 @@ export default {
         id: '',
         name: '',
       },
+      countryCodeChanged: false,
       city: '',
       socialProfileUserNames: {
         facebook: '',
@@ -160,6 +161,7 @@ export default {
       this.country = selected
         ? { id: selected.id, name: selected.name }
         : { id: '', name: '' };
+      this.countryCodeChanged = value !== (this.contact.country_code ?? '');
     },
     onCompanySelect({ id, name }) {
       this.companyId = id;
@@ -194,6 +196,7 @@ export default {
           countries.find(country => country.id === this.contact.country_code)
             ?.name || this.$t('CONTACT_FORM.FORM.COUNTRY.SELECT_COUNTRY'),
       };
+      this.countryCodeChanged = false;
       this.city = additionalAttributes.city || '';
       this.description = additionalAttributes.description || '';
       this.avatarUrl = this.contact.thumbnail || '';
@@ -237,7 +240,7 @@ export default {
         name: this.name,
         email: this.email,
         phone_number: this.setPhoneNumber,
-        country_code: this.country.id,
+        ...(this.countryCodeChanged && { country_code: this.country.id }),
         additional_attributes: {
           ...additionalAttributes,
           description: this.description,

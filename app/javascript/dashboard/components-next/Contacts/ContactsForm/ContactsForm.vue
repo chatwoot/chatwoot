@@ -63,7 +63,7 @@ const defaultState = {
   firstName: '',
   lastName: '',
   phoneNumber: '',
-  countryCode: '',
+  countryCode: undefined,
   additionalAttributes: {
     description: '',
     companyName: '',
@@ -82,6 +82,29 @@ const defaultState = {
 };
 
 const state = reactive({ ...defaultState });
+
+const savedCountryCode = computed(() => props.contactData?.countryCode ?? '');
+const selectedCountryCode = computed(
+  () => state.countryCode ?? savedCountryCode.value
+);
+
+const resetCountryCode = () => {
+  state.countryCode = undefined;
+};
+
+const handleCountrySelection = value => {
+  state.countryCode = value === savedCountryCode.value ? undefined : value;
+  emit('update', state);
+};
+
+const getUpdateParams = ({ additionalAttributes, ...contact }) => {
+  const { country, countryCode, ...attributes } = additionalAttributes || {};
+  return {
+    ...contact,
+    additionalAttributes: attributes,
+    countryCode: state.countryCode,
+  };
+};
 
 const validationRules = {
   firstName: { required },
@@ -115,7 +138,6 @@ const prepareStateBasedOnProps = () => {
     name = '',
     email: emailAddress,
     phoneNumber,
-    countryCode = '',
     companyId = '',
     additionalAttributes = {},
   } = props.contactData || {};
@@ -135,6 +157,8 @@ const prepareStateBasedOnProps = () => {
     socialProfiles?.whatsapp || socialWhatsappUserName || ''
   );
 
+  if (state.id !== id) resetCountryCode();
+
   Object.assign(state, {
     id,
     name,
@@ -143,7 +167,6 @@ const prepareStateBasedOnProps = () => {
     lastName,
     email: emailAddress,
     phoneNumber,
-    countryCode,
     additionalAttributes: {
       description,
       companyName,
@@ -267,9 +290,15 @@ watch(
   { immediate: true }
 );
 
+watch(savedCountryCode, code => {
+  if (state.countryCode === code) resetCountryCode();
+});
+
 // Expose state to parent component for avatar upload
 defineExpose({
   state,
+  getUpdateParams,
+  resetCountryCode,
   resetValidation,
   isFormInvalid,
   resetForm,
@@ -286,7 +315,7 @@ defineExpose({
         <template v-for="item in editDetailsForm" :key="item.key">
           <ComboBox
             v-if="item.key === 'COUNTRY'"
-            v-model="state.countryCode"
+            :model-value="selectedCountryCode"
             :options="countryOptions"
             :placeholder="item.placeholder"
             class="[&>div>button]:h-8"
@@ -295,7 +324,7 @@ defineExpose({
                 !isDetailsView,
               '[&>div>button]:!bg-n-alpha-black2': isDetailsView,
             }"
-            @update:model-value="emit('update', state)"
+            @update:model-value="handleCountrySelection"
           />
           <PhoneNumberInput
             v-else-if="item.key === 'PHONE_NUMBER'"

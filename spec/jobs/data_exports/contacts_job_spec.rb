@@ -43,7 +43,7 @@ RSpec.describe DataExports::ContactsJob do
     it 'exports the same canonical country that matched the filter' do
       contact = create(:contact, account: account, email: 'selected@example.com')
       # Simulate a legacy row whose country was never normalized.
-      contact.update_columns(country_code: nil, additional_attributes: { country: 'United Kingdom' }) # rubocop:disable Rails/SkipsModelValidations
+      contact.update_columns(country_code: nil, additional_attributes: { country: "\tUnited Kingdom\r\n" }) # rubocop:disable Rails/SkipsModelValidations
       create(:contact, account: account, email: 'excluded@example.com', country_code: 'US')
 
       described_class.perform_now(data_export, data_export.active_run_id)

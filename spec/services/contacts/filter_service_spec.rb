@@ -354,10 +354,14 @@ describe Contacts::FilterService do
 
       context 'with persisted legacy country aliases' do
         let!(:canonical_contact) { create(:contact, :with_email, account: account, additional_attributes: { country_code: 'GB' }) }
+        let(:legacy_country_code) { "\tuk\r\n" }
 
         before do
           # Bypass write normalization to represent records created before this change.
-          en_contact.update_columns(country_code: nil, additional_attributes: { country_code: 'uk' }) # rubocop:disable Rails/SkipsModelValidations
+          en_contact.update_columns( # rubocop:disable Rails/SkipsModelValidations
+            country_code: nil,
+            additional_attributes: { country_code: legacy_country_code }
+          )
           create(:contact, :with_email, additional_attributes: { country_code: 'GB' })
         end
 
@@ -370,7 +374,7 @@ describe Contacts::FilterService do
 
             expect(result[:contacts]).to contain_exactly(en_contact, canonical_contact)
             expect(result[:count]).to eq(2)
-            expect(en_contact.reload.additional_attributes['country_code']).to eq('uk')
+            expect(en_contact.reload.additional_attributes['country_code']).to eq(legacy_country_code)
           end
 
           it "excludes legacy and canonical country values when filtering against #{value}" do

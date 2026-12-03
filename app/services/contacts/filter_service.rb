@@ -60,8 +60,10 @@ class Contacts::FilterService < FilterService
     attributes = table[:additional_attributes]
     codes = table.cast(Arel::Nodes.build_quoted(CountryCodeNormalizer.country_codes_by_value.to_json), 'jsonb')
     sources = [table[:country_code], json_text(attributes, 'country_code'), json_text(attributes, 'country')]
+    # Match String#strip for whitespace that can be stored in PostgreSQL.
+    whitespace = Arel::Nodes.build_quoted(" \t\n\v\f\r")
     normalized = sources.map do |source|
-      trimmed = Arel::Nodes::NamedFunction.new('BTRIM', [source])
+      trimmed = Arel::Nodes::NamedFunction.new('BTRIM', [source, whitespace])
       json_text(codes, table.lower(trimmed))
     end
     table.coalesce(*normalized)
