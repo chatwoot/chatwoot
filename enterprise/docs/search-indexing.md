@@ -110,8 +110,8 @@ existing PostgreSQL conversation/contact matching and pagination remain unchange
 There is no readiness gate; historical conversation documents must be populated by
 the account reindex operation before they can match.
 
-Deployment preparation automatically applies the reader's index mappings. Setup
-adds a `conversation_id` field alias pointing to the existing conversation `id`
+Run `bundle exec rails search:setup_conversations` with the reader's code before
+starting the new web processes. Setup adds a `conversation_id` field alias pointing to the existing conversation `id`
 field, including on an already-populated index. This is an additive mapping update;
 existing conversation documents and the message index do not require a new backfill
 for grouping. The existing advanced-search message index must be available.
