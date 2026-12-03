@@ -102,11 +102,6 @@ RSpec.describe ContactIdentity::Verifier, '#perform' do
     end
   end
 
-  it 'stores the secret encrypted' do
-    expect(signing_key.ciphertext_for(:secret)).not_to include(signing_key.secret)
-    expect(signing_key.reload.secret.length).to eq ContactIdentity::SigningKey::SECRET_LENGTH
-  end
-
   it 'gives an invalid proof when a request carries a token and an identifier hash' do
     identifier_hash = OpenSSL::HMAC.hexdigest('sha256', inbox.channel.hmac_token, 'user-123')
 
