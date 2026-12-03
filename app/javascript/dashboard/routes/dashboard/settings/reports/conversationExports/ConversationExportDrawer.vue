@@ -2,13 +2,13 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
-import ReorderableMultiSelect from 'dashboard/components-next/combobox/ReorderableMultiSelect.vue';
+import ExportColumns from './ExportColumns.vue';
 import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
 import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
 import ExportFilters from './ExportFilters.vue';
 import catalog from './columns.json';
 import { useExportLabels } from './useExportLabels';
-import { DATE_FIELDS, dateSelection, exportFilters } from './selection';
+import { exportFilters, initialFilterDraft } from './selection';
 
 const props = defineProps({
   initialFilters: { type: Object, required: true },
@@ -26,21 +26,7 @@ const emit = defineEmits(['close', 'submit', 'refresh']);
 const { columnLabels } = useExportLabels();
 const panel = ref(null);
 const filtersPanel = ref(null);
-const dates = ref(
-  Object.fromEntries(
-    DATE_FIELDS.map(key => [key, dateSelection(props.initialFilters[key])])
-  )
-);
-const choices = ref(
-  Object.fromEntries(
-    Object.entries(props.options).map(([key, items]) => [
-      key,
-      (props.initialFilters[key] || []).map(
-        id => items.find(item => item.id === id) || { id, name: String(id) }
-      ),
-    ])
-  )
-);
+const draft = ref(initialFilterDraft(props.initialFilters, props.options));
 const [requiredColumn, ...defaults] = catalog.defaults;
 const optionalColumns = ref(defaults);
 const columns = computed(() => [requiredColumn, ...optionalColumns.value]);
@@ -61,7 +47,7 @@ watch(
   }
 );
 const history = ref(false);
-const filters = computed(() => exportFilters(dates.value, choices.value));
+const filters = computed(() => exportFilters(draft.value));
 const selection = computed(
   () =>
     filters.value && {
@@ -71,7 +57,10 @@ const selection = computed(
       include_message_history: history.value,
     }
 );
+const EMPTY_CELL = '—';
 const rows = ref([]);
+const isEmptyCell = value =>
+  value == null || value === '' || (Array.isArray(value) && !value.length);
 const previewError = ref(false);
 const { run, abort, isPending } = useAbortableRequest();
 async function previewSelection() {
@@ -118,43 +107,28 @@ onMounted(() => panel.value.open());
     @close="emit('close')"
   >
     <div class="flex flex-col gap-4 text-sm text-n-slate-12">
-      <ExportFilters
-        ref="filtersPanel"
-        v-model:dates="dates"
-        v-model:choices="choices"
-        :options="options"
+      <ExportFilters ref="filtersPanel" v-model="draft" :options="options" />
+      <ExportColumns
+        v-model="optionalColumns"
+        :options="columnOptions"
+        :required-label="columnLabels[requiredColumn]"
       />
-      <details class="rounded-lg border border-n-weak px-4 py-3">
-        <summary class="cursor-pointer font-medium">
+      <div class="flex flex-col gap-1">
+        <label class="m-0 flex cursor-pointer items-center gap-2 font-medium">
+          <Checkbox v-model="history" />
+          <span>{{ $t('CONVERSATION_EXPORT.HISTORY') }}</span>
+        </label>
+        <p class="m-0 ms-6 text-sm text-n-slate-11">
           {{
-            $t('CONVERSATION_EXPORT.SELECT_COLUMNS', { count: columns.length })
+            history
+              ? $t('CONVERSATION_EXPORT.ZIP')
+              : $t('CONVERSATION_EXPORT.CSV')
           }}
-        </summary>
-        <p class="my-3 text-n-slate-11">
-          {{ $t('CONVERSATION_EXPORT.REQUIRED_ID') }}
         </p>
-        <ReorderableMultiSelect
-          v-model="optionalColumns"
-          :options="columnOptions"
-          :max="columnOptions.length"
-          :add-label="$t('CONVERSATION_EXPORT.ADD_COLUMN')"
-          :search-placeholder="$t('CONVERSATION_EXPORT.SEARCH_COLUMNS')"
-        />
-      </details>
-      <label class="flex cursor-pointer items-center gap-2 font-medium">
-        <Checkbox v-model="history" />
-        <span>{{ $t('CONVERSATION_EXPORT.HISTORY') }}</span>
-      </label>
-      <p class="text-n-slate-11">
-        {{
-          history
-            ? $t('CONVERSATION_EXPORT.ZIP')
-            : $t('CONVERSATION_EXPORT.CSV')
-        }}
-      </p>
+      </div>
       <h3 class="font-medium">{{ $t('CONVERSATION_EXPORT.PREVIEW') }}</h3>
       <p v-if="!selection" role="status">
-        {{ $t('CONVERSATION_EXPORT.INVALID_DATES') }}
+        {{ $t('CONVERSATION_EXPORT.INCOMPLETE_FILTER') }}
       </p>
       <p v-else-if="isPending" role="status">
         {{ $t('CONVERSATION_EXPORT.LOADING') }}
@@ -177,7 +151,13 @@ onMounted(() => panel.value.open());
           @click="filtersPanel.open()"
         />
       </div>
-      <div v-else class="overflow-x-auto rounded-lg border border-n-weak">
+      <div
+        v-else
+        tabindex="0"
+        role="region"
+        :aria-label="$t('CONVERSATION_EXPORT.PREVIEW')"
+        class="overflow-x-auto rounded-lg border border-n-weak"
+      >
         <table class="w-full text-start text-sm">
           <thead>
             <tr>
@@ -198,7 +178,18 @@ onMounted(() => panel.value.open());
                 :key="key"
                 class="whitespace-nowrap border-t border-n-weak p-2"
               >
-                {{ Array.isArray(row[key]) ? row[key].join(', ') : row[key] }}
+                <span
+                  v-if="isEmptyCell(row[key])"
+                  role="img"
+                  :aria-label="$t('CONVERSATION_EXPORT.NO_VALUE')"
+                  :title="$t('CONVERSATION_EXPORT.NO_VALUE')"
+                  class="text-n-slate-10"
+                >
+                  {{ EMPTY_CELL }}
+                </span>
+                <template v-else>
+                  {{ Array.isArray(row[key]) ? row[key].join(', ') : row[key] }}
+                </template>
               </td>
             </tr>
           </tbody>
@@ -251,7 +242,7 @@ onMounted(() => panel.value.open());
         <Button
           ghost
           slate
-          :label="$t('GENERAL.CANCEL')"
+          :label="$t('DATA_EXPORTS.CANCEL')"
           @click="panel.close()"
         />
         <Button
