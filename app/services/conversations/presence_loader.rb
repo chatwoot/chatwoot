@@ -1,13 +1,13 @@
 # Reads the presence a conversation list shows, for the whole page in one Redis round trip.
 # The list shows the presence of each contact, and the availability of each assignee and of each
-# agent who sent a summary message. Run it after Conversations::MessageSummaryLoader, which loads
-# those messages.
+# agent who sent a summary message. Conversations::ListPayloadLoader runs it after
+# Conversations::MessageSummaryLoader, which loads those messages.
 class Conversations::PresenceLoader
   def initialize(conversations)
     @conversations = conversations
   end
 
-  # Returns the given conversations, so a controller can wrap the query that loads its page
+  # Returns the given conversations
   def perform
     @conversations.group_by(&:account_id).each do |account_id, conversations|
       load_account(account_id, conversations)

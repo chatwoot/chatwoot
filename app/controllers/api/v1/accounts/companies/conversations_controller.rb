@@ -7,14 +7,14 @@ class Api::V1::Accounts::Companies::ConversationsController < Api::V1::Accounts:
                                               .includes(:assignee, :contact, :inbox, :taggings)
                                               .preload(ai_assignee: { avatar_attachment: [:blob] })
                                               .page(params[:page] || 1)
-    @conversations = Conversations::PresenceLoader.new(Conversations::MessageSummaryLoader.new(conversations).perform).perform
+    @conversations = Conversations::ListPayloadLoader.new(conversations).perform
   end
 
   def filter
     conversations = Companies::ConversationFilterService.new(
       params.permit!, Current.user, Current.account, company: @company
     ).perform[:conversations]
-    @conversations = Conversations::PresenceLoader.new(Conversations::MessageSummaryLoader.new(conversations).perform).perform
+    @conversations = Conversations::ListPayloadLoader.new(conversations).perform
     render :index
   rescue CustomExceptions::CustomFilter::InvalidAttribute,
          CustomExceptions::CustomFilter::InvalidOperator,
