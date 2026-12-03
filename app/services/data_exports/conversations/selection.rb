@@ -16,6 +16,7 @@ class DataExports::Conversations::Selection
     case key
     when 'label_ids' then by_label(records, values)
     when 'assignee_ids' then by_assignee(records, values)
+    # Older export entries can still contain resolved_at and last_activity_at when retried.
     when 'resolved_at'
       resolutions = @account.reporting_events.where(name: 'conversation_resolved')
       records.where(id: date_range(resolutions, :event_end_time, values).select(:conversation_id))
