@@ -122,6 +122,20 @@ RSpec.describe 'Canned Responses API', type: :request do
         expect(response.parsed_body['files'].pluck('signed_id')).to eq([blob.signed_id])
       end
 
+      it 'keeps the file ids out of the request log' do
+        logged_params = nil
+
+        ActiveSupport::Notifications.subscribed(->(event) { logged_params = event.payload[:params] }, 'start_processing.action_controller') do
+          post "/api/v1/accounts/#{account.id}/canned_responses",
+               params: { short_code: 'guide', content: 'Here is the guide', files: [blob.signed_id] },
+               headers: agent.create_new_auth_token,
+               as: :json
+        end
+
+        expect(response).to have_http_status(:success)
+        expect(logged_params['files']).to eq('[FILTERED]')
+      end
+
       it 'does not create the canned response when a file id is invalid' do
         post "/api/v1/accounts/#{account.id}/canned_responses",
              params: { short_code: 'guide', content: 'Here is the guide', files: ['invalid'] },
