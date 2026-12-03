@@ -1,4 +1,34 @@
-import { CONVERSATION_PRIORITY_ORDER } from 'shared/constants/messages';
+import {
+  CONVERSATION_PRIORITY_ORDER,
+  MESSAGE_TYPE,
+} from 'shared/constants/messages';
+import { CONTENT_TYPES } from 'dashboard/components-next/message/constants.js';
+
+export const languageCode = locale => locale?.split(/[-_]/)[0];
+
+const BOT_SENDERS = ['agent_bot', 'captain_assistant'];
+// A contact message, or a bot reply written in the contact language: both read in the agent language.
+export const isContactSide = (messageType, senderType) =>
+  messageType === MESSAGE_TYPE.INCOMING || BOT_SENDERS.includes(senderType);
+
+const TRANSLATABLE_CONTENT_TYPES = [
+  CONTENT_TYPES.TEXT,
+  CONTENT_TYPES.INCOMING_EMAIL,
+];
+
+// Only text is translated: call bubbles, cards and forms carry fixed labels, and html mail keeps its markup.
+export const isTranslatable = message =>
+  isContactSide(message.message_type, message.sender?.type) &&
+  TRANSLATABLE_CONTENT_TYPES.includes(message.content_type) &&
+  !!message.content &&
+  !message.content_attributes?.deleted &&
+  !message.content_attributes?.email?.html_content?.full;
+
+// Stored with another language, a message stays translated after the thread switched to the agent language.
+export const isForeign = (message, locale) => {
+  const source = message.content_attributes?.source_language;
+  return !!source && languageCode(source) !== languageCode(locale);
+};
 
 export const findPendingMessageIndex = (chat, message) => {
   const { echo_id: tempMessageId } = message;
@@ -107,7 +137,12 @@ export const applyRoleFilter = (
   return false;
 };
 
+export const isLastMessageSort = key =>
+  key === 'last_message_at_desc' || key === 'last_message_at_asc';
+
 const SORT_OPTIONS = {
+  last_message_at_asc: ['sortOnLastMessageAt', 'asc'],
+  last_message_at_desc: ['sortOnLastMessageAt', 'desc'],
   last_activity_at_asc: ['sortOnLastActivityAt', 'asc'],
   last_activity_at_desc: ['sortOnLastActivityAt', 'desc'],
   created_at_asc: ['sortOnCreatedAt', 'asc'],
@@ -126,6 +161,15 @@ const getSortOrderFunction = sortOrder =>
   sortOrder === 'asc' ? sortAscending : sortDescending;
 
 const sortConfig = {
+  sortOnLastMessageAt: (a, b, sortDirection) => {
+    const first = a.last_message_at;
+    const second = b.last_message_at;
+    if (first == null && second != null) return 1;
+    if (second == null && first != null) return -1;
+    const compare = getSortOrderFunction(sortDirection);
+    return compare(first, second) || compare(a.id, b.id);
+  },
+
   sortOnLastActivityAt: (a, b, sortDirection) =>
     getSortOrderFunction(sortDirection)(a.last_activity_at, b.last_activity_at),
 

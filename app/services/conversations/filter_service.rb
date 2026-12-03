@@ -24,8 +24,7 @@ class Conversations::FilterService < FilterService
   end
 
   def base_relation
-    # :messages is deliberately not preloaded: the list payload fetches messages through
-    # scoped queries (last message, last_non_activity_message), which bypass the preload.
+    # :messages is not preloaded. Conversations::MessageSummaryLoader loads the messages the list payload shows.
     conversations = @account.conversations.includes(
       :taggings, { assignee: { avatar_attachment: [:blob] } }, { contact: { avatar_attachment: [:blob] } }, :team,
       :contact_inbox
@@ -54,7 +53,7 @@ class Conversations::FilterService < FilterService
   end
 
   def conversations
-    Conversations::SortService.apply(@conversations, @params[:sort_by]).page(current_page)
+    Conversations::SortService.apply(@conversations, @params[:sort_by], account: @account).page(current_page)
   end
 
   private
