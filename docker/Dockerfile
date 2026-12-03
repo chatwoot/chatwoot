@@ -10,6 +10,16 @@ RUN if [ "$RAILS_ENV" = "production" ]; then \
   && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack; \
   fi
 
+# grpc takes most of the bundle install time. This stage reads its version
+# from Gemfile.lock, so the grpc layer in pre-builder rebuilds only when the
+# grpc version changes, not on every lockfile change.
+FROM ruby:3.4.13-alpine3.23 AS grpc-version
+COPY Gemfile.lock /tmp/Gemfile.lock
+RUN ruby -rbundler -e ' \
+  lockfile = Bundler::LockfileParser.new(File.read("/tmp/Gemfile.lock")); \
+  puts lockfile.specs.find { |spec| spec.name == "grpc" && spec.platform == "ruby" }.version' \
+  > /tmp/grpc-version
+
 FROM ruby:3.4.13-alpine3.23 AS pre-builder
 
 ARG NODE_VERSION="24.22.1"
@@ -66,13 +76,21 @@ ENV PATH="$PNPM_HOME:$PATH"
 
 WORKDIR /app
 
-COPY Gemfile Gemfile.lock ./
-
 # natively compile grpc and protobuf to support alpine musl (dialogflow-docker workflow)
 # https://github.com/googleapis/google-cloud-ruby/issues/13306
 # adding xz as nokogiri was failing to build libxml
 # https://github.com/chatwoot/chatwoot/issues/4045
 RUN apk update && apk add --no-cache build-base musl ruby-full ruby-dev gcc make musl-dev openssl openssl-dev g++ linux-headers xz vips
+
+# Compile grpc before copying the Gemfile, so other gem changes reuse this layer.
+# bundle install finds grpc in BUNDLE_PATH and skips it. Its dependencies are
+# left to bundle install, which installs the versions in Gemfile.lock.
+COPY --from=grpc-version /tmp/grpc-version /tmp/grpc-version
+RUN gem install grpc --version "$(cat /tmp/grpc-version)" --platform ruby \
+  --ignore-dependencies --no-document --install-dir /gems/ruby/3.4.0
+
+COPY Gemfile Gemfile.lock ./
+
 RUN bundle config set --local force_ruby_platform true
 
 # Do not install development or test gems in production
