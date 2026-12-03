@@ -64,9 +64,6 @@ class Message < ApplicationRecord
     }
   }.to_json.freeze
 
-  # What push_event_data reads from each message, except the conversation, which the caller supplies
-  PAYLOAD_PRELOADS = [:inbox, { attachments: { file_attachment: :blob }, sender: [:account, :account_users, { avatar_attachment: :blob }] }].freeze
-
   before_validation :ensure_content_type
   before_validation :prevent_message_flooding
   before_save :ensure_processed_message_content
@@ -157,8 +154,16 @@ class Message < ApplicationRecord
   after_commit :reindex_for_search, if: :should_index?, on: [:create, :update]
 
   def self.preload_payload(messages, available_records: [])
-    ActiveRecord::Associations::Preloader.new(records: messages, associations: PAYLOAD_PRELOADS, available_records: available_records).call
+    ActiveRecord::Associations::Preloader.new(records: messages, associations: payload_preloads, available_records: available_records).call
   end
+
+  # What push_event_data reads from each message, except the conversation, which the caller supplies.
+  # A user sender reads its account user only for the current account.
+  def self.payload_preloads
+    sender_preloads = [:account, (:account_users if Current.account), { avatar_attachment: :blob }].compact
+    [:inbox, { attachments: { file_attachment: :blob }, sender: sender_preloads }]
+  end
+  private_class_method :payload_preloads
 
   def channel_token
     @token ||= inbox.channel.try(:page_access_token)

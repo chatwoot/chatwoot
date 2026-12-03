@@ -381,13 +381,28 @@ RSpec.describe 'Conversation Messages API', type: :request do
       end
 
       it 'renders the sender of each message' do
+        agent_bot = create(:agent_bot, account: account)
         contact_message = create(:message, account: account, conversation: conversation, sender: conversation.contact)
+        agent_message = create(:message, account: account, conversation: conversation, message_type: :outgoing, sender: agent)
+        bot_message = create(:message, account: account, conversation: conversation, message_type: :outgoing, sender: agent_bot)
+        create(:message, :with_attachment, account: account, inbox: conversation.inbox, conversation: conversation)
+
+        get "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/messages", headers: agent.create_new_auth_token, as: :json
+
+        expect(response).to conform_schema(200)
+        senders = response.parsed_body['payload'].to_h { |message| [message['id'], message['sender'].values_at('type', 'id')] }
+        expect(senders).to include(contact_message.id => ['contact', conversation.contact_id], agent_message.id => ['user', agent.id],
+                                   bot_message.id => ['agent_bot', agent_bot.id])
+      end
+
+      it 'renders the availability of an agent sender from the account user' do
+        agent.account_users.find_by!(account: account).update!(availability: :busy, auto_offline: false)
         agent_message = create(:message, account: account, conversation: conversation, message_type: :outgoing, sender: agent)
 
         get "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/messages", headers: agent.create_new_auth_token, as: :json
 
-        senders = response.parsed_body['payload'].to_h { |message| [message['id'], message['sender'].values_at('type', 'id')] }
-        expect(senders).to include(contact_message.id => ['contact', conversation.contact_id], agent_message.id => ['user', agent.id])
+        sender = response.parsed_body['payload'].find { |message| message['id'] == agent_message.id }['sender']
+        expect(sender['availability_status']).to eq('busy')
       end
 
       it 'renders the conversation contact in the header when the contact sent a message on the page' do
