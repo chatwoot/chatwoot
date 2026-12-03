@@ -45,15 +45,19 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
 
       it 'keeps the agent details for an agent sender' do
         agent = create(:user, account: account)
-        create(:message, account: account, inbox: web_widget.inbox, conversation: conversation, message_type: :outgoing, sender: agent)
+        agent.avatar.attach(io: Rails.root.join('spec/assets/avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+        agent_message = create(:message, account: account, inbox: web_widget.inbox, conversation: conversation,
+                                         message_type: :outgoing, sender: agent)
 
         get api_v1_widget_messages_url,
             params: { website_token: web_widget.website_token },
             headers: { 'X-Auth-Token' => token },
             as: :json
 
-        senders = response.parsed_body['payload'].pluck('sender').compact
-        expect(senders).to include(hash_including('id' => agent.id, 'name' => agent.name, 'type' => 'user'))
+        sender = response.parsed_body['payload'].find { |message| message['id'] == agent_message.id }['sender']
+        expect(sender).to include('id' => agent.id, 'name' => agent.name, 'type' => 'user', 'availability_status' => nil)
+        expect(sender['thumbnail']).to be_present
+        expect(sender['thumbnail']).to eq(agent.avatar_url)
       end
 
       it 'returns empty messages', :skip_before do
