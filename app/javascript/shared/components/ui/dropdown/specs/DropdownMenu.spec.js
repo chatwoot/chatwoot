@@ -4,6 +4,9 @@ import DropdownItem from '../DropdownItem.vue';
 
 const MenuWithSearch = {
   components: { DropdownMenu, DropdownItem },
+  data() {
+    return { labels: ['First', 'Second'] };
+  },
   template: `
     <div>
       <input
@@ -13,8 +16,9 @@ const MenuWithSearch = {
         @keydown.down.prevent="$refs.menu.focusFirstItem()"
       />
       <DropdownMenu ref="menu" @exit-at-top="$refs.searchbar.focus()">
-        <DropdownItem><button aria-label="First" /></DropdownItem>
-        <DropdownItem><button aria-label="Second" /></DropdownItem>
+        <DropdownItem v-for="label in labels" :key="label">
+          <button :aria-label="label" />
+        </DropdownItem>
       </DropdownMenu>
       <input class="other" type="text" />
     </div>
@@ -77,6 +81,17 @@ describe('DropdownMenu', () => {
     pressKey('ArrowDown');
 
     expect(pressKey('ArrowDown').defaultPrevented).toBe(true);
+  });
+
+  it('follows the DOM order when an item mounts above existing items', async () => {
+    wrapper.vm.labels = ['Zeroth', 'First', 'Second'];
+    await wrapper.vm.$nextTick();
+
+    pressKey('ArrowDown');
+    expect(focusedLabel()).toBe('Zeroth');
+
+    pressKey('ArrowDown');
+    expect(focusedLabel()).toBe('First');
   });
 
   it('ignores arrow keys from an input outside the menu', () => {
