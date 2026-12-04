@@ -179,6 +179,7 @@ defineExpose({ scrollSelectedIntoView });
                     class="max-w-full min-w-0 text-xs truncate text-n-slate-11"
                   />
                 </span>
+                <slot name="trailing" :item="item" />
               </slot>
             </li>
           </template>
@@ -206,7 +207,7 @@ defineExpose({ scrollSelectedIntoView });
       </div>
       <div class="relative flex-1 min-h-0">
         <div :id="previewId" class="absolute inset-0 overflow-y-auto">
-          <slot name="preview" :item="selectedItem" />
+          <slot name="preview" :item="selectedItem" :is-stacked="isStacked" />
         </div>
       </div>
     </div>
