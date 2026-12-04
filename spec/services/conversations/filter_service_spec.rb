@@ -968,6 +968,14 @@ describe Conversations::FilterService do
       )
     end
 
+    it 'preloads the account users that the assignee payload reads' do
+      params[:payload] = payload
+      assignees = filter_service.new(params, user_1, account).perform[:conversations].filter_map(&:assignee)
+
+      expect(assignees).to be_present
+      expect(assignees.map { |assignee| assignee.association(:account_users).loaded? }).to all(be true)
+    end
+
     it 'counts conversations owned by an agent bot as assigned' do
       create(:conversation, account: account, inbox: inbox, ai_assignee: create(:agent_bot, account: account))
       params[:payload] = payload
