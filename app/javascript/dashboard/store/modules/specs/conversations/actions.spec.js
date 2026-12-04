@@ -498,6 +498,30 @@ describe('#actions', () => {
         [types.ADD_CONVERSATION_ATTACHMENTS, message],
       ]);
     });
+
+    it('auto translates an incoming message whose update filled a placeholder', () => {
+      const localDispatch = vi.fn();
+      const message = {
+        id: 1,
+        message_type: 0,
+        conversation_id: 10,
+        content_type: 'text',
+        content: 'Bonjour',
+        content_attributes: {},
+      };
+
+      actions.updateMessage(
+        {
+          commit: vi.fn(),
+          dispatch: localDispatch,
+          rootGetters: {},
+          state: {},
+        },
+        message
+      );
+
+      expect(localDispatch).toHaveBeenCalledWith('autoTranslateMessages', 10);
+    });
   });
 
   describe('#markMessagesRead', () => {
@@ -1258,6 +1282,43 @@ describe('#addMentions', () => {
       expect(axios.post).toHaveBeenCalledWith(
         expect.stringContaining('/conversations/7/messages/auto_translate'),
         { message_ids: [5] }
+      );
+    });
+
+    it('requests an unsupported placeholder only once the real message fills it', async () => {
+      axios.post.mockResolvedValue({});
+      const localCommit = vi.fn();
+      const placeholder = {
+        id: 6,
+        message_type: 0,
+        content_type: 'text',
+        content: 'This message is unavailable.',
+        content_attributes: { is_unsupported: true },
+      };
+      const contextWith = message => ({
+        state: { selectedChatId: 7, autoTranslating: {} },
+        commit: localCommit,
+        getters: {
+          ...getters,
+          getSelectedChat: { id: 7, messages: [message] },
+        },
+      });
+
+      await actions.autoTranslateMessages(contextWith(placeholder), 7);
+
+      expect(axios.post).not.toHaveBeenCalled();
+      expect(localCommit).not.toHaveBeenCalled();
+
+      const filled = {
+        ...placeholder,
+        content: 'Bonjour',
+        content_attributes: {},
+      };
+      await actions.autoTranslateMessages(contextWith(filled), 7);
+
+      expect(axios.post).toHaveBeenCalledWith(
+        expect.stringContaining('/conversations/7/messages/auto_translate'),
+        { message_ids: [6] }
       );
     });
 

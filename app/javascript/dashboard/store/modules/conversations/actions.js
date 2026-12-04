@@ -471,10 +471,12 @@ const actions = {
 
   updateMessage({ commit, dispatch, rootGetters, state }, message) {
     commit(types.ADD_MESSAGE, message);
-    // An incoming message can gain attachments after it was created, e.g. a WhatsApp
-    // placeholder filled by a later delivery. The mutation skips attachments already stored.
+    // An incoming message can gain attachments and text after it was created, e.g. a WhatsApp
+    // placeholder filled by a later delivery. The mutation skips attachments already stored,
+    // and auto translate skips messages it has already requested.
     if (message.message_type === MESSAGE_TYPE.INCOMING) {
       commit(types.ADD_CONVERSATION_ATTACHMENTS, message);
+      dispatch('autoTranslateMessages', message.conversation_id);
     }
 
     const contactInfoRequest =
