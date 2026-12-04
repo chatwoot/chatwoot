@@ -27,7 +27,7 @@ class Api::V1::Accounts::Integrations::ShopifyController < Api::V1::Accounts::In
 
   def orders
     render json: { orders: Shopify::OrderLookup.new(hook: @hook, contact: contact).perform }
-  rescue Shopify::OrderLookup::ProviderError, ShopifyAPI::Errors::HttpResponseError => e
+  rescue Shopify::OrderLookup::ProviderError, Shopify::OfflineToken::Error, ShopifyAPI::Errors::HttpResponseError => e
     render json: { error: e.message }, status: :unprocessable_entity
   end
 
