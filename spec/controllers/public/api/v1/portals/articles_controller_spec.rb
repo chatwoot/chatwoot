@@ -221,6 +221,16 @@ RSpec.describe 'Public Articles API', type: :request do
       expect(article.reload.views).to eq 0 # View count should not increment on show
     end
 
+    it 'sends noindex without a canonical link when the account is blocked from help center indexing' do
+      portal.account.enable_features!('block_help_center_indexing')
+
+      get "/hc/#{portal.slug}/articles/#{article.slug}"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.headers['X-Robots-Tag']).to eq('noindex')
+      expect(Nokogiri::HTML5(response.body).css('head link[rel="canonical"]')).to be_empty
+    end
+
     describe 'canonical URL' do
       %w[classic documentation].each do |layout|
         it "keeps the translated article URL without trailing slashes or query strings in the #{layout} layout" do

@@ -88,7 +88,7 @@ class Portal < ApplicationRecord
   end
 
   def search_indexing_disabled?
-    config_value('disable_search_indexing') == true
+    config_value('disable_search_indexing') == true || account.feature_enabled?('block_help_center_indexing')
   end
 
   # Published articles whose public page carries a canonical link; an article's public locale is its category's locale.
