@@ -107,6 +107,43 @@ describe Contacts::FilterService do
       end
     end
 
+    context 'with standard attributes - identifier' do
+      let!(:identified_contact) { create(:contact, account: account, identifier: 'CRM-Contact-42') }
+
+      before do
+        params[:payload] = [
+          {
+            attribute_key: 'identifier',
+            filter_operator: 'equal_to',
+            values: ['crm-contact-42'],
+            query_operator: nil
+          }.with_indifferent_access
+        ]
+      end
+
+      it 'filters contacts by identifier ignoring case' do
+        result = filter_service.new(account, first_user, params).perform
+
+        expect(result[:count]).to be 1
+        expect(result[:contacts]).to contain_exactly(identified_contact)
+      end
+
+      it 'looks up the identifier through an index instead of filtering every resolved contact' do
+        resolved_contacts = Array.new(1000) do |i|
+          { account_id: account.id, identifier: "bulk-#{i}", created_at: Time.current, updated_at: Time.current }
+        end
+        # Bulk insert so the planner sees an account with many resolved contacts, as on large installations.
+        Contact.insert_all(resolved_contacts) # rubocop:disable Rails/SkipsModelValidations
+        connection = ActiveRecord::Base.connection
+        connection.execute('ANALYZE contacts')
+
+        contacts = filter_service.new(account, first_user, params).perform(count: false)[:contacts]
+        plan = connection.select_values("EXPLAIN #{contacts.to_sql}").join("\n")
+
+        expect(plan).to match(/Index Cond: .*lower\(\(identifier\)::text\)/)
+      end
+    end
+
     context 'with standard attributes - phone' do
       it 'filter contacts by name' do
         params[:payload] = [
