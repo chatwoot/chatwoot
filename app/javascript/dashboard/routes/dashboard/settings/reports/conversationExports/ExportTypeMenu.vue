@@ -9,6 +9,7 @@ const props = defineProps({ conversations: { type: Boolean, default: false } });
 const emit = defineEmits(['select']);
 const { t } = useI18n();
 const open = ref(false);
+const trigger = ref(null);
 const items = computed(() => {
   const contacts = {
     action: 'contacts',
@@ -27,6 +28,11 @@ const items = computed(() => {
 const close = () => {
   open.value = false;
 };
+const closeWithFocus = () => {
+  if (!open.value) return;
+  close();
+  trigger.value.$el.focus();
+};
 const select = ({ action }) => {
   close();
   emit('select', action);
@@ -34,8 +40,13 @@ const select = ({ action }) => {
 </script>
 
 <template>
-  <div v-on-click-outside="close" class="relative" @keydown.esc="close">
+  <div
+    v-on-click-outside="close"
+    class="relative"
+    @keydown.esc="closeWithFocus"
+  >
     <Button
+      ref="trigger"
       :aria-expanded="open"
       :label="$t('CONVERSATION_EXPORT.EXPORT')"
       icon="i-lucide-chevron-down"
