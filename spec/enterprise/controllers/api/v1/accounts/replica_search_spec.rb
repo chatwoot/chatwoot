@@ -22,34 +22,29 @@ RSpec.describe 'Replica search permissions', type: :request do
     )
   end
 
-  it 'uses primary permissions for contact search' do
-    contact = create(:contact, account: account, name: 'Test contact')
-    permission_query_roles = []
-    subscriber = lambda do |*args|
-      permission_query_roles << ApplicationRecord.current_role if args.last[:name] == 'CustomRole Load'
-    end
-
-    ActiveSupport::Notifications.subscribed(subscriber, 'sql.active_record') do
-      get "/api/v1/accounts/#{account.id}/search/contacts", headers: headers, params: { q: contact.name, per_page: 5 }
-    end
-
-    expect(response).to have_http_status(:ok)
-    expect(permission_query_roles.uniq).to eq([:writing])
-    expect(response.parsed_body.dig('payload', 'contacts')).to eq([])
-  end
-
   it 'limits replica conversation search to conversations allowed by the primary permission context' do
     contact = create(:contact, account: account, name: 'Test contact')
-    visible = create(:conversation, account: account, inbox: inbox, contact: contact, assignee: agent)
+    assigned = create(:conversation, account: account, inbox: inbox, contact: contact, assignee: agent)
+    participating = create(:conversation, account: account, inbox: inbox, contact: contact)
+    create(:conversation_participant, conversation: participating, user: agent, account: account)
     create(:conversation, account: account, inbox: inbox, contact: contact)
     expect(Conversations::PermissionFilterService).to receive(:new).with(
       kind_of(ActiveRecord::Relation), agent, account,
       access_context: have_attributes(role: 'agent', permissions: include('conversation_participating_manage'))
     ).and_call_original
 
-    get "/api/v1/accounts/#{account.id}/search/conversations", headers: headers, params: { q: contact.name, per_page: 5 }
+    query_roles = []
+    subscriber = lambda do |*args|
+      sql = args.last[:sql]
+      query_roles << ApplicationRecord.current_role if sql&.include?('FROM "custom_roles"')
+    end
+
+    ActiveSupport::Notifications.subscribed(subscriber, 'sql.active_record') do
+      get "/api/v1/accounts/#{account.id}/search/conversations", headers: headers, params: { q: contact.name }
+    end
 
     expect(response).to have_http_status(:ok)
-    expect(response.parsed_body.dig('payload', 'conversations').pluck('id')).to eq([visible.display_id])
+    expect(query_roles.uniq).to eq([:writing])
+    expect(response.parsed_body.dig('payload', 'conversations').pluck('id')).to contain_exactly(assigned.display_id, participating.display_id)
   end
 end

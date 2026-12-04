@@ -580,6 +580,8 @@ const menuItems = computed(() => {
             : t('SIDEBAR.CAPTAIN_TOOLS'),
           activeOn: [
             'captain_tools_index',
+            'captain_tools_installed',
+            'captain_tools_custom',
             'captain_tools_explore',
             'captain_mcp_servers_index',
           ],
@@ -912,6 +914,12 @@ const menuItems = computed(() => {
           label: t('SIDEBAR.AGENT_BOTS'),
           icon: 'i-lucide-bot',
           to: accountScopedRoute('agent_bots'),
+        },
+        {
+          name: 'Settings Copilot',
+          label: t('SIDEBAR.COPILOT'),
+          icon: 'i-woot-captain',
+          to: accountScopedRoute('copilot_settings_index'),
         },
         {
           name: 'Settings Macros',

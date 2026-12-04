@@ -13,9 +13,9 @@ class ConversationFinder
   # params
   # assignee_type, inbox_id, :status
 
-  def initialize(current_user, params, account: current_user.account, access_context: nil)
+  def initialize(current_user, params, access_context: nil)
     @current_user = current_user
-    @current_account = account
+    @current_account = Current.account
     @params = params
     @access_context = access_context
   end
@@ -58,7 +58,6 @@ class ConversationFinder
   private
 
   def set_up
-    set_inboxes
     set_team
     set_assignee_type
 
@@ -68,16 +67,6 @@ class ConversationFinder
     filter_by_labels
     filter_by_query
     filter_by_source_id
-  end
-
-  def set_inboxes
-    return @inbox_ids = params[:inbox_id] ? access_context.inbox_ids & [params[:inbox_id].to_i] : access_context.inbox_ids if access_context
-
-    @inbox_ids = if params[:inbox_id]
-                   @current_user.assigned_inboxes.where(id: params[:inbox_id])
-                 else
-                   @current_user.assigned_inboxes.pluck(:id)
-                 end
   end
 
   def set_assignee_type
@@ -93,7 +82,12 @@ class ConversationFinder
 
     return unless params[:inbox_id]
 
-    @conversations = @conversations.where(inbox_id: @inbox_ids)
+    inbox_ids = if access_context
+                  access_context.inbox_ids & [params[:inbox_id].to_i]
+                else
+                  @current_user.assigned_inboxes.where(id: params[:inbox_id]).pluck(:id)
+                end
+    @conversations = @conversations.where(inbox_id: inbox_ids)
   end
 
   def find_all_conversations
@@ -199,7 +193,7 @@ class ConversationFinder
 
   def conversations
     @conversations = conversations_base_query
-    @conversations = Conversations::SortService.apply(@conversations, params[:sort_by])
+    @conversations = Conversations::SortService.apply(@conversations, params[:sort_by], account: current_account)
 
     if params[:updated_within].present?
       @conversations.where('conversations.updated_at > ?', Time.zone.now - params[:updated_within].to_i.seconds)
