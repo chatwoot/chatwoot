@@ -632,9 +632,20 @@ RSpec.describe 'Public Articles API', type: :request do
 
   describe 'article links' do
     let(:article_path) { "/hc/#{portal.slug}/articles/#{article.slug}" }
-    let(:link_rel) { Nokogiri::HTML5(response.body).at_css('a[href="https://partner.example.test/offer"]')['rel'] }
+    let(:links) { %w[https://partner.example.test/offer http://localhost:3000/app http://help.example.test/hc/other https://brand.example.test] }
+    let(:link_rels) do
+      Nokogiri::HTML5(response.body).css('a').select { |a| links.include?(a['href']) }.to_h { |a| [a['href'], a['rel']] }
+    end
 
-    before { article.update!(content: 'Read the [partner offer](https://partner.example.test/offer).') }
+    around do |example|
+      with_modified_env(FRONTEND_URL: 'http://localhost:3000', HELPCENTER_URL: 'http://help.example.test') { example.run }
+    end
+
+    before do
+      GlobalConfig.clear_cache
+      create(:installation_config, name: 'BRAND_URL', value: 'https://brand.example.test')
+      article.update!(content: links.map { |url| "[link](#{url})" }.join(' '))
+    end
 
     context 'when on Chatwoot Cloud' do
       before do
@@ -642,38 +653,25 @@ RSpec.describe 'Public Articles API', type: :request do
         portal.account.enable_features!('help_center')
       end
 
-      it 'marks links nofollow on portals without a custom domain' do
+      it 'marks links to other sites nofollow ugc on the shared help center domain' do
         portal.update!(custom_domain: nil)
-        with_modified_env(HELPCENTER_URL: 'http://help.example.test') do
-          host! 'help.example.test'
-          get article_path
-        end
+        host! 'help.example.test'
+        get article_path
 
         expect(response).to have_http_status(:success)
-        expect(link_rel).to eq('nofollow ugc')
-      end
-
-      it 'keeps links to the app, help center and brand site followed on portals without a custom domain' do
-        portal.update!(custom_domain: nil)
-        GlobalConfig.clear_cache
-        create(:installation_config, name: 'BRAND_URL', value: 'https://brand.example.test')
-        links = %w[http://localhost:3000/app http://help.example.test/hc/other https://www.brand.example.test/pricing]
-        article.update!(content: links.map { |url| "[link](#{url})" }.join(' '))
-        with_modified_env(FRONTEND_URL: 'http://localhost:3000', HELPCENTER_URL: 'http://help.example.test') do
-          host! 'help.example.test'
-          get article_path
-        end
-
-        expect(response).to have_http_status(:success)
-        rendered_links = Nokogiri::HTML5(response.body).css('a').select { |a| links.include?(a['href']) }
-        expect(rendered_links.map { |a| a['rel'] }).to eq([nil, nil, nil])
+        expect(link_rels).to eq(
+          'https://partner.example.test/offer' => 'nofollow ugc',
+          'http://localhost:3000/app' => nil,
+          'http://help.example.test/hc/other' => nil,
+          'https://brand.example.test' => nil
+        )
       end
 
       it 'keeps links followed on portals with a custom domain' do
         get article_path
 
         expect(response).to have_http_status(:success)
-        expect(link_rel).to be_nil
+        expect(link_rels.values).to all(be_nil)
       end
     end
 
@@ -682,13 +680,11 @@ RSpec.describe 'Public Articles API', type: :request do
 
       it 'keeps links followed on portals without a custom domain' do
         portal.update!(custom_domain: nil)
-        with_modified_env(HELPCENTER_URL: 'http://help.example.test') do
-          host! 'help.example.test'
-          get article_path
-        end
+        host! 'help.example.test'
+        get article_path
 
         expect(response).to have_http_status(:success)
-        expect(link_rel).to be_nil
+        expect(link_rels.values).to all(be_nil)
       end
     end
   end

@@ -17,11 +17,10 @@ class PortalArticleMarkdownRenderer < CommonMarker::HtmlRenderer
   TABLE_CELL_MIN_WIDTH_PX = 50
   COLWIDTHS_COMMENT = /<!--cw-colwidths:([\d,]+)-->/
 
-  # With nofollow_links, links to other sites get rel="nofollow ugc"; relative links and links to followed_hosts stay followed.
-  def initialize(nofollow_links: false, followed_hosts: [])
+  # When followed_hosts is given, links to any other host get rel="nofollow ugc".
+  def initialize(followed_hosts: nil)
     super()
-    @nofollow_links = nofollow_links
-    @followed_hosts = followed_hosts.filter_map { |url| link_host(url) }
+    @followed_hosts = followed_hosts
   end
 
   # The article editor serializes column widths as a `<!--cw-colwidths:...-->` HTML
@@ -84,17 +83,12 @@ class PortalArticleMarkdownRenderer < CommonMarker::HtmlRenderer
   private
 
   def nofollow?(url)
-    return false unless @nofollow_links
+    return false if @followed_hosts.nil?
 
-    host = link_host(url)
+    host = URI.parse(url).host
     host.present? && @followed_hosts.exclude?(host)
-  end
-
-  # Lowercased host without a leading "www.", so example.com and www.example.com match.
-  def link_host(url)
-    URI.parse(url.to_s).host&.downcase&.delete_prefix('www.')
   rescue URI::InvalidURIError
-    nil
+    true
   end
 
   def sized_widths?(widths)

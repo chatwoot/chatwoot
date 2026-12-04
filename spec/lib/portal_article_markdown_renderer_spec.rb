@@ -68,26 +68,18 @@ describe PortalArticleMarkdownRenderer do
         expect(render_markdown_link('https://example.com/page')).to include('<a href="https://example.com/page">link</a>')
       end
 
-      it 'adds nofollow ugc when nofollow_links is set' do
-        renderer = described_class.new(nofollow_links: true)
-        doc = CommonMarker.render_doc('[link](https://example.com/page "Example")', :DEFAULT)
-
-        expect(renderer.render(doc)).to include('<a href="https://example.com/page" rel="nofollow ugc" title="Example">link</a>')
-      end
-
-      it 'keeps relative links and links to followed hosts followed when nofollow_links is set' do
-        renderer = described_class.new(nofollow_links: true, followed_hosts: ['https://www.example.com', nil])
-        markdown = '[a](/hc/portal/articles/1) [b](https://example.com/x) [c](https://WWW.example.com/y) [d](https://other.test/z)'
+      it 'adds nofollow ugc to links outside followed_hosts' do
+        renderer = described_class.new(followed_hosts: ['help.example.com'])
+        markdown = '[a](/hc/portal/articles/1) [b](https://help.example.com/x) [c](https://other.test/z "Other")'
         html = renderer.render(CommonMarker.render_doc(markdown, :DEFAULT))
 
         expect(html).to include('<a href="/hc/portal/articles/1">a</a>')
-        expect(html).to include('<a href="https://example.com/x">b</a>')
-        expect(html).to include('<a href="https://WWW.example.com/y">c</a>')
-        expect(html).to include('<a href="https://other.test/z" rel="nofollow ugc">d</a>')
+        expect(html).to include('<a href="https://help.example.com/x">b</a>')
+        expect(html).to include('<a href="https://other.test/z" rel="nofollow ugc" title="Other">c</a>')
       end
 
-      it 'still sanitizes dangerous URLs when nofollow_links is set' do
-        renderer = described_class.new(nofollow_links: true)
+      it 'still sanitizes dangerous URLs when followed_hosts is given' do
+        renderer = described_class.new(followed_hosts: ['help.example.com'])
         doc = CommonMarker.render_doc('[link](javascript:alert(1))', :DEFAULT)
 
         expect(renderer.render(doc)).to include('<a href="">link</a>')
