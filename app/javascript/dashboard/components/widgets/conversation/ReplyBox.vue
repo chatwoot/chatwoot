@@ -1060,7 +1060,14 @@ export default {
       this.onFocus();
     },
     executeCopilotAction(action, data) {
-      this.copilot.execute(action, data);
+      this.copilot.execute(action, data, {
+        isPrivateNote: this.isOnPrivateNote,
+      });
+    },
+    sendCopilotFollowUp(message) {
+      this.copilot.sendFollowUp(message, {
+        isPrivateNote: this.isOnPrivateNote,
+      });
     },
     clearMessage() {
       this.message = '';
@@ -1500,7 +1507,7 @@ export default {
           @clear-selection="clearEditorSelection"
           @close="copilot.showEditor.value = false"
           @content-ready="copilot.setContentReady"
-          @send="copilot.sendFollowUp"
+          @send="sendCopilotFollowUp"
         />
         <WootMessageEditor
           v-else-if="!showAudioRecorderEditor"
