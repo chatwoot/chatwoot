@@ -1,6 +1,5 @@
 <script setup>
 import { ref } from 'vue';
-import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
 
 defineProps({
   placement: {
@@ -9,47 +8,43 @@ defineProps({
   },
 });
 
+const emit = defineEmits(['exitAtTop']);
+
 const MENU_BUTTON_SELECTOR = 'li.dropdown-menu__item > button';
+const PREVIOUS = -1;
+const NEXT = 1;
 
 const dropdownMenuRef = ref(null);
 
-const dropdownMenuButtons = () => {
-  return dropdownMenuRef.value.querySelectorAll(MENU_BUTTON_SELECTOR);
+const menuButtons = () => {
+  return Array.from(
+    dropdownMenuRef.value.querySelectorAll(MENU_BUTTON_SELECTOR)
+  );
 };
 
-const getActiveButtonIndex = menuButtons => {
-  return Array.from(menuButtons).indexOf(document.activeElement);
+// Moves focus one item up or down and stops at the last item.
+// ArrowUp on the first item emits exitAtTop, so a search input can take focus back.
+const moveFocus = step => {
+  const buttons = menuButtons();
+  const activeIndex = buttons.indexOf(document.activeElement);
+  if (activeIndex === -1) return;
+
+  if (activeIndex === 0 && step === PREVIOUS) {
+    emit('exitAtTop');
+    return;
+  }
+
+  const newIndex = Math.min(activeIndex + step, buttons.length - 1);
+  buttons[newIndex].focus();
 };
 
-const focusButton = (menuButtons, newIndex) => {
-  if (menuButtons.length === 0) return;
-  menuButtons[newIndex].focus();
+// A search input next to the menu calls this to move focus into the menu.
+const focusFirstItem = () => {
+  const [firstButton] = menuButtons();
+  firstButton?.focus();
 };
 
-const focusPreviousButton = menuButtons => {
-  const activeIndex = getActiveButtonIndex(menuButtons);
-  const newIndex = activeIndex >= 1 ? activeIndex - 1 : menuButtons.length - 1;
-  focusButton(menuButtons, newIndex);
-};
-
-const focusNextButton = menuButtons => {
-  const activeIndex = getActiveButtonIndex(menuButtons);
-  const newIndex = activeIndex === menuButtons.length - 1 ? 0 : activeIndex + 1;
-  focusButton(menuButtons, newIndex);
-};
-
-const keyboardEvents = {
-  ArrowUp: {
-    action: () => focusPreviousButton(dropdownMenuButtons()),
-    allowOnFocusedInput: true,
-  },
-  ArrowDown: {
-    action: () => focusNextButton(dropdownMenuButtons()),
-    allowOnFocusedInput: true,
-  },
-};
-
-useKeyboardEvents(keyboardEvents);
+defineExpose({ focusFirstItem });
 </script>
 
 <template>
@@ -57,6 +52,8 @@ useKeyboardEvents(keyboardEvents);
     ref="dropdownMenuRef"
     class="dropdown menu vertical"
     :class="[placement && `dropdown--${placement}`]"
+    @keydown.up.prevent="moveFocus(PREVIOUS)"
+    @keydown.down.prevent="moveFocus(NEXT)"
   >
     <slot />
   </ul>
