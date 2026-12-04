@@ -65,7 +65,7 @@ const selection = computed(
     }
 );
 const EMPTY_CELL = '—';
-const loaded = ref({ columns: [], rows: [] });
+const rows = ref([]);
 const isEmptyCell = value =>
   value == null || value === '' || (Array.isArray(value) && !value.length);
 const previewError = ref(false);
@@ -74,12 +74,10 @@ async function previewSelection() {
   abort();
   previewError.value = false;
   if (!selection.value) return;
-  const requested = selection.value.columns;
   try {
     await run(async signal => {
       const result = await props.preview(selection.value, signal);
-      if (!signal.aborted)
-        loaded.value = { columns: requested, rows: result.rows };
+      if (!signal.aborted) rows.value = result.rows;
     });
   } catch {
     previewError.value = true;
@@ -131,45 +129,37 @@ onMounted(() => panel.value.open());
               :required-label="columnLabels[requiredColumn]"
             />
           </div>
-          <p
-            v-if="!selection"
-            role="status"
-            class="px-4 py-3 m-0 border-t border-n-weak text-body-main text-n-slate-11"
-          >
-            {{ $t('CONVERSATION_EXPORT.INCOMPLETE_FILTER') }}
-          </p>
           <div
-            v-else-if="previewError"
-            role="alert"
-            class="flex flex-wrap items-center gap-2 px-4 py-2 border-t border-n-weak text-body-main text-n-ruby-11"
+            v-if="!selection || previewError || !rows.length"
+            class="flex flex-wrap items-center gap-2 px-4 py-3 border-t border-n-weak text-body-main text-n-slate-11"
           >
-            {{ $t('CONVERSATION_EXPORT.PREVIEW_ERROR') }}
-            <Button
-              ghost
-              size="xs"
-              :label="$t('DATA_EXPORTS.RETRY')"
-              @click="previewSelection"
-            />
-          </div>
-          <p
-            v-else-if="isPending && !loaded.rows.length"
-            role="status"
-            class="flex items-center gap-2 px-4 py-3 m-0 border-t border-n-weak text-body-main text-n-slate-11"
-          >
-            <Spinner :size="16" />
-            {{ $t('CONVERSATION_EXPORT.LOADING') }}
-          </p>
-          <div
-            v-else-if="!loaded.rows.length"
-            class="flex flex-wrap items-center gap-2 px-4 py-2 border-t border-n-weak text-body-main text-n-slate-11"
-          >
-            {{ $t('CONVERSATION_EXPORT.EMPTY') }}
-            <Button
-              ghost
-              size="xs"
-              :label="$t('CONVERSATION_EXPORT.EDIT_FILTERS')"
-              @click="filtersPanel.open()"
-            />
+            <span v-if="!selection" role="status">
+              {{ $t('CONVERSATION_EXPORT.INCOMPLETE_FILTER') }}
+            </span>
+            <template v-else-if="previewError">
+              <span role="alert" class="text-n-ruby-11">
+                {{ $t('CONVERSATION_EXPORT.PREVIEW_ERROR') }}
+              </span>
+              <Button
+                ghost
+                size="xs"
+                :label="$t('DATA_EXPORTS.RETRY')"
+                @click="previewSelection"
+              />
+            </template>
+            <template v-else-if="isPending">
+              <Spinner :size="16" />
+              <span role="status">{{ $t('CONVERSATION_EXPORT.LOADING') }}</span>
+            </template>
+            <template v-else>
+              {{ $t('CONVERSATION_EXPORT.EMPTY') }}
+              <Button
+                ghost
+                size="xs"
+                :label="$t('CONVERSATION_EXPORT.EDIT_FILTERS')"
+                @click="filtersPanel.open()"
+              />
+            </template>
           </div>
           <div
             v-else
@@ -181,8 +171,8 @@ onMounted(() => panel.value.open());
             :class="{ 'opacity-60': isPending }"
           >
             <BaseTable
-              :headers="loaded.columns.map(key => columnLabels[key])"
-              :items="loaded.rows"
+              :headers="columns.map(key => columnLabels[key])"
+              :items="rows"
             >
               <template #row="{ items }">
                 <BaseTableRow
@@ -191,7 +181,7 @@ onMounted(() => panel.value.open());
                   :item="row"
                 >
                   <BaseTableCell
-                    v-for="key in loaded.columns"
+                    v-for="key in columns"
                     :key="key"
                     class="ps-4 whitespace-nowrap text-n-slate-12"
                   >
