@@ -142,6 +142,39 @@ class Channel::Whatsapp < ApplicationRecord
   delegate :media_url, to: :provider_service
   delegate :api_headers, to: :provider_service
 
+  # Meta can move a number to another Messaging account; its messages, calls and echo webhooks then name the new account in entry.id.
+  def record_webhook_messaging_account(messaging_account_id)
+    messaging_account_id = messaging_account_id.to_s
+    return if messaging_account_id.blank? || messaging_account_id == provider_config['business_account_id'].to_s
+    return if messaging_account_id == provider_config['webhook_messaging_account_id']
+
+    with_lock do
+      provider_config['webhook_messaging_account_id'] = messaging_account_id
+      save!(validate: false)
+    end
+  end
+
+  # Callers must first confirm the phone number is listed under messaging_account_id.
+  # Reloads under the lock so config edits made during that check are kept, and skips the switch
+  # if an admin changed the business account meanwhile.
+  def adopt_webhook_messaging_account!(messaging_account_id, replacing:)
+    switched = with_lock do
+      next false unless provider_config['webhook_messaging_account_id'] == messaging_account_id
+      next false unless provider_config['business_account_id'] == replacing
+
+      provider_config['business_account_id'] = provider_config.delete('webhook_messaging_account_id')
+      # Templates belong to the Messaging account, so the old account's can no longer be sent.
+      self.message_templates = {}
+      save!(validate: false)
+      Rails.logger.info("[WHATSAPP] Business account switched for account #{account_id} inbox #{inbox&.id}: " \
+                        "#{replacing} -> #{messaging_account_id}")
+      true
+    end
+    # After the commit, so dashboards that refetch see the cleared templates.
+    account.update_cache_key('inbox') if switched
+    switched
+  end
+
   def send_contact_info_request(identifier, message)
     raise NotImplementedError, 'Contact information requests require a WhatsApp Cloud provider' unless provider == 'whatsapp_cloud'
 

@@ -121,6 +121,85 @@ RSpec.describe Channel::Whatsapp do
     end
   end
 
+  describe '#record_webhook_messaging_account' do
+    let(:channel) { create(:channel_whatsapp, provider: 'whatsapp_cloud', sync_templates: false, validate_provider_config: false) }
+
+    it 'records an account that differs from the stored business account' do
+      channel.record_webhook_messaging_account('987654321')
+
+      expect(channel.reload.provider_config).to include('business_account_id' => '123456789', 'webhook_messaging_account_id' => '987654321')
+    end
+
+    it 'ignores the stored business account' do
+      channel.record_webhook_messaging_account('123456789')
+
+      expect(channel.reload.provider_config).not_to have_key('webhook_messaging_account_id')
+    end
+
+    it 'does not save again for an account it already recorded' do
+      channel.record_webhook_messaging_account('987654321')
+
+      expect { channel.record_webhook_messaging_account('987654321') }.not_to(change { channel.reload.updated_at })
+    end
+  end
+
+  describe '#adopt_webhook_messaging_account!' do
+    let(:channel) { create(:channel_whatsapp, provider: 'whatsapp_cloud', sync_templates: false, validate_provider_config: false) }
+
+    before { channel.record_webhook_messaging_account('987654321') }
+
+    it 'makes the recorded webhook account the business account' do
+      expect(channel.adopt_webhook_messaging_account!('987654321', replacing: '123456789')).to be(true)
+
+      expect(channel.reload.provider_config['business_account_id']).to eq('987654321')
+      expect(channel.provider_config).not_to have_key('webhook_messaging_account_id')
+    end
+
+    it 'drops the templates of the previous account' do
+      channel.update!(message_templates: [{ 'name' => 'old_template' }])
+
+      channel.adopt_webhook_messaging_account!('987654321', replacing: '123456789')
+
+      expect(channel.reload.message_templates).to eq({})
+    end
+
+    it 'refreshes the inbox cache key after the switch is committed' do
+      account = channel.account
+      allow(channel).to receive(:account).and_return(account)
+      open_transactions = described_class.connection.open_transactions
+      expect(account).to receive(:update_cache_key).with('inbox') do
+        expect(described_class.connection.open_transactions).to eq(open_transactions)
+      end
+
+      channel.adopt_webhook_messaging_account!('987654321', replacing: '123456789')
+    end
+
+    it 'keeps config changes saved after the channel was loaded' do
+      stale_channel = described_class.find(channel.id)
+      channel.provider_config['api_key'] = 'rotated_key'
+      channel.save!(validate: false)
+
+      stale_channel.adopt_webhook_messaging_account!('987654321', replacing: '123456789')
+
+      expect(channel.reload.provider_config).to include('api_key' => 'rotated_key', 'business_account_id' => '987654321')
+    end
+
+    it 'does not switch when the recorded account changed since it was checked' do
+      expect(channel.adopt_webhook_messaging_account!('111111111', replacing: '123456789')).to be(false)
+
+      expect(channel.reload.provider_config['business_account_id']).to eq('123456789')
+    end
+
+    it 'does not switch when the business account changed since its templates failed' do
+      channel.provider_config['business_account_id'] = '555555555'
+      channel.save!(validate: false)
+
+      expect(channel.adopt_webhook_messaging_account!('987654321', replacing: '123456789')).to be(false)
+
+      expect(channel.reload.provider_config['business_account_id']).to eq('555555555')
+    end
+  end
+
   describe 'app secret' do
     let(:account) { create(:account) }
     let(:manual_config) { { 'api_key' => 'test_key', 'phone_number_id' => '123456789', 'source' => 'manual_setup_v2' } }
