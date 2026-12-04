@@ -12,11 +12,13 @@ import RequestContactInfoButton from '../RequestContactInfoButton.vue';
 import { INBOX_TYPES } from 'dashboard/helper/inbox';
 import { mapGetters } from 'vuex';
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import ReplySendButton from './ReplySendButton.vue';
 
 export default {
   name: 'ReplyBottomPanel',
   components: {
     NextButton,
+    ReplySendButton,
     FileUpload,
     VideoCallButton,
     RequestContactInfoButton,
@@ -30,6 +32,14 @@ export default {
     onSend: {
       type: Function,
       default: () => {},
+    },
+    canSendWithShortcut: {
+      type: Boolean,
+      default: false,
+    },
+    hasDraft: {
+      type: Boolean,
+      default: false,
     },
     sendButtonText: {
       type: String,
@@ -384,14 +394,13 @@ export default {
       />
     </div>
     <div class="right-wrap">
-      <NextButton
+      <ReplySendButton
         :label="sendButtonText"
-        type="submit"
-        sm
-        :color="isNote ? 'amber' : 'blue'"
+        :is-note="isNote"
         :disabled="isSendDisabled"
-        class="flex-shrink-0"
-        @click="onSend"
+        :can-send-with-shortcut="canSendWithShortcut"
+        :has-draft="hasDraft"
+        :on-send="onSend"
       />
     </div>
   </div>
