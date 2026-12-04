@@ -188,6 +188,10 @@ export const IFrameHelper = {
         document.addEventListener(e, IFrameHelper.setupAudioListeners, false);
       });
 
+      if (window.$chatwoot.openWhenLoaded) {
+        window.$chatwoot.openWhenLoaded = false;
+        onBubbleClick({ toggleValue: true });
+      }
       if (!window.$chatwoot.resetTriggered) {
         dispatchWindowEvent({ eventName: CHATWOOT_READY });
       }
