@@ -4,6 +4,7 @@ import { useToggle } from '@vueuse/core';
 import ReportsAPI from 'dashboard/api/reports';
 import { useAlert } from 'dashboard/composables';
 import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import { clampDataBetweenTimeline } from 'helpers/ReportsDataHelper';
 import MetricCard from '../overview/MetricCard.vue';
 import BaseHeatmap from './BaseHeatmap.vue';
@@ -50,7 +51,7 @@ const store = useStore();
 const { t } = useI18n();
 
 const inboxes = useMapGetter('inboxes/getInboxes');
-const currentRole = useMapGetter('getCurrentRole');
+const { isAdmin } = useAdmin();
 const { run, isPending: isLoading } = useAbortableRequest();
 const report = shallowRef(null);
 const drilldown = ref(null);
@@ -247,7 +248,7 @@ const fetchHeatmapData = async () => {
 
 const openDrilldown = cell => {
   if (!report.value) return;
-  if (currentRole.value !== 'administrator') {
+  if (!isAdmin.value) {
     useAlert(t('REPORT.DRILLDOWN.ADMIN_ONLY'));
     return;
   }
