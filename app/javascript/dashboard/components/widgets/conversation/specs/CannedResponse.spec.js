@@ -1,4 +1,5 @@
 import { mount } from '@vue/test-utils';
+import { ref } from 'vue';
 import { createStore } from 'vuex';
 import VueDOMPurifyHTML from 'vue-dompurify-html';
 import { domPurifyConfig } from 'shared/helpers/HTMLSanitizer';
@@ -18,10 +19,13 @@ const image = {
   content_type: 'image/png',
 };
 
+const imageInText =
+  '![](http://localhost:3000/rails/active_storage/blobs/redirect/signed-image/chart.png)';
+
 const mountPicker = ({
   searchKey = '',
   contactName = 'Jane Doe',
-  cannedFilesChannel = { channelType: 'Channel::WebWidget' },
+  attachmentChannel = { channelType: 'Channel::WebWidget' },
   content = 'Hello {{contact.name}}, thanks for writing in.',
   files,
 } = {}) => {
@@ -42,13 +46,10 @@ const mountPicker = ({
   });
 
   return mount(CannedResponse, {
-    props: {
-      searchKey,
-      cannedFilesChannel,
-      variables: { 'contact.name': contactName },
-    },
+    props: { searchKey, variables: { 'contact.name': contactName } },
     global: {
       plugins: [store, [VueDOMPurifyHTML, domPurifyConfig]],
+      provide: { attachmentChannel: ref(attachmentChannel) },
       stubs: { teleport: true },
     },
   });
@@ -95,24 +96,38 @@ describe('CannedResponse', () => {
     expect(fileList(mountPicker({ files: [] })).exists()).toBe(false);
   });
 
-  it('shows only the files the channel can take', () => {
+  it('greys out a file the channel blocks and says why', () => {
     const onLine = files =>
       mountPicker({
         files,
-        cannedFilesChannel: { channelType: 'Channel::Line' },
+        attachmentChannel: { channelType: 'Channel::Line' },
       });
+    const chips = onLine([pdf, image]).findAll('.prose + ul li');
 
-    expect(onLine([pdf, image]).find('.prose + ul').text()).toBe('chart.png');
-    expect(onLine([pdf]).find('.prose + ul').exists()).toBe(false);
+    expect(chips.map(chip => chip.text())).toEqual(['chart.png', 'guide.pdf']);
+    expect(chips[0].classes()).not.toContain('opacity-50');
+    expect(chips[1].classes()).toContain('opacity-50');
+    expect(chips[1].attributes('title')).toBe(
+      'CANNED_MGMT.PREVIEW.CHANGES.FILE_BLOCKED'
+    );
     expect(onLine([pdf]).find('.i-lucide-paperclip').exists()).toBe(false);
+  });
+
+  it('lists an image once when the text embeds it twice', () => {
+    const wrapper = mountPicker({
+      content: `See ${imageInText} and ${imageInText}`,
+      files: [],
+      attachmentChannel: { channelType: 'Channel::Line' },
+    });
+
+    expect(wrapper.find('.prose + ul').text()).toBe('chart.png');
   });
 
   it('shows an image the channel moves out of the text', () => {
     const wrapper = mountPicker({
-      content:
-        'See ![](http://localhost:3000/rails/active_storage/blobs/redirect/signed-image/chart.png)',
+      content: `See ${imageInText}`,
       files: [],
-      cannedFilesChannel: { channelType: 'Channel::Line' },
+      attachmentChannel: { channelType: 'Channel::Line' },
     });
 
     expect(wrapper.find('.i-lucide-paperclip').exists()).toBe(true);
@@ -120,7 +135,7 @@ describe('CannedResponse', () => {
   });
 
   it('shows no files when the editor does not attach them', () => {
-    const wrapper = mountPicker({ files: [pdf], cannedFilesChannel: null });
+    const wrapper = mountPicker({ files: [pdf], attachmentChannel: null });
 
     expect(wrapper.find('.prose + ul').exists()).toBe(false);
     expect(wrapper.find('.i-lucide-paperclip').exists()).toBe(false);

@@ -102,11 +102,14 @@ const getChannelFormatting = channel => {
   };
 };
 
-const getSentAttachments = (
-  { content, files = [] },
-  channel,
-  isRichChannel
-) => {
+const uniqueBySignedId = files =>
+  files.filter(
+    (file, index) =>
+      files.findIndex(item => item.signed_id === file.signed_id) === index
+  );
+
+export const getCannedAttachments = ({ content, files = [] }, channel) => {
+  const { isRichChannel } = getChannelFormatting(channel);
   const images = isRichChannel ? [] : getInlineImages(content);
   const sentImages = images.filter(image => canSendFile(image, channel));
   const sentFiles = files.filter(file => canSendFile(file, channel));
@@ -115,29 +118,19 @@ const getSentAttachments = (
     images,
     sentImages,
     sentFiles,
-    attachments: [...sentImages, ...sentFiles],
+    blockedFiles: files.filter(file => !sentFiles.includes(file)),
+    attachments: uniqueBySignedId([...sentImages, ...sentFiles]),
   };
 };
 
-// The picker asks this for every response, so it leaves the text unconverted
-export const getCannedAttachments = (response, channel) =>
-  getSentAttachments(
-    response,
-    channel,
-    getChannelFormatting(channel).isRichChannel
-  ).attachments;
-
 export const adaptCannedResponse = (response, channel) => {
-  const { content, files = [] } = response;
+  const { content } = response;
   const { channelType, marks, nodes, supported, isRichChannel } =
     getChannelFormatting(channel);
   const sendsFilesSeparately =
     !isRichChannel && !SINGLE_MESSAGE_CHANNELS.includes(channelType);
-  const { images, sentImages, sentFiles, attachments } = getSentAttachments(
-    response,
-    channel,
-    isRichChannel
-  );
+  const { images, sentImages, sentFiles, blockedFiles, attachments } =
+    getCannedAttachments(response, channel);
 
   // An image's markdown also reads as a link, so formatting is looked for in
   // the text around the images.
@@ -163,11 +156,9 @@ export const adaptCannedResponse = (response, channel) => {
   if (sentFiles.length && sendsFilesSeparately) {
     changes.push({ type: CHANGE_TYPES.FILE_SEPARATE });
   }
-  files
-    .filter(file => !sentFiles.includes(file))
-    .forEach(file => {
-      changes.push({ type: CHANGE_TYPES.FILE_BLOCKED, name: file.filename });
-    });
+  blockedFiles.forEach(file => {
+    changes.push({ type: CHANGE_TYPES.FILE_BLOCKED, name: file.filename });
+  });
 
   return {
     content: stripUnsupportedFormatting(

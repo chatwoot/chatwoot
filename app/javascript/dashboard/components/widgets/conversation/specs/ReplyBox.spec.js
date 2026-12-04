@@ -663,7 +663,7 @@ describe('ReplyBox', () => {
       wrapper.unmount();
     });
 
-    it('gives the editor no file context where the conversation cannot take files', async () => {
+    it('has no attachment channel where the conversation cannot take files', async () => {
       const web = mountWith({ inbox: { channel_type: 'Channel::WebWidget' } });
       const tiktok = mountWith({
         inbox: { channel_type: 'Channel::Tiktok' },
@@ -675,10 +675,10 @@ describe('ReplyBox', () => {
       });
       await flushPromises();
 
-      expect(editor(web.wrapper).cannedFilesChannel).toEqual(
+      expect(web.wrapper.vm.attachmentChannel).toEqual(
         expect.objectContaining({ channelType: 'Channel::WebWidget' })
       );
-      expect(editor(tiktok.wrapper).cannedFilesChannel).toBeNull();
+      expect(tiktok.wrapper.vm.attachmentChannel).toBeNull();
       web.wrapper.unmount();
       tiktok.wrapper.unmount();
     });

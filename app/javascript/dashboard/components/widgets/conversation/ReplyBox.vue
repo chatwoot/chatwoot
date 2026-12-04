@@ -1,5 +1,10 @@
 <script>
-import { defineAsyncComponent, getCurrentInstance, useTemplateRef } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  getCurrentInstance,
+  useTemplateRef,
+} from 'vue';
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import { useUISettings } from 'dashboard/composables/useUISettings';
@@ -88,6 +93,9 @@ export default {
     ConversationResolveAttributesModal,
   },
   mixins: [inboxMixin, fileUploadMixin],
+  provide() {
+    return { attachmentChannel: computed(() => this.attachmentChannel) };
+  },
   emits: ['toggleEditorSize'],
   setup() {
     const {
@@ -407,8 +415,7 @@ export default {
         (this.isATiktokChannel && tiktokAttachmentSupported)
       );
     },
-    // What the files of a picked canned response are adapted to, null when none attach
-    cannedFilesChannel() {
+    attachmentChannel() {
       if (!this.showFileUpload && !this.isOnPrivateNote) return null;
 
       return {
@@ -1187,11 +1194,11 @@ export default {
     },
     // Canned response files are already uploaded, so they attach by signed id
     attachCannedFiles(response) {
-      if (!this.cannedFilesChannel) return;
+      if (!this.attachmentChannel) return;
 
       const { attachments } = adaptCannedResponse(
         response,
-        this.cannedFilesChannel
+        this.attachmentChannel
       );
       attachments.forEach(file => {
         this.attachedFiles.push({
@@ -1531,7 +1538,6 @@ export default {
           allow-signature
           :channel-type="channelType"
           :medium="inbox.medium"
-          :canned-files-channel="cannedFilesChannel"
           @typing-off="onTypingOff"
           @typing-on="onTypingOn"
           @focus="onFocus"

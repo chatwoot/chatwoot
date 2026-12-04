@@ -13,7 +13,6 @@ const props = defineProps({
   messageSignature: { type: String, default: '' },
   channelType: { type: String, default: '' },
   medium: { type: String, default: '' },
-  cannedFilesChannel: { type: Object, default: null },
   variables: { type: Object, default: () => ({}) },
   copilot: { type: Object, default: null },
 });
@@ -91,7 +90,6 @@ const executeCopilotAction = (action, data) => {
           :send-with-signature="sendWithSignature"
           :channel-type="channelType"
           :medium="medium"
-          :canned-files-channel="cannedFilesChannel"
           @execute-copilot-action="executeCopilotAction"
           @attach-canned-files="emit('attachCannedFiles', $event)"
         />
