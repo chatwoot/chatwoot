@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { ref, computed } from 'vue';
 import Auth from 'dashboard/api/auth';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useI18n } from 'vue-i18n';
@@ -16,6 +16,8 @@ import {
 } from 'next/dropdown-menu/base';
 import CustomBrandPolicyWrapper from '../../components/CustomBrandPolicyWrapper.vue';
 import { openCommandBar } from 'dashboard/modules/command-bar/openCommandBar';
+import YearInReviewModal from 'dashboard/components-next/year-in-review/YearInReviewModal.vue';
+import { REVIEW_YEAR } from 'dashboard/components-next/year-in-review/slides';
 
 defineProps({
   isCollapsed: { type: Boolean, default: false },
@@ -38,6 +40,8 @@ const isFeatureEnabledonAccount = useMapGetter(
   'accounts/isFeatureEnabledonAccount'
 );
 
+const showYearInReviewModal = ref(false);
+
 const hasVoiceInbox = computed(() => inboxes.value.some(isVoiceCallEnabled));
 
 const showChatSupport = computed(() => {
@@ -57,6 +61,15 @@ const toggleChatSupport = () => {
 
 const menuItems = computed(() => {
   return [
+    {
+      show: true,
+      showOnCustomBrandedInstance: false,
+      label: t('SIDEBAR_ITEMS.YEAR_IN_REVIEW', { year: REVIEW_YEAR }),
+      icon: 'i-lucide-gift',
+      click: () => {
+        showYearInReviewModal.value = true;
+      },
+    },
     {
       show: showChatSupport.value,
       showOnCustomBrandedInstance: false,
@@ -174,4 +187,9 @@ const allowedMenuItems = computed(() => {
       </template>
     </DropdownBody>
   </DropdownContainer>
+
+  <YearInReviewModal
+    :show="showYearInReviewModal"
+    @close="showYearInReviewModal = false"
+  />
 </template>
