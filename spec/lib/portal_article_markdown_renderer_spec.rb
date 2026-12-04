@@ -63,6 +63,26 @@ describe PortalArticleMarkdownRenderer do
       renderer.render(doc)
     end
 
+    context 'with a regular link' do
+      it 'renders a followed link by default' do
+        expect(render_markdown_link('https://example.com/page')).to include('<a href="https://example.com/page">link</a>')
+      end
+
+      it 'adds nofollow ugc when nofollow_links is set' do
+        renderer = described_class.new(nofollow_links: true)
+        doc = CommonMarker.render_doc('[link](https://example.com/page "Example")', :DEFAULT)
+
+        expect(renderer.render(doc)).to include('<a href="https://example.com/page" rel="nofollow ugc" title="Example">link</a>')
+      end
+
+      it 'still sanitizes dangerous URLs when nofollow_links is set' do
+        renderer = described_class.new(nofollow_links: true)
+        doc = CommonMarker.render_doc('[link](javascript:alert(1))', :DEFAULT)
+
+        expect(renderer.render(doc)).to include('<a href="" rel="nofollow ugc">link</a>')
+      end
+    end
+
     context 'when link is a YouTube URL' do
       let(:youtube_url) { 'https://www.youtube.com/watch?v=VIDEO_ID' }
 

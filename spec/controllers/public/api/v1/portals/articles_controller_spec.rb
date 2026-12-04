@@ -630,6 +630,53 @@ RSpec.describe 'Public Articles API', type: :request do
     end
   end
 
+  describe 'article links' do
+    let(:article_path) { "/hc/#{portal.slug}/articles/#{article.slug}" }
+    let(:link_rel) { Nokogiri::HTML5(response.body).at_css('a[href="https://partner.example.test/offer"]')['rel'] }
+
+    before { article.update!(content: 'Read the [partner offer](https://partner.example.test/offer).') }
+
+    context 'when on Chatwoot Cloud' do
+      before do
+        allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+        portal.account.enable_features!('help_center')
+      end
+
+      it 'marks links nofollow on portals without a custom domain' do
+        portal.update!(custom_domain: nil)
+        with_modified_env(HELPCENTER_URL: 'http://help.example.test') do
+          host! 'help.example.test'
+          get article_path
+        end
+
+        expect(response).to have_http_status(:success)
+        expect(link_rel).to eq('nofollow ugc')
+      end
+
+      it 'keeps links followed on portals with a custom domain' do
+        get article_path
+
+        expect(response).to have_http_status(:success)
+        expect(link_rel).to be_nil
+      end
+    end
+
+    context 'when self-hosted' do
+      before { allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(false) }
+
+      it 'keeps links followed on portals without a custom domain' do
+        portal.update!(custom_domain: nil)
+        with_modified_env(HELPCENTER_URL: 'http://help.example.test') do
+          host! 'help.example.test'
+          get article_path
+        end
+
+        expect(response).to have_http_status(:success)
+        expect(link_rel).to be_nil
+      end
+    end
+  end
+
   describe 'GET /public/api/v1/portals/:slug/articles/:slug.md (markdown)' do
     it 'serves the raw article markdown for a published article' do
       get "/hc/#{portal.slug}/articles/#{article.slug}.md"
