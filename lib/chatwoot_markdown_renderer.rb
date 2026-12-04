@@ -10,8 +10,8 @@ class ChatwootMarkdownRenderer
     render_as_html_safe(html)
   end
 
-  def render_article(nofollow_links: false)
-    markdown_renderer = PortalArticleMarkdownRenderer.new(nofollow_links: nofollow_links)
+  def render_article(nofollow_links: false, followed_hosts: [])
+    markdown_renderer = PortalArticleMarkdownRenderer.new(nofollow_links: nofollow_links, followed_hosts: followed_hosts)
     doc = CommonMarker.render_doc(@content, :DEFAULT, [:table])
     html = markdown_renderer.render(doc)
 

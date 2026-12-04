@@ -653,6 +653,22 @@ RSpec.describe 'Public Articles API', type: :request do
         expect(link_rel).to eq('nofollow ugc')
       end
 
+      it 'keeps links to the app, help center and brand site followed on portals without a custom domain' do
+        portal.update!(custom_domain: nil)
+        GlobalConfig.clear_cache
+        create(:installation_config, name: 'BRAND_URL', value: 'https://brand.example.test')
+        links = %w[http://localhost:3000/app http://help.example.test/hc/other https://www.brand.example.test/pricing]
+        article.update!(content: links.map { |url| "[link](#{url})" }.join(' '))
+        with_modified_env(FRONTEND_URL: 'http://localhost:3000', HELPCENTER_URL: 'http://help.example.test') do
+          host! 'help.example.test'
+          get article_path
+        end
+
+        expect(response).to have_http_status(:success)
+        rendered_links = Nokogiri::HTML5(response.body).css('a').select { |a| links.include?(a['href']) }
+        expect(rendered_links.map { |a| a['rel'] }).to eq([nil, nil, nil])
+      end
+
       it 'keeps links followed on portals with a custom domain' do
         get article_path
 

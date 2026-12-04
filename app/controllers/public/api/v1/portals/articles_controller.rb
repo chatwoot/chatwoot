@@ -109,10 +109,11 @@ class Public::Api::V1::Portals::ArticlesController < Public::Api::V1::Portals::B
     params.permit(:slug, :category_slug, :locale, :id, :article_slug, :preview_token)
   end
 
-  # Cloud portals served from the shared help center domain mark article links as user-generated.
+  # Cloud portals served from the shared help center domain mark links to other sites as user-generated.
   def render_article_content(content)
     nofollow_links = ChatwootApp.chatwoot_cloud? && @portal.custom_domain.blank?
-    ChatwootMarkdownRenderer.new(content).render_article(nofollow_links: nofollow_links)
+    followed_hosts = [ENV.fetch('FRONTEND_URL', nil), @portal.help_center_url, @global_config['BRAND_URL']]
+    ChatwootMarkdownRenderer.new(content).render_article(nofollow_links: nofollow_links, followed_hosts: followed_hosts)
   end
 end
 

@@ -75,11 +75,22 @@ describe PortalArticleMarkdownRenderer do
         expect(renderer.render(doc)).to include('<a href="https://example.com/page" rel="nofollow ugc" title="Example">link</a>')
       end
 
+      it 'keeps relative links and links to followed hosts followed when nofollow_links is set' do
+        renderer = described_class.new(nofollow_links: true, followed_hosts: ['https://www.example.com', nil])
+        markdown = '[a](/hc/portal/articles/1) [b](https://example.com/x) [c](https://WWW.example.com/y) [d](https://other.test/z)'
+        html = renderer.render(CommonMarker.render_doc(markdown, :DEFAULT))
+
+        expect(html).to include('<a href="/hc/portal/articles/1">a</a>')
+        expect(html).to include('<a href="https://example.com/x">b</a>')
+        expect(html).to include('<a href="https://WWW.example.com/y">c</a>')
+        expect(html).to include('<a href="https://other.test/z" rel="nofollow ugc">d</a>')
+      end
+
       it 'still sanitizes dangerous URLs when nofollow_links is set' do
         renderer = described_class.new(nofollow_links: true)
         doc = CommonMarker.render_doc('[link](javascript:alert(1))', :DEFAULT)
 
-        expect(renderer.render(doc)).to include('<a href="" rel="nofollow ugc">link</a>')
+        expect(renderer.render(doc)).to include('<a href="">link</a>')
       end
     end
 
