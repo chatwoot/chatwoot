@@ -3,8 +3,13 @@ import { createI18n } from 'vue-i18n';
 import { ref } from 'vue';
 import report from 'dashboard/i18n/locale/en/report.json';
 import advancedFilters from 'dashboard/i18n/locale/en/advancedFilters.json';
+import datePicker from 'dashboard/i18n/locale/en/datePicker.json';
 import ExportFilters from '../ExportFilters.vue';
-import { exportFilters, initialFilterDraft } from '../selection';
+import {
+  exportFilters,
+  initialFilterDraft,
+  presetSelection,
+} from '../selection';
 
 // Use the mounted component's Vue runtime for @vueuse/core's toggle in Vitest.
 vi.mock('@vueuse/core', async importOriginal => ({
@@ -39,7 +44,7 @@ const i18n = createI18n({
   legacy: false,
   locale: 'en',
   missingWarn: false,
-  messages: { en: { ...report, ...advancedFilters } },
+  messages: { en: { ...report, ...advancedFilters, ...datePicker } },
 });
 const showFilters = (initial = {}, source = options) => {
   const wrapper = mount(ExportFilters, {
@@ -148,5 +153,30 @@ it('edits inherited date bounds, blocks incomplete ranges, and can clear every c
   await button(wrapper, 'Clear filters').trigger('click');
   expect(wrapper.findAll('[data-filter]')).toHaveLength(0);
   expect(exportFilters(wrapper.props('modelValue'))).toEqual({});
+  wrapper.unmount();
+});
+
+it('starts a new date filter on the last 7 days, fills other presets in one pick, and turns into a custom range when a date is edited', async () => {
+  const wrapper = showFilters();
+  await button(wrapper, 'Add filter').trigger('click');
+  await button(wrapper, 'Conversation created at').trigger('click');
+  await flushPromises();
+  const row = wrapper.get('[aria-label="Conversation created at"]');
+  const today = row.get('input[aria-label="End date"]').element.value;
+  expect(row.get('button').text()).toBe('Last 7 days');
+  expect(exportFilters(wrapper.props('modelValue'))).not.toBeNull();
+  await row.get('button').trigger('click');
+  await button(row, 'Last 30 days').trigger('click');
+  expect(wrapper.props('modelValue').created_at).toEqual(
+    presetSelection('last30days')
+  );
+  expect(row.get('input[aria-label="End date"]').element.value).toBe(today);
+  await row.get('input[aria-label="Filter date"]').setValue('2026-01-01');
+  expect(wrapper.props('modelValue').created_at).toEqual({
+    mode: 'between',
+    start: '2026-01-01',
+    end: today,
+  });
+  expect(row.get('button').text()).toBe('Between');
   wrapper.unmount();
 });

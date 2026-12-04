@@ -1,18 +1,43 @@
 import { addDays, format, parseISO, startOfDay } from 'date-fns';
+import {
+  DATE_RANGE_TYPES,
+  getActiveDateRange,
+} from 'dashboard/components/ui/DatePicker/helpers/DatePickerHelper';
+
+const DATE_FORMAT = 'yyyy-MM-dd';
+
+export const DATE_PRESETS = [
+  DATE_RANGE_TYPES.LAST_7_DAYS,
+  DATE_RANGE_TYPES.LAST_30_DAYS,
+  DATE_RANGE_TYPES.LAST_3_MONTHS,
+  DATE_RANGE_TYPES.LAST_6_MONTHS,
+  DATE_RANGE_TYPES.LAST_YEAR,
+];
+
+export function presetSelection(mode) {
+  const { start, end } = getActiveDateRange(mode, new Date());
+  return {
+    mode,
+    start: format(start, DATE_FORMAT),
+    end: format(end, DATE_FORMAT),
+  };
+}
 
 export function dateSelection(bounds = {}) {
-  const day = stamp => format(parseISO(stamp), 'yyyy-MM-dd');
-  const previous = stamp => format(addDays(parseISO(stamp), -1), 'yyyy-MM-dd');
-  if (bounds.gte && bounds.lt)
-    return {
-      mode: 'between',
-      start: day(bounds.gte),
-      end: previous(bounds.lt),
-    };
+  const day = stamp => format(parseISO(stamp), DATE_FORMAT);
+  const previous = stamp => format(addDays(parseISO(stamp), -1), DATE_FORMAT);
+  if (bounds.gte && bounds.lt) {
+    const start = day(bounds.gte);
+    const end = previous(bounds.lt);
+    const preset = DATE_PRESETS.map(presetSelection).find(
+      range => range.start === start && range.end === end
+    );
+    return preset || { mode: 'between', start, end };
+  }
   if (bounds.gte)
     return { mode: 'after', start: previous(bounds.gte), end: '' };
   if (bounds.lt) return { mode: 'before', start: day(bounds.lt), end: '' };
-  return { mode: 'between', start: '', end: '' };
+  return presetSelection(DATE_RANGE_TYPES.LAST_7_DAYS);
 }
 
 // A missing field is unrestricted. A visible, unfinished row must be completed
