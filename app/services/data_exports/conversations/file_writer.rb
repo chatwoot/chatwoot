@@ -21,7 +21,7 @@ class DataExports::Conversations::FileWriter
     CSVSafe.new(io) << values.fetch_values(*columns).map { |value| value.is_a?(Array) ? JSON.generate(value) : value }
   end
 
-  def write
+  def write(progress: nil)
     Dir.mktmpdir('conversation-export') do |dir|
       csv = File.join(dir, FILES.fetch(:conversations))
       File.open(csv, 'wb') do |io|
@@ -33,8 +33,8 @@ class DataExports::Conversations::FileWriter
 
       messages = File.join(dir, FILES.fetch(:messages))
       File.open(messages, 'wb') { |io| yield(:messages, io) }
-      counts = { conversations: CSV.foreach(csv, headers: true).count, messages: File.foreach(messages).count }
-      archive = archive_files(dir, counts)
+      counts = { conversations: record_count(CSV.foreach(csv, headers: true), progress), messages: record_count(File.foreach(messages), progress) }
+      archive = archive_files(dir, counts, progress)
       deliver(archive, 'zip') { |*args| yield(:publish, *args) }
     end
   end
@@ -51,12 +51,26 @@ class DataExports::Conversations::FileWriter
     end
   end
 
-  def archive_files(dir, counts)
+  def record_count(records, progress)
+    records.count do
+      progress&.call
+      true
+    end
+  end
+
+  def copy_file(source, zip, progress)
+    while (chunk = source.read(1.megabyte))
+      zip.write(chunk)
+      progress&.call
+    end
+  end
+
+  def archive_files(dir, counts, progress)
     path = File.join(dir, 'export.zip')
     Zip::OutputStream.open(path) do |zip|
       FILES.each_value do |name|
         zip.put_next_entry(name)
-        File.open(File.join(dir, name), 'rb') { |source| IO.copy_stream(source, zip) }
+        File.open(File.join(dir, name), 'rb') { |source| copy_file(source, zip, progress) }
       end
       zip.put_next_entry('manifest.json')
       zip.write(JSON.generate(schema_version: 1, export_id: @export.id, account_id: @export.account_id, generated_at: Time.current.utc.iso8601(6),
