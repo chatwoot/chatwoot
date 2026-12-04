@@ -51,6 +51,40 @@ describe Notification::PushNotificationService do
           expect(Rails.logger).to have_received(:info).with("FCM push sent to #{user.email} with title #{notification.push_message_title}")
         end
       end
+
+      context 'with an Android subscription that supports conversation cards' do
+        let(:conversation) { notification.primary_actor }
+        let(:message) { create(:message, conversation: conversation, account: account, inbox: conversation.inbox, content: 'Hello there') }
+
+        before do
+          notification.update!(notification_type: :assigned_conversation_new_message, secondary_actor: message)
+          notification.user.notification_settings.find_by!(account: account).update!(push_assigned_conversation_new_message: true)
+          create(
+            :notification_subscription, user: notification.user, subscription_type: 'fcm',
+            subscription_attributes: { push_token: 'test-push-token', devicePlatform: 'Android', android_conversation_cards: 'v1' }
+          )
+        end
+
+        it 'sends the message and conversation IDs in a data-only payload when enabled' do
+          with_modified_env CHATWOOT_ANDROID_CONVERSATION_CARDS: '1', ENABLE_PUSH_RELAY_SERVER: 'false' do
+            described_class.new(notification: notification).perform
+
+            expect(fcm_double).to have_received(:send_v1).with(
+              token: 'test-push-token', android: { priority: 'high' },
+              data: hash_including(cw_card: 'v1', cw_account: account.id.to_s, cw_recipient: user.id.to_s,
+                                   cw_conversation: conversation.display_id.to_s, cw_message: message.id.to_s)
+            )
+          end
+        end
+
+        it 'keeps the legacy display payload when disabled' do
+          with_modified_env CHATWOOT_ANDROID_CONVERSATION_CARDS: '0', ENABLE_PUSH_RELAY_SERVER: 'false' do
+            described_class.new(notification: notification).perform
+
+            expect(fcm_double).to have_received(:send_v1).with(hash_including(:notification, :apns))
+          end
+        end
+      end
     end
   end
 
