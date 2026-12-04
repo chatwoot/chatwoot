@@ -42,7 +42,7 @@ RSpec.describe Inboxes::FetchImapEmailsJob do
       it 'calls the imap fetch service' do
         fetch_service = double
         allow(Imap::FetchEmailService).to receive(:new).with(channel: imap_email_channel, interval: 1).and_return(fetch_service)
-        allow(fetch_service).to receive(:perform).and_return([])
+        allow(fetch_service).to receive(:perform)
 
         described_class.perform_now(imap_email_channel)
         expect(fetch_service).to have_received(:perform)
@@ -51,7 +51,7 @@ RSpec.describe Inboxes::FetchImapEmailsJob do
       it 'calls the imap fetch service with the correct interval' do
         fetch_service = double
         allow(Imap::FetchEmailService).to receive(:new).with(channel: imap_email_channel, interval: 4).and_return(fetch_service)
-        allow(fetch_service).to receive(:perform).and_return([])
+        allow(fetch_service).to receive(:perform)
 
         described_class.perform_now(imap_email_channel, 4)
         expect(fetch_service).to have_received(:perform)
@@ -62,7 +62,7 @@ RSpec.describe Inboxes::FetchImapEmailsJob do
       it 'calls the Microsoft fetch service' do
         fetch_service = double
         allow(Imap::MicrosoftFetchEmailService).to receive(:new).with(channel: microsoft_imap_email_channel, interval: 1).and_return(fetch_service)
-        allow(fetch_service).to receive(:perform).and_return([])
+        allow(fetch_service).to receive(:perform)
 
         described_class.perform_now(microsoft_imap_email_channel)
         expect(fetch_service).to have_received(:perform)
@@ -101,7 +101,7 @@ RSpec.describe Inboxes::FetchImapEmailsJob do
         allow(ChatwootExceptionTracker).to receive(:new).and_return(exception_tracker)
 
         allow(Imap::FetchEmailService).to receive(:new).with(channel: imap_email_channel, interval: 1).and_return(fetch_service)
-        allow(fetch_service).to receive(:perform).and_return([inbound_mail])
+        allow(fetch_service).to receive(:perform).and_yield(inbound_mail)
       end
 
       after do
@@ -113,7 +113,7 @@ RSpec.describe Inboxes::FetchImapEmailsJob do
         allow(mailbox).to receive(:process)
 
         expect(Imap::FetchEmailService).to receive(:new).with(channel: imap_email_channel, interval: 1).and_return(fetch_service)
-        expect(fetch_service).to receive(:perform).and_return([inbound_mail])
+        expect(fetch_service).to receive(:perform).and_yield(inbound_mail)
         expect(mailbox).to receive(:process).with(inbound_mail, imap_email_channel)
 
         described_class.perform_now(imap_email_channel)
@@ -130,7 +130,7 @@ RSpec.describe Inboxes::FetchImapEmailsJob do
       end
 
       it 'continues processing remaining emails when one email fails' do
-        allow(fetch_service).to receive(:perform).and_return([inbound_mail, second_inbound_mail])
+        allow(fetch_service).to receive(:perform).and_yield(inbound_mail).and_yield(second_inbound_mail)
         allow(mailbox).to receive(:process).with(inbound_mail, imap_email_channel).and_raise(StandardError)
         allow(mailbox).to receive(:process).with(second_inbound_mail, imap_email_channel)
         allow(exception_tracker).to receive(:capture_exception)
@@ -155,6 +155,64 @@ RSpec.describe Inboxes::FetchImapEmailsJob do
         expect(exception_tracker).to receive(:capture_exception)
 
         described_class.perform_now(imap_email_channel)
+      end
+    end
+
+    context 'when a body fetch fails partway through a sync' do
+      let(:imap) { instance_double(Net::IMAP) }
+      let(:first_eml) { Rails.root.join('spec/fixtures/files/only_text.eml').read }
+      let(:first_message_id) { Mail.read_from_string(first_eml).message_id }
+      let(:second_eml) { first_eml.sub(/^Message-ID:[^\r\n]*/, 'Message-ID: <second-message@example.com>') }
+      let(:fetch_error) do
+        response_text = Net::IMAP::ResponseText.new(nil, 'Message not available')
+        Net::IMAP::NoResponseError.new(Net::IMAP::TaggedResponse.new('RUBY0001', 'NO', response_text, ''))
+      end
+
+      before do
+        allow(Net::IMAP).to receive(:new).and_return(imap)
+        allow(imap).to receive(:authenticate)
+        allow(imap).to receive(:select).with('INBOX')
+        allow(imap).to receive(:search).and_return([1, 2])
+        allow(imap).to receive(:fetch).with([1, 2], 'BODY.PEEK[HEADER]').and_return(
+          [Net::IMAP::FetchData.new(1, 'BODY[HEADER]' => first_eml), Net::IMAP::FetchData.new(2, 'BODY[HEADER]' => second_eml)]
+        )
+        allow(imap).to receive(:fetch).with(1, 'BODY.PEEK[]').and_return([Net::IMAP::FetchData.new(1, 'BODY[]' => first_eml)])
+        allow(imap).to receive(:logout)
+        allow(imap).to receive(:disconnect)
+      end
+
+      it 'keeps the emails saved before the failure, closes the connection, and saves the rest on the next run' do
+        allow(imap).to receive(:fetch).with(2, 'BODY.PEEK[]').and_raise(fetch_error)
+
+        described_class.perform_now(imap_email_channel)
+
+        expect(imap_email_channel.inbox.messages.incoming.pluck(:source_id)).to eq([first_message_id])
+        expect(imap).to have_received(:disconnect).once
+
+        allow(imap).to receive(:fetch).with(2, 'BODY.PEEK[]').and_return([Net::IMAP::FetchData.new(2, 'BODY[]' => second_eml)])
+
+        described_class.perform_now(imap_email_channel)
+
+        expect(imap).to have_received(:fetch).with(1, 'BODY.PEEK[]').once
+        expect(imap_email_channel.inbox.messages.incoming.pluck(:source_id)).to contain_exactly(first_message_id, 'second-message@example.com')
+      end
+    end
+
+    context 'when the IMAP login fails' do
+      let(:imap) { instance_double(Net::IMAP) }
+      let(:login_error) do
+        response_text = Net::IMAP::ResponseText.new(nil, 'AUTHENTICATE failed')
+        Net::IMAP::NoResponseError.new(Net::IMAP::TaggedResponse.new('RUBY0001', 'NO', response_text, ''))
+      end
+
+      it 'closes the connection it opened' do
+        allow(Net::IMAP).to receive(:new).and_return(imap)
+        allow(imap).to receive(:authenticate).and_raise(login_error)
+        allow(imap).to receive(:disconnect)
+
+        described_class.perform_now(imap_email_channel)
+
+        expect(imap).to have_received(:disconnect).once
       end
     end
   end
