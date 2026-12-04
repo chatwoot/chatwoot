@@ -1,9 +1,16 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
+import Banner from 'dashboard/components-next/banner/Banner.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import ExportColumns from './ExportColumns.vue';
 import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
+import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import {
+  BaseTable,
+  BaseTableCell,
+  BaseTableRow,
+} from 'dashboard/components-next/table';
 import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
 import ExportFilters from './ExportFilters.vue';
 import catalog from './columns.json';
@@ -58,20 +65,21 @@ const selection = computed(
     }
 );
 const EMPTY_CELL = '—';
-const rows = ref([]);
+const loaded = ref({ columns: [], rows: [] });
 const isEmptyCell = value =>
   value == null || value === '' || (Array.isArray(value) && !value.length);
 const previewError = ref(false);
 const { run, abort, isPending } = useAbortableRequest();
 async function previewSelection() {
   abort();
-  rows.value = [];
   previewError.value = false;
   if (!selection.value) return;
+  const requested = selection.value.columns;
   try {
     await run(async signal => {
       const result = await props.preview(selection.value, signal);
-      if (!signal.aborted) rows.value = result.rows;
+      if (!signal.aborted)
+        loaded.value = { columns: requested, rows: result.rows };
     });
   } catch {
     previewError.value = true;
@@ -106,19 +114,119 @@ onMounted(() => panel.value.open());
     width="3xl"
     @close="emit('close')"
   >
-    <div class="flex flex-col gap-4 text-sm text-n-slate-12">
+    <div class="flex flex-col gap-5">
       <ExportFilters ref="filtersPanel" v-model="draft" :options="options" />
-      <ExportColumns
-        v-model="optionalColumns"
-        :options="columnOptions"
-        :required-label="columnLabels[requiredColumn]"
-      />
+      <section class="flex flex-col gap-2">
+        <div class="border rounded-xl border-n-weak">
+          <div
+            class="flex flex-col gap-2 py-2.5 ps-4 pe-3 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <h4 class="min-w-0 truncate text-heading-3 text-n-slate-12">
+              {{ $t('CONVERSATION_EXPORT.PREVIEW') }}
+            </h4>
+            <ExportColumns
+              v-model="optionalColumns"
+              class="shrink-0"
+              :options="columnOptions"
+              :required-label="columnLabels[requiredColumn]"
+            />
+          </div>
+          <p
+            v-if="!selection"
+            role="status"
+            class="px-4 py-3 m-0 border-t border-n-weak text-body-main text-n-slate-11"
+          >
+            {{ $t('CONVERSATION_EXPORT.INCOMPLETE_FILTER') }}
+          </p>
+          <div
+            v-else-if="previewError"
+            role="alert"
+            class="flex flex-wrap items-center gap-2 px-4 py-2 border-t border-n-weak text-body-main text-n-ruby-11"
+          >
+            {{ $t('CONVERSATION_EXPORT.PREVIEW_ERROR') }}
+            <Button
+              ghost
+              size="xs"
+              :label="$t('DATA_EXPORTS.RETRY')"
+              @click="previewSelection"
+            />
+          </div>
+          <p
+            v-else-if="isPending && !loaded.rows.length"
+            role="status"
+            class="flex items-center gap-2 px-4 py-3 m-0 border-t border-n-weak text-body-main text-n-slate-11"
+          >
+            <Spinner :size="16" />
+            {{ $t('CONVERSATION_EXPORT.LOADING') }}
+          </p>
+          <div
+            v-else-if="!loaded.rows.length"
+            class="flex flex-wrap items-center gap-2 px-4 py-2 border-t border-n-weak text-body-main text-n-slate-11"
+          >
+            {{ $t('CONVERSATION_EXPORT.EMPTY') }}
+            <Button
+              ghost
+              size="xs"
+              :label="$t('CONVERSATION_EXPORT.EDIT_FILTERS')"
+              @click="filtersPanel.open()"
+            />
+          </div>
+          <div
+            v-else
+            tabindex="0"
+            role="region"
+            :aria-label="$t('CONVERSATION_EXPORT.PREVIEW')"
+            :aria-busy="isPending"
+            class="overflow-x-auto transition-opacity rounded-b-xl [&_thead]:bg-n-slate-2 [&_th]:py-2.5 [&_th]:ps-4 [&_th]:normal-case [&_th]:whitespace-nowrap"
+            :class="{ 'opacity-60': isPending }"
+          >
+            <BaseTable
+              :headers="loaded.columns.map(key => columnLabels[key])"
+              :items="loaded.rows"
+            >
+              <template #row="{ items }">
+                <BaseTableRow
+                  v-for="row in items"
+                  :key="row.conversation_display_id"
+                  :item="row"
+                >
+                  <BaseTableCell
+                    v-for="key in loaded.columns"
+                    :key="key"
+                    class="ps-4 whitespace-nowrap text-n-slate-12"
+                  >
+                    <span
+                      v-if="isEmptyCell(row[key])"
+                      role="img"
+                      :aria-label="$t('CONVERSATION_EXPORT.NO_VALUE')"
+                      :title="$t('CONVERSATION_EXPORT.NO_VALUE')"
+                      class="text-n-slate-10"
+                    >
+                      {{ EMPTY_CELL }}
+                    </span>
+                    <template v-else>
+                      {{
+                        Array.isArray(row[key]) ? row[key].join(', ') : row[key]
+                      }}
+                    </template>
+                  </BaseTableCell>
+                </BaseTableRow>
+              </template>
+            </BaseTable>
+          </div>
+        </div>
+        <p class="m-0 text-label-small text-n-slate-11">
+          {{ $t('CONVERSATION_EXPORT.UTC') }}
+        </p>
+      </section>
       <div class="flex flex-col gap-1">
-        <label class="m-0 flex cursor-pointer items-center gap-2 font-medium">
+        <label
+          class="flex items-center gap-2 m-0 cursor-pointer text-heading-3 text-n-slate-12"
+        >
           <Checkbox v-model="history" />
-          <span>{{ $t('CONVERSATION_EXPORT.HISTORY') }}</span>
+          {{ $t('CONVERSATION_EXPORT.HISTORY') }}
         </label>
-        <p class="m-0 ms-6 text-sm text-n-slate-11">
+        <p class="m-0 ms-6 text-body-main text-n-slate-11">
           {{
             history
               ? $t('CONVERSATION_EXPORT.ZIP')
@@ -126,135 +234,83 @@ onMounted(() => panel.value.open());
           }}
         </p>
       </div>
-      <h3 class="font-medium">{{ $t('CONVERSATION_EXPORT.PREVIEW') }}</h3>
-      <p v-if="!selection" role="status">
-        {{ $t('CONVERSATION_EXPORT.INCOMPLETE_FILTER') }}
-      </p>
-      <p v-else-if="isPending" role="status">
-        {{ $t('CONVERSATION_EXPORT.LOADING') }}
-      </p>
-      <div v-else-if="previewError" role="alert">
-        {{ $t('CONVERSATION_EXPORT.PREVIEW_ERROR') }}
-        <Button
-          ghost
-          size="xs"
-          :label="$t('DATA_EXPORTS.RETRY')"
-          @click="previewSelection"
-        />
-      </div>
-      <div v-else-if="!rows.length">
-        {{ $t('CONVERSATION_EXPORT.EMPTY') }}
-        <Button
-          ghost
-          size="xs"
-          :label="$t('CONVERSATION_EXPORT.EDIT_FILTERS')"
-          @click="filtersPanel.open()"
-        />
-      </div>
-      <div
-        v-else
-        tabindex="0"
-        role="region"
-        :aria-label="$t('CONVERSATION_EXPORT.PREVIEW')"
-        class="overflow-x-auto rounded-lg border border-n-weak"
+      <Banner
+        v-if="activityError"
+        role="alert"
+        color="ruby"
+        :action-label="$t('DATA_EXPORTS.RETRY')"
+        @action="emit('refresh')"
       >
-        <table class="w-full text-start text-sm">
-          <thead>
-            <tr>
-              <th
-                v-for="key in columns"
-                :key="key"
-                scope="col"
-                class="whitespace-nowrap bg-n-slate-2 p-2 text-start"
-              >
-                {{ columnLabels[key] }}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in rows" :key="row.conversation_display_id">
-              <td
-                v-for="key in columns"
-                :key="key"
-                class="whitespace-nowrap border-t border-n-weak p-2"
-              >
-                <span
-                  v-if="isEmptyCell(row[key])"
-                  role="img"
-                  :aria-label="$t('CONVERSATION_EXPORT.NO_VALUE')"
-                  :title="$t('CONVERSATION_EXPORT.NO_VALUE')"
-                  class="text-n-slate-10"
-                >
-                  {{ EMPTY_CELL }}
-                </span>
-                <template v-else>
-                  {{ Array.isArray(row[key]) ? row[key].join(', ') : row[key] }}
-                </template>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="text-n-slate-11">{{ $t('CONVERSATION_EXPORT.UTC') }}</p>
-      <RouterLink :to="historyRoute" class="text-n-iris-11 underline">
-        {{ $t('CONVERSATION_EXPORT.PREVIOUS') }}
-      </RouterLink>
-      <div v-if="activityError" role="alert">
         {{ $t('CONVERSATION_EXPORT.ACTIVE_ERROR') }}
-        <Button
-          ghost
-          size="xs"
-          :label="$t('DATA_EXPORTS.RETRY')"
-          @click="emit('refresh')"
-        />
-      </div>
-      <div v-if="activity?.payload.length" class="space-y-2">
-        <h3 class="font-medium">{{ $t('CONVERSATION_EXPORT.ACTIVE') }}</h3>
+      </Banner>
+      <section v-if="activity?.payload.length" class="flex flex-col gap-2">
+        <h4 class="text-heading-3 text-n-slate-12">
+          {{ $t('CONVERSATION_EXPORT.ACTIVE') }}
+        </h4>
         <RouterLink
           v-for="entry in activity.payload"
           :key="entry.id"
           :to="entryRoute(entry.id)"
-          class="block text-n-iris-11 underline"
+          class="flex items-center gap-3 px-3 py-2 rounded-lg bg-n-alpha-2 hover:bg-n-alpha-3"
         >
-          <span>{{ entry.name }}</span>
-          <span class="ms-1">{{
-            entry.status === 'pending'
-              ? $t('DATA_IMPORTS.STATUS.PENDING')
-              : $t('DATA_IMPORTS.STATUS.PROCESSING')
-          }}</span>
-          <span v-if="entry.total_records != null">{{
-            $t('CONVERSATION_EXPORT.COUNTS', {
-              done: entry.processed_records,
-              total: entry.total_records,
-            })
-          }}</span>
+          <span
+            class="flex-grow min-w-0 truncate text-body-main text-n-slate-12"
+          >
+            {{ entry.name }}
+          </span>
+          <span class="shrink-0 text-label-small text-n-slate-11">
+            {{
+              entry.status === 'pending'
+                ? $t('DATA_IMPORTS.STATUS.PENDING')
+                : $t('DATA_IMPORTS.STATUS.PROCESSING')
+            }}
+          </span>
+          <span
+            v-if="entry.total_records != null"
+            class="shrink-0 tabular-nums text-label-small text-n-slate-11"
+          >
+            {{
+              $t('CONVERSATION_EXPORT.COUNTS', {
+                done: entry.processed_records,
+                total: entry.total_records,
+              })
+            }}
+          </span>
         </RouterLink>
-      </div>
-      <p v-if="atLimit" role="status">
+      </section>
+      <Banner v-if="atLimit" role="status" color="amber">
         {{
           $t('CONVERSATION_EXPORT.LIMIT', { count: activity.capacity.limit })
         }}
-      </p>
-      <p v-if="error" role="alert" class="text-n-ruby-11">{{ error }}</p>
+      </Banner>
+      <Banner v-if="error" role="alert" color="ruby">{{ error }}</Banner>
     </div>
     <template #footer>
-      <div class="flex items-center justify-end gap-3">
-        <Button
-          ghost
-          slate
-          :label="$t('DATA_EXPORTS.CANCEL')"
-          @click="panel.close()"
-        />
-        <Button
-          :label="
-            selection && !Object.keys(filters).length
-              ? $t('CONVERSATION_EXPORT.EXPORT_ALL')
-              : $t('CONVERSATION_EXPORT.EXPORT')
-          "
-          :disabled="!canExport"
-          :is-loading="submitting"
-          @click="submit"
-        />
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <RouterLink
+          :to="historyRoute"
+          class="text-body-main text-n-blue-11 hover:underline"
+        >
+          {{ $t('CONVERSATION_EXPORT.PREVIOUS') }}
+        </RouterLink>
+        <div class="flex items-center gap-3 ms-auto">
+          <Button
+            ghost
+            slate
+            :label="$t('DATA_EXPORTS.CANCEL')"
+            @click="panel.close()"
+          />
+          <Button
+            :label="
+              selection && !Object.keys(filters).length
+                ? $t('CONVERSATION_EXPORT.EXPORT_ALL')
+                : $t('CONVERSATION_EXPORT.EXPORT')
+            "
+            :disabled="!canExport"
+            :is-loading="submitting"
+            @click="submit"
+          />
+        </div>
       </div>
     </template>
   </SidePanel>
