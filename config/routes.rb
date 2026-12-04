@@ -377,6 +377,7 @@ Rails.application.routes.draw do
               post :set_inbound_calls, on: :member
               post :set_call_recording, on: :member
               post :set_whatsapp_callback_permission, on: :member
+              post :set_captain_calls, on: :member
               resources :call_announcements, only: [:update], param: :kind, controller: 'inboxes/call_announcements'
               resource :call_routing, only: [:update], controller: 'inboxes/call_routings'
               resource :whatsapp_call_hours, only: [:show, :update], controller: 'inboxes/whatsapp_call_hours'
@@ -793,6 +794,8 @@ Rails.application.routes.draw do
       post 'voice/recording_status/:phone', to: 'voice#recording_status', as: :voice_recording_status
     end
   end
+
+  post 'vapi/webhook', to: 'vapi/webhooks#create', as: :vapi_webhook if ChatwootApp.enterprise?
 
   get 'microsoft/callback', to: 'microsoft/callbacks#show'
   get 'google/callback', to: 'google/callbacks#show'

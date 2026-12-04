@@ -101,4 +101,8 @@ class InboxPolicy < ApplicationPolicy
   def set_whatsapp_callback_permission?
     @account_user.administrator?
   end
+
+  def set_captain_calls?
+    @account_user.administrator?
+  end
 end
