@@ -103,13 +103,18 @@ class ContactIdentifyAction
   # params: email: 2@test.com, phone: 123456789
   # we don't want to overwrite 1@test.com since email parameter takes higer priority
   def mergable_phone_contact?
-    return true if params[:email].blank?
+    return true if kept_email.blank?
 
-    if existing_phone_number_contact.email.present? && existing_phone_number_contact.email != params[:email]
+    if existing_phone_number_contact.email.present? && existing_phone_number_contact.email != kept_email
       @attributes_to_update.delete(:phone_number)
       return false
     end
     true
+  end
+
+  # A visitor cannot change a verified email, so the contact keeps it whatever the request sends.
+  def kept_email
+    @contact.attribute_verified?(:email) ? @contact.email : params[:email]
   end
 
   # A visitor cannot change a verified value. The contact can be another one after a merge,
