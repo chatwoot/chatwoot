@@ -14,6 +14,7 @@ const RESOLVE_LABEL = 'CONVERSATION.HEADER.RESOLVE_ACTION';
 
 const checkMissingAttributes = vi.fn();
 const openAttributesModal = vi.fn();
+const closeAttributesModal = vi.fn();
 const toggleStatus = vi.fn();
 
 const mountButton = async ({ chat = OPEN_CHAT, ...props }) => {
@@ -41,7 +42,7 @@ const mountButton = async ({ chat = OPEN_CHAT, ...props }) => {
         transition: true,
         ConversationResolveAttributesModal: {
           template: '<div />',
-          methods: { open: openAttributesModal },
+          methods: { open: openAttributesModal, close: closeAttributesModal },
         },
       },
     },
@@ -177,6 +178,19 @@ describe('ReplySendButton', () => {
         status: 'resolved',
         customAttributes: { plan: 'pro', close_reason: 'refund' },
       });
+      wrapper.unmount();
+    });
+
+    it('closes the attributes dialog when the conversation changes', async () => {
+      const missing = [{ value: 'close_reason', type: 'text' }];
+      checkMissingAttributes.mockReturnValue({ hasMissing: true, missing });
+      const { wrapper, store } = await mountButton({});
+
+      await pressSendAndResolve();
+      store.commit('selectChat', { ...OPEN_CHAT, id: 2 });
+      await nextTick();
+
+      expect(closeAttributesModal).toHaveBeenCalledTimes(1);
       wrapper.unmount();
     });
 

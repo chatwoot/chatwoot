@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useElementHover, useMagicKeys, useTimeoutFn } from '@vueuse/core';
 import { useAlert } from 'dashboard/composables';
@@ -62,11 +62,6 @@ const isHovered = useElementHover(buttonRef);
 const { shift, meta, control } = useMagicKeys();
 const shortcut = useKbd(['$mod', 'shift', 'enter']);
 
-const isHoldingShortcutKeys = computed(() => {
-  const isModHeld = isApple() ? meta.value : control.value;
-  return isModHeld && shift.value && props.canSendWithShortcut;
-});
-
 const isResolved = computed(
   () => currentChat.value.status === wootConstants.STATUS_TYPE.RESOLVED
 );
@@ -79,8 +74,9 @@ const offersResolve = computed(
 );
 
 const willAlsoResolve = computed(() => {
-  if (props.disabled || isResolved.value) return false;
-  return isHoldingShortcutKeys.value || (shift.value && isHovered.value);
+  if (props.disabled || isResolved.value || !shift.value) return false;
+  const isModHeld = isApple() ? meta.value : control.value;
+  return isHovered.value || (isModHeld && props.canSendWithShortcut);
 });
 
 const sendLabel = computed(() => {
@@ -130,7 +126,7 @@ const sendThenResolve = async (customAttributes = null) => {
     const deliveries = await props.onSend();
     if (!deliveries.length) return;
     await Promise.all(deliveries);
-  } catch (error) {
+  } catch {
     useAlert(t('CONVERSATION.REPLYBOX.SEND_AND_RESOLVE_FAILED'));
     return;
   } finally {
@@ -164,6 +160,11 @@ const sendAndResolve = () => {
 const resolveWithAttributes = ({ attributes }) => {
   sendThenResolve({ ...currentChat.value.custom_attributes, ...attributes });
 };
+
+watch(
+  () => currentChat.value.id,
+  () => attributesModalRef.value.close()
+);
 
 const resolve = () => emitter.emit(CMD_RESOLVE_CONVERSATION);
 
