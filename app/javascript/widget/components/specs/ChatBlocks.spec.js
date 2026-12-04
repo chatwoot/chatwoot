@@ -1,0 +1,149 @@
+import { mount } from '@vue/test-utils';
+import { createStore } from 'vuex';
+import VueDOMPurifyHTML from 'vue-dompurify-html';
+import { IFrameHelper } from 'widget/helpers/utils';
+import ChatBlocks from '../template/ChatBlocks.vue';
+
+vi.mock('widget/helpers/utils', () => ({
+  IFrameHelper: { sendMessage: vi.fn() },
+}));
+
+const sendMessage = vi.fn();
+const store = createStore({
+  modules: {
+    appConfig: {
+      namespaced: true,
+      getters: { getWidgetColor: () => '#1f93ff' },
+    },
+    conversation: {
+      namespaced: true,
+      actions: { sendMessage: (_, payload) => sendMessage(payload) },
+    },
+  },
+});
+
+const mountBlocks = blocks =>
+  mount(ChatBlocks, {
+    props: { blocks },
+    global: {
+      plugins: [store, VueDOMPurifyHTML],
+      mocks: { $t: key => key },
+    },
+  });
+
+describe('ChatBlocks', () => {
+  beforeEach(() => {
+    sendMessage.mockClear();
+    IFrameHelper.sendMessage.mockClear();
+  });
+
+  it('renders known blocks and ignores unknown ones', () => {
+    const wrapper = mountBlocks([
+      { type: 'header', text: 'GBP account', subtext: '••••6789' },
+      { type: 'stat', label: 'Available balance', value: '£1,240.50' },
+      { type: 'fields', items: [{ label: 'Ledger', value: '£1,310.50' }] },
+      {
+        type: 'list',
+        items: [
+          {
+            icon: 'arrow-up-right',
+            title: 'Chidi Okafor',
+            value: '−£250.00',
+            badge: { text: 'Processing', tone: 'warning' },
+          },
+        ],
+      },
+      { type: 'notice', icon: 'mail', tone: 'info', text: 'Statement sent' },
+      { type: 'not_a_block', text: 'should not render' },
+    ]);
+
+    const text = wrapper.text();
+    [
+      'GBP account',
+      '£1,240.50',
+      'Ledger',
+      'Chidi Okafor',
+      'Processing',
+      'Statement sent',
+    ].forEach(value => expect(text).toContain(value));
+    expect(text).not.toContain('should not render');
+  });
+
+  it('shows bot values as text, never as HTML', () => {
+    const wrapper = mountBlocks([
+      { type: 'header', text: '<b>bold</b><img src=x onerror=alert(1)>' },
+      { type: 'text', text: 'Hello <script>alert(1)</script>' },
+    ]);
+
+    expect(wrapper.find('b').exists()).toBe(false);
+    expect(wrapper.find('img').exists()).toBe(false);
+    expect(wrapper.find('script').exists()).toBe(false);
+    expect(wrapper.text()).toContain('<b>bold</b>');
+  });
+
+  it('sends a reply action as the customer message and disables the block', async () => {
+    const wrapper = mountBlocks([
+      {
+        type: 'actions',
+        items: [{ type: 'reply', text: '₦1,000', value: 'I will take ₦1,000' }],
+      },
+    ]);
+
+    const button = wrapper.find('button');
+    await button.trigger('click');
+
+    expect(sendMessage).toHaveBeenCalledWith({ content: 'I will take ₦1,000' });
+    expect(button.attributes('disabled')).toBeDefined();
+  });
+
+  it('only links to http(s) URLs', () => {
+    const wrapper = mountBlocks([
+      {
+        type: 'actions',
+        items: [
+          { type: 'link', text: 'Terms', url: 'https://example.com/terms' },
+          // eslint-disable-next-line no-script-url
+          { type: 'link', text: 'Bad', url: 'javascript:alert(1)' },
+        ],
+      },
+      // eslint-disable-next-line no-script-url
+      { type: 'image', url: 'javascript:alert(1)' },
+    ]);
+
+    const links = wrapper.findAll('a');
+    expect(links).toHaveLength(1);
+    expect(links[0].attributes('href')).toBe('https://example.com/terms');
+    expect(links[0].attributes('rel')).toContain('noopener');
+    expect(wrapper.find('img').exists()).toBe(false);
+  });
+
+  it('posts secure input to the host page instead of the conversation', async () => {
+    const wrapper = mountBlocks([
+      { type: 'secure_input', label: 'PIN', length: 4, payload: 'verify_pin' },
+    ]);
+
+    const input = wrapper.find('input');
+    input.element.value = '12a34';
+    await input.trigger('input');
+
+    expect(IFrameHelper.sendMessage).toHaveBeenCalledWith({
+      event: 'postback',
+      data: { payload: 'verify_pin', value: '1234' },
+    });
+    expect(sendMessage).not.toHaveBeenCalled();
+    expect(input.attributes('type')).toBe('password');
+  });
+
+  it('uses the inbox widget colour for actions', () => {
+    const wrapper = mountBlocks([
+      {
+        type: 'actions',
+        items: [{ type: 'postback', text: 'Go', payload: 'go' }],
+      },
+    ]);
+
+    expect(wrapper.find('button').attributes('style')).toContain(
+      'color: rgb(31, 147, 255)'
+    );
+  });
+});
