@@ -18,7 +18,7 @@ class Conversations::MessageSummaryQuery
   private
 
   def last_message_id
-    subquery(conversation_messages.order(created_at: :desc, id: :desc).limit(1).select(:id))
+    subquery(conversation_messages.latest_first.limit(1).select(:id))
   end
 
   def last_non_activity_message_id
