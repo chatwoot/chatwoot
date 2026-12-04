@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_02_172411) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_02_172547) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1262,6 +1262,20 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_172411) do
     t.index ["user_id"], name: "index_dashboard_apps_on_user_id"
   end
 
+  create_table "data_export_batches", force: :cascade do |t|
+    t.bigint "data_export_id", null: false
+    t.string "run_id", null: false
+    t.integer "group_position", null: false
+    t.integer "page_position", null: false
+    t.bigint "conversation_ids", array: true
+    t.jsonb "start_cursor"
+    t.string "storage_prefix"
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["data_export_id", "run_id", "group_position", "page_position"], name: "index_data_export_batches_on_run_and_position", unique: true
+  end
+
   create_table "data_exports", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "initiated_by_id"
@@ -1914,6 +1928,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_172411) do
   add_foreign_key "conversation_monitor_work_items", "conversations", on_delete: :cascade
   add_foreign_key "conversation_monitors", "accounts", on_delete: :cascade
   add_foreign_key "conversation_monitors", "users", on_delete: :nullify
+  add_foreign_key "data_export_batches", "data_exports", on_delete: :cascade
   add_foreign_key "data_exports", "accounts"
   add_foreign_key "data_exports", "users", column: "initiated_by_id", on_delete: :nullify
   add_foreign_key "inboxes", "portals"
