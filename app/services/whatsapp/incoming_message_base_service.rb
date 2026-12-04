@@ -4,6 +4,7 @@
 class Whatsapp::IncomingMessageBaseService
   include ::Whatsapp::IncomingMessageServiceHelpers
   include ::Whatsapp::IncomingMessageIdentifierHelper
+  include ::Whatsapp::IncomingUnsupportedMessageHandler
   include ::Whatsapp::IncomingContactMessageHandler
 
   pattr_initialize [:inbox!, :params!, :outgoing_echo, { locked_sender_id: nil }]
@@ -35,7 +36,7 @@ class Whatsapp::IncomingMessageBaseService
     # misconfigurations in the Meta business manager account.
     # We use an atomic Redis SET NX to prevent concurrent workers from both
     # processing the same message simultaneously.
-    return if find_message_by_source_id(messages_data.first[:id])
+    return if existing_message_handled?
     return unless lock_message_source_id!
 
     set_contact
@@ -78,22 +79,12 @@ class Whatsapp::IncomingMessageBaseService
     message_type == 'contacts' ? create_contact_messages(message) : create_regular_message(message)
   end
 
-  # WhatsApp delivers messages it cannot render (e.g. coexistence companion-device syncs that
-  # fail with error 131060) as type: unsupported with no content. We still persist a placeholder
-  # so the contact/conversation isn't created "headless" and agents know to check the WhatsApp app.
-  def create_unsupported_message(message)
-    log_error(message) if error_webhook_event?(message)
-    process_in_reply_to(message)
-    create_message(message, source_id: message[:id])
-    @message.content = I18n.t('conversations.messages.whatsapp.unsupported_message')
-    @message.content_attributes = @message.content_attributes.merge(is_unsupported: true)
-    @message.save!
-  end
-
   def create_regular_message(message)
     create_message(message, source_id: message[:id])
     attach_files
     attach_location if message_type == 'location'
+    return if unfilled_placeholder?
+
     @message.save!
   end
 
@@ -162,7 +153,7 @@ class Whatsapp::IncomingMessageBaseService
   end
 
   def create_message(message, source_id: nil, content_attributes_source: message)
-    @message = @conversation.messages.build(
+    attributes = {
       content: message_content(message),
       account_id: @inbox.account_id,
       inbox_id: @inbox.id,
@@ -172,7 +163,15 @@ class Whatsapp::IncomingMessageBaseService
       sender: outgoing_echo ? nil : @contact,
       source_id: (source_id || message[:id]).to_s,
       content_attributes: message_content_attributes(content_attributes_source)
-    )
+    }
+    # The first message built from a delivery that fills an unsupported placeholder reuses that row.
+    if @unsupported_placeholder
+      @message = @unsupported_placeholder
+      @message.assign_attributes(placeholder_fill_attributes(attributes))
+      @unsupported_placeholder = nil
+    else
+      @message = @conversation.messages.build(attributes)
+    end
   end
 
   def message_content_attributes(message)

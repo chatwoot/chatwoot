@@ -685,6 +685,132 @@ describe Whatsapp::IncomingMessageWhatsappCloudService do
           'ctwa_clid' => 'AfhcQdP2E4A8wWpeb1FqUzUi'
         )
       end
+
+      context 'when a coexistence placeholder arrives before the real message with the same wamid' do
+        let(:placeholder_params) do
+          unsupported_params = referral_params.deep_dup
+          placeholder = unsupported_params.dig(:entry, 0, :changes, 0, :value, :messages, 0)
+          placeholder.delete(:referral)
+          placeholder.delete(:text)
+          placeholder[:type] = 'unsupported'
+          placeholder[:errors] = [{ code: 131_060, title: 'This message is not supported on this device.' }]
+          unsupported_params
+        end
+
+        it 'replaces the placeholder with the real content and keeps the referral' do
+          described_class.new(inbox: whatsapp_channel.inbox, params: placeholder_params).perform
+          described_class.new(inbox: whatsapp_channel.inbox, params: referral_params).perform
+
+          messages = whatsapp_channel.inbox.messages.where(source_id: 'wamid.CTWA_REFERRAL_MESSAGE')
+          expect(messages.count).to eq(1)
+          message = messages.first
+          expect(message.content).to eq('Hello nielekeze')
+          expect(message.content_attributes).not_to have_key('is_unsupported')
+          expect(message.content_attributes['referral']).to include(
+            'source_id' => '52558118838064',
+            'ctwa_clid' => 'AfhcQdP2E4A8wWpeb1FqUzUi'
+          )
+        end
+
+        it 'ignores repeated deliveries of either payload once the placeholder is replaced' do
+          described_class.new(inbox: whatsapp_channel.inbox, params: placeholder_params).perform
+          described_class.new(inbox: whatsapp_channel.inbox, params: referral_params).perform
+          message = whatsapp_channel.inbox.messages.find_by!(source_id: 'wamid.CTWA_REFERRAL_MESSAGE')
+
+          expect do
+            described_class.new(inbox: whatsapp_channel.inbox, params: referral_params).perform
+            described_class.new(inbox: whatsapp_channel.inbox, params: placeholder_params).perform
+          end.not_to(change { message.reload.updated_at })
+
+          expect(whatsapp_channel.inbox.messages.count).to eq(1)
+          expect(message.content).to eq('Hello nielekeze')
+        end
+
+        it 'keeps a referral that only came with the placeholder' do
+          placeholder_with_referral = placeholder_params.deep_dup
+          placeholder_with_referral.dig(:entry, 0, :changes, 0, :value, :messages, 0)[:referral] =
+            referral_params.dig(:entry, 0, :changes, 0, :value, :messages, 0, :referral)
+          real_without_referral = referral_params.deep_dup
+          real_without_referral.dig(:entry, 0, :changes, 0, :value, :messages, 0).delete(:referral)
+
+          described_class.new(inbox: whatsapp_channel.inbox, params: placeholder_with_referral).perform
+          described_class.new(inbox: whatsapp_channel.inbox, params: real_without_referral).perform
+
+          message = whatsapp_channel.inbox.messages.find_by!(source_id: 'wamid.CTWA_REFERRAL_MESSAGE')
+          expect(message.content).to eq('Hello nielekeze')
+          expect(message.content_attributes['referral']).to include('ctwa_clid' => 'AfhcQdP2E4A8wWpeb1FqUzUi')
+        end
+
+        it 'leaves a placeholder that belongs to another inbox untouched' do
+          other_inbox = create(:channel_whatsapp, provider: 'whatsapp_cloud', sync_templates: false, validate_provider_config: false).inbox
+          other_placeholder = create(:message, inbox: other_inbox, account: other_inbox.account, source_id: 'wamid.CTWA_REFERRAL_MESSAGE',
+                                               content: 'This message is unavailable.', content_attributes: { is_unsupported: true })
+
+          described_class.new(inbox: whatsapp_channel.inbox, params: referral_params).perform
+
+          other_placeholder.reload
+          expect(other_placeholder.inbox).to eq(other_inbox)
+          expect(other_placeholder.content).to eq('This message is unavailable.')
+          expect(other_placeholder.content_attributes['is_unsupported']).to be(true)
+        end
+
+        it 'keeps the placeholder retryable when the media of the real message cannot be fetched' do
+          image_params = referral_params.deep_dup
+          image_message = image_params.dig(:entry, 0, :changes, 0, :value, :messages, 0)
+          image_message.delete(:text)
+          image_message[:type] = 'image'
+          image_message[:image] = { id: 'b1c68f38-8734-4ad3-b4a1-ef0c10d683', mime_type: 'image/jpeg' }
+          described_class.new(inbox: whatsapp_channel.inbox, params: placeholder_params).perform
+
+          stub_request(:get, whatsapp_channel.media_url('b1c68f38-8734-4ad3-b4a1-ef0c10d683')).to_return(status: 500)
+          described_class.new(inbox: whatsapp_channel.inbox, params: image_params).perform
+
+          message = whatsapp_channel.inbox.messages.find_by!(source_id: 'wamid.CTWA_REFERRAL_MESSAGE')
+          expect(message.content).to eq('This message is unavailable.')
+          expect(message.content_attributes['is_unsupported']).to be(true)
+
+          stub_media_url_request
+          stub_sample_png_request
+          described_class.new(inbox: whatsapp_channel.inbox, params: image_params).perform
+
+          message.reload
+          expect(message.content_attributes).not_to have_key('is_unsupported')
+          expect(message.attachments.count).to eq(1)
+          expect(whatsapp_channel.inbox.messages.count).to eq(1)
+        end
+
+        it 'keeps the delivery status of an echo placeholder that was already read' do
+          described_class.new(inbox: whatsapp_channel.inbox, params: echo_payload(placeholder_params), outgoing_echo: true).perform
+          read_status_params = {
+            phone_number: whatsapp_channel.phone_number,
+            object: 'whatsapp_business_account',
+            entry: [{ changes: [{ value: {
+              statuses: [{ id: 'wamid.CTWA_REFERRAL_MESSAGE', status: 'read', recipient_id: '255718573302', timestamp: '1780649767' }]
+            } }] }]
+          }.with_indifferent_access
+          described_class.new(inbox: whatsapp_channel.inbox, params: read_status_params).perform
+
+          described_class.new(inbox: whatsapp_channel.inbox, params: echo_payload(referral_params), outgoing_echo: true).perform
+
+          message = whatsapp_channel.inbox.messages.find_by!(source_id: 'wamid.CTWA_REFERRAL_MESSAGE')
+          expect(message.content).to eq('Hello nielekeze')
+          expect(message.status).to eq('read')
+        end
+
+        def echo_payload(payload)
+          echo = payload.deep_dup
+          change = echo.dig(:entry, 0, :changes, 0)
+          message = change[:value].delete(:messages).first
+          change[:value].delete(:contacts)
+          message.delete(:referral)
+          message.delete(:from_user_id)
+          message[:from] = whatsapp_channel.phone_number.delete('+')
+          message[:to] = '255718573302'
+          change[:value][:message_echoes] = [message]
+          change[:field] = 'smb_message_echoes'
+          echo
+        end
+      end
     end
 
     context 'when message is a reply (has context)' do
