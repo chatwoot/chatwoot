@@ -19,9 +19,9 @@ module VerifiableAttributes
     raise ArgumentError, "Unknown verification source: #{source}" unless VERIFICATION_SOURCES.include?(source)
 
     trusted_values = attributes.to_h.stringify_keys.slice(*VERIFIABLE_ATTRIBUTES).compact_blank
-    # The contact stores emails in lower case, and the mark is set only when the stored value is the trusted one.
-    trusted_values['email'] = trusted_values['email'].to_s.downcase if trusted_values.key?('email')
     assign_attributes(trusted_values)
+    # The mark is set only when the stored value is the trusted one, so the email takes its stored form now.
+    prepare_email_attribute if trusted_values.key?('email')
 
     trusted_values.each_key do |attribute|
       pending_verifications[attribute] = { value: self[attribute], source: source }
