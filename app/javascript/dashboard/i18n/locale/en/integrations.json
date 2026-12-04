@@ -1463,6 +1463,7 @@
         "SYNCING": "updating...",
         "STALE_SYNC": "update stalled",
         "FAILED": "Failed to sync",
+        "FAILED_WITH_ERROR": "Failed to sync: {error}",
         "NEVER_SYNCED": "not updated yet"
       },
       "SYNC_ERRORS": {

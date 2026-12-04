@@ -102,7 +102,7 @@ const fullLabel = computed(() => {
   if (isSyncing.value) return t('CAPTAIN.DOCUMENTS.SYNC_STATUS.SYNCING');
   if (isStaleSync.value) return t('CAPTAIN.DOCUMENTS.SYNC_STATUS.STALE_SYNC');
   if (isFailed.value)
-    return t('CAPTAIN.DOCUMENTS.SYNC_STATUS.FAILED', {
+    return t('CAPTAIN.DOCUMENTS.SYNC_STATUS.FAILED_WITH_ERROR', {
       error: errorLabel.value,
     });
   if (hasBeenSynced.value)
