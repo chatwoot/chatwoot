@@ -631,61 +631,18 @@ RSpec.describe 'Public Articles API', type: :request do
   end
 
   describe 'article links' do
-    let(:article_path) { "/hc/#{portal.slug}/articles/#{article.slug}" }
-    let(:links) { %w[https://partner.example.test/offer http://localhost:3000/app http://help.example.test/hc/other https://brand.example.test] }
-    let(:link_rels) do
-      Nokogiri::HTML5(response.body).css('a').select { |a| links.include?(a['href']) }.to_h { |a| [a['href'], a['rel']] }
-    end
+    it 'keeps links followed when self-hosted' do
+      allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(false)
+      portal.update!(custom_domain: nil)
+      article.update!(content: 'Read the [partner offer](https://partner.example.test/offer).')
 
-    around do |example|
-      with_modified_env(FRONTEND_URL: 'http://localhost:3000', HELPCENTER_URL: 'http://help.example.test') { example.run }
-    end
-
-    before do
-      GlobalConfig.clear_cache
-      create(:installation_config, name: 'BRAND_URL', value: 'https://brand.example.test')
-      article.update!(content: links.map { |url| "[link](#{url})" }.join(' '))
-    end
-
-    context 'when on Chatwoot Cloud' do
-      before do
-        allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
-        portal.account.enable_features!('help_center')
-      end
-
-      it 'marks links to other sites nofollow ugc on the shared help center domain' do
-        portal.update!(custom_domain: nil)
+      with_modified_env(HELPCENTER_URL: 'http://help.example.test') do
         host! 'help.example.test'
-        get article_path
-
-        expect(response).to have_http_status(:success)
-        expect(link_rels).to eq(
-          'https://partner.example.test/offer' => 'nofollow ugc',
-          'http://localhost:3000/app' => nil,
-          'http://help.example.test/hc/other' => nil,
-          'https://brand.example.test' => nil
-        )
+        get "/hc/#{portal.slug}/articles/#{article.slug}"
       end
 
-      it 'keeps links followed on portals with a custom domain' do
-        get article_path
-
-        expect(response).to have_http_status(:success)
-        expect(link_rels.values).to all(be_nil)
-      end
-    end
-
-    context 'when self-hosted' do
-      before { allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(false) }
-
-      it 'keeps links followed on portals without a custom domain' do
-        portal.update!(custom_domain: nil)
-        host! 'help.example.test'
-        get article_path
-
-        expect(response).to have_http_status(:success)
-        expect(link_rels.values).to all(be_nil)
-      end
+      expect(response).to have_http_status(:success)
+      expect(Nokogiri::HTML5(response.body).at_css('a[href="https://partner.example.test/offer"]')['rel']).to be_nil
     end
   end
 

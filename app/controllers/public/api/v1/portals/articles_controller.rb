@@ -110,12 +110,7 @@ class Public::Api::V1::Portals::ArticlesController < Public::Api::V1::Portals::B
   end
 
   def render_article_content(content)
-    renderer = ChatwootMarkdownRenderer.new(content)
-    return renderer.render_article unless ChatwootApp.chatwoot_cloud? && @portal.custom_domain.blank?
-
-    # Help centers on the shared Cloud domain keep links to Chatwoot followed and mark other links as user-generated.
-    chatwoot_urls = [ENV.fetch('FRONTEND_URL'), ENV.fetch('HELPCENTER_URL'), @global_config['BRAND_URL']]
-    renderer.render_article(followed_hosts: chatwoot_urls.map { |url| URI.parse(url).host })
+    ChatwootMarkdownRenderer.new(content).render_article
   end
 end
 
