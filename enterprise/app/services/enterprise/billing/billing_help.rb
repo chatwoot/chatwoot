@@ -19,4 +19,11 @@ module Enterprise::Billing::BillingHelp
     value = InstallationConfig.find_by(name: CONFIG_NAME)&.value
     JSON.parse(value) if value.present?
   end
+
+  def valid_translations?(value)
+    translations = JSON.parse(value)
+    translations.is_a?(Hash) && translations.values.all?(String)
+  rescue JSON::ParserError, TypeError
+    false
+  end
 end
