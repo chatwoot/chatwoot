@@ -45,6 +45,16 @@ RSpec.describe DataExports::NotificationJob do
     expect(links.join).not_to include('/rails/active_storage', 'X-Amz-Signature')
   end
 
+  it 'recovers a lost contact notification and records delivery only after SMTP is configured' do
+    DataExports::ContactsJob.perform_now(record, record.active_run_id)
+    clear_enqueued_jobs
+    with_modified_env(SMTP_ADDRESS: nil) { described_class.perform_now(record) }
+    expect(record.reload.notification_sent_at).to be_nil
+    expect { described_class.enqueue_pending }.to have_enqueued_job(described_class).with(record)
+    expect { perform_enqueued_jobs(only: described_class) }.to change { ActionMailer::Base.deliveries.size }.by(1)
+    expect(record.reload.notification_sent_at).to be_present
+  end
+
   it 'does not send a completion email to a removed requester' do
     DataExports::ContactsJob.perform_now(record, record.active_run_id)
     account.account_users.find_by!(user: admin).destroy!

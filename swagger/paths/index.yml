@@ -280,6 +280,8 @@
   $ref: ./application/contacts/labels.yml
 /api/v1/accounts/{account_id}/contacts/search:
   $ref: ./application/contacts/search.yml
+/api/v1/accounts/{account_id}/contacts/export:
+  $ref: ./application/contacts/export.yml
 /api/v1/accounts/{account_id}/contacts/filter:
   $ref: ./application/contacts/filter.yml
 /api/v1/accounts/{account_id}/contacts/{id}/contact_inboxes:
@@ -287,12 +289,49 @@
 /api/v1/accounts/{account_id}/contacts/{id}/contactable_inboxes:
   $ref: ./application/contactable_inboxes/get.yml
 
-# Contact exports
+# Data exports
 /api/v1/accounts/{account_id}/data_exports:
   parameters:
     - $ref: '#/components/parameters/account_id'
   post:
     $ref: ./application/data_exports/create.yml
+  get:
+    $ref: ./application/data_exports/list.yml
+/api/v1/accounts/{account_id}/data_exports/preview:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+  post:
+    $ref: ./application/data_exports/preview.yml
+/api/v1/accounts/{account_id}/data_exports/{id}:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+  get:
+    $ref: ./application/data_exports/show.yml
+/api/v1/accounts/{account_id}/data_exports/{id}/retry:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+  post:
+    $ref: ./application/data_exports/retry.yml
+/api/v1/accounts/{account_id}/data_exports/{id}/download:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+  get:
+    $ref: ./application/data_exports/download.yml
 
 # Contact Merge
 /api/v1/accounts/{account_id}/actions/contact_merge:
