@@ -25,7 +25,9 @@ class ContactIdentity::Strategies::JwtStrategy < ContactIdentity::Strategies::Ba
     return unless token.is_a?(String)
 
     # The token does not name its key, so it is valid when any key of the inbox signed it.
-    claims, _header = JWT.decode(token, signing_secrets, true, algorithm: ALGORITHM)
+    claims, _header = JWT.decode(token, signing_secrets, true, algorithm: ALGORITHM, verify_expiration: false, verify_not_before: false)
+    # ruby-jwt raises NoMethodError when exp or nbf is not a number, so check the type before the time.
+    JWT::Claims.verify_payload!(claims, :numeric, :exp, :nbf)
     claims
   rescue JWT::DecodeError
     nil

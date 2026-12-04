@@ -100,6 +100,18 @@ RSpec.describe ContactIdentity::Verifier, '#perform' do
 
       expect(verify(identity_token: token)).not_to be_verified
     end
+
+    # A time claim must be a number of seconds. Other JSON types do not reach the time check.
+    [
+      { exp: [1] }, { exp: { at: 1 } }, { exp: true }, { exp: nil }, { exp: 'tomorrow' },
+      { nbf: [1] }, { nbf: 'now' }
+    ].each do |time_claim|
+      it "gives an invalid proof when the token has #{time_claim.to_json}" do
+        token = business_token(claims.merge(time_claim), signing_key.secret)
+
+        expect(verify(identity_token: token)).to have_attributes(status: ContactIdentity::Proof::INVALID)
+      end
+    end
   end
 
   it 'gives an invalid proof when a request carries a token and an identifier hash' do
