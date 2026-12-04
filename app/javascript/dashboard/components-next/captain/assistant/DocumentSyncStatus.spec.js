@@ -33,8 +33,6 @@ describe('DocumentSyncStatus', () => {
     const wrapper = mountStatus({ status: 'failed', errorCode: 'not_found' });
 
     expect(wrapper.text()).toBe('Failed to sync');
-    expect(wrapper.element.dataset.tooltip).toBe(
-      'Failed to sync: Page not found'
-    );
+    expect(wrapper.element.dataset.tooltip).toBe('Page not found');
   });
 });
