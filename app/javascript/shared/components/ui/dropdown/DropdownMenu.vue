@@ -9,19 +9,16 @@ defineProps({
   },
 });
 
+const MENU_BUTTON_SELECTOR = 'li.dropdown-menu__item > button';
+
 const dropdownMenuRef = ref(null);
 
 const dropdownMenuButtons = () => {
-  return dropdownMenuRef.value.querySelectorAll(
-    'ul.dropdown li.dropdown-menu__item .button'
-  );
+  return dropdownMenuRef.value.querySelectorAll(MENU_BUTTON_SELECTOR);
 };
 
 const getActiveButtonIndex = menuButtons => {
-  const focusedButton = dropdownMenuRef.value.querySelector(
-    'ul.dropdown li.dropdown-menu__item .button:focus'
-  );
-  return Array.from(menuButtons).indexOf(focusedButton);
+  return Array.from(menuButtons).indexOf(document.activeElement);
 };
 
 const focusButton = (menuButtons, newIndex) => {
