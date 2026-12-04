@@ -233,6 +233,15 @@
   display_title: 'Embedding Model (optional)'
   description: 'The embedding model configured for use in Captain AI. Default: text-embedding-3-small'
   locked: false
+- name: CAPTAIN_BEDROCK_API_KEY
+  display_title: 'Amazon Bedrock API Key (optional)'
+  description: 'The Amazon Bedrock API key used when a Captain feature is set to a Bedrock model such as Amazon Ergo.'
+  locked: false
+  type: secret
+- name: CAPTAIN_BEDROCK_REGION
+  display_title: 'Amazon Bedrock Region (optional)'
+  description: 'The US AWS Region for Bedrock requests, such as us-east-1. Required when a Bedrock API key is set.'
+  locked: false
 - name: CAPTAIN_OPENROUTER_API_KEY
   display_title: 'OpenRouter API Key'
   description: 'The OpenRouter API key used by Captain Classifier and conversation monitors.'

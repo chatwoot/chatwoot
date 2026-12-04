@@ -39,9 +39,9 @@ RSpec.describe Llm::Models do
       expect(described_class.feature_keys).to include('copilot_workflows')
     end
 
-    it 'offers only supported OpenAI models for conversation completion' do
+    it 'offers only supported models for conversation completion' do
       expect(described_class.models_for('conversation_completion')).to eq(
-        %w[gpt-6-luna gpt-6.1-terra gpt-6-sol gpt-5.1 gpt-5.2]
+        %w[gpt-6-luna gpt-6.1-terra gpt-6-sol gpt-5.1 gpt-5.2 us.amazon.ergo-1.0]
       )
     end
   end
@@ -56,6 +56,13 @@ RSpec.describe Llm::Models do
       end
 
       expect(missing_providers).to be_empty
+    end
+  end
+
+  describe '.json_format_with_tools?' do
+    it 'keeps the forced JSON format unless a model opts out' do
+      expect(described_class.json_format_with_tools?('gpt-6-luna')).to be(true)
+      expect(described_class.json_format_with_tools?('us.amazon.ergo-1.0')).to be(false)
     end
   end
 

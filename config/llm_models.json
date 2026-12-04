@@ -126287,5 +126287,53 @@
         "output": 131072
       }
     }
+  },
+  {
+    "id": "us.amazon.ergo-1.0",
+    "name": "Amazon Ergo 1.0",
+    "provider": "bedrock_openai",
+    "family": "ergo",
+    "created_at": "2026-12-01 00:00:00 UTC",
+    "context_window": 1000000,
+    "max_output_tokens": 131072,
+    "knowledge_cutoff": "2026-05-31",
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "capabilities": [
+      "function_calling",
+      "structured_output",
+      "reasoning"
+    ],
+    "pricing": {
+      "text_tokens": {
+        "standard": {
+          "input_per_million": 1.1,
+          "output_per_million": 3.3,
+          "cache_read_input_per_million": 0.033,
+          "cache_write_input_per_million": 1.375
+        }
+      }
+    },
+    "metadata": {
+      "temperature": false,
+      "reasoning_options": [
+        {
+          "type": "effort",
+          "values": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ]
+    }
   }
 ]
