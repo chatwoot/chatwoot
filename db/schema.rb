@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_25_100456) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_02_172411) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1279,6 +1279,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_25_100456) do
     t.datetime "artifacts_expired_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["account_id", "id"], name: "index_active_data_exports_on_account_and_id", where: "(status = ANY (ARRAY[0, 1]))"
     t.index ["account_id", "id"], name: "index_data_exports_on_account_id_and_id"
     t.index ["completed_at"], name: "index_data_exports_on_unexpired_completion", where: "(artifacts_expired_at IS NULL)"
     t.index ["initiated_by_id"], name: "index_data_exports_on_initiated_by_id"
