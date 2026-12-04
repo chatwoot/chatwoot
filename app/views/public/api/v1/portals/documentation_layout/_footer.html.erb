@@ -16,38 +16,85 @@
     social.merge(url: "#{social[:base_url]}#{handle}") if handle.present?
   end
   show_branding = !portal.account.feature_enabled?('disable_branding')
+  footer_columns = portal.config['footer_columns'] || []
+  footer_text = portal.config['footer_text'].presence
 %>
 
-<% if show_branding || active_socials.any? %>
-  <footer class="mt-auto px-6 md:px-10 py-6 border-t border-solid border-n-weak flex items-center gap-4 flex-wrap <%= show_branding ? 'justify-between' : 'justify-end' %>">
-    <% if show_branding %>
-      <a href="<%= generate_portal_brand_url(global_config['BRAND_URL'], request.referer) %>"
-         target="_blank"
-         rel="noopener noreferrer nofollow"
-         class="inline-flex items-center gap-2 text-xs text-n-slate-10 hover:text-n-slate-12 transition">
-        <%= I18n.t('public_portal.footer.made_with') %>
-        <span class="inline-flex items-center gap-1.5 font-medium text-n-slate-11">
-          <% if global_config['LOGO_THUMBNAIL'].present? %>
-            <img class="w-3.5 h-3.5 rounded-sm" alt="<%= global_config['BRAND_NAME'] %>" src="<%= global_config['LOGO_THUMBNAIL'] %>">
-          <% end %>
-          <%= global_config['INSTALLATION_NAME'] %>
-        </span>
-      </a>
-    <% end %>
+<% branding = capture do %>
+  <% if show_branding %>
+    <a href="<%= generate_portal_brand_url(global_config['BRAND_URL'], request.referer) %>"
+       target="_blank"
+       rel="noopener noreferrer nofollow"
+       class="inline-flex items-center gap-2 text-xs text-n-slate-10 hover:text-n-slate-12 transition">
+      <%= I18n.t('public_portal.footer.made_with') %>
+      <span class="inline-flex items-center gap-1.5 font-medium text-n-slate-11">
+        <% if global_config['LOGO_THUMBNAIL'].present? %>
+          <img class="w-3.5 h-3.5 rounded-sm" alt="<%= global_config['BRAND_NAME'] %>" src="<%= global_config['LOGO_THUMBNAIL'] %>">
+        <% end %>
+        <%= global_config['INSTALLATION_NAME'] %>
+      </span>
+    </a>
+  <% end %>
+<% end %>
 
-    <% if active_socials.any? %>
-      <div class="flex items-center gap-0.5">
-        <% active_socials.each do |social| %>
-          <a href="<%= social[:url] %>"
-             target="_blank"
-             rel="noopener noreferrer nofollow"
-             class="p-2 rounded-md text-n-slate-10 hover:text-n-slate-12 hover:bg-n-alpha-2 transition"
-             aria-label="<%= social[:label] %>"
-             title="<%= social[:label] %>">
-            <span class="<%= social[:icon] %> size-4 block" aria-hidden="true"></span>
-          </a>
+<% social_links = capture do %>
+  <% if active_socials.any? %>
+    <div class="flex items-center gap-0.5">
+      <% active_socials.each do |social| %>
+        <a href="<%= social[:url] %>"
+           target="_blank"
+           rel="noopener noreferrer nofollow"
+           class="p-2 rounded-md text-n-slate-10 hover:text-n-slate-12 hover:bg-n-alpha-2 transition"
+           aria-label="<%= social[:label] %>"
+           title="<%= social[:label] %>">
+          <span class="<%= social[:icon] %> size-4 block" aria-hidden="true"></span>
+        </a>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>
+
+<% if footer_columns.any? %>
+  <footer class="mt-auto px-6 md:px-10 py-6 border-t border-solid border-n-weak flex flex-col gap-6">
+    <div class="flex flex-col md:flex-row md:justify-between gap-6">
+      <% if footer_text || active_socials.any? %>
+        <div class="flex flex-col items-start gap-5">
+          <% if footer_text %>
+            <p class="text-sm text-n-slate-10 max-w-xs"><%= footer_text %></p>
+          <% end %>
+          <% if active_socials.any? %>
+            <div class="-m-2"><%= social_links %></div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <div class="flex flex-wrap gap-x-12 gap-y-6">
+        <% footer_columns.each do |column| %>
+          <div class="flex flex-col items-start gap-y-2.5 min-w-28">
+            <% if column['name'].present? %>
+              <span class="text-xs font-semibold tracking-wider text-n-slate-10 uppercase"><%= column['name'] %></span>
+            <% end %>
+            <% column['links'].each do |link| %>
+              <a href="<%= link['url'] %>"
+                 target="_blank"
+                 rel="noopener noreferrer nofollow"
+                 class="text-sm text-n-slate-11 hover:text-n-slate-12 transition"><%= link['label'] %></a>
+            <% end %>
+          </div>
         <% end %>
       </div>
-    <% end %>
+    </div>
+
+    <%= branding %>
+  </footer>
+<% elsif footer_text || show_branding || active_socials.any? %>
+  <footer class="mt-auto px-6 md:px-10 py-6 border-t border-solid border-n-weak flex items-center justify-between gap-4 flex-wrap">
+    <div class="flex flex-col items-start gap-2">
+      <% if footer_text %>
+        <p class="text-sm text-n-slate-10 max-w-xs"><%= footer_text %></p>
+      <% end %>
+      <%= branding %>
+    </div>
+    <%= social_links %>
   </footer>
 <% end %>

@@ -118,14 +118,7 @@ RSpec.describe Integrations::Hook do
     let(:inbox) { create(:inbox, account: account) }
     let!(:account_hook) { create(:integrations_hook, account: account, app_id: 'webhook') }
     let!(:inbox_hook) do
-      create(:integrations_hook,
-             account: account,
-             app_id: 'dialogflow',
-             inbox: inbox,
-             settings: {
-               project_id: 'test-project',
-               credentials: { type: 'service_account' }
-             })
+      create(:integrations_hook, :dialogflow, account: account, inbox: inbox)
     end
 
     it 'returns account hooks' do
@@ -191,6 +184,51 @@ RSpec.describe Integrations::Hook do
         create(:integrations_hook, account: account, app_id: 'slack')
         expect(Crm::SetupJob).not_to have_received(:perform_later)
       end
+    end
+  end
+
+  describe 'leadsquared endpoint url validation' do
+    let(:account) { create(:account) }
+
+    before do
+      account.enable_features('crm_integration')
+      allow(Crm::SetupJob).to receive(:perform_later)
+    end
+
+    def leadsquared_hook(endpoint_url)
+      build(:integrations_hook, :leadsquared, account: account,
+                                              settings: { 'access_key' => 'key', 'secret_key' => 'secret', 'endpoint_url' => endpoint_url })
+    end
+
+    it 'allows a LeadSquared API endpoint' do
+      expect(leadsquared_hook('https://api-in21.leadsquared.com/v2/')).to be_valid
+    end
+
+    it 'allows a blank endpoint' do
+      expect(build(:integrations_hook, :leadsquared, account: account, settings: { 'access_key' => 'key', 'secret_key' => 'secret' })).to be_valid
+    end
+
+    it 'rejects an endpoint outside LeadSquared' do
+      hook = leadsquared_hook('https://example.com/v2/')
+
+      expect(hook).not_to be_valid
+      expect(hook.errors[:base]).to include(I18n.t('errors.leadsquared.invalid_endpoint_url'))
+    end
+
+    it 'rejects changing the endpoint of an existing hook to another host' do
+      hook = leadsquared_hook('https://api.leadsquared.com/v2/')
+      hook.save!
+
+      expect(hook.update(settings: hook.settings.merge('endpoint_url' => 'http://10.0.0.1/v2/'))).to be(false)
+      expect(hook.errors[:base]).to include(I18n.t('errors.leadsquared.invalid_endpoint_url'))
+    end
+
+    it 'does not block other updates when the endpoint is unchanged' do
+      hook = leadsquared_hook('https://api.leadsquared.com/v2/')
+      hook.save!
+      hook.update_column(:settings, hook.settings.merge('endpoint_url' => 'https://example.com/v2/')) # rubocop:disable Rails/SkipsModelValidations
+
+      expect(hook.update(settings: hook.settings.merge('enable_conversation_activity' => true))).to be(true)
     end
   end
 
@@ -272,10 +310,19 @@ RSpec.describe Integrations::Hook do
       expect(hook.errors[:base]).to include(I18n.t('errors.google_translate.invalid_credentials'))
     end
 
-    it 'does not call Google when only the status changes' do
+    it 'does not call Google when disabling a hook' do
       expect(Integrations::GoogleTranslate::CredentialsValidator).not_to receive(:valid?)
 
       hook.update!(status: :disabled)
+    end
+
+    it 'rejects enabling a hook with unsupported stored credentials' do
+      allow(Integrations::GoogleTranslate::CredentialsValidator).to receive(:valid?).and_call_original
+      hook.update!(status: :disabled)
+      hook.update_columns(settings: hook.settings.merge('credentials' => {})) # rubocop:disable Rails/SkipsModelValidations
+
+      expect(hook.update(status: :enabled)).to be(false)
+      expect(hook.reload).to be_disabled
     end
   end
 

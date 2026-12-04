@@ -27,6 +27,9 @@ importers:
       '@chatwoot/jumpbar':
         specifier: ^0.1.3
         version: 0.1.3(vue@3.5.12(typescript@5.6.2))
+      '@chatwoot/natural-date':
+        specifier: ^0.1.0
+        version: 0.1.0(date-fns@2.21.1)
       '@chatwoot/pico-search':
         specifier: 0.6.2
         version: 0.6.2
@@ -467,6 +470,11 @@ packages:
     peerDependenciesMeta:
       vue:
         optional: true
+
+  '@chatwoot/natural-date@0.1.0':
+    resolution: {integrity: sha512-t6DZoBMBHFRBb9VqCtDPj3NDPFzn3QfboLbk4TPz+ohD5n+I0RnYhGUlL5J5VipClwTKx6vU5KnBhaczAOJzuQ==}
+    peerDependencies:
+      date-fns: '>=2.21.1 <5'
 
   '@chatwoot/pico-search@0.6.2':
     resolution: {integrity: sha512-uZnt/c06sN3epXv42uzweoqKLCY94s+h9vpbw/1SYCPTww4kCo18vUUD3QZ7tPPSBQB130Fjc79tLQMSWoGt4w==}
@@ -5189,6 +5197,10 @@ snapshots:
   '@chatwoot/jumpbar@0.1.3(vue@3.5.12(typescript@5.6.2))':
     optionalDependencies:
       vue: 3.5.12(typescript@5.6.2)
+
+  '@chatwoot/natural-date@0.1.0(date-fns@2.21.1)':
+    dependencies:
+      date-fns: 2.21.1
 
   '@chatwoot/pico-search@0.6.2': {}
 
