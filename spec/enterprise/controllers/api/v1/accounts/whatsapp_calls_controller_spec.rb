@@ -48,17 +48,6 @@ RSpec.describe 'WhatsApp Calls API', type: :request do
       get "/api/v1/accounts/#{account.id}/whatsapp_calls/#{call.id}"
       expect(response).to have_http_status(:unauthorized)
     end
-
-    # acceptIncomingCall falls back to this payload when the ring broadcast raced the agent's click,
-    # so it must report the decision taken when the call started, not the inbox's current flag.
-    it 'reports the recording decision taken when the call started' do
-      call # created while the inbox still had recording on
-      channel.update!(provider_config: channel.provider_config.merge('recording_enabled' => false))
-
-      get "/api/v1/accounts/#{account.id}/whatsapp_calls/#{call.id}", headers: agent.create_new_auth_token
-
-      expect(response.parsed_body['recording_enabled']).to be true
-    end
   end
 
   describe 'POST /api/v1/accounts/:account_id/whatsapp_calls/:id/accept' do
@@ -153,11 +142,34 @@ RSpec.describe 'WhatsApp Calls API', type: :request do
       expect(Call.find_by(provider_call_id: 'wacid_outbound')).to have_attributes(direction: 'outgoing', status: 'ringing')
     end
 
+    it 'asks Meta to record the call and stores the same decision on it' do
+      allow(provider_service).to receive(:initiate_call).and_return({ 'calls' => [{ 'id' => 'wacid_outbound' }] })
+
+      post "/api/v1/accounts/#{account.id}/whatsapp_calls/initiate",
+           params: { conversation_id: initiate_conversation.display_id, sdp_offer: 'sdp_offer' },
+           headers: agent.create_new_auth_token
+
+      expect(provider_service).to have_received(:initiate_call).with('15551234567', 'sdp_offer', record: true)
+      expect(Call.find_by(provider_call_id: 'wacid_outbound').recording_enabled?).to be true
+    end
+
+    it 'does not ask Meta to record when the inbox has recording off' do
+      channel.update!(provider_config: channel.provider_config.merge('recording_enabled' => false))
+      allow(provider_service).to receive(:initiate_call).and_return({ 'calls' => [{ 'id' => 'wacid_outbound' }] })
+
+      post "/api/v1/accounts/#{account.id}/whatsapp_calls/initiate",
+           params: { conversation_id: initiate_conversation.display_id, sdp_offer: 'sdp_offer' },
+           headers: agent.create_new_auth_token
+
+      expect(provider_service).to have_received(:initiate_call).with('15551234567', 'sdp_offer', record: false)
+      expect(Call.find_by(provider_call_id: 'wacid_outbound').recording_enabled?).to be false
+    end
+
     it 'uses the exact conversation BSUID when the contact has no phone number' do
       contact.update!(phone_number: nil)
       contact_inbox.update!(source_id: 'IN.2081978709342942')
       expect(provider_service).to receive(:initiate_call)
-        .with('IN.2081978709342942', 'sdp_offer')
+        .with('IN.2081978709342942', 'sdp_offer', record: true)
         .and_return({ 'calls' => [{ 'id' => 'wacid_bsuid' }] })
 
       post "/api/v1/accounts/#{account.id}/whatsapp_calls/initiate",
@@ -342,7 +354,7 @@ RSpec.describe 'WhatsApp Calls API', type: :request do
       it 'refuses a contact-level request when only a BSUID thread has recent messages' do
         contact_inbox.update!(source_id: 'IN.2081978709342942')
         create(:message, account: account, inbox: inbox, conversation: initiate_conversation, message_type: :incoming)
-        expect(provider_service).to receive(:initiate_call).with('15551234567', 'sdp_offer')
+        expect(provider_service).to receive(:initiate_call).with('15551234567', 'sdp_offer', record: true)
         expect(provider_service).not_to receive(:send_call_permission_request)
 
         post "/api/v1/accounts/#{account.id}/whatsapp_calls/initiate",
@@ -408,51 +420,6 @@ RSpec.describe 'WhatsApp Calls API', type: :request do
 
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.parsed_body['error']).to eq(I18n.t('errors.whatsapp.calls.not_enabled'))
-    end
-  end
-
-  describe 'POST /api/v1/accounts/:account_id/whatsapp_calls/:id/upload_recording' do
-    before do
-      message = create(:message, conversation: conversation, account: account, inbox: inbox,
-                                 content_type: 'voice_call', message_type: 'incoming')
-      call.update!(message_id: message.id)
-    end
-
-    it 'stores the recording on the call and queues its transcription' do
-      post "/api/v1/accounts/#{account.id}/whatsapp_calls/#{call.id}/upload_recording",
-           params: { recording: fixture_file_upload(Rails.root.join('spec/assets/sample.ogg'), 'audio/ogg') },
-           headers: agent.create_new_auth_token
-
-      expect(response).to have_http_status(:ok)
-      expect(response.parsed_body['status']).to eq('uploaded')
-      expect(call.reload.recording).to be_attached
-      expect(call.message.attachments).to be_empty
-      expect(Voice::CallTranscriptionJob).to have_been_enqueued.with(call.id)
-    end
-
-    it 'is idempotent: returns already_uploaded if the call already has a recording' do
-      call.recording.attach(io: Rails.root.join('spec/assets/sample.ogg').open, filename: 'call-recording.ogg', content_type: 'audio/ogg')
-
-      post "/api/v1/accounts/#{account.id}/whatsapp_calls/#{call.id}/upload_recording",
-           params: { recording: fixture_file_upload(Rails.root.join('spec/assets/sample.ogg'), 'audio/ogg') },
-           headers: agent.create_new_auth_token
-
-      expect(response.parsed_body['status']).to eq('already_uploaded')
-      expect(Voice::CallTranscriptionJob).not_to have_been_enqueued
-    end
-
-    # The browser gate ships in JS, so a stale tab could still post audio for a call that decided not to record.
-    it 'refuses to store audio for a call created with recording off' do
-      call.update!(recording_enabled: false)
-
-      expect do
-        post "/api/v1/accounts/#{account.id}/whatsapp_calls/#{call.id}/upload_recording",
-             params: { recording: fixture_file_upload(Rails.root.join('spec/assets/sample.mp3'), 'audio/mpeg') },
-             headers: agent.create_new_auth_token
-      end.not_to have_enqueued_job(Voice::CallTranscriptionJob)
-
-      expect(response).to have_http_status(:unprocessable_entity)
-      expect(call.reload.recording).not_to be_attached
     end
   end
 end

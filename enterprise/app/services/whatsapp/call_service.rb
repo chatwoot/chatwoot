@@ -61,7 +61,7 @@ class Whatsapp::CallService
 
   def forward_answer_to_meta!
     invoke_provider!(:pre_accept_call, sdp_answer)
-    invoke_provider!(:accept_call, sdp_answer)
+    invoke_provider!(:accept_call, sdp_answer, record: call.recording_enabled?)
   end
 
   # Claim an unheld conversation and set call_status in one save so previous_changes carries both the
@@ -76,8 +76,8 @@ class Whatsapp::CallService
   # Raise on Meta failure (bool false or transport error) so callers bail before
   # finalizing local state — otherwise we'd mark a still-active call as ended
   # and broadcast voice_call.ended while Meta thinks it's live.
-  def invoke_provider!(method, *)
-    success = call.inbox.channel.provider_service.public_send(method, call.provider_call_id, *)
+  def invoke_provider!(method, *, **)
+    success = call.inbox.channel.provider_service.public_send(method, call.provider_call_id, *, **)
     raise Voice::CallErrors::CallFailed, "Meta #{method} failed" unless success
   rescue Voice::CallErrors::CallFailed
     raise

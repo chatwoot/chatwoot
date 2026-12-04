@@ -68,6 +68,9 @@ en:
     missed_call_message:
       default: "Sorry we missed your call. Reply here and we'll get back to you as soon as we can."
       invalid: 'The missed-call message must be %{max} characters or fewer'
+    call_recording:
+      default_purpose: 'quality and training'
+      invalid: 'Choose a supported announcement language and a recording purpose of %{max} characters or fewer'
     call_routing:
       invalid_settings: 'Choose who rings, a ring interval of %{step_min} to %{step_max} seconds, a wrap-up time of 0 to %{cooldown_max} seconds and what happens outside business hours'
   auth:
@@ -259,8 +262,6 @@ en:
         not_enabled: 'Calling is not enabled for this inbox'
         already_ended: 'This call has already ended'
         already_accepted: 'Call already accepted by another agent'
-        no_recording: 'No recording file provided'
-        recording_disabled: 'Call recording is disabled for this inbox'
         sdp_offer_required: 'sdp_offer is required'
         contact_phone_required: 'Contact phone number is required'
         permission_request_failed: 'Failed to send call permission request'
