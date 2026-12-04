@@ -38,6 +38,7 @@
 class Channel::Email < ApplicationRecord
   include Channelable
   include Reauthorizable
+  include BillingHelper
 
   AUTHORIZATION_ERROR_THRESHOLD = 10
 
@@ -73,7 +74,32 @@ class Channel::Email < ApplicationRecord
     imap_enabled && imap_address == 'imap.gmail.com'
   end
 
+  def imap_fetchable?
+    return false if !imap_enabled? || imap_setup_pending? || account.suspended? || reauthorization_required?
+
+    !ChatwootApp.chatwoot_cloud? || !default_plan?(account)
+  end
+
+  def enqueue_imap_fetch
+    ::Inboxes::FetchImapEmailsJob.perform_later(self) if imap_fetchable?
+  end
+
+  def complete_imap_setup!
+    return unless imap_setup_pending?
+
+    with_lock do
+      return unless imap_setup_pending?
+
+      update!(provider_config: provider_config.except('imap_setup_pending'))
+    end
+    enqueue_imap_fetch
+  end
+
   private
+
+  def imap_setup_pending?
+    provider_config&.dig('imap_setup_pending')
+  end
 
   def ensure_forward_to_email
     self.forward_to_email ||= "#{SecureRandom.hex}@#{account.inbound_email_domain}"
