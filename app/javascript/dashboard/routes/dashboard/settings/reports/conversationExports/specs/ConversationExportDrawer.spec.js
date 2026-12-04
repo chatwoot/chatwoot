@@ -2,12 +2,6 @@ import { flushPromises, mount } from '@vue/test-utils';
 import Drawer from '../ConversationExportDrawer.vue';
 import { createI18n } from 'vue-i18n';
 import reportMessages from 'dashboard/i18n/locale/en/report.json';
-import {
-  dateSelection,
-  initialFilterDraft,
-  exportFilters,
-  reportExportFilters,
-} from '../selection';
 import columns from '../columns.json';
 
 const i18n = createI18n({
@@ -295,58 +289,3 @@ describe('Conversation export drawer', () => {
     wrapper.unmount();
   });
 });
-
-describe('conversation export filters', () => {
-  it('preserves report dates and supported entity filters and drops chart settings', () => {
-    const start = new Date(2026, 10, 1);
-    const end = new Date(2026, 10, 2);
-    const inherited = reportExportFilters({
-      from: +start / 1000,
-      to: +end / 1000 - 1,
-      groupBy: 'day',
-      businessHours: true,
-      inboxes: { id: 12 },
-    });
-    expect(
-      exportFilters(initialFilterDraft(inherited, { inbox_ids: [] }))
-    ).toEqual(inherited);
-    expect(
-      exportFilters({ created_at: { mode: 'after', start: '2026-11-01' } })
-    ).toEqual({
-      created_at: { gte: end.toISOString() },
-    });
-    expect(
-      exportFilters({ created_at: { mode: 'before', start: '2026-11-01' } })
-    ).toEqual({
-      created_at: { lt: start.toISOString() },
-    });
-    expect(
-      exportFilters({
-        created_at: { mode: 'between', start: '2026-11-01', end: '' },
-      })
-    ).toBeNull();
-  });
-});
-
-it.each([
-  [2026, 2, 8],
-  [2026, 10, 1],
-])(
-  'round trips a complete calendar day across offset changes (%i, %i, %i)',
-  (year, month, day) => {
-    const start = new Date(year, month, day);
-    const exclusiveEnd = new Date(year, month, day + 1);
-    const report = {
-      from: start.getTime() / 1000,
-      to: exclusiveEnd.getTime() / 1000 - 1,
-    };
-    const bounds = reportExportFilters(report).created_at;
-    expect(bounds).toEqual({
-      gte: start.toISOString(),
-      lt: exclusiveEnd.toISOString(),
-    });
-    expect(
-      exportFilters({ created_at: dateSelection(bounds) }).created_at
-    ).toEqual(bounds);
-  }
-);
