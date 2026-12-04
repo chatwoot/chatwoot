@@ -102,6 +102,17 @@ RSpec.describe Webhooks::ShopifyController, type: :request do
     expect(hook.reload).to be_persisted
   end
 
+  it 'uses the shop domain from the request body when the query string has a different one' do
+    hook
+    other_hook = create(:integrations_hook, :shopify, account: create(:account), reference_id: 'other-shop.myshopify.com')
+
+    post "/webhooks/shopify?#{{ shop_domain: 'other-shop.myshopify.com' }.to_query}", params: body, headers: headers
+
+    expect(response).to have_http_status(:ok)
+    expect(Integrations::Hook.exists?(hook.id)).to be(false)
+    expect(Integrations::Hook.exists?(other_hook.id)).to be(true)
+  end
+
   it 'does not remove custom-app hooks through the public webhook' do
     hook.update!(settings: { custom_app_id: 123 })
 
@@ -212,6 +223,14 @@ RSpec.describe Webhooks::ShopifyController, type: :request do
       expect(Shopify::PendingInstallation).to receive(:invalidate_shop!).with(shop: shop_domain.upcase)
 
       post '/webhooks/shopify', params: body, headers: headers
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it 'uses the shop domain from the request body when the query string has a different one' do
+      expect(Shopify::PendingInstallation).to receive(:invalidate_shop!).with(shop: shop_domain.upcase)
+
+      post "/webhooks/shopify?#{{ myshopify_domain: 'other-shop.myshopify.com' }.to_query}", params: body, headers: headers
 
       expect(response).to have_http_status(:ok)
     end

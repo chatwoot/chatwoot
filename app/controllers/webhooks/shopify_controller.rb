@@ -50,14 +50,14 @@ class Webhooks::ShopifyController < ActionController::API
   def verify_custom_app_shop!
     return unless custom_app
 
-    shop = params[:shop_domain] || params[:myshopify_domain] || request.headers['X-Shopify-Shop-Domain']
+    shop = payload[:shop_domain] || payload[:myshopify_domain] || request.headers['X-Shopify-Shop-Domain']
     head :unauthorized unless Shopify::ShopDomain.normalize(shop) == custom_app.shop_domain
   end
 
   def handle_shop_redact
     custom_app&.invalidate_authorizations!
-    Shopify::PendingInstallation.invalidate_shop!(shop: params[:shop_domain]) unless custom_app
-    hooks = shopify_hooks(params[:shop_domain])
+    Shopify::PendingInstallation.invalidate_shop!(shop: payload[:shop_domain]) unless custom_app
+    hooks = shopify_hooks(payload[:shop_domain])
     hooks.find_each do |hook|
       Shopify::UninstallationService.new(hook: hook, occurred_at: webhook_triggered_at, delete_hook: true).perform
     end
@@ -66,9 +66,18 @@ class Webhooks::ShopifyController < ActionController::API
 
   def handle_app_uninstalled
     custom_app&.invalidate_authorizations!
-    Shopify::PendingInstallation.invalidate_shop!(shop: params[:myshopify_domain]) unless custom_app
-    shopify_hooks(params[:myshopify_domain]).find_each do |hook|
+    Shopify::PendingInstallation.invalidate_shop!(shop: payload[:myshopify_domain]) unless custom_app
+    shopify_hooks(payload[:myshopify_domain]).find_each do |hook|
       Shopify::UninstallationService.new(hook: hook, occurred_at: webhook_triggered_at).perform
+    end
+  end
+
+  def payload
+    @payload ||= begin
+      parsed = JSON.parse(request.raw_post)
+      parsed.is_a?(Hash) ? parsed.with_indifferent_access : ActiveSupport::HashWithIndifferentAccess.new
+    rescue JSON::ParserError
+      ActiveSupport::HashWithIndifferentAccess.new
     end
   end
 
