@@ -1,4 +1,5 @@
 import { mount } from '@vue/test-utils';
+import Draggable from 'vuedraggable';
 import ExportColumns from '../ExportColumns.vue';
 
 const translate = (key, values = {}) =>
@@ -71,13 +72,20 @@ it('pins the ID and lets you find, select, reorder and remove optional columns',
   wrapper.unmount();
 });
 
-it('moves a column to the row it is dragged over', async () => {
+it('changes the export order when a row is dragged, and locks dragging while a search hides rows', async () => {
   const wrapper = await openColumns();
-  const row = label =>
-    wrapper.findAll('li[draggable="true"]').find(item => item.text() === label);
-  await row('Status').trigger('dragstart');
-  await row('Created at').trigger('dragover');
+  const list = wrapper.getComponent(Draggable);
+  expect(list.props('modelValue').map(option => option.value)).toEqual([
+    'created_at',
+    'status',
+  ]);
+  list.vm.$emit('update:modelValue', [...list.props('modelValue')].reverse());
+  await wrapper.vm.$nextTick();
   expect(wrapper.props('modelValue')).toEqual(['status', 'created_at']);
+  await wrapper
+    .get('input[aria-label="CONVERSATION_EXPORT.SEARCH_COLUMNS"]')
+    .setValue('status');
+  expect(list.vm.$attrs.disabled).toBe(true);
   wrapper.unmount();
 });
 
