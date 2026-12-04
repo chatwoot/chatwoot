@@ -56,7 +56,7 @@ class ContactMergeAction
     base_contact_attributes = base_contact.attributes.slice(*mergable_attribute_keys).compact_blank
     mergee_contact_attributes = mergee_contact.attributes.slice(*mergable_attribute_keys).compact_blank
 
-    # attributes in base contact are given preference
+    # attributes in base contact are given preference, except a value that only the mergee contact has verified
     merged_attributes = mergee_contact_attributes.deep_merge(base_contact_attributes)
     merged_attributes['contact_type'] = higher_contact_type
     verified_mergee_values = verified_values_only_on_mergee
