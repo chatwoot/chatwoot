@@ -89,17 +89,20 @@ export const IFrameHelper = {
     IFrameHelper.preventDefaultScroll();
   },
   getAppFrame: () => document.getElementById('chatwoot_live_chat_widget'),
+  getWidgetOrigin: () => new URL(IFrameHelper.getAppFrame().src).origin,
   getBubbleHolder: () => document.getElementsByClassName('woot--bubble-holder'),
   sendMessage: (key, value) => {
     const element = IFrameHelper.getAppFrame();
     element.contentWindow.postMessage(
       `chatwoot-widget:${JSON.stringify({ event: key, ...value })}`,
-      '*'
+      IFrameHelper.getWidgetOrigin()
     );
   },
   initPostMessageCommunication: () => {
     window.onmessage = e => {
       if (
+        e.source !== IFrameHelper.getAppFrame()?.contentWindow ||
+        e.origin !== IFrameHelper.getWidgetOrigin() ||
         typeof e.data !== 'string' ||
         e.data.indexOf('chatwoot-widget:') !== 0
       ) {
