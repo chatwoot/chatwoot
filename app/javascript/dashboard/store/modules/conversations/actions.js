@@ -400,7 +400,7 @@ const actions = {
 
   createPendingMessageAndSend: async ({ dispatch }, data) => {
     const pendingMessage = createPendingMessage(data);
-    dispatch('sendMessageWithData', pendingMessage);
+    return { delivery: dispatch('sendMessageWithData', pendingMessage) };
   },
 
   sendMessageWithData: async ({ commit }, pendingMessage) => {

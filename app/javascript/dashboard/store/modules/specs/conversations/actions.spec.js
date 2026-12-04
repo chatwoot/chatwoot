@@ -569,6 +569,32 @@ describe('#actions', () => {
     });
   });
 
+  describe('#createPendingMessageAndSend', () => {
+    it('settles once the message is queued and hands back its delivery', async () => {
+      let markDelivered;
+      dispatch.mockReturnValue(
+        new Promise(resolve => {
+          markDelivered = resolve;
+        })
+      );
+
+      const { delivery } = await actions.createPendingMessageAndSend(
+        { dispatch },
+        { conversationId: 1, message: 'Glad that helped!' }
+      );
+
+      expect(dispatch).toHaveBeenCalledWith(
+        'sendMessageWithData',
+        expect.objectContaining({
+          conversation_id: 1,
+          content: 'Glad that helped!',
+        })
+      );
+      markDelivered('delivered');
+      await expect(delivery).resolves.toBe('delivered');
+    });
+  });
+
   describe('#toggleStatus', () => {
     it('sends correct mutations if toggle status is successful', async () => {
       axios.post.mockResolvedValue({

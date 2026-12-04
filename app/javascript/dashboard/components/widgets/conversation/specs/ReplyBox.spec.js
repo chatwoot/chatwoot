@@ -46,6 +46,7 @@ const buildStore = ({
   uiSettings = {},
   signature = '',
   lastEmail = null,
+  actions = {},
 }) =>
   createStore({
     state: {
@@ -68,6 +69,7 @@ const buildStore = ({
       'draftMessages/setReplyEditorMode': ({ commit }, { mode }) =>
         commit('setReplyEditorMode', mode),
       'draftMessages/set': ({ commit }, payload) => commit('setDraft', payload),
+      ...actions,
     },
     getters: {
       getSelectedChat: s => s.chat,
@@ -104,6 +106,7 @@ const mountWith = ({
   uiSettings,
   signature,
   lastEmail,
+  actions,
 }) => {
   const store = buildStore({
     inbox,
@@ -115,6 +118,7 @@ const mountWith = ({
     uiSettings,
     signature,
     lastEmail,
+    actions,
   });
   const wrapper = shallowMount(ReplyBox, {
     global: {
@@ -483,6 +487,28 @@ describe('ReplyBox', () => {
       pressEnter({});
       expect(onSendReply).toHaveBeenCalledTimes(1);
 
+      wrapper.unmount();
+    });
+  });
+
+  describe('sending a reply', () => {
+    it('tells the caller when the server rejects the message', async () => {
+      const { wrapper } = mountWith({
+        inbox: { channel_type: 'Channel::WebWidget' },
+        actions: {
+          createPendingMessageAndSend: () => ({
+            delivery: Promise.reject(new Error('Network Error')),
+          }),
+          'draftMessages/delete': () => {},
+        },
+      });
+      await flushPromises();
+      wrapper.vm.message = 'Glad that helped!';
+
+      const deliveries = await bottomPanel(wrapper).onSend();
+
+      expect(wrapper.vm.message).toBe('');
+      await expect(Promise.all(deliveries)).rejects.toThrow('Network Error');
       wrapper.unmount();
     });
   });

@@ -331,6 +331,23 @@ export default {
     charactersRemaining() {
       return this.maxLength - this.message.length;
     },
+    canSendWithShortcut() {
+      return (
+        !this.showUserMentions &&
+        !this.showMentions &&
+        !this.showCannedMenu &&
+        !this.showVariablesMenu &&
+        !this.showMacrosMenu &&
+        this.isFocused
+      );
+    },
+    hasDraft() {
+      return (
+        this.hasMeaningfulEditorContent ||
+        this.attachedFiles.length > 0 ||
+        this.hasRecordedAudio
+      );
+    },
     isReplyButtonDisabled() {
       if (this.isEditorDisabled) return true;
       if (this.isATwitterInbox) return true;
@@ -805,13 +822,7 @@ export default {
     },
     isAValidEvent(selectedKey) {
       return (
-        !this.showUserMentions &&
-        !this.showMentions &&
-        !this.showCannedMenu &&
-        !this.showVariablesMenu &&
-        !this.showMacrosMenu &&
-        this.isFocused &&
-        this.isEditorHotKeyEnabled(selectedKey)
+        this.canSendWithShortcut && this.isEditorHotKeyEnabled(selectedKey)
       );
     },
     onPaste(e) {
@@ -885,53 +896,52 @@ export default {
       this.showContentTemplatesModal = false;
     },
     confirmOnSendReply() {
-      if (this.isReplyButtonDisabled) {
-        return;
+      if (this.isReplyButtonDisabled || this.showMentions) {
+        return [];
       }
-      if (!this.showMentions) {
-        const copilotAcceptedMessage = this.getCopilotAcceptedMessage();
-        const isOnWhatsApp =
-          this.isATwilioWhatsAppChannel ||
-          this.isAWhatsAppCloudChannel ||
-          this.is360DialogWhatsAppChannel;
-        // Instagram and TikTok do not support sending text and attachments in the same message.
-        // For Instagram, combining them causes duplicate messages due to separate echo events per component.
-        // For TikTok, the API rejects messages that mix text and media.
-        // To handle both cases, text and attachments are always sent as separate messages.
-        const isOnInstagram = this.isAnInstagramChannel;
-        const isOnTiktok = this.isATiktokChannel;
-        if ((isOnWhatsApp || isOnInstagram || isOnTiktok) && !this.isPrivate) {
-          this.sendMessageAsMultipleMessages(
-            this.message,
-            copilotAcceptedMessage
-          );
-        } else {
-          const messagePayload = this.getMessagePayload(this.message);
-          this.sendMessage(
-            messagePayload,
-            this.message,
-            copilotAcceptedMessage
-          );
-        }
+      const deliveries = this.sendReplyMessages();
 
-        if (!this.isPrivate) {
-          this.clearEmailField();
-          this.isQuoteRemoved = false;
-        }
-
-        this.clearMessage();
-        this.hideEmojiPicker();
+      if (!this.isPrivate) {
+        this.clearEmailField();
+        this.isQuoteRemoved = false;
       }
+
+      this.clearMessage();
+      this.hideEmojiPicker();
+      return deliveries;
+    },
+    sendReplyMessages() {
+      const copilotAcceptedMessage = this.getCopilotAcceptedMessage();
+      const isOnWhatsApp =
+        this.isATwilioWhatsAppChannel ||
+        this.isAWhatsAppCloudChannel ||
+        this.is360DialogWhatsAppChannel;
+      // Instagram and TikTok do not support sending text and attachments in the same message.
+      // For Instagram, combining them causes duplicate messages due to separate echo events per component.
+      // For TikTok, the API rejects messages that mix text and media.
+      // To handle both cases, text and attachments are always sent as separate messages.
+      const isOnInstagram = this.isAnInstagramChannel;
+      const isOnTiktok = this.isATiktokChannel;
+      if ((isOnWhatsApp || isOnInstagram || isOnTiktok) && !this.isPrivate) {
+        return this.sendMessageAsMultipleMessages(
+          this.message,
+          copilotAcceptedMessage
+        );
+      }
+      const messagePayload = this.getMessagePayload(this.message);
+      return [
+        this.sendMessage(messagePayload, this.message, copilotAcceptedMessage),
+      ];
     },
     sendMessageAsMultipleMessages(message, copilotAcceptedMessage = null) {
       const messages = this.getMultipleMessagesPayload(message);
-      messages.forEach(messagePayload => {
+      return messages.map(messagePayload =>
         this.sendMessage(
           messagePayload,
           messagePayload.message || '',
           copilotAcceptedMessage
-        );
-      });
+        )
+      );
     },
     sendMessageAnalyticsData(
       isPrivate,
@@ -997,12 +1007,11 @@ export default {
         );
 
         const ok = await this.$refs.confirmDialog.showConfirmation();
-        if (ok) {
-          this.confirmOnSendReply();
+        if (!ok) {
+          return [];
         }
-      } else {
-        this.confirmOnSendReply();
       }
+      return this.confirmOnSendReply();
     },
     async sendMessage(
       messagePayload,
@@ -1010,21 +1019,23 @@ export default {
       copilotAcceptedMessage = null
     ) {
       try {
-        await this.$store.dispatch(
+        const { delivery } = await this.$store.dispatch(
           'createPendingMessageAndSend',
           messagePayload
         );
         emitter.emit(BUS_EVENTS.SCROLL_TO_MESSAGE);
-        emitter.emit(BUS_EVENTS.MESSAGE_SENT);
+        emitter.emit(BUS_EVENTS.MESSAGE_SENT, { delivery });
         this.removeFromDraft();
         this.sendMessageAnalyticsData(messagePayload.private, {
           editorMessage,
           copilotAcceptedMessage,
         });
+        return delivery;
       } catch (error) {
         const errorMessage =
           error?.response?.data?.error || this.$t('CONVERSATION.MESSAGE_ERROR');
         useAlert(errorMessage);
+        throw error;
       }
     },
     async onSendWhatsAppReply(messagePayload) {
@@ -1599,6 +1610,8 @@ export default {
         :is-editor-disabled="isEditorDisabled"
         :on-file-upload="onFileUpload"
         :on-send="onSendReply"
+        :can-send-with-shortcut="canSendWithShortcut"
+        :has-draft="hasDraft"
         :conversation-type="conversationType"
         :recording-audio-duration-text="recordingAudioDurationText"
         :recording-audio-state="recordingAudioState"
