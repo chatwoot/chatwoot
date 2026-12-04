@@ -16860,9 +16860,6 @@
           "downloadable": {
             "type": "boolean"
           },
-          "can_rerun": {
-            "type": "boolean"
-          },
           "file_format": {
             "type": "string",
             "enum": [

@@ -24,10 +24,6 @@ class DataExportsAPI extends ApiClient {
   retry(id) {
     return axios.post(`${this.url}/${id}/retry`);
   }
-
-  rerun(id) {
-    return axios.post(`${this.url}/${id}/rerun`);
-  }
 }
 
 export default new DataExportsAPI();
