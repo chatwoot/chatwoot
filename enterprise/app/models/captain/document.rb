@@ -129,6 +129,10 @@ class Captain::Document < ApplicationRecord
     !file_document?
   end
 
+  def auto_sync_enabled?
+    account.feature_enabled?('captain_document_auto_sync') && assistant.feature_document_auto_sync
+  end
+
   def sync_stale?
     sync_syncing? && (last_sync_attempted_at.blank? || last_sync_attempted_at < SYNC_STALE_TIMEOUT.ago)
   end

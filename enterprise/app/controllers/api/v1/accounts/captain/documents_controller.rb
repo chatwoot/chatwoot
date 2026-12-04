@@ -153,7 +153,9 @@ class Api::V1::Accounts::Captain::DocumentsController < Api::V1::Accounts::BaseC
   def current_sync_interval
     return @current_sync_interval if defined?(@current_sync_interval)
 
-    @current_sync_interval = Current.account.captain_document_sync_interval
+    # Documents of an assistant with auto-sync turned off are never due, so they must not show as stale.
+    selected_assistant = Current.account.captain_assistants.find_by(id: permitted_params[:assistant_id])
+    @current_sync_interval = Current.account.captain_document_sync_interval unless selected_assistant&.feature_document_auto_sync == false
   end
 
   def document_params
