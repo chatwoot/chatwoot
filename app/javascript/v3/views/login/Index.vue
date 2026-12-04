@@ -28,6 +28,7 @@ const ERROR_MESSAGES = {
   'business-account-only': 'LOGIN.OAUTH.BUSINESS_ACCOUNTS_ONLY',
   'shopify-installation-failed': 'LOGIN.OAUTH.SHOPIFY_INSTALLATION_FAILED',
   'saml-authentication-failed': 'LOGIN.SAML.API.ERROR_MESSAGE',
+  'access-denied': 'LOGIN.OAUTH.SIGN_IN_FAILED',
   'saml-not-enabled': 'LOGIN.SAML.API.ERROR_MESSAGE',
 };
 
@@ -184,6 +185,8 @@ export default {
           return this.$t('LOGIN.OAUTH.BUSINESS_ACCOUNTS_ONLY');
         case 'LOGIN.OAUTH.SHOPIFY_INSTALLATION_FAILED':
           return this.$t('LOGIN.OAUTH.SHOPIFY_INSTALLATION_FAILED');
+        case 'LOGIN.OAUTH.SIGN_IN_FAILED':
+          return this.$t('LOGIN.OAUTH.SIGN_IN_FAILED');
         case 'LOGIN.API.UNAUTH':
         default:
           return this.$t('LOGIN.API.UNAUTH');
