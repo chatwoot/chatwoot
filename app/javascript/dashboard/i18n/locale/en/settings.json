@@ -776,6 +776,9 @@
       "DESCRIPTION": "View your previous invoices, edit your billing details, or cancel your subscription.",
       "BUTTON_TXT": "Go to the billing portal"
     },
+    "HELP": {
+      "TITLE": "Dedicated Support"
+    },
     "LEGAL_COMPLIANCE": {
       "TITLE": "Legal & Compliance",
       "DPA": {
