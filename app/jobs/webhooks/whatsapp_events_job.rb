@@ -13,6 +13,7 @@ class Webhooks::WhatsappEventsJob < MutexApplicationJob
       return
     end
 
+    confirm_messaging_account(channel, params)
     sender_id = contact_sender_id(params)
     return process_events(channel, params) if sender_id.blank?
 
@@ -97,6 +98,15 @@ class Webhooks::WhatsappEventsJob < MutexApplicationJob
   end
 
   private
+
+  # Cloud API messages, statuses, calls and Business app echoes arrive through the Messaging account our app subscribed to,
+  # named in entry.id. Each of them confirms it, so the first send after a reconnect already names the account.
+  def confirm_messaging_account(channel, params)
+    return unless channel.provider == 'whatsapp_cloud' && params[:object] == 'whatsapp_business_account'
+    return unless %w[messages calls smb_message_echoes].include?(params.dig(:entry, 0, :changes, 0, :field))
+
+    channel.confirm_messaging_account(params.dig(:entry, 0, :id))
+  end
 
   # Echo payloads reverse the fields — `from` is the business number and `to` is the contact.
   # Returns nil for status-only webhooks so they bypass the lock.
