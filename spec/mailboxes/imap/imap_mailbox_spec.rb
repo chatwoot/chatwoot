@@ -91,6 +91,18 @@ RSpec.describe Imap::ImapMailbox do
       end
     end
 
+    context 'when the whole body of the email is a file' do
+      let(:inbound_mail) { create_inbound_email_from_fixture('standalone_attachment.eml') }
+
+      it 'creates a message with the file as an attachment' do
+        class_instance.process(inbound_mail.mail, channel)
+
+        last_message = conversation.messages.last
+        expect(last_message.content).to be_nil
+        expect(last_message.attachments.map { |attachment| attachment.file.filename.to_s }).to eq(['Købsordre_1001.PDF'])
+      end
+    end
+
     context 'when the email has 15 or more attachments' do
       let(:inbound_mail) { create_inbound_email_from_fixture('multiple_attachments.eml') }
 
