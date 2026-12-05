@@ -54,6 +54,12 @@ module Enterprise::Message
     assistant = conversation.inbox.captain_assistant
 
     return super if assistant.blank? || conversation.inbox.external_bot_active?
+
+    if conversation.assignee_id.present?
+      Current.executed_by = sender if conversation.inbox.api? && reopened_by_contact?
+      return conversation.open!
+    end
+
     return conversation.open! unless assistant.engages?(conversation.contact, conversation)
 
     super
