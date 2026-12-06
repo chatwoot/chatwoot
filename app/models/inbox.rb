@@ -175,9 +175,8 @@ class Inbox < ApplicationRecord
   end
 
   def assignable_agents
-    active_members = account.users.where(id: members.select(:user_id), account_users: { active: true })
-    active_admins = account.administrators.where(account_users: { active: true })
-    (active_members + active_admins).uniq
+    active = { active: true }
+    (account.users.where(id: members.select(:user_id), account_users: active) + account.administrators.where(account_users: active)).uniq
   end
 
   def inbox_type
