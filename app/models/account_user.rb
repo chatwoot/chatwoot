@@ -33,14 +33,15 @@ class AccountUser < ApplicationRecord
   belongs_to :user
   belongs_to :inviter, class_name: 'User', optional: true
 
-  enum role: { agent: 0, administrator: 1 }
-  enum availability: { online: 0, offline: 1, busy: 2 }
+  enum :role, { agent: 0, administrator: 1 }
+  enum :availability, { online: 0, offline: 1, busy: 2 }
 
   accepts_nested_attributes_for :account
 
   after_create_commit :notify_creation, :create_notification_setting
   after_update :handle_active_status_change, if: :saved_change_to_active?
   after_destroy :notify_deletion, :remove_user_from_account
+  after_destroy_commit :close_account_streams
   after_save :update_presence_in_redis, if: :saved_change_to_availability?
 
   scope :active, -> { where(active: true) }
@@ -92,6 +93,10 @@ class AccountUser < ApplicationRecord
 
   def notify_deletion
     Rails.configuration.dispatcher.dispatch(AGENT_REMOVED, Time.zone.now, account: account)
+  end
+
+  def close_account_streams
+    ActionCable.server.broadcast(RoomChannel.account_user_stream(account_id, user_id), { event: 'account_user.removed' })
   end
 
   def update_presence_in_redis

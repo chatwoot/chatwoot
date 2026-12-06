@@ -12,6 +12,20 @@ class Public::Api::V1::Portals::BaseController < PublicController
 
   private
 
+  def canonical_url_for(path)
+    return unless canonical_page?
+
+    "#{@portal.help_center_url}#{path}"
+  end
+
+  def canonical_page?
+    return false if @is_plain_layout_enabled || @is_internal_preview
+    return false if @portal.search_indexing_disabled? || @article&.noindex?
+
+    locale = @article ? @article.public_locale : @locale
+    @portal.public_locale_codes.include?(locale)
+  end
+
   def show_plain_layout
     @is_plain_layout_enabled = params[:show_plain_layout] == 'true'
   end
@@ -69,7 +83,7 @@ class Public::Api::V1::Portals::BaseController < PublicController
   end
 
   def disallow_search_indexing
-    response.headers['X-Robots-Tag'] = 'noindex' if @portal&.search_indexing_disabled? || @article&.noindex?
+    response.headers['X-Robots-Tag'] = 'noindex' if @portal&.search_indexing_disabled? || @article&.noindex? || @is_internal_preview
   end
 
   def render_404

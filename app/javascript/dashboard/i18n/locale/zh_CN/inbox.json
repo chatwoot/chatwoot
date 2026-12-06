@@ -8,6 +8,7 @@
       "NO_NOTIFICATIONS": "没有通知",
       "NOTE": "来自所有订阅收件箱的通知",
       "NO_MESSAGES_AVAILABLE": "哎呀！无法获取消息",
+      "CONVERSATION_UNAVAILABLE": "Conversation no longer available",
       "SNOOZED_UNTIL": "推迟到",
       "SNOOZED_UNTIL_TOMORROW": "推迟到明天",
       "SNOOZED_UNTIL_NEXT_WEEK": "推迟到下周"

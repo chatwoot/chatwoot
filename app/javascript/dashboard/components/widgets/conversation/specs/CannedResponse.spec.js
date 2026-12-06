@@ -6,7 +6,11 @@ import CannedResponse from '../CannedResponse.vue';
 
 const markup = '<form><input name=field></form><img src=x>';
 
-const mountPicker = ({ searchKey = '', contactName = 'Jane Doe' } = {}) => {
+const mountPicker = ({
+  searchKey = '',
+  contactName = 'Jane Doe',
+  files,
+} = {}) => {
   const store = createStore({
     getters: {
       getCannedResponses: () => [
@@ -14,6 +18,7 @@ const mountPicker = ({ searchKey = '', contactName = 'Jane Doe' } = {}) => {
           id: 1,
           short_code: 'greet',
           content: 'Hello {{contact.name}}, thanks for writing in.',
+          files,
         },
       ],
       getUIFlags: () => ({ fetchingList: false }),
@@ -34,16 +39,29 @@ const mountPicker = ({ searchKey = '', contactName = 'Jane Doe' } = {}) => {
 const listItem = wrapper => wrapper.find('li');
 
 describe('CannedResponse', () => {
+  it('does not match the contact name filled into a variable', () => {
+    expect(listItem(mountPicker({ searchKey: 'jane' })).exists()).toBe(false);
+  });
+
   it('highlights the search term in the title and preview', () => {
-    const wrapper = mountPicker({ searchKey: 'jane' });
+    const wrapper = mountPicker({ searchKey: 'hello' });
 
     const highlights = listItem(wrapper)
       .findAll('.text-n-blue-text')
       .map(node => node.text());
-    expect(highlights).toEqual(['Jane']);
-    expect(listItem(wrapper).text()).toContain(
-      'Hello Jane Doe, thanks for writing in.'
-    );
+    expect(highlights).toEqual(['Hello']);
+    expect(wrapper.text()).toContain('Hello Jane Doe, thanks for writing in.');
+  });
+
+  it('hands over the response with its files when it is selected', async () => {
+    const files = [{ signed_id: 'signed-pdf', filename: 'guide.pdf' }];
+    const wrapper = mountPicker({ files });
+
+    await listItem(wrapper).trigger('click');
+
+    expect(wrapper.emitted('replace')).toEqual([
+      ['Hello {{contact.name}}, thanks for writing in.', files],
+    ]);
   });
 
   it.each(['', 'hello'])(
@@ -51,7 +69,7 @@ describe('CannedResponse', () => {
     searchKey => {
       const wrapper = mountPicker({ searchKey, contactName: markup });
 
-      const item = listItem(wrapper);
+      const item = wrapper.find('.prose');
       expect(item.find('form').exists()).toBe(false);
       expect(item.find('input').exists()).toBe(false);
       expect(item.find('img').exists()).toBe(false);
