@@ -205,6 +205,21 @@ RSpec.describe 'Inboxes API', type: :request do
         expect(JSON.parse(response.body, symbolize_names: true)[:id]).to eq(inbox.id)
       end
 
+      it 'exposes reconnect for a Unified Login inbox after its finite token expires' do
+        channel = create(:channel_instagram, account: account, auth_type: 'unified_login', expires_at: 1.hour.from_now)
+        headers = admin.create_new_auth_token
+        url = "/api/v1/accounts/#{account.id}/inboxes/#{channel.inbox.id}"
+        get url, headers: headers, as: :json
+        expect(response.parsed_body['reauthorization_required']).to be(false)
+
+        travel_to(2.hours.from_now) do
+          channel.access_token
+          get url, headers: headers, as: :json
+          expect(response).to have_http_status(:success)
+          expect(response.parsed_body['reauthorization_required']).to be(true)
+        end
+      end
+
       it 'returns reauthorization_required for embedded signup whatsapp channel when reauth required' do
         whatsapp_channel = create(:channel_whatsapp, account: account, provider: 'whatsapp_cloud', sync_templates: false,
                                                      validate_provider_config: false)
@@ -244,7 +259,7 @@ RSpec.describe 'Inboxes API', type: :request do
       it 'does not flag reauthorization_required for manual whatsapp channel even when reauth required' do
         whatsapp_channel = create(:channel_whatsapp, account: account, provider: 'whatsapp_cloud', sync_templates: false,
                                                      validate_provider_config: false)
-        whatsapp_channel.update!(provider_config: whatsapp_channel.provider_config.merge('source' => 'manual'))
+        whatsapp_channel.update!(provider_config: whatsapp_channel.provider_config.merge('source' => 'manual', 'app_secret' => 'secret'))
         whatsapp_inbox = create(:inbox, channel: whatsapp_channel, account: account)
         whatsapp_channel.prompt_reauthorization!
 
@@ -610,15 +625,60 @@ RSpec.describe 'Inboxes API', type: :request do
       end
 
       it 'creates a sms inbox when administrator' do
+        token_service = instance_double(Sms::BandwidthTokenService, token: 'token')
+        allow(Sms::BandwidthTokenService).to receive(:new).and_return(token_service)
         post "/api/v1/accounts/#{account.id}/inboxes",
              headers: admin.create_new_auth_token,
              params: { name: 'Sms Inbox',
-                       channel: { type: 'sms', phone_number: '+123456789', provider_config: { test: 'test' } } },
+                       channel: { type: 'sms', phone_number: '+123456789',
+                                  provider_config: { account_id: '123', application_id: 'app', client_id: 'client', client_secret: 'secret' } } },
              as: :json
 
         expect(response).to have_http_status(:success)
         expect(response.body).to include('Sms Inbox')
         expect(response.body).to include('+123456789')
+      end
+
+      context 'when creating a manual whatsapp cloud inbox' do
+        let(:provider_config) do
+          { api_key: 'test_key', phone_number_id: '123456', business_account_id: '654321', app_secret: 'test_app_secret' }
+        end
+        let(:whatsapp_params) do
+          { name: 'WhatsApp Inbox',
+            channel: { type: 'whatsapp', phone_number: '+15551234567', provider: 'whatsapp_cloud', provider_config: provider_config } }
+        end
+        let(:webhook_setup_service) { instance_double(Whatsapp::WebhookSetupService, perform: true) }
+
+        before do
+          stub_request(:get, %r{graph\.facebook\.com/v14\.0/654321/message_templates})
+            .to_return(status: 200, body: { data: [] }.to_json, headers: { 'Content-Type' => 'application/json' })
+          stub_request(:get, %r{graph\.facebook\.com/v14\.0/654321/phone_numbers})
+            .to_return(status: 200, body: { data: [{ id: '123456' }] }.to_json, headers: { 'Content-Type' => 'application/json' })
+          allow(Whatsapp::WebhookSetupService).to receive(:new).and_return(webhook_setup_service)
+        end
+
+        it 'creates the inbox with the app secret and conforms to the documented contract' do
+          post "/api/v1/accounts/#{account.id}/inboxes",
+               headers: admin.create_new_auth_token,
+               params: whatsapp_params,
+               as: :json
+
+          expect(response).to have_http_status(:success)
+          expect(response).to conform_schema(200)
+          expect(Channel::Whatsapp.last.provider_config['app_secret']).to eq('test_app_secret')
+        end
+
+        it 'rejects a request without the app secret, which the documented contract also rejects' do
+          whatsapp_params[:channel][:provider_config] = provider_config.except(:app_secret)
+
+          post "/api/v1/accounts/#{account.id}/inboxes",
+               headers: admin.create_new_auth_token,
+               params: whatsapp_params,
+               as: :json
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response).not_to conform_request_schema
+        end
       end
 
       it 'creates the webwidget inbox that allow messages after conversation is resolved' do
@@ -630,6 +690,19 @@ RSpec.describe 'Inboxes API', type: :request do
         expect(response).to have_http_status(:success)
         json_response = response.parsed_body
         expect(json_response['allow_messages_after_resolved']).to be true
+      end
+
+      it 'does not create an inbox linked to a portal from another account' do
+        other_portal = create(:portal)
+
+        expect do
+          post "/api/v1/accounts/#{account.id}/inboxes",
+               headers: admin.create_new_auth_token,
+               params: valid_params.merge(portal_id: other_portal.id),
+               as: :json
+        end.not_to change(Inbox, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
       end
     end
   end
@@ -674,6 +747,18 @@ RSpec.describe 'Inboxes API', type: :request do
         expect(response.parsed_body['name']).to eq 'new test inbox'
       end
 
+      it 'does not link the inbox to a portal from another account' do
+        other_portal = create(:portal)
+
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}",
+              headers: admin.create_new_auth_token,
+              params: { portal_id: other_portal.id },
+              as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(inbox.reload.portal_id).to be_nil
+      end
+
       it 'updates api inbox when administrator' do
         api_channel = create(:channel_api, account: account)
         api_inbox = create(:inbox, channel: api_channel, account: account)
@@ -706,6 +791,30 @@ RSpec.describe 'Inboxes API', type: :request do
         expect(whatsapp_inbox.reload.enable_auto_assignment).to be_falsey
         expect(whatsapp_channel.reload.provider_config['api_key']).to eq('new_key')
         expect(whatsapp_channel.reload).not_to be_reauthorization_required
+      end
+
+      it 'adds an app secret to a manual whatsapp cloud inbox and conforms to the documented contract' do
+        stub_request(:get, %r{graph\.facebook\.com/v14\.0/.*/message_templates})
+          .to_return(status: 200, body: { data: [] }.to_json, headers: { 'Content-Type' => 'application/json' })
+        stub_request(:get, %r{graph\.facebook\.com/v14\.0/.*/phone_numbers})
+          .to_return(status: 200, body: { data: [{ id: '123456' }] }.to_json,
+                     headers: { 'Content-Type' => 'application/json' })
+        # An existing manual inbox created before the app secret was required.
+        whatsapp_channel = build(:channel_whatsapp, account: account, provider: 'whatsapp_cloud', sync_templates: false,
+                                                    validate_provider_config: false,
+                                                    provider_config: { 'api_key' => 'test_key', 'phone_number_id' => '123456',
+                                                                       'source' => 'manual_setup_v2' })
+        whatsapp_channel.save!(validate: false)
+        whatsapp_inbox = create(:inbox, channel: whatsapp_channel, account: account)
+
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{whatsapp_inbox.id}",
+              headers: admin.create_new_auth_token,
+              params: { channel: { provider_config: whatsapp_channel.provider_config.merge('app_secret' => 'test_app_secret') } },
+              as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response).to conform_schema(200)
+        expect(whatsapp_channel.reload.provider_config['app_secret']).to eq('test_app_secret')
       end
 
       it 'updates twitter inbox when administrator' do
@@ -907,6 +1016,32 @@ RSpec.describe 'Inboxes API', type: :request do
         expect(twilio_sms_inbox.reload.channel.auth_token).to eq('new_auth_token')
       end
 
+      it 'updates bandwidth sms callback authentication when administrator' do
+        sms_inbox = create(:channel_sms, account: account).inbox
+
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{sms_inbox.id}",
+              headers: admin.create_new_auth_token,
+              params: { channel: { callback_auth_enforced: false } },
+              as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(sms_inbox.channel.reload.callback_auth_enforced).to be(false)
+        expect(response.parsed_body['callback_auth_password']).to eq(sms_inbox.channel.secret)
+      end
+
+      it 'resets the bandwidth sms callback password when administrator' do
+        sms_inbox = create(:channel_sms, account: account).inbox
+        old_secret = sms_inbox.channel.secret
+
+        post "/api/v1/accounts/#{account.id}/inboxes/#{sms_inbox.id}/reset_secret",
+             headers: admin.create_new_auth_token,
+             as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(sms_inbox.channel.reload.secret).not_to eq(old_secret)
+        expect(response.parsed_body['callback_auth_password']).to eq(sms_inbox.channel.secret)
+      end
+
       it 'updates email inbox with imap when administrator' do
         email_channel = create(:channel_email, account: account)
         email_inbox = create(:inbox, channel: email_channel, account: account)
@@ -1070,6 +1205,89 @@ RSpec.describe 'Inboxes API', type: :request do
         expect(email_channel.reload.smtp_port).to eq(587)
         expect(email_channel.reload.smtp_authentication).to eq('plain')
       end
+
+      it 'returns a generic error when the imap connection fails unexpectedly' do
+        allow(Net::IMAP).to receive(:new).and_raise(Errno::ECONNRESET, 'unexpected server reply')
+
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{email_inbox.id}",
+              headers: admin.create_new_auth_token,
+              params: { channel: { imap_enabled: true, imap_address: 'imap.example.com', imap_port: 993, imap_login: 'user' } },
+              as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['message']).to eq(I18n.t('errors.inboxes.imap.connection_error'))
+      end
+
+      it 'returns a tls error when the imap handshake fails' do
+        allow(Net::IMAP).to receive(:new).and_raise(OpenSSL::SSL::SSLError, 'certificate details')
+
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{email_inbox.id}",
+              headers: admin.create_new_auth_token,
+              params: { channel: { imap_enabled: true, imap_address: 'imap.example.com', imap_port: 993, imap_login: 'user' } },
+              as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['message']).to eq(I18n.t('errors.inboxes.imap.ssl_error'))
+      end
+
+      it 'returns a generic error when the smtp server replies unexpectedly' do
+        smtp_connection = double
+        allow(smtp_connection).to receive(:open_timeout=)
+        allow(smtp_connection).to receive(:start).and_raise(Net::SMTPUnknownError, 'unexpected server reply')
+        allow(Net::SMTP).to receive(:new).and_return(smtp_connection)
+
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{email_inbox.id}",
+              headers: admin.create_new_auth_token,
+              params: { channel: { smtp_enabled: true, smtp_address: 'smtp.example.com', smtp_port: 587 } },
+              as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['message']).to eq(I18n.t('errors.inboxes.smtp.smtp_error'))
+      end
+
+      it 'returns a connection error when the smtp connection is reset' do
+        smtp_connection = double
+        allow(smtp_connection).to receive(:open_timeout=)
+        allow(smtp_connection).to receive(:start).and_raise(Errno::ECONNRESET, 'unexpected server reply')
+        allow(Net::SMTP).to receive(:new).and_return(smtp_connection)
+
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{email_inbox.id}",
+              headers: admin.create_new_auth_token,
+              params: { channel: { smtp_enabled: true, smtp_address: 'smtp.example.com', smtp_port: 587 } },
+              as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['message']).to eq(I18n.t('errors.inboxes.smtp.connection_error'))
+      end
+
+      context 'when running on cloud' do
+        before do
+          allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+          allow(Socket).to receive(:tcp).and_call_original
+        end
+
+        it 'does not connect to a private imap host' do
+          patch "/api/v1/accounts/#{account.id}/inboxes/#{email_inbox.id}",
+                headers: admin.create_new_auth_token,
+                params: { channel: { imap_enabled: true, imap_address: '127.0.0.1', imap_port: 143, imap_login: 'user' } },
+                as: :json
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response.parsed_body['message']).to eq(I18n.t('errors.inboxes.imap.socket_error'))
+          expect(Socket).not_to have_received(:tcp).with('127.0.0.1', any_args)
+        end
+
+        it 'does not connect to a private smtp host' do
+          patch "/api/v1/accounts/#{account.id}/inboxes/#{email_inbox.id}",
+                headers: admin.create_new_auth_token,
+                params: { channel: { smtp_enabled: true, smtp_address: '10.0.0.5', smtp_port: 25 } },
+                as: :json
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response.parsed_body['message']).to eq(I18n.t('errors.inboxes.smtp.connection_error'))
+          expect(Socket).not_to have_received(:tcp).with('10.0.0.5', any_args)
+        end
+      end
     end
 
     context 'when handling CSAT configuration' do
@@ -1096,6 +1314,35 @@ RSpec.describe 'Inboxes API', type: :request do
               as: :json
 
         expect(response).to have_http_status(:success)
+      end
+
+      it 'saves and returns the configured response window' do
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}",
+              params: { csat_config: csat_config.merge('response_window_days' => 1) },
+              headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(inbox.reload.csat_response_window_days).to eq(1)
+        expect(response.parsed_body.dig('csat_config', 'response_window_days')).to eq(1)
+      end
+
+      it 'preserves the response window when older clients update other CSAT settings' do
+        inbox.update!(csat_config: { response_window_days: 2 })
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}",
+              params: { csat_config: csat_config }, headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(inbox.reload.csat_response_window_days).to eq(2)
+      end
+
+      it 'rejects invalid response windows without replacing the saved configuration' do
+        inbox.update!(csat_config: { response_window_days: 3 })
+        patch "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}",
+              params: { csat_config: csat_config.merge('response_window_days' => 0) },
+              headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(inbox.reload.csat_response_window_days).to eq(3)
       end
 
       context 'when CSAT is configured' do
@@ -1292,6 +1539,31 @@ RSpec.describe 'Inboxes API', type: :request do
         expect(response).to have_http_status(:success)
         inbox_data = JSON.parse(response.body, symbolize_names: true)
         expect(inbox_data[:agent_bot][:name]).to eq agent_bot.name
+      end
+
+      it 'returns the access token of an account bot to an administrator' do
+        agent_bot = create(:agent_bot, account: account)
+        create(:agent_bot_inbox, agent_bot: agent_bot, inbox: inbox)
+        get "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}/agent_bot",
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['agent_bot']['access_token']).to eq agent_bot.access_token.token
+      end
+
+      it 'does not return the access token of a system bot to an administrator' do
+        system_bot = create(:agent_bot)
+        create(:agent_bot_inbox, agent_bot: system_bot, inbox: inbox)
+        get "/api/v1/accounts/#{account.id}/inboxes/#{inbox.id}/agent_bot",
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['agent_bot']['id']).to eq system_bot.id
+        expect(response.parsed_body['agent_bot']['system_bot']).to be(true)
+        expect(response.parsed_body['agent_bot']['access_token']).to be_nil
+        expect(response.body).not_to include(system_bot.access_token.token)
       end
     end
   end
@@ -1665,7 +1937,7 @@ RSpec.describe 'Inboxes API', type: :request do
 
           expect(response).to have_http_status(:bad_request)
           json_response = response.parsed_body
-          expect(json_response['error']).to eq('Health data only available for WhatsApp Cloud API and Twilio SMS channels')
+          expect(json_response['error']).to eq('Health data only available for WhatsApp Cloud API and Twilio channels')
         end
 
         it 'returns bad request error for agent' do
@@ -1677,7 +1949,7 @@ RSpec.describe 'Inboxes API', type: :request do
 
           expect(response).to have_http_status(:bad_request)
           json_response = response.parsed_body
-          expect(json_response['error']).to eq('Health data only available for WhatsApp Cloud API and Twilio SMS channels')
+          expect(json_response['error']).to eq('Health data only available for WhatsApp Cloud API and Twilio channels')
         end
       end
 
@@ -1694,7 +1966,7 @@ RSpec.describe 'Inboxes API', type: :request do
 
           expect(response).to have_http_status(:bad_request)
           json_response = response.parsed_body
-          expect(json_response['error']).to eq('Health data only available for WhatsApp Cloud API and Twilio SMS channels')
+          expect(json_response['error']).to eq('Health data only available for WhatsApp Cloud API and Twilio channels')
         end
       end
 
@@ -1768,14 +2040,16 @@ RSpec.describe 'Inboxes API', type: :request do
       expect(response.parsed_body['webhooks'].first).to include('name' => 'messaging', 'configured' => false, 'reason' => 'url_mismatch')
     end
 
-    it 'returns bad request for a twilio whatsapp inbox' do
+    it 'returns health data for a twilio whatsapp inbox' do
       whatsapp_medium_inbox = create(:inbox, account: account, channel: create(:channel_twilio_sms, :whatsapp, account: account))
+
+      allow(Twilio::HealthService).to receive(:new).with(channel: whatsapp_medium_inbox.channel).and_return(health_service)
 
       get "/api/v1/accounts/#{account.id}/inboxes/#{whatsapp_medium_inbox.id}/health",
           headers: admin.create_new_auth_token,
           as: :json
 
-      expect(response).to have_http_status(:bad_request)
+      expect(response).to have_http_status(:success)
     end
 
     it 'registers the messaging webhook' do
