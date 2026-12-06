@@ -18,11 +18,12 @@ import CopilotAgentMessage from './CopilotAgentMessage.vue';
 import CopilotAssistantMessage from './CopilotAssistantMessage.vue';
 import CopilotApprovalMessage from './CopilotApprovalMessage.vue';
 import { APPROVAL_STATUS } from './constants';
+import { supportsCaptainAvatar } from './avatarSupport';
 import CopilotReviewProgress from './CopilotReviewProgress.vue';
 import CopilotThinkingGroup from './CopilotThinkingGroup.vue';
-import ToggleCopilotAssistant from './ToggleCopilotAssistant.vue';
 import CopilotEmptyState from './CopilotEmptyState.vue';
 import SidebarActionsHeader from 'dashboard/components-next/SidebarActionsHeader.vue';
+import Label from 'dashboard/components-next/label/Label.vue';
 import { useI18n } from 'vue-i18n';
 
 const props = defineProps({
@@ -33,10 +34,6 @@ const props = defineProps({
   assistants: {
     type: Array,
     default: () => [],
-  },
-  activeAssistant: {
-    type: Object,
-    default: () => ({}),
   },
   threads: {
     type: Array,
@@ -70,18 +67,9 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  canShowAvatar: {
-    type: Boolean,
-    default: false,
-  },
   onSendMessage: {
     type: Function,
     required: true,
-  },
-  // The old Copilot answers each message on its own and cannot be stopped.
-  canStop: {
-    type: Boolean,
-    default: false,
   },
   onStop: {
     type: Function,
@@ -91,10 +79,10 @@ const props = defineProps({
 
 const emit = defineEmits([
   'reset',
-  'setAssistant',
   'selectThread',
   'loadMoreThreads',
   'toggleExpand',
+  'close',
 ]);
 
 const { t } = useI18n();
@@ -108,27 +96,12 @@ const ERROR_DURATION = 2400;
 const SLEEP_AFTER = 2 * 60 * 1000;
 const SEARCH_STEP_PREFIXES = ['search_', 'get_'];
 
-// The avatar needs WebGL2 on real graphics hardware. Checking first avoids downloading it where it can't render.
-const supportsCaptainAvatar = () => {
-  try {
-    const gl = document.createElement('canvas').getContext('webgl2', {
-      failIfMajorPerformanceCaveat: true,
-    });
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    return !!gl;
-  } catch {
-    return false;
-  }
-};
-
 const CopilotAvatar = defineAsyncComponent(() => import('./CopilotAvatar.vue'));
 // The avatar emits unsupported when its graphics context is lost for good, so the logo comes back.
 const isAvatarSupported = ref(supportsCaptainAvatar());
-const showAvatar = computed(
-  () => props.canShowAvatar && isAvatarSupported.value
-);
+const showAvatar = computed(() => isAvatarSupported.value);
 
-const draft = ref('');
+const draft = defineModel('draft', { type: String, default: '' });
 const chatContainer = ref(null);
 const copilotInput = ref(null);
 // A paste only lands in a focused field, so actions that move focus off the input hand it back.
@@ -231,7 +204,7 @@ const hasLiveStep = (item, index) =>
 // Copilot answers one message at a time, so while it works the agent can stop it but not send another message. A new
 // chat has no messages, so there is nothing to stop.
 const isStoppable = computed(
-  () => props.canStop && props.messages.length > 0 && isCopilotWorking.value
+  () => props.messages.length > 0 && isCopilotWorking.value
 );
 
 const showLoader = computed(() => {
@@ -256,6 +229,7 @@ const closeCopilotPanel = () => {
     is_copilot_panel_open: false,
     is_contact_sidebar_open: false,
   });
+  emit('close');
 };
 
 const showHistory = ref(false);
@@ -310,14 +284,27 @@ const { start: startReaction } = useTimeoutFn(
   { immediate: false }
 );
 // A turn that ends with a reply shows the happy face for a moment, and one that ends with a failed reply shows the
-// error face. Opening a past chat shows neither, because no turn was running.
-watch(turnAvatarState, (state, previousState) => {
-  if (previousState && !state && isLastMessageFromAssistant.value) {
-    const hasFailed = props.messages.at(-1).message.status === 'failed';
+// error face. Opening a past chat shows neither, even while a turn runs in the chat it leaves, because no turn ended.
+watch(
+  [turnAvatarState, () => props.selectedThreadId],
+  ([state, threadId], [previousState, previousThreadId]) => {
+    if (threadId !== previousThreadId) return;
+    if (!previousState || state || !isLastMessageFromAssistant.value) return;
+
+    const lastMessage = props.messages.at(-1).message;
+    const hasFailed = lastMessage.status === 'failed';
     reaction.value = hasFailed ? 'error' : 'happy';
     startReaction();
+    // Only a workflow turn saves its run ID on the answer.
+    if (lastMessage.run_id) {
+      useTrack(
+        hasFailed
+          ? COPILOT_EVENTS.WORKFLOW_TURN_FAILED
+          : COPILOT_EVENTS.WORKFLOW_TURN_FINISHED
+      );
+    }
   }
-});
+);
 
 const awakeAvatarState = computed(() => {
   if (turnAvatarState.value) return turnAvatarState.value;
@@ -393,6 +380,13 @@ const openThread = thread => {
   emit('selectThread', thread);
   showHistory.value = false;
 };
+// A chat selected from outside the panel, such as a starter prompt on the empty screen, replaces the history view.
+watch(
+  () => props.selectedThreadId,
+  threadId => {
+    if (threadId) showHistory.value = false;
+  }
+);
 // The store refreshes the message list for every thread's update, so only a new last message in this chat counts.
 // Watchers run before the DOM updates, so the position checked is the one the agent was reading.
 watch(
@@ -421,7 +415,11 @@ watch(
       :buttons="copilotButtons"
       @click="handleSidebarAction"
       @close="closeCopilotPanel"
-    />
+    >
+      <template #titleBadge>
+        <Label :label="t('GENERAL.BETA')" color="blue" compact />
+      </template>
+    </SidebarActionsHeader>
     <div v-if="showHistory" class="flex-1 overflow-y-auto px-3 py-3">
       <div class="w-full max-w-3xl mx-auto">
         <div class="mb-3 flex items-center justify-between">
@@ -551,17 +549,6 @@ watch(
           {{ avatarStatus }}
         </span>
       </div>
-      <div
-        class="flex items-center gap-2 justify-between w-full max-w-3xl mx-auto mb-1"
-      >
-        <ToggleCopilotAssistant
-          v-if="assistants.length > 1 && !selectedThreadId"
-          :assistants="assistants"
-          :active-assistant="activeAssistant"
-          @set-assistant="$event => emit('setAssistant', $event)"
-        />
-        <div v-else />
-      </div>
       <CopilotInput
         v-if="hasAssistants"
         v-show="!isLoadingSelectedThread"
@@ -574,6 +561,12 @@ watch(
         @focusin="wakeAvatar"
         @input="onDraftInput"
       />
+      <p
+        v-if="hasAssistants"
+        class="w-full max-w-3xl mx-auto mb-0 text-center text-xs text-n-slate-10"
+      >
+        {{ $t('CAPTAIN.COPILOT.DISCLAIMER') }}
+      </p>
     </div>
   </div>
 </template>
