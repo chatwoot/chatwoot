@@ -88,7 +88,7 @@ GEM
     administrate-field-active_storage (1.0.6)
       administrate (>= 0.2.2)
       rails (>= 7.0)
-    ai-agents (0.14.0)
+    ai-agents (0.14.1)
       ruby_llm (>= 2.0, < 2.2)
     annotaterb (4.20.0)
       activerecord (>= 6.0.0)
@@ -1028,7 +1028,7 @@ DEPENDENCIES
   acts-as-taggable-on
   administrate (= 1.0.0)
   administrate-field-active_storage (= 1.0.6)
-  ai-agents (~> 0.14.0)
+  ai-agents (~> 0.14.1)
   annotaterb
   apnotic (~> 1.8)
   attr_extras
