@@ -1,7 +1,6 @@
 <script setup>
 import { useAlert } from 'dashboard/composables';
-import AddCanned from './AddCanned.vue';
-import EditCanned from './EditCanned.vue';
+import CannedResponseDialog from './CannedResponseDialog.vue';
 import SettingsLayout from '../SettingsLayout.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import { computed, onMounted, ref } from 'vue';
@@ -9,6 +8,10 @@ import { useI18n } from 'vue-i18n';
 import { useStoreGetters, useStore } from 'dashboard/composables/store';
 import { picoSearch } from '@chatwoot/pico-search';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import {
+  usePageCommands,
+  recordCommands,
+} from 'dashboard/modules/command-bar/composables/usePageCommands';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
@@ -136,6 +139,30 @@ const tableHeaders = computed(() => {
     t('CANNED_MGMT.LIST.TABLE_HEADER.ACTIONS'),
   ];
 });
+
+usePageCommands(() => [
+  {
+    id: 'add_canned_response',
+    title: t('CANNED_MGMT.HEADER_BTN_TXT'),
+    run: openAddPopup,
+  },
+  ...recordCommands({
+    id: 'edit_canned_response',
+    title: t('CANNED_MGMT.EDIT.TITLE'),
+    icon: 'i-lucide-pencil',
+    records: records.value,
+    label: response => `/${response.short_code}`,
+    run: openEditPopup,
+  }),
+  ...recordCommands({
+    id: 'delete_canned_response',
+    title: t('COMMAND_BAR.COMMANDS.DELETE_CANNED_RESPONSE'),
+    icon: 'i-lucide-trash-2',
+    records: records.value,
+    label: response => `/${response.short_code}`,
+    run: openDeletePopup,
+  }),
+]);
 </script>
 
 <template>
@@ -246,19 +273,12 @@ const tableHeaders = computed(() => {
         </template>
       </BaseTable>
     </template>
-    <woot-modal v-model:show="showAddPopup" :on-close="hideAddPopup">
-      <AddCanned :on-close="hideAddPopup" />
-    </woot-modal>
-
-    <woot-modal v-model:show="showEditPopup" :on-close="hideEditPopup">
-      <EditCanned
-        v-if="showEditPopup"
-        :id="activeResponse.id"
-        :edshort-code="activeResponse.short_code"
-        :edcontent="activeResponse.content"
-        :on-close="hideEditPopup"
-      />
-    </woot-modal>
+    <CannedResponseDialog v-if="showAddPopup" @close="hideAddPopup" />
+    <CannedResponseDialog
+      v-if="showEditPopup"
+      :canned-response="activeResponse"
+      @close="hideEditPopup"
+    />
 
     <woot-delete-modal
       v-model:show="showDeleteConfirmationPopup"
