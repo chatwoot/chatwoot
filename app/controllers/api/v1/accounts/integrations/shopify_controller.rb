@@ -1,7 +1,6 @@
 class Api::V1::Accounts::Integrations::ShopifyController < Api::V1::Accounts::Integrations::BaseController
   include Shopify::IntegrationHelper
   before_action :ensure_shopify_enabled
-  before_action -> { Shopify::ApiContext.setup! }, only: [:orders]
   before_action :fetch_hook, except: [:auth, :complete_install]
   before_action :check_authorization, only: [:auth, :complete_install, :destroy]
   before_action :validate_contact, only: [:orders]
@@ -11,6 +10,8 @@ class Api::V1::Accounts::Integrations::ShopifyController < Api::V1::Accounts::In
     unless shop_domain.is_a?(String) && Shopify::ShopDomain.valid?(shop_domain)
       return render json: { error: 'Invalid Shopify shop domain' }, status: :unprocessable_entity
     end
+
+    return authorize_custom_app(shop_domain) if Shopify::FeatureGate.custom_apps_enabled?(account: Current.account)
 
     state = generate_shopify_token(Current.account.id)
     raise 'Shopify OAuth is not configured' if client_id.blank? || state.blank?
@@ -25,12 +26,8 @@ class Api::V1::Accounts::Integrations::ShopifyController < Api::V1::Accounts::In
   end
 
   def orders
-    customers = fetch_customers
-    return render json: { orders: [] } if customers.empty?
-
-    orders = fetch_orders(customers.first['id'])
-    render json: { orders: orders }
-  rescue ShopifyAPI::Errors::HttpResponseError => e
+    render json: { orders: Shopify::OrderLookup.new(hook: @hook, contact: contact).perform }
+  rescue Shopify::OrderLookup::ProviderError, ShopifyAPI::Errors::HttpResponseError => e
     render json: { error: e.message }, status: :unprocessable_entity
   end
 
@@ -54,7 +51,10 @@ class Api::V1::Accounts::Integrations::ShopifyController < Api::V1::Accounts::In
   end
 
   def destroy
-    @hook.destroy!
+    Current.account.with_lock do
+      destroy_integration_hook!
+      Current.account.shopify_custom_app&.destroy!
+    end
     head :ok
   rescue StandardError => e
     render json: { error: e.message }, status: :unprocessable_entity
@@ -62,8 +62,22 @@ class Api::V1::Accounts::Integrations::ShopifyController < Api::V1::Accounts::In
 
   private
 
+  def authorize_custom_app(shop_domain)
+    custom_app = Current.account.shopify_custom_app
+    return head :not_found unless custom_app&.enabled?
+
+    unless Shopify::ShopDomain.normalize(shop_domain) == custom_app.shop_domain
+      return render json: { error: 'This account is configured for a different Shopify store' }, status: :unprocessable_entity
+    end
+    if Current.account.internal_attributes['billing_provider'] == 'shopify'
+      return render json: { error: 'Shopify billing cannot use a custom app' }, status: :unprocessable_entity
+    end
+
+    render json: { redirect_url: custom_app.install_url }
+  end
+
   def ensure_shopify_enabled
-    head :not_found unless Shopify::FeatureGate.enabled?(account: Current.account)
+    head :not_found unless Shopify::FeatureGate.available?(account: Current.account)
   end
 
   def contact
@@ -74,46 +88,6 @@ class Api::V1::Accounts::Integrations::ShopifyController < Api::V1::Accounts::In
     hooks = Integrations::Hook.where(account: Current.account, app_id: 'shopify')
     hooks = hooks.enabled if action_name == 'orders'
     @hook = hooks.first!
-  end
-
-  def fetch_customers
-    query = []
-    query << "email:#{contact.email}" if contact.email.present?
-    query << "phone:#{contact.phone_number}" if contact.phone_number.present?
-
-    shopify_client.get(
-      path: 'customers/search.json',
-      query: {
-        query: query.join(' OR '),
-        fields: 'id,email,phone'
-      }
-    ).body['customers'] || []
-  end
-
-  def fetch_orders(customer_id)
-    orders = shopify_client.get(
-      path: 'orders.json',
-      query: {
-        customer_id: customer_id,
-        status: 'any',
-        fields: 'id,email,created_at,total_price,currency,fulfillment_status,financial_status'
-      }
-    ).body['orders'] || []
-
-    orders.map do |order|
-      order.merge('admin_url' => "https://#{@hook.reference_id}/admin/orders/#{order['id']}")
-    end
-  end
-
-  def shopify_session
-    ShopifyAPI::Auth::Session.new(shop: @hook.reference_id, access_token: @hook.access_token)
-  end
-
-  def shopify_client
-    @shopify_client ||= ShopifyAPI::Clients::Rest::Admin.new(
-      session: shopify_session,
-      api_version: Shopify::ApiContext::API_VERSION
-    )
   end
 
   def validate_contact
