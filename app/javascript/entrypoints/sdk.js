@@ -59,6 +59,7 @@ const runSDK = ({ baseUrl, websiteToken }) => {
     baseUrl,
     baseDomain,
     hasLoaded: false,
+    openWhenLoaded: false,
     hideMessageBubble: chatwootSettings.hideMessageBubble || false,
     isOpen: false,
     position: chatwootSettings.position === 'left' ? 'left' : 'right',
@@ -196,6 +197,9 @@ const runSDK = ({ baseUrl, websiteToken }) => {
       if (window.$chatwoot.isOpen) {
         IFrameHelper.events.toggleBubble();
       }
+
+      window.$chatwoot.hasLoaded = false;
+      window.$chatwoot.openWhenLoaded = false;
 
       Cookies.remove('cw_conversation');
       Cookies.remove(getUserCookieName());
