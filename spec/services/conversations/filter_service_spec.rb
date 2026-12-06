@@ -490,6 +490,19 @@ describe Conversations::FilterService do
 
         expect { filter_service.new(params, user_1, account).perform }.to raise_error(CustomExceptions::CustomFilter::InvalidQueryOperator)
       end
+
+      it 'rejects a missing query operator between conditions instead of building invalid SQL' do
+        params[:payload] = [
+          { attribute_key: 'status', filter_operator: 'equal_to', values: ['open'], query_operator: nil },
+          { attribute_key: 'labels', filter_operator: 'equal_to', values: ['support'], query_operator: nil }
+        ].map(&:with_indifferent_access)
+
+        [nil, ''].each do |missing_query_operator|
+          params[:payload].first[:query_operator] = missing_query_operator
+
+          expect { filter_service.new(params, user_1, account).perform }.to raise_error(CustomExceptions::CustomFilter::InvalidQueryOperator)
+        end
+      end
     end
   end
 
