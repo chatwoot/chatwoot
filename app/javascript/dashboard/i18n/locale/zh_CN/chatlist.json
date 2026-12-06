@@ -58,6 +58,12 @@
       "last_activity_at_desc": {
         "TEXT": "最后一次活动：最新在前"
       },
+      "last_message_at_desc": {
+        "TEXT": "Last message: Newest first"
+      },
+      "last_message_at_asc": {
+        "TEXT": "Last message: Oldest first"
+      },
       "created_at_desc": {
         "TEXT": "创建于：最新在前"
       },
@@ -77,10 +83,10 @@
         "TEXT": "等待响应：最短在前"
       },
       "priority_desc_created_at_asc": {
-        "TEXT": "Priority: Highest first, Created: Oldest first"
+        "TEXT": "优先级：最高在前，创建时间：最早在前"
       },
       "unread": {
-        "TEXT": "Unread Count: Highest first"
+        "TEXT": "未读数：从高到低"
       }
     },
     "ATTACHMENTS": {
