@@ -1,64 +1,115 @@
 {
   "YEAR_IN_REVIEW": {
-    "TITLE": "Resumen del año",
-    "LOADING": "Cargando tu resumen del año...",
-    "ERROR": "No se pudo cargar el resumen del año",
+    "TITLE": "Tu {year} en resumen",
+    "LOADING": "Estamos contando tu año…",
+    "ERROR": "No pudimos cargar tu año. Cierra esto y vuelve a intentarlo en un minuto.",
     "CLOSE": "Cerrar",
+    "INTRO": {
+      "LEAD": "Hola {name}, este es",
+      "LEAD_WITHOUT_NAME": "Hola, este es",
+      "UNIT": "tu año en resumen",
+      "REMARK": "Repasemos tu año en conversaciones."
+    },
     "CONVERSATIONS": {
-      "TITLE": "Has gestionado",
-      "SUBTITLE": "conversaciones",
-      "FALLBACK": "Este año no se trató de los números. Se trató de estar presente.",
-      "COMPARISON": {
-        "0_50": "Estuviste ahí, y así comienza toda buena bandeja de entrada.",
-        "50_100": "Mantuviste las respuestas fluyendo y las conversaciones vivas.",
-        "100_500": "Gestionaste un volumen considerable y mantuviste todo bajo control.",
-        "500_2000": "Hiciste que todo siguiera avanzando mientras el volumen no dejaba de crecer.",
-        "2000_10000": "Manejaste un alto tráfico en tu bandeja de entrada sin despeinarte.",
-        "10000_PLUS": "Una ciudad entera de clientes tocando a tu puerta. Y lo hiciste parecer fácil."
+      "LEAD": "Este año te asignaron",
+      "UNIT": "conversación | conversaciones",
+      "REMARKS": {
+        "0_50": "Toda bandeja de entrada empieza con una primera respuesta. Estuviste ahí.",
+        "50_100": "Suficientes para conocer por su nombre a la mayoría de tus clientes habituales.",
+        "100_500": "Una bandeja de entrada muy activa, y la mantuviste en marcha.",
+        "500_2000": "El volumen no dejó de crecer. Tú tampoco.",
+        "2000_10000": "Son tantos clientes como en un pueblo.",
+        "10000_PLUS": "Es toda una ciudad llamando a tu puerta."
       }
+    },
+    "REPLIES": {
+      "LEAD": "Enviaste",
+      "UNIT": "respuesta | respuestas",
+      "PER_DAY": "Son unas {count} por cada día del año."
+    },
+    "PRIVATE_NOTES": {
+      "LEAD": "Entre bastidores, dejaste",
+      "UNIT": "nota privada | notas privadas",
+      "REMARKS": {
+        "FEW": "Cada una le ahorró una pregunta a un compañero.",
+        "SOME": "Mucho contexto que tu equipo no tuvo que pedir.",
+        "MANY": "Casi una segunda bandeja de entrada, escrita solo para tu equipo."
+      }
+    },
+    "RESOLVED": {
+      "LEAD": "Resolviste",
+      "REMARK": "Cada una es un cliente que se fue con una respuesta."
     },
     "BUSIEST_DAY": {
-      "TITLE": "Tu día más ocupado fue",
-      "MESSAGE": "{count} conversaciones aquel día.",
-      "COMPARISON": {
-        "0_5": "Un calentamiento que apenas despertó la bandeja de entrada.",
-        "5_10": "Suficiente movimiento como para justificar una segunda taza de café.",
-        "10_25": "La cosa se puso intensa y la bandeja de entrada se mantuvo alerta.",
-        "25_50": "Un buen pico de actividad que apenas hizo sudar.",
-        "50_100": "Caos controlado, gestionado como un martes cualquiera.",
-        "100_500": "Caos absoluto, y aun así las respuestas siguieron saliendo.",
-        "500_PLUS": "La bandeja de entrada perdió toda la calma y no se detuvo en ningún momento."
+      "LEAD": "Tu día con más actividad fue el",
+      "UNIT": "{count} conversación | {count} conversaciones",
+      "PEAK_HOUR": "La mayoría de tus respuestas salieron hacia las {hour}."
+    },
+    "FIRST_RESPONSE": {
+      "LEAD": "Tus clientes recibieron respuesta en",
+      "UNIT": "{unit} de media",
+      "UNITS": {
+        "SECONDS": "segundo | segundos",
+        "MINUTES": "minuto | minutos",
+        "HOURS": "hora | horas",
+        "DAYS": "día | días"
+      },
+      "REMARKS": {
+        "UNDER_2_MINUTES": "Más rápido que la mayoría de las notificaciones.",
+        "UNDER_15_MINUTES": "Tus clientes apenas tuvieron tiempo de preguntarse nada.",
+        "UNDER_2_HOURS": "Un ritmo constante, con tiempo para hacerlo bien.",
+        "LONGER": "Te tomaste el tiempo para hacerlo bien."
       }
     },
-    "PERSONALITY": {
-      "TITLE": "Tu estilo de soporte es",
-      "MESSAGES": {
-        "SWIFT_HELPER": "Respondías en {time} de media. Más rápido que la mayoría de las notificaciones.",
-        "QUICK_RESPONDER": "Respondías en {time} de media. La bandeja de entrada casi no esperó.",
-        "STEADY_SUPPORT": "Respondías en {time} de media. Ritmo constante y respuestas sólidas.",
-        "THOUGHTFUL_ADVISOR": "Respondías en {time} de media. Te tomaste el tiempo para hacerlo bien."
+    "CSAT": {
+      "LEAD": "Tus clientes te calificaron con",
+      "UNIT": "de 5",
+      "FIVE_STARS": "{count} cliente te dio 5 estrellas. | {count} clientes te dieron 5 estrellas.",
+      "TOTAL": "De {count} calificación. | De {count} calificaciones."
+    },
+    "SUMMARY": {
+      "LEAD": "Así cerramos",
+      "PER_DAY": "Son unas {count} al día",
+      "THANKS": "Gracias por cada respuesta, {name}.",
+      "THANKS_WITHOUT_NAME": "Gracias por cada respuesta.",
+      "SEE_YOU": "Nos vemos en {nextYear}.",
+      "SHARE_CTA": "Compartir mi año",
+      "LABELS": {
+        "CONVERSATIONS": "Conversaciones",
+        "REPLIES": "Respuestas enviadas",
+        "PRIVATE_NOTES": "Notas privadas",
+        "RESOLVED": "Resueltas",
+        "BUSIEST_DAY": "Día con más actividad",
+        "FIRST_RESPONSE": "Tiempo de primera respuesta",
+        "CSAT": "Calificación de clientes"
       }
     },
-    "THANK_YOU": {
-      "TITLE": "Felicidades por sobrevivir a la bandeja de entrada del {year}.",
-      "MESSAGE": "Gracias por tu increíble dedicación al soporte de clientes durante este año. Tu trabajo ha marcado una diferencia real y estamos agradecidos de tenerte en este camino. ¡Vamos a hacer que {nextYear} sea aún mejor juntos!"
+    "SHARE_CARD": {
+      "LEAD": "El año de {name} en Chatwoot",
+      "LEAD_WITHOUT_NAME": "Mi año en Chatwoot",
+      "TAG": "{year} en resumen",
+      "THANKS": "Gracias por cada respuesta.\nNos vemos en {nextYear}."
     },
     "SHARE_MODAL": {
-      "TITLE": "Comparte tu resumen del año",
-      "PREPARING": "Preparando tu imagen...",
-      "DOWNLOAD": "Descargar",
-      "SHARE_TITLE": "Mi resumen del año {year}",
-      "SHARE_TEXT": "¡Mira mi resumen del año {year} con Chatwoot!",
-      "BRANDING": "Hecho con Chatwoot"
+      "TITLE": "Comparte tu año",
+      "PREPARING": "Preparando tu imagen…",
+      "DOWNLOAD": "Descargar imagen",
+      "SHARE": "Compartir",
+      "SHARE_TITLE": "Mi {year} en resumen",
+      "SHARE_TEXT": "Este es mi {year} en Chatwoot.",
+      "FAILED": "No pudimos crear la imagen. Inténtalo de nuevo."
     },
     "BANNER": {
-      "TITLE": "Tu resumen del año {year} ya está aquí",
-      "BUTTON": "Ver tu impacto"
+      "TITLE": "Tu {year} en resumen",
+      "DESCRIPTION": "Tu año en Chatwoot está listo.",
+      "BUTTON": "Abrir mi {year}",
+      "DISMISS": "Descartar"
     },
     "NAVIGATION": {
       "PREVIOUS": "Anterior",
       "NEXT": "Siguiente",
-      "SHARE": "Compartir la conversación"
+      "SHARE": "Compartir",
+      "GO_TO_SLIDE": "Ir a la diapositiva {number}"
     }
   }
 }
