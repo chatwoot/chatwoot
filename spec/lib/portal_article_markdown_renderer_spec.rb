@@ -241,6 +241,14 @@ describe PortalArticleMarkdownRenderer do
       end
     end
 
+    context 'when link is a GitHub gist URL' do
+      it 'substitutes captured values literally' do
+        output = render_markdown_link('https://gist.github.com/user\0name/abc123')
+        expect(output).to include('<script src="https://gist.github.com/user\0name/abc123.js"></script>')
+        expect(output).not_to include('%{')
+      end
+    end
+
     context 'when multiple links including Arcade are present' do
       it 'renders Arcade embed along with other content types' do
         markdown = "\n[arcade](https://app.arcade.software/share/ARCADE_ID)\n\n[youtube](https://www.youtube.com/watch?v=VIDEO_ID)\n"

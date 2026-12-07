@@ -222,7 +222,7 @@ class PortalArticleMarkdownRenderer < CommonMarker::HtmlRenderer
     # Use gsub (not format) so CSS `%` values in templates don't need escaping.
     # Captured values are HTML-escaped since they land inside HTML attribute contexts.
     match_data.named_captures.each do |var_name, value|
-      template = template.gsub("%{#{var_name}}", CGI.escapeHTML(value))
+      template = template.gsub("%{#{var_name}}") { CGI.escapeHTML(value) }
     end
     template
   end
