@@ -66,6 +66,12 @@ class Message < ApplicationRecord
 
   # content_attributes.blocks: structured content a bot shows under its message text in the widget.
   BLOCK_STRING = { 'type': 'string', 'maxLength': 2000 }.freeze
+  # Every action needs a label; a link also needs its URL and a postback its payload.
+  BLOCK_ACTION_RULES = [
+    { 'if': { 'required': %w[type] }, 'then': { 'required': %w[text] } },
+    { 'if': { 'required': %w[type], 'properties': { 'type': { 'const': 'link' } } }, 'then': { 'required': %w[url] } },
+    { 'if': { 'required': %w[type], 'properties': { 'type': { 'const': 'postback' } } }, 'then': { 'required': %w[payload] } }
+  ].freeze
   CONTENT_BLOCKS_SCHEMA = {
     'type': 'object',
     'properties': {
@@ -91,7 +97,8 @@ class Message < ApplicationRecord
                   'text': BLOCK_STRING, 'label': BLOCK_STRING, 'value': BLOCK_STRING, 'title': BLOCK_STRING,
                   'subtitle': BLOCK_STRING, 'icon': BLOCK_STRING, 'tone': BLOCK_STRING, 'url': BLOCK_STRING,
                   'badge': { 'type': 'object', 'properties': { 'text': BLOCK_STRING, 'tone': BLOCK_STRING } }
-                }
+                },
+                'allOf': BLOCK_ACTION_RULES
               }
             }
           }
@@ -115,6 +122,7 @@ class Message < ApplicationRecord
   validates_with JsonSchemaValidator,
                  schema: CONTENT_BLOCKS_SCHEMA,
                  attribute_resolver: ->(record) { (record.content_attributes || {}).slice('blocks') }
+  validate :blocks_have_fallback_content
 
   validates :content_type, presence: true
   validates :content, length: { maximum: 150_000 }
@@ -394,6 +402,13 @@ class Message < ApplicationRecord
   end
 
   private
+
+  # The message text is what agents, other channels and older widgets show in place of the blocks.
+  def blocks_have_fallback_content
+    return if content.present? || content_attributes.blank? || content_attributes['blocks'].blank?
+
+    errors.add(:content, 'is required when the message has blocks')
+  end
 
   def prevent_message_flooding
     # Added this to cover the validation specs in messages

@@ -1,7 +1,7 @@
 <script setup>
 // Generic rich blocks for bot messages, rendered under the message text.
 // A bot adds `content_attributes.blocks` (an array) to a message; the message
-// text stays the fallback for agents, other channels and older widgets.
+// text is required and stays the fallback for agents, other channels and older widgets.
 //
 //   header       { text, subtext? }
 //   text         { text }                      markdown, sanitised like any message
@@ -12,6 +12,7 @@
 //   image        { url, alt? }
 //   divider      {}
 //   actions      { items: [{ type: 'reply' | 'link' | 'postback', text, value?, url?, payload? }] }
+//                link needs url, postback needs payload
 //   secure_input { label, length, payload }      digits go to the host page, never into the chat
 //
 // Values arrive formatted by the bot (for example "£1,240.50"), so the widget
@@ -78,10 +79,32 @@ const { formatMessage } = useMessageFormatter();
 // Postbacks reach the page that embeds the widget. The popout window has no such page, so
 // postback buttons and secure input are left out there instead of being silently consumed.
 const canPostBack = IFrameHelper.isIFrame();
+// Reply buttons follow the reply box: hidden when the inbox closes resolved conversations to replies.
+const conversationAttributes = computed(
+  () => store.getters['conversationAttributes/getConversationParams']
+);
+const canReply = computed(() => {
+  const { allowMessagesAfterResolved } = window.chatwootWebChannel || {};
+  return (
+    allowMessagesAfterResolved ||
+    conversationAttributes.value.status !== 'resolved'
+  );
+});
+const isHttpUrl = url => typeof url === 'string' && /^https?:\/\//i.test(url);
 const itemsOf = block =>
   Array.isArray(block.items) ? block.items.slice(0, MAX_ITEMS) : [];
+const ACTION_CHECKS = {
+  reply: () => canReply.value,
+  link: action => isHttpUrl(action.url),
+  postback: action => canPostBack && action.payload !== undefined,
+};
 const actionsOf = block =>
-  itemsOf(block).filter(action => action.type !== 'postback' || canPostBack);
+  itemsOf(block).filter(
+    action =>
+      typeof action.text === 'string' &&
+      action.text.trim() !== '' &&
+      ACTION_CHECKS[action.type]?.(action)
+  );
 const isRenderable = block => {
   if (block.type === 'secure_input') return canPostBack;
   if (block.type === 'actions') return actionsOf(block).length > 0;
@@ -92,7 +115,6 @@ const visibleBlocks = computed(() =>
 );
 const icon = name => ICONS[name] || null;
 const tone = name => TONES[name] || TONES.neutral;
-const isHttpUrl = url => typeof url === 'string' && /^https?:\/\//i.test(url);
 
 // A tapped reply or a sent code disables its block, so it can't be used twice.
 const used = ref({});
@@ -242,7 +264,7 @@ const onCodeInput = (index, block, event) => {
           :key="actionIndex"
         >
           <a
-            v-if="action.type === 'link' && isHttpUrl(action.url)"
+            v-if="action.type === 'link'"
             :href="action.url"
             target="_blank"
             rel="noopener noreferrer nofollow"
@@ -252,7 +274,7 @@ const onCodeInput = (index, block, event) => {
             {{ action.text }}
           </a>
           <button
-            v-else-if="action.type === 'reply' || action.type === 'postback'"
+            v-else
             type="button"
             :disabled="used[index]"
             class="rounded-full border border-solid bg-transparent px-3 py-1.5 text-sm disabled:opacity-50"

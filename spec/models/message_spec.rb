@@ -1057,5 +1057,29 @@ RSpec.describe Message do
         expect(error_keys).to include('blocks')
       end
     end
+
+    context 'when an action has no text' do
+      let(:blocks) { [{ type: 'actions', items: [{ type: 'reply', value: 'Yes' }] }] }
+
+      it 'rejects the message' do
+        expect(error_keys).to include('text')
+      end
+    end
+
+    context 'when a link or postback action lacks its target' do
+      let(:blocks) { [{ type: 'actions', items: [{ type: 'link', text: 'Terms' }, { type: 'postback', text: 'Go' }] }] }
+
+      it 'rejects the message' do
+        expect(error_keys).to include('url', 'payload')
+      end
+    end
+
+    context 'when the message has blocks but no text' do
+      let(:message) { build(:message, content: nil, content_attributes: { blocks: [{ type: 'text', text: 'Hi' }] }) }
+
+      it 'rejects the message' do
+        expect(error_keys).to include('content')
+      end
+    end
   end
 end

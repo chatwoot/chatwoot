@@ -11,6 +11,11 @@ vi.mock('widget/helpers/utils', () => ({
 const sendMessage = vi.fn();
 const store = createStore({
   modules: {
+    conversationAttributes: {
+      namespaced: true,
+      state: { status: 'open' },
+      getters: { getConversationParams: state => state },
+    },
     appConfig: {
       namespaced: true,
       getters: { getWidgetColor: () => '#1f93ff' },
@@ -36,6 +41,8 @@ describe('ChatBlocks', () => {
     sendMessage.mockClear();
     IFrameHelper.sendMessage.mockClear();
     IFrameHelper.isIFrame.mockReturnValue(true);
+    store.state.conversationAttributes.status = 'open';
+    window.chatwootWebChannel = { allowMessagesAfterResolved: false };
   });
 
   it('renders known blocks and ignores unknown ones', () => {
@@ -171,5 +178,40 @@ describe('ChatBlocks', () => {
       'Talk to a person',
     ]);
     expect(wrapper.find('input').exists()).toBe(false);
+  });
+
+  it('hides reply actions when the resolved conversation is closed to replies', () => {
+    store.state.conversationAttributes.status = 'resolved';
+    const blocks = [
+      {
+        type: 'actions',
+        items: [
+          { type: 'reply', text: 'Yes' },
+          { type: 'link', text: 'Terms', url: 'https://example.com/terms' },
+        ],
+      },
+    ];
+
+    expect(mountBlocks(blocks).findAll('button')).toHaveLength(0);
+    expect(mountBlocks(blocks).find('a').exists()).toBe(true);
+
+    window.chatwootWebChannel = { allowMessagesAfterResolved: true };
+    expect(mountBlocks(blocks).findAll('button')).toHaveLength(1);
+  });
+
+  it('leaves out actions without a label or target', () => {
+    const wrapper = mountBlocks([
+      {
+        type: 'actions',
+        items: [
+          { type: 'reply', value: 'No label' },
+          { type: 'reply', text: '  ' },
+          { type: 'link', text: 'No URL' },
+          { type: 'postback', text: 'No payload' },
+        ],
+      },
+    ]);
+
+    expect(wrapper.html()).not.toContain('<div');
   });
 });
