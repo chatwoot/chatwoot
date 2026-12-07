@@ -23,9 +23,7 @@ class Captain::ReplySuggestionService < Captain::BaseTaskService
   private
 
   def agent_reply_draft?
-    return @agent_reply_draft if defined?(@agent_reply_draft)
-
-    @agent_reply_draft = account.feature_enabled?(AGENT_REPLY_FEATURE)
+    account.feature_enabled?(AGENT_REPLY_FEATURE)
   end
 
   def system_prompt
@@ -99,14 +97,17 @@ class Captain::ReplySuggestionService < Captain::BaseTaskService
     )
   end
 
-  # The agent sees only the reply. The note stays in the trace unless no reply is needed, when it tells the agent why.
+  # Keep the agent note separate from the sendable reply so it is shown beside the draft, never inside it.
   def finalize_agent_draft(response)
     answer = response[:message]
     reply = answer['reply'].to_s.strip
-    return { message: nil, no_reply_reason: answer['note_for_agent'].to_s.strip } if answer['reply_needed'] == false || reply.blank?
+    note = answer['note_for_agent'].to_s.strip
+    return { message: nil, no_reply_reason: note } if answer['reply_needed'] == false || reply.blank?
 
     response[:follow_up_context][:last_response] = reply if response[:follow_up_context]
-    response.merge(message: reply)
+    result = response.merge(message: reply)
+    result[:note_for_agent] = note if note.present?
+    result
   end
 
   def instrumentation_metadata

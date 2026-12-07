@@ -55,6 +55,7 @@ const executeCopilotAction = (action, data) => {
           :show-copilot-editor="copilot.showEditor.value"
           :is-generating-content="copilot.isGenerating.value"
           :generated-content="copilot.generatedContent.value"
+          :agent-note="copilot.agentNote.value"
           class="!mb-0"
           @focus="() => {}"
           @blur="() => {}"

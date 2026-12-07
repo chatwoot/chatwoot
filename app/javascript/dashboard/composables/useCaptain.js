@@ -167,6 +167,7 @@ export function useCaptain() {
         message: generatedMessage,
         follow_up_context: followUpContext,
         no_reply_reason: noReplyReason,
+        note_for_agent: agentNote,
       } = data;
       if (noReplyReason !== undefined) {
         useAlert(
@@ -175,7 +176,12 @@ export function useCaptain() {
           }).trim()
         );
       }
-      return { message: generatedMessage, followUpContext, noReplyReason };
+      return {
+        message: generatedMessage,
+        followUpContext,
+        noReplyReason,
+        agentNote,
+      };
     } catch (error) {
       handleAPIError(error);
       return { message: '', errorType: getErrorType(error) };

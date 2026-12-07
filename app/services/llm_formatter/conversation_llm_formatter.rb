@@ -28,13 +28,17 @@ class LlmFormatter::ConversationLlmFormatter < LlmFormatter::DefaultLlmFormatter
   def build_messages(config = {})
     return "No messages in this conversation\n" if @record.messages.empty?
 
-    messages = @record.messages.where.not(message_type: [:activity, :template]).not_forwarded
+    messages = delivered_messages.where.not(message_type: [:activity, :template])
 
     if config[:token_limit]
       build_limited_messages(messages, config)
     else
       build_all_messages(messages, config)
     end
+  end
+
+  def delivered_messages
+    @record.messages.not_forwarded.where.not(status: :failed)
   end
 
   def build_all_messages(messages, config)
@@ -74,20 +78,25 @@ class LlmFormatter::ConversationLlmFormatter < LlmFormatter::DefaultLlmFormatter
   end
 
   def sender_label(message)
-    case message.sender_type
-    when 'User'
-      'Support Agent'
-    when 'Contact'
-      'User'
-    else
-      'Bot'
-    end
+    return 'Support Agent' if support_agent_message?(message)
+    return 'User' if message.sender_type == 'Contact'
+
+    'Bot'
   end
 
-  # Matches the dashboard's "who spoke last" rule (getLastEmailInSelectedChat): public, not forwarded, incoming or outgoing.
+  def support_agent_message?(message)
+    return true if message.sender_type == 'User'
+    return false unless message.outgoing?
+    return false if message.content_attributes['automation_rule_id'].present?
+    return false if message.additional_attributes['campaign_id'].present?
+
+    message.content_attributes['external_echo'].present?
+  end
+
+  # Matches the dashboard's "who spoke last" rule (getLastEmailInSelectedChat): public, delivered, not forwarded, incoming or outgoing.
   def timing_lines
-    latest = @record.messages.where(message_type: [:incoming, :outgoing], private: false).not_forwarded.reorder(created_at: :desc).first
-    customer_last = @record.messages.incoming.reorder(created_at: :desc).first
+    latest = delivered_messages.where(message_type: [:incoming, :outgoing], private: false).reorder(created_at: :desc).first
+    customer_last = delivered_messages.incoming.reorder(created_at: :desc).first
 
     lines = ["Current Time: #{format_time(Time.current)}"]
     lines << "Latest Message: from #{sender_label(latest)}, #{time_since(latest.created_at)}" if latest

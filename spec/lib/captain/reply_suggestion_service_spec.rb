@@ -79,19 +79,32 @@ RSpec.describe Captain::ReplySuggestionService do
         service.perform
 
         expect(system_prompt).to include('support agent at Acme Support Co')
-        expect(system_prompt).to include('[AGENT:')
+        expect(system_prompt).not_to include('[AGENT:')
+        expect(system_prompt).to include('put what the agent needs to check or do in note_for_agent')
         expect(transcript).to include('Current Time:')
         expect(transcript).to include('Latest Message: from User, 3 hours ago')
         expect(transcript).to include('Customer Last Wrote: 3 hours ago')
         expect(transcript).to match(/\[\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC\] User: I need help/)
       end
 
-      it 'asks for a structured answer and gives the agent only the reply' do
+      it 'asks for a structured answer and keeps the agent note separate from the reply' do
         result = service.perform
 
         expect(mock_chat).to have_received(:with_schema).with(Captain::AgentReplySchema)
         expect(result[:message]).to eq('Sure, I can help!')
+        expect(result[:note_for_agent]).to eq('Check the plan first.')
         expect(result[:follow_up_context][:last_response]).to eq('Sure, I can help!')
+      end
+
+      context 'when the agent note is blank' do
+        let(:model_answer) { { 'reply_needed' => true, 'reply' => 'Sure, I can help!', 'note_for_agent' => '  ' } }
+
+        it 'omits note_for_agent from the result' do
+          result = service.perform
+
+          expect(result[:message]).to eq('Sure, I can help!')
+          expect(result).not_to have_key(:note_for_agent)
+        end
       end
 
       it 'includes the canned responses, newest first' do
