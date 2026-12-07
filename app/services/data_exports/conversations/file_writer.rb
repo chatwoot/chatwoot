@@ -2,12 +2,30 @@ require 'zip'
 
 class DataExports::Conversations::FileWriter
   FILES = { conversations: 'conversations.csv', messages: 'messages.jsonl' }.freeze
-  CONTACT_HEADERS = {
-    'contact_id' => 'Contact ID',
-    'contact_name' => 'Contact name',
-    'contact_phone_number' => 'Contact phone',
-    'contact_email' => 'Contact email',
-    'contact_country' => 'Contact country'
+  CSV_HEADERS = {
+    'conversation_display_id' => 'conversation.display_id',
+    'status' => 'conversation.status',
+    'priority' => 'conversation.priority',
+    'labels' => 'conversation.labels',
+    'created_at' => 'conversation.created_at',
+    'last_activity_at' => 'conversation.last_activity_at',
+    'last_resolved_at' => 'conversation.last_resolved_at',
+    'first_reply_at' => 'conversation.first_reply_at',
+    'first_response_time_seconds' => 'conversation.first_response_time_seconds',
+    'avg_next_response_time_seconds' => 'conversation.avg_next_response_time_seconds',
+    'resolution_time_seconds' => 'conversation.resolution_time_seconds',
+    'contact_id' => 'contact.id',
+    'contact_name' => 'contact.name',
+    'contact_phone_number' => 'contact.phone_number',
+    'contact_email' => 'contact.email',
+    'contact_country' => 'contact.country',
+    'inbox_name' => 'inbox.name',
+    'channel' => 'inbox.channel',
+    'assignee_name' => 'assignee.name',
+    'team_name' => 'team.name',
+    'sla_policy_name' => 'sla_policy.name',
+    'sla_status' => 'applied_sla.status',
+    'last_captain_handoff_at' => 'conversation.last_captain_handoff_at'
   }.freeze
 
   def initialize(export)
@@ -42,7 +60,7 @@ class DataExports::Conversations::FileWriter
   private
 
   def csv_headers
-    @options.fetch('columns').map { |key| CONTACT_HEADERS.fetch(key, key) }
+    CSV_HEADERS.fetch_values(*@options.fetch('columns'))
   end
 
   def deliver(path, extension)

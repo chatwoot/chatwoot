@@ -3,7 +3,7 @@ require 'open3'
 
 RSpec.describe DataExports::Conversations::FileWriter do
   let(:columns) { %w[conversation_display_id contact_country contact_name labels contact_id contact_email contact_phone_number] }
-  let(:headers) { ['conversation_display_id', 'Contact country', 'Contact name', 'labels', 'Contact ID', 'Contact email', 'Contact phone'] }
+  let(:headers) { %w[conversation.display_id contact.country contact.name conversation.labels contact.id contact.email contact.phone_number] }
   let(:options) { { 'schema_version' => 1, 'columns' => columns, 'include_message_history' => false } }
   let(:export) { DataExport.new(id: 15, account_id: 2, export_options: options) }
   let(:row) do
