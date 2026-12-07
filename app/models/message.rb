@@ -65,27 +65,48 @@ class Message < ApplicationRecord
   }.to_json.freeze
 
   # content_attributes.blocks: structured content a bot shows under its message text in the widget.
+  # Known block types are checked in full. Unknown types only need a `type`, so a bot can send newer
+  # blocks to an older server and the message text is shown in their place.
   BLOCK_STRING = { 'type': 'string', 'maxLength': 2000 }.freeze
-  # Every action needs a label; a link also needs its URL and a postback its payload.
-  BLOCK_ACTION_RULES = [
-    { 'if': { 'required': %w[type] }, 'then': { 'required': %w[text] } },
-    { 'if': { 'required': %w[type], 'properties': { 'type': { 'const': 'link' } } }, 'then': { 'required': %w[url] } },
-    { 'if': { 'required': %w[type], 'properties': { 'type': { 'const': 'postback' } } }, 'then': { 'required': %w[payload] } }
-  ].freeze
-  # Fields each known block type needs to render. Unknown types are still accepted, so newer blocks degrade gracefully.
-  BLOCK_REQUIREMENTS = {
-    header: { 'required': %w[text] },
-    text: { 'required': %w[text] },
-    stat: { 'required': %w[label value] },
-    notice: { 'required': %w[text] },
-    image: { 'required': %w[url] },
-    fields: { 'required': %w[items], 'properties': { 'items': { 'items': { 'required': %w[label value] } } } },
-    list: { 'required': %w[items], 'properties': { 'items': { 'items': { 'required': %w[title] } } } },
-    actions: { 'required': %w[items], 'properties': { 'items': { 'items': { 'required': %w[type] } } } },
-    secure_input: { 'required': %w[label length payload] }
+  BLOCK_ITEMS = ->(item) { { 'type': 'array', 'maxItems': 12, 'items': item.merge({ 'type': 'object' }) } }
+  BLOCK_FIELD = { 'required': %w[label value], 'properties': { 'label': BLOCK_STRING, 'value': BLOCK_STRING } }.freeze
+  BLOCK_LIST_ITEM = {
+    'required': %w[title],
+    'properties': {
+      'title': BLOCK_STRING, 'subtitle': BLOCK_STRING, 'value': BLOCK_STRING, 'icon': BLOCK_STRING, 'tone': BLOCK_STRING,
+      'badge': { 'type': 'object', 'properties': { 'text': BLOCK_STRING, 'tone': BLOCK_STRING } }
+    }
   }.freeze
-  BLOCK_RULES = BLOCK_REQUIREMENTS.map do |type, requirement|
-    { 'if': { 'required': %w[type], 'properties': { 'type': { 'const': type } } }, 'then': requirement }
+  BLOCK_ACTION = {
+    'required': %w[type text],
+    'properties': {
+      'type': { 'type': 'string', 'enum': %w[reply link postback] },
+      'text': BLOCK_STRING, 'value': BLOCK_STRING, 'url': BLOCK_STRING
+    },
+    'allOf': [
+      { 'if': { 'required': %w[type], 'properties': { 'type': { 'const': 'link' } } }, 'then': { 'required': %w[url] } },
+      { 'if': { 'required': %w[type], 'properties': { 'type': { 'const': 'postback' } } }, 'then': { 'required': %w[payload] } }
+    ]
+  }.freeze
+  BLOCK_SCHEMAS = {
+    header: { 'required': %w[text], 'properties': { 'text': BLOCK_STRING, 'subtext': BLOCK_STRING } },
+    text: { 'required': %w[text], 'properties': { 'text': BLOCK_STRING } },
+    stat: {
+      'required': %w[label value],
+      'properties': { 'label': BLOCK_STRING, 'value': BLOCK_STRING, 'caption': BLOCK_STRING, 'tone': BLOCK_STRING }
+    },
+    notice: { 'required': %w[text], 'properties': { 'text': BLOCK_STRING, 'icon': BLOCK_STRING, 'tone': BLOCK_STRING } },
+    image: { 'required': %w[url], 'properties': { 'url': BLOCK_STRING, 'alt': BLOCK_STRING } },
+    fields: { 'required': %w[items], 'properties': { 'items': BLOCK_ITEMS.call(BLOCK_FIELD) } },
+    list: { 'required': %w[items], 'properties': { 'title': BLOCK_STRING, 'items': BLOCK_ITEMS.call(BLOCK_LIST_ITEM) } },
+    actions: { 'required': %w[items], 'properties': { 'items': BLOCK_ITEMS.call(BLOCK_ACTION) } },
+    secure_input: {
+      'required': %w[label length payload],
+      'properties': { 'label': BLOCK_STRING, 'length': { 'type': 'integer', 'minimum': 4, 'maximum': 8 } }
+    }
+  }.freeze
+  BLOCK_RULES = BLOCK_SCHEMAS.map do |type, schema|
+    { 'if': { 'required': %w[type], 'properties': { 'type': { 'const': type } } }, 'then': schema }
   end.freeze
   CONTENT_BLOCKS_SCHEMA = {
     'type': 'object',
@@ -96,27 +117,7 @@ class Message < ApplicationRecord
         'items': {
           'type': 'object',
           'required': %w[type],
-          'properties': {
-            'type': { 'type': 'string' },
-            'text': BLOCK_STRING, 'subtext': BLOCK_STRING, 'label': BLOCK_STRING, 'value': BLOCK_STRING,
-            'caption': BLOCK_STRING, 'title': BLOCK_STRING, 'icon': BLOCK_STRING, 'tone': BLOCK_STRING,
-            'url': BLOCK_STRING, 'alt': BLOCK_STRING,
-            'length': { 'type': 'integer', 'minimum': 4, 'maximum': 8 },
-            'items': {
-              'type': 'array',
-              'maxItems': 12,
-              'items': {
-                'type': 'object',
-                'properties': {
-                  'type': { 'type': 'string', 'enum': %w[reply link postback] },
-                  'text': BLOCK_STRING, 'label': BLOCK_STRING, 'value': BLOCK_STRING, 'title': BLOCK_STRING,
-                  'subtitle': BLOCK_STRING, 'icon': BLOCK_STRING, 'tone': BLOCK_STRING, 'url': BLOCK_STRING,
-                  'badge': { 'type': 'object', 'properties': { 'text': BLOCK_STRING, 'tone': BLOCK_STRING } }
-                },
-                'allOf': BLOCK_ACTION_RULES
-              }
-            }
-          },
+          'properties': { 'type': { 'type': 'string' } },
           'allOf': BLOCK_RULES
         }
       }

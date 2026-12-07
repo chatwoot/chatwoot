@@ -1098,7 +1098,7 @@ RSpec.describe Message do
     end
 
     context 'when the block type is unknown' do
-      let(:blocks) { [{ type: 'carousel' }] }
+      let(:blocks) { [{ type: 'carousel', text: { rich: true }, items: [{ type: 'card' }] }] }
 
       it 'accepts it so newer blocks degrade gracefully' do
         expect(error_keys).to match_array(baseline_keys)

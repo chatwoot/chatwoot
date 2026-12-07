@@ -20,7 +20,7 @@
 import { computed, ref } from 'vue';
 import { useStore } from 'vuex';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
-import { IFrameHelper } from 'widget/helpers/utils';
+import { IFrameHelper, RNHelper } from 'widget/helpers/utils';
 
 const props = defineProps({
   blocks: { type: Array, required: true },
@@ -56,17 +56,19 @@ const TONES = {
 };
 
 const store = useStore();
-// Interactive parts follow the inbox's widget colour, like Chatwoot's own option and card buttons.
-const widgetColor = computed(() => store.getters['appConfig/getWidgetColor']);
-const accent = computed(() => ({
-  color: widgetColor.value,
-  borderColor: widgetColor.value,
-}));
 const { formatMessage } = useMessageFormatter();
+// Bot-supplied keys never reach inherited properties such as `__proto__`.
+const lookup = (table, key) =>
+  Object.prototype.hasOwnProperty.call(table, key) ? table[key] : undefined;
 
-// Postbacks reach the page that embeds the widget. The popout window has no such page, so
-// postback buttons and secure input are left out there instead of being silently consumed.
-const canPostBack = IFrameHelper.isIFrame();
+// Postbacks go to the app hosting the widget: the embedding page or a React Native WebView.
+// The popout window has no host, so postback buttons and secure input are left out there
+// instead of being silently consumed.
+const postbackHost =
+  (IFrameHelper.isIFrame() && IFrameHelper) ||
+  (RNHelper.isRNWebView() && RNHelper) ||
+  null;
+const canPostBack = Boolean(postbackHost);
 // Reply buttons follow the reply box: hidden when the inbox closes resolved conversations to replies.
 const conversationAttributes = computed(
   () => store.getters['conversationAttributes/getConversationParams']
@@ -89,7 +91,9 @@ const ACTION_CHECKS = {
 };
 const actionsOf = block =>
   itemsOf(block).filter(
-    action => hasText(action.text) && ACTION_CHECKS[action.type]?.(action)
+    action =>
+      hasText(action.text) &&
+      Boolean(lookup(ACTION_CHECKS, action.type)?.(action))
   );
 // A block shows only when it has something to render; unknown types never do.
 const RENDERABLE = {
@@ -104,7 +108,7 @@ const RENDERABLE = {
   actions: block => actionsOf(block).length > 0,
   secure_input: block => canPostBack && block.payload !== undefined,
 };
-const isRenderable = block => Boolean(RENDERABLE[block.type]?.(block));
+const isRenderable = block => Boolean(lookup(RENDERABLE, block.type)?.(block));
 // Each block keeps its position in the message, so the used state stays with the right block
 // when another block appears or disappears (for example, reply buttons once a chat is resolved).
 const visibleBlocks = computed(() =>
@@ -113,8 +117,8 @@ const visibleBlocks = computed(() =>
     .map((block, index) => ({ block, index }))
     .filter(({ block }) => isRenderable(block))
 );
-const icon = name => ICONS[name] || null;
-const tone = name => TONES[name] || TONES.neutral;
+const icon = name => lookup(ICONS, name) || null;
+const tone = name => lookup(TONES, name) || TONES.neutral;
 
 // A tapped reply or a sent code disables its block, so it can't be used twice.
 const used = ref({});
@@ -126,7 +130,7 @@ const reply = (index, action) => {
 };
 const postback = (index, payload, extra = {}) => {
   used.value = { ...used.value, [index]: true };
-  IFrameHelper.sendMessage({ event: 'postback', data: { payload, ...extra } });
+  postbackHost.sendMessage({ event: 'postback', data: { payload, ...extra } });
 };
 
 const codes = ref({});
@@ -268,8 +272,7 @@ const onCodeInput = (index, block, event) => {
             :href="action.url"
             target="_blank"
             rel="noopener noreferrer nofollow"
-            class="rounded-full border border-solid px-3 py-1.5 text-sm no-underline"
-            :style="accent"
+            class="rounded-full border border-solid border-[var(--widget-color)] px-3 py-1.5 text-sm text-[var(--widget-color)] no-underline"
           >
             {{ action.text }}
           </a>
@@ -277,8 +280,7 @@ const onCodeInput = (index, block, event) => {
             v-else
             type="button"
             :disabled="used[index]"
-            class="rounded-full border border-solid bg-transparent px-3 py-1.5 text-sm disabled:opacity-50"
-            :style="accent"
+            class="rounded-full border border-solid border-[var(--widget-color)] bg-transparent px-3 py-1.5 text-sm text-[var(--widget-color)] disabled:opacity-50"
             @click="
               action.type === 'reply'
                 ? reply(index, action)
@@ -296,8 +298,7 @@ const onCodeInput = (index, block, event) => {
       >
         <span class="flex items-center gap-2 text-xs text-n-slate-11">
           <span
-            class="i-lucide-lock-keyhole size-3.5 shrink-0"
-            :style="{ color: widgetColor }"
+            class="i-lucide-lock-keyhole size-3.5 shrink-0 text-[var(--widget-color)]"
           />
           {{ block.label }}
         </span>

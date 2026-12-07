@@ -2,11 +2,12 @@ import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import { createStore } from 'vuex';
 import VueDOMPurifyHTML from 'vue-dompurify-html';
-import { IFrameHelper } from 'widget/helpers/utils';
+import { IFrameHelper, RNHelper } from 'widget/helpers/utils';
 import ChatBlocks from '../template/ChatBlocks.vue';
 
 vi.mock('widget/helpers/utils', () => ({
   IFrameHelper: { sendMessage: vi.fn(), isIFrame: vi.fn(() => true) },
+  RNHelper: { sendMessage: vi.fn(), isRNWebView: vi.fn(() => undefined) },
 }));
 
 const sendMessage = vi.fn();
@@ -16,10 +17,6 @@ const store = createStore({
       namespaced: true,
       state: { status: 'open' },
       getters: { getConversationParams: state => state },
-    },
-    appConfig: {
-      namespaced: true,
-      getters: { getWidgetColor: () => '#1f93ff' },
     },
     conversation: {
       namespaced: true,
@@ -42,6 +39,8 @@ describe('ChatBlocks', () => {
     sendMessage.mockClear();
     IFrameHelper.sendMessage.mockClear();
     IFrameHelper.isIFrame.mockReturnValue(true);
+    RNHelper.sendMessage.mockClear();
+    RNHelper.isRNWebView.mockReturnValue(undefined);
     store.state.conversationAttributes.status = 'open';
     window.chatwootWebChannel = { allowMessagesAfterResolved: false };
   });
@@ -151,9 +150,13 @@ describe('ChatBlocks', () => {
       },
     ]);
 
-    expect(wrapper.find('button').attributes('style')).toContain(
-      'color: rgb(31, 147, 255)'
+    expect(wrapper.find('button').classes()).toEqual(
+      expect.arrayContaining([
+        'text-[var(--widget-color)]',
+        'border-[var(--widget-color)]',
+      ])
     );
+    expect(wrapper.find('button').attributes('style')).toBeUndefined();
   });
 
   it('renders nothing when no block can be shown', () => {
@@ -227,6 +230,45 @@ describe('ChatBlocks', () => {
     expect(buttons.map(button => button.text())).toEqual(['Go', 'Stop']);
     expect(buttons[0].attributes('disabled')).toBeDefined();
     expect(buttons[1].attributes('disabled')).toBeUndefined();
+  });
+
+  it('sends postbacks through the React Native bridge in a native app', async () => {
+    IFrameHelper.isIFrame.mockReturnValue(false);
+    RNHelper.isRNWebView.mockReturnValue({});
+    const wrapper = mountBlocks([
+      {
+        type: 'actions',
+        items: [{ type: 'postback', text: 'Go', payload: 'go' }],
+      },
+    ]);
+
+    await wrapper.find('button').trigger('click');
+
+    expect(RNHelper.sendMessage).toHaveBeenCalledWith({
+      event: 'postback',
+      data: { payload: 'go' },
+    });
+    expect(IFrameHelper.sendMessage).not.toHaveBeenCalled();
+  });
+
+  it('ignores block, action, icon and tone names that match inherited keys', () => {
+    const wrapper = mountBlocks([
+      { type: '__proto__' },
+      { type: 'constructor', text: 'x' },
+      {
+        type: 'actions',
+        items: [{ type: 'toString', text: 'Odd' }],
+      },
+      {
+        type: 'notice',
+        text: 'Still shown',
+        icon: '__proto__',
+        tone: 'constructor',
+      },
+    ]);
+
+    expect(wrapper.text()).toContain('Still shown');
+    expect(wrapper.findAll('button')).toHaveLength(0);
   });
 
   it('leaves out actions without a label or target', () => {
