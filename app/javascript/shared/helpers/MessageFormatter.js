@@ -2,12 +2,22 @@ import MarkdownIt from 'markdown-it';
 import mila from 'markdown-it-link-attributes';
 import mentionPlugin from './markdownIt/link';
 import linkifyHardBreakPlugin from './markdownIt/linkifyHardBreak';
+import { sanitizePixelValue } from './sanitizeData';
+
+const parseImageUrl = src => {
+  try {
+    return new URL(src, window.location.href);
+  } catch {
+    return null;
+  }
+};
 
 const setImageSizing = inlineToken => {
   const imgSrc = inlineToken.attrGet('src');
   if (!imgSrc) return;
-  const url = new URL(imgSrc);
-  const width = url.searchParams.get('cw_image_width');
+  const url = parseImageUrl(imgSrc);
+  if (!url) return;
+  const width = sanitizePixelValue(url.searchParams.get('cw_image_width'));
   if (width) {
     inlineToken.attrSet(
       'style',
@@ -15,7 +25,8 @@ const setImageSizing = inlineToken => {
     );
     return;
   }
-  const height = url.searchParams.get('cw_image_height');
+  const rawHeight = url.searchParams.get('cw_image_height');
+  const height = rawHeight === 'auto' ? 'auto' : sanitizePixelValue(rawHeight);
   if (height) inlineToken.attrSet('style', `height: ${height};`);
 };
 
