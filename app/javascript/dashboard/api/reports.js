@@ -16,6 +16,7 @@ class ReportsAPI extends ApiClient {
     id,
     groupBy,
     businessHours,
+    signal,
   }) {
     return axios.get(`${this.url}`, {
       params: {
@@ -28,6 +29,7 @@ class ReportsAPI extends ApiClient {
         business_hours: businessHours,
         timezone_offset: getTimeOffset(),
       },
+      ...(signal && { signal }),
     });
   }
 
