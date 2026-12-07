@@ -1073,6 +1073,14 @@ RSpec.describe Message do
       end
     end
 
+    context 'when an action has no type' do
+      let(:blocks) { [{ type: 'actions', items: [{ text: 'Continue' }] }] }
+
+      it 'rejects the message' do
+        expect(error_keys).to include('type')
+      end
+    end
+
     context 'when a link or postback action lacks its target' do
       let(:blocks) { [{ type: 'actions', items: [{ type: 'link', text: 'Terms' }, { type: 'postback', text: 'Go' }] }] }
 

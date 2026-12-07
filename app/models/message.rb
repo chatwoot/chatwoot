@@ -81,7 +81,7 @@ class Message < ApplicationRecord
     image: { 'required': %w[url] },
     fields: { 'required': %w[items], 'properties': { 'items': { 'items': { 'required': %w[label value] } } } },
     list: { 'required': %w[items], 'properties': { 'items': { 'items': { 'required': %w[title] } } } },
-    actions: { 'required': %w[items] },
+    actions: { 'required': %w[items], 'properties': { 'items': { 'items': { 'required': %w[type] } } } },
     secure_input: { 'required': %w[label length payload] }
   }.freeze
   BLOCK_RULES = BLOCK_REQUIREMENTS.map do |type, requirement|

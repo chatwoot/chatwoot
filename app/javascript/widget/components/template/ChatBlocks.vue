@@ -28,18 +28,6 @@ const props = defineProps({
 
 const MAX_BLOCKS = 20;
 const MAX_ITEMS = 12;
-const BLOCK_TYPES = [
-  'header',
-  'text',
-  'stat',
-  'fields',
-  'list',
-  'notice',
-  'image',
-  'divider',
-  'actions',
-  'secure_input',
-];
 // Tailwind compiles icon classes it can see, so the allowed icons are listed here.
 const ICONS = {
   'arrow-up-right': 'i-lucide-arrow-up-right',
@@ -91,6 +79,7 @@ const canReply = computed(() => {
   );
 });
 const isHttpUrl = url => typeof url === 'string' && /^https?:\/\//i.test(url);
+const hasText = value => typeof value === 'string' && value.trim() !== '';
 const itemsOf = block =>
   Array.isArray(block.items) ? block.items.slice(0, MAX_ITEMS) : [];
 const ACTION_CHECKS = {
@@ -100,17 +89,22 @@ const ACTION_CHECKS = {
 };
 const actionsOf = block =>
   itemsOf(block).filter(
-    action =>
-      typeof action.text === 'string' &&
-      action.text.trim() !== '' &&
-      ACTION_CHECKS[action.type]?.(action)
+    action => hasText(action.text) && ACTION_CHECKS[action.type]?.(action)
   );
-const isRenderable = block => {
-  if (block.type === 'secure_input')
-    return canPostBack && block.payload !== undefined;
-  if (block.type === 'actions') return actionsOf(block).length > 0;
-  return BLOCK_TYPES.includes(block.type);
+// A block shows only when it has something to render; unknown types never do.
+const RENDERABLE = {
+  header: block => hasText(block.text),
+  text: block => hasText(block.text),
+  stat: block => hasText(block.value),
+  fields: block => itemsOf(block).length > 0,
+  list: block => itemsOf(block).length > 0,
+  notice: block => hasText(block.text),
+  image: block => isHttpUrl(block.url),
+  divider: () => true,
+  actions: block => actionsOf(block).length > 0,
+  secure_input: block => canPostBack && block.payload !== undefined,
 };
+const isRenderable = block => Boolean(RENDERABLE[block.type]?.(block));
 // Each block keeps its position in the message, so the used state stays with the right block
 // when another block appears or disappears (for example, reply buttons once a chat is resolved).
 const visibleBlocks = computed(() =>
@@ -256,7 +250,7 @@ const onCodeInput = (index, block, event) => {
       </div>
 
       <img
-        v-else-if="block.type === 'image' && isHttpUrl(block.url)"
+        v-else-if="block.type === 'image'"
         :src="block.url"
         :alt="block.alt || ''"
         class="w-full rounded-xl"

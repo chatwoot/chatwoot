@@ -157,7 +157,13 @@ describe('ChatBlocks', () => {
   });
 
   it('renders nothing when no block can be shown', () => {
-    const wrapper = mountBlocks([{ type: 'future_block', text: 'Later' }]);
+    const wrapper = mountBlocks([
+      { type: 'future_block', text: 'Later' },
+      // eslint-disable-next-line no-script-url
+      { type: 'image', url: 'javascript:alert(1)' },
+      { type: 'header', text: '  ' },
+      { type: 'list', items: [] },
+    ]);
 
     expect(wrapper.html()).not.toContain('<div');
   });
