@@ -165,6 +165,21 @@ RSpec.describe 'Contact data operations API', type: :request do
     expect(account.data_exports.last.export_options['payload'].last['values']).to eq([10])
   end
 
+  it 'rejects invalid saved contact filters before locking the account for a rerun' do
+    entry = account.data_exports.create!(name: 'Previous export', status: :processing, active_run_id: SecureRandom.uuid,
+                                         export_options: { label: 'removed-label' }, updated_at: 1.day.ago)
+    queries = []
+    record_sql = ->(event) { queries << event.payload[:sql] }
+    ActiveSupport::Notifications.subscribed(record_sql, 'sql.active_record') do
+      post "#{base_url}/data_exports/#{entry.id}/rerun", headers: headers
+    end
+
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response.parsed_body.fetch('message')).to eq('The selected label is unavailable.')
+    expect(queries.grep(/FROM "accounts".*FOR UPDATE/)).to be_empty
+    expect(entry.reload).to be_processing
+  end
+
   it 'returns a short-lived download URL only for a completed export' do
     record = DataExports::CreationService.new(account: account, initiated_by: admin, options: {}).perform
     get "#{base_url}/data_exports/#{record.id}/download", headers: headers

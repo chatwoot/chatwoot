@@ -47,16 +47,7 @@ class Api::V1::Accounts::DataExportsController < Api::V1::Accounts::BaseControll
     previous = @data_export
     raise DataExports::InvalidOptions, 'Run again is available for contact exports only.' unless previous.data_type == 'contacts'
 
-    Current.account.with_lock do
-      previous.lock!
-      if previous.pending? || previous.processing?
-        raise DataExports::InvalidOptions, 'This export is still running.' unless previous.stalled?
-
-        previous.update!(status: :failed, completed_at: Time.current, active_run_id: nil,
-                         error_message: 'The stalled export was replaced by a new export.')
-      end
-      @data_export = creation_service(previous.export_options, 'contacts').perform
-    end
+    @data_export = creation_service(previous.export_options, 'contacts').perform(replacing: previous)
     render :show
   end
 

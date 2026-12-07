@@ -6,13 +6,13 @@ class DataExports::CreationService
     @type = type
   end
 
-  def perform
+  def perform(replacing: nil)
     options = case @type
               when 'contacts' then contact_options
               when 'conversations' then DataExports::Conversations::Options.new(account: @account, options: @options).validate!.stored_options
               else raise DataExports::InvalidOptions, 'Unsupported export type.'
               end
-    export = DataExports::Admission.new(@account).create!(requester: @initiated_by, type: @type, options: options)
+    export = DataExports::Admission.new(@account).create!(requester: @initiated_by, type: @type, options: options, replacing: replacing)
     self.class.enqueue(export)
   end
 
