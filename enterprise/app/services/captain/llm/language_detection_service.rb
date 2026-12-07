@@ -1,16 +1,19 @@
 class Captain::Llm::LanguageDetectionService < Captain::BaseTaskService
-  pattr_initialize [:account!, :text!]
+  pattr_initialize [:account!, :text!, { conversation_display_id: nil, context: nil }]
 
   def perform
     make_api_call(feature: 'language_detection', messages: messages, schema: Captain::Llm::LanguageDetectionSchema)
   end
 
-  def language
+  def detect
     response = perform
     @failed = response[:error].present?
     Rails.logger.warn("[AutoTranslate] language detection failed: #{response[:error]}") if @failed
-    code = response.dig(:message, 'language')
-    code unless code.blank? || code == 'und'
+    build_detection(response[:message])
+  end
+
+  def language
+    detect[:language]
   end
 
   def failed?
@@ -18,6 +21,17 @@ class Captain::Llm::LanguageDetectionService < Captain::BaseTaskService
   end
 
   private
+
+  def build_detection(payload)
+    return { language: nil, translatable: true, translatable_text: nil } unless payload.is_a?(Hash)
+
+    translatable_text = payload['translatable_text']
+    translatable = translatable_text.nil? || translatable_text.to_s.match?(/\p{L}/)
+    code = payload['language']
+    detected = code unless !translatable || code.blank? || code == 'und'
+
+    { language: detected, translatable: translatable, translatable_text: translatable_text }
+  end
 
   def event_name
     'language_detection'
@@ -32,17 +46,31 @@ class Captain::Llm::LanguageDetectionService < Captain::BaseTaskService
   def messages
     [
       { role: 'system', content: system_prompt },
-      { role: 'user', content: text }
+      { role: 'user', content: user_content }
     ]
+  end
+
+  def user_content
+    return text if context.blank?
+
+    <<~USER_MESSAGE
+      Recent conversation context (for disambiguation only — do not detect language from this):
+      #{context}
+
+      Message to analyze:
+      #{text}
+    USER_MESSAGE
   end
 
   def system_prompt
     <<~SYSTEM_PROMPT_MESSAGE
       You identify the language a customer support message is written in.
-      Return a BCP 47 tag: the ISO 639-1 code such as en, de or pt, plus the region or script when the text shows it,
-      so Brazilian Portuguese is pt-BR, Traditional Chinese is zh-TW and Simplified Chinese is zh-CN.
-      Romanized text counts as its language, so Hinglish is hi.
-      Return und when the text is too short or ambiguous to tell, such as a name, a number, an emoji or a single word that exists in several languages.
+      First, extract any verbatim_entities that do not show the writer's language: legal or company names, person names, postal or street addresses (including street words like Mahallesi, Caddesi, Rue, Straße, No.), bank details or IBANs, URLs, emails, filenames, IDs, and codes.
+      Put only the remaining conversational prose in translatable_text, or an empty string if nothing else remains.
+      Then return the BCP 47 tag of translatable_text only: the ISO 639-1 code such as en, de or pt, plus the region or script when the text shows it (for example pt-BR, zh-TW, zh-CN).
+      Romanized prose counts as its language, so Hinglish is hi.
+      Return und when translatable_text is empty or too short or ambiguous to tell, such as a number, an emoji, or a single word that exists in several languages.
+      If recent conversation context is provided, use it only to tell whether the message is a name, company name, address, or bank detail; never detect the language of the context itself.
     SYSTEM_PROMPT_MESSAGE
   end
 end

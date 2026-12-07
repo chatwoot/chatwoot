@@ -38,4 +38,34 @@ RSpec.describe Captain::Llm::LanguageDetectionService do
 
     expect(account).not_to have_received(:increment_response_usage)
   end
+
+  it 'marks entity-only messages as non-translatable and suppresses any language' do
+    allow(service).to receive(:make_api_call).and_return(
+      message: {
+        'verbatim_entities' => ['IKAMET SIGORTA ARACILIK HIZMETLERI LIMITED SIRKET'],
+        'translatable_text' => '',
+        'language' => 'tr'
+      }
+    )
+
+    expect(service.detect).to eq(language: nil, translatable: false, translatable_text: '')
+  end
+
+  it 'keeps short ambiguous prose translatable even when language is und' do
+    allow(service).to receive(:make_api_call).and_return(
+      message: { 'verbatim_entities' => [], 'translatable_text' => 'No', 'language' => 'und' }
+    )
+
+    expect(service.detect).to eq(language: nil, translatable: true, translatable_text: 'No')
+  end
+
+  it 'includes recent conversation context when provided' do
+    contextual = described_class.new(account: account, text: 'IKAMET SIGORTA', context: 'Agent: Pay 2000 TL to')
+    expect(contextual).to receive(:make_api_call) do |args|
+      expect(args[:messages][1][:content]).to include('Agent: Pay 2000 TL to', 'IKAMET SIGORTA')
+      { message: { 'verbatim_entities' => ['IKAMET SIGORTA'], 'translatable_text' => '', 'language' => 'und' } }
+    end
+
+    contextual.detect
+  end
 end
