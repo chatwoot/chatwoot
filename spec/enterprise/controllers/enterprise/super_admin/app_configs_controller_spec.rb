@@ -99,4 +99,35 @@ RSpec.describe 'Enterprise Super Admin Application Config API', type: :request d
       end
     end
   end
+
+  describe 'billing help' do
+    let(:config_name) { 'BILLING_HELP' }
+    let(:billing_help) { { en: 'Meet **Jane Doe**.', pt_BR: 'Conheça a **Jane Doe**.' }.to_json }
+
+    it 'saves markdown by locale and allows it to be cleared' do
+      post '/super_admin/app_config?config=internal', params: { app_config: { config_name => billing_help } }
+
+      config = InstallationConfig.find_by!(name: config_name)
+      expect(config.value).to eq(billing_help)
+
+      post '/super_admin/app_config?config=internal', params: { app_config: { config_name => '' } }
+
+      expect(config.reload.value).to eq('')
+    end
+
+    {
+      'malformed JSON' => '{"en": "Meet Jane"',
+      'a JSON array' => '["Meet Jane"]',
+      'a non-string value' => { en: { text: 'Meet Jane' } }.to_json
+    }.each do |description, invalid_value|
+      it "rejects #{description} and keeps the saved value" do
+        config = InstallationConfig.create!(name: config_name, value: billing_help)
+
+        post '/super_admin/app_config?config=internal', params: { app_config: { config_name => invalid_value } }
+
+        expect(flash[:alert]).to eq('Billing Help must be a JSON object of markdown by locale, e.g. {"en": "..."}.')
+        expect(config.reload.value).to eq(billing_help)
+      end
+    end
+  end
 end

@@ -1,5 +1,10 @@
 <script>
-import { defineAsyncComponent, getCurrentInstance, useTemplateRef } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  getCurrentInstance,
+  useTemplateRef,
+} from 'vue';
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import { useUISettings } from 'dashboard/composables/useUISettings';
@@ -88,6 +93,9 @@ export default {
     ConversationResolveAttributesModal,
   },
   mixins: [inboxMixin, fileUploadMixin],
+  provide() {
+    return { attachmentChannel: computed(() => this.attachmentChannel) };
+  },
   emits: ['toggleEditorSize'],
   setup() {
     const {
@@ -406,6 +414,19 @@ export default {
         this.isAnInstagramChannel ||
         (this.isATiktokChannel && tiktokAttachmentSupported)
       );
+    },
+    attachmentChannel() {
+      if (!this.showFileUpload && !this.isOnPrivateNote) return null;
+
+      return {
+        channelType: this.isOnPrivateNote
+          ? 'Context::PrivateNote'
+          : this.channelType,
+        medium: this.inbox?.medium,
+        conversationType: this.conversationType,
+        isInstagramChannel: this.isAnInstagramChannel,
+        isOnPrivateNote: this.isOnPrivateNote,
+      };
     },
     replyButtonLabel() {
       let sendMessageText = this.$t('CONVERSATION.REPLYBOX.SEND');
@@ -1173,17 +1194,12 @@ export default {
     },
     // Canned response files are already uploaded, so they attach by signed id
     attachCannedFiles(response) {
-      if (!this.showFileUpload && !this.isOnPrivateNote) return;
+      if (!this.attachmentChannel) return;
 
-      const { attachments } = adaptCannedResponse(response, {
-        channelType: this.isOnPrivateNote
-          ? 'Context::PrivateNote'
-          : this.channelType,
-        medium: this.inbox?.medium,
-        conversationType: this.conversationType,
-        isInstagramChannel: this.isAnInstagramChannel,
-        isOnPrivateNote: this.isOnPrivateNote,
-      });
+      const { attachments } = adaptCannedResponse(
+        response,
+        this.attachmentChannel
+      );
       attachments.forEach(file => {
         this.attachedFiles.push({
           currentChatId: this.currentChat.id,
