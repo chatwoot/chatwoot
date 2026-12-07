@@ -51,8 +51,9 @@ class Api::V1::Accounts::Integrations::ShopifyController < Api::V1::Accounts::In
   end
 
   def destroy
+    widget = shopify_widget_for_disconnect
     Current.account.with_lock do
-      destroy_integration_hook!
+      destroy_integration_hook!(widget: widget)
       Current.account.shopify_custom_app&.destroy!
     end
     head :ok

@@ -10,8 +10,9 @@ class Shopify::ShopIdentity
 
   class ProviderError < StandardError; end
 
-  def initialize(hook:)
+  def initialize(hook:, refresh: true)
     @hook = hook
+    @refresh = refresh
   end
 
   def shop_id
@@ -41,7 +42,7 @@ class Shopify::ShopIdentity
   end
 
   def client
-    Shopify::ApiContext.admin_client(hook: hook)
+    Shopify::ApiContext.admin_client(hook: hook, refresh: @refresh)
   end
 
   def matching_shop?(shop)

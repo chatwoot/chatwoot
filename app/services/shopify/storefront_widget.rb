@@ -33,8 +33,13 @@ class Shopify::StorefrontWidget
     }
   GRAPHQL
 
-  def initialize(hook:)
+  def initialize(hook:, refresh: true)
     @hook = hook
+    @refresh = refresh
+  end
+
+  def refresh_access_token!
+    with_token_errors { Shopify::OfflineToken.new(hook: @hook).access_token }
   end
 
   def website_token
@@ -89,15 +94,21 @@ class Shopify::StorefrontWidget
     raise ReauthorizationRequired, 'Shopify rejected the saved storefront credentials' if e.code == 401
 
     raise ProviderError, "Shopify storefront widget request failed (HTTP #{e.code})"
-  rescue Shopify::OfflineToken::ReauthorizationRequired => e
-    raise ReauthorizationRequired, e.message
-  rescue Shopify::ApiContext::ConfigurationError, Shopify::OfflineToken::Error,
+  rescue Shopify::ApiContext::ConfigurationError,
          ShopifyAPI::Errors::MaxHttpRetriesExceededError, Net::OpenTimeout, Net::ReadTimeout,
          SocketError, Errno::ECONNRESET, Errno::ECONNREFUSED => e
     raise ProviderError, "Shopify storefront widget request failed (#{e.class.name})"
   end
 
   def client
-    @client ||= Shopify::ApiContext.admin_client(hook: @hook)
+    @client ||= with_token_errors { Shopify::ApiContext.admin_client(hook: @hook, refresh: @refresh) }
+  end
+
+  def with_token_errors
+    yield
+  rescue Shopify::OfflineToken::ReauthorizationRequired => e
+    raise ReauthorizationRequired, e.message
+  rescue Shopify::OfflineToken::Error => e
+    raise ProviderError, "Shopify storefront widget request failed (#{e.class.name})"
   end
 end
