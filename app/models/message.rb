@@ -64,6 +64,42 @@ class Message < ApplicationRecord
     }
   }.to_json.freeze
 
+  # content_attributes.blocks: structured content a bot shows under its message text in the widget.
+  BLOCK_STRING = { 'type': 'string', 'maxLength': 2000 }.freeze
+  CONTENT_BLOCKS_SCHEMA = {
+    'type': 'object',
+    'properties': {
+      'blocks': {
+        'type': 'array',
+        'maxItems': 20,
+        'items': {
+          'type': 'object',
+          'required': %w[type],
+          'properties': {
+            'type': { 'type': 'string' },
+            'text': BLOCK_STRING, 'subtext': BLOCK_STRING, 'label': BLOCK_STRING, 'value': BLOCK_STRING,
+            'caption': BLOCK_STRING, 'title': BLOCK_STRING, 'icon': BLOCK_STRING, 'tone': BLOCK_STRING,
+            'url': BLOCK_STRING, 'alt': BLOCK_STRING,
+            'length': { 'type': 'integer', 'minimum': 4, 'maximum': 8 },
+            'items': {
+              'type': 'array',
+              'maxItems': 12,
+              'items': {
+                'type': 'object',
+                'properties': {
+                  'type': { 'type': 'string', 'enum': %w[reply link postback] },
+                  'text': BLOCK_STRING, 'label': BLOCK_STRING, 'value': BLOCK_STRING, 'title': BLOCK_STRING,
+                  'subtitle': BLOCK_STRING, 'icon': BLOCK_STRING, 'tone': BLOCK_STRING, 'url': BLOCK_STRING,
+                  'badge': { 'type': 'object', 'properties': { 'text': BLOCK_STRING, 'tone': BLOCK_STRING } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }.to_json.freeze
+
   before_validation :ensure_content_type
   before_validation :prevent_message_flooding
   before_save :ensure_processed_message_content
@@ -76,6 +112,9 @@ class Message < ApplicationRecord
   validates_with JsonSchemaValidator,
                  schema: TEMPLATE_PARAMS_SCHEMA,
                  attribute_resolver: ->(record) { record.additional_attributes }
+  validates_with JsonSchemaValidator,
+                 schema: CONTENT_BLOCKS_SCHEMA,
+                 attribute_resolver: ->(record) { (record.content_attributes || {}).slice('blocks') }
 
   validates :content_type, presence: true
   validates :content, length: { maximum: 150_000 }

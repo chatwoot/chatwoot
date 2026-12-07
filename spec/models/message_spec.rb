@@ -1012,4 +1012,50 @@ RSpec.describe Message do
       end
     end
   end
+
+  describe 'content blocks validation' do
+    let(:message) { build(:message, content_attributes: { blocks: blocks }) }
+    let(:error_keys) do
+      message.valid?
+      message.errors.attribute_names.map(&:to_s)
+    end
+
+    context 'when the blocks match the schema' do
+      let(:blocks) do
+        [
+          { type: 'stat', label: 'Available balance', value: 'GBP 1,240.50' },
+          { type: 'actions', items: [{ type: 'reply', text: 'Yes', value: 'Yes please' }] },
+          { type: 'secure_input', label: 'PIN', length: 4, payload: { step: 'verify' } }
+        ]
+      end
+
+      it 'accepts them' do
+        expect(error_keys.grep(/\Ablocks/)).to be_empty
+      end
+    end
+
+    context 'when a block field has the wrong type' do
+      let(:blocks) { [{ type: 'text', text: {} }] }
+
+      it 'rejects the message' do
+        expect(error_keys).to include('blocks/0/text')
+      end
+    end
+
+    context 'when an action has an unknown type' do
+      let(:blocks) { [{ type: 'actions', items: [{ type: 'eval', text: 'Run' }] }] }
+
+      it 'rejects the message' do
+        expect(error_keys).to include('blocks/0/items/0/type')
+      end
+    end
+
+    context 'when blocks is not an array' do
+      let(:blocks) { { type: 'text', text: 'Hello' } }
+
+      it 'rejects the message' do
+        expect(error_keys).to include('blocks')
+      end
+    end
+  end
 end

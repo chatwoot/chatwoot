@@ -5,7 +5,7 @@ import { IFrameHelper } from 'widget/helpers/utils';
 import ChatBlocks from '../template/ChatBlocks.vue';
 
 vi.mock('widget/helpers/utils', () => ({
-  IFrameHelper: { sendMessage: vi.fn() },
+  IFrameHelper: { sendMessage: vi.fn(), isIFrame: vi.fn(() => true) },
 }));
 
 const sendMessage = vi.fn();
@@ -35,6 +35,7 @@ describe('ChatBlocks', () => {
   beforeEach(() => {
     sendMessage.mockClear();
     IFrameHelper.sendMessage.mockClear();
+    IFrameHelper.isIFrame.mockReturnValue(true);
   });
 
   it('renders known blocks and ignores unknown ones', () => {
@@ -145,5 +146,30 @@ describe('ChatBlocks', () => {
     expect(wrapper.find('button').attributes('style')).toContain(
       'color: rgb(31, 147, 255)'
     );
+  });
+
+  it('renders nothing when no block can be shown', () => {
+    const wrapper = mountBlocks([{ type: 'future_block', text: 'Later' }]);
+
+    expect(wrapper.html()).not.toContain('<div');
+  });
+
+  it('leaves out postback controls in the popout window', () => {
+    IFrameHelper.isIFrame.mockReturnValue(false);
+    const wrapper = mountBlocks([
+      {
+        type: 'actions',
+        items: [
+          { type: 'postback', text: 'Go', payload: 'go' },
+          { type: 'reply', text: 'Talk to a person' },
+        ],
+      },
+      { type: 'secure_input', label: 'PIN', length: 4, payload: 'verify_pin' },
+    ]);
+
+    expect(wrapper.findAll('button').map(button => button.text())).toEqual([
+      'Talk to a person',
+    ]);
+    expect(wrapper.find('input').exists()).toBe(false);
   });
 });

@@ -75,13 +75,21 @@ const accent = computed(() => ({
 }));
 const { formatMessage } = useMessageFormatter();
 
-const visibleBlocks = computed(() =>
-  props.blocks
-    .filter(block => block && BLOCK_TYPES.includes(block.type))
-    .slice(0, MAX_BLOCKS)
-);
+// Postbacks reach the page that embeds the widget. The popout window has no such page, so
+// postback buttons and secure input are left out there instead of being silently consumed.
+const canPostBack = IFrameHelper.isIFrame();
 const itemsOf = block =>
   Array.isArray(block.items) ? block.items.slice(0, MAX_ITEMS) : [];
+const actionsOf = block =>
+  itemsOf(block).filter(action => action.type !== 'postback' || canPostBack);
+const isRenderable = block => {
+  if (block.type === 'secure_input') return canPostBack;
+  if (block.type === 'actions') return actionsOf(block).length > 0;
+  return BLOCK_TYPES.includes(block.type);
+};
+const visibleBlocks = computed(() =>
+  props.blocks.filter(isRenderable).slice(0, MAX_BLOCKS)
+);
 const icon = name => ICONS[name] || null;
 const tone = name => TONES[name] || TONES.neutral;
 const isHttpUrl = url => typeof url === 'string' && /^https?:\/\//i.test(url);
@@ -111,8 +119,10 @@ const onCodeInput = (index, block, event) => {
 };
 </script>
 
+<!-- eslint-disable-next-line vue/no-root-v-if -->
 <template>
   <div
+    v-if="visibleBlocks.length"
     class="mt-2 flex w-72 max-w-full flex-col gap-3 rounded-2xl border border-solid border-n-weak bg-n-background p-4 text-n-slate-12"
   >
     <template v-for="(block, index) in visibleBlocks" :key="index">
@@ -228,7 +238,7 @@ const onCodeInput = (index, block, event) => {
 
       <div v-else-if="block.type === 'actions'" class="flex flex-wrap gap-2">
         <template
-          v-for="(action, actionIndex) in itemsOf(block)"
+          v-for="(action, actionIndex) in actionsOf(block)"
           :key="actionIndex"
         >
           <a
