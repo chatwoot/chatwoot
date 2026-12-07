@@ -25,9 +25,9 @@ class DataExports::Conversations::BatchSelection
     selection = DataExports::Conversations::Selection.new(account: @export.account, filters: filters)
     total = 0
     group = 0
-    DataExports::Conversations::RecordCursor.each_page(selection.scope.select(:id, :created_at), size: GROUP_SIZE, order: :desc) do |records|
-      DataExportBatch.create!(data_export: @export, run_id: @run_id, group_position: group, page_position: 0, conversation_ids: records.map(&:id))
-      total += records.size
+    selection.each_id_batch(size: GROUP_SIZE) do |ids|
+      DataExportBatch.create!(data_export: @export, run_id: @run_id, group_position: group, page_position: 0, conversation_ids: ids)
+      total += ids.size
       group += 1
     end
     total

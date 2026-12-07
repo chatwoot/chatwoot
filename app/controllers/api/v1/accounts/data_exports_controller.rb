@@ -8,7 +8,7 @@ class Api::V1::Accounts::DataExportsController < Api::V1::Accounts::BaseControll
   before_action :set_data_export, only: [:show, :download, :retry]
   before_action :check_authorization
 
-  rescue_from ArgumentError, with: :invalid_export
+  rescue_from DataExports::InvalidOptions, with: :invalid_export
 
   def index
     history = export_history
@@ -57,7 +57,7 @@ class Api::V1::Accounts::DataExportsController < Api::V1::Accounts::BaseControll
     history = policy_scope(Current.account.data_exports)
     return history unless params.key?(:status)
 
-    raise ArgumentError, 'Unsupported export status filter.' unless params[:status] == 'active'
+    raise DataExports::InvalidOptions, 'Unsupported export status filter.' unless params[:status] == 'active'
 
     @capacity = DataExports::Admission.new(Current.account).capacity
     history.active
@@ -65,7 +65,7 @@ class Api::V1::Accounts::DataExportsController < Api::V1::Accounts::BaseControll
 
   def before_id
     cursor = Integer(params[:before_id], 10, exception: false)
-    raise ArgumentError, 'before_id must be a positive export ID.' unless cursor&.positive?
+    raise DataExports::InvalidOptions, 'before_id must be a positive export ID.' unless cursor&.positive?
 
     cursor
   end

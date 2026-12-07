@@ -13,13 +13,9 @@ class DataExports::Conversations::Assembly
     return if @batches.unfinished.exists?
     raise 'Export record count does not match completed batches.' unless @export.processed_records == @export.total_records
 
-    DataExports::Conversations::FileWriter.new(@export).write(progress: method(:heartbeat)) do |kind, io, name, type|
-      if kind == :publish
-        stream = DataExports::Conversations::UploadStream.new(io) { heartbeat }
-        DataExports::Publication.new(@export, @run_id).publish!(stream, name, type)
-      else
-        copy_fragments(kind, io)
-      end
+    DataExports::Conversations::FileWriter.new(@export).write(fragments: method(:each_fragment_chunk)) do |io, name, type|
+      stream = DataExports::Conversations::UploadStream.new(io) { heartbeat }
+      DataExports::Publication.new(@export, @run_id).publish!(stream, name, type)
     end
   rescue Superseded
     false
@@ -27,10 +23,10 @@ class DataExports::Conversations::Assembly
 
   private
 
-  def copy_fragments(kind, io)
+  def each_fragment_chunk(kind)
     @batches.find_each(cursor: [:group_position, :page_position, :id]) do |batch|
       @staging.download(batch.storage_prefix, kind) do |chunk|
-        io.write(chunk)
+        yield chunk
         heartbeat
       end
     end
