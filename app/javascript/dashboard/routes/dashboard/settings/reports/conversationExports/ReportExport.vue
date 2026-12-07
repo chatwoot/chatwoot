@@ -23,6 +23,7 @@ const { accountId, accountScopedRoute } = useAccount();
 const { isEnterprise } = useConfig();
 const activity = ref(null);
 const activityError = ref(false);
+const choicesError = ref(false);
 const submitting = ref(false);
 const error = ref('');
 let mounted = true;
@@ -130,17 +131,21 @@ const submit = async selection => {
   }
 };
 
-onMounted(async () => {
+const loadFilterChoices = async () => {
+  choicesError.value = false;
+  const results = await Promise.allSettled(
+    ['inboxes/get', 'teams/get', 'labels/get', 'agents/get'].map(action =>
+      store.dispatch(action)
+    )
+  );
+  choicesError.value = results.some(
+    result => result.status === 'rejected' || result.value === false
+  );
+};
+
+onMounted(() => {
   refreshActivity();
-  try {
-    await Promise.all(
-      ['inboxes/get', 'teams/get', 'labels/get', 'agents/get'].map(action =>
-        store.dispatch(action)
-      )
-    );
-  } catch {
-    error.value = t('CONVERSATION_EXPORT.CHOICES_ERROR');
-  }
+  loadFilterChoices();
 });
 onBeforeUnmount(() => {
   mounted = false;
@@ -155,11 +160,13 @@ onBeforeUnmount(() => {
     :preview="preview"
     :activity="activity"
     :activity-error="activityError"
+    :choices-error="choicesError"
     :history-route="historyRoute"
     :entry-route="entryRoute"
     :submitting="submitting"
     :error="error"
     @refresh="refreshActivity"
+    @retry-choices="loadFilterChoices"
     @close="emit('close')"
     @submit="submit"
   />

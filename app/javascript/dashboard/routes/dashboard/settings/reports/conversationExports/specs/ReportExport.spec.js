@@ -34,7 +34,7 @@ const selection = {
   include_message_history: true,
 };
 
-function mountFlow() {
+function mountFlow(dispatch = vi.fn()) {
   return mount(ReportExport, {
     props: { initialFilters: selection.filters },
     global: {
@@ -42,7 +42,7 @@ function mountFlow() {
       config: {
         globalProperties: {
           $store: {
-            dispatch: vi.fn(),
+            dispatch,
             getters: {
               'accounts/isFeatureEnabledonAccount': (_, flag) => flag === 'sla',
               'inboxes/getInboxes': [{ id: 7, name: 'Support' }],
@@ -87,6 +87,35 @@ describe('report export connections', () => {
         params: { accountId: 9, dataExportId: 14 },
       })
     );
+    wrapper.unmount();
+  });
+
+  it.each([
+    ['inboxes/get', false],
+    ['labels/get', false],
+    ['agents/get', false],
+    ['teams/get', new Error('Unavailable')],
+  ])('retries filter loading when %s fails', async (action, failure) => {
+    const dispatch = vi.fn(async name => {
+      if (name !== action) return undefined;
+      if (failure instanceof Error) throw failure;
+      return failure;
+    });
+    DataExportsAPI.get.mockResolvedValue({ data: activity });
+    const wrapper = mountFlow(dispatch);
+    const drawer = wrapper.getComponent(Drawer);
+    await flushPromises();
+    expect(drawer.props('choicesError')).toBe(true);
+    expect(drawer.props('activityError')).toBe(false);
+
+    dispatch.mockResolvedValue(true);
+    drawer.vm.$emit('retryChoices');
+    await flushPromises();
+    expect(
+      dispatch.mock.calls.filter(([name]) => name === action)
+    ).toHaveLength(2);
+    expect(drawer.props('choicesError')).toBe(false);
+    expect(DataExportsAPI.get).toHaveBeenCalledTimes(1);
     wrapper.unmount();
   });
 
