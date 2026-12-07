@@ -8,6 +8,7 @@
       "REPLIED_BELOW": "Customer replied below"
     },
     "SELECT_A_CONVERSATION": "Veuillez sélectionner une conversation à partir du panneau de gauche",
+    "SELECT_OR_ASK_COPILOT": "Select a conversation, or ask Copilot",
     "CSAT_REPLY_MESSAGE": "Veuillez évaluer la conversation",
     "404": "Désolé, nous ne pouvons pas trouver la conversation. Veuillez réessayer",
     "SWITCH_VIEW_LAYOUT": "Changer la mise en page",
@@ -170,6 +171,8 @@
       "SNOOZED_UNTIL_NEXT_WEEK": "Reporté jusqu'à la semaine prochaine",
       "SNOOZED_UNTIL_NEXT_REPLY": "Reporté jusqu'à la prochaine réponse",
       "WHATSAPP_CALL": "Démarrer un appel WhatsApp",
+      "WHATSAPP_CALL_CAN_CALL_BACK": "Can call back",
+      "WHATSAPP_CALL_CAN_CALL_BACK_UNTIL": "Can call back until {date}",
       "WHATSAPP_CALL_FAILED": "Impossible de démarrer l'appel WhatsApp.",
       "VOICE_CALL": "Commencer l'appel",
       "VOICE_CALL_FAILED": "Impossible de démarrer l'appel.",
@@ -220,16 +223,7 @@
         "ACTION_COUNT": "1 action | {count} actions"
       },
       "MENTION": {
-        "SEARCH_PLACEHOLDER": "Search agents and teams",
-        "FILTER": {
-          "ALL": "Tous"
-        },
-        "AVAILABILITY": "Disponibilité",
-        "ROLE": "Rôle",
-        "AUTO_ASSIGN": "Auto assign",
-        "ENABLED": "Activé",
-        "DISABLED": "Désactivé",
-        "YOU_ARE_A_MEMBER": "You are a member of this team"
+        "SEARCH_PLACEHOLDER": "Search agents and teams"
       }
     },
     "CUSTOM_SNOOZE": {
@@ -550,11 +544,13 @@
         "PAID": "Payé",
         "PARTIALLY_REFUNDED": "Partiellement remboursé",
         "REFUNDED": "Remboursé",
-        "VOIDED": "Annulé"
+        "VOIDED": "Annulé",
+        "EXPIRED": "Expiré"
       },
       "FULFILLMENT_STATUS": {
         "FULFILLED": "Traitée",
         "PARTIALLY_FULFILLED": "Partiellement traitée",
+        "RESTOCKED": "Restocked",
         "UNFULFILLED": "Non traitée"
       }
     }

@@ -3,6 +3,7 @@ require 'agents/instrumentation'
 
 class Captain::Assistant::AgentRunnerService
   include Captain::Assistant::RunnerCallbacksHelper
+  include Captain::Assistant::RunnerHandoffHelper
   include Captain::Assistant::AgentRunResponse
   include Captain::Assistant::RunnerInstrumentationHelper
   include Captain::Assistant::HandoffFieldDetection
@@ -201,7 +202,9 @@ class Captain::Assistant::AgentRunnerService
 
   def runner
     @runner ||= begin
-      configured_runner = Agents::Runner.with_agents(*build_and_wire_agents)
+      agents = build_and_wire_agents
+      configured_runner = Agents::Runner.with_agents(*agents)
+      configured_runner = configure_runner_handoffs(configured_runner, agents.first)
       configured_runner = add_usage_metadata_callback(configured_runner)
       configured_runner = add_callbacks_to_runner(configured_runner) if @callbacks.any?
       install_instrumentation(configured_runner)

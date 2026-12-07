@@ -8,6 +8,7 @@
       "REPLIED_BELOW": "Customer replied below"
     },
     "SELECT_A_CONVERSATION": "Vă rugăm să selectați o conversație din panoul din stânga",
+    "SELECT_OR_ASK_COPILOT": "Select a conversation, or ask Copilot",
     "CSAT_REPLY_MESSAGE": "Vă rugăm să evaluați conversația",
     "404": "Ne pare rău, nu am putut găsi conversația. Vă rugăm să încercați din nou",
     "SWITCH_VIEW_LAYOUT": "Schimbă aspectul",
@@ -170,6 +171,8 @@
       "SNOOZED_UNTIL_NEXT_WEEK": "Amânat până săptămâna viitoare",
       "SNOOZED_UNTIL_NEXT_REPLY": "Amânat până la următorul răspuns",
       "WHATSAPP_CALL": "Start WhatsApp call",
+      "WHATSAPP_CALL_CAN_CALL_BACK": "Can call back",
+      "WHATSAPP_CALL_CAN_CALL_BACK_UNTIL": "Can call back until {date}",
       "WHATSAPP_CALL_FAILED": "Could not start the WhatsApp call.",
       "VOICE_CALL": "Start call",
       "VOICE_CALL_FAILED": "Could not start the call.",
@@ -220,16 +223,7 @@
         "ACTION_COUNT": "1 action | {count} actions"
       },
       "MENTION": {
-        "SEARCH_PLACEHOLDER": "Search agents and teams",
-        "FILTER": {
-          "ALL": "Toate"
-        },
-        "AVAILABILITY": "Disponibilitate",
-        "ROLE": "Tip Agent",
-        "AUTO_ASSIGN": "Auto assign",
-        "ENABLED": "Activat",
-        "DISABLED": "Dezactivat",
-        "YOU_ARE_A_MEMBER": "You are a member of this team"
+        "SEARCH_PLACEHOLDER": "Search agents and teams"
       }
     },
     "CUSTOM_SNOOZE": {
@@ -550,11 +544,13 @@
         "PAID": "Paid",
         "PARTIALLY_REFUNDED": "Partially Refunded",
         "REFUNDED": "Refunded",
-        "VOIDED": "Voided"
+        "VOIDED": "Voided",
+        "EXPIRED": "Expired"
       },
       "FULFILLMENT_STATUS": {
         "FULFILLED": "Fulfilled",
         "PARTIALLY_FULFILLED": "Partially Fulfilled",
+        "RESTOCKED": "Restocked",
         "UNFULFILLED": "Unfulfilled"
       }
     }

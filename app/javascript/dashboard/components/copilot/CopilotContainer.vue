@@ -17,6 +17,7 @@ import { MESSAGE_TYPE } from 'shared/constants/messages';
 import CopilotThreadsAPI from 'dashboard/api/captain/copilotThreads';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import { COPILOT_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
+import { findSearchedAssistant } from 'dashboard/routes/dashboard/settings/copilot/constants';
 
 const store = useStore();
 const route = useRoute();
@@ -28,7 +29,6 @@ const { width: windowWidth } = useWindowSize();
 const currentUser = useMapGetter('getCurrentUser');
 const assistants = useMapGetter('captainAssistants/getRecords');
 const uiFlags = useMapGetter('captainAssistants/getUIFlags');
-const inboxAssistant = useMapGetter('getCopilotAssistant');
 const currentChat = useMapGetter('getSelectedChat');
 const lastPublicMessage = useMapGetter('getLastEmailInSelectedChat');
 
@@ -76,33 +76,20 @@ const isCopilotAvailable = computed(
     )
 );
 
-const selectedAssistantId = ref(null);
 const selectedThread = computed(() =>
   threads.value.find(thread => thread.id === selectedCopilotThreadId.value)
 );
 
-const activeAssistant = computed(() => {
-  if (selectedThread.value?.assistant) return selectedThread.value.assistant;
-
-  const preferredId = uiSettings.value.preferred_captain_assistant_id;
-
-  // If the user has selected a specific assistant, it takes first preference for Copilot.
-  if (preferredId) {
-    const preferredAssistant = assistants.value.find(a => a.id === preferredId);
-    // Return the preferred assistant if found, otherwise continue to next cases
-    if (preferredAssistant) return preferredAssistant;
-  }
-
-  // If the above is not available, the assistant connected to the inbox takes preference.
-  if (inboxAssistant.value) {
-    const inboxMatchedAssistant = assistants.value.find(
-      a => a.id === inboxAssistant.value.id
-    );
-    if (inboxMatchedAssistant) return inboxMatchedAssistant;
-  }
-  // If neither of the above is available, the first assistant in the account takes preference.
-  return assistants.value[0];
-});
+// A thread keeps the assistant it started with. A new thread uses the assistant chosen in Settings > Copilot.
+const getAccount = useMapGetter('accounts/getAccount');
+const copilotSettings = computed(
+  () => getAccount.value(currentAccountId.value)?.settings?.copilot
+);
+const activeAssistant = computed(
+  () =>
+    selectedThread.value?.assistant ||
+    findSearchedAssistant(copilotSettings.value, assistants.value)
+);
 
 const closeCopilotPanel = () => {
   if (isSmallScreen.value && uiSettings.value?.is_copilot_panel_open) {
@@ -113,16 +100,8 @@ const closeCopilotPanel = () => {
   }
 };
 
-const setAssistant = async assistant => {
-  selectedAssistantId.value = assistant.id;
-  await updateUISettings({
-    preferred_captain_assistant_id: assistant.id,
-  });
-};
-
 const isOnCopilotPage = computed(() => route.name === 'copilot_index');
 // An account with the classic layout expands Copilot in place everywhere and never opens the Copilot page.
-const getAccount = useMapGetter('accounts/getAccount');
 const isClassicLayout = computed(
   () =>
     getAccount.value(currentAccountId.value)?.settings
@@ -399,7 +378,6 @@ onMounted(() => {
       :messages="messages"
       :support-agent="currentUser"
       :assistants="assistants"
-      :active-assistant="activeAssistant"
       :threads="threads"
       :selected-thread-id="selectedCopilotThreadId"
       :has-more-threads="hasMoreThreads"
@@ -410,7 +388,6 @@ onMounted(() => {
       :is-expanded="isExpanded"
       :on-send-message="sendMessage"
       :on-stop="stopCopilot"
-      @set-assistant="setAssistant"
       @select-thread="selectThread"
       @load-more-threads="loadThreads(historyPage + 1)"
       @reset="handleReset"

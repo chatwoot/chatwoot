@@ -8,6 +8,7 @@
       "REPLIED_BELOW": "Customer replied below"
     },
     "SELECT_A_CONVERSATION": "कृपया बाँया प्यानबाट एउटा कुराकानी छान्नुहोस्",
+    "SELECT_OR_ASK_COPILOT": "Select a conversation, or ask Copilot",
     "CSAT_REPLY_MESSAGE": "कृपया कुराकानीको मूल्याङ्कन गर्नु",
     "404": "माफ गर्नुहोस्, हामी वार्ता फेला पार्न सकेनौं। कृपया फेरि प्रयास गर्नुहोस्",
     "SWITCH_VIEW_LAYOUT": "लेआउट परिवर्तन गर्नुहोस्",
@@ -170,6 +171,8 @@
       "SNOOZED_UNTIL_NEXT_WEEK": "अर्को हप्ता सम्म सुताइएको",
       "SNOOZED_UNTIL_NEXT_REPLY": "अर्को जवाफ सम्म सुताइएको",
       "WHATSAPP_CALL": "Start WhatsApp call",
+      "WHATSAPP_CALL_CAN_CALL_BACK": "Can call back",
+      "WHATSAPP_CALL_CAN_CALL_BACK_UNTIL": "Can call back until {date}",
       "WHATSAPP_CALL_FAILED": "Could not start the WhatsApp call.",
       "VOICE_CALL": "Start call",
       "VOICE_CALL_FAILED": "Could not start the call.",
@@ -220,16 +223,7 @@
         "ACTION_COUNT": "1 action | {count} actions"
       },
       "MENTION": {
-        "SEARCH_PLACEHOLDER": "Search agents and teams",
-        "FILTER": {
-          "ALL": "All"
-        },
-        "AVAILABILITY": "उपलब्धता",
-        "ROLE": "Role",
-        "AUTO_ASSIGN": "Auto assign",
-        "ENABLED": "सक्षम",
-        "DISABLED": "असक्षम",
-        "YOU_ARE_A_MEMBER": "You are a member of this team"
+        "SEARCH_PLACEHOLDER": "Search agents and teams"
       }
     },
     "CUSTOM_SNOOZE": {
@@ -550,11 +544,13 @@
         "PAID": "तिरिएको",
         "PARTIALLY_REFUNDED": "आंशिक रूपमा फिर्ता गरिएको",
         "REFUNDED": "फिर्ता गरिएको",
-        "VOIDED": "रद्द गरिएको"
+        "VOIDED": "रद्द गरिएको",
+        "EXPIRED": "Expired"
       },
       "FULFILLMENT_STATUS": {
         "FULFILLED": "पूरा गरिएको",
         "PARTIALLY_FULFILLED": "आंशिक रूपमा पूरा गरिएको",
+        "RESTOCKED": "Restocked",
         "UNFULFILLED": "पूरा नभएको"
       }
     }
