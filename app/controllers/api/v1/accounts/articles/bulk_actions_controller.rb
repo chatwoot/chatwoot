@@ -41,7 +41,7 @@ class Api::V1::Accounts::Articles::BulkActionsController < Api::V1::Accounts::Ba
   private
 
   def portal
-    @portal ||= Current.account.portals.find_by!(slug: params[:portal_id])
+    @portal = Current.account.portals.find_by!(slug: params[:portal_id])
   end
 
   def check_authorization

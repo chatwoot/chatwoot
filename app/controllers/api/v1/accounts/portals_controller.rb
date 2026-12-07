@@ -81,7 +81,7 @@ class Api::V1::Accounts::PortalsController < Api::V1::Accounts::BaseController
   private
 
   def attach_blob(attachment, blob_id)
-    blob = ActiveStorage::Blob.find_signed(blob_id.to_s)
+    blob = AccountBlobFinder.new(Current.account).find_signed(blob_id)
     attachment.attach(blob) if blob
   end
 
@@ -114,8 +114,9 @@ class Api::V1::Accounts::PortalsController < Api::V1::Accounts::BaseController
   end
 
   def config_param_keys
-    keys = [:default_locale, :layout, :disable_search_indexing, { allowed_locales: [] }, { draft_locales: [] },
+    keys = [:default_locale, :layout, :disable_search_indexing, :footer_text, { allowed_locales: [] }, { draft_locales: [] },
             { social_profiles: %i[facebook x instagram linkedin youtube tiktok github whatsapp] },
+            { footer_columns: [:name, { links: %i[label url] }] },
             { locale_translations: locale_translation_keys.index_with { %i[name page_title header_text] } },
             { popular_content: popular_content_keys.index_with { { category_ids: [], article_ids: [] } } }]
     # Analytics injects tracking scripts into every public page, so keep it admin-only even though
