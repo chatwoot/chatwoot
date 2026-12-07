@@ -1,0 +1,33 @@
+post:
+  tags:
+    - Contacts
+  operationId: contactExport
+  summary: Queue a contact export from Contacts
+  description: The existing Contacts endpoint returns an empty success response. The export appears in the account export history.
+  security:
+    - userBearerAuth: []
+    - userApiKey: []
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+  requestBody:
+    required: false
+    content:
+      application/json:
+        schema:
+          allOf:
+            - $ref: '#/components/schemas/contact_export_options'
+            - not:
+                required: [data_type]
+  responses:
+    '200':
+      description: The contact export was queued.
+    '401':
+      description: Authentication or export permission required.
+    '422':
+      description: Invalid contact export options.
+    '409':
+      description: Both account export slots are occupied.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/data_export_capacity_conflict'
