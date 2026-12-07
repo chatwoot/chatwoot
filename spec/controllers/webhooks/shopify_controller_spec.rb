@@ -37,6 +37,16 @@ RSpec.describe Webhooks::ShopifyController, type: :request do
     expect(response).to have_http_status(:ok)
   end
 
+  context 'when the signed body is not valid JSON' do
+    let(:body) { 'not json' }
+
+    it 'does not acknowledge the webhook so Shopify retries' do
+      post '/webhooks/shopify', params: body, headers: headers
+
+      expect(response).not_to have_http_status(:ok)
+    end
+  end
+
   it 'processes redaction when the installation switch is disabled' do
     hook
     InstallationConfig.where(name: 'ENABLE_SHOPIFY_INTEGRATION').first_or_initialize.update!(value: false)

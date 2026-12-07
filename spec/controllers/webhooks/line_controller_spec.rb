@@ -2,11 +2,13 @@ require 'rails_helper'
 
 RSpec.describe 'Webhooks::LineController', type: :request do
   describe 'POST /webhooks/line/{:line_channel_id}' do
-    it 'call the line events job with the params' do
+    it 'calls the line events job with only the channel id and the signed body' do
       allow(Webhooks::LineEventsJob).to receive(:perform_later)
-      expect(Webhooks::LineEventsJob).to receive(:perform_later)
-      post '/webhooks/line/line_channel_id', params: { content: 'hello' }
+      post '/webhooks/line/line_channel_id?content=query', params: { content: 'hello' }.to_json,
+                                                           headers: { 'CONTENT_TYPE' => 'application/json', 'X-Line-Signature' => 'sig' }
       expect(response).to have_http_status(:success)
+      expect(Webhooks::LineEventsJob).to have_received(:perform_later)
+        .with(params: { line_channel_id: 'line_channel_id' }, signature: 'sig', post_body: { content: 'hello' }.to_json)
     end
 
     it 'processes the signed request body when the query string has conflicting fields' do

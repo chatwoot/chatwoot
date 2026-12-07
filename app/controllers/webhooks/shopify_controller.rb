@@ -73,12 +73,10 @@ class Webhooks::ShopifyController < ActionController::API
   end
 
   def payload
-    @payload ||= begin
-      parsed = JSON.parse(request.raw_post)
-      parsed.is_a?(Hash) ? parsed.with_indifferent_access : ActiveSupport::HashWithIndifferentAccess.new
-    rescue JSON::ParserError
-      ActiveSupport::HashWithIndifferentAccess.new
-    end
+    return @payload if defined?(@payload)
+
+    parsed = JSON.parse(request.raw_post)
+    @payload = parsed.is_a?(Hash) ? parsed.with_indifferent_access : ActiveSupport::HashWithIndifferentAccess.new
   end
 
   def webhook_triggered_at
