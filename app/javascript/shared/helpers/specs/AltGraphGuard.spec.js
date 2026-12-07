@@ -18,6 +18,17 @@ const keyEvent = ({
 });
 
 describe('#isAltGraphEvent', () => {
+  let platform;
+
+  beforeEach(() => {
+    platform = vi.spyOn(navigator, 'platform', 'get');
+    platform.mockReturnValue('Win32');
+  });
+
+  afterEach(() => {
+    platform.mockRestore();
+  });
+
   it('detects AltGr typing an accented character', () => {
     // AltGr+A on a Polish layout: Windows reports Ctrl+Alt and produces "ą",
     // which would otherwise match $mod+Alt+KeyA (add attachment).
@@ -79,21 +90,27 @@ describe('#isAltGraphEvent', () => {
     ).toBe(false);
   });
 
-  it('also drops a deliberate chord that the browser reports as AltGraph', () => {
-    // Documents the accepted tradeoff: a single keydown carries no signal that
-    // separates AltGr from a purposely pressed Ctrl+Alt, so typing wins. See
-    // the note on isAltGraphEvent before changing this.
+  it('ignores AltGraph outside Windows', () => {
+    // Firefox on macOS reports AltGraph for every Option keydown. tinykeys
+    // maps it to Alt only there, so Option shortcuts must keep working.
+    platform.mockReturnValue('MacIntel');
+    expect(
+      isAltGraphEvent(
+        keyEvent({ key: '˚', code: 'KeyK', alt: true, altGraph: true })
+      )
+    ).toBe(false);
+    platform.mockReturnValue('Linux x86_64');
     expect(
       isAltGraphEvent(
         keyEvent({
-          key: 'a',
-          code: 'KeyA',
+          key: 'ę',
+          code: 'KeyE',
           ctrl: true,
           alt: true,
           altGraph: true,
         })
       )
-    ).toBe(true);
+    ).toBe(false);
   });
 
   it('treats events without getModifierState as non-AltGr', () => {
