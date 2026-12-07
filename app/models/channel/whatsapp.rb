@@ -145,9 +145,11 @@ class Channel::Whatsapp < ApplicationRecord
 
   # A number can have several Messaging accounts, and sends must name the one to charge.
   # The stored WABA id is trusted only once an inbound webhook arrives through it (entry.id),
-  # because a stale stored id makes Meta refuse every send that names it.
+  # because a stale stored id makes Meta refuse every send that names it. The token must also be
+  # allowed to send through it, or naming it would fail sends that Meta's own pick delivers.
   def confirm_messaging_account(webhook_account_id)
     return unless messaging_account_confirmable?(webhook_account_id)
+    return unless Whatsapp::MessagingAccountAccessService.new(self, webhook_account_id).can_send?
 
     with_lock do
       next unless messaging_account_confirmable?(webhook_account_id)

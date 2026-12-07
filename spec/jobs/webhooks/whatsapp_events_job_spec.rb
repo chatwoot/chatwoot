@@ -291,7 +291,12 @@ RSpec.describe Webhooks::WhatsappEventsJob do
     let(:entry_id) { channel.provider_config['business_account_id'] }
     let(:field) { 'messages' }
 
-    before { allow(Whatsapp::IncomingMessageWhatsappCloudService).to receive(:new).and_return(process_service) }
+    before do
+      allow(Whatsapp::IncomingMessageWhatsappCloudService).to receive(:new).and_return(process_service)
+      stub_request(:get, %r{https://graph.facebook.com/v\d+\.\d+/debug_token})
+        .to_return(status: 200, headers: { 'Content-Type' => 'application/json' },
+                   body: { data: { granular_scopes: [{ scope: 'whatsapp_business_messaging', target_ids: ['123456789'] }] } }.to_json)
+    end
 
     it 'confirms the stored WABA id as the Messaging account to send from' do
       job.perform_now(status_webhook)
