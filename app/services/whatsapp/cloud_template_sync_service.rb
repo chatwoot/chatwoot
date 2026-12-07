@@ -10,17 +10,22 @@ class Whatsapp::CloudTemplateSyncService
   def perform
     # ensuring that channels with wrong provider config wouldn't keep trying to sync templates
     @whatsapp_channel.mark_message_templates_updated
-    return if (templates = fetch_templates).blank?
+    previous_templates = @whatsapp_channel.message_templates
+    store_templates(fetch_templates)
 
-    templates_changed = templates != @whatsapp_channel.message_templates
-    # rubocop:disable Rails/SkipsModelValidations
-    @whatsapp_channel.update_columns(message_templates: templates, message_templates_last_updated: Time.current)
-    # rubocop:enable Rails/SkipsModelValidations
-    # update_columns skips touch, so bump the cache key ourselves, after the write so refetches see the new templates
-    @whatsapp_channel.account.update_cache_key('inbox') if templates_changed
+    # Cache keys have one-second resolution, so refresh once, after an account switch and the new templates are both stored.
+    @whatsapp_channel.account.update_cache_key('inbox') if @whatsapp_channel.message_templates != previous_templates
   end
 
   private
+
+  def store_templates(templates)
+    return if templates.blank?
+
+    # rubocop:disable Rails/SkipsModelValidations
+    @whatsapp_channel.update_columns(message_templates: templates, message_templates_last_updated: Time.current)
+    # rubocop:enable Rails/SkipsModelValidations
+  end
 
   def fetch_templates(after: nil)
     response = request_templates(after)

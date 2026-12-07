@@ -154,11 +154,11 @@ class Channel::Whatsapp < ApplicationRecord
     end
   end
 
-  # Callers must first confirm the phone number is listed under messaging_account_id.
+  # Callers must first confirm the phone number is listed under messaging_account_id, and refresh the inbox cache after.
   # Reloads under the lock so config edits made during that check are kept, and skips the switch
   # if an admin changed the business account meanwhile.
   def adopt_webhook_messaging_account!(messaging_account_id, replacing:)
-    switched = with_lock do
+    with_lock do
       next false unless provider_config['webhook_messaging_account_id'] == messaging_account_id
       next false unless provider_config['business_account_id'] == replacing
 
@@ -170,9 +170,6 @@ class Channel::Whatsapp < ApplicationRecord
                         "#{replacing} -> #{messaging_account_id}")
       true
     end
-    # After the commit, so dashboards that refetch see the cleared templates.
-    account.update_cache_key('inbox') if switched
-    switched
   end
 
   def send_contact_info_request(identifier, message)
