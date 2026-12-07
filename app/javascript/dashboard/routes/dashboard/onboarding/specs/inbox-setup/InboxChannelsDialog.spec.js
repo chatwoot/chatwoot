@@ -18,6 +18,7 @@ vi.mock('dashboard/composables/store', () => ({
 }));
 vi.mock('dashboard/composables/useAccount', () => ({
   useAccount: () => ({
+    currentAccount: { value: { whatsapp_embedded_signup_enabled: true } },
     isCloudFeatureEnabled: feature =>
       feature !== 'channel_tiktok' || isTiktokEnabled.value,
     isOnChatwootCloud,
