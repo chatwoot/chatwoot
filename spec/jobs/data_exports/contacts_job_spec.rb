@@ -97,7 +97,7 @@ RSpec.describe DataExports::ContactsJob do
   it 'rejects unsupported columns before creating an export' do
     expect do
       DataExports::CreationService.new(account: account, initiated_by: admin, options: { column_names: ['destroy!'] }).perform
-    end.to raise_error(ArgumentError, 'Unsupported export columns.')
+    end.to raise_error(DataExports::InvalidOptions, 'Unsupported export columns.')
     expect(account.data_exports).to be_empty
   end
 end
