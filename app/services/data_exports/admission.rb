@@ -8,8 +8,9 @@ class DataExports::Admission
     @account = account
   end
 
-  def create!(requester:, type:, options:)
+  def create!(requester:, type:, options:, replacing: nil)
     @account.with_lock do
+      replace_stalled!(replacing) if replacing
       check_capacity!
       @account.data_exports.create!(initiated_by: requester, data_type: type, name: "#{type.capitalize} - #{Date.current.iso8601}",
                                     export_options: options, active_run_id: SecureRandom.uuid)
@@ -34,6 +35,16 @@ class DataExports::Admission
   end
 
   private
+
+  def replace_stalled!(previous)
+    entry = @account.data_exports.lock.find(previous.id)
+    return unless entry.pending? || entry.processing?
+
+    raise DataExports::InvalidOptions, 'This export is still running.' unless entry.stalled?
+
+    entry.update!(status: :failed, completed_at: Time.current, active_run_id: nil,
+                  error_message: 'The stalled export was replaced by a new export.')
+  end
 
   def check_capacity!(entry = nil)
     active = @account.data_exports.active

@@ -5,7 +5,7 @@ class DataExports::Conversations::Selection
   end
 
   def scope
-    matching_conversations.order(created_at: :desc, id: :desc)
+    matching_conversations.order(id: :desc)
   end
 
   def each_id_batch(size:)

@@ -47,8 +47,10 @@ export const actions = {
       const response = await AgentAPI.get();
       commit(types.default.SET_AGENT_FETCHING_STATUS, false);
       commit(types.default.SET_AGENTS, response.data);
-    } catch (error) {
+      return true;
+    } catch {
       commit(types.default.SET_AGENT_FETCHING_STATUS, false);
+      return false;
     }
   },
   create: async ({ commit }, agentInfo) => {

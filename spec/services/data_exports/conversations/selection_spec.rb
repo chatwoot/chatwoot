@@ -5,14 +5,14 @@ RSpec.describe DataExports::Conversations::Selection do
   let(:options) { { 'data_type' => 'conversations', 'filters' => filters } }
   let(:filters) { { 'created_at' => { 'gte' => 1.day.ago.utc.iso8601 } } }
 
-  it 'pages export IDs in descending ID order and keeps the preview newest first' do
+  it 'previews and pages matching conversations in descending ID order' do
     newer = create(:conversation, account: account, created_at: 1.hour.ago)
     older = create(:conversation, account: account, created_at: 2.hours.ago)
     create(:conversation, account: account, created_at: 2.days.ago)
     selection = described_class.new(account: account, filters: filters)
 
     expect { |b| selection.each_id_batch(size: 1, &b) }.to yield_successive_args([older.id], [newer.id])
-    expect(selection.scope.pluck(:id)).to eq([newer.id, older.id])
+    expect(selection.scope.pluck(:id)).to eq([older.id, newer.id])
   end
 
   it 'rejects impossible dates instead of selecting conversations on a different day' do
