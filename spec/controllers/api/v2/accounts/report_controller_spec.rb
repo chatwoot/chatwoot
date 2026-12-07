@@ -332,6 +332,54 @@ RSpec.describe 'Reports API', type: :request do
         expect(response).to have_http_status(:unprocessable_entity)
       end
     end
+
+    context 'with an hourly inbox traffic bucket' do
+      let(:bucket_start) { Time.utc(2026, 5, 20, 4, 30) }
+      let(:headers) { admin.create_new_auth_token }
+      let(:traffic_params) do
+        {
+          type: :inbox, id: inbox.id, group_by: 'hour', timezone_offset: 5.5, business_hours: false,
+          since: (bucket_start - 1.hour).to_i, until: (bucket_start + 2.hours).to_i
+        }
+      end
+
+      it 'returns only conversations created in the selected hour and inbox' do
+        conversation = create(:conversation, account: account, inbox: inbox, created_at: bucket_start)
+        create(:conversation, account: account, inbox: inbox, created_at: bucket_start + 1.hour)
+        create(:conversation, account: account, created_at: bucket_start)
+        query = traffic_params.merge(metric: 'conversations_count')
+
+        get "/api/v2/accounts/#{account.id}/reports", params: query, headers: headers
+        bucket = response.parsed_body.find { |point| point['timestamp'] == bucket_start.to_i }
+        expect(bucket['value']).to eq(1)
+
+        get "/api/v2/accounts/#{account.id}/reports/drilldown",
+            params: query.merge(bucket_timestamp: bucket['timestamp']), headers: headers
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body['meta']['total_count']).to eq(bucket['value'])
+        expect(response.parsed_body['payload'].map { |record| record['conversation']['id'] }).to eq([conversation.id])
+      end
+
+      it 'returns resolutions recorded in the selected hour even for conversations created earlier' do
+        conversation = create(:conversation, account: account, inbox: inbox, created_at: bucket_start - 1.day)
+        create(:reporting_event, account: account, inbox: inbox, conversation: conversation, name: :conversation_resolved, created_at: bucket_start)
+        create(:reporting_event, account: account, inbox: inbox, name: :conversation_resolved, created_at: bucket_start + 1.hour)
+        create(:reporting_event, account: account, name: :conversation_resolved, created_at: bucket_start)
+        query = traffic_params.merge(metric: 'resolutions_count')
+
+        get "/api/v2/accounts/#{account.id}/reports", params: query, headers: headers
+        bucket = response.parsed_body.find { |point| point['timestamp'] == bucket_start.to_i }
+        expect(bucket['value']).to eq(1)
+
+        get "/api/v2/accounts/#{account.id}/reports/drilldown",
+            params: query.merge(bucket_timestamp: bucket['timestamp']), headers: headers
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body['meta']['total_count']).to eq(bucket['value'])
+        expect(response.parsed_body['payload'].map { |record| record['conversation']['id'] }).to eq([conversation.id])
+      end
+    end
   end
 
   describe 'GET /api/v2/accounts/:account_id/reports/agents' do
