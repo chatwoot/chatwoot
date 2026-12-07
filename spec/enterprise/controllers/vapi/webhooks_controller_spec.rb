@@ -79,7 +79,7 @@ RSpec.describe 'Vapi::WebhooksController', type: :request do
     end.to have_enqueued_job(Voice::Captain::HandoffRedirectJob).with(inbox.id, twilio_call_sid)
 
     expect(conversation.reload).to be_open
-    expect(response.parsed_body['results'].first['result']).to include('handed off')
+    expect(response.parsed_body['results'].first['result']).to eq(Voice::Captain::ToolRunner::HANDOFF_RESULT)
   end
 
   it 'adds the summary and transcript to the conversation when the call ends' do

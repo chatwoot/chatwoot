@@ -49,8 +49,9 @@ RSpec.describe Voice::Captain::AssistantConfig do
       expect(system_prompt).to include('# Core Rules', '# Human Handoff Protocol')
     end
 
-    it 'adds the phone call rules' do
+    it 'adds the phone call rules last, so they win over the chat rules' do
       expect(system_prompt).to include('# Phone Call', 'say goodbye and end the call')
+      expect(system_prompt.index('# Phone Call')).to be > system_prompt.index('# Human Handoff Protocol')
     end
 
     it 'leaves out citations and scenarios, which calls do not support' do
@@ -74,6 +75,14 @@ RSpec.describe Voice::Captain::AssistantConfig do
     it 'asks the caller to repeat instead of handing off when it cannot understand them' do
       expect(system_prompt).to include('A word that sounds close to Acme most likely is Acme.')
       expect(system_prompt).to include('Never hand off because you could not understand the caller.')
+    end
+
+    it 'offers a person and waits for a yes before handing off' do
+      expect(system_prompt).to include('call the handoff tool only after they say yes or when they ask for a person themselves')
+    end
+
+    it 'answers from the given FAQs briefly instead of reading them out' do
+      expect(system_prompt).to include('They are verified, so answer from them', 'Never read one out in full.', 'about 40 words')
     end
   end
 

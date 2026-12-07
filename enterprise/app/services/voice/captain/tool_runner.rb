@@ -2,6 +2,8 @@
 class Voice::Captain::ToolRunner
   # Leaves time for the caller to hear "connecting you now" before Twilio moves them to the agents' ringing
   HANDOFF_REDIRECT_DELAY = 3.seconds
+  # Vapi gives the model another turn after every tool, so a handoff result that reads like more work invites more talking
+  HANDOFF_RESULT = 'Transfer started. The caller already heard that they are being connected. Say nothing more.'.freeze
 
   ToolContext = Struct.new(:state)
 
@@ -12,8 +14,10 @@ class Voice::Captain::ToolRunner
     return "Unknown tool: #{name}" if tool.nil?
 
     result = tool.execute(ToolContext.new(session.tool_state), **arguments.symbolize_keys)
-    redirect_to_agents if handed_off?(tool)
-    result.to_s
+    return result.to_s unless handed_off?(tool)
+
+    redirect_to_agents
+    HANDOFF_RESULT
   end
 
   private
