@@ -331,7 +331,7 @@ describe Whatsapp::Providers::WhatsappCloudService do
     let(:messaging_target_ids) { ['123456789'] }
 
     before do
-      stub_request(:get, %r{https://graph.facebook.com/v\d+\.\d+/debug_token})
+      stub_request(:get, %r{https://graph\.facebook\.com/v\d+\.\d+/debug_token})
         .to_return(status: 200, headers: response_headers,
                    body: { data: { granular_scopes: [{ scope: 'whatsapp_business_messaging', target_ids: messaging_target_ids }] } }.to_json)
     end

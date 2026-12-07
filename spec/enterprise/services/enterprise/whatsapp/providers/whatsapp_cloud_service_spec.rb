@@ -23,7 +23,7 @@ describe Whatsapp::Providers::WhatsappCloudService do
     end
 
     it 'names the confirmed Messaging account on call actions' do
-      stub_request(:get, %r{https://graph.facebook.com/v\d+\.\d+/debug_token})
+      stub_request(:get, %r{https://graph\.facebook\.com/v\d+\.\d+/debug_token})
         .to_return(status: 200, headers: headers,
                    body: { data: { granular_scopes: [{ scope: 'whatsapp_business_messaging', target_ids: ['123456789'] }] } }.to_json)
       whatsapp_channel.confirm_messaging_account('123456789')

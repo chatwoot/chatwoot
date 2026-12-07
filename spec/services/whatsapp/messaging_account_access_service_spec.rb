@@ -3,7 +3,7 @@ require 'rails_helper'
 describe Whatsapp::MessagingAccountAccessService do
   let(:channel) { create(:channel_whatsapp, provider: 'whatsapp_cloud', validate_provider_config: false, sync_templates: false) }
   let(:service) { described_class.new(channel, '123456789') }
-  let(:debug_token_url) { %r{https://graph.facebook.com/v\d+\.\d+/debug_token} }
+  let(:debug_token_url) { %r{https://graph\.facebook\.com/v\d+\.\d+/debug_token} }
   let(:messaging_target_ids) { ['123456789'] }
   let(:debug_token_body) do
     {

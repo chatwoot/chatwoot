@@ -480,7 +480,7 @@ RSpec.describe Channel::Whatsapp do
     let(:channel) { create(:channel_whatsapp, provider: 'whatsapp_cloud', validate_provider_config: false, sync_templates: false) }
 
     before do
-      stub_request(:get, %r{https://graph.facebook.com/v\d+\.\d+/debug_token})
+      stub_request(:get, %r{https://graph\.facebook\.com/v\d+\.\d+/debug_token})
         .to_return(status: 200, headers: { 'Content-Type' => 'application/json' },
                    body: { data: { granular_scopes: [{ scope: 'whatsapp_business_messaging', target_ids: ['123456789'] }] } }.to_json)
     end
