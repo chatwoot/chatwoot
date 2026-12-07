@@ -405,6 +405,11 @@
   display_title: 'DPA Signing URL'
   value:
   description: 'Link customers open from the billing page to sign the Data Processing Agreement. Shown to account administrators on Chatwoot Cloud only.'
+- name: BILLING_HELP
+  display_title: 'Billing Help'
+  value:
+  description: 'JSON of markdown by locale, e.g. {"en": "...", "pt_BR": "..."}, shown on the billing page of Chatwoot Cloud accounts that have it enabled. Uses the user locale, then English. The card is hidden when both translations are blank or missing.'
+  type: code
 # ------- End of Chatwoot Internal Config for Self Hosted ----#
 
 # ------- Compliance Related Config ----#
