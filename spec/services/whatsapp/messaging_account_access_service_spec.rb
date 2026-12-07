@@ -48,11 +48,32 @@ describe Whatsapp::MessagingAccountAccessService do
 
   context 'when Meta cannot describe the token' do
     before do
-      stub_request(:get, debug_token_url).to_return(status: 400, body: { error: { message: 'Invalid OAuth access token' } }.to_json)
+      stub_request(:get, debug_token_url).to_return(status: 500, body: { error: { message: 'An unknown error has occurred.' } }.to_json)
     end
 
-    it 'denies it' do
+    it 'denies it but asks Meta again within the hour' do
       expect(service.can_send?).to be(false)
+
+      denied_key = Redis::Alfred.with { |redis| redis.keys("WHATSAPP_MESSAGING_ACCOUNT_DENIED::#{channel.id}::*").first }
+      expect(Redis::Alfred.ttl(denied_key)).to be_between(1, 1.hour.to_i)
+    end
+  end
+
+  context 'when the inbox was set up manually with the customer’s own Meta app' do
+    let(:channel) do
+      create(:channel_whatsapp, provider: 'whatsapp_cloud', validate_provider_config: false, sync_templates: false,
+                                provider_config: { 'source' => 'manual_setup_v2', 'app_secret' => 'customer_app_secret' })
+    end
+
+    before do
+      stub_request(:get, %r{https://graph\.facebook\.com/v\d+\.\d+/app\z})
+        .to_return(status: 200, body: { id: 'customer_app_id' }.to_json, headers: { 'Content-Type' => 'application/json' })
+    end
+
+    it 'inspects the token with that app' do
+      expect(service.can_send?).to be(true)
+
+      expect(a_request(:get, debug_token_url).with(query: hash_including(access_token: 'customer_app_id|customer_app_secret'))).to have_been_made
     end
   end
 end
