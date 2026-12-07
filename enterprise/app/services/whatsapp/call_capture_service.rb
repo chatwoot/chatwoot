@@ -24,12 +24,20 @@ class Whatsapp::CallCaptureService
     call.message&.send_update_event if call.recording.attached?
   end
 
+  # Upload before attaching: attach(io:) saves the attachment first and uploads after commit, so a failed upload
+  # would leave a recording that looks attached with no audio behind it, and every retry would skip it
   def attach_recording
     file = download
+    blob = ActiveStorage::Blob.create_and_upload!(
+      io: file, filename: "call-recording-#{call.id}.ogg", content_type: file.content_type.presence || 'audio/ogg'
+    )
     call.with_lock do
-      next if call.recording.attached?
-
-      call.recording.attach(io: file, filename: "call-recording-#{call.id}.ogg", content_type: file.content_type.presence || 'audio/ogg')
+      if call.recording.attached?
+        # A duplicate webhook stored the recording first
+        blob.purge_later
+      else
+        call.recording.attach(blob)
+      end
     end
   end
 

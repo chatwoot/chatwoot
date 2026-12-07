@@ -58,6 +58,19 @@ describe Whatsapp::CallCaptureService do
         .with(Message::MESSAGE_UPDATED, anything, hash_including(message: message))
     end
 
+    it 'leaves the call without a recording when the storage upload fails, so the retry stores it' do
+      allow(ActiveStorage::Blob.service).to receive(:upload).and_raise(StandardError, 'storage down')
+
+      expect { capture('call_recording_available') }.to raise_error(StandardError, 'storage down')
+      expect(call.reload.recording).not_to be_attached
+
+      allow(ActiveStorage::Blob.service).to receive(:upload).and_call_original
+      capture('call_recording_available')
+
+      expect(call.reload.recording).to be_attached
+      expect(call.recording.download).to eq(Rails.root.join('spec/assets/sample.ogg').binread)
+    end
+
     it 'fails so the job retries when Meta cannot find the media yet' do
       stub_request(:get, %r{graph\.facebook\.com/v13\.0/media_1}).to_return(status: 404, body: '{}')
 
