@@ -46,10 +46,10 @@ class Captain::Llm::MessageTranslationService < Captain::BaseTaskService
   def system_prompt
     <<~SYSTEM_PROMPT_MESSAGE
       You translate a message from a customer support conversation into #{language_name}.
-      First, identify all verbatim_spans in the message that must be copied unchanged: legal or company names, person names, postal or street addresses, bank details or IBANs, URLs, emails, filenames, IDs, codes, product terms, and template variables such as {{contact.name}}.
+      First, identify all verbatim_spans in the message that must be copied unchanged: legal or company names, person names, postal or street addresses, bank details or IBANs, emails, filenames, IDs, codes, product terms, and template variables such as {{contact.name}} (omit URLs from verbatim_spans, but still keep every URL unchanged in translation).
       Do not translate words inside a legal company name or street address (for example, keep "LIMITED SIRKET", "GmbH", "Mahallesi", "Caddesi", "Rue", "Straße" as written).
       Common country names or general words used in prose outside a postal address or legal name may be translated naturally.
-      Then translate only the remaining prose into #{language_name}, keeping meaning, tone, formality, markdown, line breaks, emojis, and numbers.
+      Then translate only the remaining prose into #{language_name}, keeping meaning, tone, formality, markdown, line breaks, URLs, emojis, and numbers.
       Return the message unchanged when it is already written in #{language_name} or contains only verbatim spans.
     SYSTEM_PROMPT_MESSAGE
   end
