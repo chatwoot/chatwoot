@@ -8,12 +8,12 @@ class DataExports::Conversations::Filters
   end
 
   def validate!
-    raise ArgumentError, 'Expected a conversation filter object.' unless @filters.is_a?(Hash)
+    raise DataExports::InvalidOptions, 'Expected a conversation filter object.' unless @filters.is_a?(Hash)
 
     @filters.each do |key, values|
       next if valid_filter?(key, values)
 
-      raise ArgumentError, "Invalid conversation filter: #{key}."
+      raise DataExports::InvalidOptions, "Invalid conversation filter: #{key}."
     end
   end
 
