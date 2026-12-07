@@ -111,6 +111,7 @@ en:
   errors:
     installation_config:
       invalid_dpa_signing_url: 'DPA Signing URL must be an HTTPS link to %{host}.'
+      invalid_billing_help: 'Billing Help must be a JSON object of markdown by locale, e.g. {"en": "..."}.'
     bandwidth:
       token_request_failed: "Unable to reach Bandwidth authentication. Please try again later."
       invalid_configuration: 'Provide a valid Bandwidth account ID, application ID, client ID, and client secret.'
