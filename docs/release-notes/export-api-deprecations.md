@@ -1,4 +1,12 @@
-# Export API deprecations
+# Export storage and API changes
+
+## Private storage for export files
+
+Contact and conversation exports require private Active Storage. On self-hosted installations, new contact exports fail at publication if the configured service or any of its mirrors has `public: true`. Previously completed contact exports on a public service appear unavailable in **Settings → Data → Exports**, and their download endpoint returns HTTP 404.
+
+Before upgrading, configure private storage for new exports, including every mirror. Changing the default service only affects new files. To keep existing, unexpired exports downloadable, make their current storage private or migrate their blobs to a private service. You can also create a fresh export on the private service.
+
+## Deprecated API endpoints
 
 The release that introduces conversation exports deprecates two endpoints. Both remain available throughout that release. Update integrations before the following feature release.
 
