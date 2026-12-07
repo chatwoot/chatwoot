@@ -1,4 +1,6 @@
 require 'rails_helper'
+require 'active_storage/service/mirror_service'
+require 'active_storage/service/s3_service'
 
 RSpec.describe DataExports::CleanupJob do
   let(:account) { create(:account) }
@@ -35,5 +37,28 @@ RSpec.describe DataExports::CleanupJob do
     expect { export.destroy! }.to have_enqueued_job(described_class).with(id)
     described_class.perform_now(id)
     expect { staging.download(prefix, :conversations) }.to raise_error(ActiveStorage::FileNotFoundError)
+  end
+
+  it 'keeps cleanup and expiry retryable while S3 still lists a transcript fragment' do
+    export.update!(status: :completed, completed_at: 31.days.ago)
+    key = "#{staging.new_prefix(batch)}messages.jsonl"
+    s3 = ActiveStorage::Service::S3Service.new(bucket: 'test-exports', region: 'us-east-1', stub_responses: true)
+    mirror = ActiveStorage::Service::MirrorService.new(primary: s3, mirrors: [ActiveStorage::Blob.service])
+    allow(ActiveStorage::Blob).to receive(:service).and_return(mirror)
+    client = s3.bucket.client
+    client.stub_responses(:list_objects_v2, contents: [{ key: key }])
+    client.stub_responses(:delete_objects, errors: [{ key: key, code: 'AccessDenied' }])
+
+    expect { described_class.perform_now(export.id, run_id) }.to raise_error(IOError, /staged export files/)
+    expect(DataExportBatch.exists?(batch.id)).to be(true)
+    expect { DataExports::ExpireJob.perform_now(export.id) }.to raise_error(IOError, /staged export files/)
+    expect(export.reload.artifacts_expired_at).to be_nil
+
+    client.stub_responses(:delete_objects, deleted: [{ key: key }])
+    client.stub_responses(:list_objects_v2, { contents: [{ key: key }] }, { contents: [] })
+    described_class.perform_now(export.id, run_id)
+    DataExports::ExpireJob.perform_now(export.id)
+    expect(DataExportBatch.exists?(batch.id)).to be(false)
+    expect(export.reload.artifacts_expired_at).to be_present
   end
 end
