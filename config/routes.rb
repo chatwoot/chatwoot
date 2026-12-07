@@ -303,6 +303,7 @@ Rails.application.routes.draw do
             post :retry, on: :member
             member do
               get :download
+              post :rerun
             end
           end
           resources :data_imports, only: [:index, :show, :create] do
@@ -628,6 +629,7 @@ Rails.application.routes.draw do
               get :labels
               get :teams
               get :conversations
+              get :conversations_summary
               get :conversation_traffic
               get :drilldown
               get :bot_metrics

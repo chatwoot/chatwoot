@@ -4217,6 +4217,69 @@
         }
       }
     },
+    "/api/v1/accounts/{account_id}/data_exports/{id}/rerun": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Contacts"
+        ],
+        "operationId": "dataExportRerun",
+        "summary": "Run a previous contact export again",
+        "deprecated": true,
+        "description": "Creates a new contact export using the saved selection. Migrate to POST /api/v1/accounts/{account_id}/data_exports with the previous entry's export_options.",
+        "security": [
+          {
+            "userBearerAuth": []
+          },
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Newly created export.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_export"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contact export permission required."
+          },
+          "404": {
+            "description": "Export unavailable in this account."
+          },
+          "409": {
+            "description": "Both account export slots are occupied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_export_capacity_conflict"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The export is still running or its selection is invalid."
+          }
+        }
+      }
+    },
     "/api/v1/accounts/{account_id}/data_exports/{id}/download": {
       "parameters": [
         {
@@ -10258,6 +10321,72 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v2/accounts/{account_id}/reports/conversations_summary": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "operationId": "downloadConversationSummary",
+        "summary": "Download aggregate conversation metrics as CSV",
+        "deprecated": true,
+        "description": "Use GET /api/v2/accounts/{account_id}/reports/summary with type=account for the aggregate metrics in JSON.",
+        "security": [
+          {
+            "userBearerAuth": []
+          },
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "since",
+            "required": true,
+            "description": "Start of the reporting period in Unix seconds.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "until",
+            "required": true,
+            "description": "End of the reporting period in Unix seconds.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "business_hours",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV attachment with one account summary row for the period.",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication or reports permission required."
           }
         }
       }
@@ -18503,6 +18632,11 @@
           },
           "downloadable": {
             "type": "boolean"
+          },
+          "can_rerun": {
+            "type": "boolean",
+            "deprecated": true,
+            "description": "Whether the legacy contact rerun endpoint can start a new export from this entry."
           },
           "file_format": {
             "type": "string",

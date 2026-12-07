@@ -322,6 +322,16 @@
         type: integer
   post:
     $ref: ./application/data_exports/retry.yml
+/api/v1/accounts/{account_id}/data_exports/{id}/rerun:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+  post:
+    $ref: ./application/data_exports/rerun.yml
 /api/v1/accounts/{account_id}/data_exports/{id}/download:
   parameters:
     - $ref: '#/components/parameters/account_id'
@@ -708,6 +718,12 @@
       description: The timestamp from where report should stop.
   get:
     $ref: './application/reports/summary.yml'
+
+/api/v2/accounts/{account_id}/reports/conversations_summary:
+  parameters:
+    - $ref: '#/components/parameters/account_id'
+  get:
+    $ref: ./application/reports/conversations_summary.yml
 
 # Conversation metrics for account
 /api/v2/accounts/{account_id}/reports/conversations:

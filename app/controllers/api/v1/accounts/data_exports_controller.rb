@@ -5,7 +5,7 @@ class Api::V1::Accounts::DataExportsController < Api::V1::Accounts::BaseControll
 
   wrap_parameters format: []
 
-  before_action :set_data_export, only: [:show, :download, :retry]
+  before_action :set_data_export, only: [:show, :download, :rerun, :retry]
   before_action :check_authorization
 
   rescue_from DataExports::InvalidOptions, with: :invalid_export
@@ -41,6 +41,22 @@ class Api::V1::Accounts::DataExportsController < Api::V1::Accounts::BaseControll
     render :show
   rescue DataExports::Admission::RetryUnavailable
     render json: { code: 'export_retry_unavailable' }, status: :conflict
+  end
+
+  def rerun
+    previous = @data_export
+
+    Current.account.with_lock do
+      previous.lock!
+      if previous.pending? || previous.processing?
+        raise DataExports::InvalidOptions, 'This export is still running.' unless previous.stalled?
+
+        previous.update!(status: :failed, completed_at: Time.current, active_run_id: nil,
+                         error_message: 'The stalled export was replaced by a new export.')
+      end
+      @data_export = creation_service(previous.export_options, 'contacts').perform
+    end
+    render :show
   end
 
   def download

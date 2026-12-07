@@ -62,6 +62,29 @@ RSpec.describe 'Reports API', type: :request do
     end
   end
 
+  describe 'GET /api/v2/accounts/:account_id/reports/conversations_summary (deprecated)' do
+    let(:url) { "/api/v2/accounts/#{account.id}/reports/conversations_summary" }
+    let(:period) { { since: start_of_today, until: end_of_today } }
+
+    it 'returns the period and account-wide totals in the released CSV layout' do
+      get url, params: period, headers: admin.create_new_auth_token
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq('text/csv')
+      expect(response.headers['Content-Disposition']).to eq('attachment; filename=conversations_summary_report.csv')
+      rows = CSV.parse(response.body, skip_blanks: true)
+      expect(rows.first).to eq(["Reporting period #{Time.zone.today} to #{Time.zone.today}"])
+      expect(rows.second).to eq(['Conversations', 'Messages received', 'Messages sent', 'Avg first response time',
+                                 'Avg resolution time', 'Resolution count', 'Avg customer waiting time'])
+      expect(rows.third).to eq(%w[10 0 0 N/A N/A 0 N/A])
+    end
+
+    it 'requires reports permission' do
+      get url, params: period, headers: agent.create_new_auth_token
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
+
   describe 'GET /api/v2/accounts/:account_id/reports/conversations' do
     context 'when it is an authenticated user' do
       it 'return conversation metrics in account level' do
