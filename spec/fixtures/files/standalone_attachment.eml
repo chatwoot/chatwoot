@@ -1,0 +1,15 @@
+Date: Mon, 30 Nov 2026 14:42:00 +0100
+From: orders@example.com
+To: care@example.com
+Message-ID: <standalone-attachment@example.com>
+Subject: Purchase order
+MIME-Version: 1.0
+Content-Type: application/pdf;
+ name="=?utf-8?Q?K=C3=B8bsordre=5F?=
+ =?utf-8?Q?1001=2EPDF?="
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBv
+Ymo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlw
+ZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgMjAwIDIwMF0+PmVuZG9iagp0cmFpbGVy
+PDwvUm9vdCAxIDAgUj4+CiUlRU9GCg==

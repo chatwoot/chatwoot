@@ -678,6 +678,7 @@ RSpec.describe ReplyMailbox do
       let(:only_text) { create_inbound_email_from_fixture('only_text.eml') }
       let(:only_html) { create_inbound_email_from_fixture('only_html.eml') }
       let(:only_attachments) { create_inbound_email_from_fixture('only_attachments.eml') }
+      let(:standalone_attachment) { create_inbound_email_from_fixture('standalone_attachment.eml') }
       let(:html_and_attachments) { create_inbound_email_from_fixture('html_and_attachments.eml') }
       let(:described_subject) { described_class.receive support_mail }
 
@@ -731,6 +732,16 @@ RSpec.describe ReplyMailbox do
         expect(conversation.messages.last.content).to be_nil
         expect(conversation.messages.last.attachments.count).to eq(1)
         expect(conversation.messages.last.content_attributes['email']['subject']).to eq('only attachments')
+      end
+
+      it 'Considers a mail whose whole body is a file' do
+        described_class.receive standalone_attachment
+
+        last_message = conversation.messages.last
+        expect(conversation.inbox.id).to eq(channel_email.inbox.id)
+        expect(last_message.content).to be_nil
+        expect(last_message.attachments.map { |attachment| attachment.file.filename.to_s }).to eq(['Købsordre_1001.PDF'])
+        expect(last_message.attachments.first.file.download).to start_with('%PDF-')
       end
 
       it 'Considers html and attachments' do
