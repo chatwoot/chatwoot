@@ -594,13 +594,12 @@ describe Whatsapp::Providers::WhatsappCloudService do
         it 'refreshes the inbox cache once after a switch' do
           whatsapp_channel.record_webhook_messaging_account('987654321')
           stub_phone_numbers('test_key', [%w[123456789]])
-          account = whatsapp_channel.account
-          allow(whatsapp_channel).to receive(:account).and_return(account)
-          allow(account).to receive(:update_cache_key)
+          allow(Redis::Alfred).to receive(:setex).and_call_original
 
           subject.sync_templates
 
-          expect(account).to have_received(:update_cache_key).with('inbox').once
+          expect(Redis::Alfred).to have_received(:setex)
+            .with("idb-cache-key-account-#{whatsapp_channel.account_id}-inbox", anything, anything).once
         end
 
         it 'checks the recorded account with both the business management token and the api key' do

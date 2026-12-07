@@ -165,7 +165,8 @@ class Channel::Whatsapp < ApplicationRecord
       provider_config['business_account_id'] = provider_config.delete('webhook_messaging_account_id')
       # Templates belong to the Messaging account, so the old account's can no longer be sent.
       self.message_templates = {}
-      save!(validate: false)
+      # Skip the inbox touch: its cache refresh would share a second with the caller's and hide the new templates.
+      Inbox.no_touching { save!(validate: false) }
       Rails.logger.info("[WHATSAPP] Business account switched for account #{account_id} inbox #{inbox&.id}: " \
                         "#{replacing} -> #{messaging_account_id}")
       true
