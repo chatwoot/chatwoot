@@ -39,21 +39,17 @@ class DataExports::Conversations::FileWriter
     CSVSafe.new(io) << values.fetch_values(*columns).map { |value| value.is_a?(Array) ? JSON.generate(value) : value }
   end
 
-  def write
+  def write(fragments:)
+    extension = @options.fetch('include_message_history') ? 'zip' : 'csv'
+    name = "conversations-v1-#{@export.id}.#{extension}"
     Dir.mktmpdir('conversation-export') do |dir|
-      csv = File.join(dir, FILES.fetch(:conversations))
-      File.open(csv, 'wb') do |io|
-        io.write("\uFEFF")
-        CSVSafe.new(io) << csv_headers
-        yield(:conversations, io)
+      path = File.join(dir, name)
+      if extension == 'zip'
+        write_archive(path, fragments)
+      else
+        File.open(path, 'wb') { |io| write_csv(io, fragments) }
       end
-      return deliver(csv, 'csv') { |*args| yield(:publish, *args) } unless @options.fetch('include_message_history')
-
-      messages = File.join(dir, FILES.fetch(:messages))
-      File.open(messages, 'wb') { |io| yield(:messages, io) }
-      counts = { conversations: CSV.foreach(csv, headers: true).count, messages: File.foreach(messages).count }
-      archive = archive_files(dir, counts)
-      deliver(archive, 'zip') { |*args| yield(:publish, *args) }
+      File.open(path, 'rb') { |io| yield io, name, extension == 'zip' ? 'application/zip' : 'text/csv' }
     end
   end
 
@@ -63,23 +59,30 @@ class DataExports::Conversations::FileWriter
     CSV_HEADERS.fetch_values(*@options.fetch('columns'))
   end
 
-  def deliver(path, extension)
-    File.open(path, 'rb') do |file|
-      yield file, "conversations-v1-#{@export.id}.#{extension}", extension == 'zip' ? 'application/zip' : 'text/csv'
+  def write_csv(io, fragments)
+    io.write("\uFEFF")
+    CSVSafe.new(io) << csv_headers
+    fragments.call(:conversations) { |chunk| io.write(chunk) }
+  end
+
+  def write_archive(path, fragments)
+    Zip::OutputStream.open(path) do |zip|
+      zip.put_next_entry(FILES.fetch(:conversations))
+      write_csv(zip, fragments)
+      zip.put_next_entry(FILES.fetch(:messages))
+      messages = 0
+      fragments.call(:messages) do |chunk|
+        zip.write(chunk)
+        messages += chunk.count("\n")
+      end
+      zip.put_next_entry('manifest.json')
+      zip.write(JSON.generate(manifest(messages)))
     end
   end
 
-  def archive_files(dir, counts)
-    path = File.join(dir, 'export.zip')
-    Zip::OutputStream.open(path) do |zip|
-      FILES.each_value do |name|
-        zip.put_next_entry(name)
-        File.open(File.join(dir, name), 'rb') { |source| IO.copy_stream(source, zip) }
-      end
-      zip.put_next_entry('manifest.json')
-      zip.write(JSON.generate(schema_version: 1, export_id: @export.id, account_id: @export.account_id, generated_at: Time.current.utc.iso8601(6),
-                              conversation_columns: @options.fetch('columns'), conversation_headers: csv_headers, files: FILES, counts: counts))
-    end
-    path
+  def manifest(message_count)
+    { schema_version: 1, export_id: @export.id, account_id: @export.account_id, generated_at: Time.current.utc.iso8601(6),
+      conversation_columns: @options.fetch('columns'), conversation_headers: csv_headers, files: FILES,
+      counts: { conversations: @export.processed_records, messages: message_count } }
   end
 end
