@@ -8,7 +8,7 @@ class Api::V1::Accounts::DataExportsController < Api::V1::Accounts::BaseControll
   before_action :set_data_export, only: [:show, :download, :rerun, :retry]
   before_action :check_authorization
 
-  rescue_from ArgumentError, with: :invalid_export
+  rescue_from DataExports::InvalidOptions, with: :invalid_export
 
   def index
     history = export_history
@@ -45,12 +45,12 @@ class Api::V1::Accounts::DataExportsController < Api::V1::Accounts::BaseControll
 
   def rerun
     previous = @data_export
-    raise ArgumentError, 'Run again is available for contact exports only.' unless previous.data_type == 'contacts'
+    raise DataExports::InvalidOptions, 'Run again is available for contact exports only.' unless previous.data_type == 'contacts'
 
     Current.account.with_lock do
       previous.lock!
       if previous.pending? || previous.processing?
-        raise ArgumentError, 'This export is still running.' unless previous.stalled?
+        raise DataExports::InvalidOptions, 'This export is still running.' unless previous.stalled?
 
         previous.update!(status: :failed, completed_at: Time.current, active_run_id: nil,
                          error_message: 'The stalled export was replaced by a new export.')
@@ -74,7 +74,7 @@ class Api::V1::Accounts::DataExportsController < Api::V1::Accounts::BaseControll
     history = policy_scope(Current.account.data_exports)
     return history unless params.key?(:status)
 
-    raise ArgumentError, 'Unsupported export status filter.' unless params[:status] == 'active'
+    raise DataExports::InvalidOptions, 'Unsupported export status filter.' unless params[:status] == 'active'
 
     @capacity = DataExports::Admission.new(Current.account).capacity
     history.active
@@ -82,7 +82,7 @@ class Api::V1::Accounts::DataExportsController < Api::V1::Accounts::BaseControll
 
   def before_id
     cursor = Integer(params[:before_id], 10, exception: false)
-    raise ArgumentError, 'before_id must be a positive export ID.' unless cursor&.positive?
+    raise DataExports::InvalidOptions, 'before_id must be a positive export ID.' unless cursor&.positive?
 
     cursor
   end

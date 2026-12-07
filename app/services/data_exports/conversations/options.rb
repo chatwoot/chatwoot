@@ -17,9 +17,11 @@ class DataExports::Conversations::Options
   end
 
   def validate!
-    raise ArgumentError, 'Unsupported conversation export options.' unless (@options.keys - KEYS).empty? && @options['data_type'] == 'conversations'
-    raise ArgumentError, 'Invalid message history setting.' unless [true, false].include?(include_message_history?)
-    raise ArgumentError, 'Invalid conversation columns.' unless valid_columns?
+    unless (@options.keys - KEYS).empty? && @options['data_type'] == 'conversations'
+      raise DataExports::InvalidOptions, 'Unsupported conversation export options.'
+    end
+    raise DataExports::InvalidOptions, 'Invalid message history setting.' unless [true, false].include?(include_message_history?)
+    raise DataExports::InvalidOptions, 'Invalid conversation columns.' unless valid_columns?
 
     DataExports::Conversations::Filters.new(account, filters).validate!
     self
