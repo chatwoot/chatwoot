@@ -121,11 +121,6 @@ module Enterprise::Account
 
   private
 
-  def enable_default_features
-    super
-    enable_features('captain_integration') if ChatwootApp.self_hosted_paid?
-  end
-
   def sync_assignment_features
     if feature_enabled?('assignment_v2')
       # Enable advanced_assignment for Business/Enterprise plans
