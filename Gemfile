@@ -5,7 +5,7 @@ ruby '3.4.13'
 ##-- base gems for rails --##
 
 gem 'rack-cors', '2.0.0', require: 'rack/cors'
-gem 'rails', '8.0.5.2'
+gem 'rails', '8.1.0'
 gem 'sprockets-rails', '~> 3.5'
 
 # Reduces boot times through caching; required in config/boot.rb
@@ -42,7 +42,7 @@ gem 'json_refs'
 # Rack middleware for blocking & throttling abusive requests
 gem 'rack-attack', '>= 6.7.0'
 # a utility tool for streaming, flexible and safe downloading of remote files
-gem 'down'
+gem 'down', '>= 5.4.1'
 # SSRF-safe URL fetching
 gem 'ssrf_filter', '~> 1.5'
 # authentication type to fetch and send mail over oauth2.0
@@ -56,7 +56,7 @@ gem 'csv-safe'
 gem 'aws-sdk-s3', require: false
 gem 'aws-sdk-sesv2', require: false
 gem 'azure-blob', require: false
-gem 'google-cloud-storage', '>= 1.48.0', require: false
+gem 'google-cloud-storage', '>= 1.53.0', require: false
 gem 'image_processing'
 # Rails 8.0.5.1+ requires the API that blocks untrusted libvips operations.
 gem 'ruby-vips', '~> 2.2', '>= 2.2.1', require: false
@@ -88,7 +88,7 @@ gem 'barnes'
 gem 'devise', '>= 4.9.4'
 # 2.2.3 requires Devise 5; Chatwoot remains on Devise 4 for this upgrade stack.
 gem 'devise-secure_password', '2.2.1'
-gem 'devise_token_auth', '>= 1.2.3'
+gem 'devise_token_auth', '>= 1.2.6'
 gem 'rails-i18n', '~> 8.0.2'
 # two-factor authentication
 gem 'devise-two-factor', '>= 5.0.0'
@@ -112,22 +112,22 @@ gem 'twilio-ruby'
 # gem 'twitty', git: 'https://github.com/chatwoot/twitty'
 gem 'twitty', '~> 0.1.5'
 # facebook client
-gem 'koala'
+gem 'koala', '>= 3.5.0'
 # slack client
 gem 'slack-ruby-client', '~> 2.7.0'
 # for dialogflow integrations
-gem 'google-cloud-dialogflow-v2', '>= 0.24.0'
+gem 'google-cloud-dialogflow-v2', '>= 0.32.0'
 gem 'grpc'
 # Translate integrations
 # 'google-cloud-translate' gem depends on faraday 2.0 version
 # this dependency breaks the slack-ruby-client gem
-gem 'google-cloud-translate-v3', '>= 0.7.0'
+gem 'google-cloud-translate-v3', '>= 0.11.0'
 
 ##-- apm and error monitoring ---#
 # loaded only when environment variables are set.
 # ref application.rb
 gem 'datadog', '~> 2.0', require: false
-gem 'elastic-apm', require: false
+gem 'elastic-apm', '>= 4.7.0', require: false
 gem 'newrelic_rpm', require: false
 gem 'newrelic-sidekiq-metrics', '>= 1.6.2', require: false
 gem 'scout_apm', require: false
@@ -145,7 +145,7 @@ gem 'sidekiq_alive'
 gem 'speedshop-cloudwatch', '~> 0.2.1', require: false
 
 ##-- Push notification service --##
-gem 'fcm'
+gem 'fcm', '>= 2.0.0'
 # APNs VoIP pushes that ring iPhones through CallKit
 gem 'apnotic', '~> 1.8'
 gem 'web-push', '>= 3.0.1'
@@ -243,14 +243,14 @@ group :development do
   # Should install the associated chrome extension to view query logs
   gem 'meta_request', '>= 0.8.3'
 
-  gem 'tidewave'
+  gem 'tidewave', '>= 0.3.0'
 end
 
 group :test do
   # fast cleaning of database
   gem 'database_cleaner'
   # mock http calls
-  gem 'webmock'
+  gem 'webmock', '>= 3.24.0'
   # test profiling
   gem 'test-prof'
   gem 'simplecov_json_formatter', require: false
