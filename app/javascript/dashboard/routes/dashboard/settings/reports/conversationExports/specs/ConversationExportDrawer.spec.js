@@ -271,6 +271,22 @@ describe('Conversation export drawer', () => {
     wrapper.unmount();
   });
 
+  it('offers a separate retry for filter choices while keeping the selection', async () => {
+    const preview = vi.fn().mockResolvedValue({ rows: [] });
+    const wrapper = mountDrawer(preview, { choicesError: true });
+    await wrapper.get('input[type="checkbox"]').setValue(true);
+    const alert = wrapper.get('[role="alert"]');
+    expect(alert.text()).toContain('CONVERSATION_EXPORT.CHOICES_ERROR');
+    await alert.get('button').trigger('click');
+    expect(wrapper.emitted('retryChoices')).toHaveLength(1);
+    expect(wrapper.emitted('refresh')).toBeUndefined();
+
+    await wrapper.setProps({ choicesError: false });
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false);
+    expect(wrapper.get('input[type="checkbox"]').element.checked).toBe(true);
+    wrapper.unmount();
+  });
+
   it('supports empty and failed previews without requesting a file', async () => {
     const wrapper = mountDrawer(
       vi.fn().mockRejectedValueOnce(new Error()).mockResolvedValue({ rows: [] })

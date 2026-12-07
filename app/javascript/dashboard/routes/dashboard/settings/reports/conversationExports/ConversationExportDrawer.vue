@@ -24,12 +24,13 @@ const props = defineProps({
   preview: { type: Function, required: true },
   activity: { type: Object, default: null },
   activityError: { type: Boolean, default: false },
+  choicesError: { type: Boolean, default: false },
   submitting: { type: Boolean, default: false },
   error: { type: String, default: '' },
   historyRoute: { type: Object, required: true },
   entryRoute: { type: Function, required: true },
 });
-const emit = defineEmits(['close', 'submit', 'refresh']);
+const emit = defineEmits(['close', 'submit', 'refresh', 'retryChoices']);
 const { columnLabels } = useExportLabels();
 const panel = ref(null);
 const filtersPanel = ref(null);
@@ -113,6 +114,15 @@ onMounted(() => panel.value.open());
     @close="emit('close')"
   >
     <div class="flex flex-col gap-5">
+      <Banner
+        v-if="choicesError"
+        role="alert"
+        color="ruby"
+        :action-label="$t('DATA_EXPORTS.RETRY')"
+        @action="emit('retryChoices')"
+      >
+        {{ $t('CONVERSATION_EXPORT.CHOICES_ERROR') }}
+      </Banner>
       <ExportFilters ref="filtersPanel" v-model="draft" :options="options" />
       <section class="flex flex-col gap-2">
         <div class="border rounded-xl border-n-weak">
