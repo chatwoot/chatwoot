@@ -630,6 +630,22 @@ RSpec.describe 'Public Articles API', type: :request do
     end
   end
 
+  describe 'article links' do
+    it 'keeps links followed when self-hosted' do
+      allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(false)
+      portal.update!(custom_domain: nil)
+      article.update!(content: 'Read the [partner offer](https://partner.example.test/offer).')
+
+      with_modified_env(HELPCENTER_URL: 'http://help.example.test') do
+        host! 'help.example.test'
+        get "/hc/#{portal.slug}/articles/#{article.slug}"
+      end
+
+      expect(response).to have_http_status(:success)
+      expect(Nokogiri::HTML5(response.body).at_css('a[href="https://partner.example.test/offer"]')['rel']).to be_nil
+    end
+  end
+
   describe 'GET /public/api/v1/portals/:slug/articles/:slug.md (markdown)' do
     it 'serves the raw article markdown for a published article' do
       get "/hc/#{portal.slug}/articles/#{article.slug}.md"

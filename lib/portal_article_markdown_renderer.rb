@@ -17,6 +17,12 @@ class PortalArticleMarkdownRenderer < CommonMarker::HtmlRenderer
   TABLE_CELL_MIN_WIDTH_PX = 50
   COLWIDTHS_COMMENT = /<!--cw-colwidths:([\d,]+)-->/
 
+  # When followed_hosts is given, links to any other host get rel="nofollow ugc".
+  def initialize(followed_hosts: nil)
+    super()
+    @followed_hosts = followed_hosts
+  end
+
   # The article editor serializes column widths as a `<!--cw-colwidths:...-->` HTML
   # comment immediately before each resized table. Capture it (emitting nothing) so the
   # next `table` can size itself; any other raw HTML keeps its default rendering.
@@ -55,8 +61,11 @@ class PortalArticleMarkdownRenderer < CommonMarker::HtmlRenderer
   def link(node)
     return if surrounded_by_empty_lines?(node) && render_embedded_content(node)
 
-    # If it's not a supported embed link, render normally
-    super
+    return super unless nofollow?(node.url)
+
+    out('<a href="', sanitized_href(node.url), '" rel="nofollow ugc"')
+    out(' title="', escape_html(node.title), '"') if node.title.present?
+    out('>', :children, '</a>')
   end
 
   def image(node)
@@ -72,6 +81,15 @@ class PortalArticleMarkdownRenderer < CommonMarker::HtmlRenderer
   end
 
   private
+
+  def nofollow?(url)
+    return false if @followed_hosts.nil?
+
+    host = URI.parse(url).host
+    host.present? && @followed_hosts.exclude?(host)
+  rescue URI::InvalidURIError
+    true
+  end
 
   def sized_widths?(widths)
     widths.is_a?(Array) && widths.any? { |w| w.to_i.positive? }
