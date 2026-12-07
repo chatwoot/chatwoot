@@ -18,7 +18,7 @@ class DataExports::Conversations::PageMessages
 
     messages = @scope.where(conversation_id: conversation_id).preload(*ASSOCIATIONS)
     after = [Time.iso8601(cursor.fetch('created_at')), cursor.fetch('id')] if cursor.key?('id')
-    DataExports::Conversations::RecordCursor.each_page(messages, size: FETCH_SIZE, order: :asc, after: after) do |batch|
+    DataExports::Conversations::RecordCursor.each_page(messages, size: FETCH_SIZE, after: after) do |batch|
       batch.each(&)
     end
   end

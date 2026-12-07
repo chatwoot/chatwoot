@@ -47,7 +47,8 @@ RSpec.describe DataExports::ConversationsJob do
     expect(export.reload).to have_attributes(status: 'completed', total_records: 1, processed_records: 1)
     export.export_file.open do |file|
       Zip::File.open(file.path) do |zip|
-        expect(zip.read('conversations.csv').lines.size).to eq(2)
+        csv = CSV.parse(zip.read('conversations.csv').b.delete_prefix("\uFEFF".b), headers: true)
+        expect(csv['conversation.display_id']).to eq([thread.display_id.to_s])
         transcript = zip.read('messages.jsonl').lines.map { |line| JSON.parse(line) }
         expect(transcript.pluck('message_id')).to eq(messages.map(&:id))
         expect(transcript.pluck('conversation_display_id').uniq).to eq([thread.display_id])
@@ -88,8 +89,7 @@ RSpec.describe DataExports::ConversationsJob do
 
     it 'preserves the order across groups and adjusts the final total when a selected conversation disappears' do
       stub_const('DataExports::Conversations::BatchSelection::GROUP_SIZE', 1)
-      time = 2.days.ago
-      conversations = Array.new(3) { create(:conversation, account: account, created_at: time) }
+      conversations = (1..3).map { |offset| create(:conversation, account: account, created_at: offset.days.ago) }
       described_class.perform_now(export, run_id)
       conversations.second.destroy!
       clear_enqueued_jobs
@@ -110,7 +110,7 @@ RSpec.describe DataExports::ConversationsJob do
       described_class.perform_now(export, old_run)
       perform_enqueued_jobs(only: described_class) { described_class.perform_later(export, export.reload.active_run_id) }
       expect(export.reload).to have_attributes(status: 'completed', processed_records: 0, total_records: 0)
-      expect(export.export_file.download).to eq("\uFEFFconversation_display_id,status\n".b)
+      expect(export.export_file.download).to eq("\uFEFFconversation.display_id,conversation.status\n".b)
     end
   end
 end
