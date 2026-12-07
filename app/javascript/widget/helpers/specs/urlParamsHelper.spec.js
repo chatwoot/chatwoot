@@ -49,6 +49,22 @@ describe('#buildPopoutURL', () => {
       'https://chatwoot.com/widget?cw_conversation=random-jwt-token&website_token=random-website-token&locale=ar'
     );
   });
+
+  it.each([
+    // eslint-disable-next-line no-script-url
+    'javascript://x/base',
+    'data:text/html,hello',
+    'ftp://chatwoot.com',
+  ])('throws for the non-http origin %s', origin => {
+    expect(() =>
+      buildPopoutURL({
+        origin,
+        conversationCookie: 'random-jwt-token',
+        websiteToken: 'random-website-token',
+        locale: 'ar',
+      })
+    ).toThrow();
+  });
 });
 
 describe('#getArticleViewerURL', () => {
