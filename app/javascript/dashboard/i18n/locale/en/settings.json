@@ -616,7 +616,10 @@
     "TABLE": {
       "EXPORTED": "Exported",
       "COUNT": "Showing {count} export | Showing {count} exports"
-    }
+    },
+    "CANCEL": "Cancel",
+    "MOVE_UP": "Move {column} up",
+    "MOVE_DOWN": "Move {column} down"
   },
   "CAPTAIN_SETTINGS": {
     "TITLE": "Captain Settings",

@@ -30,6 +30,16 @@ RSpec.describe DataExports::CleanupJob do
     end
   end
 
+  it 'reaps an upload that finished after the terminal cleanup removed its batch row' do
+    prefix = staging.new_prefix(batch)
+    export.update!(status: :failed, completed_at: Time.current)
+    expect { described_class.perform_now(export.id, run_id) }.to have_enqueued_job(described_class).with(export.id, run_id, final_pass: true)
+    staging.upload(prefix, :messages, StringIO.new('late fragment'))
+
+    expect { described_class.perform_now(export.id, run_id, final_pass: true) }.not_to have_enqueued_job(described_class)
+    expect { staging.download(prefix, :messages) }.to raise_error(ActiveStorage::FileNotFoundError)
+  end
+
   it 'cleans up private files left by a destroyed account export' do
     prefix = staging.new_prefix(batch)
     staging.upload(prefix, :conversations, StringIO.new('1,open'))
