@@ -131,7 +131,8 @@ export const applyRoleFilter = (
 
   // Check participating conversation management permission
   if (permissions.includes('conversation_participating_manage')) {
-    return isAssignedToUser;
+    const participantIds = conversation.meta.participant_ids || [];
+    return isAssignedToUser || participantIds.includes(currentUserId);
   }
 
   return false;

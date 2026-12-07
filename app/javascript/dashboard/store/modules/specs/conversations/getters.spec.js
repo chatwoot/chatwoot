@@ -228,6 +228,48 @@ describe('#getters', () => {
       ]);
     });
   });
+  describe('#getAllStatusChats', () => {
+    const participantConversations = [
+      {
+        id: 54,
+        inbox_id: 2,
+        status: 'open',
+        meta: { participant_ids: [1] },
+      },
+      {
+        id: 94,
+        inbox_id: 2,
+        status: 'open',
+        meta: { assignee: { id: 2 }, participant_ids: [1] },
+      },
+    ];
+
+    it('keeps conversations the server returned to a participating agent', () => {
+      const state = { allConversations: participantConversations };
+      const rootGetters = {
+        getCurrentUser: {
+          id: 1,
+          accounts: [
+            {
+              id: 1,
+              custom_role_id: 5,
+              permissions: ['conversation_participating_manage'],
+            },
+          ],
+        },
+        getCurrentAccountId: 1,
+      };
+
+      const result = getters.getAllStatusChats(
+        state,
+        {},
+        {},
+        rootGetters
+      )({ status: 'open' });
+
+      expect(result).toEqual(participantConversations);
+    });
+  });
   describe('#getParticipatingChats', () => {
     const conversationList = [
       { id: 1, inbox_id: 2, status: 1, meta: { assignee: { id: 1 } } },

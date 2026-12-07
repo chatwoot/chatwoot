@@ -200,6 +200,30 @@ describe('Conversation Helpers', () => {
           )
         ).toBe(false);
       });
+
+      it('returns true for conversations the user participates in', () => {
+        const participatingConversations = [
+          { meta: { assignee: null, participant_ids: [1] } },
+          { meta: { assignee: { id: 2 }, participant_ids: [3, 1] } },
+        ];
+
+        participatingConversations.forEach(conversation => {
+          expect(
+            applyRoleFilter(conversation, role, permissions, currentUserId)
+          ).toBe(true);
+        });
+      });
+
+      it('returns false when other users participate in the conversation', () => {
+        expect(
+          applyRoleFilter(
+            { meta: { assignee: { id: 2 }, participant_ids: [3] } },
+            role,
+            permissions,
+            currentUserId
+          )
+        ).toBe(false);
+      });
     });
 
     // Test for user with no relevant permissions
