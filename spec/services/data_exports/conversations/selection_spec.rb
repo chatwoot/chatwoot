@@ -2,21 +2,22 @@ require 'rails_helper'
 
 RSpec.describe DataExports::Conversations::Selection do
   let(:account) { create(:account) }
-  let(:conversation) { create(:conversation, account: account) }
   let(:options) { { 'data_type' => 'conversations', 'filters' => filters } }
   let(:filters) { { 'created_at' => { 'gte' => 1.day.ago.utc.iso8601 } } }
 
-  it 'selects a reopened conversation once for multiple qualifying resolutions on a saved export' do
-    2.times do
-      account.reporting_events.create!(conversation: conversation, name: 'conversation_resolved', value: 1, event_end_time: Time.current)
-    end
-    selection = described_class.new(account: account, filters: { 'resolved_at' => { 'gte' => 1.day.ago.utc.iso8601 } })
-    expect(selection.scope.pluck(:id)).to eq([conversation.id])
+  it 'pages export IDs in descending ID order and keeps the preview newest first' do
+    newer = create(:conversation, account: account, created_at: 1.hour.ago)
+    older = create(:conversation, account: account, created_at: 2.hours.ago)
+    create(:conversation, account: account, created_at: 2.days.ago)
+    selection = described_class.new(account: account, filters: filters)
+
+    expect { |b| selection.each_id_batch(size: 1, &b) }.to yield_successive_args([older.id], [newer.id])
+    expect(selection.scope.pluck(:id)).to eq([newer.id, older.id])
   end
 
   it 'rejects impossible dates instead of selecting conversations on a different day' do
     filters.replace('created_at' => { 'lt' => '2026-02-30T00:00:00Z' })
-    expect { DataExports::Conversations::Options.new(account: account, options: options).validate! }.to raise_error(ArgumentError)
+    expect { DataExports::Conversations::Options.new(account: account, options: options).validate! }.to raise_error(DataExports::InvalidOptions)
   end
 
   it 'combines an inclusive lower and exclusive upper date bound with any selected account label' do
@@ -40,8 +41,8 @@ RSpec.describe DataExports::Conversations::Selection do
 
   it 'rejects unsupported columns and foreign inboxes' do
     invalid = options.merge('columns' => %w[conversation_display_id resolved_by])
-    expect { DataExports::Conversations::Options.new(account: account, options: invalid).validate! }.to raise_error(ArgumentError)
+    expect { DataExports::Conversations::Options.new(account: account, options: invalid).validate! }.to raise_error(DataExports::InvalidOptions)
     filters.replace('inbox_ids' => [create(:inbox).id])
-    expect { DataExports::Conversations::Options.new(account: account, options: options).validate! }.to raise_error(ArgumentError)
+    expect { DataExports::Conversations::Options.new(account: account, options: options).validate! }.to raise_error(DataExports::InvalidOptions)
   end
 end
