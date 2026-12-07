@@ -141,6 +141,22 @@ describe('TagInput email lists', () => {
     expect(wrapper.find('input').element.value).toBe('');
   });
 
+  it('replaces an entire rejected multiline paste with the new recipients', async () => {
+    const wrapper = mountInput();
+    const input = wrapper.get('input');
+
+    await paste(wrapper, 'invalid\r\nold@example.com');
+    expect(wrapper.emitted('add')).toBeUndefined();
+    expect(input.element.value).toBe('invalid old@example.com');
+
+    input.element.select();
+    await paste(wrapper, 'first@example.com; second@example.co');
+
+    expect(wrapper.emitted('update:modelValue').at(-1)).toEqual([
+      ['first@example.com', 'second@example.co'],
+    ]);
+  });
+
   it('preserves text around the current paste selection', async () => {
     const wrapper = mountInput();
     const input = wrapper.find('input');

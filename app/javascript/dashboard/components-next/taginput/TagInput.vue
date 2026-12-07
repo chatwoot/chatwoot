@@ -214,7 +214,7 @@ const handlePaste = async event => {
   const { selectionStart, selectionEnd } = event.target;
   newTag.value =
     newTag.value.slice(0, selectionStart) +
-    pastedText +
+    pastedText.replace(/[\r\n]+/g, ' ') +
     newTag.value.slice(selectionEnd);
   await addTag();
 };
