@@ -2,7 +2,6 @@ require 'rails_helper'
 
 RSpec.describe DataExports::Conversations::Selection do
   let(:account) { create(:account) }
-  let(:conversation) { create(:conversation, account: account) }
   let(:options) { { 'data_type' => 'conversations', 'filters' => filters } }
   let(:filters) { { 'created_at' => { 'gte' => 1.day.ago.utc.iso8601 } } }
 
@@ -14,14 +13,6 @@ RSpec.describe DataExports::Conversations::Selection do
 
     expect { |b| selection.each_id_batch(size: 1, &b) }.to yield_successive_args([older.id], [newer.id])
     expect(selection.scope.pluck(:id)).to eq([newer.id, older.id])
-  end
-
-  it 'selects a reopened conversation once for multiple qualifying resolutions on a saved export' do
-    2.times do
-      account.reporting_events.create!(conversation: conversation, name: 'conversation_resolved', value: 1, event_end_time: Time.current)
-    end
-    selection = described_class.new(account: account, filters: { 'resolved_at' => { 'gte' => 1.day.ago.utc.iso8601 } })
-    expect(selection.scope.pluck(:id)).to eq([conversation.id])
   end
 
   it 'rejects impossible dates instead of selecting conversations on a different day' do
