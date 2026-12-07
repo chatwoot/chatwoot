@@ -6,6 +6,7 @@ import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Banner from 'dashboard/components-next/banner/Banner.vue';
 import DataExportsAPI from 'dashboard/api/dataExports';
+import { exportErrorMessage } from './exportError';
 
 const props = defineProps({
   show: { type: Boolean, default: false },
@@ -15,6 +16,7 @@ const emit = defineEmits(['close', 'created']);
 const { t } = useI18n();
 const dialogRef = ref(null);
 const isCreating = ref(false);
+let generation = 0;
 const scope = computed(
   () =>
     props.selection.scope_name ||
@@ -24,19 +26,24 @@ const scope = computed(
 watch(
   () => props.show,
   show => {
+    generation += 1;
+    isCreating.value = false;
     if (show) dialogRef.value?.open();
     else dialogRef.value?.close();
   }
 );
 const createExport = async () => {
+  if (isCreating.value) return;
+  const current = generation;
   isCreating.value = true;
   try {
     const response = await DataExportsAPI.create(props.selection);
-    emit('created', response.data.id);
+    if (props.show && current === generation) emit('created', response.data.id);
   } catch (error) {
-    useAlert(error?.response?.data?.message || t('DATA_EXPORTS.ERROR'));
+    if (props.show && current === generation)
+      useAlert(exportErrorMessage(error, t));
   } finally {
-    isCreating.value = false;
+    if (current === generation) isCreating.value = false;
   }
 };
 </script>
