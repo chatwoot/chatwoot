@@ -187,6 +187,51 @@ RSpec.describe Integrations::Hook do
     end
   end
 
+  describe 'leadsquared endpoint url validation' do
+    let(:account) { create(:account) }
+
+    before do
+      account.enable_features('crm_integration')
+      allow(Crm::SetupJob).to receive(:perform_later)
+    end
+
+    def leadsquared_hook(endpoint_url)
+      build(:integrations_hook, :leadsquared, account: account,
+                                              settings: { 'access_key' => 'key', 'secret_key' => 'secret', 'endpoint_url' => endpoint_url })
+    end
+
+    it 'allows a LeadSquared API endpoint' do
+      expect(leadsquared_hook('https://api-in21.leadsquared.com/v2/')).to be_valid
+    end
+
+    it 'allows a blank endpoint' do
+      expect(build(:integrations_hook, :leadsquared, account: account, settings: { 'access_key' => 'key', 'secret_key' => 'secret' })).to be_valid
+    end
+
+    it 'rejects an endpoint outside LeadSquared' do
+      hook = leadsquared_hook('https://example.com/v2/')
+
+      expect(hook).not_to be_valid
+      expect(hook.errors[:base]).to include(I18n.t('errors.leadsquared.invalid_endpoint_url'))
+    end
+
+    it 'rejects changing the endpoint of an existing hook to another host' do
+      hook = leadsquared_hook('https://api.leadsquared.com/v2/')
+      hook.save!
+
+      expect(hook.update(settings: hook.settings.merge('endpoint_url' => 'http://10.0.0.1/v2/'))).to be(false)
+      expect(hook.errors[:base]).to include(I18n.t('errors.leadsquared.invalid_endpoint_url'))
+    end
+
+    it 'does not block other updates when the endpoint is unchanged' do
+      hook = leadsquared_hook('https://api.leadsquared.com/v2/')
+      hook.save!
+      hook.update_column(:settings, hook.settings.merge('endpoint_url' => 'https://example.com/v2/')) # rubocop:disable Rails/SkipsModelValidations
+
+      expect(hook.update(settings: hook.settings.merge('enable_conversation_activity' => true))).to be(true)
+    end
+  end
+
   describe 'openai api key validation' do
     let(:account) { create(:account) }
 
