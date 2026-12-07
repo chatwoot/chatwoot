@@ -540,6 +540,19 @@ describe Whatsapp::Providers::WhatsappCloudService do
           expect(whatsapp_channel.message_templates).to eq([{ 'id' => '1', 'name' => 'moved_template' }])
         end
 
+        it 'stores the recovered templates before refreshing the inbox cache' do
+          whatsapp_channel.record_webhook_messaging_account('987654321')
+          stub_phone_numbers('test_key', [%w[123456789]])
+          account = whatsapp_channel.account
+          allow(whatsapp_channel).to receive(:account).and_return(account)
+          stored_templates = []
+          allow(account).to receive(:update_cache_key) { stored_templates << Channel::Whatsapp.find(whatsapp_channel.id).message_templates }
+
+          subject.sync_templates
+
+          expect(stored_templates.last).to eq([{ 'id' => '1', 'name' => 'moved_template' }])
+        end
+
         it 'keeps the stored account when the number is not listed under the recorded one' do
           whatsapp_channel.record_webhook_messaging_account('987654321')
           stub_phone_numbers('test_key', [%w[111]])

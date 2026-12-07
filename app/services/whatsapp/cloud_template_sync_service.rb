@@ -12,11 +12,12 @@ class Whatsapp::CloudTemplateSyncService
     @whatsapp_channel.mark_message_templates_updated
     return if (templates = fetch_templates).blank?
 
-    # update_columns skips touch, so bump the cache key ourselves; only if templates changed
-    @whatsapp_channel.account.update_cache_key('inbox') if templates != @whatsapp_channel.message_templates
+    templates_changed = templates != @whatsapp_channel.message_templates
     # rubocop:disable Rails/SkipsModelValidations
     @whatsapp_channel.update_columns(message_templates: templates, message_templates_last_updated: Time.current)
     # rubocop:enable Rails/SkipsModelValidations
+    # update_columns skips touch, so bump the cache key ourselves, after the write so refetches see the new templates
+    @whatsapp_channel.account.update_cache_key('inbox') if templates_changed
   end
 
   private
