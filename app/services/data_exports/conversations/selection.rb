@@ -5,22 +5,28 @@ class DataExports::Conversations::Selection
   end
 
   def scope
-    records = @account.conversations
-    @filters.each { |key, values| records = apply(records, key, values) }
-    records.order(created_at: :desc, id: :desc)
+    matching_conversations.order(created_at: :desc, id: :desc)
+  end
+
+  def each_id_batch(size:)
+    matching_conversations.select(:id).find_in_batches(batch_size: size, order: :desc) do |conversations|
+      yield conversations.map(&:id)
+    end
   end
 
   private
+
+  def matching_conversations
+    records = @account.conversations
+    @filters.each { |key, values| records = apply(records, key, values) }
+    records
+  end
 
   def apply(records, key, values)
     case key
     when 'label_ids' then by_label(records, values)
     when 'assignee_ids' then by_assignee(records, values)
-    # Older export entries can still contain resolved_at and last_activity_at when retried.
-    when 'resolved_at'
-      resolutions = @account.reporting_events.where(name: 'conversation_resolved')
-      records.where(id: date_range(resolutions, :event_end_time, values).select(:conversation_id))
-    when 'created_at', 'last_activity_at' then date_range(records, key, values)
+    when 'created_at' then created_between(records, values)
     else
       column = { 'inbox_ids' => :inbox_id, 'team_ids' => :team_id, 'statuses' => :status, 'priorities' => :priority }.fetch(key)
       records.where(column => values)
@@ -40,9 +46,9 @@ class DataExports::Conversations::Selection
     ids.include?(nil) ? assigned.or(records.unassigned) : assigned
   end
 
-  def date_range(scope, attribute, bounds)
+  def created_between(records, bounds)
     lower = Time.iso8601(bounds.fetch('gte')) if bounds.key?('gte')
     upper = Time.iso8601(bounds.fetch('lt')) if bounds.key?('lt')
-    scope.where(attribute => (lower...upper))
+    records.where(created_at: lower...upper)
   end
 end
