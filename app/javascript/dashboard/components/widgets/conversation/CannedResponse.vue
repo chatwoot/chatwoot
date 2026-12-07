@@ -4,7 +4,10 @@ import { useI18n } from 'vue-i18n';
 import { picoSearch } from '@chatwoot/pico-search';
 import { getFileInfo } from '@chatwoot/utils';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
-import { getCannedAttachments } from 'dashboard/helper/cannedResponseHelper';
+import {
+  VISIBILITY,
+  getCannedAttachments,
+} from 'dashboard/helper/cannedResponseHelper';
 import {
   resolveVariablesInMessage,
   stripUnsupportedFormatting,
@@ -95,22 +98,25 @@ const getPreviewFiles = response => {
 
 // Raw content, so the open conversation's contact never changes the results
 const records = computed(() =>
-  cannedResponses.value.map(({ id, short_code: shortCode, content, files }) => {
-    const plainText = getPlainText(content)
-      .normalize('NFC')
-      .replace(/\s+/g, ' ')
-      .trim();
-    return {
-      id,
-      content,
-      files,
-      previewFiles: getPreviewFiles({ content, files }),
-      shortCode,
-      plainText,
-      searchShortCode: normalizeForSearch(shortCode),
-      searchText: normalizeForSearch(plainText),
-    };
-  })
+  cannedResponses.value.map(
+    ({ id, short_code: shortCode, content, files, visibility }) => {
+      const plainText = getPlainText(content)
+        .normalize('NFC')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return {
+        id,
+        content,
+        files,
+        isPersonal: visibility === VISIBILITY.PERSONAL,
+        previewFiles: getPreviewFiles({ content, files }),
+        shortCode,
+        plainText,
+        searchShortCode: normalizeForSearch(shortCode),
+        searchText: normalizeForSearch(plainText),
+      };
+    }
+  )
 );
 
 const filteredRecords = computed(() => {
@@ -122,12 +128,20 @@ const filteredRecords = computed(() => {
   ]);
 });
 
+const groupedRecords = computed(() => [
+  ...filteredRecords.value.filter(record => record.isPersonal),
+  ...filteredRecords.value.filter(record => !record.isPersonal),
+]);
+
 const items = computed(() =>
-  filteredRecords.value.map(record => ({
+  groupedRecords.value.map(record => ({
     id: record.id,
     content: record.content,
     files: record.files,
     previewFiles: record.previewFiles,
+    group: record.isPersonal
+      ? t('CANNED_MGMT.TABS.PERSONAL')
+      : t('CANNED_MGMT.TABS.SHARED'),
     label: `/${record.shortCode}`,
     title: highlightMatches(`/${record.shortCode}`),
     subtitle: highlightMatches(buildSnippet(record.plainText)),

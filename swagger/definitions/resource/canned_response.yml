@@ -4,6 +4,7 @@ required:
   - account_id
   - short_code
   - content
+  - visibility
   - created_at
   - updated_at
   - files
@@ -20,6 +21,10 @@ properties:
   content:
     type: string
     description: Message content for canned response
+  visibility:
+    type: string
+    enum: ['shared', 'personal']
+    description: Whether the canned response is shared with the account or personal to the user
   created_at:
     type: string
     description: The date and time when the canned response was created
