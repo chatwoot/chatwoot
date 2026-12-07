@@ -7314,7 +7314,9 @@
             "type": "boolean"
           },
           "can_rerun": {
-            "type": "boolean"
+            "type": "boolean",
+            "deprecated": true,
+            "description": "Whether the legacy contact rerun endpoint can start a new export from this entry."
           },
           "file_format": {
             "type": "string",

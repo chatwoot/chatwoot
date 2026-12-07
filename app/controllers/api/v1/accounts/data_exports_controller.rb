@@ -45,7 +45,6 @@ class Api::V1::Accounts::DataExportsController < Api::V1::Accounts::BaseControll
 
   def rerun
     previous = @data_export
-    raise DataExports::InvalidOptions, 'Run again is available for contact exports only.' unless previous.data_type == 'contacts'
 
     @data_export = creation_service(previous.export_options, 'contacts').perform(replacing: previous)
     render :show

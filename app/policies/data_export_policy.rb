@@ -28,7 +28,7 @@ class DataExportPolicy < ApplicationPolicy
   end
 
   def rerun?
-    show?
+    record.data_type == 'contacts' && show?
   end
 
   class Scope < Scope
