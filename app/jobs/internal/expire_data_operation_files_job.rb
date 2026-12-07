@@ -55,6 +55,8 @@ class Internal::ExpireDataOperationFilesJob < ApplicationJob
   end
 
   def expire_export(record)
+    return DataExports::ExpireJob.perform_later(record.id) if record.data_type == 'conversations'
+
     record.with_lock do
       next unless record.completed? || record.failed?
 
