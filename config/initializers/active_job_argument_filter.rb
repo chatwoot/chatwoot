@@ -1,5 +1,5 @@
 module ActiveJobArgumentFilter
-  FILTER = ActiveSupport::ParameterFilter.new([:secret, :password, /(?<!website_)token/i])
+  FILTER = ActiveSupport::ParameterFilter.new([:secret, :password, :api_key, :otp_code, :certificate, /(?<!website_)token/i])
 
   private
 

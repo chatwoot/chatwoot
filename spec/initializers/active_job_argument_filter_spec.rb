@@ -32,6 +32,17 @@ describe ActiveJobArgumentFilter do
     expect(info).not_to include('signing-secret', 'nested-secret', 'attachment-token')
   end
 
+  it 'has no structured event subscriber that logs arguments without this filter' do
+    expect(ActiveJob.const_defined?(:StructuredEventSubscriber)).to be(false)
+  end
+
+  it 'filters api keys, otp codes and certificates' do
+    job = WebhookJob.new('https://example.com', { api_key: 'key-1', otp_code: '123456', certificate: 'cert-1', author: 'Jane' })
+
+    expect(args_info(job)).to include('api_key: "[FILTERED]"', 'otp_code: "[FILTERED]"', 'certificate: "[FILTERED]"', 'author: "Jane"')
+    expect(args_info(job)).not_to include('key-1', '123456', 'cert-1')
+  end
+
   it 'filters hashes nested in array arguments' do
     job = WebhookJob.new('https://example.com', [{ password: 'hunter2', id: 3 }])
 
