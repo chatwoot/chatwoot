@@ -1,4 +1,6 @@
 import { useCaptain } from '../useCaptain';
+import { emitter } from 'shared/helpers/mitt';
+import { BUS_EVENTS } from 'shared/constants/busEvents';
 import {
   useFunctionGetter,
   useMapGetter,
@@ -115,11 +117,41 @@ describe('useCaptain', () => {
     const { getReplySuggestion } = useCaptain();
     const result = await getReplySuggestion({});
 
-    expect(TasksAPI.replySuggestion).toHaveBeenCalledWith('123', undefined);
+    expect(TasksAPI.replySuggestion).toHaveBeenCalledWith('123', undefined, {
+      async: true,
+    });
     expect(result).toEqual({
       message: 'Reply suggestion',
       followUpContext: { id: 'ctx3' },
       agentNote: 'Confirm the plan tier first.',
+    });
+  });
+
+  it('delivers an async reply suggestion even when broadcast arrives before HTTP 202 resolves', async () => {
+    let resolveHttp;
+    TasksAPI.replySuggestion.mockImplementation(
+      () =>
+        new Promise(resolve => {
+          resolveHttp = resolve;
+        })
+    );
+
+    const { getReplySuggestion } = useCaptain();
+    const pending = getReplySuggestion({});
+
+    emitter.emit(BUS_EVENTS.CAPTAIN_REPLY_SUGGESTION_READY, {
+      request_id: 'req-early',
+      conversation_id: '123',
+      message: 'Async draft',
+      note_for_agent: 'Double-check invoice ID.',
+    });
+    resolveHttp({ data: { request_id: 'req-early' } });
+
+    await expect(pending).resolves.toEqual({
+      message: 'Async draft',
+      followUpContext: undefined,
+      noReplyReason: undefined,
+      agentNote: 'Double-check invoice ID.',
     });
   });
 

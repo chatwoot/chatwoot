@@ -433,7 +433,7 @@ useKeyboardEvents({
       :is-generating-content="copilot.isButtonDisabled.value"
       class="h-[3.25rem] !px-4 !py-2"
       @submit="onSubmitCopilotReply"
-      @cancel="copilot.reset"
+      @cancel="() => copilot.reset()"
     />
     <ActionButtons
       v-else
