@@ -23,15 +23,8 @@ class Voice::Captain::AssistantConfig
     {
       name: assistant.name.truncate(40),
       firstMessage: first_message,
-      model: {
-        provider: 'openai',
-        model: assistant.agent_model,
-        temperature: assistant.temperature.presence&.to_f || Concerns::Agentable::DEFAULT_TEMPERATURE,
-        messages: [{ role: 'system', content: system_prompt }],
-        tools: tools,
-        # Vapi asks our webhook for matching FAQs before each reply, instead of the model calling faq_lookup
-        knowledgeBase: { provider: 'custom-knowledge-base', server: server }
-      },
+      model: model,
+      transcriber: transcriber,
       voice: { provider: 'vapi', voiceId: voice, version: 2 },
       server: server,
       serverMessages: ['end-of-call-report'],
@@ -45,8 +38,25 @@ class Voice::Captain::AssistantConfig
 
   private
 
+  def model
+    {
+      provider: 'openai',
+      model: assistant.agent_model,
+      temperature: assistant.temperature.presence&.to_f || Concerns::Agentable::DEFAULT_TEMPERATURE,
+      messages: [{ role: 'system', content: system_prompt }],
+      tools: tools,
+      # Vapi asks our webhook for matching FAQs before each reply, instead of the model calling faq_lookup
+      knowledgeBase: { provider: 'custom-knowledge-base', server: server }
+    }
+  end
+
   def first_message
     "Hi, you're speaking with #{assistant.name}, an AI assistant for #{product_name}. How can I help you today?"
+  end
+
+  # Nova-3 takes keyterms, so names a phone line garbles (Chatwoot heard as "Chatto's") are transcribed correctly
+  def transcriber
+    { provider: 'deepgram', model: 'nova-3', keyterm: [product_name, assistant.name].uniq }
   end
 
   def product_name
@@ -65,7 +75,7 @@ class Voice::Captain::AssistantConfig
       citation_enabled: false,
       scenarios: [],
       current_time: current_time,
-      phone_call: { caller_number: caller_number }
+      phone_call: { caller_number: caller_number, product_name: product_name }
     )
   end
 

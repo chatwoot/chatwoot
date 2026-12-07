@@ -70,6 +70,15 @@ RSpec.describe Voice::Captain::AssistantConfig do
     it "gives the caller's number for tools that need it" do
       expect(system_prompt).to include('The caller is calling from +14155550123')
     end
+
+    it 'asks the caller to repeat instead of handing off when it cannot understand them' do
+      expect(system_prompt).to include('A word that sounds close to Acme most likely is Acme.')
+      expect(system_prompt).to include('Never hand off because you could not understand the caller.')
+    end
+  end
+
+  it 'tells the transcriber the product and assistant names, so they are not misheard' do
+    expect(config[:transcriber]).to eq(provider: 'deepgram', model: 'nova-3', keyterm: ['Acme', assistant.name])
   end
 
   it 'turns off background speech denoising' do
