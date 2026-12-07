@@ -1012,6 +1012,24 @@
           "ADD": "Add social link",
           "REMOVE": "הסר"
         },
+        "FOOTER": {
+          "HEADER": "כותרת תחתונה",
+          "DESCRIPTION": "Add a short note and links to pages such as your privacy policy or terms. Shown at the bottom of every help center page.",
+          "TEXT_PLACEHOLDER": "© Acme Inc. All rights reserved.",
+          "COLUMNS": {
+            "NAME_PLACEHOLDER": "Column name (optional)",
+            "ADD": "Add column",
+            "REMOVE": "Remove column"
+          },
+          "LINKS": {
+            "LABEL_PLACEHOLDER": "תווית",
+            "LABEL_ERROR": "Enter a label",
+            "URL_PLACEHOLDER": "https://example.com/privacy",
+            "URL_ERROR": "Enter a valid URL starting with http:// or https://",
+            "ADD": "Add link",
+            "REMOVE": "הסר"
+          }
+        },
         "SAVE": "שמור שינויים"
       },
       "SEO": {

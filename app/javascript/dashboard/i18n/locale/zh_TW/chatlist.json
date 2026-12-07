@@ -58,6 +58,12 @@
       "last_activity_at_desc": {
         "TEXT": "最後活動：新的在前"
       },
+      "last_message_at_desc": {
+        "TEXT": "Last message: Newest first"
+      },
+      "last_message_at_asc": {
+        "TEXT": "Last message: Oldest first"
+      },
       "created_at_desc": {
         "TEXT": "建立日期：新的在前"
       },
