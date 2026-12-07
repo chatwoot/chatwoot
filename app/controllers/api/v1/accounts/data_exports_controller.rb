@@ -45,7 +45,7 @@ class Api::V1::Accounts::DataExportsController < Api::V1::Accounts::BaseControll
 
   def rerun
     previous = @data_export
-    raise ArgumentError, 'Run again is available for contact exports only.' unless previous.data_type == 'contacts'
+    raise DataExports::InvalidOptions, 'Run again is available for contact exports only.' unless previous.data_type == 'contacts'
 
     Current.account.with_lock do
       previous.lock!
@@ -74,7 +74,7 @@ class Api::V1::Accounts::DataExportsController < Api::V1::Accounts::BaseControll
     history = policy_scope(Current.account.data_exports)
     return history unless params.key?(:status)
 
-    raise ArgumentError, 'Unsupported export status filter.' unless params[:status] == 'active'
+    raise DataExports::InvalidOptions, 'Unsupported export status filter.' unless params[:status] == 'active'
 
     @capacity = DataExports::Admission.new(Current.account).capacity
     history.active

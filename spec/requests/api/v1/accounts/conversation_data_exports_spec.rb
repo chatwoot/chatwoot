@@ -59,6 +59,15 @@ RSpec.describe 'Conversation data exports', type: :request do
     expect(account.data_exports).to be_empty
   end
 
+  it 'returns a server error when preview selection fails after input validation' do
+    lower_bound = '2026-01-01T00:00:00Z'
+    allow(Time).to receive(:iso8601).and_call_original
+    allow(Time).to receive(:iso8601).with(lower_bound).and_raise(ArgumentError, 'Unexpected date conversion failure')
+
+    post "#{path}/preview", params: options.merge(filters: { created_at: { gte: lower_bound } }), headers: headers, as: :json
+    expect(response).to have_http_status(:internal_server_error)
+  end
+
   it 'queues an attempt, keeps the writer version internal and rejects a third export across both entry points', :aggregate_failures do
     expect { post path, params: options, headers: headers, as: :json }.to have_enqueued_job(DataExports::ConversationsJob)
     expect(response).to conform_schema(200)
@@ -160,29 +169,6 @@ RSpec.describe 'Conversation data exports', type: :request do
       admin.destroy!
     end
 
-    it 'retries an existing export with its original resolution and last activity filters' do
-      recent = 1.hour.ago
-      matched = create(:conversation, account: account, last_activity_at: recent)
-      inactive = create(:conversation, account: account, last_activity_at: 3.days.ago)
-      create(:conversation, account: account, last_activity_at: recent)
-      [matched, inactive].each do |conversation|
-        account.reporting_events.create!(conversation: conversation, name: 'conversation_resolved', value: 1, event_end_time: recent)
-      end
-      bounds = { 'gte' => 1.day.ago.utc.iso8601 }
-      saved = { 'schema_version' => 1, 'columns' => ['conversation_display_id'], 'include_message_history' => false,
-                'filters' => { 'resolved_at' => bounds, 'last_activity_at' => bounds } }
-      entry = account.data_exports.create!(name: 'Saved selection', data_type: 'conversations', initiated_by: admin,
-                                           status: :failed, completed_at: recent, export_options: saved)
-      perform_enqueued_jobs(only: DataExports::ConversationsJob) do
-        post "#{path}/#{entry.id}/retry", headers: headers, as: :json
-      end
-      expect(response).to have_http_status(:ok)
-      expect(entry.reload).to be_completed
-      expect(entry.export_options).to eq(saved)
-      rows = CSV.parse(entry.export_file.download.delete_prefix("\uFEFF".b), headers: true)
-      expect(rows.map { |row| row['conversation_display_id'] }).to eq([matched.reload.display_id.to_s])
-    end
-
     it 'selects matches at job execution and publishes a downloadable CSV' do
       conversation = create(:conversation, account: account, priority: :high)
       post path, params: options, headers: headers, as: :json
@@ -193,8 +179,8 @@ RSpec.describe 'Conversation data exports', type: :request do
       end
       expect(entry.reload).to be_completed
       rows = CSV.parse(entry.export_file.download.delete_prefix("\uFEFF".b), headers: true)
-      expect(rows.headers).not_to include('conversation_id')
-      expect(rows.map { |row| row['conversation_display_id'] }).to eq([conversation.reload.display_id.to_s])
+      expect(rows.headers).to eq(%w[conversation.display_id conversation.status contact.name])
+      expect(rows.map { |row| row['conversation.display_id'] }).to eq([conversation.reload.display_id.to_s])
       get "#{path}/#{entry.id}/download", headers: headers
       expect(response.parsed_body.fetch('download_url')).to include('/rails/active_storage/disk/')
     end

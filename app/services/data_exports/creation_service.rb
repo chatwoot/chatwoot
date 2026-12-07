@@ -10,7 +10,7 @@ class DataExports::CreationService
     options = case @type
               when 'contacts' then contact_options
               when 'conversations' then DataExports::Conversations::Options.new(account: @account, options: @options).validate!.stored_options
-              else raise ArgumentError, 'Unsupported export type.'
+              else raise DataExports::InvalidOptions, 'Unsupported export type.'
               end
     export = DataExports::Admission.new(@account).create!(requester: @initiated_by, type: @type, options: options)
     self.class.enqueue(export)
