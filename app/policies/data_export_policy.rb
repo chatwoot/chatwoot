@@ -35,7 +35,7 @@ class DataExportPolicy < ApplicationPolicy
     def resolve
       types = []
       types << 'contacts' if ContactPolicy.new(user_context, Contact).export?
-      types << 'conversations' if account_user.administrator?
+      types << 'conversations' if DataExportPolicy.new(user_context, DataExport).conversations?
       scope.where(account_id: account.id, data_type: types)
     end
   end
