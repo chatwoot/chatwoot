@@ -1,6 +1,7 @@
 import { router, validateAuthenticateRoutePermission } from './index';
 import store from '../store'; // This import will be mocked
 import { vi } from 'vitest';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 
 // Mock the store module
 vi.mock('../store', () => ({
@@ -174,6 +175,42 @@ describe('#validateAuthenticateRoutePermission', () => {
 
         expect(next).toHaveBeenCalledWith();
       });
+
+      it.each([
+        ['/app/accounts/1/captain/assistants', FEATURE_FLAGS.CAPTAIN, false],
+        ['/app/accounts/1/settings/sla', FEATURE_FLAGS.SLA, false],
+        ['/app/accounts/1/captain/assistants', FEATURE_FLAGS.CAPTAIN, true],
+      ])(
+        'checks access to %s against Shopify feature flags',
+        async (path, flag, enabled) => {
+          store.getters.getCurrentUser.accounts[0].billing_provider = 'shopify';
+          const getAccount = vi
+            .fn()
+            .mockReturnValueOnce({})
+            .mockReturnValue({
+              features: { [flag]: enabled },
+            });
+          vi.spyOn(store.getters, 'accounts/getAccount').mockImplementation(
+            getAccount
+          );
+          const to = router.resolve(path);
+
+          try {
+            await validateAuthenticateRoutePermission(to, next);
+            expect(store.dispatch).toHaveBeenCalledWith('accounts/get', {
+              accountId: 1,
+              silent: true,
+            });
+            if (enabled) {
+              expect(next).toHaveBeenCalledWith();
+            } else {
+              expect(next).toHaveBeenCalledWith('/app/accounts/1/dashboard');
+            }
+          } finally {
+            vi.restoreAllMocks();
+          }
+        }
+      );
 
       it('allows the Instagram onboarding callback route without dropping its pending connection', async () => {
         store.getters.getCurrentUser.accounts[0].onboarding_step =

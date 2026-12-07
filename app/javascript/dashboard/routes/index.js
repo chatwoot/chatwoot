@@ -3,7 +3,11 @@ import { createRouter, createWebHistory } from 'vue-router';
 import { frontendURL } from '../helper/URLHelper';
 import dashboard from './dashboard/dashboard.routes';
 import store from 'dashboard/store';
-import { validateLoggedInRoutes } from '../helper/routeHelpers';
+import {
+  defaultRedirectPage,
+  validateLoggedInRoutes,
+} from '../helper/routeHelpers';
+import { isCloudPaidFeature } from 'dashboard/featureFlags';
 import { isOnOnboardingView } from 'v3/helpers/RouteHelper';
 import {
   getShopifyShopFromRedirect,
@@ -31,6 +35,27 @@ const shopifyBillingRedirect = query => {
 };
 
 export const router = createRouter({ history: createWebHistory(), routes });
+
+const isHiddenShopifyFeatureRoute = async (to, account) => {
+  const { navigationPath } = to.params;
+  const targetRoute = navigationPath
+    ? router.getRoutes().find(route => route.name === navigationPath)
+    : undefined;
+  const flags = [to.meta?.featureFlag, targetRoute?.meta?.featureFlag].filter(
+    isCloudPaidFeature
+  );
+  if (!flags.length) return false;
+
+  const getAccount = store.getters['accounts/getAccount'];
+  if (!getAccount(account.id).features) {
+    await store.dispatch('accounts/get', {
+      accountId: account.id,
+      silent: true,
+    });
+  }
+  const { features = {} } = getAccount(account.id);
+  return flags.some(flag => !features[flag]);
+};
 
 export const validateAuthenticateRoutePermission = async (to, next) => {
   const { isLoggedIn, getCurrentUser: user } = store.getters;
@@ -168,7 +193,14 @@ export const validateAuthenticateRoutePermission = async (to, next) => {
   }
 
   const nextRoute = validateLoggedInRoutes(to, store.getters.getCurrentUser);
-  return nextRoute ? next(frontendURL(nextRoute)) : next();
+  if (nextRoute) return next(frontendURL(nextRoute));
+  if (
+    userAccount.billing_provider === 'shopify' &&
+    (await isHiddenShopifyFeatureRoute(to, userAccount))
+  ) {
+    return next(frontendURL(defaultRedirectPage(to, userAccount.permissions)));
+  }
+  return next();
 };
 
 export const initalizeRouter = () => {

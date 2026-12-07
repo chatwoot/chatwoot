@@ -81,3 +81,6 @@ export const PREMIUM_FEATURES = [
 
 // Paywalled on Chatwoot Cloud only; free on self-hosted installs.
 export const CLOUD_PAYWALLED_FEATURES = [FEATURE_FLAGS.COMPANIES];
+
+export const isCloudPaidFeature = flag =>
+  PREMIUM_FEATURES.includes(flag) || CLOUD_PAYWALLED_FEATURES.includes(flag);

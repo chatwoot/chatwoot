@@ -46,7 +46,7 @@ const emit = defineEmits([
   'closeMobileSidebar',
 ]);
 
-const { accountScopedRoute, isOnChatwootCloud } = useAccount();
+const { accountScopedRoute, currentAccount, isOnChatwootCloud } = useAccount();
 const { isEnterprise } = useConfig();
 const store = useStore();
 
@@ -71,6 +71,12 @@ const accountId = useMapGetter('getCurrentAccountId');
 const currentUserId = useMapGetter('getCurrentUserID');
 const isFeatureEnabledonAccount = useMapGetter(
   'accounts/isFeatureEnabledonAccount'
+);
+
+const showCaptainGroup = computed(
+  () =>
+    currentAccount.value.billing_provider !== 'shopify' ||
+    isFeatureEnabledonAccount.value(accountId.value, FEATURE_FLAGS.CAPTAIN)
 );
 
 const isMonitorsAvailable = computed(
@@ -983,7 +989,7 @@ const menuItems = computed(() => {
         },
       ],
     },
-  ];
+  ].filter(item => item.name !== 'Captain' || showCaptainGroup.value);
 });
 </script>
 

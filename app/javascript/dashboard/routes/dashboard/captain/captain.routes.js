@@ -205,13 +205,7 @@ const assistantRoutes = [
     path: frontendURL('accounts/:accountId/captain/assistants'),
     component: AssistantEmptyStateIndex,
     name: 'captain_assistants_create_index',
-    meta: {
-      permissions: ['administrator', 'agent'],
-      installationTypes: [
-        INSTALLATION_TYPES.CLOUD,
-        INSTALLATION_TYPES.ENTERPRISE,
-      ],
-    },
+    meta,
   },
   {
     path: frontendURL('accounts/:accountId/captain/:navigationPath'),

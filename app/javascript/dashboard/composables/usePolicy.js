@@ -8,6 +8,7 @@ import {
 } from 'dashboard/helper/permissionsHelper';
 import {
   CLOUD_PAYWALLED_FEATURES,
+  isCloudPaidFeature,
   PREMIUM_FEATURES,
 } from 'dashboard/featureFlags';
 
@@ -22,7 +23,7 @@ export function usePolicy() {
   );
 
   const { isEnterprise, enterprisePlanName } = useConfig();
-  const { accountId } = useAccount();
+  const { accountId, currentAccount } = useAccount();
 
   const getUserPermissionsForAccount = () => {
     return getUserPermissions(user.value, accountId.value);
@@ -83,14 +84,11 @@ export function usePolicy() {
       return isFeatureFlagEnabled(flag);
     }
 
-    // if on cloud, we should if the feature is allowed
-    // or if the feature is a premium one like SLA to show a paywall
-    // the paywall should be managed by the individual component
     if (isOnChatwootCloud.value) {
       return (
         isFeatureFlagEnabled(flag) ||
-        isPremiumFeature(flag) ||
-        isCloudPaywalledFeature(flag)
+        (currentAccount.value.billing_provider !== 'shopify' &&
+          isCloudPaidFeature(flag))
       );
     }
 
