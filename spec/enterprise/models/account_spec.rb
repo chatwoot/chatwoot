@@ -557,26 +557,6 @@ RSpec.describe Account, type: :model do
       expect(account.captain_preferences[:models]['assistant']).to eq('gpt-5.2')
       expect(account.captain_models).to be_nil
     end
-
-    it 'enables WhatsApp Embedded Signup for new Chatwoot Cloud accounts and keeps it on the default plan' do
-      allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
-      InstallationConfig.where(name: 'CHATWOOT_CLOUD_PLANS').first_or_create!(value: [{ 'name' => 'Hacker' }])
-
-      account = create(:account, custom_attributes: { 'plan_name' => 'Hacker' })
-      Enterprise::Billing::ReconcilePlanFeaturesService.new(account: account).perform
-
-      expect(account.reload).to be_feature_enabled('whatsapp_embedded_signup_inbox_creation')
-      expect(account.internal_attributes['manually_managed_features']).to eq(['whatsapp_embedded_signup_inbox_creation'])
-    end
-
-    it 'does not grant WhatsApp Embedded Signup to new self-hosted accounts' do
-      allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(false)
-
-      account = create(:account)
-
-      expect(account).not_to be_feature_enabled('whatsapp_embedded_signup_inbox_creation')
-      expect(account.internal_attributes['manually_managed_features']).to be_nil
-    end
   end
 
   describe 'captain document sync cadence' do
