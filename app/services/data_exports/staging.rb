@@ -2,7 +2,7 @@ class DataExports::Staging
   FILES = { conversations: 'conversations.csv', messages: 'messages.jsonl' }.freeze
 
   def self.purge_export!(export_id)
-    ActiveStorage::Blob.service.delete_prefixed("data-export-staging/#{export_id}/")
+    DataExports::Storage.delete_prefix!(ActiveStorage::Blob.service, "data-export-staging/#{export_id}/")
   end
 
   def initialize(export, run_id)
@@ -26,10 +26,10 @@ class DataExports::Staging
   end
 
   def discard(prefix)
-    @service.delete_prefixed(prefix)
+    DataExports::Storage.delete_prefix!(@service, prefix)
   end
 
   def purge_run!
-    @service.delete_prefixed(@run_prefix)
+    discard(@run_prefix)
   end
 end
