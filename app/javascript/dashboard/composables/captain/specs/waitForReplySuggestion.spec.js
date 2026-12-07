@@ -1,6 +1,7 @@
 import { emitter } from 'shared/helpers/mitt';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import {
+  createReplySuggestionWaiter,
   waitForReplySuggestion,
   REPLY_SUGGESTION_TIMEOUT_ERROR,
   REPLY_SUGGESTION_DISCONNECTED_ERROR,
@@ -79,6 +80,30 @@ describe('waitForReplySuggestion', () => {
     emitter.emit(BUS_EVENTS.WEBSOCKET_DISCONNECT);
 
     await expect(promise).rejects.toMatchObject({
+      name: REPLY_SUGGESTION_DISCONNECTED_ERROR,
+    });
+  });
+
+  it('buffers a result that arrives before waitFor is called', async () => {
+    const waiter = createReplySuggestionWaiter({ conversationId: 7 });
+
+    emitResult({
+      request_id: 'req-fast',
+      conversation_id: 7,
+      message: 'Early draft',
+    });
+
+    await expect(waiter.waitFor('req-fast')).resolves.toMatchObject({
+      message: 'Early draft',
+    });
+  });
+
+  it('rejects if the connection dropped before waitFor is called', async () => {
+    const waiter = createReplySuggestionWaiter({ conversationId: 7 });
+
+    emitter.emit(BUS_EVENTS.WEBSOCKET_DISCONNECT);
+
+    await expect(waiter.waitFor('req-2')).rejects.toMatchObject({
       name: REPLY_SUGGESTION_DISCONNECTED_ERROR,
     });
   });

@@ -32,6 +32,8 @@ class Captain::ReplySuggestionJob < ApplicationJob
   end
 
   def broadcast(account, user, conversation_display_id, request_id, result)
+    return if user.pubsub_token.blank?
+
     payload = {
       account_id: account.id,
       conversation_id: conversation_display_id,
@@ -39,8 +41,11 @@ class Captain::ReplySuggestionJob < ApplicationJob
       message: result[:message],
       follow_up_context: result[:follow_up_context],
       no_reply_reason: result[:no_reply_reason],
+      note_for_agent: result[:note_for_agent],
       error: result[:error]
     }.compact
-    ActionCableBroadcastJob.perform_later([user.pubsub_token], EVENT_NAME, payload)
+    # Broadcast directly instead of enqueuing ActionCableBroadcastJob so customer history and the
+    # draft are never written to Active Job INFO logs as serialized job arguments.
+    ActionCable.server.broadcast(user.pubsub_token, { event: EVENT_NAME, data: payload })
   end
 end

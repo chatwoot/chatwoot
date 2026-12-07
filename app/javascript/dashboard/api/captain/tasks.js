@@ -54,13 +54,16 @@ class TasksAPI extends ApiClient {
    * Gets a reply suggestion for a conversation.
    * @param {string} conversationId - The conversation ID.
    * @param {AbortSignal} [signal] - AbortSignal to cancel the request.
-   * @returns {Promise} A promise that resolves with the reply suggestion.
+   * @param {Object} [options={}] - Additional request options.
+   * @param {boolean} [options.async=false] - Opt into async ActionCable delivery when supported by the server.
+   * @returns {Promise} A promise that resolves with the reply suggestion or async request metadata.
    */
-  replySuggestion(conversationId, signal) {
+  replySuggestion(conversationId, signal, { async = false } = {}) {
     return axios.post(
       `${this.url}/reply_suggestion`,
       {
         conversation_display_id: conversationId,
+        ...(async ? { async: true } : {}),
       },
       { signal }
     );

@@ -104,7 +104,12 @@ export default {
     const { proxy } = getCurrentInstance();
     useKeyboardEvents({
       Escape: {
-        action: () => proxy.hideEmojiPicker(),
+        action: () => {
+          proxy.hideEmojiPicker();
+          if (copilot.isActive.value) {
+            copilot.reset();
+          }
+        },
         allowOnFocusedInput: true,
       },
       '$mod+KeyK': {
@@ -1555,7 +1560,7 @@ export default {
         key="copilot-bottom-panel"
         :is-generating-content="copilot.isButtonDisabled.value"
         @submit="onSubmitCopilotReply"
-        @cancel="copilot.reset"
+        @cancel="() => copilot.reset()"
       />
       <ReplyBottomPanel
         v-else

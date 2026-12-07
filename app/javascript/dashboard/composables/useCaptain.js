@@ -13,7 +13,7 @@ import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import TasksAPI from 'dashboard/api/captain/tasks';
 import { CAPTAIN_ERROR_TYPES } from 'dashboard/composables/captain/constants';
 import {
-  waitForReplySuggestion,
+  createReplySuggestionWaiter,
   REPLY_SUGGESTION_TIMEOUT_ERROR,
   REPLY_SUGGESTION_DISCONNECTED_ERROR,
 } from 'dashboard/composables/captain/waitForReplySuggestion';
@@ -164,18 +164,19 @@ export function useCaptain() {
    */
   const getReplySuggestion = async (options = {}) => {
     const requestedConversationId = conversationId.value;
+    const waiter = createReplySuggestionWaiter({
+      conversationId: requestedConversationId,
+      signal: options.signal,
+    });
     try {
       const { data: initialData } = await TasksAPI.replySuggestion(
         requestedConversationId,
-        options.signal
+        options.signal,
+        { async: true }
       );
       // With the agent-draft flag the server answers with a request ID and sends the draft over the live connection.
       const data = initialData.request_id
-        ? await waitForReplySuggestion({
-            requestId: initialData.request_id,
-            conversationId: requestedConversationId,
-            signal: options.signal,
-          })
+        ? await waiter.waitFor(initialData.request_id)
         : initialData;
       if (data.error) {
         useAlert(data.error);
@@ -213,6 +214,8 @@ export function useCaptain() {
       }
       handleAPIError(error);
       return { message: '', errorType: getErrorType(error) };
+    } finally {
+      waiter.dispose();
     }
   };
 

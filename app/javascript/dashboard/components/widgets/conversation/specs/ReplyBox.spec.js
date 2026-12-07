@@ -615,4 +615,19 @@ describe('ReplyBox', () => {
       wrapper.unmount();
     });
   });
+
+  describe('cancelling a pending Copilot suggestion', () => {
+    it('cancels generation when Escape is pressed', async () => {
+      const { wrapper } = mountWith({ chat: REPLIABLE });
+      await flushPromises();
+      wrapper.vm.copilot.isGenerating.value = true;
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await nextTick();
+
+      expect(wrapper.vm.copilot.isGenerating.value).toBe(false);
+      expect(wrapper.vm.copilot.isActive.value).toBe(false);
+      wrapper.unmount();
+    });
+  });
 });

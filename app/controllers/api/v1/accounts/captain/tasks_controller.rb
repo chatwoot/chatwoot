@@ -23,7 +23,7 @@ class Api::V1::Accounts::Captain::TasksController < Api::V1::Accounts::BaseContr
   end
 
   def reply_suggestion
-    return enqueue_reply_suggestion if Current.account.feature_enabled?(Captain::ReplySuggestionService::AGENT_REPLY_FEATURE)
+    return enqueue_reply_suggestion if async_reply_suggestion?
 
     result = Captain::ReplySuggestionService.new(
       account: Current.account,
@@ -52,6 +52,13 @@ class Api::V1::Accounts::Captain::TasksController < Api::V1::Accounts::BaseContr
 
     @conversation = Current.account.conversations.find_by!(display_id: params[:conversation_display_id])
     authorize @conversation, :show?
+  end
+
+  # Only clients that explicitly opt into async delivery receive 202 + request_id, so older clients
+  # (such as released mobile versions) keep getting a synchronous response on flagged accounts.
+  def async_reply_suggestion?
+    ActiveModel::Type::Boolean.new.cast(params[:async]) &&
+      Current.account.feature_enabled?(Captain::ReplySuggestionService::AGENT_REPLY_FEATURE)
   end
 
   # With the agent-draft flag the draft is written in a background job, which sends it to this agent over the live

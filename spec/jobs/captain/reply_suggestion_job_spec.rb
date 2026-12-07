@@ -9,28 +9,50 @@ RSpec.describe Captain::ReplySuggestionJob do
   before do
     allow(Captain::ReplySuggestionService).to receive(:new)
       .with(account: account, conversation_display_id: conversation.display_id, user: user).and_return(service)
+    allow(ActionCable.server).to receive(:broadcast)
   end
 
   def perform
     described_class.perform_now(account: account, user: user, conversation_display_id: conversation.display_id, request_id: 'req-1')
   end
 
-  it 'sends the draft to the requesting agent only, with the request and conversation' do
-    allow(service).to receive(:perform).and_return({ message: 'Here is how.', follow_up_context: { 'event_name' => 'reply_suggestion' } })
+  it 'broadcasts the draft directly to the requesting agent without enqueuing ActionCableBroadcastJob' do
+    allow(service).to receive(:perform).and_return(
+      {
+        message: 'Here is how.',
+        follow_up_context: { 'event_name' => 'reply_suggestion' },
+        note_for_agent: 'Verify the billing status first.'
+      }
+    )
 
-    expect { perform }.to have_enqueued_job(ActionCableBroadcastJob).with(
-      [user.pubsub_token],
-      described_class::EVENT_NAME,
-      { account_id: account.id, conversation_id: conversation.display_id, request_id: 'req-1', message: 'Here is how.',
-        follow_up_context: { 'event_name' => 'reply_suggestion' } }
+    expect { perform }.not_to have_enqueued_job(ActionCableBroadcastJob)
+    expect(ActionCable.server).to have_received(:broadcast).with(
+      user.pubsub_token,
+      {
+        event: described_class::EVENT_NAME,
+        data: {
+          account_id: account.id,
+          conversation_id: conversation.display_id,
+          request_id: 'req-1',
+          message: 'Here is how.',
+          follow_up_context: { 'event_name' => 'reply_suggestion' },
+          note_for_agent: 'Verify the billing status first.'
+        }
+      }
     )
   end
 
-  it 'sends the reason when no reply is needed' do
+  it 'broadcasts the reason when no reply is needed' do
     allow(service).to receive(:perform).and_return({ message: nil, no_reply_reason: 'You already answered.' })
 
-    expect { perform }.to have_enqueued_job(ActionCableBroadcastJob).with(
-      [user.pubsub_token], described_class::EVENT_NAME, hash_including(no_reply_reason: 'You already answered.', request_id: 'req-1')
+    perform
+
+    expect(ActionCable.server).to have_received(:broadcast).with(
+      user.pubsub_token,
+      {
+        event: described_class::EVENT_NAME,
+        data: hash_including(no_reply_reason: 'You already answered.', request_id: 'req-1')
+      }
     )
   end
 
@@ -39,8 +61,14 @@ RSpec.describe Captain::ReplySuggestionJob do
     tracker = instance_double(ChatwootExceptionTracker, capture_exception: true)
     allow(ChatwootExceptionTracker).to receive(:new).and_return(tracker)
 
-    expect { perform }.to have_enqueued_job(ActionCableBroadcastJob).with(
-      [user.pubsub_token], described_class::EVENT_NAME, hash_including(error: I18n.t('captain.reply_suggestion.failed'))
+    perform
+
+    expect(ActionCable.server).to have_received(:broadcast).with(
+      user.pubsub_token,
+      {
+        event: described_class::EVENT_NAME,
+        data: hash_including(error: I18n.t('captain.reply_suggestion.failed'))
+      }
     )
     expect(tracker).to have_received(:capture_exception)
   end
