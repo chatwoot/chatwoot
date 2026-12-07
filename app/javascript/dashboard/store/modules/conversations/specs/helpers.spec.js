@@ -226,6 +226,37 @@ describe('Conversation Helpers', () => {
       });
     });
 
+    describe('with unassigned and participating permissions', () => {
+      const role = 'custom_role';
+      const permissions = [
+        'conversation_unassigned_manage',
+        'conversation_participating_manage',
+      ];
+      const currentUserId = 1;
+
+      it('returns true for conversations assigned to others that the user participates in', () => {
+        expect(
+          applyRoleFilter(
+            { meta: { assignee: { id: 2 }, participant_ids: [1] } },
+            role,
+            permissions,
+            currentUserId
+          )
+        ).toBe(true);
+      });
+
+      it('returns false for conversations assigned to others without the user', () => {
+        expect(
+          applyRoleFilter(
+            { meta: { assignee: { id: 2 }, participant_ids: [3] } },
+            role,
+            permissions,
+            currentUserId
+          )
+        ).toBe(false);
+      });
+    });
+
     // Test for user with no relevant permissions
     it('returns false for custom role without any relevant permissions', () => {
       const role = 'custom_role';
