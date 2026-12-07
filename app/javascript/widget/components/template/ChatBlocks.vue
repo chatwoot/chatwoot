@@ -106,12 +106,18 @@ const actionsOf = block =>
       ACTION_CHECKS[action.type]?.(action)
   );
 const isRenderable = block => {
-  if (block.type === 'secure_input') return canPostBack;
+  if (block.type === 'secure_input')
+    return canPostBack && block.payload !== undefined;
   if (block.type === 'actions') return actionsOf(block).length > 0;
   return BLOCK_TYPES.includes(block.type);
 };
+// Each block keeps its position in the message, so the used state stays with the right block
+// when another block appears or disappears (for example, reply buttons once a chat is resolved).
 const visibleBlocks = computed(() =>
-  props.blocks.filter(isRenderable).slice(0, MAX_BLOCKS)
+  props.blocks
+    .slice(0, MAX_BLOCKS)
+    .map((block, index) => ({ block, index }))
+    .filter(({ block }) => isRenderable(block))
 );
 const icon = name => ICONS[name] || null;
 const tone = name => TONES[name] || TONES.neutral;
@@ -147,7 +153,7 @@ const onCodeInput = (index, block, event) => {
     v-if="visibleBlocks.length"
     class="mt-2 flex w-72 max-w-full flex-col gap-3 rounded-2xl border border-solid border-n-weak bg-n-background p-4 text-n-slate-12"
   >
-    <template v-for="(block, index) in visibleBlocks" :key="index">
+    <template v-for="{ block, index } in visibleBlocks" :key="index">
       <div v-if="block.type === 'header'">
         <div class="text-sm font-semibold">{{ block.text }}</div>
         <div v-if="block.subtext" class="text-xs text-n-slate-11">

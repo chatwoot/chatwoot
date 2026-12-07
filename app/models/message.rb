@@ -72,6 +72,21 @@ class Message < ApplicationRecord
     { 'if': { 'required': %w[type], 'properties': { 'type': { 'const': 'link' } } }, 'then': { 'required': %w[url] } },
     { 'if': { 'required': %w[type], 'properties': { 'type': { 'const': 'postback' } } }, 'then': { 'required': %w[payload] } }
   ].freeze
+  # Fields each known block type needs to render. Unknown types are still accepted, so newer blocks degrade gracefully.
+  BLOCK_REQUIREMENTS = {
+    header: { 'required': %w[text] },
+    text: { 'required': %w[text] },
+    stat: { 'required': %w[label value] },
+    notice: { 'required': %w[text] },
+    image: { 'required': %w[url] },
+    fields: { 'required': %w[items], 'properties': { 'items': { 'items': { 'required': %w[label value] } } } },
+    list: { 'required': %w[items], 'properties': { 'items': { 'items': { 'required': %w[title] } } } },
+    actions: { 'required': %w[items] },
+    secure_input: { 'required': %w[label length payload] }
+  }.freeze
+  BLOCK_RULES = BLOCK_REQUIREMENTS.map do |type, requirement|
+    { 'if': { 'required': %w[type], 'properties': { 'type': { 'const': type } } }, 'then': requirement }
+  end.freeze
   CONTENT_BLOCKS_SCHEMA = {
     'type': 'object',
     'properties': {
@@ -101,7 +116,8 @@ class Message < ApplicationRecord
                 'allOf': BLOCK_ACTION_RULES
               }
             }
-          }
+          },
+          'allOf': BLOCK_RULES
         }
       }
     }

@@ -1,3 +1,4 @@
+import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import { createStore } from 'vuex';
 import VueDOMPurifyHTML from 'vue-dompurify-html';
@@ -197,6 +198,29 @@ describe('ChatBlocks', () => {
 
     window.chatwootWebChannel = { allowMessagesAfterResolved: true };
     expect(mountBlocks(blocks).findAll('button')).toHaveLength(1);
+  });
+
+  it('keeps a used block disabled when an earlier block is hidden', async () => {
+    const wrapper = mountBlocks([
+      { type: 'actions', items: [{ type: 'reply', text: 'Yes' }] },
+      {
+        type: 'actions',
+        items: [{ type: 'postback', text: 'Go', payload: 'go' }],
+      },
+      {
+        type: 'actions',
+        items: [{ type: 'postback', text: 'Stop', payload: 'stop' }],
+      },
+    ]);
+    await wrapper.findAll('button')[1].trigger('click');
+
+    store.state.conversationAttributes.status = 'resolved';
+    await nextTick();
+
+    const buttons = wrapper.findAll('button');
+    expect(buttons.map(button => button.text())).toEqual(['Go', 'Stop']);
+    expect(buttons[0].attributes('disabled')).toBeDefined();
+    expect(buttons[1].attributes('disabled')).toBeUndefined();
   });
 
   it('leaves out actions without a label or target', () => {

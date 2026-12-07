@@ -1020,6 +1020,13 @@ RSpec.describe Message do
       message.errors.attribute_names.map(&:to_s)
     end
 
+    # Errors a message without blocks already has in this bare factory build (no inbox or conversation).
+    let(:baseline_keys) do
+      plain = build(:message)
+      plain.valid?
+      plain.errors.attribute_names.map(&:to_s)
+    end
+
     context 'when the blocks match the schema' do
       let(:blocks) do
         [
@@ -1030,7 +1037,7 @@ RSpec.describe Message do
       end
 
       it 'accepts them' do
-        expect(error_keys.grep(/\Ablocks/)).to be_empty
+        expect(error_keys).to match_array(baseline_keys)
       end
     end
 
@@ -1071,6 +1078,22 @@ RSpec.describe Message do
 
       it 'rejects the message' do
         expect(error_keys).to include('url', 'payload')
+      end
+    end
+
+    context 'when a known block type lacks its required fields' do
+      let(:blocks) { [{ type: 'secure_input' }, { type: 'list', items: [{ value: 'GBP 5' }] }] }
+
+      it 'rejects the message' do
+        expect(error_keys).to include('label', 'length', 'payload', 'title')
+      end
+    end
+
+    context 'when the block type is unknown' do
+      let(:blocks) { [{ type: 'carousel' }] }
+
+      it 'accepts it so newer blocks degrade gracefully' do
+        expect(error_keys).to match_array(baseline_keys)
       end
     end
 
