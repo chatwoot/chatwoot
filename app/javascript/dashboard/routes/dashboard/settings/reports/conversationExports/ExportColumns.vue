@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { vOnClickOutside } from '@vueuse/components';
+import Draggable from 'vuedraggable';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import DropdownBody from 'dashboard/components-next/dropdown-menu/base/DropdownBody.vue';
@@ -15,9 +16,9 @@ const props = defineProps({
 const columns = defineModel({ type: Array, required: true });
 
 const trigger = ref(null);
+const scroller = ref(null);
 const isOpen = ref(false);
 const search = ref('');
-const draggedColumn = ref(null);
 
 const matches = label =>
   label.toLocaleLowerCase().includes(search.value.trim().toLocaleLowerCase());
@@ -52,9 +53,8 @@ const moveColumn = (key, index) => {
   next.splice(index, 0, key);
   columns.value = next;
 };
-const dragOver = key => {
-  if (!draggedColumn.value || key === draggedColumn.value) return;
-  moveColumn(draggedColumn.value, columns.value.indexOf(key));
+const reorderColumns = options => {
+  columns.value = options.map(({ value }) => value);
 };
 </script>
 
@@ -87,8 +87,8 @@ const dragOver = key => {
         :placeholder="$t('CONVERSATION_EXPORT.SEARCH_COLUMNS')"
         :aria-label="$t('CONVERSATION_EXPORT.SEARCH_COLUMNS')"
       />
-      <ul class="p-0 m-0 overflow-y-auto list-none max-h-80">
-        <li
+      <div ref="scroller" class="overflow-y-auto max-h-96">
+        <div
           v-if="matches(requiredLabel)"
           class="flex items-center gap-2 px-2 min-h-8"
         >
@@ -96,80 +96,92 @@ const dragOver = key => {
           <label
             class="flex items-center flex-1 gap-2 m-0 text-body-main text-n-slate-12"
           >
-            <Checkbox model-value disabled />
+            <Checkbox model-value disabled class="shrink-0" />
             {{ requiredLabel }}
           </label>
           <Label :label="$t('CONVERSATION_EXPORT.REQUIRED_COLUMN')" compact />
-        </li>
-        <li
-          v-for="option in selectedOptions"
-          :key="option.value"
-          draggable="true"
-          class="flex items-center gap-2 px-2 rounded-md group min-h-8 hover:bg-n-alpha-2 focus-within:bg-n-alpha-2"
-          :class="{ 'opacity-40': draggedColumn === option.value }"
-          @dragstart="draggedColumn = option.value"
-          @dragover.prevent="dragOver(option.value)"
-          @dragend="draggedColumn = null"
+        </div>
+        <Draggable
+          :model-value="selectedOptions"
+          item-key="value"
+          tag="ul"
+          class="p-0 m-0 list-none"
+          ghost-class="opacity-40"
+          :scroll="scroller"
+          :disabled="Boolean(search.trim())"
+          @update:model-value="reorderColumns"
         >
-          <Icon
-            icon="i-lucide-grip-vertical"
-            class="size-3.5 text-n-slate-10 cursor-grab"
-          />
-          <label
-            class="flex items-center flex-1 gap-2 py-1 m-0 cursor-pointer text-body-main text-n-slate-12"
+          <template #item="{ element: option }">
+            <li
+              class="flex items-center gap-2 px-2 rounded-md group min-h-8 hover:bg-n-alpha-2 focus-within:bg-n-alpha-2"
+            >
+              <Icon
+                icon="i-lucide-grip-vertical"
+                class="size-3.5 text-n-slate-10 cursor-grab"
+              />
+              <label
+                class="flex items-center flex-1 gap-2 py-1 m-0 cursor-pointer text-body-main text-n-slate-12"
+              >
+                <Checkbox
+                  model-value
+                  class="shrink-0"
+                  @update:model-value="toggleColumn(option.value, $event)"
+                />
+                {{ option.label }}
+              </label>
+              <div
+                class="flex items-center gap-1 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+              >
+                <Button
+                  ghost
+                  slate
+                  xs
+                  icon="i-lucide-arrow-up"
+                  :disabled="columns[0] === option.value"
+                  :aria-label="
+                    $t('DATA_EXPORTS.MOVE_UP', { column: option.label })
+                  "
+                  @click="
+                    moveColumn(option.value, columns.indexOf(option.value) - 1)
+                  "
+                />
+                <Button
+                  ghost
+                  slate
+                  xs
+                  icon="i-lucide-arrow-down"
+                  :disabled="columns[columns.length - 1] === option.value"
+                  :aria-label="
+                    $t('DATA_EXPORTS.MOVE_DOWN', { column: option.label })
+                  "
+                  @click="
+                    moveColumn(option.value, columns.indexOf(option.value) + 1)
+                  "
+                />
+              </div>
+            </li>
+          </template>
+        </Draggable>
+        <ul class="p-0 m-0 list-none">
+          <li
+            v-for="option in remainingOptions"
+            :key="option.value"
+            class="flex items-center gap-2 px-2 rounded-md min-h-8 hover:bg-n-alpha-2 focus-within:bg-n-alpha-2"
           >
-            <Checkbox
-              model-value
-              @update:model-value="toggleColumn(option.value, $event)"
-            />
-            {{ option.label }}
-          </label>
-          <div
-            class="flex items-center gap-1 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
-          >
-            <Button
-              ghost
-              slate
-              xs
-              icon="i-lucide-arrow-up"
-              :disabled="columns[0] === option.value"
-              :aria-label="$t('DATA_EXPORTS.MOVE_UP', { column: option.label })"
-              @click="
-                moveColumn(option.value, columns.indexOf(option.value) - 1)
-              "
-            />
-            <Button
-              ghost
-              slate
-              xs
-              icon="i-lucide-arrow-down"
-              :disabled="columns[columns.length - 1] === option.value"
-              :aria-label="
-                $t('DATA_EXPORTS.MOVE_DOWN', { column: option.label })
-              "
-              @click="
-                moveColumn(option.value, columns.indexOf(option.value) + 1)
-              "
-            />
-          </div>
-        </li>
-        <li
-          v-for="option in remainingOptions"
-          :key="option.value"
-          class="flex items-center gap-2 px-2 rounded-md min-h-8 hover:bg-n-alpha-2 focus-within:bg-n-alpha-2"
-        >
-          <span class="size-3.5" />
-          <label
-            class="flex items-center flex-1 gap-2 py-1 m-0 cursor-pointer text-body-main text-n-slate-11"
-          >
-            <Checkbox
-              :model-value="false"
-              @update:model-value="toggleColumn(option.value, $event)"
-            />
-            {{ option.label }}
-          </label>
-        </li>
-      </ul>
+            <span class="size-3.5" />
+            <label
+              class="flex items-center flex-1 gap-2 py-1 m-0 cursor-pointer text-body-main text-n-slate-11"
+            >
+              <Checkbox
+                :model-value="false"
+                class="shrink-0"
+                @update:model-value="toggleColumn(option.value, $event)"
+              />
+              {{ option.label }}
+            </label>
+          </li>
+        </ul>
+      </div>
       <p
         v-if="
           !matches(requiredLabel) &&

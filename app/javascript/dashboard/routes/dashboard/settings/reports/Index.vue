@@ -29,29 +29,22 @@ export default {
     ReportContainer,
     V4Button,
   },
-  beforeRouteUpdate(to, from) {
-    if (to.params.accountId !== from.params.accountId)
-      this.exportFilters = null;
-  },
   setup() {
     return { canExport: useConversationExportAccess() };
   },
   data() {
     return {
       exportFilters: null,
-      appliedFilters: {},
       from: 0,
       to: 0,
       groupBy: GROUP_BY_FILTER[1],
       businessHours: false,
     };
   },
-  deactivated() {
-    this.exportFilters = null;
-  },
   methods: {
     openExport() {
-      this.exportFilters = reportExportFilters(this.appliedFilters);
+      const { from, to } = this;
+      this.exportFilters = reportExportFilters({ from, to });
     },
     closeExport() {
       this.exportFilters = null;
@@ -102,14 +95,12 @@ export default {
         businessHours,
       };
     },
-    onFilterChange(filters) {
-      const { from, to, groupBy, businessHours } = filters;
-      this.appliedFilters = filters;
-      if (this.$route.query.action === 'export') this.openExport();
+    onFilterChange({ from, to, groupBy, businessHours }) {
       this.from = from;
       this.to = to;
       this.groupBy = groupBy;
       this.businessHours = businessHours;
+      if (this.$route.query.action === 'export') this.openExport();
       this.fetchAllData();
 
       useTrack(REPORTS_EVENTS.FILTER_REPORT, {
@@ -134,13 +125,11 @@ export default {
   </ReportHeader>
   <ReportExport
     v-if="canExport && exportFilters"
-    :key="$route.params.accountId"
     :initial-filters="exportFilters"
     @close="closeExport"
   />
   <div class="flex flex-col">
     <ReportFilters
-      :key="$route.params.accountId"
       :show-entity-filter="false"
       show-group-by
       @filter-change="onFilterChange"
