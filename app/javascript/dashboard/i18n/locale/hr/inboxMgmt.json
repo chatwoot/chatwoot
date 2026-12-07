@@ -468,16 +468,6 @@
           "SUCCESS_FALLBACK": "WhatsApp Business Account has been successfully configured",
           "MANUAL_FALLBACK": "If your number is already connected to the WhatsApp Business Platform (API), or if you’re a tech provider onboarding your own number, please use the {link} flow",
           "MANUAL_LINK_TEXT": "manual setup flow",
-          "ACCESS_REQUEST": {
-            "TITLE": "Quick setup with Meta",
-            "DESCRIPTION": "Povežite novi broj ili postojeći broj iz aplikacije WhatsApp Business bez ručnog postavljanja. Kako biste omogućili ovu mogućnost, opišite čime se vaša tvrtka bavi i kako ćete koristiti WhatsApp.",
-            "BUTTON": "Zatraži pristup",
-            "FORM_DESCRIPTION": "Opišite svoju tvrtku i kako planirate koristiti WhatsApp. Pošaljite opis svoje namjene kako biste omogućili brzo postavljanje za svoj račun.",
-            "USE_CASE_LABEL": "Poslovna namjena",
-            "USE_CASE_PLACEHOLDER": "Primjerice, prodajemo opremu za dom i koristimo WhatsApp za odgovaranje na pitanja o proizvodima i pomoć kupcima s narudžbama.",
-            "SUBMIT": "Pošalji",
-            "ERROR": "Omogućavanje pristupa nije uspjelo. Pokušajte ponovno."
-          },
           "RESTRICTED_WARNING": "WhatsApp Embedded Signup privremeno nije dostupan zbog poteškoće s API-jem na strani Mete, a ne zbog problema s Chatwootom. Za podržane Cloud API brojeve možete koristiti ručno postavljanje. Blisko surađujemo s Metom kako bismo što prije riješili poteškoću.",
           "STATUS_LINK": "Prikaži status usluge",
           "CALLING_ENABLE_FAILED": "Vaš WhatsApp pretinac je spreman, ali nije bilo moguće omogućiti glasovne pozive jer ovaj broj još nije uključen u WhatsApp Business Calling API. Obratite se Meti ili svojem pružatelju WhatsApp poslovnih rješenja kako biste ga uključili, a zatim omogućite pozive u postavkama Pozivi svojeg pretinca."
@@ -665,7 +655,8 @@
           },
           "VOICE": {
             "TITLE": "Voice",
-            "DESCRIPTION": "Integrate with Twilio Voice"
+            "DESCRIPTION": "Connect your phone number",
+            "NOT_ENABLED": "Voice is not enabled for this account."
           }
         }
       },
@@ -832,11 +823,9 @@
         "MANAGE_CONNECTION": "Upravljaj vezom",
         "HIDE_CONNECTION": "Sakrij vezu",
         "UPDATE_CONNECTION": "Ažuriraj vezu",
-        "WHATSAPP_ENABLE": "Uključi WhatsApp pozive",
-        "WHATSAPP_ENABLE_HELP": "Kupci mogu nazvati ovaj broj putem WhatsAppa. Agenti odgovaraju u pregledniku kojem je potreban pristup mikrofonu.",
-        "META_ON": "Pozivi omogućeni u Meti",
-        "META_HELP": "Pozivi zvone na ovom WhatsApp broju",
-        "TURN_OFF": "Isključi pozive"
+        "WHATSAPP": "WhatsApp calling",
+        "WHATSAPP_HELP": "Make and receive WhatsApp calls from this inbox. Agents need microphone access.",
+        "WHATSAPP_ACCEPT_INCOMING": "Accept incoming calls"
       },
       "INCOMING": {
         "TITLE": "Kada stigne poziv",
@@ -909,6 +898,8 @@
       "CALLING_CUSTOMERS": {
         "TITLE": "Pozivanje kupaca",
         "DESCRIPTION": "WhatsApp zahtijeva dopuštenje kupca prije pozivanja.",
+        "CALLBACK_PERMISSION": "Ask callers for permission to call back",
+        "CALLBACK_PERMISSION_HELP": "After a customer calls, WhatsApp asks if you can call them back. If they allow it, agents can call them without sending a permission request.",
         "PERMISSION_MESSAGE": "Poruka za traženje dopuštenja",
         "PERMISSION_PLACEHOLDER": "Smijemo li vas nazvati putem WhatsAppa u vezi s vašim upitom?",
         "PERMISSION_HELP": "Šalje se kada agent zove kupca koji još nije dao dopuštenje za pozive. Ostavite prazno za zadanu poruku."
@@ -1221,6 +1212,35 @@
         "EXPECTED_URL": "Očekivani URL",
         "COPY_URL": "Kopiraj URL webhooka",
         "COPY_SUCCESS": "URL webhooka kopiran je u međuspremnik"
+      },
+      "CALLING": {
+        "TITLE": "WhatsApp calling",
+        "DESCRIPTION": "Checks that Meta has this number set up to make and receive calls through this inbox.",
+        "UNVERIFIED_HINT": "Meta didn't return this check. Reload the page to try again.",
+        "STATUSES": {
+          "ENABLED": "Enabled",
+          "DISABLED": "Disabled",
+          "CONFIGURED": "Postavljeno",
+          "MISSING": "Missing",
+          "ELIGIBLE": "No restrictions",
+          "RESTRICTED": "Ograničeno",
+          "UNVERIFIED": "Unable to verify"
+        },
+        "META_STATUS": {
+          "LABEL": "Calling at Meta",
+          "DISABLED_HINT": "Calling is turned off for this number at Meta, so customers can't call it and agents can't place calls.",
+          "FIX_BUTTON": "Enable calling at Meta"
+        },
+        "WEBHOOK_SUBSCRIPTION": {
+          "LABEL": "Call webhook subscription",
+          "APP_NOT_SUBSCRIBED": "The Meta app isn't subscribed to this WhatsApp Business Account, so no calls or messages reach this inbox. Register the webhook to subscribe it again.",
+          "CALLS_FIELD_MISSING": "The Meta app connected to this inbox isn't subscribed to the \"calls\" webhook field. Add \"calls\" under WhatsApp Business Account in the app's Webhooks settings in the Meta App Dashboard."
+        },
+        "ELIGIBILITY": {
+          "LABEL": "Calling eligibility",
+          "RESTRICTED_BUSINESS_INITIATED_CALLING": "Meta has paused outgoing calls and call permission requests until {date} because too many customers blocked or reported calls. It lifts on its own.",
+          "RESTRICTED_USER_INITIATED_CALLING": "Meta has paused incoming calls and hidden the call button until {date} because too many customers blocked or reported calls. It lifts on its own."
+        }
       }
     },
     "SETTINGS": "Settings",
@@ -1511,6 +1531,11 @@
       }
     },
     "CSAT": {
+      "RESPONSE_WINDOW": {
+        "LABEL": "Survey response window (days)",
+        "DESCRIPTION": "Customers can submit or change their rating within this many days after the survey is sent. Changes also apply to surveys already sent.",
+        "ERROR": "Enter a whole number of days greater than zero."
+      },
       "TITLE": "Enable CSAT",
       "SUBTITLE": "Automatically trigger CSAT surveys at the end of conversations to understand how customers feel about their support experience. Track satisfaction trends and identify areas for improvement over time.",
       "DISPLAY_TYPE": {
