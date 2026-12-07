@@ -1,4 +1,5 @@
 import { shallowMount } from '@vue/test-utils';
+import Button from 'dashboard/components-next/button/Button.vue';
 import Index from '../Index.vue';
 import ReportExport from '../conversationExports/ReportExport.vue';
 import ReportFilters from '../components/ReportFilters.vue';
@@ -14,7 +15,6 @@ vi.mock('dashboard/composables', () => ({
 const filters = {
   from: 1795305600,
   to: 1795391999,
-  inboxes: { id: 32 },
   groupBy: { period: 'day' },
   businessHours: true,
 };
@@ -42,7 +42,6 @@ it('opens the Settings shortcut with the applied report dates and closes back to
       gte: new Date(filters.from * 1000).toISOString(),
       lt: new Date((filters.to + 1) * 1000).toISOString(),
     },
-    inbox_ids: [32],
   });
   drawer.vm.$emit('close');
   await wrapper.vm.$nextTick();
@@ -50,6 +49,26 @@ it('opens the Settings shortcut with the applied report dates and closes back to
   expect(wrapper.findComponent({ name: 'ReportContainer' }).exists()).toBe(
     true
   );
+  wrapper.unmount();
+});
+
+it('uses the latest report dates when Download is clicked', async () => {
+  const wrapper = mountReport(true, {});
+  const reportFilters = wrapper.getComponent(ReportFilters);
+  reportFilters.vm.$emit('filterChange', filters);
+  const from = 1796083200;
+  const to = 1796169599;
+  reportFilters.vm.$emit('filterChange', { ...filters, from, to });
+  await wrapper.vm.$nextTick();
+  expect(wrapper.findComponent(ReportExport).exists()).toBe(false);
+  wrapper.getComponent(Button).vm.$emit('click');
+  await wrapper.vm.$nextTick();
+  expect(wrapper.getComponent(ReportExport).props('initialFilters')).toEqual({
+    created_at: {
+      gte: new Date(from * 1000).toISOString(),
+      lt: new Date((to + 1) * 1000).toISOString(),
+    },
+  });
   wrapper.unmount();
 });
 
