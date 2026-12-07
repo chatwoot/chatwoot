@@ -65,10 +65,7 @@
         "CANCEL": "Annuller",
         "SUBMIT": "Connect Store"
       },
-      "HELP_TEXT": {
-        "TITLE": "Hvordan bruger man Shopify-integrationen?",
-        "BODY": "Med denne integration forbindes din Shopify-butik ***{storeDomain}*** til dit Chatwoot-arbejdsområde. Her er, hvad du kan gøre:\n\n**Spor ordrer i samtaler:** Når du åbner en samtale, viser Shopify-sidepanelet automatisk kundens seneste ordrer baseret på deres e-mailadresse. Det giver dit supportteam øjeblikkelig kontekst, uden at de behøver at skifte faneblad.\n\n**Få adgang til ordreoplysninger:** Se ordrestatus, leveringsstatus og totalbeløb direkte i samtalepanelet."
-      },
+      "CONNECTED_DESCRIPTION": "View Shopify order details in the conversation sidebar.",
       "ERROR": "There was an error connecting to Shopify. Please try again or contact support if the issue persists.",
       "PENDING_INSTALL": {
         "SUCCESS": "Shopify butik er blevet tilsluttet.",
@@ -78,6 +75,23 @@
         "TITLE": "Vælg et arbejdsområde",
         "DESCRIPTION": "Vælg det arbejdsområde, der skal forbindes til din Shopify butik. Hvis du vil genoprette en tidligere forbindelse, skal du vælge det oprindelige arbejdsområde.",
         "UNAVAILABLE": "Der blev ikke fundet et egnet arbejdsområde eller en gyldig installation. Genstart installationen, eller log ind som administrator for arbejdsområdet."
+      },
+      "STOREFRONT_WIDGET": {
+        "TITLE": "Storefront chat",
+        "DESCRIPTION": "Choose the inbox that will receive shopper messages.",
+        "INBOX_LABEL": "Website inbox",
+        "SELECT_INBOX": "Vælg en indbakke",
+        "NO_INBOXES": "Add a Website inbox in Settings → Inboxes to set up storefront chat.",
+        "SAVE": "Save inbox",
+        "CHANGE_INBOX": "Change inbox",
+        "STOREFRONT_LABEL": "Shopify theme",
+        "OPEN_THEME_EDITOR": "Open theme editor",
+        "ENABLE_IN_SHOPIFY": "If you previously pasted the Chatwoot snippet into your Shopify theme, remove it before enabling the app embed. In App embeds, turn on Chatwoot chat and save. Send a test message from your storefront and check that it arrives in the selected inbox.",
+        "RECONNECT": "Reconnect Shopify",
+        "RECONNECT_HELP": "Shopify rejected the saved connection. Reconnect your store to continue setting up storefront chat.",
+        "LOAD_ERROR": "Could not load your storefront chat settings.",
+        "SAVE_ERROR": "Could not save the inbox for storefront chat.",
+        "RETRY": "Prøv igen"
       },
       "CUSTOM_APP": {
         "TITLE": "Connect using your own Shopify app",
@@ -166,7 +180,10 @@
             "CONTACT_UPDATED": "Contact updated",
             "CONVERSATION_TYPING_ON": "Conversation Typing On",
             "CONVERSATION_TYPING_OFF": "Conversation Typing Off",
-            "INBOX_UPDATED": "Indbakke opdateret"
+            "INBOX_UPDATED": "Indbakke opdateret",
+            "ARTICLE_CREATED": "Help center article created",
+            "ARTICLE_UPDATED": "Help center article updated",
+            "ARTICLE_DELETED": "Help center article deleted"
           }
         },
         "NAME": {
@@ -351,7 +368,8 @@
     "DELETE": {
       "BUTTON_TEXT": "Slet",
       "API": {
-        "SUCCESS_MESSAGE": "Integrationen blev slettet"
+        "SUCCESS_MESSAGE": "Integrationen blev slettet",
+        "ERROR_MESSAGE": "Could not disconnect the integration. Please try again."
       }
     },
     "CONNECT": {
@@ -746,7 +764,8 @@
       "TITLE": "Copilot",
       "AVATAR_LABEL": "Captain",
       "TRY_THESE_PROMPTS": "Try these prompts",
-      "MORE_PROMPTS": "More questions",
+      "ASK_PLACEHOLDER": "Ask about your conversations...",
+      "OPEN": "Open Copilot",
       "DISCLAIMER": "Copilot can make mistakes. Check important info.",
       "PANEL_TITLE": "Kom godt i gang med Copilot",
       "KICK_OFF_MESSAGE": "Brug for et hurtigt sammendrag, vil du tjekke tidligere samtaler eller udarbejde et bedre svar? Copilot er her for at fremskynde processen.",
@@ -1352,6 +1371,13 @@
         "UPDATE": {
           "CANCEL": "Annuller",
           "UPDATE": "Update changes"
+        },
+        "TOOL_SUGGESTIONS": {
+          "TITLE": "Linked a tool this scenario describes | Linked {count} tools this scenario describes",
+          "DESCRIPTION": "Captain only uses tools linked with {'@'}. Review them, then save.",
+          "KEEP_ALL": "Keep all",
+          "KEEP": "Keep",
+          "REMOVE": "Fjern"
         },
         "STATUS": {
           "ENABLED": "Aktiveret",
