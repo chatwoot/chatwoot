@@ -138,4 +138,36 @@ RSpec.describe 'Article Bulk Actions API', type: :request do
       end
     end
   end
+
+  describe 'requests sent to the custom domain of a portal in another account' do
+    let(:other_account) { create(:account) }
+    let(:other_admin) { create(:user, account: other_account, role: :administrator) }
+    let!(:other_portal) { create(:portal, account: other_account, custom_domain: 'help.other-account.test') }
+    let!(:other_category) { create(:category, portal: other_portal, account: other_account, locale: 'en', slug: 'other-category') }
+    let!(:other_article) do
+      create(:article, category: other_category, portal: other_portal, account: other_account, author: other_admin, status: :draft)
+    end
+
+    before { host! other_portal.custom_domain }
+
+    it 'does not update the status of articles in the other portal' do
+      patch "#{base_url}/update_status",
+            headers: admin.create_new_auth_token,
+            params: { ids: [other_article.id], status: 'published' },
+            as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(other_article.reload.status).to eq('draft')
+    end
+
+    it 'does not delete articles in the other portal' do
+      delete "#{base_url}/delete_articles",
+             headers: admin.create_new_auth_token,
+             params: { ids: [other_article.id] },
+             as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(Article.exists?(other_article.id)).to be(true)
+    end
+  end
 end
