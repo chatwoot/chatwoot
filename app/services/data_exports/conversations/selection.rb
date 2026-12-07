@@ -5,12 +5,22 @@ class DataExports::Conversations::Selection
   end
 
   def scope
-    records = @account.conversations
-    @filters.each { |key, values| records = apply(records, key, values) }
-    records.order(created_at: :desc, id: :desc)
+    matching_conversations.order(created_at: :desc, id: :desc)
+  end
+
+  def each_id_batch(size:)
+    matching_conversations.select(:id).find_in_batches(batch_size: size, order: :desc) do |conversations|
+      yield conversations.map(&:id)
+    end
   end
 
   private
+
+  def matching_conversations
+    records = @account.conversations
+    @filters.each { |key, values| records = apply(records, key, values) }
+    records
+  end
 
   def apply(records, key, values)
     case key
