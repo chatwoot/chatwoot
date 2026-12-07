@@ -8,6 +8,7 @@
       "REPLIED_BELOW": "Az ügyfél alább válaszolt"
     },
     "SELECT_A_CONVERSATION": "Kérjük válassz egy beszélgetést a bal sávból",
+    "SELECT_OR_ASK_COPILOT": "Select a conversation, or ask Copilot",
     "CSAT_REPLY_MESSAGE": "Kérlek értékeld a beszélgetést",
     "404": "Elnézést, a beszélgetés nem található. Kérlek, próbáld újra",
     "SWITCH_VIEW_LAYOUT": "Elrendezés megváltoztatása",
@@ -142,7 +143,7 @@
       "MISSED_CALL_INBOUND_SUBTEXT": "Egyik ügynök sem vette fel",
       "MISSED_CALL_DECLINED_BY": "Elutasította: {agentName}",
       "MISSED_CALL_OUTSIDE_HOURS": "Nyitvatartási időn kívül",
-      "MISSED_CALL_NOBODY_ONLINE": "Nobody was online",
+      "MISSED_CALL_NOBODY_ONLINE": "Senki sem volt elérhető",
       "CALL_ENDED": "Call ended",
       "HANDLED_BY": "Kezelte: {agentName}",
       "NOT_ANSWERED_YET": "Not answered yet",
@@ -154,7 +155,7 @@
       "CALL_BACK": "Visszahívás",
       "TRANSCRIPT_SHOW_MORE": "Továbbiak megjelenítése",
       "TRANSCRIPT_SHOW_LESS": "Kevesebb mutatása",
-      "DISMISS_FAILED": "Couldn't dismiss the call. It may keep ringing in your other tabs."
+      "DISMISS_FAILED": "Nem sikerült elutasítani a hívást. Előfordulhat, hogy a többi lapján továbbra is csörög."
     },
     "HEADER": {
       "RESOLVE_ACTION": "Megoldva",
@@ -170,17 +171,19 @@
       "SNOOZED_UNTIL_NEXT_WEEK": "Halasztás jövő hétig",
       "SNOOZED_UNTIL_NEXT_REPLY": "Halasztás következő válaszig",
       "WHATSAPP_CALL": "WhatsApp hívás indítása",
+      "WHATSAPP_CALL_CAN_CALL_BACK": "Visszahívható",
+      "WHATSAPP_CALL_CAN_CALL_BACK_UNTIL": "{date} időpontig visszahívható",
       "WHATSAPP_CALL_FAILED": "Nem sikerült elindítani a WhatsApp hívást.",
       "VOICE_CALL": "Hívás indítása",
       "VOICE_CALL_FAILED": "Nem sikerült elindítani a hívást.",
       "WHATSAPP_CALL_PERMISSION_REQUESTED": "Hívási engedélykérést küldtünk a kontaktnak. Próbálja újra, miután elfogadta.",
       "WHATSAPP_CALL_PERMISSION_PENDING": "Nemrég már küldtünk hívási engedélykérést. Próbálja újra, miután a kontakt elfogadta.",
       "AUTO_TRANSLATE": {
-        "TURN_OFF": "Turn off auto-translate",
-        "TURN_ON": "Turn on auto-translate",
-        "TURNED_OFF": "Auto-translate is off for this conversation",
-        "TURNED_ON": "Auto-translate is on for this conversation",
-        "UPDATE_FAILED": "Could not change auto-translate for this conversation. Please try again."
+        "TURN_OFF": "Automatikus fordítás kikapcsolása",
+        "TURN_ON": "Automatikus fordítás bekapcsolása",
+        "TURNED_OFF": "Az automatikus fordítás ki van kapcsolva ennél a beszélgetésnél",
+        "TURNED_ON": "Az automatikus fordítás be van kapcsolva ennél a beszélgetésnél",
+        "UPDATE_FAILED": "Nem sikerült módosítani az automatikus fordítást ennél a beszélgetésnél. Próbálja újra."
       },
       "SLA_STATUS": {
         "FRT": "FRT {status}",
@@ -220,16 +223,7 @@
         "ACTION_COUNT": "1 művelet | {count} művelet"
       },
       "MENTION": {
-        "SEARCH_PLACEHOLDER": "Ügynökök és csapatok keresése",
-        "FILTER": {
-          "ALL": "Mind"
-        },
-        "AVAILABILITY": "Elérhetőség",
-        "ROLE": "Agent Type",
-        "AUTO_ASSIGN": "Automatikus hozzárendelés",
-        "ENABLED": "Engedélyezve",
-        "DISABLED": "Letiltva",
-        "YOU_ARE_A_MEMBER": "Ön ennek a csapatnak a tagja"
+        "SEARCH_PLACEHOLDER": "Ügynökök és csapatok keresése"
       }
     },
     "CUSTOM_SNOOZE": {
@@ -449,14 +443,14 @@
       "END_CALL": "End call",
       "MUTE": "Mikrofon némítása",
       "UNMUTE": "Mikrofon bekapcsolása",
-      "SHOW_KEYPAD": "Show keypad",
-      "HIDE_KEYPAD": "Hide keypad",
-      "KEYPAD": "Call keypad",
-      "STAR": "Star",
-      "POUND": "Pound",
-      "KEYPAD_SEND_FAILED": "Could not send keypad tone",
-      "ON_HOLD": "On hold",
-      "HOLD_FAILED": "Couldn't update the hold. Please try again.",
+      "SHOW_KEYPAD": "Billentyűzet megjelenítése",
+      "HIDE_KEYPAD": "Billentyűzet elrejtése",
+      "KEYPAD": "Hívásbillentyűzet",
+      "STAR": "Csillag",
+      "POUND": "Kettős kereszt",
+      "KEYPAD_SEND_FAILED": "Nem sikerült elküldeni a billentyűhangot",
+      "ON_HOLD": "Tartásban",
+      "HOLD_FAILED": "Nem sikerült módosítani a tartást. Próbálja újra.",
       "VIEW_CHAT_HISTORY": "Beszélgetési előzmények megtekintése",
       "GO_TO_CONVERSATION": "Ugrás a beszélgetésre"
     }
@@ -550,11 +544,13 @@
         "PAID": "Paid",
         "PARTIALLY_REFUNDED": "Partially Refunded",
         "REFUNDED": "Refunded",
-        "VOIDED": "Voided"
+        "VOIDED": "Voided",
+        "EXPIRED": "Lejárt"
       },
       "FULFILLMENT_STATUS": {
         "FULFILLED": "Fulfilled",
         "PARTIALLY_FULFILLED": "Partially Fulfilled",
+        "RESTOCKED": "Restocked",
         "UNFULFILLED": "Unfulfilled"
       }
     }

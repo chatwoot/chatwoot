@@ -20,6 +20,50 @@ describe MessageFinder do
   end
 
   describe '#perform' do
+    context 'with messages from several senders' do
+      let(:params) { {} }
+      let(:other_contact) { create(:contact, account: account) }
+      let(:same_id_user) { create(:user, id: contact.id + 1_000_000, account: account) }
+      let(:same_id_contact) { create(:contact, id: same_id_user.id, account: account) }
+
+      it 'returns each message with its own sender and inbox' do
+        other_inbox = create(:inbox, account: account)
+        conversation.update!(contact: same_id_contact)
+        from_other_contact = create(:message, account: account, inbox: other_inbox, conversation: conversation, sender: other_contact)
+        from_user = create(:message, account: account, inbox: inbox, conversation: conversation, message_type: 'outgoing', sender: same_id_user)
+        from_contact = create(:message, account: account, inbox: inbox, conversation: conversation, sender: same_id_contact)
+
+        result = message_finder.perform.index_by(&:id)
+
+        expect(result[from_other_contact.id]).to have_attributes(sender: other_contact, inbox: other_inbox)
+        expect(result[from_user.id].sender).to eq(same_id_user)
+        expect(result[from_contact.id]).to have_attributes(sender: same_id_contact, inbox: inbox)
+      end
+    end
+
+    context 'with messages created at the same time' do
+      let(:params) { {} }
+      let(:created_at) { 1.hour.from_now }
+      let(:same_time_messages) do
+        %w[outgoing incoming template incoming outgoing].map do |message_type|
+          create(:message, message_type: message_type, account: account, inbox: inbox, conversation: conversation, created_at: created_at)
+        end
+      end
+      let(:same_time_ids) { same_time_messages.map(&:id) }
+
+      it 'returns the latest page in id order' do
+        same_time_ids
+
+        expect(message_finder.perform.map(&:id) & same_time_ids).to eq(same_time_ids)
+      end
+
+      it 'returns the page before a message in id order' do
+        params[:before] = same_time_ids.last + 1
+
+        expect(message_finder.perform.map(&:id) & same_time_ids).to eq(same_time_ids)
+      end
+    end
+
     context 'with filter_internal_messages false' do
       let(:params) { { filter_internal_messages: false } }
 
