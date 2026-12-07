@@ -33,6 +33,35 @@ responses:
       application/json:
         schema:
           $ref: '#/components/schemas/bad_request_error'
+  '422':
+    description: The request was not saved
+    content:
+      application/json:
+        schema:
+          oneOf:
+            - type: object
+              description: A file id that matches no upload, or a missing canned response field
+              required:
+                - error
+              properties:
+                error:
+                  type: string
+                  example: Invalid attachment
+            - type: object
+              description: A validation error, such as more than 15 files
+              required:
+                - message
+                - attributes
+              properties:
+                message:
+                  type: string
+                  example: Files cannot be more than 15
+                attributes:
+                  type: array
+                  items:
+                    type: string
+                  example:
+                    - files
   '403':
     description: Access denied
     content:

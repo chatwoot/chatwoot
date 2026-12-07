@@ -91,6 +91,22 @@ describe Messages::MessageBuilder do
     end
   end
 
+  describe '#perform when message_type is not a message type name' do
+    let(:channel_api) { create(:channel_api, account: account) }
+    let(:conversation) { create(:conversation, inbox: channel_api.inbox, account: account) }
+
+    [0, 1, 2, 3, '0', 'unknown'].each do |message_type|
+      context "when message_type is #{message_type.inspect}" do
+        let(:params) { ActionController::Parameters.new({ content: 'test', message_type: message_type }) }
+
+        it 'raises without creating a message' do
+          expect { message_builder }.to raise_error('Message type is not supported')
+          expect(conversation.messages.count).to eq(0)
+        end
+      end
+    end
+  end
+
   describe '#perform when message_type is incoming' do
     context 'when channel is not api' do
       let(:params) do

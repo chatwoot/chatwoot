@@ -710,6 +710,24 @@ RSpec.describe Message do
         new_message.send(:ensure_in_reply_to)
         expect(new_message.content_attributes[:in_reply_to]).to be_nil
       end
+
+      it 'keeps in_reply_to_external_id on an incoming message' do
+        new_message.send(:ensure_in_reply_to)
+        expect(new_message.content_attributes[:in_reply_to_external_id]).to eq('source-id-that-does-not-exist')
+      end
+
+      it 'keeps in_reply_to_external_id across later saves' do
+        new_message.save!
+        new_message.update!(status: :delivered)
+        expect(new_message.reload.content_attributes).to include('in_reply_to' => nil,
+                                                                 'in_reply_to_external_id' => 'source-id-that-does-not-exist')
+      end
+
+      it 'clears in_reply_to_external_id on an outgoing message' do
+        new_message.message_type = :outgoing
+        new_message.send(:ensure_in_reply_to)
+        expect(new_message.content_attributes[:in_reply_to_external_id]).to be_nil
+      end
     end
   end
 
@@ -945,6 +963,52 @@ RSpec.describe Message do
         message = build(:message, conversation: conversation, account: account, message_type: :incoming)
         expect(message).not_to receive(:reindex_for_search)
         message.save!
+      end
+    end
+  end
+
+  describe '#csat_survey_expired?' do
+    let(:sent_at) { Time.zone.local(2026, 11, 1, 23, 0, 0) }
+    let(:csat_message) { create(:message, content_type: 'input_csat', created_at: sent_at) }
+
+    it 'accepts responses until exactly 14 elapsed days by default' do
+      travel_to(sent_at + 14.days - 1.second) do
+        expect(csat_message.csat_survey_expired?).to be(false)
+      end
+      travel_to(sent_at + 14.days) do
+        expect(csat_message.csat_survey_expired?).to be(true)
+      end
+    end
+
+    it 'uses the current inbox setting for outstanding surveys' do
+      csat_message.inbox.update!(csat_config: { response_window_days: 1 })
+
+      travel_to(sent_at + 24.hours) do
+        expect(csat_message.csat_survey_expired?).to be(true)
+        csat_message.inbox.update!(csat_config: { response_window_days: 2 })
+        expect(csat_message.csat_survey_expired?).to be(false)
+      end
+    end
+
+    it 'measures elapsed hours across daylight saving changes' do
+      Time.use_zone('America/New_York') do
+        csat_message.update!(created_at: Time.zone.local(2026, 3, 7, 12))
+        csat_message.inbox.update!(csat_config: { response_window_days: 1 })
+
+        travel_to(csat_message.created_at + 24.hours - 1.second) do
+          expect(csat_message.csat_survey_expired?).to be(false)
+        end
+        travel_to(csat_message.created_at + 24.hours) do
+          expect(csat_message.csat_survey_expired?).to be(true)
+        end
+      end
+    end
+
+    it 'is false for messages that are not CSAT surveys' do
+      text_message = create(:message, content_type: 'text', created_at: sent_at)
+
+      travel_to(sent_at + 30.days) do
+        expect(text_message.csat_survey_expired?).to be(false)
       end
     end
   end
