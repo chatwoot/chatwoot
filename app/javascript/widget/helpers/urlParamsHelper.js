@@ -18,6 +18,9 @@ export const buildPopoutURL = ({
   locale,
 }) => {
   const popoutUrl = new URL('/widget', origin);
+  if (!['http:', 'https:'].includes(popoutUrl.protocol)) {
+    throw new Error('Popout URL must use http or https');
+  }
   popoutUrl.searchParams.append('cw_conversation', conversationCookie);
   popoutUrl.searchParams.append('website_token', websiteToken);
   popoutUrl.searchParams.append('locale', locale);

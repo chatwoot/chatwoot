@@ -88,7 +88,7 @@ GEM
     administrate-field-active_storage (1.0.6)
       administrate (>= 0.2.2)
       rails (>= 7.0)
-    ai-agents (0.14.0)
+    ai-agents (0.15.0)
       ruby_llm (>= 2.0, < 2.2)
     annotaterb (4.20.0)
       activerecord (>= 6.0.0)
@@ -1001,7 +1001,7 @@ GEM
       addressable (>= 2.8.0)
       crack (>= 0.3.2)
       hashdiff (>= 0.4.0, < 2.0.0)
-    websocket-driver (0.9.1)
+    websocket-driver (0.9.2)
       base64
       websocket-extensions (>= 0.2.0)
     websocket-extensions (0.3.0)
@@ -1028,7 +1028,7 @@ DEPENDENCIES
   acts-as-taggable-on
   administrate (= 1.0.0)
   administrate-field-active_storage (= 1.0.6)
-  ai-agents (~> 0.14.0)
+  ai-agents (~> 0.15.0)
   annotaterb
   apnotic (~> 1.8)
   attr_extras
