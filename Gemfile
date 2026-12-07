@@ -202,7 +202,7 @@ gem 'reverse_markdown'
 
 gem 'iso-639'
 gem 'ruby-openai'
-gem 'ai-agents', '~> 0.14.0'
+gem 'ai-agents', github: 'chatwoot/ai-agents', branch: 'fix/handoff-result-names-source'
 
 gem 'ruby_llm', '~> 2.1.1'
 
