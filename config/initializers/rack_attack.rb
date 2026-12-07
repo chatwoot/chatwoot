@@ -97,7 +97,7 @@ class Rack::Attack
     # exhaust a victim's bucket.
     def normalized_auth_email(include_header: false)
       email = raw_auth_param('email')
-      return NON_STRING_EMAIL_KEY unless email.nil? || email.is_a?(String)
+      return NON_STRING_EMAIL_KEY if email && !email.is_a?(String)
 
       email = email.presence
       email = get_header('HTTP_EMAIL').presence if email.nil? && include_header

@@ -69,8 +69,14 @@ describe 'Rack::Attack auth throttles' do
       expect(throttle_key('login/email', json_env({ otp_code: '123456' }))).to be_nil
     end
 
-    it 'counts a non-string email under one shared key instead of raising a 500' do
+    it 'counts a non-string email under one shared key' do
       expect(throttle_key('login/email', json_env({ email: ['a@b.com'], password: 'x' }))).to eq('non-string-email')
+    end
+
+    it 'keys by the email header when the body email is false, matching the controller' do
+      env = json_env({ email: false, password: 'x' })
+      env['HTTP_EMAIL'] = 'User@Example.com'
+      expect(throttle_key('login/email', env)).to eq('user@example.com')
     end
 
     it 'keys by the query string email when the body also sends one, matching the controller params' do
