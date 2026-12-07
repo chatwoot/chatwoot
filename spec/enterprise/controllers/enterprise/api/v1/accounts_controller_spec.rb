@@ -626,28 +626,42 @@ RSpec.describe 'Enterprise Billing APIs', type: :request do
         end
 
         it 'returns the content in the user locale' do
-          account.update!(locale: 'pt_BR', custom_attributes: { 'billing_help_enabled' => true })
-          admin.update!(ui_settings: { 'locale' => 'en' })
-
-          get path, headers: admin.create_new_auth_token, as: :json
-
-          expect(response.parsed_body['billing_help']).to eq(content['en'])
-        end
-
-        it 'falls back to the account locale when the user has none' do
-          account.update!(locale: 'pt_BR', custom_attributes: { 'billing_help_enabled' => true })
+          account.update!(locale: 'en', custom_attributes: { 'billing_help_enabled' => true })
+          admin.update!(ui_settings: { 'locale' => 'pt_BR' })
 
           get path, headers: admin.create_new_auth_token, as: :json
 
           expect(response.parsed_body['billing_help']).to eq(content['pt_BR'])
         end
 
-        it 'falls back to English when neither locale has content' do
-          account.update!(locale: 'fr', custom_attributes: { 'billing_help_enabled' => true })
+        it 'uses English when the user has no locale, even when the account locale has content' do
+          account.update!(locale: 'pt_BR', custom_attributes: { 'billing_help_enabled' => true })
 
           get path, headers: admin.create_new_auth_token, as: :json
 
           expect(response.parsed_body['billing_help']).to eq(content['en'])
+        end
+
+        { 'missing' => nil, 'empty' => '', 'whitespace-only' => " \t\n" }.each do |state, translation|
+          it "falls back to English when the user locale content is #{state}" do
+            account.update!(locale: 'pt_BR', custom_attributes: { 'billing_help_enabled' => true })
+            admin.update!(ui_settings: { 'locale' => 'fr' })
+            InstallationConfig.find_by!(name: 'BILLING_HELP').update!(value: content.merge('fr' => translation).compact.to_json)
+
+            get path, headers: admin.create_new_auth_token, as: :json
+
+            expect(response.parsed_body['billing_help']).to eq(content['en'])
+          end
+
+          it "returns no help when the user locale has no content and the English content is #{state}" do
+            account.update!(locale: 'pt_BR', custom_attributes: { 'billing_help_enabled' => true })
+            admin.update!(ui_settings: { 'locale' => 'fr' })
+            InstallationConfig.find_by!(name: 'BILLING_HELP').update!(value: content.merge('en' => translation).compact.to_json)
+
+            get path, headers: admin.create_new_auth_token, as: :json
+
+            expect(response.parsed_body).to eq('billing_help' => nil, 'dpa_signing_url' => dpa_signing_url)
+          end
         end
 
         it 'does not return billing help when the account does not have one enabled' do

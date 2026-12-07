@@ -408,7 +408,7 @@
 - name: BILLING_HELP
   display_title: 'Billing Help'
   value:
-  description: 'JSON of markdown by locale, e.g. {"en": "...", "pt_BR": "..."}, shown on the billing page of Chatwoot Cloud accounts that have it enabled. Uses the user locale, then the account locale, then en.'
+  description: 'JSON of markdown by locale, e.g. {"en": "...", "pt_BR": "..."}, shown on the billing page of Chatwoot Cloud accounts that have it enabled. Uses the user locale, then English. The card is hidden when both translations are blank or missing.'
   type: code
 # ------- End of Chatwoot Internal Config for Self Hosted ----#
 

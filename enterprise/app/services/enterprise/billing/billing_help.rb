@@ -11,8 +11,8 @@ module Enterprise::Billing::BillingHelp
     translations = configured_translations
     return if translations.blank?
 
-    locales = [Current.user&.ui_settings&.dig('locale'), account.locale, DEFAULT_LOCALE]
-    translations.values_at(*locales).compact.first
+    user_locale = Current.user&.ui_settings&.dig('locale')
+    translations[user_locale].presence || translations[DEFAULT_LOCALE].presence
   end
 
   def configured_translations
