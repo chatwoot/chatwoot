@@ -151,22 +151,44 @@ class AutomationRule < ApplicationRecord
   def whatsapp_template_params?(action_params)
     params = action_params.is_a?(Array) && action_params.first
     return false unless params.is_a?(Hash) && params['content'].present? && params['inbox_id'].is_a?(Integer)
-    return false unless whatsapp_template_complete?(params['template_params'])
 
-    account.inboxes.where(channel_type: 'Channel::Whatsapp').exists?(id: params['inbox_id'])
+    channel = account.inboxes.find_by(id: params['inbox_id'], channel_type: 'Channel::Whatsapp')&.channel
+    channel.present? && whatsapp_template_complete?(channel, params['template_params'])
   end
 
-  def whatsapp_template_complete?(template)
-    return false unless template.is_a?(Hash) && template.values_at('name', 'language').all?(&:present?)
+  def whatsapp_template_complete?(channel, template)
+    return false unless template.is_a?(Hash)
 
-    whatsapp_template_values_filled?(template['processed_params'] || {})
+    processed_params = template['processed_params'] || {}
+    approved = approved_whatsapp_template(channel, template)
+    processed_params.is_a?(Hash) && approved.present? && whatsapp_template_values_filled?(approved['components'] || [], processed_params)
   end
 
-  def whatsapp_template_values_filled?(processed_params)
-    return false unless processed_params.is_a?(Hash)
+  # Matches the send path's lookup, so a rule saves only when its template can actually be sent.
+  def approved_whatsapp_template(channel, template)
+    channel.message_templates.find do |candidate|
+      candidate['name'] == template['name'] && candidate['status'].to_s.casecmp?('approved') &&
+        candidate['language'].to_s.casecmp?(template['language'].to_s)
+    end
+  end
 
-    body = processed_params['body'] || {}
-    body.is_a?(Hash) && body.values.all?(&:present?)
+  def whatsapp_template_values_filled?(components, processed_params)
+    body = components.find { |component| component['type'] == 'BODY' }
+    header = components.find { |component| component['type'] == 'HEADER' }
+    header_keys = %w[IMAGE VIDEO DOCUMENT].include?(header&.dig('format')) ? %w[media_url media_type] : whatsapp_variables(header)
+
+    whatsapp_values_present?(processed_params['body'], whatsapp_variables(body)) &&
+      whatsapp_values_present?(processed_params['header'], header_keys)
+  end
+
+  def whatsapp_variables(component)
+    component&.dig('text').to_s.scan(/{{([^}]+)}}/).flatten.map(&:strip).uniq
+  end
+
+  def whatsapp_values_present?(values, keys)
+    return true if keys.empty?
+
+    values.is_a?(Hash) && keys.all? { |key| values[key].present? }
   end
 
   def query_operator_presence

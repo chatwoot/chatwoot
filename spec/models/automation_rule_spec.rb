@@ -414,7 +414,8 @@ RSpec.describe AutomationRule do
     let(:account) { create(:account) }
     let(:whatsapp_inbox) { create(:channel_whatsapp, account: account, sync_templates: false, validate_provider_config: false).inbox }
     let(:template_params) do
-      { inbox_id: whatsapp_inbox.id, content: 'Hello', template_params: { name: 'greeting', language: 'en', processed_params: {} } }
+      { inbox_id: whatsapp_inbox.id, content: 'Hello',
+        template_params: { name: 'ticket_status_updated', language: 'en', processed_params: { body: { name: 'Ana', ticket_id: '42' } } } }
     end
     let(:rule) { build(:automation_rule, account: account, actions: [{ action_name: 'send_whatsapp_template', action_params: [template_params] }]) }
 
@@ -436,14 +437,20 @@ RSpec.describe AutomationRule do
       expect(rule.reload.update(active: false)).to be(true)
     end
 
-    it 'rejects a template without a language or with an empty or malformed value' do
-      template_params[:template_params][:processed_params] = { body: { '1' => '' } }
+    it 'rejects a template that is not approved in the inbox for that language' do
+      template_params[:template_params][:language] = 'fr'
+
+      expect(rule).not_to be_valid
+    end
+
+    it 'rejects missing, empty or malformed values for the template variables' do
+      template_params[:template_params].delete(:processed_params)
       expect(rule).not_to be_valid
 
-      template_params[:template_params][:processed_params] = { body: ['Ana'] }
+      template_params[:template_params][:processed_params] = { body: { name: 'Ana', ticket_id: '' } }
       expect(rule).not_to be_valid
 
-      template_params[:template_params].merge!(processed_params: { body: { '1' => 'Ana' } }, language: nil)
+      template_params[:template_params][:processed_params] = { body: %w[Ana 42] }
       expect(rule).not_to be_valid
     end
   end
