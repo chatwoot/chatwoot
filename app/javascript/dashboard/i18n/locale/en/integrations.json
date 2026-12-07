@@ -348,6 +348,7 @@
       },
       "GENERATE_ERROR": "There was an error processing the content, please verify your OpenAI API key and try again",
       "NO_REPLY_NEEDED": "No reply needed. {reason}",
+      "AGENT_NOTE_LABEL": "Note for you:",
       "REPLY_SUGGESTION_TIMEOUT": "The reply suggestion is taking too long. Please try again.",
       "REPLY_SUGGESTION_DISCONNECTED": "The connection was lost while writing the reply suggestion. Please try again."
     },

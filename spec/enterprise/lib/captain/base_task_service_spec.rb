@@ -111,6 +111,15 @@ RSpec.describe Captain::BaseTaskService, type: :model do
       end
     end
 
+    context 'when result is a successful no-reply decision' do
+      let(:perform_result) { { message: nil, no_reply_reason: 'You already answered.' } }
+
+      it 'increments usage' do
+        expect(account).to receive(:increment_response_usage)
+        service.perform
+      end
+    end
+
     it 'actually increments the usage counter in custom_attributes' do
       expect do
         service.perform

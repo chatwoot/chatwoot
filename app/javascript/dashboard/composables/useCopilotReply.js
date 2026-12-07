@@ -87,6 +87,7 @@ export function useCopilotReply() {
   const isGenerating = ref(false);
   const isContentReady = ref(false);
   const generatedContent = ref('');
+  const agentNote = ref('');
   const followUpContext = ref(null);
   const abortController = ref(null);
   // The action whose text was last accepted into the editor, for send analytics.
@@ -133,6 +134,7 @@ export function useCopilotReply() {
     isGenerating.value = false;
     isContentReady.value = false;
     generatedContent.value = '';
+    agentNote.value = '';
     followUpContext.value = null;
     currentAction.value = null;
     followUpCount.value = 0;
@@ -180,6 +182,7 @@ export function useCopilotReply() {
         followUpContext: newContext,
         errorType,
         noReplyReason,
+        agentNote: note,
       } = await processEvent(action, data, {
         signal: requestController.signal,
       });
@@ -193,6 +196,7 @@ export function useCopilotReply() {
       }
 
       generatedContent.value = content;
+      agentNote.value = note || '';
       followUpContext.value = newContext;
       if (content) {
         showEditor.value = true;
@@ -353,6 +357,7 @@ export function useCopilotReply() {
     // Reset state without tracking dismiss
     showEditor.value = false;
     generatedContent.value = '';
+    agentNote.value = '';
     followUpContext.value = null;
     currentAction.value = null;
     followUpCount.value = 0;
@@ -366,6 +371,7 @@ export function useCopilotReply() {
     isGenerating,
     isContentReady,
     generatedContent,
+    agentNote,
     followUpContext,
     acceptedAction,
 

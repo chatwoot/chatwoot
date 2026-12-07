@@ -185,6 +185,7 @@ export function useCaptain() {
         message: generatedMessage,
         follow_up_context: followUpContext,
         no_reply_reason: noReplyReason,
+        note_for_agent: agentNote,
       } = data;
       if (noReplyReason !== undefined) {
         useAlert(
@@ -193,7 +194,12 @@ export function useCaptain() {
           }).trim()
         );
       }
-      return { message: generatedMessage, followUpContext, noReplyReason };
+      return {
+        message: generatedMessage,
+        followUpContext,
+        noReplyReason,
+        agentNote,
+      };
     } catch (error) {
       if (error.name === REPLY_SUGGESTION_TIMEOUT_ERROR) {
         useAlert(t('INTEGRATION_SETTINGS.OPEN_AI.REPLY_SUGGESTION_TIMEOUT'));
