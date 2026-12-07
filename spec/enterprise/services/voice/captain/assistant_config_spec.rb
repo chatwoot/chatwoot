@@ -14,16 +14,25 @@ RSpec.describe Voice::Captain::AssistantConfig do
   before { create(:installation_config, name: 'CAPTAIN_VAPI_WEBHOOK_SECRET', value: 'hook-secret') }
 
   it 'sends tool schemas without the strict flag Vapi rejects' do
-    faq_lookup = tools.find { |tool| tool.dig(:function, :name) == 'captain--tools--faq_lookup' }
+    handoff = tools.find { |tool| tool.dig(:function, :name) == 'captain--tools--handoff' }
 
-    expect(faq_lookup.dig(:function, :parameters).keys.map(&:to_s)).to contain_exactly('type', 'properties', 'required', 'additionalProperties')
+    expect(handoff.dig(:function, :parameters).keys.map(&:to_s)).to contain_exactly('type', 'properties', 'required', 'additionalProperties')
     expect(tools).to include({ type: 'endCall' })
   end
 
-  it 'varies what Captain says while it looks something up' do
-    faq_lookup = tools.find { |tool| tool.dig(:function, :name) == 'captain--tools--faq_lookup' }
+  it 'gives FAQs through the knowledge base instead of the faq_lookup tool' do
+    expect(tools.map { |tool| tool.dig(:function, :name) }).not_to include('captain--tools--faq_lookup')
+    expect(config.dig(:model, :knowledgeBase)).to eq(
+      provider: 'custom-knowledge-base',
+      server: { url: Rails.application.routes.url_helpers.vapi_webhook_url, headers: { 'X-Chatwoot-Vapi-Secret' => 'hook-secret' } }
+    )
+  end
 
-    expect(faq_lookup[:messages]).to eq(described_class::LOOKUP_PHRASES.map { |phrase| { type: 'request-start', content: phrase } })
+  it 'varies what Captain says while a custom tool runs' do
+    custom_tool = create(:captain_custom_tool, account: account, assistant: assistant)
+    tool = tools.find { |item| item.dig(:function, :name) == custom_tool.slug }
+
+    expect(tool[:messages]).to eq(described_class::LOOKUP_PHRASES.map { |phrase| { type: 'request-start', content: phrase } })
   end
 
   it 'tells the caller they are being connected when Captain hands off' do

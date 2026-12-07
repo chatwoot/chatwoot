@@ -28,7 +28,9 @@ class Voice::Captain::AssistantConfig
         model: assistant.agent_model,
         temperature: assistant.temperature.presence&.to_f || Concerns::Agentable::DEFAULT_TEMPERATURE,
         messages: [{ role: 'system', content: system_prompt }],
-        tools: tools
+        tools: tools,
+        # Vapi asks our webhook for matching FAQs before each reply, instead of the model calling faq_lookup
+        knowledgeBase: { provider: 'custom-knowledge-base', server: server }
       },
       voice: { provider: 'vapi', voiceId: voice, version: 2 },
       server: server,
@@ -78,8 +80,10 @@ class Voice::Captain::AssistantConfig
       'what the caller wanted, what was answered, and anything still open.'
   end
 
+  # FAQs come from the knowledge base, so faq_lookup is left out
   def tools
-    assistant.agent.tools.map { |tool| function_tool(tool) } + [{ type: 'endCall' }]
+    call_tools = assistant.agent.tools.reject { |tool| tool.is_a?(::Captain::Tools::FaqLookupTool) }
+    call_tools.map { |tool| function_tool(tool) } + [{ type: 'endCall' }]
   end
 
   def function_tool(tool)

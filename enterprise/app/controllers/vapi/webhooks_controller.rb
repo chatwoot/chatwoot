@@ -1,10 +1,13 @@
-# Vapi's server messages for calls Captain answers: tool calls during the call, and the report when it ends
+# Vapi's server messages for calls Captain answers: FAQ searches before each reply, tool calls during the call,
+# and the report when it ends
 class Vapi::WebhooksController < ActionController::API
   before_action :authenticate!
   before_action :set_session!
 
   def create
     case message['type']
+    when 'knowledge-base-request'
+      render json: { documents: Voice::Captain::KnowledgeBaseSearch.new(session: @session, messages: message['messagesOpenAIFormatted']).documents }
     when 'tool-calls'
       render json: { results: tool_results }
     when 'end-of-call-report'
