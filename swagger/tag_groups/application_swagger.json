@@ -2444,7 +2444,7 @@
         },
         "responses": {
           "200": {
-            "description": "Current matches, newest creation first.",
+            "description": "Up to five matches in descending conversation ID order, as in the export file.",
             "content": {
               "application/json": {
                 "schema": {

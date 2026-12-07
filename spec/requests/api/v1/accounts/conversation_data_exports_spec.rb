@@ -47,8 +47,9 @@ RSpec.describe 'Conversation data exports', type: :request do
     expect(response.parsed_body.dig('export_options', 'columns')).to eq(selected)
   end
 
-  it 'previews the five newest matches without creating an entry or returning a transcript' do
-    records = create_list(:conversation, 6, account: account)
+  it 'previews the five highest matching conversation IDs without creating an entry or returning a transcript' do
+    records = create_list(:conversation, 5, account: account)
+    records << create(:conversation, account: account, created_at: 1.month.ago)
     create(:conversation, priority: :high, account: account)
     post "#{path}/preview", params: options.merge(include_message_history: true), headers: headers, as: :json
     expect(response).to have_http_status(:ok)
