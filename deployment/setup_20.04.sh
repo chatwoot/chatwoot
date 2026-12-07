@@ -215,8 +215,8 @@ function install_dependencies() {
   curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | sudo gpg --dearmor --yes -o /etc/apt/keyrings/nodesource.gpg
   NODE_MAJOR=24
   echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_$NODE_MAJOR.x nodistro main" | sudo tee /etc/apt/sources.list.d/nodesource.list
-  echo "deb http://apt.postgresql.org/pub/repos/apt/ $(lsb_release -cs)-pgdg 16" > /etc/apt/sources.list.d/pgdg.list
-  wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
+  curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor --yes -o /etc/apt/keyrings/pgdg.gpg
+  echo "deb [signed-by=/etc/apt/keyrings/pgdg.gpg] http://apt.postgresql.org/pub/repos/apt/ $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list
 
 
   apt-get update
@@ -336,7 +336,7 @@ function install_libvips() (
 #   None
 ##############################################################################
 function install_databases() {
-  apt-get install -y postgresql-16 postgresql-16-pgvector postgresql-contrib redis-server
+  apt-get install -y postgresql-16 postgresql-16-pgvector redis-server
 }
 
 ##############################################################################
@@ -1357,8 +1357,8 @@ function cwctl_upgrade_check() {
 ##############################################################################
 function install_packaging() {
   ubuntu_version=$(lsb_release -r | awk '{print $2}')
-  if [[ "$ubuntu_version" == "24.04" ]]; then
-    echo "Detected Ubuntu 24.04. Installing packaging library using apt."
+  if dpkg --compare-versions "$ubuntu_version" ge "24.04"; then
+    echo "Detected Ubuntu $ubuntu_version. Installing packaging library using apt."
     apt-get install -y python3-packaging
   else
     echo "Installing packaging library using pip."
