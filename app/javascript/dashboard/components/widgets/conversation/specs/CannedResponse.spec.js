@@ -1,4 +1,5 @@
 import { mount } from '@vue/test-utils';
+import { ref } from 'vue';
 import { createStore } from 'vuex';
 import VueDOMPurifyHTML from 'vue-dompurify-html';
 import { domPurifyConfig } from 'shared/helpers/HTMLSanitizer';
@@ -6,14 +7,36 @@ import CannedResponse from '../CannedResponse.vue';
 
 const markup = '<form><input name=field></form><img src=x>';
 
-const mountPicker = ({ searchKey = '', contactName = 'Jane Doe' } = {}) => {
+const pdf = {
+  signed_id: 'signed-pdf',
+  filename: 'guide.pdf',
+  content_type: 'application/pdf',
+};
+
+const image = {
+  signed_id: 'signed-image',
+  filename: 'chart.png',
+  content_type: 'image/png',
+};
+
+const imageInText =
+  '![](http://localhost:3000/rails/active_storage/blobs/redirect/signed-image/chart.png)';
+
+const mountPicker = ({
+  searchKey = '',
+  contactName = 'Jane Doe',
+  attachmentChannel = { channelType: 'Channel::WebWidget' },
+  content = 'Hello {{contact.name}}, thanks for writing in.',
+  files,
+} = {}) => {
   const store = createStore({
     getters: {
       getCannedResponses: () => [
         {
           id: 1,
           short_code: 'greet',
-          content: 'Hello {{contact.name}}, thanks for writing in.',
+          content,
+          files,
         },
       ],
       getUIFlags: () => ({ fetchingList: false }),
@@ -26,6 +49,7 @@ const mountPicker = ({ searchKey = '', contactName = 'Jane Doe' } = {}) => {
     props: { searchKey, variables: { 'contact.name': contactName } },
     global: {
       plugins: [store, [VueDOMPurifyHTML, domPurifyConfig]],
+      provide: { attachmentChannel: ref(attachmentChannel) },
       stubs: { teleport: true },
     },
   });
@@ -46,6 +70,75 @@ describe('CannedResponse', () => {
       .map(node => node.text());
     expect(highlights).toEqual(['Hello']);
     expect(wrapper.text()).toContain('Hello Jane Doe, thanks for writing in.');
+  });
+
+  it('hands over the response with its files when it is selected', async () => {
+    const wrapper = mountPicker({ files: [pdf] });
+
+    await listItem(wrapper).trigger('click');
+
+    expect(wrapper.emitted('replace')).toEqual([
+      ['Hello {{contact.name}}, thanks for writing in.', [pdf]],
+    ]);
+  });
+
+  it('marks a response that has files', () => {
+    const marker = wrapper => listItem(wrapper).find('.i-lucide-paperclip');
+
+    expect(marker(mountPicker({ files: [pdf] })).exists()).toBe(true);
+    expect(marker(mountPicker({ files: [] })).exists()).toBe(false);
+  });
+
+  it('lists the files of the highlighted response under its preview', () => {
+    const fileList = wrapper => wrapper.find('.prose + ul');
+
+    expect(fileList(mountPicker({ files: [pdf] })).text()).toBe('guide.pdf');
+    expect(fileList(mountPicker({ files: [] })).exists()).toBe(false);
+  });
+
+  it('greys out a file the channel blocks and says why', () => {
+    const onLine = files =>
+      mountPicker({
+        files,
+        attachmentChannel: { channelType: 'Channel::Line' },
+      });
+    const chips = onLine([pdf, image]).findAll('.prose + ul li');
+
+    expect(chips.map(chip => chip.text())).toEqual(['chart.png', 'guide.pdf']);
+    expect(chips[0].classes()).not.toContain('opacity-50');
+    expect(chips[1].classes()).toContain('opacity-50');
+    expect(chips[1].attributes('title')).toBe(
+      'CANNED_MGMT.PREVIEW.CHANGES.FILE_BLOCKED'
+    );
+    expect(onLine([pdf]).find('.i-lucide-paperclip').exists()).toBe(false);
+  });
+
+  it('lists an image once when the text embeds it twice', () => {
+    const wrapper = mountPicker({
+      content: `See ${imageInText} and ${imageInText}`,
+      files: [],
+      attachmentChannel: { channelType: 'Channel::Line' },
+    });
+
+    expect(wrapper.find('.prose + ul').text()).toBe('chart.png');
+  });
+
+  it('shows an image the channel moves out of the text', () => {
+    const wrapper = mountPicker({
+      content: `See ${imageInText}`,
+      files: [],
+      attachmentChannel: { channelType: 'Channel::Line' },
+    });
+
+    expect(wrapper.find('.i-lucide-paperclip').exists()).toBe(true);
+    expect(wrapper.find('.prose + ul').text()).toBe('chart.png');
+  });
+
+  it('shows no files when the editor does not attach them', () => {
+    const wrapper = mountPicker({ files: [pdf], attachmentChannel: null });
+
+    expect(wrapper.find('.prose + ul').exists()).toBe(false);
+    expect(wrapper.find('.i-lucide-paperclip').exists()).toBe(false);
   });
 
   it.each(['', 'hello'])(

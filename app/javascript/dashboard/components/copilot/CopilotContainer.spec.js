@@ -51,7 +51,6 @@ vi.mock('dashboard/composables/store', async () => {
     getCurrentUser: createRef({ id: 1 }),
     'captainAssistants/getRecords': createRef([{ id: 7 }]),
     'captainAssistants/getUIFlags': createRef({ fetchingList: false }),
-    getCopilotAssistant: createRef(null),
     getSelectedChat: createRef({ id: 1 }),
     getLastEmailInSelectedChat: createRef({ message_type: 0 }),
     getCurrentAccountId: createRef(1),
@@ -95,7 +94,6 @@ const mountComponent = () =>
           ],
           emits: [
             'reset',
-            'setAssistant',
             'selectThread',
             'loadMoreThreads',
             'toggleExpand',
@@ -364,6 +362,28 @@ describe('CopilotContainer', () => {
     });
     expect(testState.track).toHaveBeenCalledWith('Copilot: Sent a message');
     wrapper.unmount();
+  });
+
+  it('starts a new chat with the assistant chosen in Copilot settings', async () => {
+    testState.refs['captainAssistants/getRecords'].value = [
+      { id: 7 },
+      { id: 8 },
+    ];
+    testState.refs['accounts/getAccount'].value = () => ({
+      settings: { copilot: { assistant_id: 8 } },
+    });
+    testState.dispatch.mockResolvedValue({ id: 99 });
+    mountComponent();
+    await flushPromises();
+
+    emitter.emit(BUS_EVENTS.ASK_COPILOT, 'Question');
+    await flushPromises();
+
+    expect(testState.dispatch).toHaveBeenCalledWith(
+      'copilotThreads/create',
+      expect.objectContaining({ assistant_id: 8 })
+    );
+    testState.refs['captainAssistants/getRecords'].value = [{ id: 7 }];
   });
 
   it('keeps a question asked outside the panel when it could not be sent', async () => {
