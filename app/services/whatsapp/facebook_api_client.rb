@@ -97,21 +97,16 @@ class Whatsapp::FacebookApiClient
     handle_response(response, 'Phone number fetch failed')
   end
 
-  # Meta inspects a token only with an access token of the app that issued it; defaults to the installation's app.
-  def debug_token(input_token, app_access_token: build_app_access_token)
+  def debug_token(input_token)
     response = HTTParty.get(
       "#{BASE_URI}/#{@api_version}/debug_token",
       query: {
         input_token: input_token,
-        access_token: app_access_token
+        access_token: build_app_access_token
       }
     )
 
     handle_response(response, 'Token validation failed')
-  end
-
-  def fetch_app
-    handle_response(HTTParty.get("#{BASE_URI}/#{@api_version}/app", headers: request_headers), 'Token app fetch failed')
   end
 
   def register_phone_number(phone_number_id, pin)

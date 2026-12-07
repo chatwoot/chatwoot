@@ -46,10 +46,8 @@ describe Whatsapp::MessagingAccountAccessService do
     end
   end
 
-  context 'when Meta cannot describe the token' do
-    before do
-      stub_request(:get, debug_token_url).to_return(status: 500, body: { error: { message: 'An unknown error has occurred.' } }.to_json)
-    end
+  context 'when the Graph API times out' do
+    before { stub_request(:get, debug_token_url).to_timeout }
 
     it 'denies it but asks Meta again within the hour' do
       expect(service.can_send?).to be(false)
@@ -73,7 +71,7 @@ describe Whatsapp::MessagingAccountAccessService do
     it 'inspects the token with that app' do
       expect(service.can_send?).to be(true)
 
-      expect(a_request(:get, debug_token_url).with(query: hash_including(access_token: 'customer_app_id|customer_app_secret'))).to have_been_made
+      expect(a_request(:get, debug_token_url).with(headers: { 'Authorization' => 'Bearer customer_app_id|customer_app_secret' })).to have_been_made
     end
   end
 end
