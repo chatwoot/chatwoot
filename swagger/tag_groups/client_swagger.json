@@ -2344,6 +2344,10 @@
             "type": "object",
             "description": "Enabled features for the account"
           },
+          "whatsapp_embedded_signup_enabled": {
+            "type": "boolean",
+            "description": "Whether admins can create a WhatsApp inbox through Meta Embedded Signup"
+          },
           "settings": {
             "type": "object",
             "description": "Account settings",

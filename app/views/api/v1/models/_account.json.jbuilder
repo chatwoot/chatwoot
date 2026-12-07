@@ -30,6 +30,7 @@ json.domain @account.domain
 features = @account.enabled_features
 features.delete(Shopify::FeatureGate::ACCOUNT_FEATURE) unless Shopify::FeatureGate.enabled?(account: @account)
 json.features features
+json.whatsapp_embedded_signup_enabled @account.whatsapp_embedded_signup_enabled?
 json.id @account.id
 json.locale @account.locale
 json.name @account.name

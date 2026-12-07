@@ -10,6 +10,7 @@ import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 export function useChannelConfig() {
   const globalConfig = useMapGetter('globalConfig/get');
   const {
+    currentAccount,
     isCloudFeatureEnabled,
     isOnChatwootCloud,
     isMetaInboxCreationDisabled,
@@ -21,8 +22,7 @@ export function useChannelConfig() {
     // app id (not the 'none' sentinel) and the signup configuration id.
     whatsapp: () =>
       !isMetaInboxCreationDisabled.value &&
-      (!isOnChatwootCloud.value ||
-        isCloudFeatureEnabled(FEATURE_FLAGS.WHATSAPP_EMBEDDED_SIGNUP_FLOW)) &&
+      Boolean(currentAccount.value?.whatsapp_embedded_signup_enabled) &&
       Boolean(installationConfig.whatsappAppId) &&
       installationConfig.whatsappAppId !== 'none' &&
       Boolean(installationConfig.whatsappConfigurationId),

@@ -48,6 +48,30 @@ RSpec.describe 'WhatsApp Authorization API', type: :request do
           expect(response).to have_http_status(:unauthorized)
         end
 
+        it 'allows channel creation on Chatwoot Cloud for a default plan account in its trial period' do
+          allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+          InstallationConfig.where(name: 'CHATWOOT_CLOUD_PLANS').first_or_create!(value: [{ 'name' => 'Hacker' }])
+          account.update!(custom_attributes: { 'plan_name' => 'Hacker' })
+          account.disable_features!('whatsapp_embedded_signup_inbox_creation')
+          whatsapp_channel = create(:channel_whatsapp, account: account, validate_provider_config: false, sync_templates: false)
+          inbox = create(:inbox, account: account, channel: whatsapp_channel)
+          embedded_signup_service = instance_double(Whatsapp::EmbeddedSignupService, perform: whatsapp_channel)
+          allow(whatsapp_channel).to receive(:inbox).and_return(inbox)
+
+          expect(Whatsapp::EmbeddedSignupService).to receive(:new).and_return(embedded_signup_service)
+
+          post "/api/v1/accounts/#{account.id}/whatsapp/authorization",
+               params: {
+                 code: 'test_code',
+                 business_id: 'test_business_id',
+                 waba_id: 'test_waba_id'
+               },
+               headers: administrator.create_new_auth_token,
+               as: :json
+
+          expect(response).to have_http_status(:success)
+        end
+
         it 'does not require business_id (coexistence completions omit it)' do
           whatsapp_channel = create(:channel_whatsapp, account: account, validate_provider_config: false, sync_templates: false)
           inbox = create(:inbox, account: account, channel: whatsapp_channel)

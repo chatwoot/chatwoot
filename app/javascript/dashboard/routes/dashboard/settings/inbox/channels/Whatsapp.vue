@@ -11,17 +11,12 @@ import ChannelSelector from 'dashboard/components/ChannelSelector.vue';
 import Banner from 'dashboard/components-next/banner/Banner.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import { useAccount } from 'dashboard/composables/useAccount';
-import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { META_RESTRICTION_STATUS_URL } from 'dashboard/constants/globals';
 
 const route = useRoute();
 const router = useRouter();
 const { t } = useI18n();
-const {
-  isCloudFeatureEnabled,
-  isOnChatwootCloud,
-  isMetaInboxCreationDisabled,
-} = useAccount();
+const { currentAccount, isMetaInboxCreationDisabled } = useAccount();
 
 const PROVIDER_TYPES = {
   WHATSAPP: 'whatsapp',
@@ -51,8 +46,7 @@ const isWhatsappEmbeddedSignupDisabled = computed(
 const hasWhatsappEmbeddedSignup = computed(
   () =>
     hasWhatsappAppId.value &&
-    (!isOnChatwootCloud.value ||
-      isCloudFeatureEnabled(FEATURE_FLAGS.WHATSAPP_EMBEDDED_SIGNUP_FLOW))
+    Boolean(currentAccount.value?.whatsapp_embedded_signup_enabled)
 );
 
 const shouldShowWhatsappEmbeddedSignup = computed(
