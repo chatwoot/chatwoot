@@ -92,6 +92,25 @@ describe('AutomationActionWhatsAppTemplateInput', () => {
     });
   });
 
+  it('shows the next action when an earlier row is removed', async () => {
+    const wrapper = shallowMount(AutomationActionWhatsAppTemplateInput, {
+      props: { modelValue: savedValue },
+    });
+    const nextAction = {
+      ...savedValue,
+      template_params: {
+        ...savedValue.template_params,
+        processed_params: { body: { 1: 'Ben' } },
+      },
+    };
+
+    await wrapper.setProps({ modelValue: nextAction });
+
+    expect(
+      wrapper.findComponent(TemplateFields).props('processedParams')
+    ).toEqual({ body: { 1: 'Ben' } });
+  });
+
   it('clears a saved template that is no longer approved', () => {
     loadInboxes([]);
     const wrapper = shallowMount(AutomationActionWhatsAppTemplateInput, {

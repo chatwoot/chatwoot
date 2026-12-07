@@ -18,21 +18,15 @@ const { t } = useI18n();
 const whatsAppInboxes = useMapGetter('inboxes/getWhatsAppInboxes');
 const sendableTemplates = useMapGetter('inboxes/getFilteredWhatsAppTemplates');
 
-const saved = modelValue.value ?? {};
-const savedTemplate = saved.template_params ?? {};
-
-const inboxId = ref(saved.inbox_id ?? null);
-// The saved value is a reactive proxy, which structuredClone rejects.
-const processedParams = ref(
-  JSON.parse(JSON.stringify(savedTemplate.processed_params ?? {}))
-);
+const inboxId = ref(null);
+const templateId = ref(null);
+const processedParams = ref({});
+let savedTemplate = {};
+let isRestoringSavedTemplate = false;
 
 const templates = computed(() =>
   inboxId.value ? sendableTemplates.value(inboxId.value) : []
 );
-
-const templateId = ref(null);
-let isRestoringSavedTemplate = Boolean(savedTemplate.name);
 
 const inboxOptions = computed(() =>
   whatsAppInboxes.value.map(inbox => ({ value: inbox.id, label: inbox.name }))
@@ -72,29 +66,49 @@ const buildValue = () => {
 
 // Inboxes and their templates can load after the editor opens. Once they have, restore the saved
 // template, or clear it when it was deleted or unapproved so the form asks for a new one.
-watch(
-  [whatsAppInboxes, templates],
-  ([inboxes, list]) => {
-    if (!isRestoringSavedTemplate || inboxes.length === 0) return;
-    isRestoringSavedTemplate = false;
+const restoreSavedTemplate = () => {
+  const inboxes = whatsAppInboxes.value;
+  if (!isRestoringSavedTemplate || inboxes.length === 0) return;
+  isRestoringSavedTemplate = false;
 
-    const match = list.find(
-      template =>
-        template.name === savedTemplate.name &&
-        template.language === savedTemplate.language
-    );
-    if (match) {
-      templateId.value = getTemplateKey(match);
-      return;
-    }
-    if (!inboxes.some(inbox => inbox.id === inboxId.value)) {
-      inboxId.value = null;
-    }
-    processedParams.value = {};
-    modelValue.value = buildValue();
-  },
-  { immediate: true }
-);
+  const match = templates.value.find(
+    template =>
+      template.name === savedTemplate.name &&
+      template.language === savedTemplate.language
+  );
+  if (match) {
+    templateId.value = getTemplateKey(match);
+    return;
+  }
+  if (!inboxes.some(inbox => inbox.id === inboxId.value)) {
+    inboxId.value = null;
+  }
+  processedParams.value = {};
+  modelValue.value = buildValue();
+};
+
+const loadValue = value => {
+  const saved = value ?? {};
+  savedTemplate = saved.template_params ?? {};
+  inboxId.value = saved.inbox_id ?? null;
+  templateId.value = null;
+  // The saved value is a reactive proxy, which structuredClone rejects.
+  processedParams.value = JSON.parse(
+    JSON.stringify(savedTemplate.processed_params ?? {})
+  );
+  isRestoringSavedTemplate = Boolean(savedTemplate.name);
+  restoreSavedTemplate();
+};
+
+loadValue(modelValue.value);
+watch([whatsAppInboxes, templates], restoreSavedTemplate);
+
+// Rows are keyed by index, so removing an earlier action hands this row another action's value.
+watch(modelValue, value => {
+  if (JSON.stringify(value) !== JSON.stringify(buildValue())) {
+    loadValue(value);
+  }
+});
 
 watch(
   [inboxId, templateId, processedParams],
