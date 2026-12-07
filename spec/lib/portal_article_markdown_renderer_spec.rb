@@ -247,6 +247,12 @@ describe PortalArticleMarkdownRenderer do
         expect(output).to include('<script src="https://gist.github.com/user\0name/abc123.js"></script>')
         expect(output).not_to include('%{')
       end
+
+      it 'does not expand placeholders found in captured values' do
+        placeholder = ['%{', 'gist_id', '}'].join
+        output = render_markdown_link("https://gist.github.com/#{placeholder}/abc123")
+        expect(output).to include("<script src=\"https://gist.github.com/#{placeholder}/abc123.js\"></script>")
+      end
     end
 
     context 'when multiple links including Arcade are present' do
