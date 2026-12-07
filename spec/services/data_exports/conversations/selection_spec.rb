@@ -17,7 +17,7 @@ RSpec.describe DataExports::Conversations::Selection do
 
   it 'rejects impossible dates instead of selecting conversations on a different day' do
     filters.replace('created_at' => { 'lt' => '2026-02-30T00:00:00Z' })
-    expect { DataExports::Conversations::Options.new(account: account, options: options).validate! }.to raise_error(ArgumentError)
+    expect { DataExports::Conversations::Options.new(account: account, options: options).validate! }.to raise_error(DataExports::InvalidOptions)
   end
 
   it 'combines an inclusive lower and exclusive upper date bound with any selected account label' do
@@ -41,8 +41,8 @@ RSpec.describe DataExports::Conversations::Selection do
 
   it 'rejects unsupported columns and foreign inboxes' do
     invalid = options.merge('columns' => %w[conversation_display_id resolved_by])
-    expect { DataExports::Conversations::Options.new(account: account, options: invalid).validate! }.to raise_error(ArgumentError)
+    expect { DataExports::Conversations::Options.new(account: account, options: invalid).validate! }.to raise_error(DataExports::InvalidOptions)
     filters.replace('inbox_ids' => [create(:inbox).id])
-    expect { DataExports::Conversations::Options.new(account: account, options: options).validate! }.to raise_error(ArgumentError)
+    expect { DataExports::Conversations::Options.new(account: account, options: options).validate! }.to raise_error(DataExports::InvalidOptions)
   end
 end
