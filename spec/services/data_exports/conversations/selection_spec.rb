@@ -6,6 +6,16 @@ RSpec.describe DataExports::Conversations::Selection do
   let(:options) { { 'data_type' => 'conversations', 'filters' => filters } }
   let(:filters) { { 'created_at' => { 'gte' => 1.day.ago.utc.iso8601 } } }
 
+  it 'pages export IDs in descending ID order and keeps the preview newest first' do
+    newer = create(:conversation, account: account, created_at: 1.hour.ago)
+    older = create(:conversation, account: account, created_at: 2.hours.ago)
+    create(:conversation, account: account, created_at: 2.days.ago)
+    selection = described_class.new(account: account, filters: filters)
+
+    expect { |b| selection.each_id_batch(size: 1, &b) }.to yield_successive_args([older.id], [newer.id])
+    expect(selection.scope.pluck(:id)).to eq([newer.id, older.id])
+  end
+
   it 'selects a reopened conversation once for multiple qualifying resolutions on a saved export' do
     2.times do
       account.reporting_events.create!(conversation: conversation, name: 'conversation_resolved', value: 1, event_end_time: Time.current)
