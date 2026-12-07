@@ -52,7 +52,7 @@ class DataExports::ContactsJob < ApplicationJob
   end
 
   def owned?
-    @data_export.processing? && @data_export.active_run_id == @run_id
+    @data_export.owns_run?(@run_id)
   end
 
   def write_csv(file, contacts, columns)
