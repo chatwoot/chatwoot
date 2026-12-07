@@ -1,0 +1,72 @@
+type: object
+required:
+  [
+    id,
+    name,
+    data_type,
+    status,
+    export_options,
+    processed_records,
+    downloadable,
+  ]
+properties:
+  id:
+    type: integer
+  name:
+    type: string
+    example: Conversations - 2026-11-09
+  data_type:
+    type: string
+    enum: [contacts, conversations]
+  status:
+    type: string
+    enum: [pending, processing, completed, failed]
+  export_options:
+    type: object
+    description: Validated body options with default columns filled in and duplicate columns removed.
+  processed_records:
+    type: integer
+  total_records:
+    type: [integer, 'null']
+  error_message:
+    type: [string, 'null']
+  initiated_by:
+    type: [object, 'null']
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+      email:
+        type: string
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time
+  started_at:
+    type: [string, 'null']
+    format: date-time
+  completed_at:
+    type: [string, 'null']
+    format: date-time
+  artifacts_expired_at:
+    type: [string, 'null']
+    format: date-time
+  stalled:
+    type: boolean
+  downloadable:
+    type: boolean
+  can_rerun:
+    type: boolean
+    deprecated: true
+    description: Whether the legacy contact rerun endpoint can start a new export from this entry.
+  file_format:
+    type: string
+    enum: [csv, zip]
+  can_retry:
+    type: boolean
+  expires_at:
+    type: [string, 'null']
+    format: date-time

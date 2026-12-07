@@ -69,7 +69,15 @@ RSpec.describe DataExports::ContactsJob do
     expect(data_export.reload).to be_failed
     expect(data_export.error_message).to eq('The requesting user no longer has export access.')
     expect(data_export.export_file).not_to be_attached
-    expect(ActiveStorage::PurgeJob).to have_been_enqueued
+    expect(DataExports::UnattachedFileJob).to have_been_enqueued.with(data_export.id, data_export.active_run_id, kind_of(String)).at(:no_wait)
+  end
+
+  it 'rejects publishing contact data on public storage' do
+    data_export
+    allow(ActiveStorage::Blob.service).to receive(:public?).and_return(true)
+    expect { described_class.perform_now(data_export, data_export.active_run_id) }.to raise_error(ArgumentError, 'Exports require private storage.')
+    expect(data_export.reload).to be_failed
+    expect(data_export.export_file).not_to be_attached
   end
 
   it 'keeps retry advice for an unexpected export failure' do
