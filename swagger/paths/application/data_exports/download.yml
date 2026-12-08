@@ -1,0 +1,25 @@
+tags:
+  - Contacts
+  - Conversations
+operationId: dataExportDownload
+summary: Download an export
+description: Get a private attachment URL valid for at most five minutes and capped at file expiry.
+security:
+  - userBearerAuth: []
+  - userApiKey: []
+responses:
+  '200':
+    description: Authorized download.
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [download_url]
+          properties:
+            download_url:
+              type: string
+              format: uri
+  '401':
+    description: Authentication or export permission required.
+  '404':
+    description: Export unavailable in this account.

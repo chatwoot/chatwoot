@@ -324,3 +324,13 @@ campaign_update_payload:
 
 campaign_whatsapp_template_params:
   $ref: ./request/campaign/whatsapp_template_params.yml
+data_export:
+  $ref: ./resource/data_export.yml
+contact_export_options:
+  $ref: ./resource/contact_export_options.yml
+conversation_export_options:
+  $ref: ./resource/conversation_export_options.yml
+data_export_page:
+  $ref: ./resource/data_export_page.yml
+data_export_capacity_conflict:
+  $ref: ./resource/data_export_capacity_conflict.yml

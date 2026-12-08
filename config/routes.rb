@@ -299,6 +299,8 @@ Rails.application.routes.draw do
             end
           end
           resources :data_exports, only: [:index, :show, :create] do
+            post :preview, on: :collection
+            post :retry, on: :member
             member do
               get :download
               post :rerun
