@@ -20,10 +20,10 @@ RSpec.describe VerifiableAttributes do
 
   describe '#assign_verified_attributes' do
     it 'writes the values and records the source of each' do
-      verify(name: 'Priya', email: 'priya@example.com', phone_number: '+919999000011')
+      verify(identifier: 'user-1', name: 'Priya', email: 'priya@example.com', phone_number: '+919999000011')
 
-      expect(contact).to have_attributes(name: 'Priya', email: 'priya@example.com', phone_number: '+919999000011')
-      expect(verified_attribute_names).to eq(%w[name email phone_number])
+      expect(contact).to have_attributes(identifier: 'user-1', name: 'Priya', email: 'priya@example.com', phone_number: '+919999000011')
+      expect(verified_attribute_names).to eq(%w[identifier name email phone_number])
       expect(contact.verified_attributes.values.pluck('source')).to all(eq('jwt'))
     end
 
@@ -49,9 +49,8 @@ RSpec.describe VerifiableAttributes do
     end
 
     it 'ignores attributes that cannot be verified' do
-      verify(identifier: 'user-1', custom_attributes: { plan: 'pro' })
+      verify(custom_attributes: { plan: 'pro' }, avatar_url: 'https://example.com/avatar.png')
 
-      expect(contact.identifier).to be_nil
       expect(contact.custom_attributes).to eq({})
       expect(contact.verified_attributes).to eq({})
     end
