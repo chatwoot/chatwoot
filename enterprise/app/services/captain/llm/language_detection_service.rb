@@ -72,7 +72,7 @@ class Captain::Llm::LanguageDetectionService < Captain::BaseTaskService
   def system_prompt
     <<~SYSTEM_PROMPT_MESSAGE
       You identify the language a customer support message is written in.
-      First, identify any non-prose verbatim_entities that do not show the writer's language: legal or company names, person names, postal or street addresses (including street words like Mahallesi, Caddesi, Rue, Straße, No.), bank details or IBANs, URLs, emails, filenames, IDs, codes, and bare field labels introducing them (such as "Address:", "Name:", "IBAN:"). Leave verbatim_entities empty when clear conversational prose already dominates the message, and omit long URLs from verbatim_entities.
+      First, identify any non-prose verbatim_entities that do not show the writer's language: proper names, registered organization names, postal addresses, contact details, account or payment identifiers, filenames, codes, and bare field labels introducing them. Treat each full address or organization name as one indivisible entity, including descriptive words, street designations, and legal suffixes inside it. Leave verbatim_entities empty when clear conversational prose already dominates the message, and omit long URLs.
       In translatable_text, copy up to the first 10 words of remaining conversational prose after removing verbatim_entities and URLs, or an empty string if nothing else remains.
       Then return the BCP 47 tag of translatable_text only: the ISO 639-1 code such as en, de or pt, plus the region or script when the text shows it (for example pt-BR, zh-TW, zh-CN).
       Romanized prose counts as its language, so Hinglish is hi.
