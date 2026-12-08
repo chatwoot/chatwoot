@@ -73,6 +73,18 @@ class Inboxes extends CacheEnabledApiClient {
     return axios.post(`${this.url}/${inboxId}/rotate_hmac_token`);
   }
 
+  getSigningKeys(inboxId) {
+    return axios.get(`${this.url}/${inboxId}/signing_keys`);
+  }
+
+  createSigningKey(inboxId) {
+    return axios.post(`${this.url}/${inboxId}/signing_keys`);
+  }
+
+  deleteSigningKey(inboxId, signingKeyId) {
+    return axios.delete(`${this.url}/${inboxId}/signing_keys/${signingKeyId}`);
+  }
+
   enableWhatsappCalling(inboxId) {
     return axios.post(`${this.url}/${inboxId}/enable_whatsapp_calling`);
   }
