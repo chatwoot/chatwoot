@@ -60,6 +60,14 @@
     </section>
 
     <section class="tool">
+      <form onsubmit="return identifyWithToken(this)">
+        <p class="note">Runs <code>$chatwoot.identify(token)</code> with a token signed by your server.</p>
+        <label>Identity token <input name="identity_token" placeholder="eyJhbGciOi..." autocomplete="off" required /></label>
+        <button type="submit" id="identify-submit" disabled>Identify contact</button>
+      </form>
+    </section>
+
+    <section class="tool">
       <p class="note">Runs <code>$chatwoot.reset()</code> and reloads as an anonymous visitor.</p>
       <button type="button" id="reset-session" onclick="resetSession()" disabled>Reset session</button>
     </section>
@@ -112,6 +120,14 @@ function resetSession() {
   var query = new URLSearchParams(window.location.search);
   ['identifier', 'email', 'name', 'hash'].forEach(function(key) { query.delete(key); });
   window.location = window.location.pathname + '?' + query.toString();
+}
+
+// Sends a pasted signed token. The SDK skips a token it already sent.
+function identifyWithToken(form) {
+  var identityToken = form.identity_token.value.trim();
+  window.$chatwoot.identify(identityToken);
+  logEvent('identify with signed token');
+  return false;
 }
 
 // Keeps the hint and the submit label in step with the chosen hash
@@ -204,8 +220,9 @@ window.chatwootSettings = {
 window.addEventListener('chatwoot:ready', function() {
   console.log('chatwoot:ready', window.$chatwoot);
   logEvent('chatwoot:ready');
-  // Reset needs the SDK, so the button stays disabled until here
+  // Reset and identify need the SDK, so the buttons stay disabled until here
   document.getElementById('reset-session').disabled = false;
+  document.getElementById('identify-submit').disabled = false;
   // Open the widget on load
   window.$chatwoot.toggle('open');
   // Identify with the HMAC-signed details from the form

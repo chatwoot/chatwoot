@@ -132,6 +132,14 @@ const runSDK = ({ baseUrl, websiteToken }) => {
       });
     },
 
+    identify(identityToken) {
+      if (typeof identityToken !== 'string' || !identityToken) {
+        throw new Error('Identity token should be a non-empty string');
+      }
+
+      IFrameHelper.identify(identityToken);
+    },
+
     setCustomAttributes(customAttributes = {}) {
       if (!customAttributes || !Object.keys(customAttributes).length) {
         throw new Error('Custom attributes should have atleast one key');
@@ -195,6 +203,7 @@ const runSDK = ({ baseUrl, websiteToken }) => {
 
       Cookies.remove('cw_conversation');
       Cookies.remove(getUserCookieName());
+      IFrameHelper.forgetIdentity();
 
       const iframe = IFrameHelper.getAppFrame();
       iframe.src = IFrameHelper.getUrl({
@@ -202,6 +211,8 @@ const runSDK = ({ baseUrl, websiteToken }) => {
         websiteToken: window.$chatwoot.websiteToken,
       });
 
+      // The frame reloads, so an identify call must wait for its loaded event.
+      window.$chatwoot.hasLoaded = false;
       window.$chatwoot.resetTriggered = true;
     },
   };

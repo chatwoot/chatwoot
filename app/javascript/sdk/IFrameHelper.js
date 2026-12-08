@@ -27,8 +27,14 @@ import {
   CHATWOOT_POSTBACK,
   CHATWOOT_READY,
 } from '../widget/constants/sdkEvents';
-import { SET_USER_ERROR } from '../widget/constants/errorTypes';
-import { getUserCookieName, setCookieWithDomain } from './cookieHelpers';
+import { IDENTIFY_ERROR, SET_USER_ERROR } from '../widget/constants/errorTypes';
+import { SDK_IDENTIFY } from 'shared/constants/sharedFrameEvents';
+import {
+  fnv1a128,
+  getIdentifyCookieName,
+  getUserCookieName,
+  setCookieWithDomain,
+} from './cookieHelpers';
 import {
   getAlertAudio,
   initOnEvents,
@@ -40,6 +46,17 @@ const updateAuthCookie = (cookieContent, baseDomain = '') =>
   setCookieWithDomain('cw_conversation', cookieContent, {
     baseDomain,
   });
+
+// The page can call identify before the widget listens for messages.
+// The token waits here until the widget loads. It is never written to storage.
+let pendingIdentityToken = null;
+
+const removeIdentifyCookie = () => {
+  // A cookie set on the base domain can only be removed with that domain.
+  Cookies.remove(getIdentifyCookieName(), {
+    domain: window.$chatwoot.baseDomain,
+  });
+};
 
 const updateCampaignReadStatus = baseDomain => {
   const expireBy = new Date(Date.now() + 60 * 60 * 1000);
@@ -89,6 +106,31 @@ export const IFrameHelper = {
     IFrameHelper.preventDefaultScroll();
   },
   getAppFrame: () => document.getElementById('chatwoot_live_chat_widget'),
+  identify: identityToken => {
+    // A message posted before the widget loads is lost, so it waits for the loaded event.
+    if (window.$chatwoot.hasLoaded) {
+      IFrameHelper.sendIdentityToken(identityToken);
+      return;
+    }
+    pendingIdentityToken = identityToken;
+  },
+  sendIdentityToken: identityToken => {
+    const cookieName = getIdentifyCookieName();
+    // The cookie holds a hash, so a repeated call is skipped without storing the token.
+    const tokenHash = fnv1a128(identityToken);
+    if (Cookies.get(cookieName) === tokenHash) {
+      return;
+    }
+
+    IFrameHelper.sendMessage(SDK_IDENTIFY, { identityToken });
+    setCookieWithDomain(cookieName, tokenHash, {
+      baseDomain: window.$chatwoot.baseDomain,
+    });
+  },
+  forgetIdentity: () => {
+    pendingIdentityToken = null;
+    removeIdentifyCookie();
+  },
   getBubbleHolder: () => document.getElementsByClassName('woot--bubble-holder'),
   sendMessage: (key, value) => {
     const element = IFrameHelper.getAppFrame();
@@ -157,6 +199,10 @@ export const IFrameHelper = {
 
   events: {
     loaded: message => {
+      // The widget sends back the session token it was given.
+      // A different token means a new session that no token has identified yet.
+      const isNewSession =
+        Cookies.get('cw_conversation') !== message.config.authToken;
       updateAuthCookie(message.config.authToken, window.$chatwoot.baseDomain);
       window.$chatwoot.hasLoaded = true;
       const campaignsSnoozedTill = Cookies.get('cw_snooze_campaigns_till');
@@ -186,6 +232,14 @@ export const IFrameHelper = {
         IFrameHelper.sendMessage('set-user', window.$chatwoot.user);
       }
 
+      if (isNewSession) {
+        removeIdentifyCookie();
+      }
+      if (pendingIdentityToken) {
+        IFrameHelper.sendIdentityToken(pendingIdentityToken);
+        pendingIdentityToken = null;
+      }
+
       window.playAudioAlert = () => {};
 
       initOnEvents.forEach(e => {
@@ -201,6 +255,10 @@ export const IFrameHelper = {
 
       if (errorType === SET_USER_ERROR) {
         Cookies.remove(getUserCookieName());
+      }
+      // The next identify call with the same token must reach the server again.
+      if (errorType === IDENTIFY_ERROR) {
+        removeIdentifyCookie();
       }
     },
     onEvent({ eventIdentifier: eventName, data }) {
