@@ -46,6 +46,14 @@ RSpec.describe 'POST /public/api/v1/inboxes/{identifier}/contacts/identify', typ
       expect(response.parsed_body['id']).to eq(holder.id)
       expect(response_session).to have_attributes(contact_id: holder.id, hmac_verified: true)
     end
+
+    it 'treats an empty source id as none' do
+      identify(identity_token: identity_token(claims), source_id: '')
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['source_id']).to be_present
+      expect(response_session).to have_attributes(hmac_verified: true)
+    end
   end
 
   context 'with the source id of a session in the inbox' do
