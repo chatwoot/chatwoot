@@ -9,7 +9,7 @@ class Public::Api::V1::Inboxes::ContactsController < Public::Api::V1::InboxesCon
     @contact_inbox = ::ContactInboxWithContactBuilder.new(
       source_id: source_id,
       inbox: @inbox_channel.inbox,
-      contact_attributes: permitted_params.except(:identifier_hash)
+      contact_attributes: new_session_contact_attributes
     ).perform
   end
 
@@ -33,7 +33,27 @@ class Public::Api::V1::Inboxes::ContactsController < Public::Api::V1::InboxesCon
     return if identity_proof.none? && !@inbox_channel.hmac_mandatory
     return render_unauthorized('HMAC failed: Invalid Identifier Hash Provided') unless valid_hmac?
 
-    @contact_inbox.update(hmac_verified: true) if @contact_inbox.present?
+    # Only a signed token proves the identity of a token identified contact. A valid hash leaves the flag as it is.
+    @contact_inbox.update(hmac_verified: true) if @contact_inbox.present? && !@contact_inbox.contact.identity_verified?
+  end
+
+  # A session can read the details of its contact. Only a signed token can add a session to a token identified contact.
+  # So a value that leads to such a contact is left out. The builder then finds a contact through the other values or creates one.
+  def new_session_contact_attributes
+    attributes = permitted_params.except(:identifier_hash)
+    attributes.except(*attributes_held_by_token_identified_contacts(attributes))
+  end
+
+  # These lookups mirror ContactInboxWithContactBuilder#find_contact for the values this endpoint accepts.
+  # Change them together. The request spec for token identified contacts compares the two.
+  def attributes_held_by_token_identified_contacts(attributes)
+    contacts = @inbox_channel.inbox.account.contacts
+    holders = {
+      identifier: attributes[:identifier].present? && contacts.find_by(identifier: attributes[:identifier]),
+      email: attributes[:email].present? && contacts.from_email(attributes[:email]),
+      phone_number: attributes[:phone_number].present? && contacts.find_by(phone_number: attributes[:phone_number])
+    }
+    holders.select { |_attribute, holder| holder.present? && holder.identity_verified? }.keys
   end
 
   def valid_hmac?
