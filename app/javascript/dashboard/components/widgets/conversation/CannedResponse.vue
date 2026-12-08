@@ -133,6 +133,14 @@ const groupedRecords = computed(() => [
   ...filteredRecords.value.filter(record => !record.isPersonal),
 ]);
 
+const exactMatchIndex = computed(() => {
+  const term = normalizedTerm.value.toLowerCase();
+  const index = groupedRecords.value.findIndex(
+    record => record.searchShortCode.toLowerCase() === term
+  );
+  return Math.max(index, 0);
+});
+
 const items = computed(() =>
   groupedRecords.value.map(record => ({
     id: record.id,
@@ -158,6 +166,7 @@ onMounted(() => store.dispatch('getCannedResponse'));
     v-model:search="searchQuery"
     :caret-position="caretPosition"
     :items="items"
+    :default-selected-index="exactMatchIndex"
     :search-placeholder="t('COMBOBOX.SEARCH_PLACEHOLDER')"
     :is-loading="uiFlags.fetchingList"
     :empty-label="

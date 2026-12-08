@@ -97,6 +97,42 @@ describe('CannedResponse', () => {
     ]);
   });
 
+  describe('with a personal and a shared response that share a prefix', () => {
+    const responses = [
+      { id: 1, short_code: 'refund', content: 'Shared refund policy' },
+      {
+        id: 2,
+        short_code: 'refund-notes',
+        content: 'My refund notes',
+        visibility: 'personal',
+      },
+    ];
+    const highlighted = wrapper =>
+      wrapper.find('li[aria-selected="true"]').text();
+
+    it('keeps personal first and highlights the exact short code match', () => {
+      const wrapper = mountPicker({ searchKey: 'Refund', responses });
+
+      expect(listItem(wrapper).text()).toContain('/refund-notes');
+      expect(highlighted(wrapper)).toContain('/refund\n');
+    });
+
+    it('highlights the exact match once the last letter is typed', async () => {
+      const wrapper = mountPicker({ searchKey: 'refun', responses });
+      expect(highlighted(wrapper)).toContain('/refund-notes');
+
+      await wrapper.find('input').setValue('refund');
+
+      expect(highlighted(wrapper)).toContain('/refund\n');
+    });
+
+    it('highlights the first response when no short code matches exactly', () => {
+      const wrapper = mountPicker({ searchKey: 'ref', responses });
+
+      expect(highlighted(wrapper)).toContain('/refund-notes');
+    });
+  });
+
   it('marks a response that has files', () => {
     const marker = wrapper => listItem(wrapper).find('.i-lucide-paperclip');
 
