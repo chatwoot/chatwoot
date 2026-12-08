@@ -2,6 +2,7 @@ import Cookies from 'js-cookie';
 import {
   computeHashForUserData,
   fnv1a128,
+  getIdentifyCookieName,
   getUserCookieName,
   getUserString,
   hasUserKeys,
@@ -12,6 +13,13 @@ describe('#getUserCookieName', () => {
   it('returns correct cookie name', () => {
     global.$chatwoot = { websiteToken: '123456' };
     expect(getUserCookieName()).toBe('cw_user_123456');
+  });
+});
+
+describe('#getIdentifyCookieName', () => {
+  it('returns a cookie name separate from the set user cookie', () => {
+    global.$chatwoot = { websiteToken: '123456' };
+    expect(getIdentifyCookieName()).toBe('cw_identify_123456');
   });
 });
 

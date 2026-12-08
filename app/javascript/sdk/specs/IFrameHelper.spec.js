@@ -1,5 +1,6 @@
 import Cookies from 'js-cookie';
 import { IFrameHelper } from '../IFrameHelper';
+import { fnv1a128 } from '../cookieHelpers';
 import { popoutChatWindow } from '../../widget/helpers/popoutHelper';
 
 vi.mock('../../widget/helpers/popoutHelper', () => ({
@@ -94,6 +95,172 @@ describe('IFrameHelper', () => {
       postFrom(frameWindow, { event: 'closeChat' });
 
       expect(closeChat).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('#identify', () => {
+    const IDENTIFY_COOKIE = 'cw_identify_website-token';
+    const SESSION_TOKEN = 'session-token';
+    const FIRST_TOKEN = 'header.first-claims.signature';
+    const SECOND_TOKEN = 'header.second-claims.signature';
+
+    const loadWidget = (authToken = SESSION_TOKEN) => {
+      IFrameHelper.events.loaded({
+        config: { authToken, channelConfig: { widgetColor: '#1f93ff' } },
+      });
+    };
+
+    const identifyCalls = () =>
+      IFrameHelper.sendMessage.mock.calls.filter(
+        ([event]) => event === 'identify'
+      );
+
+    beforeEach(() => {
+      vi.spyOn(IFrameHelper, 'sendMessage').mockImplementation(() => {});
+      vi.spyOn(IFrameHelper, 'onLoad').mockImplementation(() => {});
+      vi.spyOn(IFrameHelper, 'toggleCloseButton').mockImplementation(() => {});
+      window.$chatwoot.hasLoaded = false;
+      Cookies.set('cw_conversation', SESSION_TOKEN);
+    });
+
+    afterEach(() => {
+      IFrameHelper.forgetIdentity();
+      Cookies.remove('cw_conversation');
+      Cookies.remove('cw_user_website-token');
+    });
+
+    it('sends the token and stores only its hash after the widget loads', () => {
+      loadWidget();
+
+      IFrameHelper.identify(FIRST_TOKEN);
+
+      expect(identifyCalls()).toEqual([
+        ['identify', { identityToken: FIRST_TOKEN }],
+      ]);
+      expect(Cookies.get(IDENTIFY_COOKIE)).toBe(fnv1a128(FIRST_TOKEN));
+      expect(document.cookie).not.toContain(FIRST_TOKEN);
+    });
+
+    it('skips a repeated call with the same token', () => {
+      loadWidget();
+
+      IFrameHelper.identify(FIRST_TOKEN);
+      IFrameHelper.identify(FIRST_TOKEN);
+
+      expect(identifyCalls()).toHaveLength(1);
+    });
+
+    it('skips the token sent on an earlier page load of the same session', () => {
+      Cookies.set(IDENTIFY_COOKIE, fnv1a128(FIRST_TOKEN));
+      loadWidget();
+
+      IFrameHelper.identify(FIRST_TOKEN);
+
+      expect(identifyCalls()).toEqual([]);
+    });
+
+    it('sends a new token', () => {
+      loadWidget();
+
+      IFrameHelper.identify(FIRST_TOKEN);
+      IFrameHelper.identify(SECOND_TOKEN);
+
+      expect(identifyCalls()).toEqual([
+        ['identify', { identityToken: FIRST_TOKEN }],
+        ['identify', { identityToken: SECOND_TOKEN }],
+      ]);
+      expect(Cookies.get(IDENTIFY_COOKIE)).toBe(fnv1a128(SECOND_TOKEN));
+    });
+
+    it('keeps a call made before load and sends it once when the widget loads', () => {
+      IFrameHelper.identify(FIRST_TOKEN);
+      IFrameHelper.identify(FIRST_TOKEN);
+
+      expect(identifyCalls()).toEqual([]);
+      expect(Cookies.get(IDENTIFY_COOKIE)).toBeUndefined();
+
+      loadWidget();
+      IFrameHelper.identify(FIRST_TOKEN);
+
+      expect(identifyCalls()).toEqual([
+        ['identify', { identityToken: FIRST_TOKEN }],
+      ]);
+      expect(Cookies.get(IDENTIFY_COOKIE)).toBe(fnv1a128(FIRST_TOKEN));
+    });
+
+    it('sends only the latest token given before load', () => {
+      IFrameHelper.identify(FIRST_TOKEN);
+      IFrameHelper.identify(SECOND_TOKEN);
+
+      loadWidget();
+
+      expect(identifyCalls()).toEqual([
+        ['identify', { identityToken: SECOND_TOKEN }],
+      ]);
+    });
+
+    it('sends the token again when the session cookie is gone', () => {
+      Cookies.set(IDENTIFY_COOKIE, fnv1a128(FIRST_TOKEN));
+      Cookies.remove('cw_conversation');
+
+      IFrameHelper.identify(FIRST_TOKEN);
+      loadWidget('new-session-token');
+
+      expect(identifyCalls()).toEqual([
+        ['identify', { identityToken: FIRST_TOKEN }],
+      ]);
+    });
+
+    it('sends the token again when the widget replaces the session', () => {
+      Cookies.set(IDENTIFY_COOKIE, fnv1a128(FIRST_TOKEN));
+
+      loadWidget('replacement-session-token');
+      IFrameHelper.identify(FIRST_TOKEN);
+
+      expect(identifyCalls()).toEqual([
+        ['identify', { identityToken: FIRST_TOKEN }],
+      ]);
+    });
+
+    it('removes the hash when the widget reports an identify error', () => {
+      const onError = vi.fn();
+      window.addEventListener('chatwoot:error', onError);
+      Cookies.set('cw_user_website-token', 'user-hash');
+      loadWidget();
+      IFrameHelper.identify(FIRST_TOKEN);
+
+      IFrameHelper.events.error({
+        errorType: 'IDENTIFY_ERROR',
+        data: { error: 'Invalid identity token' },
+      });
+      IFrameHelper.identify(FIRST_TOKEN);
+
+      window.removeEventListener('chatwoot:error', onError);
+      expect(onError.mock.calls[0][0].detail).toEqual({
+        error: 'Invalid identity token',
+      });
+      expect(identifyCalls()).toHaveLength(2);
+      expect(Cookies.get('cw_user_website-token')).toBe('user-hash');
+    });
+
+    it('keeps the hash when the widget reports a set user error', () => {
+      loadWidget();
+      IFrameHelper.identify(FIRST_TOKEN);
+
+      IFrameHelper.events.error({ errorType: 'SET_USER_ERROR', data: {} });
+
+      expect(Cookies.get(IDENTIFY_COOKIE)).toBe(fnv1a128(FIRST_TOKEN));
+    });
+
+    it('forgets the waiting token and the hash', () => {
+      Cookies.set(IDENTIFY_COOKIE, fnv1a128(FIRST_TOKEN));
+      IFrameHelper.identify(SECOND_TOKEN);
+
+      IFrameHelper.forgetIdentity();
+      loadWidget();
+
+      expect(identifyCalls()).toEqual([]);
+      expect(Cookies.get(IDENTIFY_COOKIE)).toBeUndefined();
     });
   });
 
