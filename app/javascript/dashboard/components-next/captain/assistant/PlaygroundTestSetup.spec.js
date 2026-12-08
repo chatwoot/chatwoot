@@ -140,6 +140,7 @@ describe('PlaygroundTestSetup', () => {
           instruction: 'Follow the refund policy',
           included: true,
           isSaving: false,
+          toolReview: { suggestions: [], reviewedInstruction: null },
         },
       ],
     });
@@ -186,6 +187,7 @@ describe('PlaygroundTestSetup', () => {
               instruction,
               included: true,
               isSaving: false,
+              toolReview: { suggestions: [], reviewedInstruction: null },
             },
           ],
         })
@@ -246,6 +248,37 @@ describe('PlaygroundTestSetup', () => {
       expect(session.temporaryScenarios[0].instruction).toBe(instruction);
       expect(session.saveTemporaryScenario).toHaveBeenCalledTimes(1);
     });
+
+    it('keeps the review open when the admin switches tabs or collapses the scenario', async () => {
+      const { session, wrapper } = mountWithScenario();
+      await selectTab(wrapper, 'scenarios');
+      await clickSave(wrapper);
+
+      await selectTab(wrapper, 'knowledge');
+      await selectTab(wrapper, 'scenarios');
+      const toggleButton = () =>
+        wrapper
+          .findAllComponents(Button)
+          .find(button =>
+            button
+              .attributes('aria-controls')
+              ?.startsWith('temporary-scenario-')
+          );
+      toggleButton().vm.$emit('click');
+      await nextTick();
+      toggleButton().vm.$emit('click');
+      await nextTick();
+
+      wrapper
+        .findComponent(ScenarioToolSuggestions)
+        .vm.$emit('remove', 'handoff');
+      await nextTick();
+      await clickSave(wrapper);
+
+      expect(CaptainScenarios.suggestTools).toHaveBeenCalledTimes(1);
+      expect(session.temporaryScenarios[0].instruction).toBe(instruction);
+      expect(session.saveTemporaryScenario).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('collapses and expands temporary scenarios', async () => {
@@ -258,6 +291,7 @@ describe('PlaygroundTestSetup', () => {
           instruction: 'Follow the refund policy',
           included: true,
           isSaving: false,
+          toolReview: { suggestions: [], reviewedInstruction: null },
         },
       ],
     });
@@ -439,6 +473,7 @@ describe('PlaygroundTestSetup', () => {
           instruction: 'Follow policy',
           included: true,
           isSaving: false,
+          toolReview: { suggestions: [], reviewedInstruction: null },
         },
       ],
     });

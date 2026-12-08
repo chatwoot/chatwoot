@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { reactive, toRef } from 'vue';
 import { useRoute } from 'vue-router';
 import CaptainScenarios from 'dashboard/api/captain/scenarios';
 import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
@@ -33,16 +33,19 @@ export const revertToolSuggestion = (instruction, toolId) => {
   return instruction.replace(toolLink, '');
 };
 
-export function useScenarioToolSuggestions(instruction) {
+// Pass `review` when the instruction outlives the form, so a remounted form keeps the open review.
+export function useScenarioToolSuggestions(
+  instruction,
+  review = reactive({ suggestions: [], reviewedInstruction: null })
+) {
   const route = useRoute();
-  const suggestions = ref([]);
+  const suggestions = toRef(review, 'suggestions');
   const { run, abort, isPending: isChecking } = useAbortableRequest();
-  let reviewedInstruction = null;
 
   // Returns true when the form must not save: tools were linked for review, the admin edited the instruction
   // while the check ran, or the admin cancelled. A failed check never blocks saving.
   const linkMissingTools = async () => {
-    if (instruction.value === reviewedInstruction) return false;
+    if (instruction.value === review.reviewedInstruction) return false;
 
     const checkedInstruction = instruction.value;
     try {
@@ -79,7 +82,7 @@ export function useScenarioToolSuggestions(instruction) {
       });
 
       instruction.value = linkedInstruction;
-      reviewedInstruction = linkedInstruction;
+      review.reviewedInstruction = linkedInstruction;
       suggestions.value = linked;
       return linked.length > 0;
     } catch {
@@ -97,7 +100,7 @@ export function useScenarioToolSuggestions(instruction) {
   const removeSuggestion = toolId => {
     const revertedInstruction = revertToolSuggestion(instruction.value, toolId);
     instruction.value = revertedInstruction;
-    reviewedInstruction = revertedInstruction;
+    review.reviewedInstruction = revertedInstruction;
     keepSuggestion(toolId);
   };
 
@@ -109,7 +112,7 @@ export function useScenarioToolSuggestions(instruction) {
   const resetSuggestions = () => {
     abort();
     suggestions.value = [];
-    reviewedInstruction = null;
+    review.reviewedInstruction = null;
   };
 
   return {

@@ -7,10 +7,11 @@ import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import ScenarioToolSuggestions from './ScenarioToolSuggestions.vue';
 import { useScenarioToolSuggestions } from './useScenarioToolSuggestions';
 
-defineProps({
+const props = defineProps({
   showSave: { type: Boolean, default: false },
   canSave: { type: Boolean, default: false },
   isSaving: { type: Boolean, default: false },
+  toolReview: { type: Object, required: true },
 });
 
 const emit = defineEmits(['save']);
@@ -22,6 +23,7 @@ const included = defineModel('included', { type: Boolean, default: true });
 const { t } = useI18n();
 
 // Saving runs the same tool check as the Scenarios page, so a saved scenario gets the tools its instruction describes.
+// The review lives on the session's scenario, because collapsing the scenario or switching tabs unmounts this form.
 const {
   suggestions,
   isChecking,
@@ -29,7 +31,7 @@ const {
   keepSuggestion,
   keepAllSuggestions,
   removeSuggestion,
-} = useScenarioToolSuggestions(instruction);
+} = useScenarioToolSuggestions(instruction, props.toolReview);
 
 const onClickSave = async () => {
   if (await linkMissingTools()) return;

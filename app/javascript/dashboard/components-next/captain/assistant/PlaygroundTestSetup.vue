@@ -254,6 +254,7 @@ const selectTab = tab => {
               :show-save="session.isAdmin"
               :can-save="session.scenarioIsValid(scenario)"
               :is-saving="scenario.isSaving"
+              :tool-review="scenario.toolReview"
               @save="session.saveTemporaryScenario(scenario)"
             />
           </div>
