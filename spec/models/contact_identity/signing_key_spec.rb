@@ -15,6 +15,17 @@ RSpec.describe ContactIdentity::SigningKey do
     expect(signing_key.reload.account_id).to eq inbox.account_id
   end
 
+  it 'allows a key on an API inbox' do
+    expect(described_class.new(inbox: create(:channel_api).inbox)).to be_valid
+  end
+
+  it 'does not allow a key on an inbox that cannot receive a signed token' do
+    signing_key = described_class.new(inbox: create(:inbox, :with_email))
+
+    expect(signing_key).not_to be_valid
+    expect(signing_key.errors[:inbox]).to include('must be a website or API inbox')
+  end
+
   it 'allows two keys for an inbox' do
     described_class.create!(inbox: inbox)
 
