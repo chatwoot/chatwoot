@@ -5,6 +5,7 @@ import { useStore } from 'vuex';
 import { useElementSize } from '@vueuse/core';
 import BackButton from '../BackButton.vue';
 import InboxName from '../InboxName.vue';
+import UnverifiedVisitorPopover from 'dashboard/components-next/Conversation/UnverifiedVisitorPopover.vue';
 import MoreActions from './MoreActions.vue';
 import Avatar from 'next/avatar/Avatar.vue';
 import SLACardLabel from './components/SLACardLabel.vue';
@@ -13,6 +14,7 @@ import wootConstants from 'dashboard/constants/globals';
 import { conversationListPageURL } from 'dashboard/helper/URLHelper';
 import { snoozedReopenTime } from 'dashboard/helper/snoozeHelpers';
 import { useInbox } from 'dashboard/composables/useInbox';
+import { useSessionVerification } from 'dashboard/composables/useSessionVerification';
 import { useAlert } from 'dashboard/composables';
 import { useI18n } from 'vue-i18n';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
@@ -33,12 +35,10 @@ const store = useStore();
 const route = useRoute();
 const conversationHeader = ref(null);
 const { width } = useElementSize(conversationHeader);
-const { isAWebWidgetInbox, isAnEmailChannel } = useInbox();
+const { isAnEmailChannel } = useInbox();
 
 const currentChat = computed(() => store.getters.getSelectedChat);
 const accountId = computed(() => store.getters.getCurrentAccountId);
-
-const chatMetadata = computed(() => props.chat.meta);
 
 const backButtonUrl = computed(() => {
   const {
@@ -61,12 +61,7 @@ const backButtonUrl = computed(() => {
   });
 });
 
-const isHMACVerified = computed(() => {
-  if (!isAWebWidgetInbox.value) {
-    return true;
-  }
-  return chatMetadata.value.hmac_verified;
-});
+const { isUnverifiedSession } = useSessionVerification(() => props.chat);
 
 const mailSubject = computed(() => {
   if (!isAnEmailChannel.value) return '';
@@ -139,13 +134,18 @@ const copyConversationId = async () => {
           >
             {{ currentContact.name }}
           </span>
-          <fluent-icon
-            v-if="!isHMACVerified"
-            v-tooltip="$t('CONVERSATION.UNVERIFIED_SESSION')"
-            size="14"
-            class="text-n-amber-10 my-0 mx-0 min-w-[14px] flex-shrink-0"
-            icon="warning"
-          />
+          <UnverifiedVisitorPopover v-if="isUnverifiedSession">
+            <template #default="{ isOpen }">
+              <button
+                type="button"
+                class="inline-flex items-center flex-shrink-0 gap-1 h-5 px-1.5 rounded-md border border-n-amber-6 text-n-amber-11 text-label-small leading-none cursor-help"
+                :class="isOpen ? 'bg-n-amber-4' : 'bg-n-amber-3'"
+              >
+                <span class="i-lucide-shield-alert size-3.5 flex-shrink-0" />
+                {{ $t('CONVERSATION.UNVERIFIED_VISITOR.BADGE') }}
+              </button>
+            </template>
+          </UnverifiedVisitorPopover>
         </div>
 
         <div

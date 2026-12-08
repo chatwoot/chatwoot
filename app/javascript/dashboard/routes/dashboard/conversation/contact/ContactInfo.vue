@@ -266,6 +266,7 @@ export default {
           </div>
         </div>
 
+        <slot name="verification" />
         <p v-if="additionalAttributes.description" class="break-words mb-0.5">
           {{ additionalAttributes.description }}
         </p>
