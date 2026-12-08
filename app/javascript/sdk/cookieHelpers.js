@@ -82,3 +82,11 @@ export const setCookieWithDomain = (
 
   Cookies.set(name, value, cookieOptions);
 };
+
+// A cookie set on the base domain can only be removed with that domain.
+export const removeCookieWithDomain = (
+  name,
+  { baseDomain = undefined } = {}
+) => {
+  Cookies.remove(name, { domain: baseDomain });
+};

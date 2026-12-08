@@ -6,6 +6,7 @@ import {
   getUserCookieName,
   getUserString,
   hasUserKeys,
+  removeCookieWithDomain,
   setCookieWithDomain,
 } from '../cookieHelpers';
 
@@ -394,6 +395,24 @@ describe('setCookieWithDomain', () => {
       expires: 7,
       sameSite: 'Lax',
       domain: 'example.com',
+    });
+  });
+});
+
+describe('#removeCookieWithDomain', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('removes the cookie with the base domain it was set on', () => {
+    const remove = vi.spyOn(Cookies, 'remove').mockImplementation(() => {});
+
+    removeCookieWithDomain('cw_identify_123456', {
+      baseDomain: '.example.com',
+    });
+
+    expect(remove).toHaveBeenCalledWith('cw_identify_123456', {
+      domain: '.example.com',
     });
   });
 });
