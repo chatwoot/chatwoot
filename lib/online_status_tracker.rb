@@ -4,6 +4,9 @@ class OnlineStatusTracker
   # Widget pings every 60s, so contacts need a longer presence window
   CONTACT_PRESENCE_DURATION = ENV.fetch('CONTACT_PRESENCE_DURATION', 90).to_i.seconds
 
+  # What get_presence and get_status return, read for many contacts and users at once
+  Presence = Data.define(:online, :status)
+
   # presence : sorted set with timestamp as the score & object id as value
 
   # obj_type: Contact | User
@@ -13,9 +16,33 @@ class OnlineStatusTracker
 
   def self.get_presence(account_id, obj_type, obj_id)
     connected_time = ::Redis::Alfred.zscore(presence_key(account_id, obj_type), obj_id)
-    duration = obj_type == 'Contact' ? CONTACT_PRESENCE_DURATION : PRESENCE_DURATION
-    connected_time && connected_time > (Time.zone.now - duration).to_i
+    recently_connected?(connected_time, obj_type)
   end
+
+  # Reads the presence of contacts and users, and the status of the users, in one round trip.
+  # Returns a Presence for each id, under :contacts and :users.
+  def self.load_presences(account_id, contact_ids:, user_ids:)
+    replies = ::Redis::Alfred.pipelined do |pipeline|
+      contact_ids.each { |contact_id| pipeline.zscore(presence_key(account_id, 'Contact'), contact_id) }
+      user_ids.each do |user_id|
+        pipeline.zscore(presence_key(account_id, 'User'), user_id)
+        pipeline.hget(status_key(account_id), user_id)
+      end
+    end
+    contact_replies = replies.first(contact_ids.size)
+    user_replies = replies.drop(contact_ids.size).each_slice(2)
+
+    {
+      contacts: contact_ids.zip(contact_replies).to_h { |id, time| [id, Presence.new(online: recently_connected?(time, 'Contact'), status: nil)] },
+      users: user_ids.zip(user_replies).to_h { |id, (time, status)| [id, Presence.new(online: recently_connected?(time, 'User'), status: status)] }
+    }
+  end
+
+  def self.recently_connected?(connected_time, obj_type)
+    duration = obj_type == 'Contact' ? CONTACT_PRESENCE_DURATION : PRESENCE_DURATION
+    connected_time.present? && connected_time > (Time.zone.now - duration).to_i
+  end
+  private_class_method :recently_connected?
 
   def self.presence_key(account_id, type)
     case type
