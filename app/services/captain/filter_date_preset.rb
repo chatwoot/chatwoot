@@ -6,7 +6,7 @@ class Captain::FilterDatePreset
   MIN_PROBABILITY = 0.5
   MAX_DAYS = 998
   DAY_COUNT_KEY = 'day_count'.freeze
-  DAY_COUNTS = ((1..31).to_a + [45, 60, 90]).freeze
+  DAY_COUNTS = ((1..31).to_a + [45, 60, 90, 365]).freeze
   PRESETS = {
     'today' => 'Today',
     'yesterday' => 'Yesterday only',
