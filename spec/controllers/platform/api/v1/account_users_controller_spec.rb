@@ -41,6 +41,7 @@ RSpec.describe 'Platform Account Users API', type: :request do
       it 'creates a new account user for the account' do
         user = create(:user)
         create(:platform_app_permissible, platform_app: platform_app, permissible: account)
+        create(:platform_app_permissible, platform_app: platform_app, permissible: user)
 
         post "/platform/api/v1/accounts/#{account.id}/account_users",
              params: { user_id: user.id, role: 'administrator' },
@@ -49,6 +50,30 @@ RSpec.describe 'Platform Account Users API', type: :request do
         expect(response).to have_http_status(:success)
         data = response.parsed_body
         expect(data['user_id']).to eq(user.id)
+      end
+
+      it 'returns unauthorized for a user the platform app does not manage' do
+        user = create(:user)
+        create(:platform_app_permissible, platform_app: platform_app, permissible: account)
+
+        post "/platform/api/v1/accounts/#{account.id}/account_users",
+             params: { user_id: user.id, role: 'administrator' },
+             headers: { api_access_token: platform_app.access_token.token }, as: :json
+
+        expect(response).to have_http_status(:unauthorized)
+        expect(account.account_users.where(user_id: user.id)).not_to exist
+      end
+
+      it 'returns unauthorized when the platform app does not manage the account' do
+        user = create(:user)
+        create(:platform_app_permissible, platform_app: platform_app, permissible: user)
+
+        post "/platform/api/v1/accounts/#{account.id}/account_users",
+             params: { user_id: user.id, role: 'administrator' },
+             headers: { api_access_token: platform_app.access_token.token }, as: :json
+
+        expect(response).to have_http_status(:unauthorized)
+        expect(account.account_users.where(user_id: user.id)).not_to exist
       end
 
       it 'updates the new account user for the account' do
