@@ -73,8 +73,8 @@ class Inboxes extends CacheEnabledApiClient {
     return axios.post(`${this.url}/${inboxId}/rotate_hmac_token`);
   }
 
-  getSigningKeys(inboxId) {
-    return axios.get(`${this.url}/${inboxId}/signing_keys`);
+  getSigningKeys(inboxId, { signal } = {}) {
+    return axios.get(`${this.url}/${inboxId}/signing_keys`, { signal });
   }
 
   createSigningKey(inboxId) {

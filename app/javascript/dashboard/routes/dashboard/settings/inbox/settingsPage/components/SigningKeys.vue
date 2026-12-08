@@ -2,6 +2,7 @@
 import { ref, computed, watch } from 'vue';
 import { useI18n, I18nT } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
+import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
 import { useBranding } from 'shared/composables/useBranding';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
 import { dateFormat } from 'shared/helpers/timeHelper';
@@ -23,11 +24,12 @@ const KEY_SUFFIX_CLASS =
 
 const { t } = useI18n();
 const { replaceInstallationName } = useBranding();
+// The page reuses this component across inboxes, so a newer list request cancels an older one
+const { run: runFetchRequest, isPending: isFetching } = useAbortableRequest();
 
 const signingKeys = ref([]);
 // The server owns the limit and sends it with the list
 const maxKeys = ref(null);
-const isFetching = ref(false);
 const isCreating = ref(false);
 const isDeleting = ref(false);
 // The server returns a key's full secret only when it creates the key
@@ -36,22 +38,31 @@ const keyToDelete = ref(null);
 const deleteDialogRef = ref(null);
 
 const fetchSigningKeys = async () => {
-  isFetching.value = true;
   try {
-    const { data } = await InboxesAPI.getSigningKeys(props.inbox.id);
-    signingKeys.value = data.payload;
-    maxKeys.value = data.meta.max_keys;
+    const response = await runFetchRequest(signal =>
+      InboxesAPI.getSigningKeys(props.inbox.id, { signal })
+    );
+    // A newer request replaced this one
+    if (!response) return;
+
+    signingKeys.value = response.data.payload;
+    maxKeys.value = response.data.meta.max_keys;
   } catch (error) {
     useAlert(t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.FETCH_ERROR'));
-  } finally {
-    isFetching.value = false;
   }
 };
 
 const createSigningKey = async () => {
+  // A second create would replace the first key's secret before the admin copies it
+  if (isCreating.value) return;
+
+  const inboxId = props.inbox.id;
   isCreating.value = true;
   try {
-    const { data } = await InboxesAPI.createSigningKey(props.inbox.id);
+    const { data } = await InboxesAPI.createSigningKey(inboxId);
+    // The admin opened another inbox while the key was being created
+    if (props.inbox.id !== inboxId) return;
+
     newSigningKey.value = data;
     await fetchSigningKeys();
   } catch (error) {
@@ -106,6 +117,7 @@ watch(
   () => {
     newSigningKey.value = null;
     signingKeys.value = [];
+    maxKeys.value = null;
     fetchSigningKeys();
   },
   { immediate: true }
@@ -230,6 +242,7 @@ watch(
         icon="i-lucide-key-round"
         :label="$t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.ADD.BUTTON')"
         :is-loading="isCreating"
+        :disabled="isCreating"
         @click="createSigningKey"
       />
     </div>
@@ -253,7 +266,7 @@ watch(
           icon="i-lucide-key-round"
           :label="$t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.ADD.BUTTON')"
           :is-loading="isCreating"
-          :disabled="isAtKeyLimit"
+          :disabled="isAtKeyLimit || isCreating"
           @click="createSigningKey"
         />
       </div>
