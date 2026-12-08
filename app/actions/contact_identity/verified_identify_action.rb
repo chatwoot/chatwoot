@@ -1,8 +1,8 @@
 # Writes the values a trusted source vouches for to the contact of the session that presented the proof,
 # and marks that session as verified. Returns the contact that survives any merge.
 #
-# The legacy ContactIdentifyAction serves HMAC and visitor input. This action has its own rules,
-# so the legacy one can be deleted with HMAC.
+# The legacy ContactIdentifyAction stays for visitor input. Its trusted-source branches will be removed.
+# This action keeps its own copy of those rules, so the removal does not touch it.
 class ContactIdentity::VerifiedIdentifyAction
   include UrlHelper
 
