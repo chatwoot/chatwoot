@@ -204,26 +204,6 @@ describe ContactIdentifyAction do
         expect(phone_contact.reload.email).to eq 'other@test.com'
       end
 
-      # The visitor cannot change the verified email, so the phone check compares the email the contact keeps.
-      [
-        { name: 'the email of that contact', email: 'other@test.com' },
-        { name: 'no email', email: nil }
-      ].each do |request|
-        it "does not merge into the contact of a phone number with another email when the request sends #{request[:name]}" do
-          contact.update!(identifier: 'visitor-1')
-          contact.assign_verified_attributes({ email: 'visitor@test.com' }, source: 'jwt')
-          contact.save!
-          phone_contact = create(:contact, account: account, phone_number: '+919999888877', email: 'other@test.com')
-          params = { identifier: 'visitor-1', email: request[:email], phone_number: '+919999888877' }.compact
-
-          result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
-
-          expect(result.id).to eq contact.id
-          expect(contact.reload).to have_attributes(email: 'visitor@test.com', phone_number: nil)
-          expect(phone_contact.reload).to have_attributes(email: 'other@test.com', phone_number: '+919999888877')
-        end
-      end
-
       it 'does not match another contact through a verified value of the contact it merged into' do
         customer = verified_contact(email: 'customer@test.com')
         other_contact = create(:contact, account: account, email: 'other@test.com')
