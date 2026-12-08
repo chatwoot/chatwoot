@@ -122,14 +122,14 @@ RSpec.describe Captain::Conversation::AgentMessageTranslationService do
   it 'sends an entity-only reply verbatim without calling the translator or flagging failure' do
     company_reply = create(
       :message, account: account, inbox: inbox, conversation: conversation, message_type: :outgoing, sender: user,
-                content: 'IKAMET SIGORTA ARACILIK HIZMETLERI LIMITED SIRKET', content_attributes: { translation_pending: true }
+                content: 'ACME SIGORTA ARACILIK HIZMETLERI LIMITED SIRKET', content_attributes: { translation_pending: true }
     )
     allow(detection).to receive(:detect).and_return(language: nil, translatable: false)
 
     described_class.new(message: company_reply).perform
 
     expect(Captain::Llm::MessageTranslationService).not_to have_received(:new)
-    expect(company_reply.reload.content).to eq('IKAMET SIGORTA ARACILIK HIZMETLERI LIMITED SIRKET')
+    expect(company_reply.reload.content).to eq('ACME SIGORTA ARACILIK HIZMETLERI LIMITED SIRKET')
     expect(company_reply.content_attributes).to eq({})
   end
 

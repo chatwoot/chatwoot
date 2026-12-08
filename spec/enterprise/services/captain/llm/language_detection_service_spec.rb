@@ -42,7 +42,7 @@ RSpec.describe Captain::Llm::LanguageDetectionService do
   it 'marks entity-only messages as non-translatable and suppresses any language' do
     allow(service).to receive(:make_api_call).and_return(
       message: {
-        'verbatim_entities' => ['IKAMET SIGORTA ARACILIK HIZMETLERI LIMITED SIRKET'],
+        'verbatim_entities' => ['ACME SIGORTA ARACILIK HIZMETLERI LIMITED SIRKET'],
         'translatable_text' => '',
         'language' => 'tr'
       }
