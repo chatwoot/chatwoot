@@ -37,15 +37,16 @@ class Public::Api::V1::Inboxes::ContactsController < Public::Api::V1::InboxesCon
     @contact_inbox.update(hmac_verified: true) if @contact_inbox.present? && !@contact_inbox.contact.identity_verified?
   end
 
-  # A session can read the details of its contact. Only a signed token can add a session to a token identified contact.
-  # So a value that leads to such a contact is left out. The builder then finds a contact through the other values or creates one.
+  # A session can read the details of its contact. This endpoint takes no signed token, so it never adds a session to a token identified contact.
+  # A value that leads to such a contact is left out. The builder then finds a contact through the other values or creates one.
   def new_session_contact_attributes
     attributes = permitted_params.except(:identifier_hash)
     attributes.except(*attributes_held_by_token_identified_contacts(attributes))
   end
 
   # These lookups mirror ContactInboxWithContactBuilder#find_contact for the values this endpoint accepts.
-  # Change them together. The request spec for token identified contacts compares the two.
+  # Change them together. The request spec for token identified contacts compares the two on fixed values only.
+  # It does not catch a builder change that matches new forms of a value.
   def attributes_held_by_token_identified_contacts(attributes)
     contacts = @inbox_channel.inbox.account.contacts
     holders = {
