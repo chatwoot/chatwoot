@@ -43,4 +43,16 @@ RSpec.describe 'Rack::Attack throttled response', type: :request do
 
     expect(response).to have_http_status(:too_many_requests)
   end
+
+  it 'throttles by client ip behind a proxy when each request carries a different client-supplied Forwarded header' do
+    proxied_env = { 'REMOTE_ADDR' => '10.0.0.1', 'HTTP_X_FORWARDED_FOR' => '203.0.113.7' }
+
+    travel_to(Time.zone.at(1_699_999_920)) do
+      6.times do |i|
+        post '/auth/sign_in', params: params, env: proxied_env.merge('HTTP_FORWARDED' => "for=198.51.100.#{i + 1}")
+      end
+    end
+
+    expect(response).to have_http_status(:too_many_requests)
+  end
 end

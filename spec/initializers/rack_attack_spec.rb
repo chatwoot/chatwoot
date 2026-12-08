@@ -47,6 +47,27 @@ describe 'Rack::Attack auth throttles' do
     it 'skips JSON verification submissions carrying mfa_token' do
       expect(throttle_key('login/ip', json_env({ mfa_token: 'tok', otp_code: '123456' }))).to be_nil
     end
+
+    it 'keys on the client ip behind a proxy, not a client-supplied Forwarded header' do
+      env = form_env({ 'email' => 'a@example.com', 'password' => 'x' })
+      env.merge!('REMOTE_ADDR' => '10.0.0.1', 'HTTP_X_FORWARDED_FOR' => ip, 'HTTP_FORWARDED' => 'for=198.51.100.9')
+      expect(throttle_key('login/ip', env)).to eq(ip)
+    end
+
+    it 'keys on a public peer address, not a client-supplied X-Forwarded-For' do
+      env = form_env({ 'email' => 'a@example.com', 'password' => 'x' })
+      env['HTTP_X_FORWARDED_FOR'] = '198.51.100.9'
+      env['action_dispatch.remote_ip'] = '198.51.100.9'
+      expect(throttle_key('login/ip', env)).to eq(ip)
+    end
+  end
+
+  describe 'api/v1/widget/conversations' do
+    it 'keys on the client ip behind a proxy, not a client-supplied Forwarded header' do
+      env = form_env({ 'website_token' => 'widget-token' }, '/api/v1/widget/conversations')
+      env.merge!('REMOTE_ADDR' => '10.0.0.1', 'HTTP_X_FORWARDED_FOR' => ip, 'HTTP_FORWARDED' => 'for=198.51.100.9')
+      expect(throttle_key('api/v1/widget/conversations', env)).to eq("#{ip}:widget-token")
+    end
   end
 
   describe 'login/email' do
@@ -69,8 +90,20 @@ describe 'Rack::Attack auth throttles' do
       expect(throttle_key('login/email', json_env({ otp_code: '123456' }))).to be_nil
     end
 
-    it 'skips a non-string email instead of raising a 500' do
-      expect(throttle_key('login/email', json_env({ email: ['a@b.com'], password: 'x' }))).to be_nil
+    it 'counts a non-string email under one shared key' do
+      expect(throttle_key('login/email', json_env({ email: ['a@b.com'], password: 'x' }))).to eq('non-string-email')
+    end
+
+    it 'keys by the email header when the body email is false, matching the controller' do
+      env = json_env({ email: false, password: 'x' })
+      env['HTTP_EMAIL'] = 'User@Example.com'
+      expect(throttle_key('login/email', env)).to eq('user@example.com')
+    end
+
+    it 'keys by the query string email when the body also sends one, matching the controller params' do
+      env = form_env({ 'email' => ['other@example.com'], 'password' => 'x' })
+      env['QUERY_STRING'] = 'email=User@Example.com'
+      expect(throttle_key('login/email', env)).to eq('user@example.com')
     end
 
     it 'skips malformed JSON bodies without raising' do
@@ -130,6 +163,11 @@ describe 'Rack::Attack auth throttles' do
 
     it 'skips code submissions instead of sharing a blank key' do
       expect(throttle_key('super_admin_login/email', super_admin_env({ 'super_admin' => { 'otp_code' => '123456' } }))).to be_nil
+    end
+
+    it 'counts a non-string super admin email under one shared key' do
+      env = super_admin_env({ 'super_admin' => { 'email' => ['admin@example.com'], 'password' => 'x' } })
+      expect(throttle_key('super_admin_login/email', env)).to eq('non-string-email')
     end
 
     it 'skips a non-hash super_admin param' do

@@ -37,6 +37,16 @@ RSpec.describe Webhooks::ShopifyController, type: :request do
     expect(response).to have_http_status(:ok)
   end
 
+  context 'when the signed body is not valid JSON' do
+    let(:body) { 'not json' }
+
+    it 'does not acknowledge the webhook so Shopify retries' do
+      post '/webhooks/shopify', params: body, headers: headers
+
+      expect(response).not_to have_http_status(:ok)
+    end
+  end
+
   it 'processes redaction when the installation switch is disabled' do
     hook
     InstallationConfig.where(name: 'ENABLE_SHOPIFY_INTEGRATION').first_or_initialize.update!(value: false)
@@ -100,6 +110,17 @@ RSpec.describe Webhooks::ShopifyController, type: :request do
     expect(response).to have_http_status(:internal_server_error)
     expect(inserted_hook).not_to be_persisted
     expect(hook.reload).to be_persisted
+  end
+
+  it 'uses the shop domain from the request body when the query string has a different one' do
+    hook
+    other_hook = create(:integrations_hook, :shopify, account: create(:account), reference_id: 'other-shop.myshopify.com')
+
+    post "/webhooks/shopify?#{{ shop_domain: 'other-shop.myshopify.com' }.to_query}", params: body, headers: headers
+
+    expect(response).to have_http_status(:ok)
+    expect(Integrations::Hook.exists?(hook.id)).to be(false)
+    expect(Integrations::Hook.exists?(other_hook.id)).to be(true)
   end
 
   it 'does not remove custom-app hooks through the public webhook' do
@@ -212,6 +233,14 @@ RSpec.describe Webhooks::ShopifyController, type: :request do
       expect(Shopify::PendingInstallation).to receive(:invalidate_shop!).with(shop: shop_domain.upcase)
 
       post '/webhooks/shopify', params: body, headers: headers
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it 'uses the shop domain from the request body when the query string has a different one' do
+      expect(Shopify::PendingInstallation).to receive(:invalidate_shop!).with(shop: shop_domain.upcase)
+
+      post "/webhooks/shopify?#{{ myshopify_domain: 'other-shop.myshopify.com' }.to_query}", params: body, headers: headers
 
       expect(response).to have_http_status(:ok)
     end

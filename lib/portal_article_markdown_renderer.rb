@@ -218,13 +218,10 @@ class PortalArticleMarkdownRenderer < CommonMarker::HtmlRenderer
     embed_config = self.class.config[embed_key]
     return nil unless embed_config
 
-    template = embed_config['template']
     # Use gsub (not format) so CSS `%` values in templates don't need escaping.
     # Captured values are HTML-escaped since they land inside HTML attribute contexts.
-    match_data.named_captures.each do |var_name, value|
-      template = template.gsub("%{#{var_name}}", CGI.escapeHTML(value))
-    end
-    template
+    replacements = match_data.named_captures.to_h { |var_name, value| ["%{#{var_name}}", CGI.escapeHTML(value)] }
+    embed_config['template'].gsub(Regexp.union(replacements.keys), replacements)
   end
 
   def parse_sup(content)
