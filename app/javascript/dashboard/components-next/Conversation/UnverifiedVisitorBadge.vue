@@ -1,4 +1,5 @@
 <script setup>
+import { useBranding } from 'shared/composables/useBranding';
 import Popover from 'dashboard/components-next/popover/Popover.vue';
 
 defineProps({
@@ -7,11 +8,13 @@ defineProps({
     default: 'start',
   },
 });
+
+const { replaceInstallationName } = useBranding();
 </script>
 
 <template>
   <span class="inline-flex flex-shrink-0" @click.stop>
-    <Popover :align="align">
+    <Popover :align="align" open-on-hover>
       <template #default="{ isOpen }">
         <button
           type="button"
@@ -31,7 +34,11 @@ defineProps({
             </span>
           </div>
           <p class="m-0 text-xs leading-5 text-n-slate-11">
-            {{ $t('CONVERSATION.UNVERIFIED_VISITOR.DESCRIPTION') }}
+            {{
+              replaceInstallationName(
+                $t('CONVERSATION.UNVERIFIED_VISITOR.DESCRIPTION')
+              )
+            }}
           </p>
           <p class="m-0 text-xs leading-5 text-n-slate-12">
             {{ $t('CONVERSATION.UNVERIFIED_VISITOR.ADVICE') }}
