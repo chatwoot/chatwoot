@@ -601,6 +601,24 @@ RSpec.describe 'Conversations API', type: :request do
           expect(conversation.contact_inbox.hmac_verified).to be(true)
         end
 
+        # Only a signed token proves the identity of a token identified contact.
+        it 'creates an unverified contact inbox for a token identified contact with a valid identifier hash' do
+          allow(Rails.configuration.dispatcher).to receive(:dispatch)
+          token_contact = create(:contact, account: account, identifier: 'contact-identifier')
+          token_contact.assign_verified_attributes({ identifier: 'contact-identifier' }, source: VerifiableAttributes::SOURCE_JWT)
+          token_contact.save!
+          identifier_hash = OpenSSL::HMAC.hexdigest('sha256', inbox.channel.hmac_token, 'contact-identifier')
+
+          post "/api/v1/accounts/#{account.id}/conversations",
+               headers: agent.create_new_auth_token,
+               params: { contact_id: token_contact.id, inbox_id: inbox.id, identifier: 'contact-identifier', identifier_hash: identifier_hash },
+               as: :json
+
+          expect(response).to have_http_status(:success)
+          conversation = account.conversations.find_by(display_id: JSON.parse(response.body, symbolize_names: true)[:id])
+          expect(conversation.contact_inbox).to have_attributes(contact_id: token_contact.id, hmac_verified: false)
+        end
+
         it 'creates a new conversation with assignee and team' do
           allow(Rails.configuration.dispatcher).to receive(:dispatch)
           post "/api/v1/accounts/#{account.id}/conversations",

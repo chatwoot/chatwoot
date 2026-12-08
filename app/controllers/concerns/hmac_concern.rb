@@ -1,6 +1,8 @@
 module HmacConcern
   def hmac_verified?
     return false unless hmac_verification_params_valid?
+    # Only a signed token proves the identity of a token identified contact. A valid hash does not verify its session.
+    return false if @contact.identity_verified?
 
     ContactIdentity::Verifier.new(channel: hmac_channel, identifier: @contact.identifier, params: params).perform.verified?
   end

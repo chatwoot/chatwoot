@@ -77,6 +77,24 @@ RSpec.describe '/api/v1/accounts/{account.id}/contacts/:id/contact_inboxes', typ
         expect(contact_inbox.hmac_verified).to be(true)
       end
 
+      # Only a signed token proves the identity of a token identified contact.
+      it 'creates an unverified contact inbox for a token identified contact with a valid identifier hash' do
+        contact.assign_verified_attributes({ identifier: contact.identifier }, source: VerifiableAttributes::SOURCE_JWT)
+        contact.save!
+        create(:inbox_member, inbox: channel_api.inbox, user: agent)
+        identifier_hash = OpenSSL::HMAC.hexdigest('sha256', channel_api.hmac_token, contact.identifier)
+
+        expect do
+          post "/api/v1/accounts/#{account.id}/contacts/#{contact.id}/contact_inboxes",
+               params: { inbox_id: channel_api.inbox.id, identifier: contact.identifier, identifier_hash: identifier_hash },
+               headers: agent.create_new_auth_token,
+               as: :json
+        end.to change(ContactInbox, :count).by(1)
+
+        expect(response).to have_http_status(:success)
+        expect(contact.reload.contact_inboxes.find_by(inbox_id: channel_api.inbox.id).hmac_verified).to be(false)
+      end
+
       it 'does not mark the contact inbox hmac verified with an invalid identifier hash' do
         create(:inbox_member, inbox: channel_api.inbox, user: agent)
         identifier_hash = OpenSSL::HMAC.hexdigest('sha256', 'wrong-token', contact.identifier)
