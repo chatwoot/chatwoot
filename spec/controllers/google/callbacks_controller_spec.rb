@@ -99,5 +99,15 @@ RSpec.describe 'Google::CallbacksController', type: :request do
       expect(a_request(:post, 'https://accounts.google.com/o/oauth2/token')).not_to have_been_made
       expect(account.inboxes.count).to be 0
     end
+
+    it 'keeps the pending authorization when a callback with another state arrives first' do
+      stub_request(:post, 'https://accounts.google.com/o/oauth2/token')
+        .to_return(status: 200, body: response_body_success.to_json, headers: { 'Content-Type' => 'application/json' })
+
+      get google_callback_url, params: { code: code, state: create(:account).to_sgid(expires_in: 15.minutes).to_s }
+      get google_callback_url, params: { code: code, state: state }
+
+      expect(response).to redirect_to app_email_inbox_agents_url(account_id: account.id, inbox_id: account.inboxes.last.id)
+    end
   end
 end

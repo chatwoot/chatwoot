@@ -14,10 +14,11 @@ module OauthBrowserState
 
   def oauth_state_from_browser?(provider)
     browser_state = cookies.signed[oauth_state_cookie_name(provider)]
-    cookies.delete(oauth_state_cookie_name(provider))
     return false unless browser_state.is_a?(String) && params[:state].is_a?(String)
+    return false unless ActiveSupport::SecurityUtils.secure_compare(browser_state, params[:state])
 
-    ActiveSupport::SecurityUtils.secure_compare(browser_state, params[:state])
+    cookies.delete(oauth_state_cookie_name(provider))
+    true
   end
 
   def oauth_state_cookie_name(provider)
