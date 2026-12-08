@@ -91,11 +91,10 @@ class ContactIdentifyAction
     verification_source.blank?
   end
 
-  # The identifier is what a contact's values were verified for. A visitor who could change it
-  # would keep those values under an identifier of their choice, and lock their owner out of them.
+  # A trusted source marks the identifier with the other values. A visitor who could change it would
+  # move the verified session to an identifier of their choice.
   def protected_from_visitor?(attribute)
     return false unless visitor_input?
-    return @contact.any_attribute_verified? if attribute.to_sym == :identifier
 
     @contact.attribute_verified?(attribute)
   end
@@ -181,8 +180,7 @@ class ContactIdentifyAction
   def assign_contact_values(values)
     return @contact.attributes = values if visitor_input?
 
-    @contact.attributes = values.slice(:identifier)
-    @contact.assign_verified_attributes(values.except(:identifier), source: verification_source)
+    @contact.assign_verified_attributes(values, source: verification_source)
   end
 
   def enqueue_avatar_job
