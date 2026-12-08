@@ -339,6 +339,47 @@ describe ContactIdentifyAction do
       end
     end
 
+    context 'when the contact has a verified Client API session and no identifier' do
+      it 'does not merge the session into another contact by email' do
+        api_contact_inbox = create(:contact_inbox, contact: contact, inbox: create(:channel_api, account: account).inbox, hmac_verified: true)
+        email_contact = create(:contact, account: account, email: 'customer@test.com')
+
+        result = described_class.new(contact: contact, contact_inbox: api_contact_inbox, params: { email: 'customer@test.com' }).perform
+
+        expect(result.id).to eq contact.id
+        expect(result.email).not_to eq 'customer@test.com'
+        expect(api_contact_inbox.reload.contact_id).to eq contact.id
+        expect(email_contact.reload).to be_present
+      end
+    end
+
+    context 'when an identifier and an email arrive together for a contact with a Client API session' do
+      it 'does not merge into another contact by email' do
+        api_contact_inbox = create(:contact_inbox, contact: contact, inbox: create(:channel_api, account: account).inbox)
+        email_contact = create(:contact, account: account, email: 'customer@test.com')
+
+        params = { identifier: 'customer-1', email: 'customer@test.com' }
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
+
+        expect(result.id).to eq contact.id
+        expect(result.identifier).to eq 'customer-1'
+        expect(api_contact_inbox.reload.contact_id).to eq contact.id
+        expect(email_contact.reload.identifier).to be_nil
+      end
+    end
+
+    context 'when a widget session switches to an existing identifier on a contact with a Client API session' do
+      it 'still merges into the identified contact' do
+        contact.update!(identifier: 'customer-1')
+        create(:contact_inbox, contact: contact, inbox: create(:channel_api, account: account).inbox)
+        identified_contact = create(:contact, account: account, identifier: 'customer-2')
+
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: { identifier: 'customer-2' }).perform
+
+        expect(result.id).to eq identified_contact.id
+      end
+    end
+
     context 'when the session is verified' do
       before do
         contact.update!(identifier: 'customer-1')

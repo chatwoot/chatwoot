@@ -81,7 +81,7 @@ class ContactIdentifyAction
       return false
     end
 
-    if api_session_joining?(existing_contact)
+    if api_session_joining?(existing_contact, key)
       @attributes_to_update.delete(key)
       return false
     end
@@ -109,11 +109,11 @@ class ContactIdentifyAction
     @contact.identifier.blank? && contact_inbox.inbox.web_widget? && !contact_inbox.inbox.channel.hmac_mandatory
   end
 
-  def api_session_joining?(existing_contact)
-    return false if existing_contact.id == @contact.id
+  def api_session_joining?(existing_contact, key)
+    return false if key == :identifier || existing_contact.id == @contact.id
 
     api_sessions = @contact.contact_inboxes.joins(:inbox).where(inboxes: { channel_type: 'Channel::Api' })
-    api_sessions = api_sessions.where(hmac_verified: true) if @contact.identifier.blank?
+    api_sessions = api_sessions.where(hmac_verified: true) if @contact.identifier.blank? && params[:identifier].blank?
     api_sessions.exists?
   end
 
