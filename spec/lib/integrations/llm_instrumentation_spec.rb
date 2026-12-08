@@ -53,6 +53,17 @@ RSpec.describe Integrations::LlmInstrumentation do
       expect(span).to have_received(:set_attribute).with('gen_ai.usage.output_tokens', 20)
     end
 
+    it 'records prompt cache reads and writes as separate Langfuse usage details' do
+      tokens = RubyLLM::Tokens.new(input: 300, output: 20, cache_read: 1200, cache_write: 100)
+      message = RubyLLM::Message.new(role: :assistant, content: 'Answer', tokens: tokens)
+      instance.instrument_llm_call(params) { message }
+
+      expect(span).to have_received(:set_attribute).with(
+        'langfuse.observation.usage_details',
+        { input: 300, input_cached_tokens: 1200, input_cache_write_tokens: 100, output: 20 }.to_json
+      )
+    end
+
     it 'records Responses output text and preserves a reported zero reasoning count' do
       result = {
         'output' => [{ 'type' => 'reasoning' }, { 'type' => 'message', 'content' => [{ 'type' => 'output_text', 'text' => 'Answer' }] }],

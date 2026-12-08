@@ -35,6 +35,7 @@ module Integrations::LlmInstrumentationHelpers
                             'completion_tokens' => result.tokens.output,
                             'reasoning_tokens' => result.tokens.thinking
                           })
+        set_langfuse_attributes(span, Integrations::LlmUsageDetails.attributes(result.tokens))
       end
     elsif result.is_a?(Hash)
       set_completion_attributes(span, result)
