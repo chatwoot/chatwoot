@@ -173,6 +173,10 @@ export const actions = {
     commit('clearConversations');
   },
 
+  clearMessages: ({ commit }) => {
+    commit('clearMessages');
+  },
+
   addOrUpdateMessage: async ({ commit }, data) => {
     const { id, content_attributes } = data;
     if (content_attributes && content_attributes.deleted) {

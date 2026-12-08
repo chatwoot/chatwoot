@@ -94,9 +94,13 @@ export const actions = {
       } = await ContactsAPI.identify(identityToken);
       updateWidgetAuthToken(widgetAuthToken);
       dispatch('get');
+      // A new token means another contact, so the labels and attributes the page queued are dropped.
+      if (widgetAuthToken) {
+        dispatch('conversation/clearConversations', {}, { root: true });
+      }
       // Identify verifies the session, so earlier verified conversations become visible.
       // The list can change even when the session token stays the same.
-      dispatch('conversation/clearConversations', {}, { root: true });
+      dispatch('conversation/clearMessages', {}, { root: true });
       dispatch('conversation/fetchOldConversations', {}, { root: true });
       dispatch('conversationAttributes/getAttributes', {}, { root: true });
     } catch (error) {

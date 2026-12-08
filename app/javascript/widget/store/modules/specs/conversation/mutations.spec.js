@@ -182,6 +182,22 @@ describe('#mutations', () => {
     });
   });
 
+  describe('#clearMessages', () => {
+    it('clears messages, keeps pending metadata and lets older pages load again', () => {
+      const state = {
+        conversations: { 1: { id: 1 } },
+        pendingCustomAttributes: { plan: 'enterprise' },
+        pendingLabels: ['vip'],
+        uiFlags: { allMessagesLoaded: true, isFetchingList: false },
+      };
+      mutations.clearMessages(state);
+      expect(state.conversations).toEqual({});
+      expect(state.uiFlags.allMessagesLoaded).toBe(false);
+      expect(state.pendingCustomAttributes).toEqual({ plan: 'enterprise' });
+      expect(state.pendingLabels).toEqual(['vip']);
+    });
+  });
+
   describe('#setPendingCustomAttributes', () => {
     it('merges custom attributes into pending state', () => {
       const state = { pendingCustomAttributes: { existing: 'value' } };

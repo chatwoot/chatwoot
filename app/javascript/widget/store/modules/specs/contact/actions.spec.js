@@ -69,8 +69,7 @@ describe('#actions', () => {
 
   describe('#identify', () => {
     const refreshCalls = [
-      ['get'],
-      ['conversation/clearConversations', {}, { root: true }],
+      ['conversation/clearMessages', {}, { root: true }],
       ['conversation/fetchOldConversations', {}, { root: true }],
       ['conversationAttributes/getAttributes', {}, { root: true }],
     ];
@@ -90,17 +89,21 @@ describe('#actions', () => {
       expect(sendMessage.mock.calls).toEqual([
         [{ data: { widgetAuthToken: 'new-token' }, event: 'setAuthCookie' }],
       ]);
-      expect(dispatch.mock.calls).toEqual(refreshCalls);
+      expect(dispatch.mock.calls).toEqual([
+        ['get'],
+        ['conversation/clearConversations', {}, { root: true }],
+        ...refreshCalls,
+      ]);
     });
 
-    it('refreshes conversations when the session token stays the same', async () => {
+    it('refreshes messages and keeps queued metadata when the session token stays the same', async () => {
       API.post.mockResolvedValue({ data: { id: 1 } });
       await actions.identify(
         { commit, dispatch },
         { identityToken: 'signed-token' }
       );
       expect(sendMessage.mock.calls).toEqual([]);
-      expect(dispatch.mock.calls).toEqual(refreshCalls);
+      expect(dispatch.mock.calls).toEqual([['get'], ...refreshCalls]);
     });
 
     it('sends an identify error to the SDK when the token is refused', async () => {
