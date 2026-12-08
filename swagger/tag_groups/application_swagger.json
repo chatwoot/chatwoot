@@ -14915,6 +14915,13 @@
                     "hmac_verified": {
                       "type": "boolean",
                       "description": "Whether the hmac is verified"
+                    },
+                    "participant_ids": {
+                      "type": "array",
+                      "description": "IDs of the users participating in the conversation",
+                      "items": {
+                        "type": "number"
+                      }
                     }
                   }
                 }
@@ -15058,6 +15065,13 @@
                             "hmac_verified": {
                               "type": "boolean",
                               "description": "Whether the hmac is verified"
+                            },
+                            "participant_ids": {
+                              "type": "array",
+                              "description": "IDs of the users participating in the conversation",
+                              "items": {
+                                "type": "number"
+                              }
                             }
                           }
                         }
@@ -15157,6 +15171,13 @@
                   "hmac_verified": {
                     "type": "boolean",
                     "description": "Whether the hmac is verified"
+                  },
+                  "participant_ids": {
+                    "type": "array",
+                    "description": "IDs of the users participating in the conversation",
+                    "items": {
+                      "type": "number"
+                    }
                   }
                 }
               }
@@ -16425,6 +16446,13 @@
                         "hmac_verified": {
                           "type": "boolean",
                           "description": "Whether the hmac is verified"
+                        },
+                        "participant_ids": {
+                          "type": "array",
+                          "description": "IDs of the users participating in the conversation",
+                          "items": {
+                            "type": "number"
+                          }
                         }
                       }
                     }

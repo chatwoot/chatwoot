@@ -15,7 +15,8 @@ RSpec.describe Conversations::EventDataPresenter do
           assignee: conversation.assigned_entity&.push_event_data,
           assignee_type: conversation.assignee_type,
           team: conversation.team&.push_event_data,
-          hmac_verified: conversation.contact_inbox.hmac_verified
+          hmac_verified: conversation.contact_inbox.hmac_verified,
+          participant_ids: []
         },
         id: conversation.display_id,
         messages: [],
@@ -43,6 +44,14 @@ RSpec.describe Conversations::EventDataPresenter do
     it 'returns push event payload' do
       # the exceptions are the values that would be added in enterprise edition.
       expect(presenter.push_data.except(:applied_sla, :sla_events)).to include(expected_data)
+    end
+
+    it 'lists the users participating in the conversation' do
+      agent = create(:user, account: conversation.account, role: :agent)
+      create(:inbox_member, user: agent, inbox: conversation.inbox)
+      create(:conversation_participant, conversation: conversation, account: conversation.account, user: agent)
+
+      expect(presenter.push_data[:meta][:participant_ids]).to eq([agent.id])
     end
   end
 
