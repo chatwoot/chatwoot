@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue';
 import { useI18n, I18nT } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
+import { useBranding } from 'shared/composables/useBranding';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
 import { dateFormat } from 'shared/helpers/timeHelper';
 import InboxesAPI from 'dashboard/api/inboxes';
@@ -19,6 +20,7 @@ const props = defineProps({
 const KEY_DATE_FORMAT = 'MMM d, yyyy, h:mm a';
 
 const { t } = useI18n();
+const { replaceInstallationName } = useBranding();
 
 const signingKeys = ref([]);
 const isFetching = ref(false);
@@ -112,7 +114,11 @@ watch(
       </p>
       <p class="mb-0 text-body-main text-n-slate-11">
         {{
-          $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.NEW_SECRET.DESCRIPTION')
+          replaceInstallationName(
+            $t(
+              'INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.NEW_SECRET.DESCRIPTION'
+            )
+          )
         }}
       </p>
       <div class="flex gap-2 items-center">
@@ -149,7 +155,11 @@ watch(
     </div>
 
     <p v-if="signingKeys.length" class="mb-0 text-body-main text-n-slate-11">
-      {{ $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.DESCRIPTION') }}
+      {{
+        replaceInstallationName(
+          $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.DESCRIPTION')
+        )
+      }}
     </p>
     <ul
       v-if="signingKeys.length"
@@ -203,7 +213,9 @@ watch(
         </p>
         <p class="mb-0 text-body-main text-n-slate-11">
           {{
-            $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.EMPTY.DESCRIPTION')
+            replaceInstallationName(
+              $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.EMPTY.DESCRIPTION')
+            )
           }}
         </p>
       </div>
