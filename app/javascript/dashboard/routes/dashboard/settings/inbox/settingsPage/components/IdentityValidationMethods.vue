@@ -60,16 +60,12 @@ const selectTab = tab => {
 
 <template>
   <div class="flex flex-col gap-3 w-full">
-    <template v-if="isSignedTokenEnabled">
-      <TabBar
-        :tabs="tabs"
-        :initial-active-tab="activeTabIndex"
-        @tab-changed="selectTab"
-      />
-      <p class="mb-0 text-body-main text-n-slate-11">
-        {{ $t('INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.METHODS.EITHER') }}
-      </p>
-    </template>
+    <TabBar
+      v-if="isSignedTokenEnabled"
+      :tabs="tabs"
+      :initial-active-tab="activeTabIndex"
+      @tab-changed="selectTab"
+    />
 
     <!-- v-show keeps a new key's secret on screen when the admin looks at the other tab -->
     <SigningKeys
