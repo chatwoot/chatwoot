@@ -1,0 +1,37 @@
+tags:
+  - Contacts API
+operationId: identify-a-contact
+summary: Identify a contact
+description: Identify the contact of a session with a token that your server signed. The details in the token are stored on the contact and marked as verified, and the session is marked as verified. A verified session can read the conversations of its contact. The account needs the signed identity feature and the inbox needs a signing key.
+security: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: '#/components/schemas/public_contact_identify_payload'
+responses:
+  '200':
+    description: Success
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/public_contact'
+  '401':
+    description: The token is missing, is not signed with a signing key of the inbox, or has expired
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/bad_request_error'
+  '404':
+    description: The inbox does not exist
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/bad_request_error'
+  '422':
+    description: The identifier in the token is not valid
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/bad_request_error'
