@@ -54,7 +54,7 @@ const fetchSigningKeys = async () => {
 
 const createSigningKey = async () => {
   // A second create would replace the first key's secret before the admin copies it
-  if (isCreating.value) return;
+  if (isCreating.value || newSigningKey.value) return;
 
   const inboxId = props.inbox.id;
   isCreating.value = true;
@@ -266,7 +266,7 @@ watch(
           icon="i-lucide-key-round"
           :label="$t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.ADD.BUTTON')"
           :is-loading="isCreating"
-          :disabled="isAtKeyLimit || isCreating"
+          :disabled="isAtKeyLimit || isCreating || !!newSigningKey"
           @click="createSigningKey"
         />
       </div>

@@ -169,6 +169,34 @@ describe('SigningKeys', () => {
     expect(wrapper.text()).not.toContain('full-secret-wxyz');
   });
 
+  it('does not add another key until the admin closes the new secret', async () => {
+    InboxesAPI.getSigningKeys.mockResolvedValueOnce({
+      data: { payload: [], meta: { max_keys: 2 } },
+    });
+    InboxesAPI.createSigningKey.mockResolvedValue({
+      data: { ...signingKey, secret: 'full-secret-wxyz' },
+    });
+    const wrapper = mountComponent();
+    await flushPromises();
+
+    const addButton = () =>
+      buttonWithLabel(
+        wrapper,
+        'INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.ADD.BUTTON'
+      );
+    await addButton().trigger('click');
+    await flushPromises();
+
+    expect(addButton().attributes('disabled')).toBeDefined();
+
+    await buttonWithLabel(
+      wrapper,
+      'INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.NEW_SECRET.DONE'
+    ).trigger('click');
+
+    expect(addButton().attributes('disabled')).toBeUndefined();
+  });
+
   it('shows the reason the server gives when it does not add a key', async () => {
     InboxesAPI.createSigningKey.mockRejectedValue({
       response: {
