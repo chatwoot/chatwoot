@@ -23,6 +23,14 @@ describe Integrations::GoogleTranslate::DetectLanguageService do
     expect(message.conversation.reload.additional_attributes['conversation_language']).to be_nil
   end
 
+  it 'still detects the language when an agent turned auto translate off for the conversation' do
+    message.conversation.update!(auto_translate_disabled: true)
+
+    HookJob.perform_now(hook, 'message.created', { message: message })
+
+    expect(message.conversation.reload.additional_attributes['conversation_language']).to eq('hi')
+  end
+
   it 'still detects the language when Google is the translation provider' do
     account.update!(translation_provider: 'google_translate')
 
