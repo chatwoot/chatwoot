@@ -53,6 +53,15 @@ RSpec.describe 'Api::V1::Integrations::Webhooks' do
         expect(response).to have_http_status(:success)
       end
 
+      it 'uses the request body when the query string has conflicting fields' do
+        body = payload.to_json
+
+        post "/api/v1/integrations/webhooks?#{{ challenge: 'other' }.to_query}", params: body, headers: slack_headers(body)
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['challenge']).to eq('abc')
+      end
+
       it 'rejects the webhook when the signature is invalid' do
         expect(Integrations::Slack::IncomingMessageBuilder).not_to receive(:new)
         body = payload.to_json

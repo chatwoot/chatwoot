@@ -53,6 +53,41 @@ RSpec.describe Integrations::LlmInstrumentation do
       expect(span).to have_received(:set_attribute).with('gen_ai.usage.output_tokens', 20)
     end
 
+    it 'records prompt cache and reasoning tokens as separate Langfuse usage details' do
+      tokens = RubyLLM::Tokens.new(input: 300, output: 20, cache_read: 1200, cache_write: 100, thinking: 15)
+      message = RubyLLM::Message.new(role: :assistant, content: 'Answer', tokens: tokens)
+      instance.instrument_llm_call(params) { message }
+
+      expect(span).to have_received(:set_attribute).with(
+        'langfuse.observation.usage_details',
+        { input: 300, input_cached_tokens: 1200, input_cache_write_tokens: 100, output: 5, output_reasoning_tokens: 15 }.to_json
+      )
+    end
+
+    it 'records prompt cache reads from the tokens a service passes with its result hash' do
+      tokens = RubyLLM::Tokens.new(input: 300, output: 20, cache_read: 1200)
+      result = { message: 'Answer', usage: Integrations::LlmUsageDetails.usage_hash(tokens), tokens: tokens }
+      instance.instrument_llm_call(params) { result }
+
+      expect(span).to have_received(:set_attribute).with(
+        'langfuse.observation.usage_details', { input: 300, input_cached_tokens: 1200, output: 20 }.to_json
+      )
+    end
+
+    it 'splits cache and reasoning tokens out of the totals in raw API usage' do
+      result = {
+        'output' => [{ 'type' => 'message', 'content' => [{ 'type' => 'output_text', 'text' => 'Answer' }] }],
+        'usage' => { 'input_tokens' => 1600, 'input_tokens_details' => { 'cached_tokens' => 1200, 'cache_write_tokens' => 100 },
+                     'output_tokens' => 20, 'output_tokens_details' => { 'reasoning_tokens' => 15 } }
+      }
+      instance.instrument_llm_call(params) { result }
+
+      expect(span).to have_received(:set_attribute).with(
+        'langfuse.observation.usage_details',
+        { input: 300, input_cached_tokens: 1200, input_cache_write_tokens: 100, output: 5, output_reasoning_tokens: 15 }.to_json
+      )
+    end
+
     it 'records Responses output text and preserves a reported zero reasoning count' do
       result = {
         'output' => [{ 'type' => 'reasoning' }, { 'type' => 'message', 'content' => [{ 'type' => 'output_text', 'text' => 'Answer' }] }],
