@@ -1,0 +1,166 @@
+# Writes the values a trusted source vouches for to the contact of the session that presented the proof,
+# and marks that session as verified. Returns the contact that survives any merge.
+#
+# The legacy ContactIdentifyAction serves HMAC and visitor input. This action has its own rules,
+# so the legacy one can be deleted with HMAC.
+class ContactIdentity::VerifiedIdentifyAction
+  include UrlHelper
+
+  # Email is resolved first, because the phone rule compares the email the contact will hold.
+  CLASHING_CLAIMS = %w[email phone_number].freeze
+  LOG_PREFIX = '[VERIFIED_IDENTIFY]'.freeze
+
+  # contact_inbox is the session that presented the proof. The contact is the one it belongs to.
+  # source must be one of VerifiableAttributes::VERIFICATION_SOURCES.
+  pattr_initialize [:contact_inbox!, :source!, :identifier!,
+                    { name: nil, email: nil, phone_number: nil, custom_attributes: nil, avatar_url: nil }]
+
+  def perform
+    @contact = contact_inbox.contact
+    @claims = validated_claims
+    raise ArgumentError, "Contact #{@contact.id} has another identifier" if identified_as_someone_else?
+
+    ActiveRecord::Base.transaction do
+      join_identifier_holder
+      resolve_clashes
+      write_contact
+      verify_session
+    end
+    enqueue_avatar_job
+    @contact
+  end
+
+  private
+
+  def account
+    @account ||= @contact.account
+  end
+
+  # A bad identifier fails the request. A bad optional value is dropped, so the contact keeps its current value and mark.
+  def validated_claims
+    identifier_check = checked_value('identifier', identifier)
+    identifier_check.errors.add(:identifier, :blank) if identifier.blank?
+    raise ActiveRecord::RecordInvalid, identifier_check if identifier_check.errors.any?
+
+    claims = { 'identifier' => identifier_check.identifier }
+    optional_values.each do |attribute, value|
+      check = checked_value(attribute, value)
+      if check.errors.empty?
+        claims[attribute] = check[attribute]
+      else
+        log("Dropped #{attribute} claim for contact #{@contact.id}: #{check.errors.full_messages_for(attribute).to_sentence}")
+      end
+    end
+    claims
+  end
+
+  def optional_values
+    { 'name' => name, 'email' => email, 'phone_number' => phone_number }.compact_blank
+  end
+
+  # Runs the contact's own validations on one value, and its normalisation, such as the lower case email.
+  # Another contact holding the value is resolved later, so the uniqueness error is left out.
+  def checked_value(attribute, value)
+    check = Contact.new(account: account)
+    check[attribute] = value
+    check.valid?
+    check.errors.delete(attribute.to_sym, :taken)
+    check
+  end
+
+  # Contacts with different identifiers never merge. Moving the session to a new contact is the caller's job.
+  def identified_as_someone_else?
+    @contact.identifier.present? && @contact.identifier != @claims['identifier']
+  end
+
+  def join_identifier_holder
+    holder = account.contacts.find_by(identifier: @claims['identifier'])
+    # Only the contact that holds the identifier can be token identified for it.
+    @identity_was_verified = holder.present? && holder.identity_verified?
+    return if holder.blank? || holder.id == @contact.id
+
+    @contact = merge(base: holder, mergee: @contact)
+  end
+
+  def resolve_clashes
+    CLASHING_CLAIMS.each do |attribute|
+      next unless @claims.key?(attribute)
+
+      other_contact = contact_holding(attribute)
+      resolve_clash(attribute, other_contact) if other_contact.present? && other_contact.id != @contact.id
+    end
+  end
+
+  def resolve_clash(attribute, other_contact)
+    if other_contact.attribute_verified?(attribute)
+      drop_claim(attribute, "contact #{other_contact.id} holds it as verified")
+    elsif other_contact.identifier.present?
+      other_contact.update!(attribute => nil)
+      log("Moved #{attribute} from contact #{other_contact.id} to contact #{@contact.id}")
+    elsif attribute == 'phone_number' && holds_another_email?(other_contact)
+      drop_claim(attribute, "contact #{other_contact.id} holds it with another email")
+    else
+      merge_with(other_contact)
+    end
+  end
+
+  def contact_holding(attribute)
+    return account.contacts.from_email(@claims['email']) if attribute == 'email'
+
+    account.contacts.find_by(phone_number: @claims['phone_number'])
+  end
+
+  # The other contact may be a real WhatsApp or SMS contact. Channels do not mark the phone numbers
+  # they supply as verified yet, so the number stays with a contact that belongs to another email.
+  def holds_another_email?(other_contact)
+    email_after_request = @claims['email'] || @contact.email
+    return false if other_contact.email.blank? || email_after_request.blank?
+
+    other_contact.email != email_after_request
+  end
+
+  # The contact that holds the identifier survives. Without one, the contact that holds the clashing value
+  # survives and takes the identifier when the claims are written.
+  def merge_with(other_contact)
+    if @contact.identifier == @claims['identifier']
+      merge(base: @contact, mergee: other_contact)
+    else
+      @contact = merge(base: other_contact, mergee: @contact)
+    end
+  end
+
+  def merge(base:, mergee:)
+    log("Merging contact #{mergee.id} into contact #{base.id}")
+    ContactMergeAction.new(account: account, base_contact: base, mergee_contact: mergee).perform
+  end
+
+  def drop_claim(attribute, reason)
+    @claims.delete(attribute)
+    log("Skipped #{attribute} claim for contact #{@contact.id}: #{reason}")
+  end
+
+  def write_contact
+    @contact.assign_verified_attributes(@claims, source: source)
+    @contact.custom_attributes = (@contact.custom_attributes || {}).deep_merge(custom_attributes.deep_stringify_keys) if custom_attributes.present?
+    @contact.save! if @contact.changed?
+  end
+
+  def verify_session
+    # The first token for the identity removes the verified flag from sessions that did not present it.
+    # A later token keeps the sessions that earlier tokens verified.
+    @contact.clear_verified_sessions(keep: contact_inbox) unless @identity_was_verified
+    # A merge moves the session in the database and can clear its flag, so it is read again first.
+    contact_inbox.reload.update!(hmac_verified: true)
+  end
+
+  def enqueue_avatar_job
+    return if avatar_url.blank? || @contact.avatar.attached?
+    return unless url_valid?(avatar_url)
+
+    Avatar::AvatarFromUrlJob.perform_later(@contact, avatar_url)
+  end
+
+  def log(message)
+    Rails.logger.info("#{LOG_PREFIX} #{message} in account #{account.id}")
+  end
+end
