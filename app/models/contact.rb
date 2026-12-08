@@ -157,6 +157,11 @@ class Contact < ApplicationRecord
     data
   end
 
+  # True once any session of the contact has passed identity validation
+  def any_session_verified?
+    contact_inboxes.exists?(hmac_verified: true)
+  end
+
   # The widget learns which details the contact has, not their values
   def widget_presence_data
     { has_email: email.present?, has_name: name.present?, has_phone_number: phone_number.present? }
