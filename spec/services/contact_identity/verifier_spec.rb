@@ -36,6 +36,8 @@ RSpec.describe ContactIdentity::Verifier do
       let(:identity_token) { JWT.encode({ identifier: 'token-identifier' }, signing_key.secret, 'HS256') }
       let(:token_strategies) { [ContactIdentity::Strategies::JwtStrategy, ContactIdentity::Strategies::HmacStrategy] }
 
+      before { channel.account.enable_features!(ContactIdentity::SigningKey::FEATURE) }
+
       def proof_with_token_strategy(params)
         described_class.new(channel: channel, identifier: identifier, params: ActionController::Parameters.new(params),
                             strategies: token_strategies).perform
