@@ -24,6 +24,12 @@ RSpec.describe Captain::Copilot::LinkCheck do
       .to eq('See 1, 2 and [#5](/app/accounts/7/conversations/5).')
   end
 
+  it 'keeps a known URL with an upper-case scheme' do
+    check = described_class.new(['Docs: HTTPS://support.example.com/Docs'], run_id: 1)
+
+    expect(check.strip('Go to HTTPS://support.example.com/Docs.')).to eq('Go to HTTPS://support.example.com/Docs.')
+  end
+
   it 'keeps a chart marker written as a link, so its chart is still attached' do
     expect(check.strip('Monthly volume: [copilot-chart:12](https://example.com/chart)')).to eq('Monthly volume: [copilot-chart:12]')
   end
@@ -67,7 +73,9 @@ RSpec.describe Captain::Copilot::LinkCheck do
       'See <https://help.example.com/hc/docs/articles/refunds>.',
       'See <a href="https://help.example.com/hc/docs/articles/refunds">Refunds</a>.',
       'See [#5](/app/accounts/7/conversations/5) and https://help.example.com/hc/docs/articles/refunds.',
-      'See the code `a // b` and the path /app/accounts/7//conversations.'
+      'See the code `a // b` and the path /app/accounts/7//conversations.',
+      "Add `<img src=\"https://example.com/p.png\">`:\n\n```\n// https://example.com/p\n<a href=\"https://example.com/p\">a</a>\n```\n",
+      'See <div data-action="show">https://help.example.com/hc/docs/articles/refunds</div> and [#5](/app/accounts/7/conversations/5).'
     ].each do |draft|
       it "keeps #{draft.lines.first.strip}" do
         expect(check.strip(draft)).to eq(draft)

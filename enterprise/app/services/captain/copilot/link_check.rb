@@ -3,11 +3,12 @@
 class Captain::Copilot::LinkCheck
   DESTINATION = /\s*(?:<(?<angled>[^<>\n]*)>|(?<target>[^\s()]*(?:\([^\s()]*\)[^\s()]*)*))/
   TITLE = /(?:\s+(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^()\\]|\\.)*\)))?\s*/
-  URL_ATTRIBUTE = /\b(?:href|src|srcset|poster|action|formaction|background|data)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i
+  URL_ATTRIBUTE = /(?<![\w-])(?:href|src|srcset|poster|action|formaction|background|data)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i
 
-  # A markdown link or image, an autolink, an HTML link or image, or a bare URL without its closing punctuation.
+  # Code, kept as written, a markdown link or image, an autolink, an HTML link or image, or a bare URL without its closing punctuation.
   LINK = %r{
-    (?<inline>!?\[(?<text>[^\]]*)\]\(#{DESTINATION}#{TITLE}\))
+    (?<code>^\ {0,3}```.*?^\ {0,3}```|`[^`]+`)
+    | (?<inline>!?\[(?<text>[^\]]*)\]\(#{DESTINATION}#{TITLE}\))
     | <(?<autolink>[a-z][a-z0-9+.-]{1,31}:[^\s<>]*)>
     | <(?<email>[^\s<>@]+@[^\s<>]+)>
     | (?<open><a\b(?<attributes>[^>]*)>)(?<anchor_text>.*?)(?<close></a\s*>)
@@ -21,7 +22,7 @@ class Captain::Copilot::LinkCheck
   REFERENCE = /!?\[(?<text>[^\]]*)\]\[(?<label>[^\]]*)\]/
   # The tools link to dashboard pages by path and to help center articles and sources by full URL. Any other target, such
   # as a word the instructions contain, is not a link the agent can open.
-  TARGET = %r{\A(?:/app/accounts/|https?://)}
+  TARGET = %r{\A(?:/app/accounts/|(?i:https?)://)}
   ESCAPED = /#{Captain::Copilot::Chart::MARKER}|[\[\]<]/
   PASSES = 5
 
@@ -49,10 +50,12 @@ class Captain::Copilot::LinkCheck
   def strip_links(content)
     content.gsub(LINK) do |link|
       match = Regexp.last_match
+      next link if match[:code]
+
       found = target_of(match)
       next kept(match, link) if known?(found)
 
-      @removed << found
+      @removed << (match[:email] ? 'email' : found)
       replacement(match)
     end
   end
