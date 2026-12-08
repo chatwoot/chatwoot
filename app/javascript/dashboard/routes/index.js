@@ -36,7 +36,7 @@ const shopifyBillingRedirect = query => {
 
 export const router = createRouter({ history: createWebHistory(), routes });
 
-const isHiddenShopifyFeatureRoute = async (to, account) => {
+const getShopifyFeatureRedirect = async (to, account) => {
   const { navigationPath } = to.params;
   const targetRoute = navigationPath
     ? router.getRoutes().find(route => route.name === navigationPath)
@@ -44,7 +44,7 @@ const isHiddenShopifyFeatureRoute = async (to, account) => {
   const flags = [to.meta?.featureFlag, targetRoute?.meta?.featureFlag].filter(
     isCloudPaidFeature
   );
-  if (!flags.length) return false;
+  if (!flags.length) return null;
 
   const getAccount = store.getters['accounts/getAccount'];
   if (!getAccount(account.id).features) {
@@ -54,7 +54,9 @@ const isHiddenShopifyFeatureRoute = async (to, account) => {
     });
   }
   const { features = {} } = getAccount(account.id);
-  return flags.some(flag => !features[flag]);
+  return flags.some(flag => !features[flag])
+    ? defaultRedirectPage(to, account.permissions, features)
+    : null;
 };
 
 export const validateAuthenticateRoutePermission = async (to, next) => {
@@ -194,11 +196,9 @@ export const validateAuthenticateRoutePermission = async (to, next) => {
 
   const nextRoute = validateLoggedInRoutes(to, store.getters.getCurrentUser);
   if (nextRoute) return next(frontendURL(nextRoute));
-  if (
-    userAccount.billing_provider === 'shopify' &&
-    (await isHiddenShopifyFeatureRoute(to, userAccount))
-  ) {
-    return next(frontendURL(defaultRedirectPage(to, userAccount.permissions)));
+  if (userAccount.billing_provider === 'shopify') {
+    const featureRedirect = await getShopifyFeatureRedirect(to, userAccount);
+    if (featureRedirect) return next(frontendURL(featureRedirect));
   }
   return next();
 };

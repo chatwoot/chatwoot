@@ -6,6 +6,10 @@ import { routes as contactRoutes } from './contacts/routes';
 import { routes as companyRoutes } from './companies/routes';
 import { routes as inboxRoutes } from './inbox/routes';
 import { frontendURL } from '../../helper/URLHelper';
+import {
+  AVAILABLE_CUSTOM_ROLE_PERMISSIONS,
+  ROLES,
+} from 'dashboard/constants/permissions';
 import helpcenterRoutes from './helpcenter/helpcenter.routes';
 import campaignsRoutes from './campaigns/campaigns.routes';
 import { routes as captainRoutes } from './captain/captain.routes';
@@ -28,6 +32,14 @@ export default {
       path: frontendURL('accounts/:accountId'),
       component: AppContainer,
       children: [
+        {
+          path: 'access-unavailable',
+          name: 'account_access_unavailable',
+          meta: {
+            permissions: [...ROLES, ...AVAILABLE_CUSTOM_ROLE_PERMISSIONS],
+          },
+          component: () => import('./AccountAccessUnavailable.vue'),
+        },
         ...captainRoutes,
         ...copilotRoutes,
         ...inboxRoutes,

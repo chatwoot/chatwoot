@@ -147,6 +147,48 @@ describe('#validateAuthenticateRoutePermission', () => {
       });
     });
 
+    describe('when a Shopify custom role opens a disabled Help Center', () => {
+      it.each([
+        [[], {}, 'access-unavailable'],
+        [['contact_manage'], { crm: true }, 'contacts'],
+        [
+          ['contact_manage', 'report_manage'],
+          { reports: true },
+          'reports/overview',
+        ],
+      ])(
+        'redirects to an accessible page for permissions %j',
+        async (permissions, features, path) => {
+          store.getters.getCurrentUser.accounts[0] = {
+            id: 1,
+            role: 'agent',
+            permissions: ['knowledge_base_manage', ...permissions],
+            status: 'active',
+            billing_provider: 'shopify',
+          };
+          const getAccount = vi
+            .spyOn(store.getters, 'accounts/getAccount')
+            .mockReturnValue({ features: { help_center: false, ...features } });
+          const portal = router.resolve({
+            name: 'portals_index',
+            params: { accountId: 1, navigationPath: 'portals_articles_index' },
+          });
+
+          try {
+            await validateAuthenticateRoutePermission(portal, next);
+            expect(next).toHaveBeenCalledWith(`/app/accounts/1/${path}`);
+
+            next.mockClear();
+            const destination = router.resolve(`/app/accounts/1/${path}`);
+            await validateAuthenticateRoutePermission(destination, next);
+            expect(next).toHaveBeenCalledWith();
+          } finally {
+            getAccount.mockRestore();
+          }
+        }
+      );
+    });
+
     describe('when route is accessible to current user', () => {
       beforeEach(() => {
         // Adjust store getters to reflect the user has admin permissions

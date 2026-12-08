@@ -4,6 +4,7 @@ import {
   getCurrentAccount,
 } from './permissionsHelper';
 import { requiresShopifyBilling } from 'v3/helpers/AuthHelper';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 
 import {
   ROLES,
@@ -18,7 +19,7 @@ export const routeIsAccessibleFor = (route, userPermissions = []) => {
   return hasPermissions(routePermissions, userPermissions);
 };
 
-export const defaultRedirectPage = (to, permissions) => {
+export const defaultRedirectPage = (to, permissions, features) => {
   const { accountId } = to.params;
 
   const permissionRoutes = [
@@ -26,16 +27,31 @@ export const defaultRedirectPage = (to, permissions) => {
       permissions: [...ROLES, ...CONVERSATION_PERMISSIONS],
       path: 'dashboard',
     },
-    { permissions: [CONTACT_PERMISSIONS], path: 'contacts' },
-    { permissions: [REPORTS_PERMISSIONS], path: 'reports/overview' },
-    { permissions: [PORTAL_PERMISSIONS], path: 'portals' },
+    {
+      permissions: [CONTACT_PERMISSIONS],
+      path: 'contacts',
+      featureFlag: FEATURE_FLAGS.CRM,
+    },
+    {
+      permissions: [REPORTS_PERMISSIONS],
+      path: 'reports/overview',
+      featureFlag: FEATURE_FLAGS.REPORTS,
+    },
+    {
+      permissions: [PORTAL_PERMISSIONS],
+      path: 'portals',
+      featureFlag: FEATURE_FLAGS.HELP_CENTER,
+    },
   ];
 
-  const route = permissionRoutes.find(({ permissions: routePermissions }) =>
-    hasPermissions(routePermissions, permissions)
+  const route = permissionRoutes.find(
+    ({ permissions: routePermissions, featureFlag }) =>
+      hasPermissions(routePermissions, permissions) &&
+      (!features || !featureFlag || features[featureFlag])
   );
+  const fallback = features ? 'access-unavailable' : 'dashboard';
 
-  return `accounts/${accountId}/${route ? route.path : 'dashboard'}`;
+  return `accounts/${accountId}/${route?.path ?? fallback}`;
 };
 
 const validateActiveAccountRoutes = (to, user) => {
