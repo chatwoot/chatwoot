@@ -119,7 +119,7 @@ describe('IFrameHelper', () => {
       vi.spyOn(IFrameHelper, 'sendMessage').mockImplementation(() => {});
       vi.spyOn(IFrameHelper, 'onLoad').mockImplementation(() => {});
       vi.spyOn(IFrameHelper, 'toggleCloseButton').mockImplementation(() => {});
-      window.$chatwoot.hasLoaded = false;
+      IFrameHelper.markFrameReloading();
       Cookies.set('cw_conversation', SESSION_TOKEN);
     });
 

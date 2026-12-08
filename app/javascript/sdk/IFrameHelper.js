@@ -52,6 +52,10 @@ const updateAuthCookie = (cookieContent, baseDomain = '') =>
 // The token waits here until the widget loads. It is never written to storage.
 let pendingIdentityToken = null;
 
+// The frame cannot receive messages while it loads.
+// It loads again after a reset and after a page swap moves it.
+let isFrameListening = false;
+
 const removeIdentifyCookie = () => {
   removeCookieWithDomain(getIdentifyCookieName(), {
     baseDomain: window.$chatwoot.baseDomain,
@@ -108,7 +112,7 @@ export const IFrameHelper = {
   getAppFrame: () => document.getElementById('chatwoot_live_chat_widget'),
   identify: identityToken => {
     // A message posted before the widget loads is lost, so it waits for the loaded event.
-    if (window.$chatwoot.hasLoaded) {
+    if (isFrameListening) {
       IFrameHelper.sendIdentityToken(identityToken);
       return;
     }
@@ -130,6 +134,9 @@ export const IFrameHelper = {
   forgetIdentity: () => {
     pendingIdentityToken = null;
     removeIdentifyCookie();
+  },
+  markFrameReloading: () => {
+    isFrameListening = false;
   },
   getBubbleHolder: () => document.getElementsByClassName('woot--bubble-holder'),
   sendMessage: (key, value) => {
@@ -205,6 +212,7 @@ export const IFrameHelper = {
         Cookies.get('cw_conversation') !== message.config.authToken;
       updateAuthCookie(message.config.authToken, window.$chatwoot.baseDomain);
       window.$chatwoot.hasLoaded = true;
+      isFrameListening = true;
       const campaignsSnoozedTill = Cookies.get('cw_snooze_campaigns_till');
       IFrameHelper.sendMessage('config-set', {
         locale: window.$chatwoot.locale,

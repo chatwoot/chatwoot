@@ -28,7 +28,7 @@ export const restoreWidgetInDOM = newBody => {
   // Moving the frame to the new body reloads it.
   // Messages such as identify must wait for its next loaded event.
   if (restoreElement('cw-widget-holder', newBody)) {
-    window.$chatwoot.hasLoaded = false;
+    IFrameHelper.markFrameReloading();
   }
   restoreElement('cw-widget-styles', newBody);
 };

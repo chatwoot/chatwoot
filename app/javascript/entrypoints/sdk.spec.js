@@ -8,6 +8,7 @@ vi.mock('../sdk/IFrameHelper', () => ({
     sendMessage: vi.fn(),
     identify: vi.fn(),
     forgetIdentity: vi.fn(),
+    markFrameReloading: vi.fn(),
     getAppFrame: vi.fn(),
     getUrl: vi.fn(),
     events: { toggleBubble: vi.fn() },
@@ -117,12 +118,10 @@ describe('$chatwoot.reset', () => {
   });
 
   it('forgets the identity token and waits for the reloaded frame', () => {
-    window.$chatwoot.hasLoaded = true;
-
     window.$chatwoot.reset();
 
     expect(IFrameHelper.forgetIdentity).toHaveBeenCalledTimes(1);
-    expect(window.$chatwoot.hasLoaded).toBe(false);
+    expect(IFrameHelper.markFrameReloading).toHaveBeenCalledTimes(1);
     expect(window.$chatwoot.resetTriggered).toBe(true);
   });
 });
