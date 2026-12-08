@@ -15,9 +15,12 @@
 #  index_contact_identity_signing_keys_on_inbox_id    (inbox_id)
 #
 class ContactIdentity::SigningKey < ApplicationRecord
+  include PrefixedSecureToken
+
   # The account feature that turns on signed identity, for the key settings and for token checks.
   FEATURE = 'signed_identity'.freeze
-  # HS256 needs a key of at least 32 bytes.
+  SECRET_PREFIX = 'cw_sk_'.freeze
+  # HS256 needs a key of at least 32 bytes. This is the length of the random part after the prefix.
   SECRET_LENGTH = 64
   # Two keys let a business move to a new key before it removes the old one.
   MAX_KEYS_PER_INBOX = 2
@@ -27,7 +30,7 @@ class ContactIdentity::SigningKey < ApplicationRecord
   belongs_to :account
   belongs_to :inbox
 
-  has_secure_token :secret, length: SECRET_LENGTH
+  prefixed_secure_token :secret, prefix: SECRET_PREFIX, length: SECRET_LENGTH
   encrypts :secret if Chatwoot.encryption_configured?
 
   # The key belongs to the inbox's account, so it is never set from outside
