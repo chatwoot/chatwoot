@@ -154,13 +154,6 @@ watch(
       </div>
     </div>
 
-    <p v-if="signingKeys.length" class="mb-0 text-body-main text-n-slate-11">
-      {{
-        replaceInstallationName(
-          $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.DESCRIPTION')
-        )
-      }}
-    </p>
     <ul
       v-if="signingKeys.length"
       class="flex flex-col mb-0 list-none ps-0 rounded-xl border border-n-weak divide-y divide-n-weak"
@@ -213,9 +206,7 @@ watch(
         </p>
         <p class="mb-0 text-body-main text-n-slate-11">
           {{
-            replaceInstallationName(
-              $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.EMPTY.DESCRIPTION')
-            )
+            $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.EMPTY.DESCRIPTION')
           }}
         </p>
       </div>

@@ -1267,14 +1267,20 @@
       "IDENTITY_VALIDATION": {
         "TITLE": "Identity Validation",
         "DESCRIPTION": "Verify user authenticity by generating secure tokens. This prevents unauthorized users from impersonating others in your chat.",
-        "DESCRIPTION_WITH_SIGNED_TOKEN": "Verify users so no one can impersonate them in your chat. You can use either method. Signed tokens are more secure.",
+        "DESCRIPTION_WITH_SIGNED_TOKEN": "Verify users so no one can impersonate them in your chat. You can use either method.",
         "SECRET_KEY": "Secret Key",
         "VIEW_DOCS": "View documentation",
         "REQUIRE_LABEL": "Require identity validation for all conversations",
         "REQUIRE_DESCRIPTION": "When enabled, users must provide a valid identity token to start conversations. Requests without valid tokens will be rejected.",
         "METHODS": {
-          "SIGNED_TOKEN": "Signed token (JWT)",
-          "HMAC": "Identifier hash (HMAC)",
+          "SIGNED_TOKEN": {
+            "LABEL": "Signed token",
+            "DESCRIPTION": "Your server signs a JSON Web Token (JWT) with one of your keys. Chatwoot checks it to verify the user and their details. This is the more secure method."
+          },
+          "HMAC": {
+            "LABEL": "Identifier hash",
+            "DESCRIPTION": "Your server hashes the user identifier with a secret key (HMAC)."
+          },
           "HMAC_DEPRECATED": "HMAC will be deprecated in a future version. Use signed tokens for new setups."
         },
         "ROTATE": {
@@ -1290,10 +1296,9 @@
         }
       },
       "SIGNED_IDENTITY": {
-        "DESCRIPTION": "Your server signs a token with one of these keys. Chatwoot checks the token to verify the user and their details.",
         "EMPTY": {
           "TITLE": "No signing keys yet",
-          "DESCRIPTION": "Your server signs a token with a key. Chatwoot checks the token to verify the user and their details. Add a key to get started."
+          "DESCRIPTION": "Add a key to start verifying users with signed tokens."
         },
         "KEY_LABEL": "Key ending in {suffix}",
         "CREATED_AT": "Added on {date}",
