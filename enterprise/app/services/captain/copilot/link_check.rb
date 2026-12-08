@@ -10,7 +10,7 @@ class Captain::Copilot::LinkCheck
     (?<inline>!?\[(?<text>[^\]]*)\]\(#{DESTINATION}#{TITLE}\))
     | <(?<autolink>[a-z][a-z0-9+.-]{1,31}:[^\s<>]*)>
     | <(?<email>[^\s<>@]+@[^\s<>]+)>
-    | <a\b(?<attributes>[^>]*)>(?<anchor_text>.*?)</a\s*>
+    | (?<open><a\b(?<attributes>[^>]*)>)(?<anchor_text>.*?)(?<close></a\s*>)
     | <(?:a|img)\b(?<attributes>[^>]*)>
     | (?<url>(?:https?:|(?<![\w/:]))//[^\s<>()\[\]]*[^\s<>()\[\].,;:!?'"])
   }xim
@@ -50,7 +50,7 @@ class Captain::Copilot::LinkCheck
     content.gsub(LINK) do |link|
       match = Regexp.last_match
       found = target_of(match)
-      next link if known?(found)
+      next kept(match, link) if known?(found)
 
       @removed << found
       replacement(match)
@@ -62,6 +62,10 @@ class Captain::Copilot::LinkCheck
     return attribute_url(match[:attributes]) if match[:attributes]
 
     match[:autolink] || match[:url] || "mailto:#{match[:email]}"
+  end
+
+  def kept(match, link)
+    match[:anchor_text] ? "#{match[:open]}#{strip_links(match[:anchor_text])}#{match[:close]}" : link
   end
 
   def replacement(match)

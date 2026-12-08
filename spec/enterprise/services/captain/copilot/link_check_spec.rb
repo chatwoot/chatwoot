@@ -52,6 +52,8 @@ RSpec.describe Captain::Copilot::LinkCheck do
       'an HTML image' => ['See <img src="https://example.com/p.png" alt="a">.', 'See .'],
       'an upper-case HTML image' => ['See <IMG SRC=//example.com/p.png>.', 'See .'],
       'a link inside another link' => ['See [[a](https://example.com/p)](https://example.com/q).', 'See a.'],
+      'a link inside a known HTML link' => ['See <a href="https://help.example.com/hc/docs/articles/refunds">a https://example.com/p</a>.',
+                                            'See <a href="https://help.example.com/hc/docs/articles/refunds">a </a>.'],
       'a link the patterns do not read' => ['See [a\\]b](https://example.com/p).', 'See \\[a\\\\]b\\]().']
     }.each do |form, (draft, stripped)|
       it "removes #{form} to an unknown target" do
