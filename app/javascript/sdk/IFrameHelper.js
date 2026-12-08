@@ -33,6 +33,7 @@ import {
   fnv1a128,
   getIdentifyCookieName,
   getUserCookieName,
+  removeCookieWithDomain,
   setCookieWithDomain,
 } from './cookieHelpers';
 import {
@@ -52,9 +53,8 @@ const updateAuthCookie = (cookieContent, baseDomain = '') =>
 let pendingIdentityToken = null;
 
 const removeIdentifyCookie = () => {
-  // A cookie set on the base domain can only be removed with that domain.
-  Cookies.remove(getIdentifyCookieName(), {
-    domain: window.$chatwoot.baseDomain,
+  removeCookieWithDomain(getIdentifyCookieName(), {
+    baseDomain: window.$chatwoot.baseDomain,
   });
 };
 
