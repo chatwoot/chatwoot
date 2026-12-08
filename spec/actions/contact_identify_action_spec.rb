@@ -325,6 +325,20 @@ describe ContactIdentifyAction do
       end
     end
 
+    context 'when the contact has an identifier and a Client API session' do
+      it 'does not merge the unverified session into another contact by email' do
+        contact.update!(identifier: 'customer-1')
+        api_contact_inbox = create(:contact_inbox, contact: contact, inbox: create(:channel_api, account: account).inbox)
+        email_contact = create(:contact, account: account, email: 'customer@test.com')
+
+        result = described_class.new(contact: contact, contact_inbox: api_contact_inbox, params: { email: 'customer@test.com' }).perform
+
+        expect(result.id).to eq contact.id
+        expect(api_contact_inbox.reload.contact_id).to eq contact.id
+        expect(email_contact.reload.identifier).to be_nil
+      end
+    end
+
     context 'when the session is verified' do
       before do
         contact.update!(identifier: 'customer-1')
