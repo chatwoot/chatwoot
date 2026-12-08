@@ -1,6 +1,6 @@
 import { sendMessage } from 'widget/helpers/utils';
 import ContactsAPI from '../../api/contacts';
-import { SET_USER_ERROR } from '../../constants/errorTypes';
+import { IDENTIFY_ERROR, SET_USER_ERROR } from '../../constants/errorTypes';
 import { setHeader } from '../../helpers/axios';
 const state = {
   currentUser: {},
@@ -85,6 +85,23 @@ export const actions = {
     } catch (error) {
       const data = parseErrorData(error);
       sendMessage({ event: 'error', errorType: SET_USER_ERROR, data });
+    }
+  },
+  identify: async ({ dispatch }, { identityToken }) => {
+    try {
+      const {
+        data: { widget_auth_token: widgetAuthToken },
+      } = await ContactsAPI.identify(identityToken);
+      updateWidgetAuthToken(widgetAuthToken);
+      dispatch('get');
+      // Identify verifies the session, so earlier verified conversations become visible.
+      // The list can change even when the session token stays the same.
+      dispatch('conversation/clearConversations', {}, { root: true });
+      dispatch('conversation/fetchOldConversations', {}, { root: true });
+      dispatch('conversationAttributes/getAttributes', {}, { root: true });
+    } catch (error) {
+      const data = parseErrorData(error);
+      sendMessage({ event: 'error', errorType: IDENTIFY_ERROR, data });
     }
   },
   setCustomAttributes: async (_, customAttributes = {}) => {
