@@ -5,8 +5,8 @@ class Webhooks::InstagramController < ActionController::API
 
   def events
     Rails.logger.info('Instagram webhook received events')
-    if params['object'].casecmp('instagram').zero?
-      entry_params = params.to_unsafe_hash[:entry]
+    if meta_payload[:object].to_s.casecmp('instagram').zero?
+      entry_params = meta_payload[:entry]
 
       if contains_echo_event?(entry_params)
         # Add delay to prevent race condition where echo arrives before send message API completes
@@ -18,7 +18,7 @@ class Webhooks::InstagramController < ActionController::API
 
       render json: :ok
     else
-      Rails.logger.warn("Message is not received from the instagram webhook event: #{params['object']}")
+      Rails.logger.warn("Message is not received from the instagram webhook event: #{meta_payload[:object]}")
       head :unprocessable_entity
     end
   end
@@ -60,7 +60,7 @@ class Webhooks::InstagramController < ActionController::API
   end
 
   def instagram_channels_from_payload
-    Array(params.to_unsafe_hash[:entry]).flat_map do |entry|
+    Array(meta_payload[:entry]).flat_map do |entry|
       instagram_ids_from_entry(entry.with_indifferent_access).flat_map do |instagram_id|
         [
           Channel::Instagram.find_by(instagram_id: instagram_id),
