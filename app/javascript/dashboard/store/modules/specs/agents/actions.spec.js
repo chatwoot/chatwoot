@@ -12,7 +12,7 @@ describe('#actions', () => {
   describe('#get', () => {
     it('sends correct actions if API is success', async () => {
       axios.get.mockResolvedValue({ data: agentList });
-      await actions.get({ commit });
+      await expect(actions.get({ commit })).resolves.toBe(true);
       expect(commit.mock.calls).toEqual([
         [types.default.SET_AGENT_FETCHING_STATUS, true],
         [types.default.SET_AGENT_FETCHING_STATUS, false],
@@ -21,7 +21,7 @@ describe('#actions', () => {
     });
     it('sends correct actions if API is error', async () => {
       axios.get.mockRejectedValue({ message: 'Incorrect header' });
-      await actions.get({ commit });
+      await expect(actions.get({ commit })).resolves.toBe(false);
       expect(commit.mock.calls).toEqual([
         [types.default.SET_AGENT_FETCHING_STATUS, true],
         [types.default.SET_AGENT_FETCHING_STATUS, false],
