@@ -5,6 +5,8 @@ RSpec.describe ContactIdentity::Strategies::JwtStrategy do
   let(:signing_key) { create(:contact_identity_signing_key, inbox: channel.inbox) }
   let(:claims) { { identifier: 'contact-identifier' } }
 
+  before { channel.account.enable_features!(ContactIdentity::SigningKey::FEATURE) }
+
   def token_for(claims, secret: signing_key.secret, algorithm: 'HS256')
     JWT.encode(claims, secret, algorithm)
   end
@@ -106,6 +108,14 @@ RSpec.describe ContactIdentity::Strategies::JwtStrategy do
       it 'returns an invalid proof when the identity token is not a string' do
         expect(strategy_for({ nested: 'value' }).verify.status).to eq(ContactIdentity::Proof::INVALID)
       end
+    end
+
+    it 'returns an invalid proof when the account does not have the signed identity feature' do
+      channel.account.disable_features!(ContactIdentity::SigningKey::FEATURE)
+
+      proof = strategy_for(token_for(claims)).verify
+
+      expect(proof.status).to eq(ContactIdentity::Proof::INVALID)
     end
 
     context 'with a key the inbox does not have' do

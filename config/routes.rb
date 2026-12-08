@@ -596,7 +596,7 @@ Rails.application.routes.draw do
           collection do
             post :destroy_custom_attributes
             patch :set_user
-            post :identify
+            post :identify, to: 'contacts/identities#create'
           end
         end
         resources :inbox_members, only: [:index]

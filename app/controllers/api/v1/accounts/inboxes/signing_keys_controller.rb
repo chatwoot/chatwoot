@@ -1,6 +1,4 @@
 class Api::V1::Accounts::Inboxes::SigningKeysController < Api::V1::Accounts::BaseController
-  FEATURE = 'signed_identity'.freeze
-
   before_action :ensure_feature_enabled
   before_action -> { check_authorization(ContactIdentity::SigningKey) }
   before_action :fetch_inbox
@@ -21,7 +19,7 @@ class Api::V1::Accounts::Inboxes::SigningKeysController < Api::V1::Accounts::Bas
   private
 
   def ensure_feature_enabled
-    raise Pundit::NotAuthorizedError unless Current.account.feature_enabled?(FEATURE)
+    raise Pundit::NotAuthorizedError unless Current.account.feature_enabled?(ContactIdentity::SigningKey::FEATURE)
   end
 
   def fetch_inbox

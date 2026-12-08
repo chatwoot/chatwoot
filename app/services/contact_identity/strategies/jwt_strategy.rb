@@ -34,8 +34,11 @@ class ContactIdentity::Strategies::JwtStrategy < ContactIdentity::Strategies::Ba
     nil
   end
 
+  # Every caller of this strategy inherits the feature check. Without the feature no key can sign a valid token.
   def signing_secrets
-    @signing_secrets ||= channel.inbox.contact_identity_signing_keys.map(&:secret)
+    return [] unless channel.inbox.account.feature_enabled?(ContactIdentity::SigningKey::FEATURE)
+
+    channel.inbox.contact_identity_signing_keys.map(&:secret)
   end
 
   # Claims can hold any JSON value, so a claim of the wrong type is dropped here.

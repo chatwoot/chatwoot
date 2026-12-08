@@ -1,9 +1,6 @@
 class Api::V1::Widget::ContactsController < Api::V1::Widget::BaseController
   include WidgetHelper
 
-  # The identify endpoint accepts a signed token only.
-  TOKEN_STRATEGIES = [ContactIdentity::Strategies::JwtStrategy].freeze
-
   before_action :validate_hmac, only: [:set_user]
   before_action :validate_hmac_for_identified_update, only: [:update]
 
@@ -19,23 +16,6 @@ class Api::V1::Widget::ContactsController < Api::V1::Widget::BaseController
     @contact_inbox.update(hmac_verified: true) if should_verify_hmac?
 
     identify_contact(contact)
-  end
-
-  def identify
-    proof = ContactIdentity::Verifier.new(channel: @web_widget, identifier: nil, params: params, strategies: TOKEN_STRATEGIES).perform
-    return render_unauthorized(I18n.t('errors.contact_identity.invalid_token')) unless proof.verified?
-
-    contact = session_contact_for(proof.identifier)
-    @contact = ContactIdentifyAction.new(
-      contact: contact,
-      params: proof.attributes.symbolize_keys.merge(identifier: proof.identifier),
-      contact_inbox: @contact_inbox,
-      discard_invalid_attrs: true,
-      verification_source: VerifiableAttributes::SOURCE_JWT
-    ).perform
-    # A merge clears the sessions that join a token identified contact, so the session is verified after it.
-    @contact_inbox.update(hmac_verified: true)
-    render :set_user
   end
 
   # TODO : clean up this with proper routes delete contacts/custom_attributes

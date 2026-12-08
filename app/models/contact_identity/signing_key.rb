@@ -17,6 +17,8 @@
 class ContactIdentity::SigningKey < ApplicationRecord
   include PrefixedSecureToken
 
+  # The account feature that turns on signed identity, for the key settings and for token checks.
+  FEATURE = 'signed_identity'.freeze
   SECRET_PREFIX = 'cw_sk_'.freeze
   # HS256 needs a key of at least 32 bytes. This is the length of the random part after the prefix.
   SECRET_LENGTH = 64
