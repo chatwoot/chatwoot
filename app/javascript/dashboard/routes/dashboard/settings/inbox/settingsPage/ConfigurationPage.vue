@@ -16,8 +16,7 @@ import Banner from 'dashboard/components-next/banner/Banner.vue';
 import TextArea from 'next/textarea/TextArea.vue';
 import { sanitizeAllowedDomains } from 'dashboard/helper/URLHelper';
 import WhatsappBusinessManagementToken from './WhatsappBusinessManagementToken.vue';
-import HmacSecretKey from './components/HmacSecretKey.vue';
-import SigningKeys from './components/SigningKeys.vue';
+import IdentityValidationMethods from './components/IdentityValidationMethods.vue';
 
 export default {
   components: {
@@ -30,8 +29,7 @@ export default {
     Banner,
     TextArea,
     WhatsappBusinessManagementToken,
-    HmacSecretKey,
-    SigningKeys,
+    IdentityValidationMethods,
   },
   mixins: [inboxMixin],
   props: {
@@ -327,23 +325,7 @@ export default {
         hide-toggle
       >
         <template #editor>
-          <p class="mb-1 text-sm font-medium text-n-slate-12">
-            {{ $t('INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.SECRET_KEY') }}
-          </p>
-          <HmacSecretKey :inbox="inbox" />
-          <p class="mt-1.5 text-label-small text-n-slate-11">
-            {{ $t('INBOX_MGMT.SETTINGS_POPUP.HMAC_DESCRIPTION') }}
-            <a
-              target="_blank"
-              rel="noopener noreferrer"
-              href="https://www.chatwoot.com/docs/product/channels/live-chat/sdk/identity-validation/"
-              class="text-n-blue-11 hover:underline text-label-small"
-            >
-              {{
-                $t('INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.VIEW_DOCS')
-              }}
-            </a>
-          </p>
+          <IdentityValidationMethods :inbox="inbox" />
         </template>
       </SettingsToggleSection>
 
@@ -358,8 +340,6 @@ export default {
           )
         "
       />
-
-      <SigningKeys :inbox="inbox" />
     </SettingsAccordion>
   </div>
   <div v-else-if="isAPIInbox">
@@ -372,9 +352,9 @@ export default {
 
     <SettingsFieldSection
       :label="$t('INBOX_MGMT.SETTINGS_POPUP.HMAC_VERIFICATION')"
-      :help-text="$t('INBOX_MGMT.SETTINGS_POPUP.HMAC_DESCRIPTION')"
+      align-top
     >
-      <HmacSecretKey :inbox="inbox" />
+      <IdentityValidationMethods :inbox="inbox" />
     </SettingsFieldSection>
     <SettingsFieldSection
       :label="$t('INBOX_MGMT.SETTINGS_POPUP.HMAC_MANDATORY_VERIFICATION')"
@@ -392,7 +372,6 @@ export default {
         </label>
       </div>
     </SettingsFieldSection>
-    <SigningKeys :inbox="inbox" />
   </div>
   <div v-else-if="isAnEmailChannel">
     <div>

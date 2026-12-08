@@ -3,12 +3,7 @@ import { useAlert } from 'dashboard/composables';
 import InboxesAPI from 'dashboard/api/inboxes';
 import SigningKeys from '../components/SigningKeys.vue';
 
-const isFeatureEnabled = vi.fn();
-
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
-vi.mock('dashboard/composables/useAccount', () => ({
-  useAccount: () => ({ isCloudFeatureEnabled: isFeatureEnabled }),
-}));
 vi.mock('vue-i18n', () => ({
   useI18n: () => ({
     t: (key, params) => (params ? `${key} ${JSON.stringify(params)}` : key),
@@ -25,9 +20,7 @@ vi.mock('dashboard/api/inboxes', () => ({
 
 const signingKey = { id: 7, secret_suffix: 'wxyz', created_at: 1796000000 };
 
-const mountComponent = (
-  inbox = { id: 2, channel_type: 'Channel::WebWidget' }
-) =>
+const mountComponent = (inbox = { id: 2 }) =>
   mount(SigningKeys, {
     props: { inbox },
     global: {
@@ -36,13 +29,6 @@ const mountComponent = (
           params ? `${key} ${JSON.stringify(params)}` : key,
       },
       stubs: {
-        SettingsToggleSection: {
-          template:
-            '<section class="toggle-section"><slot name="editor" /></section>',
-        },
-        SettingsFieldSection: {
-          template: '<section class="field-section"><slot /></section>',
-        },
         NextButton: {
           props: ['label'],
           emits: ['click'],
@@ -63,20 +49,9 @@ const buttonWithLabel = (wrapper, label) =>
 describe('SigningKeys', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    isFeatureEnabled.mockReturnValue(true);
     InboxesAPI.getSigningKeys.mockResolvedValue({
       data: { payload: [signingKey] },
     });
-  });
-
-  it('shows nothing and loads no keys when the account does not have the feature', async () => {
-    isFeatureEnabled.mockReturnValue(false);
-
-    const wrapper = mountComponent();
-    await flushPromises();
-
-    expect(wrapper.find('section').exists()).toBe(false);
-    expect(InboxesAPI.getSigningKeys).not.toHaveBeenCalled();
   });
 
   it('lists the keys of the inbox by the end of their secret', async () => {
@@ -84,14 +59,6 @@ describe('SigningKeys', () => {
     await flushPromises();
 
     expect(InboxesAPI.getSigningKeys).toHaveBeenCalledWith(2);
-    expect(wrapper.text()).toContain('{"suffix":"wxyz"}');
-  });
-
-  it('uses a field section on an API inbox', async () => {
-    const wrapper = mountComponent({ id: 3, channel_type: 'Channel::Api' });
-    await flushPromises();
-
-    expect(wrapper.find('.field-section').exists()).toBe(true);
     expect(wrapper.text()).toContain('{"suffix":"wxyz"}');
   });
 
@@ -192,9 +159,7 @@ describe('SigningKeys', () => {
     ).trigger('click');
     await flushPromises();
 
-    await wrapper.setProps({
-      inbox: { id: 5, channel_type: 'Channel::WebWidget' },
-    });
+    await wrapper.setProps({ inbox: { id: 5 } });
     await flushPromises();
 
     expect(InboxesAPI.getSigningKeys).toHaveBeenLastCalledWith(5);
