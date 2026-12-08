@@ -11,7 +11,7 @@ module VerifiableAttributes
 
   class_methods do
     # Call it on the contacts of an account. The identifier is unique there, so one contact at most holds it.
-    # A blank identifier would match contacts that have none, so it never counts.
+    # A blank identifier names no contact, so it skips the lookup.
     def identity_verified_for?(identifier)
       return false if identifier.blank?
 

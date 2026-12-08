@@ -36,7 +36,8 @@ RSpec.describe 'PATCH /api/v1/widget/contact/set_user with token identified cont
           as: :json
   end
 
-  shared_examples 'a set_user request with a valid hash' do
+  # With a hash present, hmac_mandatory does not change the result. The refused cases run on both kinds of inbox to show that.
+  shared_examples 'a valid hash that names a token identified contact' do
     context 'when the session belongs to the token identified contact and is not verified' do
       let(:session) { create(:contact_inbox, contact: token_contact, inbox: web_widget.inbox) }
 
@@ -64,6 +65,12 @@ RSpec.describe 'PATCH /api/v1/widget/contact/set_user with token identified cont
         expect(token_contact.contact_inboxes).to contain_exactly(token_session)
       end
     end
+  end
+
+  context 'when the inbox does not require identity validation' do
+    let(:web_widget) { create(:channel_widget, account: account) }
+
+    it_behaves_like 'a valid hash that names a token identified contact'
 
     context 'when a token already verified the session' do
       it 'keeps the session verified' do
@@ -101,15 +108,9 @@ RSpec.describe 'PATCH /api/v1/widget/contact/set_user with token identified cont
     end
   end
 
-  context 'when the inbox does not require identity validation' do
-    let(:web_widget) { create(:channel_widget, account: account) }
-
-    it_behaves_like 'a set_user request with a valid hash'
-  end
-
   context 'when the inbox requires identity validation' do
     let(:web_widget) { create(:channel_widget, account: account, hmac_mandatory: true) }
 
-    it_behaves_like 'a set_user request with a valid hash'
+    it_behaves_like 'a valid hash that names a token identified contact'
   end
 end
