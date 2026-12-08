@@ -64,9 +64,10 @@ RSpec.describe 'Platform Account Users API', type: :request do
         expect(account.account_users.where(user_id: user.id)).not_to exist
       end
 
-      it 'returns unauthorized when the platform app does not manage the account' do
+      it 'returns unauthorized for a user managed by another platform app' do
         user = create(:user)
-        create(:platform_app_permissible, platform_app: platform_app, permissible: user)
+        create(:platform_app_permissible, platform_app: platform_app, permissible: account)
+        create(:platform_app_permissible, platform_app: create(:platform_app), permissible: user)
 
         post "/platform/api/v1/accounts/#{account.id}/account_users",
              params: { user_id: user.id, role: 'administrator' },
