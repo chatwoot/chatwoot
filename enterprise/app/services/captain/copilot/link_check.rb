@@ -5,9 +5,10 @@ class Captain::Copilot::LinkCheck
   TITLE = /(?:\s+(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^()\\]|\\.)*\)))?\s*/
   URL_ATTRIBUTE = /(?<![\w-])(?:href|src|srcset|poster|action|formaction|background|data)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i
 
+  CODE = /(?<code>^\ {0,3}```.*?^\ {0,3}```|`[^`]+`)/m
   # Code, kept as written, a markdown link or image, an autolink, an HTML link or image, or a bare URL without its closing punctuation.
   LINK = %r{
-    (?<code>^\ {0,3}```.*?^\ {0,3}```|`[^`]+`)
+    #{CODE}
     | (?<inline>!?\[(?<text>[^\]]*)\]\(#{DESTINATION}#{TITLE}\))
     | <(?<autolink>[a-z][a-z0-9+.-]{1,31}:[^\s<>]*)>
     | <(?<email>[^\s<>@]+@[^\s<>]+)>
@@ -19,7 +20,8 @@ class Captain::Copilot::LinkCheck
     ^\ {0,3}\[(?<label>[^\]]+)\]:[ \t]*\n?[ \t]*(?:<(?<angled>[^<>\n]*)>|(?<target>\S+))
     (?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*$\n?
   /x
-  REFERENCE = /!?\[(?<text>[^\]]*)\]\[(?<label>[^\]]*)\]/
+  DEFINITION_OR_CODE = /#{CODE}|#{DEFINITION}/
+  REFERENCE = /#{CODE}|!?\[(?<text>[^\]]*)\]\[(?<label>[^\]]*)\]/
   # The tools link to dashboard pages by path and to help center articles and sources by full URL. Any other target, such
   # as a word the instructions contain, is not a link the agent can open.
   TARGET = %r{\A(?:/app/accounts/|(?i:https?)://)}
@@ -78,27 +80,44 @@ class Captain::Copilot::LinkCheck
   end
 
   # A reference link works only while its definition is there, so an unknown definition goes and its references become text.
+  # The first definition of a label is the one that counts.
   def strip_references(content)
     labels = []
-    content = content.gsub(DEFINITION) do |definition|
-      found = Regexp.last_match[:angled] || Regexp.last_match[:target]
-      next definition if known?(found)
-
-      @removed << found
-      labels << normalize(Regexp.last_match[:label])
-      ''
+    defined = []
+    content = content.gsub(DEFINITION_OR_CODE) do |definition|
+      match = Regexp.last_match
+      match[:code] ? definition : strip_definition(match, labels, defined)
     end
-    return content if labels.empty?
+    labels.empty? ? content : unlink_references(content, labels)
+  end
 
+  def strip_definition(match, labels, defined)
+    label = normalize(match[:label])
+    found = match[:angled] || match[:target]
+    known = known?(found)
+    labels << label unless known || defined.include?(label)
+    defined << label
+    return match[0] if known
+
+    @removed << found
+    ''
+  end
+
+  def unlink_references(content, labels)
     content.gsub(REFERENCE) do |reference|
-      text, label = Regexp.last_match.captures
-      labels.include?(normalize(label.presence || text)) ? unlinked(text) : reference
+      match = Regexp.last_match
+      next reference if match[:code]
+
+      labels.include?(normalize(match[:label].presence || match[:text])) ? unlinked(match[:text]) : reference
     end
   end
 
-  # The parser reads the answer as the panel does. If it still finds a link no known text contains, no link in the answer
-  # is kept.
+  # The panel renders the text between chart markers separately, so each part is parsed on its own.
   def unknown_links?(content)
+    content.split(Captain::Copilot::Chart::MARKER).any? { |part| unknown_link_nodes?(part) }
+  end
+
+  def unknown_link_nodes?(content)
     CommonMarker.render_doc(content).walk.any? do |node|
       case node.type
       when :link, :image then !known?(node.url)

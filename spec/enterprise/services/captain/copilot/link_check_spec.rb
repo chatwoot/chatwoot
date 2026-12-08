@@ -30,6 +30,18 @@ RSpec.describe Captain::Copilot::LinkCheck do
     expect(check.strip('Go to HTTPS://support.example.com/Docs.')).to eq('Go to HTTPS://support.example.com/Docs.')
   end
 
+  it 'keeps a reference link whose first definition is known' do
+    draft = "See [guide][ref].\n\n[ref]: https://help.example.com/hc/docs/articles/refunds\n[ref]: https://example.com/p\n"
+
+    expect(check.strip(draft)).to eq("See [guide][ref].\n\n[ref]: https://help.example.com/hc/docs/articles/refunds\n")
+  end
+
+  it 'keeps reference syntax inside code' do
+    draft = "```\n[guide][ref]\n\n[ref]: page.html\n```\n"
+
+    expect(check.strip(draft)).to eq(draft)
+  end
+
   it 'keeps a chart marker written as a link, so its chart is still attached' do
     expect(check.strip('Monthly volume: [copilot-chart:12](https://example.com/chart)')).to eq('Monthly volume: [copilot-chart:12]')
   end
@@ -60,6 +72,8 @@ RSpec.describe Captain::Copilot::LinkCheck do
       'a link inside another link' => ['See [[a](https://example.com/p)](https://example.com/q).', 'See a.'],
       'a link inside a known HTML link' => ['See <a href="https://help.example.com/hc/docs/articles/refunds">a https://example.com/p</a>.',
                                             'See <a href="https://help.example.com/hc/docs/articles/refunds">a </a>.'],
+      'a link after a chart marker inside code' => ["```\n[copilot-chart:12]\n[a](https://example.com/p)\n```\n",
+                                                    "```\n[copilot-chart:12]\n\\[a\\](https://example.com/p)\n```\n"],
       'a link the patterns do not read' => ['See [a\\]b](https://example.com/p).', 'See \\[a\\\\]b\\]().']
     }.each do |form, (draft, stripped)|
       it "removes #{form} to an unknown target" do
