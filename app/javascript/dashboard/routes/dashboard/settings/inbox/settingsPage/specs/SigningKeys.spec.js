@@ -67,15 +67,6 @@ describe('SigningKeys', () => {
     expect(wrapper.text()).toContain('{"suffix":"wxyz"}');
   });
 
-  it('uses the installation name in the copy', async () => {
-    const wrapper = mountComponent();
-    await flushPromises();
-
-    expect(wrapper.text()).toContain(
-      'branded INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.DESCRIPTION'
-    );
-  });
-
   it('offers to add the first key when the inbox has none', async () => {
     InboxesAPI.getSigningKeys.mockResolvedValue({ data: { payload: [] } });
     InboxesAPI.createSigningKey.mockResolvedValue({
@@ -86,9 +77,6 @@ describe('SigningKeys', () => {
 
     expect(wrapper.text()).toContain(
       'INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.EMPTY.TITLE'
-    );
-    expect(wrapper.text()).toContain(
-      'branded INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.EMPTY.DESCRIPTION'
     );
 
     await buttonWithLabel(
@@ -115,6 +103,9 @@ describe('SigningKeys', () => {
 
     expect(InboxesAPI.createSigningKey).toHaveBeenCalledWith(2);
     expect(wrapper.text()).toContain('full-secret-wxyz');
+    expect(wrapper.text()).toContain(
+      'branded INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.NEW_SECRET.DESCRIPTION'
+    );
 
     await buttonWithLabel(
       wrapper,

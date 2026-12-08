@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { useBranding } from 'shared/composables/useBranding';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import TabBar from 'dashboard/components-next/tabbar/TabBar.vue';
 import Banner from 'dashboard/components-next/banner/Banner.vue';
@@ -24,6 +25,7 @@ const HMAC_DOCS_URL =
 
 const { t } = useI18n();
 const { isCloudFeatureEnabled } = useAccount();
+const { replaceInstallationName } = useBranding();
 
 const isSignedTokenEnabled = computed(() =>
   isCloudFeatureEnabled(FEATURE_FLAGS.SIGNED_IDENTITY)
@@ -36,12 +38,22 @@ const tabs = computed(() => [
   {
     key: METHODS.SIGNED_TOKEN,
     label: t(
-      'INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.METHODS.SIGNED_TOKEN'
+      'INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.METHODS.SIGNED_TOKEN.LABEL'
+    ),
+    description: replaceInstallationName(
+      t(
+        'INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.METHODS.SIGNED_TOKEN.DESCRIPTION'
+      )
     ),
   },
   {
     key: METHODS.HMAC,
-    label: t('INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.METHODS.HMAC'),
+    label: t(
+      'INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.METHODS.HMAC.LABEL'
+    ),
+    description: t(
+      'INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.METHODS.HMAC.DESCRIPTION'
+    ),
   },
 ]);
 
@@ -53,6 +65,10 @@ const activeTabIndex = computed(() =>
   tabs.value.findIndex(tab => tab.key === activeMethod.value)
 );
 
+const activeTabDescription = computed(
+  () => tabs.value[activeTabIndex.value].description
+);
+
 const selectTab = tab => {
   activeMethod.value = tab.key;
 };
@@ -60,12 +76,16 @@ const selectTab = tab => {
 
 <template>
   <div class="flex flex-col gap-3 w-full">
-    <TabBar
-      v-if="isSignedTokenEnabled"
-      :tabs="tabs"
-      :initial-active-tab="activeTabIndex"
-      @tab-changed="selectTab"
-    />
+    <template v-if="isSignedTokenEnabled">
+      <TabBar
+        :tabs="tabs"
+        :initial-active-tab="activeTabIndex"
+        @tab-changed="selectTab"
+      />
+      <p class="mb-0 text-body-main text-n-slate-11">
+        {{ activeTabDescription }}
+      </p>
+    </template>
 
     <!-- v-show keeps a new key's secret on screen when the admin looks at the other tab -->
     <SigningKeys
