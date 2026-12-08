@@ -1303,7 +1303,7 @@
         "DELETE": {
           "BUTTON": "Delete",
           "TITLE": "Delete this key?",
-          "DESCRIPTION": "Tokens signed with this key stop working. Users who are already verified stay verified.",
+          "DESCRIPTION": "Tokens signed with the key ending in {suffix} stop working. Users who are already verified stay verified.",
           "CONFIRM": "Delete key",
           "CANCEL": "Cancel",
           "SUCCESS": "Key deleted",
