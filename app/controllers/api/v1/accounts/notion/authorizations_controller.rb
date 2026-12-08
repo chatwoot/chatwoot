@@ -7,7 +7,7 @@ class Api::V1::Accounts::Notion::AuthorizationsController < Api::V1::Accounts::O
         redirect_uri: "#{base_url}/notion/callback",
         response_type: 'code',
         owner: 'user',
-        state: state,
+        state: remember_oauth_state('notion', state),
         client_id: GlobalConfigService.load('NOTION_CLIENT_ID', nil)
       }
     )

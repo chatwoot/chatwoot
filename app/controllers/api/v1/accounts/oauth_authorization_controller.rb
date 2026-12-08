@@ -1,4 +1,6 @@
 class Api::V1::Accounts::OauthAuthorizationController < Api::V1::Accounts::BaseController
+  include OauthBrowserState
+
   before_action :check_authorization
 
   protected

@@ -50,6 +50,15 @@ RSpec.describe 'Microsoft Authorization API', type: :request do
         decoded_account = GlobalID::Locator.locate_signed(params['state'].first, for: 'default')
         expect(decoded_account).to eq(account)
       end
+
+      it 'remembers the state in the browser that started the authorization' do
+        post "/api/v1/accounts/#{account.id}/microsoft/authorization",
+             headers: administrator.create_new_auth_token,
+             as: :json
+
+        state = CGI.parse(URI.parse(response.parsed_body['url']).query)['state'].first
+        expect(oauth_state_cookie('microsoft')).to eq(state)
+      end
     end
   end
 end

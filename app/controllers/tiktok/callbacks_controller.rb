@@ -1,8 +1,10 @@
 class Tiktok::CallbacksController < ApplicationController
   include Tiktok::IntegrationHelper
+  include OauthBrowserState
 
   def show
     return handle_authorization_error if params[:error].present?
+    return head :bad_request unless oauth_state_from_browser?('tiktok')
     return handle_ungranted_scopes_error unless all_scopes_granted?
 
     process_successful_authorization

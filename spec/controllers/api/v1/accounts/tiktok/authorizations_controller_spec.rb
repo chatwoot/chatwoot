@@ -64,6 +64,7 @@ RSpec.describe 'TikTok Authorization API', type: :request do
           expected_url = Tiktok::AuthClient.authorize_url(state: expected_state)
 
           expect(response.parsed_body['url']).to eq(expected_url)
+          expect(oauth_state_cookie('tiktok')).to eq(expected_state)
         end
       end
     end

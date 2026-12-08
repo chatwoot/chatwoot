@@ -37,6 +37,7 @@ RSpec.describe Notion::CallbacksController, type: :request do
       allow(controller).to receive(:account).and_return(account)
       allow(controller).to receive(:notion_redirect_uri).and_return(notion_redirect_uri)
       allow(described_class).to receive(:new).and_return(controller)
+      set_oauth_state_cookie('notion', state)
     end
 
     context 'when OAuth callback is successful' do
@@ -106,6 +107,19 @@ RSpec.describe Notion::CallbacksController, type: :request do
         get '/notion/callback', params: { code: oauth_code, state: state }
 
         expect(response).to redirect_to('/')
+      end
+    end
+
+    context 'when the browser did not start the authorization' do
+      before { cookies.delete('notion_oauth_state') }
+
+      it 'does not create a hook' do
+        expect do
+          get '/notion/callback', params: { code: oauth_code, state: state }
+        end.not_to change(Integrations::Hook, :count)
+
+        expect(response).to redirect_to('/')
+        expect(a_request(:post, 'https://api.notion.com/v1/oauth/token')).not_to have_been_made
       end
     end
   end

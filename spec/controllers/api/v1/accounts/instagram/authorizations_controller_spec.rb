@@ -143,6 +143,7 @@ RSpec.describe 'Instagram Authorization API', type: :request do
           }
         )
         expect(response.parsed_body['url']).to eq response_url
+        expect(oauth_state_cookie('instagram')).to eq(instagram_service.generate_instagram_token(account.id))
       end
     end
   end
