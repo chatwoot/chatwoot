@@ -231,6 +231,17 @@ RSpec.describe ContactIdentity::VerifiedIdentifyAction do
         .with(/Skipped phone_number claim for contact #{contact.id}: contact #{phone_contact.id} holds it with another email/)
     end
 
+    it 'compares the claimed email when a verified holder keeps that email' do
+      create_verified_contact(identifier: 'user-9', email: 'priya@example.com')
+      phone_contact = create(:contact, account: account, phone_number: '+919999888877', email: 'someone.else@example.com')
+
+      result = identify(claims)
+
+      expect(result).to eq(contact)
+      expect(contact.reload).to have_attributes(identifier: 'user-1', email: nil, phone_number: nil)
+      expect(phone_contact.reload).to have_attributes(identifier: nil, phone_number: '+919999888877')
+    end
+
     it 'compares the current email of the contact when the proof has no email' do
       contact.update!(email: 'priya@example.com')
       phone_contact = create(:contact, account: account, phone_number: '+919999888877', email: 'someone.else@example.com')
