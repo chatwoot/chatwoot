@@ -15,6 +15,8 @@
 #  index_contact_identity_signing_keys_on_inbox_id    (inbox_id)
 #
 class ContactIdentity::SigningKey < ApplicationRecord
+  # The account feature that turns on signed identity, for the key settings and for token checks.
+  FEATURE = 'signed_identity'.freeze
   # HS256 needs a key of at least 32 bytes.
   SECRET_LENGTH = 64
   # Two keys let a business move to a new key before it removes the old one.
