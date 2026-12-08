@@ -62,6 +62,27 @@ describe('SigningKeys', () => {
     expect(wrapper.text()).toContain('{"suffix":"wxyz"}');
   });
 
+  it('offers to add the first key when the inbox has none', async () => {
+    InboxesAPI.getSigningKeys.mockResolvedValue({ data: { payload: [] } });
+    InboxesAPI.createSigningKey.mockResolvedValue({
+      data: { ...signingKey, secret: 'full-secret-wxyz' },
+    });
+    const wrapper = mountComponent();
+    await flushPromises();
+
+    expect(wrapper.text()).toContain(
+      'INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.EMPTY.TITLE'
+    );
+
+    await buttonWithLabel(
+      wrapper,
+      'INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.ADD.BUTTON'
+    ).trigger('click');
+    await flushPromises();
+
+    expect(InboxesAPI.createSigningKey).toHaveBeenCalledWith(2);
+  });
+
   it('shows the secret of a new key until the admin closes it', async () => {
     InboxesAPI.createSigningKey.mockResolvedValue({
       data: { ...signingKey, secret: 'full-secret-wxyz' },

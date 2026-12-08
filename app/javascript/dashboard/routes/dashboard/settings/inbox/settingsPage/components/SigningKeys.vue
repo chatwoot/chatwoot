@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
+import { useI18n, I18nT } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
 import { dateFormat } from 'shared/helpers/timeHelper';
@@ -148,6 +148,9 @@ watch(
       </div>
     </div>
 
+    <p v-if="signingKeys.length" class="mb-0 text-label-small text-n-slate-11">
+      {{ $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.DESCRIPTION') }}
+    </p>
     <ul
       v-if="signingKeys.length"
       class="flex flex-col mb-0 list-none ps-0 rounded-xl border border-n-weak divide-y divide-n-weak"
@@ -185,11 +188,36 @@ watch(
         />
       </li>
     </ul>
-    <p v-else-if="!isFetching" class="mb-0 text-label-small text-n-slate-11">
-      {{ $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.EMPTY') }}
-    </p>
+    <div
+      v-else-if="!isFetching"
+      class="flex flex-col gap-3 items-center px-6 py-8 text-center rounded-xl border border-dashed border-n-weak"
+    >
+      <span
+        class="grid place-content-center rounded-full size-10 bg-n-alpha-2 text-n-slate-11"
+      >
+        <span class="i-lucide-key-round size-5" />
+      </span>
+      <div class="flex flex-col gap-1 max-w-md">
+        <p class="mb-0 font-medium text-body-main text-n-slate-12">
+          {{ $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.EMPTY.TITLE') }}
+        </p>
+        <p class="mb-0 text-label-small text-n-slate-11">
+          {{
+            $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.EMPTY.DESCRIPTION')
+          }}
+        </p>
+      </div>
+      <NextButton
+        sm
+        type="button"
+        icon="i-lucide-key-round"
+        :label="$t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.ADD.BUTTON')"
+        :is-loading="isCreating"
+        @click="createSigningKey"
+      />
+    </div>
 
-    <div>
+    <div v-if="signingKeys.length">
       <NextButton
         slate
         outline
@@ -205,11 +233,6 @@ watch(
       ref="deleteDialogRef"
       type="alert"
       :title="$t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.DELETE.TITLE')"
-      :description="
-        $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.DELETE.DESCRIPTION', {
-          suffix: keyToDelete?.secret_suffix,
-        })
-      "
       :confirm-button-label="
         $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.DELETE.CONFIRM')
       "
@@ -218,6 +241,23 @@ watch(
       "
       :is-loading="isDeleting"
       @confirm="deleteSigningKey"
-    />
+    >
+      <template #description>
+        <I18nT
+          keypath="INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.DELETE.DESCRIPTION"
+          tag="p"
+          scope="global"
+          class="mb-0 text-sm text-n-slate-11"
+        >
+          <template #suffix>
+            <code
+              class="px-1 py-0.5 font-mono rounded bg-n-alpha-2 text-n-slate-12"
+            >
+              {{ keyToDelete?.secret_suffix }}
+            </code>
+          </template>
+        </I18nT>
+      </template>
+    </Dialog>
   </div>
 </template>
