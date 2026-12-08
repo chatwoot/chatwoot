@@ -563,17 +563,11 @@ const actions = {
       () => {
         const currentUser = rootGetters.getCurrentUser;
         const accountId = rootGetters.getCurrentAccountId;
-        const permissions = getUserPermissions(currentUser, accountId);
-        // Participants keep access once assigned away, and the client does not know who they
-        // are, so the card stays; joining or dismissing it drops it if the server refuses
-        return (
-          permissions.includes('conversation_participating_manage') ||
-          applyRoleFilter(
-            conversation,
-            getUserRole(currentUser, accountId),
-            permissions,
-            rootGetters.getCurrentUserID
-          )
+        return applyRoleFilter(
+          conversation,
+          getUserRole(currentUser, accountId),
+          getUserPermissions(currentUser, accountId),
+          rootGetters.getCurrentUserID
         );
       }
     );
