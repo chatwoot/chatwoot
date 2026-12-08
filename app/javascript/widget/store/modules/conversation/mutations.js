@@ -7,6 +7,13 @@ export const mutations = {
     $state.pendingCustomAttributes = {};
     $state.pendingLabels = [];
   },
+  // Identify can reveal earlier conversations of the same contact.
+  // The labels and attributes the page queued stay for its first message.
+  clearMessages($state) {
+    $state.conversations = {};
+    // The next fetch starts a new list, so older pages may exist again.
+    $state.uiFlags.allMessagesLoaded = false;
+  },
   pushMessageToConversation($state, message) {
     const { id, status, message_type: type } = message;
 
