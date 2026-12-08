@@ -248,6 +248,18 @@ describe ContactIdentifyAction do
         expect(contact.reload.email).to eq 'visitor@test.com'
         expect(other_contact.reload).to be_present
       end
+
+      it 'does not let a visitor move a contact with a verified identifier to another identifier' do
+        contact.assign_verified_attributes({ identifier: 'visitor-1' }, source: 'jwt')
+        contact.save!
+        other_contact = create(:contact, account: account, identifier: 'customer-9')
+
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: { identifier: 'customer-9' }).perform
+
+        expect(result.id).to eq contact.id
+        expect(contact.reload.identifier).to eq 'visitor-1'
+        expect(other_contact.reload).to be_present
+      end
     end
 
     context 'when contacts with blank identifiers exist and identify action is called with blank identifier' do

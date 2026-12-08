@@ -4,7 +4,8 @@
 module VerifiableAttributes
   extend ActiveSupport::Concern
 
-  VERIFIABLE_ATTRIBUTES = %w[name email phone_number].freeze
+  # The identifier is marked too, so a visitor cannot move a verified session to another contact.
+  VERIFIABLE_ATTRIBUTES = %w[identifier name email phone_number].freeze
   VERIFICATION_SOURCES = %w[jwt].freeze
 
   def attribute_verified?(attribute)
