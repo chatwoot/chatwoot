@@ -1,7 +1,6 @@
 # Records which of a contact's values came from a trusted source.
 # Each mark holds a digest of the value the source vouched for, so the mark stops counting
 # once the value changes, whichever write path changed it.
-# A contact with a verified identifier keeps verified sessions only for sessions that proved that identity.
 module VerifiableAttributes
   extend ActiveSupport::Concern
 
@@ -26,8 +25,8 @@ module VerifiableAttributes
     VERIFIABLE_ATTRIBUTES.any? { |attribute| attribute_verified?(attribute) }
   end
 
-  # A verified session can read the contact's conversations. A session that did not prove the
-  # contact's identity loses the flag in every inbox. The kept session is the one that proved it.
+  # A verified session can read the contact's conversations. Callers use this to remove the flag
+  # from sessions that did not prove the contact's identity. It clears every inbox except the kept session.
   def clear_verified_sessions(keep: nil)
     sessions = contact_inboxes.where(hmac_verified: true)
     sessions = sessions.where.not(id: keep.id) if keep
