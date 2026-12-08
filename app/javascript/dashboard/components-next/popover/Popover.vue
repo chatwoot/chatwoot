@@ -124,8 +124,9 @@ const { start: scheduleHoverHide, stop: cancelHoverHide } = useTimeoutFn(
 );
 
 // Touch and pen keep the click behaviour, so a tap does not open and close at once.
+// The mobile modal covers the trigger, so leaving the trigger would close it; it opens on click.
 const isMouseHover = event =>
-  props.openOnHover && event.pointerType === 'mouse';
+  props.openOnHover && !isMobile.value && event.pointerType === 'mouse';
 
 const onPointerEnter = async event => {
   if (!isMouseHover(event)) return;

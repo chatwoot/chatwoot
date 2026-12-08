@@ -151,6 +151,19 @@ describe('Popover', () => {
       expect(desktopPopover().exists()).toBe(true);
     });
 
+    it('opens on click, not hover, in the mobile layout', async () => {
+      belowMd.value = true;
+      mountPopover({ openOnHover: true });
+      await pointer(trigger(), 'pointerenter');
+      expect(mobileBackdrop().exists()).toBe(false);
+
+      await openPopover();
+      await pointer(trigger(), 'pointerleave');
+      vi.advanceTimersByTime(HOVER_CLOSE_DELAY);
+      await flushPromises();
+      expect(mobileBackdrop().exists()).toBe(true);
+    });
+
     it('does not open on hover unless the option is set', async () => {
       mountPopover();
       await pointer(trigger(), 'pointerenter');
