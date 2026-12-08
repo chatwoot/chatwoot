@@ -214,6 +214,8 @@ article_create_update_payload:
 ## public requests
 public_contact_create_update_payload:
   $ref: ./request/public/contact/create_update_payload.yml
+public_contact_identify_payload:
+  $ref: ./request/public/contact/identify_payload.yml
 
 public_message_create_payload:
   $ref: ./request/public/message/create_payload.yml

@@ -14714,6 +14714,24 @@
           }
         }
       },
+      "public_contact_identify_payload": {
+        "type": "object",
+        "required": [
+          "identity_token"
+        ],
+        "properties": {
+          "identity_token": {
+            "type": "string",
+            "description": "A JWT that your server signs with HS256 and a signing key of the inbox. The `identifier` claim is required. The optional `name`, `email`, `phone_number`, `avatar_url` and `custom_attributes` claims are stored as the details of the contact. An optional `exp` claim sets when the token expires.",
+            "example": "eyJhbGciOiJIUzI1NiJ9.eyJpZGVudGlmaWVyIjoiMTIzNDU2Nzg5MCJ9.signature"
+          },
+          "source_id": {
+            "type": "string",
+            "description": "The source id of the session to identify. Without it a new session is created. If the session belongs to a contact with another identifier, a new session is created and that session is left as it is. If the inbox has no session with this source id, a session is created with it. Read the source id from the response, because it can differ from the one you sent.",
+            "example": "2d6a7f3c-6c0b-4b38-9b2e-9e1e1d4b8a51"
+          }
+        }
+      },
       "public_message_create_payload": {
         "type": "object",
         "properties": {

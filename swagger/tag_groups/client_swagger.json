@@ -67,6 +67,74 @@
         }
       }
     },
+    "/public/api/v1/inboxes/{inbox_identifier}/contacts/identify": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/public_inbox_identifier"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Contacts API"
+        ],
+        "operationId": "identify-a-contact",
+        "summary": "Identify a contact",
+        "description": "Identify the contact of a session with a token that your server signed. The details in the token are stored on the contact and marked as verified, and the session is marked as verified. A verified session can read the conversations of its contact. The account needs the signed identity feature and the inbox needs a signing key.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/public_contact_identify_payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/public_contact"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The token is missing, is not signed with a signing key of the inbox, or has expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The inbox does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The identifier in the token is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/public/api/v1/inboxes/{inbox_identifier}/contacts/{contact_identifier}": {
       "parameters": [
         {
@@ -5641,6 +5709,24 @@
             "type": "object",
             "description": "Custom attributes of the customer",
             "example": {}
+          }
+        }
+      },
+      "public_contact_identify_payload": {
+        "type": "object",
+        "required": [
+          "identity_token"
+        ],
+        "properties": {
+          "identity_token": {
+            "type": "string",
+            "description": "A JWT that your server signs with HS256 and a signing key of the inbox. The `identifier` claim is required. The optional `name`, `email`, `phone_number`, `avatar_url` and `custom_attributes` claims are stored as the details of the contact. An optional `exp` claim sets when the token expires.",
+            "example": "eyJhbGciOiJIUzI1NiJ9.eyJpZGVudGlmaWVyIjoiMTIzNDU2Nzg5MCJ9.signature"
+          },
+          "source_id": {
+            "type": "string",
+            "description": "The source id of the session to identify. Without it a new session is created. If the session belongs to a contact with another identifier, a new session is created and that session is left as it is. If the inbox has no session with this source id, a session is created with it. Read the source id from the response, because it can differ from the one you sent.",
+            "example": "2d6a7f3c-6c0b-4b38-9b2e-9e1e1d4b8a51"
           }
         }
       },

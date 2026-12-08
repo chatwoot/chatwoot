@@ -88,6 +88,11 @@
     - $ref: '#/components/parameters/public_inbox_identifier'
   post:
     $ref: ./public/inboxes/contacts/create.yml
+/public/api/v1/inboxes/{inbox_identifier}/contacts/identify:
+  parameters:
+    - $ref: '#/components/parameters/public_inbox_identifier'
+  post:
+    $ref: ./public/inboxes/contacts/identify.yml
 /public/api/v1/inboxes/{inbox_identifier}/contacts/{contact_identifier}:
   parameters:
     - $ref: '#/components/parameters/public_inbox_identifier'
