@@ -20,7 +20,9 @@ class Api::V1::Widget::ContactsController < Api::V1::Widget::BaseController
       contact = @contact
     end
 
-    @contact_inbox.update(hmac_verified: true) if should_verify_hmac?
+    # Only a signed token proves the identity of a token identified contact. A valid hash leaves the flag as it is.
+    # The session's own contact needs no second check. For any other identifier, the session moved to a new contact above.
+    @contact_inbox.update(hmac_verified: true) if should_verify_hmac? && !@web_widget.account.contacts.identity_verified_for?(params[:identifier])
 
     identify_contact(contact)
   end
