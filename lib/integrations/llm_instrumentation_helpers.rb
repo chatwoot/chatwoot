@@ -39,7 +39,16 @@ module Integrations::LlmInstrumentationHelpers
       end
     elsif result.is_a?(Hash)
       set_completion_attributes(span, result)
+      set_langfuse_attributes(span, hash_usage_details(result))
     end
+  end
+
+  # Services that build their own result hash from a RubyLLM response pass its tokens along, because the
+  # usage hash they return has no cache counts. Any other hash carries the provider's raw usage.
+  def hash_usage_details(result)
+    return Integrations::LlmUsageDetails.attributes(result[:tokens]) if result[:tokens]
+
+    Integrations::LlmUsageDetails.from_api_usage(result[:usage] || result['usage'])
   end
 
   def set_request_attributes(span, params)

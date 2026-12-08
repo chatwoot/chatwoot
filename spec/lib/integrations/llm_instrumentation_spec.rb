@@ -64,6 +64,28 @@ RSpec.describe Integrations::LlmInstrumentation do
       )
     end
 
+    it 'records prompt cache reads from the tokens a service passes with its result hash' do
+      tokens = RubyLLM::Tokens.new(input: 300, output: 20, cache_read: 1200)
+      result = { message: 'Answer', usage: Integrations::LlmUsageDetails.usage_hash(tokens), tokens: tokens }
+      instance.instrument_llm_call(params) { result }
+
+      expect(span).to have_received(:set_attribute).with(
+        'langfuse.observation.usage_details', { input: 300, input_cached_tokens: 1200, output: 20 }.to_json
+      )
+    end
+
+    it 'splits cached tokens out of the input total in raw API usage' do
+      result = {
+        'output' => [{ 'type' => 'message', 'content' => [{ 'type' => 'output_text', 'text' => 'Answer' }] }],
+        'usage' => { 'input_tokens' => 1500, 'input_tokens_details' => { 'cached_tokens' => 1200 }, 'output_tokens' => 20 }
+      }
+      instance.instrument_llm_call(params) { result }
+
+      expect(span).to have_received(:set_attribute).with(
+        'langfuse.observation.usage_details', { input: 300, input_cached_tokens: 1200, output: 20 }.to_json
+      )
+    end
+
     it 'records Responses output text and preserves a reported zero reasoning count' do
       result = {
         'output' => [{ 'type' => 'reasoning' }, { 'type' => 'message', 'content' => [{ 'type' => 'output_text', 'text' => 'Answer' }] }],
