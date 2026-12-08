@@ -425,8 +425,10 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
           create(:message, message_type: :outgoing, private: true, account: account, inbox: web_widget.inbox, conversation: conversation),
           create(:message, message_type: :outgoing, private: true, content_type: 'input_select', account: account,
                            inbox: web_widget.inbox, conversation: conversation, content_attributes: { items: [{ title: 'Sales' }] }),
-          create(:message, message_type: :activity, account: account, inbox: web_widget.inbox, conversation: conversation),
-          create(:message, message_type: :incoming, sender: contact, account: account, inbox: web_widget.inbox, conversation: conversation)
+          create(:message, message_type: :activity, content_type: 'input_select', account: account, inbox: web_widget.inbox,
+                           conversation: conversation, content_attributes: { items: [{ title: 'Sales' }] }),
+          create(:message, message_type: :incoming, content_type: 'input_select', sender: contact, account: account,
+                           inbox: web_widget.inbox, conversation: conversation, content_attributes: { items: [{ title: 'Sales' }] })
         ]
 
         messages.each do |message|

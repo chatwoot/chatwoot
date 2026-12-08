@@ -103,9 +103,10 @@ RSpec.describe 'Public Inbox Contact Conversation Messages API', type: :request 
                          private: true, content: 'internal note'),
         create(:message, account: conversation.account, inbox: conversation.inbox, conversation: conversation, message_type: :outgoing,
                          private: true, content_type: 'input_select', content_attributes: { items: [{ title: 'test' }] }),
-        create(:message, account: conversation.account, inbox: conversation.inbox, conversation: conversation, message_type: :activity),
+        create(:message, account: conversation.account, inbox: conversation.inbox, conversation: conversation, message_type: :activity,
+                         content_type: 'input_select', content_attributes: { items: [{ title: 'test' }] }),
         create(:message, account: conversation.account, inbox: conversation.inbox, conversation: conversation, message_type: :incoming,
-                         sender: contact)
+                         sender: contact, content_type: 'input_select', content_attributes: { items: [{ title: 'test' }] })
       ]
 
       messages.each do |message|
