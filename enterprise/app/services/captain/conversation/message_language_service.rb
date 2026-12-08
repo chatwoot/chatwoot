@@ -30,11 +30,12 @@ class Captain::Conversation::MessageLanguageService
 
   private
 
-  # Avoid persisting a 1-2 word prose label (e.g. "Address:" before a long foreign address) as source_language,
-  # because later runs only see message.content and would miscount the entity words as >= MIN_WORDS.
+  # For an already-established conversation, avoid persisting a 1-2 word prose label (e.g. "Address:" before a long
+  # foreign address) as source_language, because later runs only see message.content and would miscount the entity words
+  # as >= MIN_WORDS. New conversations still accept short greeting + brand/name openers (e.g. "hello from qodevault").
   def persist_source_language?
     prose = @detection[:translatable_text]
-    return true if prose.nil?
+    return true if prose.nil? || conversation.language.blank?
 
     word_count(prose) >= MIN_WORDS || word_count(message.content) < MIN_WORDS
   end

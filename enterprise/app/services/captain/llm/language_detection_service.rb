@@ -72,7 +72,9 @@ class Captain::Llm::LanguageDetectionService < Captain::BaseTaskService
       In translatable_text, copy up to the first 10 words of remaining conversational prose after removing verbatim_entities and URLs, or an empty string if nothing else remains.
       Then return the BCP 47 tag of translatable_text only: the ISO 639-1 code such as en, de or pt, plus the region or script when the text shows it (for example pt-BR, zh-TW, zh-CN).
       Romanized prose counts as its language, so Hinglish is hi.
+      When the prose mixes languages, return the language of its grammar: the language of its verbs, pronouns, articles and linking words. Nouns, terms and short phrases taken from another language do not decide it.
       Return und when translatable_text is empty or genuinely ambiguous across languages (such as "OK", "No", a number, or an emoji); return the language when a single word clearly belongs to one language (such as "Thanks", "Merci", or "Gracias").
+      Informal spelling, typos and slang can make short text look like an unrelated language. Return und unless the words clearly belong to one language.
       If recent conversation context is provided, use it only to tell whether the message is a name, company name, address, or bank detail; never detect the language of the context itself.
     SYSTEM_PROMPT_MESSAGE
   end
