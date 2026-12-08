@@ -110,7 +110,10 @@ class ContactIdentifyAction
   end
 
   def verified_api_session_joining?(existing_contact)
-    existing_contact.id != @contact.id && contact_inbox.hmac_verified? && contact_inbox.inbox.api?
+    return false if existing_contact.id == @contact.id
+    return true if contact_inbox.hmac_verified? && contact_inbox.inbox.api?
+
+    @contact.contact_inboxes.where(hmac_verified: true).joins(:inbox).exists?(inboxes: { channel_type: 'Channel::Api' })
   end
 
   # case: contact 1: email: 1@test.com, phone: 123456789
