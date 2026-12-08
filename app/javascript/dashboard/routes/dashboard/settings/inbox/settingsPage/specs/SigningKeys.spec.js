@@ -156,4 +156,48 @@ describe('SigningKeys', () => {
     expect(InboxesAPI.deleteSigningKey).toHaveBeenCalledWith(2, 7);
     expect(InboxesAPI.getSigningKeys).toHaveBeenCalledTimes(2);
   });
+
+  it('hides the secret of a new key once that key is deleted', async () => {
+    InboxesAPI.createSigningKey.mockResolvedValue({
+      data: { ...signingKey, secret: 'full-secret-wxyz' },
+    });
+    InboxesAPI.deleteSigningKey.mockResolvedValue({});
+    const wrapper = mountComponent();
+    await flushPromises();
+
+    await buttonWithLabel(
+      wrapper,
+      'INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.ADD.BUTTON'
+    ).trigger('click');
+    await flushPromises();
+    await buttonWithLabel(
+      wrapper,
+      'INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.DELETE.BUTTON'
+    ).trigger('click');
+    await wrapper.find('.dialog').trigger('click');
+    await flushPromises();
+
+    expect(wrapper.text()).not.toContain('full-secret-wxyz');
+  });
+
+  it('loads the keys of another inbox when the admin opens it', async () => {
+    InboxesAPI.createSigningKey.mockResolvedValue({
+      data: { ...signingKey, secret: 'full-secret-wxyz' },
+    });
+    const wrapper = mountComponent();
+    await flushPromises();
+    await buttonWithLabel(
+      wrapper,
+      'INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.ADD.BUTTON'
+    ).trigger('click');
+    await flushPromises();
+
+    await wrapper.setProps({
+      inbox: { id: 5, channel_type: 'Channel::WebWidget' },
+    });
+    await flushPromises();
+
+    expect(InboxesAPI.getSigningKeys).toHaveBeenLastCalledWith(5);
+    expect(wrapper.text()).not.toContain('full-secret-wxyz');
+  });
 });
