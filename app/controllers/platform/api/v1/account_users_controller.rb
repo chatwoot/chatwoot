@@ -8,7 +8,7 @@ class Platform::Api::V1::AccountUsersController < PlatformController
 
   def create
     @account_user = @resource.account_users.find_or_initialize_by(user_id: account_user_params[:user_id])
-    return render_non_permissible if @account_user.new_record? && !platform_app_user?
+    return render_non_permissible if @account_user.new_record? && account_user_params[:user_id].present? && !platform_app_user?
 
     @account_user.update!(account_user_params)
     render json: @account_user

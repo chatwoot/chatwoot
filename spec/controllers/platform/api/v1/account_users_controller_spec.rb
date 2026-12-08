@@ -64,6 +64,16 @@ RSpec.describe 'Platform Account Users API', type: :request do
         expect(account.account_users.where(user_id: user.id)).not_to exist
       end
 
+      it 'returns unprocessable entity when user_id is missing' do
+        create(:platform_app_permissible, platform_app: platform_app, permissible: account)
+
+        post "/platform/api/v1/accounts/#{account.id}/account_users",
+             params: { role: 'administrator' },
+             headers: { api_access_token: platform_app.access_token.token }, as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
       it 'returns unauthorized for a user managed by another platform app' do
         user = create(:user)
         create(:platform_app_permissible, platform_app: platform_app, permissible: account)
