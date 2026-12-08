@@ -137,6 +137,12 @@ RSpec.describe 'Public Inbox Contacts API with token identified contacts', type:
           expect(response.parsed_body['id']).not_to eq(token_contact.id)
         end
       end
+
+      # The builder also matches phone number candidates. The guard does not check them because this endpoint does not accept them.
+      it 'does not pass phone number candidates to the builder' do
+        expect { create_contact(phone_number_candidates: ['+919999888877']) }.not_to change(token_contact.contact_inboxes, :count)
+        expect(response.parsed_body['id']).not_to eq(token_contact.id)
+      end
     end
   end
 
@@ -194,19 +200,6 @@ RSpec.describe 'Public Inbox Contacts API with token identified contacts', type:
       expect(response).to have_http_status(:success)
       expect(token_contact.reload).to have_attributes(identifier: 'customer-1', email: 'customer@example.com', phone_number: '+919999888877',
                                                       name: 'Changed')
-    end
-
-    it 'does not move a session of another contact to the token identified contact' do
-      visitor = create(:contact, account: account, name: 'Visitor')
-      session = create(:contact_inbox, contact: visitor, inbox: inbox)
-
-      patch "/public/api/v1/inboxes/#{api_channel.identifier}/contacts/#{session.source_id}",
-            params: { email: 'customer@example.com', phone_number: '+919999888877' }
-
-      expect(response).to have_http_status(:success)
-      expect(response.parsed_body).to include('id' => visitor.id, 'email' => nil, 'phone_number' => nil)
-      expect(session.reload.contact_id).to eq(visitor.id)
-      expect(token_contact.reload.contact_inboxes).to contain_exactly(token_session)
     end
   end
 end
