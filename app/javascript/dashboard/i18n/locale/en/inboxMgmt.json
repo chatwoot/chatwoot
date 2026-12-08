@@ -1272,9 +1272,10 @@
         "REQUIRE_LABEL": "Require identity validation for all conversations",
         "REQUIRE_DESCRIPTION": "When enabled, users must provide a valid identity token to start conversations. Requests without valid tokens will be rejected.",
         "METHODS": {
-          "HMAC": "Identifier hash (HMAC)",
           "SIGNED_TOKEN": "Signed token (JWT)",
-          "EITHER": "This inbox accepts either method. Your server can use the one that fits its setup."
+          "HMAC": "Identifier hash (HMAC)",
+          "EITHER": "This inbox accepts either method. Signed tokens are more secure. They can expire, and they stop visitors from changing their verified name, email or phone number.",
+          "HMAC_DEPRECATED": "HMAC will be deprecated in a future version. Use signed tokens for new setups."
         },
         "ROTATE": {
           "BUTTON": "Rotate key",
@@ -1290,7 +1291,10 @@
       },
       "SIGNED_IDENTITY": {
         "DESCRIPTION": "Your server signs a token with one of these keys. Chatwoot checks the token to verify the user and their details.",
-        "EMPTY": "This inbox has no signing keys.",
+        "EMPTY": {
+          "TITLE": "No signing keys yet",
+          "DESCRIPTION": "Your server signs a token with a key. Chatwoot checks the token to verify the user and their details. Add a key to get started."
+        },
         "KEY_LABEL": "Key ending in {suffix}",
         "CREATED_AT": "Added on {date}",
         "FETCH_ERROR": "Could not load the signing keys, please try again",
