@@ -17,6 +17,7 @@ import TextArea from 'next/textarea/TextArea.vue';
 import { sanitizeAllowedDomains } from 'dashboard/helper/URLHelper';
 import WhatsappBusinessManagementToken from './WhatsappBusinessManagementToken.vue';
 import HmacSecretKey from './components/HmacSecretKey.vue';
+import SigningKeys from './components/SigningKeys.vue';
 
 export default {
   components: {
@@ -30,6 +31,7 @@ export default {
     TextArea,
     WhatsappBusinessManagementToken,
     HmacSecretKey,
+    SigningKeys,
   },
   mixins: [inboxMixin],
   props: {
@@ -356,6 +358,8 @@ export default {
           )
         "
       />
+
+      <SigningKeys :inbox="inbox" />
     </SettingsAccordion>
   </div>
   <div v-else-if="isAPIInbox">
@@ -388,6 +392,7 @@ export default {
         </label>
       </div>
     </SettingsFieldSection>
+    <SigningKeys :inbox="inbox" />
   </div>
   <div v-else-if="isAnEmailChannel">
     <div>

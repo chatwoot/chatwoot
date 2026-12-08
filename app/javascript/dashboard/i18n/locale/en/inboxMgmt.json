@@ -1283,6 +1283,33 @@
           "ERROR": "Could not rotate the secret key, please try again"
         }
       },
+      "SIGNED_IDENTITY": {
+        "TITLE": "Signing keys",
+        "DESCRIPTION": "Your server signs a token with one of these keys. Chatwoot checks the token to verify the user and their details.",
+        "EMPTY": "This inbox has no signing keys.",
+        "KEY_LABEL": "Key ending in {suffix}",
+        "CREATED_AT": "Added on {date}",
+        "FETCH_ERROR": "Could not load the signing keys, please try again",
+        "ADD": {
+          "BUTTON": "Add key",
+          "ERROR": "Could not add the key, please try again"
+        },
+        "NEW_SECRET": {
+          "TITLE": "Copy your new key",
+          "DESCRIPTION": "Chatwoot shows the full key only once. Store it on your server before you leave this page.",
+          "COPY": "Copy",
+          "DONE": "Done"
+        },
+        "DELETE": {
+          "BUTTON": "Delete",
+          "TITLE": "Delete this key?",
+          "DESCRIPTION": "Tokens signed with this key stop working. Users who are already verified stay verified.",
+          "CONFIRM": "Delete key",
+          "CANCEL": "Cancel",
+          "SUCCESS": "Key deleted",
+          "ERROR": "Could not delete the key, please try again"
+        }
+      },
       "INBOX_AGENTS": "Agents",
       "INBOX_AGENTS_SUB_TEXT": "Add or remove agents from this inbox",
       "AGENT_ASSIGNMENT": "Conversation Assignment",
