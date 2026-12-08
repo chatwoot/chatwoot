@@ -16,7 +16,7 @@ module Instagram::IntegrationHelper
   end
 
   def token_payload(account_id, return_to = nil, inbox_id: nil)
-    payload = { sub: account_id, iat: Time.current.to_i, exp: 15.minutes.from_now.to_i }
+    payload = { sub: account_id, iat: Time.current.to_i, exp: 15.minutes.from_now.to_i, nonce: SecureRandom.hex(16) }
     payload[:return_to] = return_to if return_to.present?
     payload[:inbox_id] = inbox_id if inbox_id.present?
     payload[:configuration_id] = instagram_configuration_id if instagram_configuration_id.present?
