@@ -67,6 +67,9 @@ describe('IdentityValidationMethods', () => {
     );
     expect(isShown(wrapper.find('.signing-keys'))).toBe(true);
     expect(isShown(wrapper.find('.hmac-secret-key'))).toBe(false);
+    expect(wrapper.find('a[href="https://chwt.app/hc/jwt-id"]').exists()).toBe(
+      true
+    );
   });
 
   it('shows the HMAC secret with the deprecation notice on the HMAC tab', async () => {
@@ -81,7 +84,7 @@ describe('IdentityValidationMethods', () => {
     expect(wrapper.text()).toContain(
       'INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.METHODS.HMAC.DESCRIPTION'
     );
-    expect(wrapper.find('.banner').text()).toBe(
+    expect(wrapper.find('.banner').text()).toContain(
       'INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.METHODS.HMAC_DEPRECATED'
     );
     expect(isShown(wrapper.find('.signing-keys'))).toBe(false);

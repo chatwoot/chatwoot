@@ -1281,7 +1281,8 @@
             "LABEL": "Identifier hash",
             "DESCRIPTION": "Your server hashes the user identifier with a secret key (HMAC)."
           },
-          "HMAC_DEPRECATED": "HMAC will be deprecated in a future version. Signed tokens are more secure, so use them for new setups."
+          "HMAC_DEPRECATED": "Identifier hash (HMAC) will be deprecated in a future version. Signed tokens are more secure, so use them for new setups.",
+          "SWITCH_GUIDE": "Learn how to switch"
         },
         "ROTATE": {
           "BUTTON": "Rotate key",
@@ -1298,11 +1299,15 @@
       "SIGNED_IDENTITY": {
         "EMPTY": {
           "TITLE": "No signing keys yet",
-          "DESCRIPTION": "Add a key to start verifying users with signed tokens."
+          "DESCRIPTION": "Add a key to start verifying users with signed tokens. Identifier hashes keep working while you set this up."
         },
         "KEY_LABEL": "Key ending in {suffix}",
         "CREATED_AT": "Added on {date}",
         "FETCH_ERROR": "Could not load the signing keys, please try again",
+        "ROTATE": {
+          "HINT": "To change keys, add a new key, update your server, then delete the old key.",
+          "AT_LIMIT": "An inbox can have {limit} keys. Once your server uses the new key, delete the old one to add another."
+        },
         "ADD": {
           "BUTTON": "Add key",
           "ERROR": "Could not add the key, please try again"
