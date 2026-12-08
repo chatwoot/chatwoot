@@ -18,6 +18,8 @@ const props = defineProps({
 
 // Two keys can be added on the same day, so the time tells the older one apart
 const KEY_DATE_FORMAT = 'MMM d, yyyy, h:mm a';
+const KEY_SUFFIX_CLASS =
+  'px-1 py-0.5 font-mono rounded bg-n-alpha-2 text-n-slate-12';
 
 const { t } = useI18n();
 const { replaceInstallationName } = useBranding();
@@ -164,13 +166,18 @@ watch(
         class="flex gap-3 justify-between items-center px-3 py-2"
       >
         <div class="flex flex-col min-w-0">
-          <span class="text-body-main text-n-slate-12">
-            {{
-              $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.KEY_LABEL', {
-                suffix: signingKey.secret_suffix,
-              })
-            }}
-          </span>
+          <I18nT
+            keypath="INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.KEY_LABEL"
+            tag="span"
+            scope="global"
+            class="text-body-main text-n-slate-12"
+          >
+            <template #suffix>
+              <code :class="KEY_SUFFIX_CLASS">
+                {{ signingKey.secret_suffix }}
+              </code>
+            </template>
+          </I18nT>
           <span class="text-body-main text-n-slate-11">
             {{
               $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.CREATED_AT', {
@@ -253,9 +260,7 @@ watch(
           class="mb-0 text-body-main text-n-slate-11"
         >
           <template #suffix>
-            <code
-              class="px-1 py-0.5 font-mono rounded bg-n-alpha-2 text-n-slate-12"
-            >
+            <code :class="KEY_SUFFIX_CLASS">
               {{ keyToDelete?.secret_suffix }}
             </code>
           </template>
