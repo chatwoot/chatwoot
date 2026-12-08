@@ -110,7 +110,7 @@ watch(
       <p class="mb-0 text-body-main text-n-slate-12">
         {{ $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.NEW_SECRET.TITLE') }}
       </p>
-      <p class="mb-0 text-label-small text-n-slate-11">
+      <p class="mb-0 text-body-main text-n-slate-11">
         {{
           $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.NEW_SECRET.DESCRIPTION')
         }}
@@ -148,7 +148,7 @@ watch(
       </div>
     </div>
 
-    <p v-if="signingKeys.length" class="mb-0 text-label-small text-n-slate-11">
+    <p v-if="signingKeys.length" class="mb-0 text-body-main text-n-slate-11">
       {{ $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.DESCRIPTION') }}
     </p>
     <ul
@@ -168,7 +168,7 @@ watch(
               })
             }}
           </span>
-          <span class="text-label-small text-n-slate-11">
+          <span class="text-body-main text-n-slate-11">
             {{
               $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.CREATED_AT', {
                 date: dateFormat(signingKey.created_at, KEY_DATE_FORMAT),
@@ -198,10 +198,10 @@ watch(
         <span class="i-lucide-key-round size-5" />
       </span>
       <div class="flex flex-col gap-1 max-w-md">
-        <p class="mb-0 font-medium text-body-main text-n-slate-12">
+        <p class="mb-0 text-heading-3 text-n-slate-12">
           {{ $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.EMPTY.TITLE') }}
         </p>
-        <p class="mb-0 text-label-small text-n-slate-11">
+        <p class="mb-0 text-body-main text-n-slate-11">
           {{
             $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.EMPTY.DESCRIPTION')
           }}
@@ -247,7 +247,7 @@ watch(
           keypath="INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.DELETE.DESCRIPTION"
           tag="p"
           scope="global"
-          class="mb-0 text-sm text-n-slate-11"
+          class="mb-0 text-body-main text-n-slate-11"
         >
           <template #suffix>
             <code
