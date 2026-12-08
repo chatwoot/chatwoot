@@ -60,8 +60,8 @@ class Api::V1::Widget::ContactsController < Api::V1::Widget::BaseController
   end
 
   def validate_hmac_for_verified_identifier_change
-    return unless @contact_inbox.hmac_verified?
     return if params[:identifier].blank? || params[:identifier].to_s == @contact.identifier
+    return unless @contact_inbox.hmac_verified? || @contact.contact_inboxes.exists?(hmac_verified: true)
 
     render json: { error: 'HMAC failed: Invalid Identifier Hash Provided' }, status: :unauthorized unless identity_proof.verified?
   end
