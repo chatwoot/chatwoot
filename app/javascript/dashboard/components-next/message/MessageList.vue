@@ -61,17 +61,6 @@ const currentChat = useMapGetter('getSelectedChat');
 
 const unverifiedLinkPrompt = ref(null);
 
-// Only links in messages the visitor sent need a check before they open.
-const onMessageClick = event => {
-  const messageId = Number(
-    event.target.closest?.('[data-message-id]')?.dataset.messageId
-  );
-  const message = allMessages.value.find(({ id }) => id === messageId);
-  if (message?.messageType !== MESSAGE_TYPES.INCOMING) return;
-
-  unverifiedLinkPrompt.value.interceptClick(event);
-};
-
 const timeline = computed(() => {
   const messages = allMessages.value.map(message => ({
     key: `message-${message.id}`,
@@ -194,6 +183,20 @@ const getInReplyToMessage = parentMessage => {
   }
 
   return replyMessage ? useCamelCase(replyMessage) : null;
+};
+
+// Only links in messages the visitor sent need a check before they open.
+// A reply shows a quote of the message it answers, so a link in the quote belongs to that message.
+const onMessageClick = event => {
+  const messageId = Number(
+    event.target.closest?.('[data-message-id]')?.dataset.messageId
+  );
+  const message = allMessages.value.find(({ id }) => id === messageId);
+  const isInQuote = Boolean(event.target.closest?.('[data-reply-quote]'));
+  const linkMessage = isInQuote ? getInReplyToMessage(message) : message;
+  if (linkMessage?.messageType !== MESSAGE_TYPES.INCOMING) return;
+
+  unverifiedLinkPrompt.value.interceptClick(event);
 };
 </script>
 
