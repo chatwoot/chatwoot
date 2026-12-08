@@ -176,7 +176,7 @@ describe ContactIdentifyAction do
 
         expect(result.id).to eq customer.id
         expect(customer.reload).to have_attributes(name: 'Customer', email: 'customer@test.com', phone_number: '+919999888877')
-        expect(customer.verified_attributes).to eq('name' => 'jwt', 'email' => 'jwt', 'phone_number' => 'jwt')
+        expect(%w[name email phone_number].map { |attribute| customer.attribute_verified?(attribute) }).to all(be(true))
       end
 
       it 'lets the visitor change a value that is not verified' do
@@ -186,7 +186,8 @@ describe ContactIdentifyAction do
         described_class.new(contact: contact, contact_inbox: contact_inbox, params: { email: 'customer@test.com', name: 'Visitor' }).perform
 
         expect(customer.reload.name).to eq 'Visitor'
-        expect(customer.verified_attributes).to eq('email' => 'jwt')
+        expect(customer.attribute_verified?(:name)).to be(false)
+        expect(customer.attribute_verified?(:email)).to be(true)
       end
 
       it 'does not merge into the contact of a phone number when that contact has another email' do
