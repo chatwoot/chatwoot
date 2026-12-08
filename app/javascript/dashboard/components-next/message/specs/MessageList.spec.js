@@ -27,7 +27,7 @@ const UnverifiedLinkPromptStub = defineComponent({
 });
 
 describe('MessageList', () => {
-  const clickLinkIn = messageType => {
+  const clickLinkIn = (messageType, eventName = 'click') => {
     const wrapper = mount(MessageList, {
       props: {
         currentUserId: 1,
@@ -40,7 +40,7 @@ describe('MessageList', () => {
         },
       },
     });
-    wrapper.find('a').trigger('click');
+    wrapper.find('a').trigger(eventName, { button: 1 });
   };
 
   beforeEach(() => {
@@ -55,5 +55,9 @@ describe('MessageList', () => {
   it('leaves links in agent messages alone', () => {
     clickLinkIn(MESSAGE_TYPES.OUTGOING);
     expect(interceptClick).not.toHaveBeenCalled();
+  });
+  it('checks middle clicks on links in messages from the visitor', () => {
+    clickLinkIn(MESSAGE_TYPES.INCOMING, 'auxclick');
+    expect(interceptClick).toHaveBeenCalled();
   });
 });

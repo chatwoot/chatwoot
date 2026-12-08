@@ -7,6 +7,8 @@ import UnverifiedLinkPrompt from '../UnverifiedLinkPrompt.vue';
 const isUnverifiedSession = ref(true);
 const openDialog = vi.fn();
 const closeDialog = vi.fn();
+const uiSettings = ref({});
+const updateUISettings = vi.fn();
 
 vi.mock('dashboard/composables/store', () => ({
   useMapGetter: () => ref({}),
@@ -22,6 +24,10 @@ vi.mock('dashboard/composables', () => ({
 
 vi.mock('dashboard/composables/useSessionVerification', () => ({
   useSessionVerification: () => ({ isUnverifiedSession }),
+}));
+
+vi.mock('dashboard/composables/useUISettings', () => ({
+  useUISettings: () => ({ uiSettings, updateUISettings }),
 }));
 
 withFullI18n();
@@ -42,11 +48,15 @@ describe('UnverifiedLinkPrompt', () => {
     });
   };
 
-  const clickLink = (href, text = href) => {
+  const clickLink = (
+    href,
+    text = href,
+    { type = 'click', button = 0 } = {}
+  ) => {
     const anchor = document.createElement('a');
     anchor.href = href;
     anchor.textContent = text;
-    const event = new MouseEvent('click', { cancelable: true });
+    const event = new MouseEvent(type, { cancelable: true, button });
     Object.defineProperty(event, 'target', { value: anchor });
     wrapper.vm.interceptClick(event);
     return event;
@@ -54,6 +64,8 @@ describe('UnverifiedLinkPrompt', () => {
 
   beforeEach(() => {
     isUnverifiedSession.value = true;
+    uiSettings.value = {};
+    updateUISettings.mockClear();
     openDialog.mockClear();
     closeDialog.mockClear();
   });
@@ -115,5 +127,71 @@ describe('UnverifiedLinkPrompt', () => {
 
     expect(event.defaultPrevented).toBe(false);
     expect(openDialog).not.toHaveBeenCalled();
+  });
+  it('holds a middle click on an external link', () => {
+    mountPrompt();
+    const event = clickLink('https://evil.example/login', undefined, {
+      type: 'auxclick',
+      button: 1,
+    });
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(openDialog).toHaveBeenCalled();
+  });
+
+  it('leaves a right click alone so the context menu still opens', () => {
+    mountPrompt();
+    const event = clickLink('https://evil.example/login', undefined, {
+      type: 'auxclick',
+      button: 2,
+    });
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(openDialog).not.toHaveBeenCalled();
+  });
+
+  it('remembers the host when the agent asks not to be asked again', async () => {
+    vi.spyOn(window, 'open').mockImplementation(() => null);
+    uiSettings.value = { trusted_link_hosts: ['acme.com'] };
+    mountPrompt();
+    clickLink('https://evil.example/login');
+    await wrapper.vm.$nextTick();
+
+    await wrapper.find('input[type="checkbox"]').setValue(true);
+    await wrapper.findComponent(DialogStub).vm.$emit('confirm');
+
+    expect(updateUISettings).toHaveBeenCalledWith({
+      trusted_link_hosts: ['acme.com', 'evil.example'],
+    });
+  });
+
+  it('does not remember the host unless the agent asks', async () => {
+    vi.spyOn(window, 'open').mockImplementation(() => null);
+    mountPrompt();
+    clickLink('https://evil.example/login');
+
+    await wrapper.findComponent(DialogStub).vm.$emit('confirm');
+
+    expect(updateUISettings).not.toHaveBeenCalled();
+  });
+
+  it('opens links to a trusted host without asking', () => {
+    uiSettings.value = { trusted_link_hosts: ['evil.example'] };
+    mountPrompt();
+    const event = clickLink('https://evil.example/login');
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(openDialog).not.toHaveBeenCalled();
+  });
+
+  it('still asks for a trusted host when the link text names another site', async () => {
+    uiSettings.value = { trusted_link_hosts: ['evil.example'] };
+    mountPrompt();
+    const event = clickLink('https://evil.example/login', 'help.acme.com');
+    await wrapper.vm.$nextTick();
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(openDialog).toHaveBeenCalled();
+    expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false);
   });
 });

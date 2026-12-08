@@ -262,7 +262,11 @@ const evenClass = [
 </script>
 
 <template>
-  <div class="conversation--details" @click="onAttributeClick">
+  <div
+    class="conversation--details"
+    @click="onAttributeClick"
+    @auxclick="onAttributeClick"
+  >
     <Draggable
       :list="displayedElements"
       :disabled="!showAllAttributes"

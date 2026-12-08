@@ -5,6 +5,7 @@ import { useAlert } from 'dashboard/composables';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useSessionVerification } from 'dashboard/composables/useSessionVerification';
+import { useUISettings } from 'dashboard/composables/useUISettings';
 import {
   isExternalLink,
   getHostNameFromURL,
@@ -12,13 +13,22 @@ import {
 } from 'dashboard/helper/URLHelper';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
+
+// A middle click opens a link in a new tab. Other auxclick buttons, like right click, open menus.
+const MIDDLE_BUTTON = 1;
 
 const { t } = useI18n();
 const currentChat = useMapGetter('getSelectedChat');
 const { isUnverifiedSession } = useSessionVerification(currentChat);
+const { uiSettings, updateUISettings } = useUISettings();
 
 const dialogRef = ref(null);
 const link = ref({ url: '', text: '' });
+const shouldTrustHost = ref(false);
+
+// Hosts this agent chose to open without asking again.
+const trustedHosts = computed(() => uiSettings.value.trusted_link_hosts || []);
 
 const destinationHost = computed(() => getHostNameFromURL(link.value.url));
 // The host stands out so the agent reads where the link goes, not just its path.
@@ -34,15 +44,24 @@ const misleadingTextHost = computed(() =>
   getMisleadingLinkTextHost(link.value.text, link.value.url)
 );
 
-// Takes over a click on an external link while the visitor is unverified.
+// Takes over a click or middle click on an external link while the visitor is unverified.
 const interceptClick = event => {
   if (!isUnverifiedSession.value) return;
+  if (event.type === 'auxclick' && event.button !== MIDDLE_BUTTON) return;
 
   const anchor = event.target.closest?.('a[href]');
   if (!anchor || !isExternalLink(anchor.href)) return;
 
+  // Link text that names another site asks every time, even for a trusted host.
+  const isMisleading = Boolean(
+    getMisleadingLinkTextHost(anchor.textContent, anchor.href)
+  );
+  const host = getHostNameFromURL(anchor.href);
+  if (trustedHosts.value.includes(host) && !isMisleading) return;
+
   event.preventDefault();
   link.value = { url: anchor.href, text: anchor.textContent };
+  shouldTrustHost.value = false;
   dialogRef.value.open();
 };
 
@@ -52,6 +71,11 @@ const copyLink = async () => {
 };
 
 const openLink = () => {
+  if (shouldTrustHost.value) {
+    updateUISettings({
+      trusted_link_hosts: [...trustedHosts.value, destinationHost.value],
+    });
+  }
   window.open(link.value.url, '_blank', 'noopener,noreferrer');
   dialogRef.value.close();
 };
@@ -107,6 +131,19 @@ defineExpose({ interceptClick });
           @click="copyLink"
         />
       </div>
+      <label
+        v-if="!misleadingTextHost"
+        class="flex items-center gap-2 mt-1 text-body-main text-n-slate-11 cursor-pointer"
+      >
+        <Checkbox v-model="shouldTrustHost" class="flex-shrink-0" />
+        <span class="min-w-0 [overflow-wrap:anywhere]">
+          {{
+            $t('CONVERSATION.UNVERIFIED_LINK.DONT_ASK_AGAIN', {
+              domain: destinationHost,
+            })
+          }}
+        </span>
+      </label>
     </div>
   </Dialog>
 </template>

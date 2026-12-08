@@ -25,7 +25,8 @@
       "TEXT_MISMATCH": "The link text shows {shown}, but the link goes to {destination}.",
       "CONFIRM": "Open {domain}",
       "COPY": "Copy link",
-      "COPIED": "Link copied"
+      "COPIED": "Link copied",
+      "DONT_ASK_AGAIN": "Don't ask again for {domain}"
     },
     "NO_MESSAGE_1": "Uh oh! Looks like there are no messages from customers in your inbox.",
     "NO_MESSAGE_2": " to send a message to your page!",
