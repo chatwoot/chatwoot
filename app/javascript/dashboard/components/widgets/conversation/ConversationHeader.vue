@@ -5,7 +5,7 @@ import { useStore } from 'vuex';
 import { useElementSize } from '@vueuse/core';
 import BackButton from '../BackButton.vue';
 import InboxName from '../InboxName.vue';
-import UnverifiedVisitorPopover from 'dashboard/components-next/Conversation/UnverifiedVisitorPopover.vue';
+import UnverifiedVisitorBadge from 'dashboard/components-next/Conversation/UnverifiedVisitorBadge.vue';
 import MoreActions from './MoreActions.vue';
 import Avatar from 'next/avatar/Avatar.vue';
 import SLACardLabel from './components/SLACardLabel.vue';
@@ -134,18 +134,7 @@ const copyConversationId = async () => {
           >
             {{ currentContact.name }}
           </span>
-          <UnverifiedVisitorPopover v-if="isUnverifiedSession">
-            <template #default="{ isOpen }">
-              <button
-                type="button"
-                class="inline-flex items-center flex-shrink-0 gap-1 h-5 px-1.5 rounded-md border border-n-amber-6 text-n-amber-11 text-label-small leading-none cursor-help"
-                :class="isOpen ? 'bg-n-amber-4' : 'bg-n-amber-3'"
-              >
-                <span class="i-lucide-shield-alert size-3.5 flex-shrink-0" />
-                {{ $t('CONVERSATION.UNVERIFIED_VISITOR.BADGE') }}
-              </button>
-            </template>
-          </UnverifiedVisitorPopover>
+          <UnverifiedVisitorBadge v-if="isUnverifiedSession" />
         </div>
 
         <div

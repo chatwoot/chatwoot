@@ -10,10 +10,17 @@ defineProps({
 </script>
 
 <template>
-  <span class="inline-flex" @click.stop>
+  <span class="inline-flex flex-shrink-0" @click.stop>
     <Popover :align="align">
       <template #default="{ isOpen }">
-        <slot :is-open="isOpen" />
+        <button
+          type="button"
+          class="inline-flex items-center flex-shrink-0 gap-1 h-5 px-1.5 rounded-md border border-n-amber-6 text-n-amber-11 text-label-small leading-none cursor-help"
+          :class="isOpen ? 'bg-n-amber-4' : 'bg-n-amber-3'"
+        >
+          <span class="i-lucide-shield-alert size-3.5 flex-shrink-0" />
+          {{ $t('CONVERSATION.UNVERIFIED_VISITOR.BADGE') }}
+        </button>
       </template>
       <template #content>
         <div class="flex flex-col gap-2 p-4 w-80 text-start">

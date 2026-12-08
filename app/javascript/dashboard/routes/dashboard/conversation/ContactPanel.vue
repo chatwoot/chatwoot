@@ -15,7 +15,7 @@ import ContactConversations from './ContactConversations.vue';
 import ConversationAction from './ConversationAction.vue';
 import ConversationParticipant from './ConversationParticipant.vue';
 import ContactInfo from './contact/ContactInfo.vue';
-import UnverifiedVisitorNote from './contact/UnverifiedVisitorNote.vue';
+import UnverifiedVisitorBadge from 'dashboard/components-next/Conversation/UnverifiedVisitorBadge.vue';
 import ContactNotes from './contact/ContactNotes.vue';
 import ConversationInfo from './ConversationInfo.vue';
 import CustomAttributes from './customAttributes/CustomAttributes.vue';
@@ -155,7 +155,7 @@ onMounted(() => {
     />
     <ContactInfo :contact="contact" :channel-type="channelType">
       <template v-if="isUnverifiedSession" #verification>
-        <UnverifiedVisitorNote />
+        <UnverifiedVisitorBadge align="end" />
       </template>
     </ContactInfo>
     <div class="px-2 pb-8 list-group">

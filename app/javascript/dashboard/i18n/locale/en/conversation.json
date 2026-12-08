@@ -15,7 +15,6 @@
     "DASHBOARD_APP_TAB_MESSAGES": "Messages",
     "UNVERIFIED_VISITOR": {
       "BADGE": "Unverified",
-      "SIDEBAR_LABEL": "Unverified visitor. Details not confirmed",
       "TITLE": "Unverified visitor",
       "DESCRIPTION": "Your website did not send a verified identity for this chat, so Chatwoot cannot confirm who this visitor is.",
       "ADVICE": "Do not open links or log in from this chat. Confirm who the visitor is before you share account details."
