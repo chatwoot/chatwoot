@@ -78,9 +78,11 @@ describe('#InboxesAPI', () => {
     });
 
     it('#getSigningKeys', () => {
-      inboxesAPI.getSigningKeys(2);
+      const { signal } = new AbortController();
+      inboxesAPI.getSigningKeys(2, { signal });
       expect(axiosMock.get).toHaveBeenCalledWith(
-        '/api/v1/inboxes/2/signing_keys'
+        '/api/v1/inboxes/2/signing_keys',
+        { signal }
       );
     });
 

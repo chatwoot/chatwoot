@@ -1,3 +1,4 @@
+import { nextTick } from 'vue';
 import { mount, flushPromises } from '@vue/test-utils';
 import { useAlert } from 'dashboard/composables';
 import InboxesAPI from 'dashboard/api/inboxes';
@@ -53,6 +54,14 @@ const mountComponent = (inbox = { id: 2 }) =>
     },
   });
 
+const deferred = () => {
+  let resolve;
+  const promise = new Promise(done => {
+    resolve = done;
+  });
+  return { promise, resolve };
+};
+
 const buttonWithLabel = (wrapper, label) =>
   wrapper.findAll('button').find(button => button.text() === label);
 
@@ -68,7 +77,9 @@ describe('SigningKeys', () => {
     const wrapper = mountComponent();
     await flushPromises();
 
-    expect(InboxesAPI.getSigningKeys).toHaveBeenCalledWith(2);
+    expect(InboxesAPI.getSigningKeys).toHaveBeenCalledWith(2, {
+      signal: expect.any(AbortSignal),
+    });
     expect(wrapper.find('li code').text()).toBe('wxyz');
   });
 
@@ -234,7 +245,82 @@ describe('SigningKeys', () => {
     await wrapper.setProps({ inbox: { id: 5 } });
     await flushPromises();
 
-    expect(InboxesAPI.getSigningKeys).toHaveBeenLastCalledWith(5);
+    expect(InboxesAPI.getSigningKeys).toHaveBeenLastCalledWith(5, {
+      signal: expect.any(AbortSignal),
+    });
     expect(wrapper.text()).not.toContain('full-secret-wxyz');
+  });
+
+  it('ignores the keys of an inbox the admin has left', async () => {
+    const firstInboxRequest = deferred();
+    // Like axios, the request rejects once its signal aborts
+    InboxesAPI.getSigningKeys
+      .mockImplementationOnce(
+        (inboxId, { signal } = {}) =>
+          new Promise((resolve, reject) => {
+            signal?.addEventListener('abort', () =>
+              reject(new DOMException('Aborted', 'AbortError'))
+            );
+            firstInboxRequest.promise.then(resolve);
+          })
+      )
+      .mockResolvedValueOnce({
+        data: {
+          payload: [{ ...signingKey, id: 9, secret_suffix: 'next' }],
+          meta: { max_keys: 2 },
+        },
+      });
+    const wrapper = mountComponent();
+
+    await wrapper.setProps({ inbox: { id: 5 } });
+    await flushPromises();
+    firstInboxRequest.resolve({
+      data: { payload: [signingKey], meta: { max_keys: 2 } },
+    });
+    await flushPromises();
+
+    expect(wrapper.find('li code').text()).toBe('next');
+    expect(wrapper.findAll('li')).toHaveLength(1);
+  });
+
+  it('creates one key when the admin clicks Add key twice', async () => {
+    InboxesAPI.getSigningKeys.mockResolvedValue({
+      data: { payload: [], meta: { max_keys: 2 } },
+    });
+    const createRequest = deferred();
+    InboxesAPI.createSigningKey.mockReturnValue(createRequest.promise);
+    const wrapper = mountComponent();
+    await flushPromises();
+    const addButton = buttonWithLabel(
+      wrapper,
+      'INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.ADD.BUTTON'
+    );
+
+    // Both clicks land before Vue renders the disabled state
+    addButton.element.click();
+    addButton.element.click();
+    await nextTick();
+    expect(addButton.attributes('disabled')).toBeDefined();
+    createRequest.resolve({ data: { ...signingKey, secret: 'full-secret' } });
+    await flushPromises();
+
+    expect(InboxesAPI.createSigningKey).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not show a new secret in an inbox the admin opened while it was created', async () => {
+    const createRequest = deferred();
+    InboxesAPI.createSigningKey.mockReturnValue(createRequest.promise);
+    const wrapper = mountComponent();
+    await flushPromises();
+
+    await buttonWithLabel(
+      wrapper,
+      'INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.ADD.BUTTON'
+    ).trigger('click');
+    await wrapper.setProps({ inbox: { id: 5 } });
+    createRequest.resolve({ data: { ...signingKey, secret: 'full-secret' } });
+    await flushPromises();
+
+    expect(wrapper.text()).not.toContain('full-secret');
   });
 });
