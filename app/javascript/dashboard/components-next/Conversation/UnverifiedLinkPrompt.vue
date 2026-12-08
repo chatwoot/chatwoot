@@ -133,9 +133,9 @@ defineExpose({ interceptClick });
       </div>
       <label
         v-if="!misleadingTextHost"
-        class="flex items-center gap-2 mt-1 text-body-main text-n-slate-11 cursor-pointer"
+        class="flex items-start gap-2 mt-1 text-body-main text-n-slate-11 cursor-pointer"
       >
-        <Checkbox v-model="shouldTrustHost" class="flex-shrink-0" />
+        <Checkbox v-model="shouldTrustHost" class="flex-shrink-0 mt-0.5" />
         <span class="min-w-0 [overflow-wrap:anywhere]">
           {{
             $t('CONVERSATION.UNVERIFIED_LINK.DONT_ASK_AGAIN', {
