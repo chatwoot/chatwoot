@@ -66,7 +66,7 @@ const selectTab = tab => {
         :initial-active-tab="activeTabIndex"
         @tab-changed="selectTab"
       />
-      <p class="mb-0 text-label-small text-n-slate-11">
+      <p class="mb-0 text-body-main text-n-slate-11">
         {{ $t('INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.METHODS.EITHER') }}
       </p>
     </template>
@@ -87,17 +87,17 @@ const selectTab = tab => {
         }}
       </Banner>
       <div>
-        <p class="mb-1 text-sm font-medium text-n-slate-12">
+        <p class="mb-1 text-heading-3 text-n-slate-12">
           {{ $t('INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.SECRET_KEY') }}
         </p>
         <HmacSecretKey :inbox="inbox" />
-        <p class="mt-1.5 mb-0 text-label-small text-n-slate-11">
+        <p class="mt-1.5 mb-0 text-body-main text-n-slate-11">
           {{ $t('INBOX_MGMT.SETTINGS_POPUP.HMAC_DESCRIPTION') }}
           <a
             target="_blank"
             rel="noopener noreferrer"
             :href="HMAC_DOCS_URL"
-            class="text-n-blue-11 hover:underline text-label-small"
+            class="text-n-blue-11 hover:underline"
           >
             {{ $t('INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.VIEW_DOCS') }}
           </a>
