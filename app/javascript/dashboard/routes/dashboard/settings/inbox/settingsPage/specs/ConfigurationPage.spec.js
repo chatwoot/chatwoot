@@ -2,6 +2,10 @@ import { shallowMount } from '@vue/test-utils';
 import { createStore } from 'vuex';
 import ConfigurationPage from '../ConfigurationPage.vue';
 import SmtpSettings from '../../SmtpSettings.vue';
+import HmacSecretKey from '../components/HmacSecretKey.vue';
+import IdentityValidationMethods from '../components/IdentityValidationMethods.vue';
+
+const isSignedIdentityEnabled = { value: false };
 
 vi.mock('dashboard/composables', () => ({
   useAlert: vi.fn(),
@@ -10,6 +14,12 @@ vi.mock('dashboard/composables', () => ({
 vi.mock('dashboard/composables/useWhatsappEmbeddedSignup', () => ({
   useWhatsappEmbeddedSignup: () => ({
     runEmbeddedSignup: vi.fn(),
+  }),
+}));
+
+vi.mock('dashboard/composables/useAccount', () => ({
+  useAccount: () => ({
+    isCloudFeatureEnabled: () => isSignedIdentityEnabled.value,
   }),
 }));
 
@@ -42,6 +52,29 @@ const mountComponent = inbox =>
   });
 
 describe('ConfigurationPage', () => {
+  beforeEach(() => {
+    isSignedIdentityEnabled.value = false;
+  });
+
+  it('shows only the HMAC secret on API inboxes without signed identity', () => {
+    const wrapper = mountComponent({ channel_type: 'Channel::Api' });
+
+    expect(wrapper.findComponent(HmacSecretKey).exists()).toBe(true);
+    expect(wrapper.findComponent(IdentityValidationMethods).exists()).toBe(
+      false
+    );
+  });
+
+  it('shows both identity validation methods on API inboxes with signed identity', () => {
+    isSignedIdentityEnabled.value = true;
+    const wrapper = mountComponent({ channel_type: 'Channel::Api' });
+
+    expect(wrapper.findComponent(IdentityValidationMethods).exists()).toBe(
+      true
+    );
+    expect(wrapper.findComponent(HmacSecretKey).exists()).toBe(false);
+  });
+
   it.each([false, true])(
     'shows SMTP settings for email inboxes when IMAP is %s',
     imapEnabled => {
