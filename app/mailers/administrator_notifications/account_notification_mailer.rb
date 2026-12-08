@@ -52,6 +52,12 @@ class AdministratorNotifications::AccountNotificationMailer < AdministratorNotif
     send_notification(subject, to: email_to, action_url: file_url)
   end
 
+  def data_export_complete(export)
+    title = I18n.t("mailers.data_export.types.#{export.data_type}")
+    subject = I18n.t('mailers.data_export.subject', type: title)
+    send_notification(subject, to: export.initiated_by.email, action_url: settings_url("data/exports/#{export.id}"), meta: { 'type' => title })
+  end
+
   def automation_rule_disabled(rule)
     subject = 'Automation rule disabled due to validation errors.'
     action_url = settings_url('automation/list')
