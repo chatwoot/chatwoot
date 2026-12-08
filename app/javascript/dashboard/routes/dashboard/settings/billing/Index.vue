@@ -12,6 +12,7 @@ import BillingMeter from './components/BillingMeter.vue';
 import BillingCard from './components/BillingCard.vue';
 import BillingHeader from './components/BillingHeader.vue';
 import DetailItem from './components/DetailItem.vue';
+import BillingHelpCard from './components/BillingHelpCard.vue';
 import LegalComplianceCard from './components/LegalComplianceCard.vue';
 import PurchaseCreditsModal from './components/PurchaseCreditsModal.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
@@ -20,10 +21,12 @@ import ButtonV4 from 'next/button/Button.vue';
 import Banner from 'next/banner/Banner.vue';
 import { getCurrencyConfig } from 'dashboard/constants/billing';
 import { useI18n } from 'vue-i18n';
+import { useLegalCompliance } from './composables/useLegalCompliance';
 
 const router = useRouter();
 const { currentAccount, isOnChatwootCloud } = useAccount();
 const { isPastDue } = usePaymentStatus();
+const { dpaSigningUrl, billingHelp } = useLegalCompliance();
 const {
   captainEnabled,
   captainLimits,
@@ -326,7 +329,9 @@ onMounted(handleBillingPageLogic);
           </template>
         </BillingCard>
 
-        <LegalComplianceCard />
+        <BillingHelpCard v-if="billingHelp" :content="billingHelp" />
+
+        <LegalComplianceCard :dpa-signing-url="dpaSigningUrl" />
 
         <BillingHeader
           class="px-1 mt-3"

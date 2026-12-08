@@ -51,6 +51,7 @@ gem 'gmail_xoauth'
 gem 'net-smtp',  '~> 0.3.4'
 # Prevent CSV injection
 gem 'csv-safe'
+gem 'rubyzip', '~> 3.7', require: false
 
 ##-- for active storage --##
 gem 'aws-sdk-s3', require: false
@@ -202,7 +203,7 @@ gem 'reverse_markdown'
 
 gem 'iso-639'
 gem 'ruby-openai'
-gem 'ai-agents', '~> 0.14.0'
+gem 'ai-agents', '~> 0.15.0'
 
 gem 'ruby_llm', '~> 2.1.1'
 
