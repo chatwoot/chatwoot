@@ -39,9 +39,10 @@ const mountComponent = (inbox = { id: 2 }) =>
       },
       stubs: {
         NextButton: {
-          props: ['label'],
+          props: ['label', 'disabled'],
           emits: ['click'],
-          template: '<button @click="$emit(\'click\')">{{ label }}</button>',
+          template:
+            '<button :disabled="disabled" @click="$emit(\'click\')">{{ label }}</button>',
         },
         Dialog: {
           emits: ['confirm'],
@@ -59,7 +60,7 @@ describe('SigningKeys', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     InboxesAPI.getSigningKeys.mockResolvedValue({
-      data: { payload: [signingKey] },
+      data: { payload: [signingKey], meta: { max_keys: 2 } },
     });
   });
 
@@ -71,8 +72,46 @@ describe('SigningKeys', () => {
     expect(wrapper.find('li code').text()).toBe('wxyz');
   });
 
+  it('explains how to change keys while the inbox has room for another', async () => {
+    const wrapper = mountComponent();
+    await flushPromises();
+
+    expect(wrapper.text()).toContain(
+      'INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.ROTATE.HINT'
+    );
+    expect(
+      buttonWithLabel(
+        wrapper,
+        'INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.ADD.BUTTON'
+      ).attributes('disabled')
+    ).toBeUndefined();
+  });
+
+  it('stops adding keys once the inbox has as many as the server allows', async () => {
+    InboxesAPI.getSigningKeys.mockResolvedValue({
+      data: {
+        payload: [signingKey, { ...signingKey, id: 8, secret_suffix: 'abcd' }],
+        meta: { max_keys: 2 },
+      },
+    });
+    const wrapper = mountComponent();
+    await flushPromises();
+
+    expect(wrapper.text()).toContain(
+      'INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.ROTATE.AT_LIMIT {"limit":2}'
+    );
+    expect(
+      buttonWithLabel(
+        wrapper,
+        'INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.ADD.BUTTON'
+      ).attributes('disabled')
+    ).toBeDefined();
+  });
+
   it('offers to add the first key when the inbox has none', async () => {
-    InboxesAPI.getSigningKeys.mockResolvedValue({ data: { payload: [] } });
+    InboxesAPI.getSigningKeys.mockResolvedValue({
+      data: { payload: [], meta: { max_keys: 2 } },
+    });
     InboxesAPI.createSigningKey.mockResolvedValue({
       data: { ...signingKey, secret: 'full-secret-wxyz' },
     });

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useI18n, I18nT } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import { useBranding } from 'shared/composables/useBranding';
@@ -25,6 +25,8 @@ const { t } = useI18n();
 const { replaceInstallationName } = useBranding();
 
 const signingKeys = ref([]);
+// The server owns the limit and sends it with the list
+const maxKeys = ref(null);
 const isFetching = ref(false);
 const isCreating = ref(false);
 const isDeleting = ref(false);
@@ -38,6 +40,7 @@ const fetchSigningKeys = async () => {
   try {
     const { data } = await InboxesAPI.getSigningKeys(props.inbox.id);
     signingKeys.value = data.payload;
+    maxKeys.value = data.meta.max_keys;
   } catch (error) {
     useAlert(t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.FETCH_ERROR'));
   } finally {
@@ -60,6 +63,10 @@ const createSigningKey = async () => {
     isCreating.value = false;
   }
 };
+
+const isAtKeyLimit = computed(
+  () => maxKeys.value !== null && signingKeys.value.length >= maxKeys.value
+);
 
 const copyNewSecret = async () => {
   try {
@@ -227,18 +234,30 @@ watch(
       />
     </div>
 
-    <div v-if="signingKeys.length">
-      <NextButton
-        slate
-        outline
-        sm
-        type="button"
-        icon="i-lucide-key-round"
-        :label="$t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.ADD.BUTTON')"
-        :is-loading="isCreating"
-        @click="createSigningKey"
-      />
-    </div>
+    <template v-if="signingKeys.length">
+      <p class="mb-0 text-body-main text-n-slate-11">
+        {{
+          isAtKeyLimit
+            ? $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.ROTATE.AT_LIMIT', {
+                limit: maxKeys,
+              })
+            : $t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.ROTATE.HINT')
+        }}
+      </p>
+      <div>
+        <NextButton
+          slate
+          outline
+          sm
+          type="button"
+          icon="i-lucide-key-round"
+          :label="$t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.ADD.BUTTON')"
+          :is-loading="isCreating"
+          :disabled="isAtKeyLimit"
+          @click="createSigningKey"
+        />
+      </div>
+    </template>
     <Dialog
       ref="deleteDialogRef"
       type="alert"
