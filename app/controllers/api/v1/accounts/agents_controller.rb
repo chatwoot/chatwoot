@@ -121,6 +121,8 @@ class Api::V1::Accounts::AgentsController < Api::V1::Accounts::BaseController
   end
 
   def delete_user_record(agent)
+    return if agent.is_a?(SuperAdmin)
+
     DeleteObjectJob.perform_later(agent) if agent.reload.account_users.blank?
   end
 end
