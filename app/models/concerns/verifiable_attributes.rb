@@ -1,6 +1,7 @@
 # Records which of a contact's values came from a trusted source.
 # Each mark holds a digest of the value the source vouched for, so the mark stops counting
 # once the value changes, whichever write path changed it.
+# A contact with a verified identifier keeps verified sessions only for sessions that proved that identity.
 module VerifiableAttributes
   extend ActiveSupport::Concern
 
@@ -15,9 +16,23 @@ module VerifiableAttributes
     mark['digest'] == verified_value_digest(self[attribute])
   end
 
+  # A trusted source vouched for the identifier, so the contact is token identified.
+  def identity_verified?
+    attribute_verified?(:identifier)
+  end
+
   # A mark stops counting once its value changes, so this checks every mark against the current value.
   def any_attribute_verified?
     VERIFIABLE_ATTRIBUTES.any? { |attribute| attribute_verified?(attribute) }
+  end
+
+  # A verified session can read the contact's conversations. A session that did not prove the
+  # contact's identity loses the flag in every inbox. The kept session is the one that proved it.
+  def clear_verified_sessions(keep: nil)
+    sessions = contact_inboxes.where(hmac_verified: true)
+    sessions = sessions.where.not(id: keep.id) if keep
+    # No callback, validation or event depends on this flag, so one query clears every session.
+    sessions.update_all(hmac_verified: false) # rubocop:disable Rails/SkipsModelValidations
   end
 
   # Writes the values a trusted source vouches for and marks each one.
