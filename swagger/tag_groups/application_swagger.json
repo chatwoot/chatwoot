@@ -14722,7 +14722,7 @@
         "properties": {
           "identity_token": {
             "type": "string",
-            "description": "A JWT that your server signs with HS256 and a signing key of the inbox. The `identifier` claim is required. The optional `name`, `email`, `phone_number`, `avatar_url` and `custom_attributes` claims are stored as the details of the contact. An optional `exp` claim sets when the token expires.",
+            "description": "A JWT that your server signs with HS256 and a signing key of the inbox. The `identifier` claim is required. The optional `name`, `email`, `phone_number`, `avatar_url` and `custom_attributes` claims set the details of the contact, as the endpoint description explains. An optional claim with an invalid value is ignored. An optional `exp` claim sets when the token expires.",
             "example": "eyJhbGciOiJIUzI1NiJ9.eyJpZGVudGlmaWVyIjoiMTIzNDU2Nzg5MCJ9.signature"
           },
           "source_id": {
