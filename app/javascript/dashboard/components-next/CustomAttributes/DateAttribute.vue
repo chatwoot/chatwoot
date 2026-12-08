@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue';
 import { parseISO } from 'date-fns';
 import { useI18n } from 'vue-i18n';
+import { useClipboard } from '@vueuse/core';
 import { useVuelidate } from '@vuelidate/core';
 import { required } from '@vuelidate/validators';
 import Input from 'dashboard/components-next/input/Input.vue';
@@ -21,6 +22,7 @@ const props = defineProps({
 const emit = defineEmits(['update', 'delete']);
 
 const { t } = useI18n();
+const { copy, copied } = useClipboard();
 
 const isEditingValue = ref(false);
 const editedValue = ref(props.attribute.value || '');
@@ -76,7 +78,7 @@ const handleInputUpdate = async () => {
 
 <template>
   <div
-    class="flex items-center w-full min-w-0 gap-2"
+    class="relative flex items-center w-full min-w-0 gap-2"
     :class="{
       'justify-start': isEditingView,
       'justify-end': !isEditingView,
@@ -88,19 +90,30 @@ const handleInputUpdate = async () => {
       :class="{
         'cursor-pointer text-n-slate-11 hover:text-n-slate-12 py-2 select-none font-medium':
           !isEditingView,
-        'text-n-slate-12 truncate': isEditingView,
+        'text-n-slate-12 truncate flex-1 group-hover/attribute:[mask-image:linear-gradient(to_left,transparent_4.75rem,black_6.25rem)] rtl:group-hover/attribute:[mask-image:linear-gradient(to_right,transparent_4.75rem,black_6.25rem)]':
+          isEditingView,
       }"
       @click="toggleEditValue(!isEditingView)"
     >
       {{ formattedDate }}
     </span>
 
+    <!-- Laid over the row's end, not in its flow: hidden buttons would otherwise take room from the value. The value fades under them on hover. -->
     <div
       v-if="isEditingView && !isEditingValue"
-      class="flex items-center gap-1"
+      class="absolute inset-y-0 end-0 flex items-center gap-1 pointer-events-none group-hover/attribute:pointer-events-auto"
     >
       <Button
-        variant="faded"
+        v-if="attribute.value"
+        variant="ghost"
+        color="slate"
+        :icon="copied ? 'i-lucide-check' : 'i-lucide-copy'"
+        size="xs"
+        class="flex-shrink-0 opacity-0 group-hover/attribute:opacity-100 hover:no-underline"
+        @click="copy(formattedDate)"
+      />
+      <Button
+        variant="ghost"
         color="slate"
         icon="i-lucide-pencil"
         size="xs"
@@ -108,7 +121,7 @@ const handleInputUpdate = async () => {
         @click="toggleEditValue(true)"
       />
       <Button
-        variant="faded"
+        variant="ghost"
         color="ruby"
         icon="i-lucide-trash"
         size="xs"

@@ -23,8 +23,11 @@ const { t } = useI18n();
 const store = useStore();
 const uiFlags = useMapGetter('contacts/getUIFlags');
 
+const popoverRef = ref(null);
 const isSearching = ref(false);
 const searchResults = ref([]);
+
+defineExpose({ open: () => popoverRef.value.show() });
 
 watch(
   () => props.primaryContact.id,
@@ -69,7 +72,7 @@ const onMergeContacts = async (parentContactId, hide) => {
 </script>
 
 <template>
-  <Popover @hide="$emit('close')">
+  <Popover ref="popoverRef" @hide="$emit('close')">
     <slot name="trigger" />
     <template #content="{ hide }">
       <div class="w-full md:w-96 p-6 flex flex-col gap-4">

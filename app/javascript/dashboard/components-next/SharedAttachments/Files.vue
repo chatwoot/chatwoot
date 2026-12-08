@@ -18,9 +18,13 @@ const props = defineProps({
   attachments: { type: Array, default: () => [] },
   peekLimit: { type: Number, default: 0 },
   showJumpToMessage: { type: Boolean, default: false },
+  // A dense list of quieter rows without the heading.
+  compact: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['select', 'jumpToMessage']);
+
+const showAll = defineModel('showAll', { type: Boolean, default: false });
 
 const exactTimestamp = useExactTimestamp();
 
@@ -37,7 +41,6 @@ const fileAttachments = computed(() =>
     .sort((a, b) => (b.created_at || 0) - (a.created_at || 0))
 );
 
-const showAll = ref(false);
 const downloadingId = ref(null);
 
 const isPeekable = computed(() => props.peekLimit > 0);
@@ -85,7 +88,7 @@ const onDownloadFile = async attachment => {
 
 <template>
   <section v-if="fileAttachments.length" class="flex flex-col gap-2.5">
-    <header class="flex items-center justify-between px-0.5">
+    <header v-if="!compact" class="flex items-center justify-between px-0.5">
       <h4
         class="text-xs font-semibold tracking-wider uppercase text-n-slate-11"
       >
@@ -117,13 +120,23 @@ const onDownloadFile = async attachment => {
         :key="attachment.id"
         role="button"
         tabindex="0"
-        class="flex items-center gap-3 px-2 py-2 transition-colors rounded-lg cursor-pointer hover:bg-n-slate-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-n-blue-9"
+        class="flex items-center px-2 transition-colors rounded-lg cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-n-blue-9"
+        :class="
+          compact
+            ? 'gap-2.5 py-1.5 hover:bg-n-alpha-1 dark:hover:bg-n-alpha-2'
+            : 'gap-3 py-2 hover:bg-n-slate-3'
+        "
         @click="onActivate(attachment)"
         @keydown.enter="onActivate(attachment)"
         @keydown.space.prevent="onActivate(attachment)"
       >
         <div
-          class="flex items-center justify-center rounded-lg size-9 shrink-0 bg-gradient-to-br from-n-slate-3 to-n-slate-4 ring-1 ring-inset ring-n-slate-4/40"
+          class="flex items-center justify-center rounded-lg shrink-0"
+          :class="
+            compact
+              ? 'size-8 bg-n-alpha-2'
+              : 'size-9 bg-gradient-to-br from-n-slate-3 to-n-slate-4 ring-1 ring-inset ring-n-slate-4/40'
+          "
         >
           <FileIcon
             :file-type="attachment.extension?.toLowerCase() || ''"
@@ -131,7 +144,10 @@ const onDownloadFile = async attachment => {
           />
         </div>
         <div class="flex-1 min-w-0">
-          <p class="text-sm font-medium truncate text-n-slate-12 mb-1">
+          <p
+            class="text-sm truncate text-n-slate-12"
+            :class="compact ? 'mb-0' : 'mb-1 font-medium'"
+          >
             {{ displayName(attachment) }}
           </p>
           <p class="text-xs text-n-slate-11">

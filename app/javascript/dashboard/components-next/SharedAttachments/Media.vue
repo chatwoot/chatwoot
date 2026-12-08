@@ -21,9 +21,13 @@ const props = defineProps({
   attachments: { type: Array, default: () => [] },
   peekLimit: { type: Number, default: 0 },
   showJumpToMessage: { type: Boolean, default: false },
+  // A dense strip of small tiles without the heading or the hover controls.
+  compact: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['select', 'jumpToMessage']);
+
+const showAll = defineModel('showAll', { type: Boolean, default: false });
 
 const exactTimestamp = useExactTimestamp();
 
@@ -35,7 +39,6 @@ const mediaAttachments = computed(() =>
     .sort((a, b) => (b.created_at || 0) - (a.created_at || 0))
 );
 
-const showAll = ref(false);
 const failedThumbs = ref(new Set());
 const failedPreviews = ref(new Set());
 const durations = ref({});
@@ -154,7 +157,7 @@ const onDownloadFile = async attachment => {
 
 <template>
   <section v-if="mediaAttachments.length" class="flex flex-col gap-2.5">
-    <header class="flex items-center justify-between px-0.5">
+    <header v-if="!compact" class="flex items-center justify-between px-0.5">
       <h4
         class="text-xs font-semibold tracking-wider uppercase text-n-slate-11"
       >
@@ -180,7 +183,10 @@ const onDownloadFile = async attachment => {
         @click="showAll = !showAll"
       />
     </header>
-    <div class="grid grid-cols-3 gap-2">
+    <div
+      class="grid"
+      :class="compact ? 'grid-cols-6 gap-1.5' : 'grid-cols-3 gap-2'"
+    >
       <div
         v-for="(attachment, index) in visibleMedia"
         :key="attachment.id"
@@ -216,7 +222,8 @@ const onDownloadFile = async attachment => {
           >
             <Icon
               :icon="fallbackIcon(attachment.file_type)"
-              class="size-6 text-n-slate-11"
+              class="text-n-slate-11"
+              :class="compact ? 'size-4' : 'size-6'"
             />
           </div>
 
@@ -237,9 +244,14 @@ const onDownloadFile = async attachment => {
             class="absolute inset-0 flex items-center justify-center pointer-events-none bg-gradient-to-t from-black/30 via-transparent to-transparent"
           >
             <div
-              class="flex items-center justify-center rounded-full size-7 bg-white/95 shadow-md"
+              class="flex items-center justify-center rounded-full bg-white/95 shadow-md"
+              :class="compact ? 'size-4' : 'size-7'"
             >
-              <Icon icon="i-lucide-play" class="ms-0.5 size-3.5 text-n-black" />
+              <Icon
+                icon="i-lucide-play"
+                class="ms-0.5 text-n-black"
+                :class="compact ? 'size-2' : 'size-3.5'"
+              />
             </div>
           </div>
 
@@ -254,7 +266,7 @@ const onDownloadFile = async attachment => {
           </span>
 
           <span
-            v-if="displayTime(attachment)"
+            v-if="!compact && displayTime(attachment)"
             v-tooltip.top="{
               content: exactTimestamp(attachment.created_at),
               delay: { show: 500, hide: 0 },
@@ -265,6 +277,7 @@ const onDownloadFile = async attachment => {
           </span>
 
           <button
+            v-if="!compact"
             type="button"
             class="absolute flex items-center justify-center !p-px transition-all rounded-full opacity-0 bottom-1.5 ltr:right-1.5 rtl:left-1.5 size-6 bg-white/95 shadow-md group-hover:opacity-100 hover:bg-white disabled:opacity-50"
             :disabled="downloadingId === attachment.id"
@@ -277,7 +290,7 @@ const onDownloadFile = async attachment => {
           </button>
 
           <button
-            v-if="showJumpToMessage && attachment.message_id"
+            v-if="!compact && showJumpToMessage && attachment.message_id"
             v-tooltip.top="{
               content: t('CONVERSATION_SIDEBAR.SHARED_FILES.JUMP_TO_MESSAGE'),
               delay: { show: 500, hide: 0 },
@@ -297,7 +310,10 @@ const onDownloadFile = async attachment => {
           v-if="isOverflowTile(index)"
           class="absolute inset-0 flex items-center justify-center bg-n-slate-5"
         >
-          <span class="text-base font-semibold text-n-slate-12">
+          <span
+            class="font-semibold text-n-slate-12"
+            :class="compact ? 'text-xs' : 'text-base'"
+          >
             {{
               t('CONVERSATION_SIDEBAR.SHARED_FILES.MORE_COUNT', {
                 count: overflow,
