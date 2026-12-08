@@ -18,12 +18,18 @@ export const restoreElement = (id, newBody) => {
 
   if (element && !newElement) {
     newBody.appendChild(element);
+    return true;
   }
+  return false;
 };
 
 export const restoreWidgetInDOM = newBody => {
   restoreElement('cw-bubble-holder', newBody);
-  restoreElement('cw-widget-holder', newBody);
+  // Moving the frame to the new body reloads it.
+  // Messages such as identify must wait for its next loaded event.
+  if (restoreElement('cw-widget-holder', newBody)) {
+    window.$chatwoot.hasLoaded = false;
+  }
   restoreElement('cw-widget-styles', newBody);
 };
 
