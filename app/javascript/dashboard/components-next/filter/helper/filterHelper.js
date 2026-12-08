@@ -1,3 +1,4 @@
+import { validateSingleFilter } from 'dashboard/helper/validations.js';
 import { buildDatePresetConditions } from './datePresets';
 
 /**
@@ -214,6 +215,28 @@ export const buildFiltersFromRecommendations = (
   buildRecommendationGroups(recommendations, filterTypes, today).flatMap(
     group => group.rows
   );
+
+const isIncompleteFilter = filter =>
+  !!validateSingleFilter({
+    attribute_key: filter.attributeKey,
+    filter_operator: filter.filterOperator,
+    values: filter.values,
+  });
+
+export const incompleteFilterIndexes = filters =>
+  filters.flatMap((filter, index) =>
+    isIncompleteFilter(filter) ? [index] : []
+  );
+
+export const mergeRecommendedFilters = (filters, recommendedFilters) => {
+  const recommendedKeys = recommendedFilters.map(filter => filter.attributeKey);
+  const keptFilters = filters.filter(
+    filter =>
+      !isIncompleteFilter(filter) &&
+      !recommendedKeys.includes(filter.attributeKey)
+  );
+  return [...keptFilters, ...recommendedFilters];
+};
 
 /**
  * Replaces underscores with spaces in a string

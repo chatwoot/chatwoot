@@ -9,6 +9,8 @@ import {
   replaceUnderscoreWithSpace,
   buildFiltersFromRecommendations,
   buildRecommendationGroups,
+  incompleteFilterIndexes,
+  mergeRecommendedFilters,
 } from './filterHelper';
 
 vi.mock('dashboard/api/contacts', () => ({
@@ -219,6 +221,77 @@ describe('filterHelper', () => {
       expect(
         buildFiltersFromRecommendations(recommendations, filterTypes)
       ).toEqual([]);
+    });
+  });
+
+  describe('mergeRecommendedFilters', () => {
+    const statusOpen = {
+      attributeKey: 'status',
+      filterOperator: 'equal_to',
+      values: [{ id: 'open', name: 'Open' }],
+      queryOperator: 'and',
+    };
+    const statusWithoutValue = { ...statusOpen, values: [] };
+    const createdInLastSevenDays = {
+      attributeKey: 'created_at',
+      filterOperator: 'is_greater_than',
+      values: '2026-11-01',
+      queryOperator: 'and',
+    };
+
+    it('puts the recommended filters in place of a row that has no value yet', () => {
+      expect(
+        mergeRecommendedFilters([statusWithoutValue], [createdInLastSevenDays])
+      ).toEqual([createdInLastSevenDays]);
+    });
+
+    it('keeps a finished row and adds the recommended filters after it', () => {
+      expect(
+        mergeRecommendedFilters([statusOpen], [createdInLastSevenDays])
+      ).toEqual([statusOpen, createdInLastSevenDays]);
+    });
+
+    it('keeps a row whose operator needs no value', () => {
+      const hasAssignee = {
+        attributeKey: 'assignee_id',
+        filterOperator: 'is_present',
+        values: '',
+        queryOperator: 'and',
+      };
+
+      expect(
+        mergeRecommendedFilters([hasAssignee], [createdInLastSevenDays])
+      ).toEqual([hasAssignee, createdInLastSevenDays]);
+    });
+
+    it('replaces a finished row when a recommended filter is for the same attribute', () => {
+      const statusPending = {
+        ...statusOpen,
+        values: [{ id: 'pending', name: 'Pending' }],
+      };
+
+      expect(
+        mergeRecommendedFilters(
+          [statusOpen, createdInLastSevenDays],
+          [statusPending]
+        )
+      ).toEqual([createdInLastSevenDays, statusPending]);
+    });
+  });
+
+  describe('incompleteFilterIndexes', () => {
+    it('returns the positions of the rows that have no value yet', () => {
+      const filters = [
+        { attributeKey: 'status', filterOperator: 'equal_to', values: [] },
+        {
+          attributeKey: 'priority',
+          filterOperator: 'equal_to',
+          values: 'urgent',
+        },
+        { attributeKey: 'name', filterOperator: 'equal_to', values: '' },
+      ];
+
+      expect(incompleteFilterIndexes(filters)).toEqual([0, 2]);
     });
   });
 

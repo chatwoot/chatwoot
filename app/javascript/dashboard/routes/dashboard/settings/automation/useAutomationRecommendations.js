@@ -55,7 +55,7 @@ export function useAutomationRecommendations({
   getActionDropdownValues,
 }) {
   const { isAvailable } = useTranslationPlan();
-  const { run, abort } = useAbortableRequest();
+  const { run, abort, isPending: isRecommending } = useAbortableRequest();
   // The recommendations from the API. Conditions belong to the rule's event.
   const recommendedConditions = ref([]);
   const recommendedActions = ref([]);
@@ -200,6 +200,7 @@ export function useAutomationRecommendations({
     actionRecommendations,
     applyConditionRecommendation,
     applyActionRecommendation,
+    isRecommending,
     recommend,
     reset,
   };

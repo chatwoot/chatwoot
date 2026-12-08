@@ -85,10 +85,16 @@ const isAdditionalCondition = condition =>
   !managedAttributeKeys.value.has(condition.attribute_key);
 
 // A described row is replaced by conditions from the fields left after the wait controls.
-const { canDescribeFilters, describeStatus, describeFilters } =
-  useFilterRecommendations('automation', additionalFilterTypes, conditions, {
-    toRow: toAutomationCondition,
-  });
+const {
+  canDescribeFilters,
+  describeStatus,
+  describeFilters,
+  stopDescribing,
+  undoDescribe,
+  retryDescribe,
+} = useFilterRecommendations('automation', additionalFilterTypes, conditions, {
+  toRow: toAutomationCondition,
+});
 
 const additionalConditionIndexes = computed(() =>
   conditions.value.flatMap((condition, index) =>
@@ -462,11 +468,18 @@ defineExpose({ validate, resetValidation });
             class="w-full min-w-0"
             :filter-types="additionalFilterTypes"
             :describable="canDescribeFilters"
-            @describe="query => describeFilters(conditionIndex, query)"
+            @describe="query => describeFilters(query, conditionIndex)"
             @remove="removeFilter(conditionIndex)"
           />
         </ul>
-        <FilterDescribeStatus v-if="describeStatus" :status="describeStatus" />
+        <FilterDescribeStatus
+          v-if="describeStatus"
+          :status="describeStatus"
+          class="-mt-2"
+          @stop="stopDescribing"
+          @undo="undoDescribe"
+          @retry="retryDescribe"
+        />
       </div>
       <div v-if="additionalFilterTypes.length">
         <NextButton

@@ -308,6 +308,15 @@ const tailwindConfig = {
         from: { transform: 'scaleX(0)' },
         to: { transform: 'scaleX(0.9)' },
       },
+      'gradient-flow': {
+        to: { backgroundPosition: '200% 0' },
+      },
+      wipe: {
+        from: { maskPosition: '100% 0' },
+      },
+      'wipe-rtl': {
+        from: { maskPosition: '0% 0' },
+      },
     },
     animation: {
       ...defaultTheme.animation,
@@ -326,6 +335,9 @@ const tailwindConfig = {
       'sheet-in': 'sheet-in 0.2s ease-out',
       'page-progress':
         'page-progress 8s cubic-bezier(0.1, 0.8, 0.2, 1) 0.15s forwards',
+      'gradient-flow': 'gradient-flow 2.4s linear infinite',
+      wipe: 'wipe 0.5s linear 0.2s backwards',
+      'wipe-rtl': 'wipe-rtl 0.5s linear 0.2s backwards',
     },
   },
   plugins: [

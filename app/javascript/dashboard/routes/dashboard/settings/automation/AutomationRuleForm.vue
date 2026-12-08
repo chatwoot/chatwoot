@@ -459,6 +459,7 @@ const {
   actionRecommendations,
   applyConditionRecommendation,
   applyActionRecommendation,
+  isRecommending,
   recommend,
   reset: resetRecommendations,
 } = useAutomationRecommendations({
@@ -598,6 +599,7 @@ defineExpose({ open, close });
         :recommendations="conditionRecommendations"
         :apply-recommendation="applyConditionRecommendation"
         :event-set-by-captain="Boolean(eventBeforeRecommendation)"
+        :captain-reading="isRecommending && canSetEvent"
         @undo-event="undoRecommendedEvent"
       >
         <AutomationMonitorSelect
