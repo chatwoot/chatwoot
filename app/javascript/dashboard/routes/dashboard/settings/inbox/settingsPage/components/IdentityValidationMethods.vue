@@ -20,6 +20,7 @@ const METHODS = {
   HMAC: 'hmac',
   SIGNED_TOKEN: 'signed_token',
 };
+const SIGNED_TOKEN_DOCS_URL = 'https://chwt.app/hc/jwt-id';
 const HMAC_DOCS_URL =
   'https://www.chatwoot.com/docs/product/channels/live-chat/sdk/identity-validation/';
 
@@ -84,6 +85,15 @@ const selectTab = tab => {
       />
       <p class="mb-0 text-body-main text-n-slate-11">
         {{ activeTabDescription }}
+        <a
+          v-if="activeMethod === METHODS.SIGNED_TOKEN"
+          target="_blank"
+          rel="noopener noreferrer"
+          :href="SIGNED_TOKEN_DOCS_URL"
+          class="text-n-blue-11 hover:underline"
+        >
+          {{ $t('INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.VIEW_DOCS') }}
+        </a>
       </p>
     </template>
 
@@ -101,6 +111,18 @@ const selectTab = tab => {
             'INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.METHODS.HMAC_DEPRECATED'
           )
         }}
+        <a
+          target="_blank"
+          rel="noopener noreferrer"
+          :href="SIGNED_TOKEN_DOCS_URL"
+          class="underline link"
+        >
+          {{
+            $t(
+              'INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.METHODS.SWITCH_GUIDE'
+            )
+          }}
+        </a>
       </Banner>
       <div>
         <p class="mb-1 text-heading-3 text-n-slate-12">

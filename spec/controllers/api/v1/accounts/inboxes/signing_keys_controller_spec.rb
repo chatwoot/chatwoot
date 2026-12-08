@@ -23,6 +23,12 @@ RSpec.describe 'Inbox signing keys API', type: :request do
       )
     end
 
+    it 'returns how many keys an inbox can have' do
+      get signing_keys_url, headers: admin.create_new_auth_token, as: :json
+
+      expect(response.parsed_body['meta']).to eq('max_keys' => ContactIdentity::SigningKey::MAX_KEYS_PER_INBOX)
+    end
+
     it 'rejects an agent' do
       get signing_keys_url, headers: agent.create_new_auth_token, as: :json
 
