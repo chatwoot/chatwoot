@@ -2,6 +2,8 @@
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import { useWhatsappEmbeddedSignup } from 'dashboard/composables/useWhatsappEmbeddedSignup';
+import { useAccount } from 'dashboard/composables/useAccount';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import whatsappChannel from 'dashboard/api/channel/whatsappChannel';
 import inboxMixin from 'shared/mixins/inboxMixin';
 import SettingsFieldSection from 'dashboard/components-next/Settings/SettingsFieldSection.vue';
@@ -16,6 +18,7 @@ import Banner from 'dashboard/components-next/banner/Banner.vue';
 import TextArea from 'next/textarea/TextArea.vue';
 import { sanitizeAllowedDomains } from 'dashboard/helper/URLHelper';
 import WhatsappBusinessManagementToken from './WhatsappBusinessManagementToken.vue';
+import HmacSecretKey from './components/HmacSecretKey.vue';
 import IdentityValidationMethods from './components/IdentityValidationMethods.vue';
 import IdentityValidationDescription from './components/IdentityValidationDescription.vue';
 
@@ -30,6 +33,7 @@ export default {
     Banner,
     TextArea,
     WhatsappBusinessManagementToken,
+    HmacSecretKey,
     IdentityValidationMethods,
     IdentityValidationDescription,
   },
@@ -42,7 +46,8 @@ export default {
   },
   setup() {
     const { runEmbeddedSignup } = useWhatsappEmbeddedSignup();
-    return { v$: useVuelidate(), runEmbeddedSignup };
+    const { isCloudFeatureEnabled } = useAccount();
+    return { v$: useVuelidate(), runEmbeddedSignup, isCloudFeatureEnabled };
   },
   data() {
     return {
@@ -65,6 +70,9 @@ export default {
     ...mapGetters({
       isOnChatwootCloud: 'globalConfig/isOnChatwootCloud',
     }),
+    isSignedIdentityEnabled() {
+      return this.isCloudFeatureEnabled(FEATURE_FLAGS.SIGNED_IDENTITY);
+    },
     isEmbeddedSignupWhatsApp() {
       return this.inbox.provider_config?.source === 'embedded_signup';
     },
@@ -351,11 +359,19 @@ export default {
     </SettingsFieldSection>
 
     <SettingsFieldSection
+      v-if="isSignedIdentityEnabled"
       :label="$t('INBOX_MGMT.SETTINGS_POPUP.HMAC_VERIFICATION')"
       align-top
     >
       <IdentityValidationDescription class="mb-3" />
       <IdentityValidationMethods :inbox="inbox" />
+    </SettingsFieldSection>
+    <SettingsFieldSection
+      v-else
+      :label="$t('INBOX_MGMT.SETTINGS_POPUP.HMAC_VERIFICATION')"
+      :help-text="$t('INBOX_MGMT.SETTINGS_POPUP.HMAC_DESCRIPTION')"
+    >
+      <HmacSecretKey :inbox="inbox" />
     </SettingsFieldSection>
     <SettingsFieldSection
       :label="$t('INBOX_MGMT.SETTINGS_POPUP.HMAC_MANDATORY_VERIFICATION')"
