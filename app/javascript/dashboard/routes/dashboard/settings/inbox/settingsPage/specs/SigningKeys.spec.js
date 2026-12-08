@@ -4,6 +4,11 @@ import InboxesAPI from 'dashboard/api/inboxes';
 import SigningKeys from '../components/SigningKeys.vue';
 
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
+vi.mock('shared/composables/useBranding', () => ({
+  useBranding: () => ({
+    replaceInstallationName: text => `branded ${text}`,
+  }),
+}));
 vi.mock('vue-i18n', () => ({
   useI18n: () => ({
     t: (key, params) => (params ? `${key} ${JSON.stringify(params)}` : key),
@@ -62,6 +67,15 @@ describe('SigningKeys', () => {
     expect(wrapper.text()).toContain('{"suffix":"wxyz"}');
   });
 
+  it('uses the installation name in the copy', async () => {
+    const wrapper = mountComponent();
+    await flushPromises();
+
+    expect(wrapper.text()).toContain(
+      'branded INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.DESCRIPTION'
+    );
+  });
+
   it('offers to add the first key when the inbox has none', async () => {
     InboxesAPI.getSigningKeys.mockResolvedValue({ data: { payload: [] } });
     InboxesAPI.createSigningKey.mockResolvedValue({
@@ -72,6 +86,9 @@ describe('SigningKeys', () => {
 
     expect(wrapper.text()).toContain(
       'INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.EMPTY.TITLE'
+    );
+    expect(wrapper.text()).toContain(
+      'branded INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.EMPTY.DESCRIPTION'
     );
 
     await buttonWithLabel(
