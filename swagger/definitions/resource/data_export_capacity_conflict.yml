@@ -1,0 +1,8 @@
+allOf:
+  - $ref: '#/components/schemas/data_export_page'
+  - type: object
+    required: [code, capacity]
+    properties:
+      code:
+        type: string
+        enum: [export_limit_reached]
