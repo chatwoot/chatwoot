@@ -28,11 +28,15 @@ class Captain::Llm::LanguageDetectionService < Captain::BaseTaskService
     return { language: nil, translatable: true } unless payload.is_a?(Hash)
 
     translatable_text = payload['translatable_text']
-    translatable = translatable_text.nil? || translatable_text.to_s.match?(/\p{L}/)
+    has_prose = translatable_text.nil? || translatable_text.to_s.match?(/\p{L}/)
     code = payload['language']
-    detected = code unless !translatable || code.blank? || code == 'und'
+    detected = code unless !has_prose || code.blank? || code == 'und'
 
-    { language: detected, translatable: translatable }
+    { language: detected, translatable: has_prose || truncated? }
+  end
+
+  def truncated?
+    text.to_s.length > MAX_TEXT_LENGTH
   end
 
   def event_name

@@ -74,9 +74,9 @@ RSpec.describe Captain::Llm::LanguageDetectionService do
     long_service = described_class.new(account: account, text: long_text)
     expect(long_service).to receive(:make_api_call) do |args|
       expect(args[:messages][1][:content].length).to eq(described_class::MAX_TEXT_LENGTH)
-      { message: { 'verbatim_entities' => [], 'translatable_text' => 'aaa', 'language' => 'und' } }
+      { message: { 'verbatim_entities' => [], 'translatable_text' => '', 'language' => 'und' } }
     end
 
-    long_service.detect
+    expect(long_service.detect).to eq(language: nil, translatable: true)
   end
 end
