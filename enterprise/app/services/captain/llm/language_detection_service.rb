@@ -1,7 +1,7 @@
 class Captain::Llm::LanguageDetectionService < Captain::BaseTaskService
   MAX_TEXT_LENGTH = 1500
 
-  pattr_initialize [:account!, :text!, { conversation_display_id: nil }]
+  pattr_initialize [:account!, :text!, { conversation_display_id: nil, context: nil }]
 
   def perform
     make_api_call(feature: 'language_detection', messages: messages, schema: Captain::Llm::LanguageDetectionSchema)
@@ -48,8 +48,21 @@ class Captain::Llm::LanguageDetectionService < Captain::BaseTaskService
   def messages
     [
       { role: 'system', content: system_prompt },
-      { role: 'user', content: text.to_s[0...MAX_TEXT_LENGTH] }
+      { role: 'user', content: user_content }
     ]
+  end
+
+  def user_content
+    sample = text.to_s[0...MAX_TEXT_LENGTH]
+    return sample if context.blank?
+
+    <<~USER_MESSAGE
+      Recent conversation context (for disambiguation only — do not detect language from this):
+      #{context}
+
+      Message to analyze:
+      #{sample}
+    USER_MESSAGE
   end
 
   def system_prompt
@@ -62,6 +75,7 @@ class Captain::Llm::LanguageDetectionService < Captain::BaseTaskService
       When the prose mixes languages, return the language of its grammar: the language of its verbs, pronouns, articles and linking words. Nouns, terms and short phrases taken from another language do not decide it.
       Return und when translatable_text is empty or genuinely ambiguous across languages (such as "OK", "No", a number, or an emoji); return the language when a single word clearly belongs to one language (such as "Thanks", "Merci", or "Gracias").
       Informal spelling, typos and slang can make short text look like an unrelated language. Return und unless the words clearly belong to one language.
+      If recent conversation context is provided, use it only to disambiguate entities or close/ambiguous words; never detect the language of the context itself.
     SYSTEM_PROMPT_MESSAGE
   end
 end

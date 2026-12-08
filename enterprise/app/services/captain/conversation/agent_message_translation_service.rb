@@ -69,7 +69,7 @@ class Captain::Conversation::AgentMessageTranslationService
   end
 
   def reply_detection
-    @reply_detection ||= translator.detect(reply)
+    @reply_detection ||= translator.detect(reply, context: translator.recent_context(conversation, before_message: message))
   end
 
   def translator

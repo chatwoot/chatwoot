@@ -59,6 +59,16 @@ RSpec.describe Captain::Llm::LanguageDetectionService do
     expect(service.detect).to eq(language: nil, translatable: true)
   end
 
+  it 'includes recent conversation context when provided' do
+    contextual = described_class.new(account: account, text: 'por favor', context: 'Contact: Olá, preciso de ajuda')
+    expect(contextual).to receive(:make_api_call) do |args|
+      expect(args[:messages][1][:content]).to include('Contact: Olá, preciso de ajuda', 'por favor')
+      { message: { 'verbatim_entities' => [], 'translatable_text' => 'por favor', 'language' => 'pt' } }
+    end
+
+    contextual.detect
+  end
+
   it 'truncates very long messages before sending them for language detection' do
     long_text = 'a' * 2500
     long_service = described_class.new(account: account, text: long_text)

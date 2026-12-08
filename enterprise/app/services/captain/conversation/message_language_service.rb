@@ -12,7 +12,8 @@ class Captain::Conversation::MessageLanguageService
   def perform
     return message.source_language if message.source_language.present?
 
-    @detection = translator.detect(message.content)
+    context = translator.recent_context(conversation, before_message: message)
+    @detection = translator.detect(message.content, context: context)
     language = @detection[:language]
     return if language.blank?
 
