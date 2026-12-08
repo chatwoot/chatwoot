@@ -56,7 +56,7 @@ class Public::Api::V1::Inboxes::MessagesController < Public::Api::V1::InboxesCon
   end
 
   def set_message
-    @message = @conversation.messages.find(params[:id])
+    @message = @conversation.messages.awaiting_contact_input.find(params[:id])
   end
 
   def message_params
