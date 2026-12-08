@@ -18,9 +18,14 @@ import { FILTER_OPS } from './operators';
 const { filterTypes } = defineProps({
   showQueryOperator: { type: Boolean, default: false },
   filterTypes: { type: Array, required: true },
+  // Lets the attribute picker build filters from a typed description.
+  describable: { type: Boolean, default: false },
+  // [{ key, label }] recommended conditions for the attribute picker.
+  recommendations: { type: Array, default: () => [] },
 });
 
-const emit = defineEmits(['remove']);
+const emit = defineEmits(['remove', 'describe', 'recommend']);
+const attributePickerRef = ref(null);
 
 const CONTAINMENT_OPERATORS = [
   FILTER_OPS.CONTAINS,
@@ -194,7 +199,10 @@ const resetValidation = () => {
   showErrors.value = false;
 };
 
-defineExpose({ validate, resetValidation });
+// Opens the attribute picker, such as on a row added for the next recommendation.
+const openAttributePicker = () => attributePickerRef.value?.open();
+
+defineExpose({ validate, resetValidation, openAttributePicker });
 </script>
 
 <template>
@@ -216,11 +224,16 @@ defineExpose({ validate, resetValidation });
         :options="queryOperatorOptions"
       />
       <FilterSelect
+        ref="attributePickerRef"
         v-model="attributeKey"
         variant="faded"
         class="shrink-0"
         :options="filterTypes"
+        :describable="describable"
+        :recommendations="recommendations"
         @update:model-value="resetModelOnAttributeKeyChange"
+        @describe="query => emit('describe', query)"
+        @recommend="key => emit('recommend', key)"
       />
       <FilterSelect
         v-model="filterOperator"

@@ -7,10 +7,13 @@ import { vOnClickOutside } from '@vueuse/components';
 import { CONVERSATION_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 import { useConversationFilterContext } from './provider.js';
 import { useSnakeCase } from 'dashboard/composables/useTransformKeys';
+import { useFilterRecommendations } from './useFilterRecommendations';
 
 import Button from 'next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import ConditionRow from './ConditionRow.vue';
+import FilterDescribeInput from './FilterDescribeInput.vue';
+import FilterRows from './FilterRows.vue';
 
 const props = defineProps({
   isFolderView: {
@@ -24,12 +27,20 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['applyFilter', 'updateFolder', 'close']);
-const { attributeFilterTypes } = useConversationFilterContext();
+const { filterTypes, attributeFilterTypes } = useConversationFilterContext();
 
 const filters = defineModel({
   type: Array,
   default: [],
 });
+const {
+  canDescribeFilters,
+  describeStatus,
+  describeFilters,
+  stopDescribing,
+  undoDescribe,
+  retryDescribe,
+} = useFilterRecommendations('conversation', filterTypes, filters);
 const folderNameLocal = ref(props.folderName);
 
 const DEFAULT_FILTER = {
@@ -43,6 +54,7 @@ const { t } = useI18n();
 const store = useStore();
 
 const resetFilter = () => {
+  stopDescribing();
   filters.value = [{ ...DEFAULT_FILTER }];
 };
 
@@ -119,7 +131,16 @@ const outsideClickHandler = [
         />
       </div>
     </div>
-    <ul class="grid gap-4 list-none min-w-0">
+    <FilterDescribeInput
+      v-if="canDescribeFilters"
+      :placeholder="t('FILTER.DESCRIBE.CONVERSATION_PLACEHOLDER')"
+      :status="describeStatus"
+      @build="describeFilters"
+      @stop="stopDescribing"
+      @undo="undoDescribe"
+      @retry="retryDescribe"
+    />
+    <FilterRows v-slot="{ rowClass }" :status="describeStatus">
       <template v-for="(filter, index) in filters" :key="filter.id">
         <ConditionRow
           v-if="index === 0"
@@ -130,6 +151,9 @@ const outsideClickHandler = [
           v-model:values="filter.values"
           :filter-types="attributeFilterTypes"
           :show-query-operator="false"
+          :describable="canDescribeFilters"
+          :class="rowClass(index)"
+          @describe="query => describeFilters(query, index)"
           @remove="removeFilter(index)"
         />
         <ConditionRow
@@ -142,10 +166,13 @@ const outsideClickHandler = [
           v-model:values="filter.values"
           show-query-operator
           :filter-types="attributeFilterTypes"
+          :describable="canDescribeFilters"
+          :class="rowClass(index)"
+          @describe="query => describeFilters(query, index)"
           @remove="removeFilter(index)"
         />
       </template>
-    </ul>
+    </FilterRows>
     <div class="flex gap-2 justify-between">
       <Button sm ghost blue @click="addFilter">
         {{ $t('FILTER.ADD_NEW_FILTER') }}
