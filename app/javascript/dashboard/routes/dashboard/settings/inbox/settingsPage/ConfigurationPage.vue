@@ -17,6 +17,7 @@ import TextArea from 'next/textarea/TextArea.vue';
 import { sanitizeAllowedDomains } from 'dashboard/helper/URLHelper';
 import WhatsappBusinessManagementToken from './WhatsappBusinessManagementToken.vue';
 import IdentityValidationMethods from './components/IdentityValidationMethods.vue';
+import IdentityValidationDescription from './components/IdentityValidationDescription.vue';
 
 export default {
   components: {
@@ -30,6 +31,7 @@ export default {
     TextArea,
     WhatsappBusinessManagementToken,
     IdentityValidationMethods,
+    IdentityValidationDescription,
   },
   mixins: [inboxMixin],
   props: {
@@ -319,11 +321,9 @@ export default {
     >
       <SettingsToggleSection
         :header="$t('INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.TITLE')"
-        :description="
-          $t('INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.DESCRIPTION')
-        "
         hide-toggle
       >
+        <IdentityValidationDescription class="px-4" />
         <template #editor>
           <IdentityValidationMethods :inbox="inbox" />
         </template>
@@ -354,6 +354,7 @@ export default {
       :label="$t('INBOX_MGMT.SETTINGS_POPUP.HMAC_VERIFICATION')"
       align-top
     >
+      <IdentityValidationDescription class="mb-3" />
       <IdentityValidationMethods :inbox="inbox" />
     </SettingsFieldSection>
     <SettingsFieldSection

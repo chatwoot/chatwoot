@@ -1267,6 +1267,7 @@
       "IDENTITY_VALIDATION": {
         "TITLE": "Identity Validation",
         "DESCRIPTION": "Verify user authenticity by generating secure tokens. This prevents unauthorized users from impersonating others in your chat.",
+        "DESCRIPTION_WITH_SIGNED_TOKEN": "Verify users so no one can impersonate them in your chat. You can use either method. Signed tokens are more secure.",
         "SECRET_KEY": "Secret Key",
         "VIEW_DOCS": "View documentation",
         "REQUIRE_LABEL": "Require identity validation for all conversations",
@@ -1274,7 +1275,6 @@
         "METHODS": {
           "SIGNED_TOKEN": "Signed token (JWT)",
           "HMAC": "Identifier hash (HMAC)",
-          "EITHER": "This inbox accepts either method. Signed tokens are more secure. They can expire, and they stop visitors from changing their verified name, email or phone number.",
           "HMAC_DEPRECATED": "HMAC will be deprecated in a future version. Use signed tokens for new setups."
         },
         "ROTATE": {
