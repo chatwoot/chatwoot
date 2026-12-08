@@ -26,7 +26,6 @@ class Api::V1::Widget::ContactsController < Api::V1::Widget::BaseController
     return render_unauthorized(I18n.t('errors.contact_identity.invalid_token')) unless proof.verified?
 
     contact = session_contact_for(proof.identifier)
-    @contact_inbox.update(hmac_verified: true)
     @contact = ContactIdentifyAction.new(
       contact: contact,
       params: proof.attributes.symbolize_keys.merge(identifier: proof.identifier),
@@ -34,6 +33,8 @@ class Api::V1::Widget::ContactsController < Api::V1::Widget::BaseController
       discard_invalid_attrs: true,
       verification_source: VerifiableAttributes::SOURCE_JWT
     ).perform
+    # A merge clears the sessions that join a token identified contact, so the session is verified after it.
+    @contact_inbox.update(hmac_verified: true)
     render :set_user
   end
 

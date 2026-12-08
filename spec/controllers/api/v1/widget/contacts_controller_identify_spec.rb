@@ -204,6 +204,17 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
       expect(second_user['id']).not_to eq(first_user['id'])
       expect(response.parsed_body['id']).to eq(first_user['id'])
     end
+
+    it 'keeps the session verified when it returns to a token identified contact' do
+      identify(identity_token(claims))
+      first_user = response.parsed_body
+
+      identify(identity_token({ identifier: 'user-2' }), widget_token: first_user['widget_auth_token'])
+      identify(identity_token(claims), widget_token: response.parsed_body['widget_auth_token'])
+
+      sessions = Contact.find(first_user['id']).contact_inboxes
+      expect(sessions.pluck(:hmac_verified)).to eq([true, true])
+    end
   end
 
   context 'when another contact has the signed email' do
