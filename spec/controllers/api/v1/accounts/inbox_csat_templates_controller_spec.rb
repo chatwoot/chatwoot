@@ -365,20 +365,20 @@ RSpec.describe Api::V1::Accounts::InboxCsatTemplatesController, type: :request d
         expect(response).to have_http_status(:unauthorized)
       end
 
-      it 'allows access when agent is assigned to inbox' do
-        allow(mock_service).to receive(:get_template_status).and_return({ success: false })
-        allow(mock_service).to receive(:create_template).and_return({
-                                                                      success: true,
-                                                                      template_name: 'customer_satisfaction_survey',
-                                                                      template_id: '444444444'
-                                                                    })
+      it 'returns unauthorized when agent is assigned to inbox' do
+        whatsapp_inbox.update!(csat_config: { 'template' => { 'name' => 'existing_template' } })
+        allow(mock_service).to receive(:create_template)
+        allow(mock_service).to receive(:delete_template)
 
         post "/api/v1/accounts/#{account.id}/inboxes/#{whatsapp_inbox.id}/csat_template",
              headers: agent.create_new_auth_token,
              params: valid_template_params,
              as: :json
 
-        expect(response).to have_http_status(:created)
+        expect(response).to have_http_status(:unauthorized)
+        expect(mock_service).not_to have_received(:create_template)
+        expect(mock_service).not_to have_received(:delete_template)
+        expect(whatsapp_inbox.reload.csat_config).to eq({ 'template' => { 'name' => 'existing_template' } })
       end
     end
   end
@@ -456,18 +456,16 @@ RSpec.describe Api::V1::Accounts::InboxCsatTemplatesController, type: :request d
         expect(response).to have_http_status(:unauthorized)
       end
 
-      it 'allows access when agent is assigned to inbox' do
-        allow(analysis_service).to receive(:perform).and_return({
-                                                                  classification: 'LIKELY_UTILITY',
-                                                                  optimized_message: 'Your support request has been closed.'
-                                                                })
+      it 'returns unauthorized when agent is assigned to inbox' do
+        allow(analysis_service).to receive(:perform)
 
         post "/api/v1/accounts/#{account.id}/inboxes/#{whatsapp_inbox.id}/csat_template/analyze",
              headers: agent.create_new_auth_token,
              params: valid_template_params,
              as: :json
 
-        expect(response).to have_http_status(:success)
+        expect(response).to have_http_status(:unauthorized)
+        expect(analysis_service).not_to have_received(:perform)
       end
     end
   end
