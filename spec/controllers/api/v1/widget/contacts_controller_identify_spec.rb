@@ -54,6 +54,23 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
       expect(contact.reload.verified_attributes).to eq('name' => 'jwt', 'email' => 'jwt', 'phone_number' => 'jwt')
     end
 
+    it 'marks the phone number the contact already stores when the token signs another email' do
+      contact.update!(identifier: 'user-1', email: 'priya@example.com', phone_number: '+919999888877')
+
+      identify(identity_token(claims.merge(email: 'priya.new@example.com')))
+
+      expect(contact.reload).to have_attributes(email: 'priya.new@example.com', phone_number: '+919999888877')
+      expect(contact.verified_attributes['phone_number']).to eq('jwt')
+    end
+
+    it 'marks the phone number the contact already stores when the token signs its email in another case' do
+      contact.update!(identifier: 'user-1', email: 'priya@example.com', phone_number: '+919999888877')
+
+      identify(identity_token(claims.merge(email: 'Priya@Example.com')))
+
+      expect(contact.reload.verified_attributes).to eq('name' => 'jwt', 'email' => 'jwt', 'phone_number' => 'jwt')
+    end
+
     it 'replaces a verified value when a later token signs another one' do
       identify(identity_token(claims))
       identify(identity_token(claims.merge(email: 'priya.new@example.com')))

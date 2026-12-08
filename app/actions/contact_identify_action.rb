@@ -139,6 +139,8 @@ class ContactIdentifyAction
   # and channels do not mark the phone numbers they supply as verified yet. Until they do, the number stays with that contact.
   def mergable_phone_contact?
     return true if kept_email.blank?
+    # The contact already holds the number, so there is no other contact to keep it for
+    return true if existing_phone_number_contact.id == @contact.id
 
     if existing_phone_number_contact.email.present? && existing_phone_number_contact.email != kept_email
       log_skipped_phone_number unless visitor_input?
