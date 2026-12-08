@@ -6,7 +6,7 @@
 class ContactIdentity::VerifiedIdentifyAction
   include UrlHelper
 
-  # Email is resolved first, because the phone rule compares the email the contact will hold.
+  # Email is resolved first, so a phone merge sees the contact that the email merge left.
   CLASHING_CLAIMS = %w[email phone_number].freeze
   LOG_PREFIX = '[VERIFIED_IDENTIFY]'.freeze
 
@@ -83,6 +83,8 @@ class ContactIdentity::VerifiedIdentifyAction
   end
 
   def resolve_clashes
+    # The phone rule compares the email the source vouched for, even when another contact keeps that email.
+    @signed_email = @claims['email']
     CLASHING_CLAIMS.each do |attribute|
       next unless @claims.key?(attribute)
 
@@ -113,10 +115,10 @@ class ContactIdentity::VerifiedIdentifyAction
   # The other contact may be a real WhatsApp or SMS contact. Channels do not mark the phone numbers
   # they supply as verified yet, so the number stays with a contact that belongs to another email.
   def holds_another_email?(other_contact)
-    email_after_request = @claims['email'] || @contact.email
-    return false if other_contact.email.blank? || email_after_request.blank?
+    own_email = @signed_email || @contact.email
+    return false if other_contact.email.blank? || own_email.blank?
 
-    other_contact.email != email_after_request
+    other_contact.email != own_email
   end
 
   # The contact that holds the identifier survives. Without one, the contact that holds the clashing value
