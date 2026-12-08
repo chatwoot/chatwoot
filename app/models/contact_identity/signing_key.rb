@@ -32,12 +32,20 @@ class ContactIdentity::SigningKey < ApplicationRecord
 
   # The key belongs to the inbox's account, so it is never set from outside
   before_validation :set_account_from_inbox, on: :create
+  validate :inbox_accepts_signed_tokens, on: :create
   validate :inbox_has_room_for_key, on: :create
 
   private
 
   def set_account_from_inbox
     self.account = inbox&.account
+  end
+
+  # Only website and API inboxes identify contacts, so a key on another inbox would never be read
+  def inbox_accepts_signed_tokens
+    return if inbox.blank? || inbox.web_widget? || inbox.api?
+
+    errors.add(:inbox, I18n.t('errors.contact_identity.signing_key.inbox_not_supported'))
   end
 
   def inbox_has_room_for_key

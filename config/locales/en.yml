@@ -202,6 +202,7 @@ en:
       invalid_token: Invalid identity token
       signing_key:
         limit_reached: 'An inbox can have at most %{limit} signing keys'
+        inbox_not_supported: 'must be a website or API inbox'
     contacts:
       import:
         failed: File is blank
