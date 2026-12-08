@@ -11,6 +11,7 @@ class ContactMergeAction
       validate_contacts
       merge_conversations
       merge_messages
+      clear_sessions_of_other_identity
       merge_contact_inboxes
       merge_contact_notes
       merge_calls
@@ -41,6 +42,17 @@ class ContactMergeAction
 
   def merge_messages
     Message.where(sender: @mergee_contact).update(sender: @base_contact)
+  end
+
+  # A verified session can read the merged contact's conversations. If the merged contact is token identified,
+  # only sessions of the contact that held its verified identifier before the merge stay verified.
+  # The base keeps its verified identifier. Without one, it takes the verified identifier of the mergee.
+  def clear_sessions_of_other_identity
+    if base_contact.identity_verified?
+      mergee_contact.clear_verified_sessions
+    elsif mergee_contact.identity_verified?
+      base_contact.clear_verified_sessions
+    end
   end
 
   def merge_contact_inboxes
