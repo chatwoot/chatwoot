@@ -34,7 +34,7 @@ class Captain::Conversation::ContactMessageTranslationService
     language = language_service.perform
     return message.content if !language_service.translatable? || Captain::Llm::MessageTranslationService.same_language?(language, target_language)
 
-    translator.translate(message.content, target_language, context: translator.recent_context(conversation, before_message: message))
+    translator.translate(message.content, target_language)
   end
 
   def translator

@@ -15,7 +15,7 @@ RSpec.describe Captain::Conversation::MessageLanguageService do
     allow(Captain::Llm::LanguageDetectionService).to receive(:new) do |text:, **|
       instance_double(
         Captain::Llm::LanguageDetectionService,
-        detect: { language: languages.fetch(text, 'en'), translatable: true, translatable_text: text },
+        detect: { language: languages.fetch(text, 'en'), translatable: true },
         failed?: false
       )
     end
@@ -111,45 +111,12 @@ RSpec.describe Captain::Conversation::MessageLanguageService do
     end
   end
 
-  it 'does not switch conversation language on a short label before a long foreign address' do
-    conversation.update!(additional_attributes: { 'conversation_language' => 'ar' })
-    contact_message('مرحبا أحتاج مساعدة في التأمين', language: 'ar')
-    address_message = contact_message("Address:\n\nÇavuşin 2.küme Mevkıı 2.küme Küme Evleri No: 38/2\n\nAvanos / NEVSEHİR")
-    allow(Captain::Llm::LanguageDetectionService).to receive(:new).and_return(
-      instance_double(
-        Captain::Llm::LanguageDetectionService,
-        detect: { language: 'en', translatable: true, translatable_text: 'Address:' },
-        failed?: false
-      )
-    )
-
-    expect(detect(address_message)).to eq('en')
-    expect(address_message.reload.source_language).to be_nil
-    expect(conversation.reload.language).to eq('ar')
-  end
-
-  it 'sets initial conversation language on a new chat with a short greeting and brand name' do
-    conversation.update!(additional_attributes: {})
-    opener = contact_message('hello from qodevault')
-    allow(Captain::Llm::LanguageDetectionService).to receive(:new).and_return(
-      instance_double(
-        Captain::Llm::LanguageDetectionService,
-        detect: { language: 'en', translatable: true, translatable_text: 'hello from' },
-        failed?: false
-      )
-    )
-
-    expect(detect(opener)).to eq('en')
-    expect(opener.reload.source_language).to eq('en')
-    expect(conversation.reload.language).to eq('en')
-  end
-
   it 'marks entity-only messages as non-translatable without changing conversation language' do
     address_message = contact_message('Atatürk Mahallesi, İstiklal Caddesi No: 45/3, Kadıköy / İstanbul')
     allow(Captain::Llm::LanguageDetectionService).to receive(:new).and_return(
       instance_double(
         Captain::Llm::LanguageDetectionService,
-        detect: { language: nil, translatable: false, translatable_text: '' },
+        detect: { language: nil, translatable: false },
         failed?: false
       )
     )

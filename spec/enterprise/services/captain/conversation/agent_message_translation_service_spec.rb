@@ -14,7 +14,7 @@ RSpec.describe Captain::Conversation::AgentMessageTranslationService do
   let(:detection) do
     instance_double(
       Captain::Llm::LanguageDetectionService,
-      detect: { language: nil, translatable: true, translatable_text: 'Hello there' },
+      detect: { language: nil, translatable: true },
       failed?: false
     )
   end
@@ -36,7 +36,7 @@ RSpec.describe Captain::Conversation::AgentMessageTranslationService do
   end
 
   it 'keys the typed text by the language it was written in' do
-    allow(detection).to receive(:detect).and_return(language: 'pt_BR', translatable: true, translatable_text: 'Hello there')
+    allow(detection).to receive(:detect).and_return(language: 'pt_BR', translatable: true)
 
     described_class.new(message: message).perform
 
@@ -59,8 +59,8 @@ RSpec.describe Captain::Conversation::AgentMessageTranslationService do
     greeting = create(:message, account: account, inbox: inbox, conversation: fresh, message_type: :template, content: 'Hello there',
                                 content_attributes: { translation_pending: true })
     allow(detection).to receive(:detect).and_return(
-      { language: 'es', translatable: true, translatable_text: 'Hola' },
-      { language: nil, translatable: true, translatable_text: 'Hello there' }
+      { language: 'es', translatable: true },
+      { language: nil, translatable: true }
     )
     allow(llm_service).to receive(:perform).and_return(message: 'Hola')
 
@@ -76,8 +76,8 @@ RSpec.describe Captain::Conversation::AgentMessageTranslationService do
                      content_attributes: { source_language: 'de' })
     switched = create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :incoming, content: 'Hallo')
     allow(detection).to receive(:detect).and_return(
-      { language: 'de', translatable: true, translatable_text: 'Hallo' },
-      { language: nil, translatable: true, translatable_text: 'Hello there' }
+      { language: 'de', translatable: true },
+      { language: nil, translatable: true }
     )
     allow(llm_service).to receive(:perform).and_return(message: 'Guten Tag')
 
@@ -110,7 +110,7 @@ RSpec.describe Captain::Conversation::AgentMessageTranslationService do
   end
 
   it 'sends a reply already written in the contact language without calling the translator' do
-    allow(detection).to receive(:detect).and_return(language: 'fr', translatable: true, translatable_text: 'Hello there')
+    allow(detection).to receive(:detect).and_return(language: 'fr', translatable: true)
 
     described_class.new(message: message).perform
 
@@ -124,7 +124,7 @@ RSpec.describe Captain::Conversation::AgentMessageTranslationService do
       :message, account: account, inbox: inbox, conversation: conversation, message_type: :outgoing, sender: user,
                 content: 'IKAMET SIGORTA ARACILIK HIZMETLERI LIMITED SIRKET', content_attributes: { translation_pending: true }
     )
-    allow(detection).to receive(:detect).and_return(language: nil, translatable: false, translatable_text: '')
+    allow(detection).to receive(:detect).and_return(language: nil, translatable: false)
 
     described_class.new(message: company_reply).perform
 
@@ -197,7 +197,7 @@ RSpec.describe Captain::Conversation::AgentMessageTranslationService do
 
   it 'flags a reply the translator hands back unchanged although it is in another language' do
     allow(llm_service).to receive(:perform).and_return(message: 'Hello there')
-    allow(detection).to receive(:detect).and_return(language: 'en', translatable: true, translatable_text: 'Hello there')
+    allow(detection).to receive(:detect).and_return(language: 'en', translatable: true)
 
     described_class.new(message: message).perform
 

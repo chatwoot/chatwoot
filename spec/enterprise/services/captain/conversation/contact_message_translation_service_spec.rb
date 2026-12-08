@@ -9,7 +9,7 @@ RSpec.describe Captain::Conversation::ContactMessageTranslationService do
   let(:detection) do
     instance_double(
       Captain::Llm::LanguageDetectionService,
-      detect: { language: 'fr', translatable: true, translatable_text: 'Bonjour' },
+      detect: { language: 'fr', translatable: true },
       failed?: false
     )
   end
@@ -31,7 +31,7 @@ RSpec.describe Captain::Conversation::ContactMessageTranslationService do
   end
 
   it 'keeps the text of a message already in the target language without calling the translator' do
-    allow(detection).to receive(:detect).and_return(language: 'en', translatable: true, translatable_text: 'Bonjour')
+    allow(detection).to receive(:detect).and_return(language: 'en', translatable: true)
 
     described_class.new(message: message, target_language: 'en').perform
 
@@ -40,7 +40,7 @@ RSpec.describe Captain::Conversation::ContactMessageTranslationService do
   end
 
   it 'keeps an entity-only message verbatim without calling the translator' do
-    allow(detection).to receive(:detect).and_return(language: nil, translatable: false, translatable_text: '')
+    allow(detection).to receive(:detect).and_return(language: nil, translatable: false)
 
     described_class.new(message: message, target_language: 'en').perform
 

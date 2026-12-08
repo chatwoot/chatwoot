@@ -48,7 +48,7 @@ RSpec.describe Captain::Llm::LanguageDetectionService do
       }
     )
 
-    expect(service.detect).to eq(language: nil, translatable: false, translatable_text: '')
+    expect(service.detect).to eq(language: nil, translatable: false)
   end
 
   it 'keeps short ambiguous prose translatable even when language is und' do
@@ -56,17 +56,7 @@ RSpec.describe Captain::Llm::LanguageDetectionService do
       message: { 'verbatim_entities' => [], 'translatable_text' => 'No', 'language' => 'und' }
     )
 
-    expect(service.detect).to eq(language: nil, translatable: true, translatable_text: 'No')
-  end
-
-  it 'includes recent conversation context when provided' do
-    contextual = described_class.new(account: account, text: 'IKAMET SIGORTA', context: 'Agent: Pay 2000 TL to')
-    expect(contextual).to receive(:make_api_call) do |args|
-      expect(args[:messages][1][:content]).to include('Agent: Pay 2000 TL to', 'IKAMET SIGORTA')
-      { message: { 'verbatim_entities' => ['IKAMET SIGORTA'], 'translatable_text' => '', 'language' => 'und' } }
-    end
-
-    contextual.detect
+    expect(service.detect).to eq(language: nil, translatable: true)
   end
 
   it 'truncates very long messages before sending them for language detection' do

@@ -1,33 +1,20 @@
 class Captain::Conversation::TranslatorService
-  CONTEXT_MESSAGES = 3
-  CONTEXT_MESSAGE_LIMIT = 200
-
   pattr_initialize [:account!, { conversation_display_id: nil }]
 
   def provider
     account.translation_service
   end
 
-  def translate(text, target_language, context: nil)
-    google? ? translate_with_google(text, target_language) : translate_with_captain(text, target_language, context: context)
+  def translate(text, target_language)
+    google? ? translate_with_google(text, target_language) : translate_with_captain(text, target_language)
   end
 
-  def language(text, context: nil)
-    detect(text, context: context)[:language]
+  def language(text)
+    detect(text)[:language]
   end
 
-  def detect(text, context: nil)
-    google? ? detect_with_google(text) : detect_with_captain(text, context: context)
-  end
-
-  def recent_context(conversation, before_message: nil)
-    scope = conversation.messages.where(message_type: %i[incoming outgoing], private: false)
-                        .where(content_type: %w[text incoming_email]).where.not(content: [nil, ''])
-    scope = scope.where(id: ...before_message.id) if before_message
-    rows = scope.reorder(id: :desc).limit(CONTEXT_MESSAGES).reverse
-    return if rows.empty?
-
-    rows.map { |msg| "#{msg.incoming? ? 'Contact' : 'Agent'}: #{msg.content.to_s.truncate(CONTEXT_MESSAGE_LIMIT)}" }.join("\n")
+  def detect(text)
+    google? ? detect_with_google(text) : detect_with_captain(text)
   end
 
   # True once a call to the provider has failed. A blank language alone can also mean the text was too short to tell.
@@ -41,17 +28,16 @@ class Captain::Conversation::TranslatorService
     provider == 'google_translate'
   end
 
-  def translate_with_captain(text, target_language, context: nil)
+  def translate_with_captain(text, target_language)
     response = Captain::Llm::MessageTranslationService.new(
-      account: account, text: text, target_language: target_language,
-      conversation_display_id: conversation_display_id, context: context
+      account: account, text: text, target_language: target_language, conversation_display_id: conversation_display_id
     ).perform
     response[:message].presence
   end
 
-  def detect_with_captain(text, context: nil)
+  def detect_with_captain(text)
     detection = Captain::Llm::LanguageDetectionService.new(
-      account: account, text: text, conversation_display_id: conversation_display_id, context: context
+      account: account, text: text, conversation_display_id: conversation_display_id
     )
     result = detection.detect
     @failed = true if detection.failed?
@@ -63,8 +49,7 @@ class Captain::Conversation::TranslatorService
   end
 
   def detect_with_google(text)
-    language = with_google_fallback('language detection') { google.detect(text) }
-    { language: language, translatable: true, translatable_text: nil }
+    { language: with_google_fallback('language detection') { google.detect(text) }, translatable: true }
   end
 
   # A failed Google call leaves the text untranslated instead of stopping the job that sends the reply.

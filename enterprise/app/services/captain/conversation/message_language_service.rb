@@ -12,15 +12,12 @@ class Captain::Conversation::MessageLanguageService
   def perform
     return message.source_language if message.source_language.present?
 
-    context = translator.recent_context(conversation, before_message: message)
-    @detection = translator.detect(message.content, context: context)
+    @detection = translator.detect(message.content)
     language = @detection[:language]
     return if language.blank?
 
-    if persist_source_language?
-      message.with_lock { message.update!(source_language: language) }
-      update_conversation_language(language)
-    end
+    message.with_lock { message.update!(source_language: language) }
+    update_conversation_language(language)
     language
   end
 
@@ -29,16 +26,6 @@ class Captain::Conversation::MessageLanguageService
   end
 
   private
-
-  # For an already-established conversation, avoid persisting a 1-2 word prose label (e.g. "Address:" before a long
-  # foreign address) as source_language, because later runs only see message.content and would miscount the entity words
-  # as >= MIN_WORDS. New conversations still accept short greeting + brand/name openers (e.g. "hello from qodevault").
-  def persist_source_language?
-    prose = @detection[:translatable_text]
-    return true if prose.nil? || conversation.language.blank?
-
-    word_count(prose) >= MIN_WORDS || word_count(message.content) < MIN_WORDS
-  end
 
   def translator
     @translator ||= Captain::Conversation::TranslatorService.new(
@@ -65,15 +52,9 @@ class Captain::Conversation::MessageLanguageService
   def recent_language(detected)
     detected.each_with_index do |recent_message, index|
       language = recent_message.source_language
-      return language if word_count(text_for_word_count(recent_message)) >= MIN_WORDS || language == detected[index + 1]&.source_language
+      return language if word_count(recent_message.content) >= MIN_WORDS || language == detected[index + 1]&.source_language
     end
     detected.first.source_language if conversation.language.blank?
-  end
-
-  def text_for_word_count(recent_message)
-    return @detection[:translatable_text] if recent_message.id == message.id && @detection&.dig(:translatable_text).present?
-
-    recent_message.content
   end
 
   def word_count(text)

@@ -38,14 +38,4 @@ RSpec.describe Captain::Llm::MessageTranslationService do
 
     service.perform
   end
-
-  it 'includes recent conversation context when provided' do
-    contextual = described_class.new(account: account, text: 'No', target_language: 'ar', context: 'Contact: Do I need to print it?')
-    expect(contextual).to receive(:make_api_call) do |args|
-      expect(args[:messages][1][:content]).to include('Contact: Do I need to print it?', 'No')
-      { message: { 'verbatim_spans' => [], 'translation' => 'لا' } }
-    end
-
-    expect(contextual.perform).to include(message: 'لا')
-  end
 end
