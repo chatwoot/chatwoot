@@ -5,7 +5,7 @@ module Enterprise::Concerns::AccountUser
     belongs_to :custom_role, optional: true
     belongs_to :agent_capacity_policy, optional: true
 
-    validate :custom_role_belongs_to_account, if: :will_save_change_to_custom_role_id?
+    validate :custom_role_belongs_to_account, if: -> { will_save_change_to_custom_role_id? || will_save_change_to_account_id? }
   end
 
   private

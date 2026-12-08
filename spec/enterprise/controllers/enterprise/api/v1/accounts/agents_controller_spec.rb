@@ -60,6 +60,16 @@ RSpec.describe 'Enterprise Agents API', type: :request do
         expect(response).to have_http_status(:not_found)
         expect(other_agent.account_users.first.reload.custom_role_id).to be_nil
       end
+
+      it 'returns not found for a list of custom role ids without updating the agent' do
+        put "/api/v1/accounts/#{account.id}/agents/#{other_agent.id}",
+            headers: admin.create_new_auth_token,
+            params: { name: 'Updated Name', custom_role_id: [custom_role.id] },
+            as: :json
+
+        expect(response).to have_http_status(:not_found)
+        expect(other_agent.reload.name).not_to eq('Updated Name')
+      end
     end
 
     context 'when the custom_roles feature is disabled' do
@@ -76,6 +86,14 @@ RSpec.describe 'Enterprise Agents API', type: :request do
         put "/api/v1/accounts/#{account.id}/agents/#{other_agent.id}",
             headers: admin.create_new_auth_token, params: { custom_role_id: nil }, as: :json
         expect(other_agent.account_users.first.reload.custom_role_id).to be_nil
+      end
+
+      it 'ignores a custom role id from another account' do
+        put "/api/v1/accounts/#{account.id}/agents/#{other_agent.id}",
+            headers: admin.create_new_auth_token, params: { custom_role_id: create(:custom_role).id }, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(other_agent.account_users.first.reload.custom_role_id).to eq(custom_role.id)
       end
     end
   end

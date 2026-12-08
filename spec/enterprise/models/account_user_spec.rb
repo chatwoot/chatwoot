@@ -35,6 +35,13 @@ RSpec.describe AccountUser, type: :model do
       expect(account_user.errors[:custom_role]).to be_present
     end
 
+    it 'rejects moving a membership with a custom role to another account' do
+      account_user.update!(custom_role: create(:custom_role, account: account))
+      account_user.account = create(:account)
+
+      expect(account_user).not_to be_valid
+    end
+
     it 'rejects a custom role id that does not exist' do
       account_user.custom_role_id = 0
 
