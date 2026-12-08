@@ -4,7 +4,6 @@ import { useI18n } from 'vue-i18n';
 import Accordion from 'dashboard/components-next/Accordion/Accordion.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
-import Editor from 'dashboard/components-next/Editor/Editor.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import InlineInput from 'dashboard/components-next/inline-input/InlineInput.vue';
@@ -13,6 +12,7 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import TabBar from 'dashboard/components-next/tabbar/TabBar.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import AddNewRulesInput from 'dashboard/components-next/captain/assistant/AddNewRulesInput.vue';
+import PlaygroundTemporaryScenarioForm from './PlaygroundTemporaryScenarioForm.vue';
 
 const props = defineProps({
   session: { type: Object, required: true },
@@ -245,56 +245,17 @@ const selectTab = tab => {
                 />
               </div>
             </div>
-            <div
+            <PlaygroundTemporaryScenarioForm
               v-if="!isTemporaryScenarioCollapsed(scenario)"
               :id="`temporary-scenario-${scenario.clientId}`"
-              class="flex flex-col gap-3 border-t border-n-weak p-4"
-            >
-              <TextArea
-                v-model="scenario.description"
-                :max-length="500"
-                show-character-count
-                :label="
-                  t(
-                    'CAPTAIN.ASSISTANTS.SCENARIOS.ADD.NEW.FORM.DESCRIPTION.LABEL'
-                  )
-                "
-              />
-              <Editor
-                v-model="scenario.instruction"
-                :label="
-                  t(
-                    'CAPTAIN.ASSISTANTS.SCENARIOS.ADD.NEW.FORM.INSTRUCTION.LABEL'
-                  )
-                "
-                :show-character-count="false"
-                enable-captain-tools
-              />
-              <div
-                class="flex flex-wrap items-center justify-between gap-3 border-t border-n-weak pt-3"
-              >
-                <Button
-                  v-if="session.isAdmin"
-                  :label="
-                    t('CAPTAIN.PLAYGROUND.SETUP.SCENARIOS.ADD_PERMANENTLY')
-                  "
-                  variant="outline"
-                  color="slate"
-                  size="sm"
-                  class="!-outline-offset-1"
-                  :disabled="!session.scenarioIsValid(scenario)"
-                  :is-loading="scenario.isSaving"
-                  @click="session.saveTemporaryScenario(scenario)"
-                />
-                <span v-else />
-                <label
-                  class="flex cursor-pointer items-center gap-2 text-xs font-medium text-n-slate-12"
-                >
-                  {{ t('CAPTAIN.PLAYGROUND.SETUP.INCLUDE_IN_TEST') }}
-                  <Checkbox v-model="scenario.included" />
-                </label>
-              </div>
-            </div>
+              v-model:description="scenario.description"
+              v-model:instruction="scenario.instruction"
+              v-model:included="scenario.included"
+              :show-save="session.isAdmin"
+              :can-save="session.scenarioIsValid(scenario)"
+              :is-saving="scenario.isSaving"
+              @save="session.saveTemporaryScenario(scenario)"
+            />
           </div>
 
           <Accordion :title="savedScenarioTitle" class="bg-n-solid-1">

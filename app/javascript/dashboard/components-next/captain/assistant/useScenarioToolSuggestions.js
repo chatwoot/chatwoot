@@ -93,9 +93,11 @@ export function useScenarioToolSuggestions(instruction) {
     );
   };
 
+  // A v-model passed from a parent shows the new text only after the parent re-renders, so keep the computed text.
   const removeSuggestion = toolId => {
-    instruction.value = revertToolSuggestion(instruction.value, toolId);
-    reviewedInstruction = instruction.value;
+    const revertedInstruction = revertToolSuggestion(instruction.value, toolId);
+    instruction.value = revertedInstruction;
+    reviewedInstruction = revertedInstruction;
     keepSuggestion(toolId);
   };
 
