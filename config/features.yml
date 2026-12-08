@@ -333,3 +333,8 @@
   display_name: Sort conversations by last message
   enabled: true
   column: feature_flags_ext_1
+- name: signed_identity
+  display_name: Signed identity
+  enabled: false
+  chatwoot_internal: true
+  column: feature_flags_ext_1

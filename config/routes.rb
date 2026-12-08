@@ -384,6 +384,8 @@ Rails.application.routes.draw do
               resource :whatsapp_call_hours, only: [:show, :update], controller: 'inboxes/whatsapp_call_hours'
             end
 
+            resources :signing_keys, only: [:index, :create, :destroy], controller: 'inboxes/signing_keys'
+
             resource :csat_template, only: [:show, :create], controller: 'inbox_csat_templates' do
               post :analyze, on: :collection
             end
