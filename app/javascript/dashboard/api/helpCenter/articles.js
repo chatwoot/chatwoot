@@ -52,6 +52,24 @@ class ArticlesAPI extends PortalsAPI {
     return axios.get(`${this.url}/${portalSlug}/articles/${id}/preview_token`);
   }
 
+  getVersions({ portalSlug, articleId }) {
+    return axios.get(
+      `${this.url}/${portalSlug}/articles/${articleId}/versions`
+    );
+  }
+
+  getVersion({ portalSlug, articleId, versionId }) {
+    return axios.get(
+      `${this.url}/${portalSlug}/articles/${articleId}/versions/${versionId}`
+    );
+  }
+
+  restoreVersion({ portalSlug, articleId, versionId }) {
+    return axios.post(
+      `${this.url}/${portalSlug}/articles/${articleId}/versions/${versionId}/restore`
+    );
+  }
+
   updateArticle({ portalSlug, articleId, articleObj }) {
     return axios.patch(
       `${this.url}/${portalSlug}/articles/${articleId}`,

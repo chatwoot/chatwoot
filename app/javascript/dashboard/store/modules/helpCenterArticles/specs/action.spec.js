@@ -245,6 +245,36 @@ describe('#actions', () => {
     });
   });
 
+  describe('#restoreVersion', () => {
+    it('commits the article returned by the API', async () => {
+      axios.post.mockResolvedValue({
+        data: { payload: { id: 1, draft_content: '30 days' } },
+      });
+      const articleId = await actions.restoreVersion(
+        { commit },
+        { portalSlug: 'room-rental', articleId: 1, versionId: 5 }
+      );
+      expect(articleId).toBe(1);
+      expect(axios.post).toHaveBeenCalledWith(
+        '/api/v1/portals/room-rental/articles/1/versions/5/restore'
+      );
+      expect(commit.mock.calls).toEqual([
+        [types.default.UPDATE_ARTICLE, { id: 1, draftContent: '30 days' }],
+      ]);
+    });
+
+    it('throws and commits nothing if the API fails', async () => {
+      axios.post.mockRejectedValue({ message: 'Not found' });
+      await expect(
+        actions.restoreVersion(
+          { commit },
+          { portalSlug: 'room-rental', articleId: 1, versionId: 5 }
+        )
+      ).rejects.toThrow(Error);
+      expect(commit.mock.calls).toEqual([]);
+    });
+  });
+
   describe('#delete', () => {
     it('sends correct actions if API is success', async () => {
       axios.delete.mockResolvedValue({ data: articleList[0] });

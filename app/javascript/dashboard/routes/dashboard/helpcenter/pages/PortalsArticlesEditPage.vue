@@ -191,6 +191,25 @@ const loadLatestVersion = async () => {
   hasNewerVersion.value = false;
 };
 
+const restoreVersion = async versionId => {
+  try {
+    await store.dispatch('articles/restoreVersion', {
+      portalSlug: portalSlug.value,
+      articleId: articleSlug.value,
+      versionId,
+    });
+    articleEditorRef.value.syncLocalState();
+    useAlert(
+      t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.RESTORE_SUCCESS')
+    );
+  } catch (error) {
+    useAlert(
+      error?.message ||
+        t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.RESTORE_ERROR')
+    );
+  }
+};
+
 useEventListener(document, 'visibilitychange', checkForNewerVersion);
 useEmitter(BUS_EVENTS.WEBSOCKET_RECONNECT, checkForNewerVersion);
 
@@ -240,5 +259,6 @@ watch([articleSlug, portalSlug], fetchArticleDetails, { immediate: true });
     @preview-article="previewArticle"
     @go-back="goBackToArticles"
     @reload-article="loadLatestVersion"
+    @restore-version="restoreVersion"
   />
 </template>

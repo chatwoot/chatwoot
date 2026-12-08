@@ -137,6 +137,21 @@ export const actions = {
       draft_content: null,
     }),
 
+  // Loads an older version into the draft; the live article is unchanged.
+  restoreVersion: async ({ commit }, { portalSlug, articleId, versionId }) => {
+    try {
+      const { data } = await articlesAPI.restoreVersion({
+        portalSlug,
+        articleId,
+        versionId,
+      });
+      commit(types.UPDATE_ARTICLE, camelcaseKeys(data.payload));
+      return articleId;
+    } catch (error) {
+      return throwErrorMessage(error);
+    }
+  },
+
   delete: async ({ commit }, { portalSlug, articleId }) => {
     commit(types.UPDATE_ARTICLE_FLAG, {
       uiFlags: {

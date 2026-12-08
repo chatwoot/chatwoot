@@ -12,6 +12,7 @@ import FullEditor from 'dashboard/components/widgets/WootWriter/FullEditor.vue';
 import ArticleEditorHeader from 'dashboard/components-next/HelpCenter/Pages/ArticleEditorPage/ArticleEditorHeader.vue';
 import ArticleEditorControls from 'dashboard/components-next/HelpCenter/Pages/ArticleEditorPage/ArticleEditorControls.vue';
 import ArticleDiffPanel from 'dashboard/components-next/HelpCenter/Pages/ArticleEditorPage/ArticleDiffPanel.vue';
+import ArticleVersionHistoryPanel from 'dashboard/components-next/HelpCenter/Pages/ArticleEditorPage/ArticleVersionHistoryPanel.vue';
 
 const props = defineProps({
   article: {
@@ -40,6 +41,7 @@ const emit = defineEmits([
   'previewArticle',
   'createArticle',
   'reloadArticle',
+  'restoreVersion',
 ]);
 
 const { t } = useI18n();
@@ -61,6 +63,7 @@ const localTitle = ref(effectiveTitle());
 const localContent = ref(effectiveContent());
 
 const diffPanelRef = ref(null);
+const historyPanelRef = ref(null);
 const editorRef = useTemplateRef('editorRef');
 
 const hasPendingUploads = () => !!editorRef.value?.hasPendingUploads();
@@ -199,6 +202,13 @@ const reloadArticle = () => {
   emit('reloadArticle');
 };
 
+// Drop the queued save first, or it would land after the restore and overwrite the restored draft.
+const restoreVersion = versionId => {
+  cancelSave();
+  historyPanelRef.value?.close();
+  emit('restoreVersion', versionId);
+};
+
 const handleCreateArticle = event => {
   if (!isNewArticle.value) return;
   const title = event?.target?.value || '';
@@ -230,9 +240,15 @@ defineExpose({ syncLocalState });
         @go-back="onClickGoBack"
         @preview-article="previewArticle"
         @show-diff="diffPanelRef?.open()"
+        @show-history="historyPanelRef?.open()"
         @reload-article="reloadArticle"
       />
       <ArticleDiffPanel ref="diffPanelRef" :article="article" />
+      <ArticleVersionHistoryPanel
+        ref="historyPanelRef"
+        :article="article"
+        @restore="restoreVersion"
+      />
     </template>
     <template #content>
       <div class="flex flex-col gap-3 pl-4 mb-3 rtl:pr-3 rtl:pl-0">

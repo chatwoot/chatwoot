@@ -58,6 +58,7 @@ const emit = defineEmits([
   'goBack',
   'previewArticle',
   'showDiff',
+  'showHistory',
   'reloadArticle',
 ]);
 
@@ -318,6 +319,18 @@ const onDraftFailed = error => {
         {{ statusText }}
       </span>
       <div class="relative flex items-center gap-2 shrink-0">
+        <Button
+          v-tooltip.bottom="
+            t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.TITLE')
+          "
+          :aria-label="t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.TITLE')"
+          icon="i-lucide-history"
+          color="slate"
+          variant="ghost"
+          size="sm"
+          :disabled="!articleId"
+          @click="emit('showHistory')"
+        />
         <Button
           :label="t('HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.PREVIEW')"
           color="slate"
