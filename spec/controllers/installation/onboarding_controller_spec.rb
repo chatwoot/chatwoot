@@ -20,6 +20,16 @@ RSpec.describe 'Installation::Onboarding API', type: :request do
         Redis::Alfred.delete(Redis::Alfred::CHATWOOT_INSTALLATION_ONBOARDING)
       end
     end
+
+    context 'when CHATWOOT_INSTALLATION_ONBOARDING redis key is set and users exist' do
+      it 'redirects back and clears the redis key' do
+        create(:user)
+        Redis::Alfred.set(Redis::Alfred::CHATWOOT_INSTALLATION_ONBOARDING, true)
+        get '/installation/onboarding'
+        expect(response).to redirect_to('/')
+        expect(Redis::Alfred.get(Redis::Alfred::CHATWOOT_INSTALLATION_ONBOARDING)).to be_nil
+      end
+    end
   end
 
   describe 'POST /installation/onboarding' do
@@ -50,6 +60,16 @@ RSpec.describe 'Installation::Onboarding API', type: :request do
       it 'will call register instance when checkboxes are checked' do
         post '/installation/onboarding', params: { user: {}, subscribe_to_updates: 1 }
         expect(ChatwootHub).to have_received(:register_instance)
+      end
+    end
+
+    context 'when users already exist' do
+      it 'does not create an account or user and clears the redis key' do
+        create(:user)
+        post '/installation/onboarding', params: { user: { name: 'Admin', company: 'Acme', email: 'admin@example.com' }, password: 'Password1!' }
+        expect(response).to redirect_to('/')
+        expect(AccountBuilder).not_to have_received(:new)
+        expect(Redis::Alfred.get(Redis::Alfred::CHATWOOT_INSTALLATION_ONBOARDING)).to be_nil
       end
     end
 
