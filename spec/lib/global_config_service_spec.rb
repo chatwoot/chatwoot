@@ -67,6 +67,20 @@ describe GlobalConfigService do
         expect(described_class.load('EMPTY_VALUE_CONFIG', nil)).to be_nil
       end
 
+      it 'refreshes a cached blank for an existing setting while keeping other settings cached' do
+        config_key = 'CACHED_BLANK_CONFIG'
+        create(:installation_config, name: config_key, value: 'configured')
+        GlobalConfig.get_value('ENABLE_ACCOUNT_SIGNUP')
+        cache_key = "#{GlobalConfig::VERSION}:#{GlobalConfig::KEY_PREFIX}:#{config_key}"
+        Redis::Alfred.set(cache_key, { value: nil }.to_json)
+
+        expect(described_class.load(config_key, 'default')).to eq('configured')
+        expect(GlobalConfig.get_value(config_key)).to eq('configured')
+
+        expect(InstallationConfig).not_to receive(:find_by)
+        GlobalConfig.get_value('ENABLE_ACCOUNT_SIGNUP')
+      end
+
       it 'clears the stale cached blank when creating the config' do
         GlobalConfig.get('NEW_CONFIG')
 
