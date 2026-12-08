@@ -24,6 +24,17 @@ describe ConversationFinder do
   end
 
   describe '#perform' do
+    context 'with the payload of a list page' do
+      let(:params) { { status: 'open', assignee_type: 'all' } }
+
+      it 'preloads the account users that the assignee payload reads' do
+        assignees = conversation_finder.perform[:conversations].filter_map(&:assignee)
+
+        expect(assignees).to be_present
+        expect(assignees.map { |assignee| assignee.association(:account_users).loaded? }).to all(be true)
+      end
+    end
+
     context 'with status' do
       let(:params) { { status: 'open', assignee_type: 'me' } }
 
