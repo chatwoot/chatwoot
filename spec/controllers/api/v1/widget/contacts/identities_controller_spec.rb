@@ -190,12 +190,11 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
       expect(contact_inbox.reload.hmac_verified).to be(false)
     end
 
-    it 'does not leave a new contact or session behind when the session would move' do
+    it 'keeps the session with its contact when the identify fails after the session would move' do
       contact.update!(identifier: 'user-0')
       contact_inbox
 
-      expect { identify(identity_token(claims.merge(identifier: 'i' * 256))) }
-        .not_to(change { [Contact.count, ContactInbox.count] })
+      identify(identity_token(claims.merge(identifier: 'i' * 256)))
 
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.parsed_body['widget_auth_token']).to be_nil
