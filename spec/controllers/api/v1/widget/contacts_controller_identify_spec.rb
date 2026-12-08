@@ -13,6 +13,10 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
     JWT.encode(claims, secret, algorithm)
   end
 
+  def verified_attribute_names(contact)
+    Contact::VERIFIABLE_ATTRIBUTES.select { |attribute| contact.attribute_verified?(attribute) }
+  end
+
   def identify(token, widget_token: self.widget_token)
     post '/api/v1/widget/contact/identify',
          params: { website_token: web_widget.website_token, identity_token: token },
@@ -27,7 +31,7 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
       expect(response).to have_http_status(:success)
       expect(response.parsed_body['id']).to eq(contact.id)
       expect(contact.reload).to have_attributes(identifier: 'user-1', name: 'Priya', email: 'priya@example.com', phone_number: '+919999888877')
-      expect(contact.verified_attributes).to eq('name' => 'jwt', 'email' => 'jwt', 'phone_number' => 'jwt')
+      expect(verified_attribute_names(contact)).to contain_exactly('name', 'email', 'phone_number')
     end
 
     it 'marks the session as verified' do
@@ -42,7 +46,7 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
       identify(identity_token(claims.merge(custom_attributes: { plan: 'pro' })))
 
       expect(contact.reload.custom_attributes).to eq('plan' => 'pro', 'seats' => 3)
-      expect(contact.verified_attributes.keys).to contain_exactly('name', 'email', 'phone_number')
+      expect(verified_attribute_names(contact)).to contain_exactly('name', 'email', 'phone_number')
     end
 
     it 'marks a value the contact already stores' do
@@ -51,7 +55,7 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
       identify(identity_token(claims))
 
       expect(response).to have_http_status(:success)
-      expect(contact.reload.verified_attributes).to eq('name' => 'jwt', 'email' => 'jwt', 'phone_number' => 'jwt')
+      expect(verified_attribute_names(contact.reload)).to contain_exactly('name', 'email', 'phone_number')
     end
 
     it 'marks the phone number the contact already stores when the token signs another email' do
@@ -60,7 +64,7 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
       identify(identity_token(claims.merge(email: 'priya.new@example.com')))
 
       expect(contact.reload).to have_attributes(email: 'priya.new@example.com', phone_number: '+919999888877')
-      expect(contact.verified_attributes['phone_number']).to eq('jwt')
+      expect(contact.attribute_verified?(:phone_number)).to be(true)
     end
 
     it 'marks the phone number the contact already stores when the token signs its email in another case' do
@@ -68,7 +72,7 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
 
       identify(identity_token(claims.merge(email: 'Priya@Example.com')))
 
-      expect(contact.reload.verified_attributes).to eq('name' => 'jwt', 'email' => 'jwt', 'phone_number' => 'jwt')
+      expect(verified_attribute_names(contact.reload)).to contain_exactly('name', 'email', 'phone_number')
     end
 
     it 'replaces a verified value when a later token signs another one' do
@@ -76,7 +80,7 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
       identify(identity_token(claims.merge(email: 'priya.new@example.com')))
 
       expect(contact.reload.email).to eq('priya.new@example.com')
-      expect(contact.verified_attributes['email']).to eq('jwt')
+      expect(contact.attribute_verified?(:email)).to be(true)
     end
 
     it 'drops claims of the wrong type' do
@@ -84,7 +88,7 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
 
       expect(response).to have_http_status(:success)
       expect(contact.reload.identifier).to eq('user-1')
-      expect(contact.verified_attributes.keys).to contain_exactly('email', 'phone_number')
+      expect(verified_attribute_names(contact)).to contain_exactly('email', 'phone_number')
     end
 
     it 'accepts a token that has not expired' do
@@ -114,7 +118,7 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
 
       expect(response).to have_http_status(:success)
       expect(contact.reload).to have_attributes(name: 'Priya', email: 'priya@example.com')
-      expect(%w[name email phone_number].map { |attribute| contact.attribute_verified?(attribute) }).to all(be(true))
+      expect(verified_attribute_names(contact)).to contain_exactly('name', 'email', 'phone_number')
     end
   end
 
@@ -195,7 +199,7 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
 
       expect(response.parsed_body['id']).to eq(email_contact.id)
       expect(email_contact.reload).to have_attributes(identifier: 'user-1', email: 'priya@example.com')
-      expect(email_contact.verified_attributes['email']).to eq('jwt')
+      expect(email_contact.attribute_verified?(:email)).to be(true)
     end
 
     it 'takes the email from an identified contact whose email is not verified' do
@@ -206,7 +210,7 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
 
       expect(response).to have_http_status(:success)
       expect(contact.reload.email).to eq('priya@example.com')
-      expect(contact.verified_attributes['email']).to eq('jwt')
+      expect(contact.attribute_verified?(:email)).to be(true)
       expect(other_contact.reload).to have_attributes(identifier: 'user-9', email: nil)
       expect(Rails.logger).to have_received(:info).with(/Moved email from contact #{other_contact.id} to contact #{contact.id}/)
       expect(Rails.logger).not_to have_received(:info).with(/priya@example.com/)
@@ -230,7 +234,7 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
 
       expect(response).to have_http_status(:success)
       expect(contact.reload).to have_attributes(identifier: 'user-1', email: 'priya@example.com', phone_number: nil)
-      expect(contact.verified_attributes.keys).to contain_exactly('name', 'email')
+      expect(verified_attribute_names(contact)).to contain_exactly('name', 'email')
       expect(phone_contact.reload).to have_attributes(phone_number: '+919999888877', email: 'someone.else@example.com')
       expect(Rails.logger).to have_received(:info)
         .with(/Skipped verified phone_number of contact #{contact.id}: contact #{phone_contact.id} holds it with another email/)
@@ -246,7 +250,7 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
 
       expect(response).to have_http_status(:success)
       expect(contact.reload).to have_attributes(identifier: 'user-1', name: 'Priya', email: nil)
-      expect(contact.verified_attributes.keys).to contain_exactly('name', 'phone_number')
+      expect(verified_attribute_names(contact)).to contain_exactly('name', 'phone_number')
       expect(other_contact.reload.email).to eq('priya@example.com')
       expect(Rails.logger).to have_received(:info).with(/Skipped verified email of contact #{contact.id}.*contact #{other_contact.id}/)
     end
