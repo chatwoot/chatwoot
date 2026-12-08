@@ -138,6 +138,22 @@ RSpec.describe '/api/v1/widget/conversations/toggle_typing', type: :request do
       expect(identified_contact.reload.conversations).to be_empty
     end
 
+    it 'keeps a token identified contact when the pre-chat phone number belongs to another contact' do
+      contact.assign_verified_attributes({ identifier: 'customer-1' }, source: 'jwt')
+      contact.save!
+      phone_contact = create(:contact, account: account, phone_number: '+919745313456')
+
+      post '/api/v1/widget/conversations',
+           headers: { 'X-Auth-Token' => token },
+           params: conversation_params,
+           as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(account.conversations.find_by(display_id: response.parsed_body['id']).contact_id).to eq contact.id
+      expect(contact.reload).to have_attributes(identifier: 'customer-1', phone_number: nil)
+      expect(phone_contact.reload.conversations).to be_empty
+    end
+
     it 'does not update the name if the contact already exist' do
       existing_contact = create(:contact, account: account, email: 'contact-email@chatwoot.com')
 
