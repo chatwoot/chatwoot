@@ -1281,7 +1281,7 @@
             "LABEL": "Identifier hash",
             "DESCRIPTION": "Your server hashes the user identifier with a secret key (HMAC)."
           },
-          "HMAC_DEPRECATED": "HMAC will be deprecated in a future version. Use signed tokens for new setups."
+          "HMAC_DEPRECATED": "HMAC will be deprecated in a future version. Signed tokens are more secure, so use them for new setups."
         },
         "ROTATE": {
           "BUTTON": "Rotate key",
