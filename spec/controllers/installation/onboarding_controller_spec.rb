@@ -66,7 +66,7 @@ RSpec.describe 'Installation::Onboarding API', type: :request do
     context 'when users already exist' do
       it 'does not create an account or user and clears the redis key' do
         create(:user)
-        post '/installation/onboarding', params: { user: { name: 'Admin', company: 'Acme', email: 'admin@example.com' }, password: 'Password1!' }
+        post '/installation/onboarding', params: { user: { name: 'Admin', company: 'Acme', email: 'admin@example.com', password: 'Password1!' } }
         expect(response).to redirect_to('/')
         expect(AccountBuilder).not_to have_received(:new)
         expect(Redis::Alfred.get(Redis::Alfred::CHATWOOT_INSTALLATION_ONBOARDING)).to be_nil
