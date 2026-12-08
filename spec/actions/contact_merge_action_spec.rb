@@ -136,6 +136,50 @@ describe ContactMergeAction do
         expect(base_contact.reload.phone_number).to eq('+12212345')
         expect(base_contact.attribute_verified?(:phone_number)).to be(false)
       end
+
+      context 'when the contacts have verified sessions' do
+        let(:inbox) { create(:inbox, account: account) }
+        let!(:base_session) { create(:contact_inbox, contact: base_contact, inbox: inbox, hmac_verified: true) }
+        let!(:mergee_session) { create(:contact_inbox, contact: mergee_contact, inbox: inbox, hmac_verified: true) }
+
+        it 'clears the sessions of the mergee contact when the base contact is token identified' do
+          verify(base_contact, identifier: 'base_contact')
+
+          contact_merge
+
+          expect(mergee_session.reload).to have_attributes(contact_id: base_contact.id, hmac_verified: false)
+          expect(base_session.reload.hmac_verified).to be(true)
+        end
+
+        it 'clears the earlier sessions of the base contact when it takes the verified identifier of the mergee contact' do
+          verify(mergee_contact, identifier: 'mergee_contact')
+
+          contact_merge
+
+          expect(base_contact.reload.identifier).to eq('mergee_contact')
+          expect(base_contact.identity_verified?).to be(true)
+          expect(base_session.reload.hmac_verified).to be(false)
+          expect(mergee_session.reload).to have_attributes(contact_id: base_contact.id, hmac_verified: true)
+        end
+
+        it 'clears the sessions of the mergee contact when both contacts are token identified with different identifiers' do
+          verify(base_contact, identifier: 'base_contact')
+          verify(mergee_contact, identifier: 'mergee_contact')
+
+          contact_merge
+
+          expect(base_contact.reload.identifier).to eq('base_contact')
+          expect(mergee_session.reload.hmac_verified).to be(false)
+          expect(base_session.reload.hmac_verified).to be(true)
+        end
+
+        it 'keeps every session verified when neither contact is token identified' do
+          contact_merge
+
+          expect(mergee_session.reload).to have_attributes(contact_id: base_contact.id, hmac_verified: true)
+          expect(base_session.reload.hmac_verified).to be(true)
+        end
+      end
     end
 
     context 'when contacts belong to a different account' do

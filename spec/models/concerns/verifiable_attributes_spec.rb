@@ -77,6 +77,48 @@ RSpec.describe VerifiableAttributes do
     end
   end
 
+  describe '#identity_verified?' do
+    it 'is true when a trusted source verified the identifier' do
+      verify(identifier: 'user-1')
+
+      expect(contact.identity_verified?).to be(true)
+    end
+
+    it 'is false when only other values are verified' do
+      verify(email: 'visitor@example.com')
+
+      expect(contact.identity_verified?).to be(false)
+    end
+
+    it 'is false when the identifier changes after it was verified' do
+      verify(identifier: 'user-1')
+      contact.update!(identifier: 'user-2')
+
+      expect(contact.identity_verified?).to be(false)
+    end
+  end
+
+  describe '#clear_verified_sessions' do
+    let!(:first_session) { create(:contact_inbox, contact: contact, inbox: create(:inbox, account: contact.account), hmac_verified: true) }
+    let!(:second_session) { create(:contact_inbox, contact: contact, inbox: create(:inbox, account: contact.account), hmac_verified: true) }
+    let!(:other_contact_session) { create(:contact_inbox, inbox: create(:inbox, account: contact.account), hmac_verified: true) }
+
+    it 'clears the verified flag of the contact sessions in every inbox' do
+      contact.clear_verified_sessions
+
+      expect(first_session.reload.hmac_verified).to be(false)
+      expect(second_session.reload.hmac_verified).to be(false)
+      expect(other_contact_session.reload.hmac_verified).to be(true)
+    end
+
+    it 'keeps the verified flag of the kept session' do
+      contact.clear_verified_sessions(keep: first_session)
+
+      expect(first_session.reload.hmac_verified).to be(true)
+      expect(second_session.reload.hmac_verified).to be(false)
+    end
+  end
+
   describe 'what a trusted write changes' do
     it 'changes the marks when a stored value is verified for the first time' do
       contact.assign_verified_attributes({ email: 'visitor@example.com' }, source: 'jwt')
