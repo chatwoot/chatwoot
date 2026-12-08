@@ -7,14 +7,17 @@ module Integrations::LlmUsageDetails
     build(input: tokens.input, cache_read: tokens.cache_read, cache_write: tokens.cache_write, output: tokens.output)
   end
 
-  # Raw OpenAI usage counts cached tokens inside the input total, so they are split out here.
+  # Raw OpenAI usage counts cache reads and writes inside the input total, so they are split out here the same
+  # way RubyLLM does it.
   def self.from_api_usage(usage)
     return {} if usage.blank?
 
+    details = usage['prompt_tokens_details'] || usage['input_tokens_details'] || {}
+    cached = details['cached_tokens']
+    cache_write = details['cache_write_tokens']
     input = usage['prompt_tokens'] || usage['input_tokens']
-    cached = usage.dig('prompt_tokens_details', 'cached_tokens') || usage.dig('input_tokens_details', 'cached_tokens')
-    input -= cached if input && cached
-    build(input: input, cache_read: cached, cache_write: nil, output: usage['completion_tokens'] || usage['output_tokens'])
+    input = [input - cached.to_i - cache_write.to_i, 0].max if input
+    build(input: input, cache_read: cached, cache_write: cache_write, output: usage['completion_tokens'] || usage['output_tokens'])
   end
 
   # The usage summary that services return with a RubyLLM response. Like RubyLLM, prompt_tokens leaves out cached input.

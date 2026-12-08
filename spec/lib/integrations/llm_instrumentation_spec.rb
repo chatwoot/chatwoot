@@ -74,15 +74,17 @@ RSpec.describe Integrations::LlmInstrumentation do
       )
     end
 
-    it 'splits cached tokens out of the input total in raw API usage' do
+    it 'splits cache reads and writes out of the input total in raw API usage' do
       result = {
         'output' => [{ 'type' => 'message', 'content' => [{ 'type' => 'output_text', 'text' => 'Answer' }] }],
-        'usage' => { 'input_tokens' => 1500, 'input_tokens_details' => { 'cached_tokens' => 1200 }, 'output_tokens' => 20 }
+        'usage' => { 'input_tokens' => 1600, 'input_tokens_details' => { 'cached_tokens' => 1200, 'cache_write_tokens' => 100 },
+                     'output_tokens' => 20 }
       }
       instance.instrument_llm_call(params) { result }
 
       expect(span).to have_received(:set_attribute).with(
-        'langfuse.observation.usage_details', { input: 300, input_cached_tokens: 1200, output: 20 }.to_json
+        'langfuse.observation.usage_details',
+        { input: 300, input_cached_tokens: 1200, input_cache_write_tokens: 100, output: 20 }.to_json
       )
     end
 
