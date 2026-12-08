@@ -101,7 +101,7 @@ describe ContactMergeAction do
         contact_merge
 
         expect(base_contact.reload.email).to eq('new@new.com')
-        expect(base_contact.verified_attributes).to eq('email' => 'jwt')
+        expect(base_contact.attribute_verified?(:email)).to be(true)
       end
 
       it 'keeps a verified value of the base contact over an unverified value of the mergee contact' do
@@ -110,7 +110,7 @@ describe ContactMergeAction do
         contact_merge
 
         expect(base_contact.reload.email).to eq('old@old.com')
-        expect(base_contact.verified_attributes).to eq('email' => 'jwt')
+        expect(base_contact.attribute_verified?(:email)).to be(true)
       end
 
       it 'keeps the value of the base contact when both values are verified' do
@@ -120,14 +120,14 @@ describe ContactMergeAction do
         contact_merge
 
         expect(base_contact.reload.email).to eq('old@old.com')
-        expect(base_contact.verified_attributes).to eq('email' => 'jwt')
+        expect(base_contact.attribute_verified?(:email)).to be(true)
       end
 
       it 'keeps the value of the base contact when neither value is verified' do
         contact_merge
 
         expect(base_contact.reload.email).to eq('old@old.com')
-        expect(base_contact.verified_attributes).to eq({})
+        expect(base_contact.attribute_verified?(:email)).to be(false)
       end
 
       it 'does not mark a value that the base contact takes from an unverified mergee contact' do

@@ -1,65 +1,37 @@
 # Records which of a contact's values came from a trusted source.
-# A mark stays on a value only while that value is the one the trusted source supplied.
+# Each mark holds a digest of the value the source vouched for, so the mark stops counting
+# once the value changes, whichever write path changed it.
 module VerifiableAttributes
   extend ActiveSupport::Concern
 
   VERIFIABLE_ATTRIBUTES = %w[name email phone_number].freeze
   VERIFICATION_SOURCES = %w[jwt].freeze
 
-  included do
-    validate :verified_attributes_are_known, if: :will_save_change_to_verified_attributes?
-  end
-
   def attribute_verified?(attribute)
-    verified_attributes.key?(attribute.to_s)
+    mark = verified_attributes[attribute.to_s]
+    return false if mark.blank?
+
+    mark['digest'] == verified_value_digest(self[attribute])
   end
 
-  # Writes the values a trusted source vouches for. Their marks are set when the contact is stored.
+  # Writes the values a trusted source vouches for and marks each one.
   def assign_verified_attributes(attributes, source:)
     raise ArgumentError, "Unknown verification source: #{source}" unless VERIFICATION_SOURCES.include?(source)
 
     trusted_values = attributes.to_h.stringify_keys.slice(*VERIFIABLE_ATTRIBUTES).compact_blank
     assign_attributes(trusted_values)
-    # The mark is set only when the stored value is the trusted one, so the email takes its stored form now.
+    # The digest must match the stored value, so the email takes its stored form now.
     prepare_email_attribute if trusted_values.key?('email')
 
-    trusted_values.each_key do |attribute|
-      pending_verifications[attribute] = { value: self[attribute], source: source }
+    marks = trusted_values.keys.index_with do |attribute|
+      { 'source' => source, 'digest' => verified_value_digest(self[attribute]) }
     end
-  end
-
-  # Contacts::SyncAttributes calls this before a contact is stored.
-  def sync_verified_attributes
-    return if verified_attributes.blank? && pending_verifications.blank?
-
-    marks = verified_attributes.dup
-    VERIFIABLE_ATTRIBUTES.each do |attribute|
-      pending_verification = pending_verifications[attribute]
-
-      if pending_verification && pending_verification[:value] == self[attribute]
-        marks[attribute] = pending_verification[:source]
-      elsif will_save_change_to_attribute?(attribute)
-        marks.delete(attribute)
-      end
-    end
-
-    self.verified_attributes = marks
-    pending_verifications.clear
+    self.verified_attributes = verified_attributes.merge(marks)
   end
 
   private
 
-  def pending_verifications
-    @pending_verifications ||= {}
-  end
-
-  def verified_attributes_are_known
-    return if verified_attributes.is_a?(Hash) && verified_attributes.all? { |attribute, source| known_verification?(attribute, source) }
-
-    errors.add(:verified_attributes, I18n.t('errors.contacts.verified_attributes.invalid'))
-  end
-
-  def known_verification?(attribute, source)
-    VERIFIABLE_ATTRIBUTES.include?(attribute) && VERIFICATION_SOURCES.include?(source)
+  def verified_value_digest(value)
+    Digest::SHA256.hexdigest(value.to_s)
   end
 end

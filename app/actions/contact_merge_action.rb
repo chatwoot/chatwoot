@@ -73,9 +73,11 @@ class ContactMergeAction
   # A verified value of the mergee contact replaces an unverified value of the base contact.
   # Returns the values grouped by the source that verified them.
   def verified_values_only_on_mergee
-    mergee_contact.verified_attributes.each_with_object({}) do |(attribute, source), values_by_source|
+    Contact::VERIFIABLE_ATTRIBUTES.each_with_object({}) do |attribute, values_by_source|
+      next unless mergee_contact.attribute_verified?(attribute)
       next if base_contact.attribute_verified?(attribute)
 
+      source = mergee_contact.verified_attributes.dig(attribute, 'source')
       values_by_source[source] ||= {}
       values_by_source[source][attribute] = mergee_contact[attribute]
     end
