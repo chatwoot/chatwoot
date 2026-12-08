@@ -3,10 +3,17 @@ require 'rails_helper'
 RSpec.describe ContactIdentity::SigningKey do
   let(:inbox) { create(:inbox) }
 
-  it 'generates a secret long enough for HS256 when it is created' do
+  it 'generates a prefixed secret with a random part long enough for HS256 when it is created' do
     signing_key = described_class.create!(inbox: inbox)
 
-    expect(signing_key.secret.bytesize).to be >= 32
+    expect(signing_key.secret).to start_with('cw_sk_')
+    expect(signing_key.secret.delete_prefix('cw_sk_')).to match(/\A[[:alnum:]]{64}\z/)
+  end
+
+  it 'gives each key a different secret' do
+    first_key, second_key = create_list(:contact_identity_signing_key, 2, inbox: inbox)
+
+    expect(first_key.secret).not_to eq second_key.secret
   end
 
   it 'takes its account from its inbox' do
