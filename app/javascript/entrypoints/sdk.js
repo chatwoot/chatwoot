@@ -212,7 +212,7 @@ const runSDK = ({ baseUrl, websiteToken }) => {
       });
 
       // The frame reloads, so an identify call must wait for its loaded event.
-      window.$chatwoot.hasLoaded = false;
+      IFrameHelper.markFrameReloading();
       window.$chatwoot.resetTriggered = true;
     },
   };

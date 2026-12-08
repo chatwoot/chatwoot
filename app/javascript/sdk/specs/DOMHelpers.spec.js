@@ -1,4 +1,5 @@
 import { restoreWidgetInDOM } from '../DOMHelpers';
+import { IFrameHelper } from '../IFrameHelper';
 
 describe('#restoreWidgetInDOM', () => {
   let widgetHolder;
@@ -9,28 +10,28 @@ describe('#restoreWidgetInDOM', () => {
     widgetHolder.id = 'cw-widget-holder';
     document.body.appendChild(widgetHolder);
     newBody = document.createElement('body');
-    window.$chatwoot = { hasLoaded: true };
+    vi.spyOn(IFrameHelper, 'markFrameReloading');
   });
 
   afterEach(() => {
     widgetHolder.remove();
-    delete window.$chatwoot;
+    vi.restoreAllMocks();
   });
 
-  it('marks the widget as not loaded when it moves the frame to the new body', () => {
+  it('marks the frame as reloading when it moves the frame to the new body', () => {
     restoreWidgetInDOM(newBody);
 
     expect(newBody.querySelector('#cw-widget-holder')).toBe(widgetHolder);
-    expect(window.$chatwoot.hasLoaded).toBe(false);
+    expect(IFrameHelper.markFrameReloading).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the widget loaded when the new body already has the frame', () => {
+  it('does not mark the frame as reloading when the new body already has the frame', () => {
     const newHolder = document.createElement('div');
     newHolder.id = 'cw-widget-holder';
     newBody.appendChild(newHolder);
 
     restoreWidgetInDOM(newBody);
 
-    expect(window.$chatwoot.hasLoaded).toBe(true);
+    expect(IFrameHelper.markFrameReloading).not.toHaveBeenCalled();
   });
 });
