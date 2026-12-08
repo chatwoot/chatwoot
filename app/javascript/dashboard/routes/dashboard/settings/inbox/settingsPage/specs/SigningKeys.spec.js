@@ -13,6 +13,10 @@ vi.mock('vue-i18n', () => ({
   useI18n: () => ({
     t: (key, params) => (params ? `${key} ${JSON.stringify(params)}` : key),
   }),
+  I18nT: {
+    props: ['keypath'],
+    template: '<span>{{ keypath }} <slot name="suffix" /></span>',
+  },
 }));
 vi.mock('shared/helpers/clipboard', () => ({ copyTextToClipboard: vi.fn() }));
 vi.mock('dashboard/api/inboxes', () => ({
@@ -64,7 +68,7 @@ describe('SigningKeys', () => {
     await flushPromises();
 
     expect(InboxesAPI.getSigningKeys).toHaveBeenCalledWith(2);
-    expect(wrapper.text()).toContain('{"suffix":"wxyz"}');
+    expect(wrapper.find('li code').text()).toBe('wxyz');
   });
 
   it('offers to add the first key when the inbox has none', async () => {
