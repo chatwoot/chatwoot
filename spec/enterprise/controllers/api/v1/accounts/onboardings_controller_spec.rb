@@ -73,6 +73,31 @@ RSpec.describe 'Enterprise Onboarding API', type: :request do
         expect(account.reload.custom_attributes['billing_currency']).to eq('brl')
       end
 
+      it 'ignores the currency for a Shopify-billed account' do
+        shopify_account = create(
+          :account,
+          internal_attributes: { 'billing_provider' => 'shopify', 'signup_source' => 'shopify' },
+          custom_attributes: { 'onboarding_step' => 'account_details', 'billing_currency' => 'usd' }
+        )
+        shopify_admin = create(:user, account: shopify_account, role: :administrator)
+
+        patch "/api/v1/accounts/#{shopify_account.id}/onboarding",
+              params: params.merge(billing_currency: 'brl'), headers: shopify_admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(shopify_account.reload.custom_attributes['billing_currency']).to eq('usd')
+      end
+
+      it 'ignores the currency once the Stripe customer exists' do
+        account.update!(custom_attributes: account.custom_attributes.merge('stripe_customer_id' => 'cus_123'))
+
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: params.merge(billing_currency: 'brl'), headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(account.reload.custom_attributes).not_to have_key('billing_currency')
+      end
+
       it 'ignores the currency when multi-currency billing is off' do
         allow(Enterprise::Billing::Currencies).to receive(:enabled?).and_return(false)
 

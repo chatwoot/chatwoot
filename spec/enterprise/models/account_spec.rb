@@ -156,28 +156,6 @@ RSpec.describe Account, type: :model do
     end
   end
 
-  describe 'billing currency' do
-    it 'accepts a supported currency' do
-      account = create(:account)
-
-      expect(account.update(custom_attributes: { 'billing_currency' => 'brl' })).to be(true)
-    end
-
-    it 'rejects an unsupported currency' do
-      account = create(:account)
-
-      expect(account.update(custom_attributes: { 'billing_currency' => 'eur' })).to be(false)
-      expect(account.errors[:base]).to include(I18n.t('errors.billing.invalid_currency'))
-    end
-
-    it 'does not block other changes when an unsupported currency is already stored' do
-      account = build(:account, custom_attributes: { 'billing_currency' => 'eur' })
-      account.save!(validate: false)
-
-      expect(account.update(custom_attributes: account.custom_attributes.merge('plan_name' => 'Business'))).to be(true)
-    end
-  end
-
   describe 'sla_policies' do
     let!(:account) { create(:account) }
     let!(:sla_policy) { create(:sla_policy, account: account) }

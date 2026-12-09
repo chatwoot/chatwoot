@@ -83,6 +83,7 @@ const v$ = useVuelidate(validationRules, {
 const showBillingCurrency = computed(
   () =>
     isOnChatwootCloud.value &&
+    currentAccount.value?.billing_provider === 'stripe' &&
     Boolean(currentAccount.value?.custom_attributes?.billing_currency)
 );
 

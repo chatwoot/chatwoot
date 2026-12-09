@@ -10,7 +10,6 @@ module Enterprise::AccountBillingIdentity
     validates :billing_provider, inclusion: { in: BILLING_PROVIDERS }
     validates :signup_source, inclusion: { in: SIGNUP_SOURCES }
     validate :validate_billing_identity_immutability, on: :update
-    validate :validate_billing_currency, if: :will_save_change_to_custom_attributes?
   end
 
   def billing_provider
@@ -29,17 +28,14 @@ module Enterprise::AccountBillingIdentity
     self.internal_attributes = normalized_internal_attributes.merge('signup_source' => source.to_s)
   end
 
+  def billing_currency_locked?
+    custom_attributes&.dig('stripe_customer_id').present? || custom_attributes&.dig('is_creating_customer').present?
+  end
+
   private
 
   def normalized_internal_attributes
     (internal_attributes || {}).stringify_keys
-  end
-
-  def validate_billing_currency
-    previous, current = custom_attributes_change_to_be_saved.map { |attributes| attributes&.dig('billing_currency') }
-    return if current.blank? || current == previous || Enterprise::Billing::Currencies.supported?(current)
-
-    errors.add(:base, I18n.t('errors.billing.invalid_currency'))
   end
 
   def validate_billing_identity_immutability
