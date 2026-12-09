@@ -52,9 +52,9 @@ describe Twilio::IncomingMessageService do
       second_delivery = Thread.new do
         ActiveRecord::Base.connection_pool.with_connection { described_class.new(params: params).perform }
       end
-      # Without the lock the second delivery passes its check and stores its copy here.
-      # With it, the second delivery waits until the first commits.
-      second_delivery.join(2)
+      # Without the lock the second delivery passes its check, stores its copy and finishes here.
+      # With it, the second delivery is still waiting for the first to commit.
+      expect(second_delivery.join(2)).to be_nil
       finish_first_delivery << true
       first_delivery.value
       second_delivery.value

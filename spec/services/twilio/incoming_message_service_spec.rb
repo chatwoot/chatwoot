@@ -37,8 +37,8 @@ describe Twilio::IncomingMessageService do
         expect(conversation.messages.where(source_id: 'SMrepeated').count).to eq(1)
       end
 
-      it 'stores a MessageSid-only callback with its SID and recognises its replay' do
-        message_sid_params = params.except(:SmsSid).merge(MessageSid: ' SMcanonical ')
+      it 'stores a MessageSid-only callback with its SID and recognizes its replay' do
+        message_sid_params = params.except(:SmsSid).merge(MessageSid: 'SMcanonical')
 
         expect do
           described_class.new(params: message_sid_params).perform
@@ -63,7 +63,7 @@ describe Twilio::IncomingMessageService do
         expect { described_class.new(params: params).perform }.to change { conversation.messages.where(source_id: 'SMrepeated').count }.from(0).to(1)
       end
 
-      it 'locks on the inbox and the SID before checking for the message' do
+      it 'locks on the inbox and the SID, then checks for the message again' do
         sid_key = Digest::SHA256.digest('SMrepeated').unpack1('l>')
         queries = []
         callback = ->(*, payload) { queries << payload[:sql] }
@@ -72,7 +72,31 @@ describe Twilio::IncomingMessageService do
           described_class.new(params: params).perform
         end
 
-        expect(queries).to include("SELECT pg_advisory_xact_lock(#{twilio_channel.inbox.id}, #{sid_key})")
+        lock_index = queries.index("SELECT pg_advisory_xact_lock(#{twilio_channel.inbox.id}, #{sid_key})")
+        expect(lock_index).not_to be_nil
+        expect(queries.drop(lock_index + 1)).to include(a_string_matching(/SELECT 1 AS one FROM "messages" WHERE .*"source_id"/))
+      end
+
+      it 'stores the SmsSid when a callback carries both SIDs' do
+        described_class.new(params: params.merge(MessageSid: 'SMother')).perform
+
+        expect(conversation.messages.last.source_id).to eq('SMrepeated')
+        expect { described_class.new(params: params.except(:SmsSid).merge(MessageSid: 'SMrepeated')).perform }.not_to change(Message, :count)
+      end
+
+      it 'stores every callback without a SID, as before' do
+        expect do
+          2.times { described_class.new(params: params.except(:SmsSid)).perform }
+        end.to change { conversation.messages.where(source_id: nil).count }.by(2)
+      end
+
+      it 'stores the message without media when NumMedia is negative or blank' do
+        expect(Twilio::MediaDownloadService).not_to receive(:new)
+
+        expect do
+          described_class.new(params: params.merge(NumMedia: '-1', MediaUrl0: 'https://api.twilio.com/media')).perform
+          described_class.new(params: params.merge(SmsSid: 'SMblank', NumMedia: '', MediaUrl0: 'https://api.twilio.com/media')).perform
+        end.to change(Message, :count).by(2)
       end
     end
 

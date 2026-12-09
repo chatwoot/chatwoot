@@ -6,7 +6,7 @@ module Twilio::IncomingMessageDeduplication
   # Twilio sends the message id as MessageSid and its deprecated alias SmsSid.
   # SmsSid comes first so messages stored before this change keep matching.
   def message_sid
-    @message_sid ||= [params[:SmsSid], params[:MessageSid]].map { |sid| sid.to_s.strip }.find(&:present?)
+    params[:SmsSid].presence || params[:MessageSid].presence
   end
 
   # Bypasses the query cache, which can still hold the answer from before the lock was taken.

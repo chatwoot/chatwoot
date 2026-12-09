@@ -151,7 +151,7 @@ class Twilio::IncomingMessageService
   end
 
   def download_media_files
-    Array.new(params[:NumMedia].to_i) { |media_index| download_media_file(media_index) }.compact
+    params[:NumMedia].to_i.times.filter_map { |media_index| download_media_file(media_index) }
   end
 
   def download_media_file(media_index)

@@ -4,6 +4,25 @@ RSpec.describe Whatsapp::IdentifierSyncService do
   let(:account) { create(:account) }
 
   describe '#perform' do
+    it 'recovers from a concurrent identifier insert inside a caller transaction' do
+      channel = create(:channel_twilio_sms, :whatsapp, account: account)
+      contact = create(:contact, account: account, name: 'BSUID customer', email: nil, phone_number: nil, identifier: nil)
+      contact_inbox = create(:contact_inbox, contact: contact, inbox: channel.inbox, source_id: 'whatsapp:+15550001111')
+      other_contact = create(:contact, account: account)
+      create(:contact_inbox, contact: other_contact, inbox: channel.inbox, source_id: 'whatsapp:IN.2081978709342942')
+      # The concurrent webhook's row is not visible to the existence check, as when it commits just after it.
+      allow(channel.inbox).to receive(:contact_inboxes).and_wrap_original do |method|
+        method.call.tap { |relation| allow(relation).to receive(:exists?).and_return(false) }
+      end
+
+      ActiveRecord::Base.transaction do
+        described_class.new(contact_inbox: contact_inbox, contact: contact).perform(source_ids: ['whatsapp:IN.2081978709342942'])
+      end
+
+      expect(contact.reload).to be_lead
+      expect(channel.inbox.contact_inboxes.find_by!(source_id: 'whatsapp:IN.2081978709342942').contact).to eq(other_contact)
+    end
+
     it 'marks a WhatsApp Cloud BSUID-only visitor as a lead for CRM v2 contact visibility' do
       channel = create(:channel_whatsapp, provider: 'whatsapp_cloud', account: account,
                                           validate_provider_config: false, sync_templates: false)
