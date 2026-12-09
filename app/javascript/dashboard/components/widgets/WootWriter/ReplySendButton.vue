@@ -60,6 +60,7 @@ const { checkMissingAttributes } = useConversationRequiredAttributes();
 const buttonRef = ref(null);
 const attributesModalRef = ref(null);
 const repliedConversationId = ref(null);
+const latestReply = ref(null);
 const isResolvingAfterSend = ref(false);
 
 const isHovered = useElementHover(buttonRef);
@@ -111,6 +112,7 @@ const { start: startResolveOffer } = useTimeoutFn(
 );
 
 useEmitter(BUS_EVENTS.MESSAGE_SENT, async reply => {
+  latestReply.value = reply;
   repliedConversationId.value = null;
   if (isResolvingAfterSend.value) return;
   const conversationId = currentChat.value.id;
@@ -119,6 +121,7 @@ useEmitter(BUS_EVENTS.MESSAGE_SENT, async reply => {
   } catch {
     return;
   }
+  if (reply !== latestReply.value) return;
   repliedConversationId.value = conversationId;
   startResolveOffer();
 });

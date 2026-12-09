@@ -250,6 +250,25 @@ describe('ReplySendButton', () => {
       wrapper.unmount();
     });
 
+    it('ignores an earlier reply that lands while a newer one is still sending', async () => {
+      const { wrapper, button } = await mountButton({
+        hasDraft: false,
+        disabled: true,
+      });
+      let deliverFirst;
+      const firstReply = new Promise(resolve => {
+        deliverFirst = resolve;
+      });
+
+      await replySent(firstReply);
+      await replySent(new Promise(() => {}));
+      deliverFirst([]);
+      await flushPromises();
+
+      expect(visibleLabel(button)).toBe('Send');
+      wrapper.unmount();
+    });
+
     it('goes back to Send as soon as there is a new draft', async () => {
       const { wrapper, button } = await mountAfterReply();
 
