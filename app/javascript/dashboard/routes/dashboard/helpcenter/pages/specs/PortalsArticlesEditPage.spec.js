@@ -353,4 +353,44 @@ describe('PortalsArticlesEditPage signed previews', () => {
       expect.objectContaining({ articleId: '2', slug: 'still-second' }),
     ]);
   });
+
+  it('stages held text edits as a draft when the restore fails after the article leaves the store', async () => {
+    const articleGetter = ref(id => ({
+      ...makeArticle(id),
+      status: 'published',
+      title: 'Live title',
+      content: 'Live text',
+    }));
+    useMapGetter.mockImplementation(key =>
+      key === 'articles/articleById' ? articleGetter : ref(() => ({}))
+    );
+    let failRestore;
+    dispatch.mockImplementation(action =>
+      action === 'articles/restoreVersion'
+        ? new Promise((_, reject) => {
+            failRestore = reject;
+          })
+        : Promise.resolve({})
+    );
+    wrapper = shallowMount(PortalsArticlesEditPage);
+    await flushPromises();
+    const editor = wrapper.findComponent({ name: 'ArticleEditor' });
+
+    editor.vm.$emit('restoreVersion', 7);
+    editor.vm.$emit('saveArticle', { title: 'Typed', content: 'Typed text' });
+    articleGetter.value = () => undefined;
+    failRestore(new Error('Not found'));
+    await flushPromises();
+
+    const update = dispatch.mock.calls.find(
+      ([action]) => action === 'articles/update'
+    )[1];
+    expect(update).toMatchObject({
+      articleId: '1',
+      draft_title: 'Typed',
+      draft_content: 'Typed text',
+    });
+    expect(update).not.toHaveProperty('title');
+    expect(update).not.toHaveProperty('content');
+  });
 });

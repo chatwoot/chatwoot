@@ -105,14 +105,14 @@ const isRestoring = computed(
 
 const updateArticle = async (
   { portalSlug: targetPortalSlug, articleId },
-  values
+  changes
 ) => {
   isUpdating.value = true;
   try {
     await store.dispatch('articles/update', {
       portalSlug: targetPortalSlug,
       articleId,
-      ...stageDraftFields(values, articleById.value(articleId)),
+      ...changes,
     });
     isSaved.value = true;
   } catch (error) {
@@ -138,7 +138,7 @@ const saveArticle = ({ ...values }) => {
   }
   updateArticle(
     { portalSlug: portalSlug.value, articleId: articleSlug.value },
-    values
+    stageDraftFields(values, article.value)
   );
 };
 
@@ -216,6 +216,7 @@ const loadLatestVersion = async () => {
 
 const restoreVersion = async versionId => {
   const target = { portalSlug: portalSlug.value, articleId: articleSlug.value };
+  const articleBeforeRestore = { ...article.value };
   editsHeldByRestoringArticle.value[target.articleId] = {};
   let restored = false;
   try {
@@ -237,7 +238,7 @@ const restoreVersion = async versionId => {
   delete editsHeldByRestoringArticle.value[target.articleId];
   if (!Object.keys(heldEdits).length) return;
   if (!restored) {
-    updateArticle(target, heldEdits);
+    updateArticle(target, stageDraftFields(heldEdits, articleBeforeRestore));
     return;
   }
   const { title, content, ...metadataEdits } = heldEdits;
