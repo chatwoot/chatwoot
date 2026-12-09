@@ -80,10 +80,10 @@ const v$ = useVuelidate(validationRules, {
   referralSource,
 });
 
-// The account JSON carries billing_currency only while multi-currency billing is on.
 const showBillingCurrency = computed(
   () =>
     isOnChatwootCloud.value &&
+    currentAccount.value?.billing_provider === 'stripe' &&
     Boolean(currentAccount.value?.custom_attributes?.billing_currency)
 );
 
@@ -94,7 +94,6 @@ const currencyOptions = computed(() =>
   }))
 );
 
-// The currency follows the language (Brazilian Portuguese suggests BRL) until the admin picks one.
 watch(
   locale,
   value => {
@@ -153,6 +152,10 @@ onMounted(() => {
 const enableWebsiteEditing = () => {
   isEditingWebsite.value = true;
   nextTick(() => websiteInput.value?.focus());
+};
+
+const handleWebsiteFocus = () => {
+  if (!website.value) isEditingWebsite.value = true;
 };
 
 const handleWebsiteEnter = () => {
@@ -328,6 +331,7 @@ const handleSubmit = async () => {
                   'w-auto text-end px-1 py-0.5 -my-0.5 mx-0 placeholder:text-n-slate-9 rounded',
                   { 'animate-shake': showErrorOnFields && v$.website.$error },
                 ]"
+                @focus="handleWebsiteFocus"
                 @enter-press="handleWebsiteEnter"
                 @blur="isEditingWebsite = false"
               />

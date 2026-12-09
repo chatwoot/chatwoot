@@ -1,10 +1,4 @@
 module Enterprise::Api::V1::Accounts::OnboardingsController
-  def update
-    return render_could_not_create_error(I18n.t('errors.billing.invalid_currency')) if invalid_billing_currency?
-
-    super
-  end
-
   def help_center_generation
     @account = Current.account
     render json: help_center_generation_status
@@ -12,20 +6,17 @@ module Enterprise::Api::V1::Accounts::OnboardingsController
 
   private
 
-  # The currency is fixed once the Stripe customer exists, so the trial starts only after the admin has picked it here.
   def complete_account_details
     completing = current_step == self.class::STEP_ACCOUNT_DETAILS
-    @account.custom_attributes['billing_currency'] = billing_currency_param if completing && billing_currency_param.present?
+    if completing && @account.billing_provider == 'stripe' && billing_currency_param.present?
+      @account.custom_attributes['billing_currency'] = billing_currency_param
+    end
     super
     Enterprise::Billing::TrialService.new(account: @account).start if completing
   end
 
   def billing_currency_param
     Enterprise::Billing::Currencies.normalize(params[:billing_currency]) if Enterprise::Billing::Currencies.enabled?
-  end
-
-  def invalid_billing_currency?
-    billing_currency_param.present? && !Enterprise::Billing::Currencies.supported?(billing_currency_param)
   end
 
   def create_onboarding_inboxes

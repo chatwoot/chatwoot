@@ -40,21 +40,23 @@ RSpec.describe 'Enterprise Onboarding API', type: :request do
         allow(Onboarding::HelpCenterCreationService).to receive(:new).and_return(instance_double(Onboarding::HelpCenterCreationService, perform: nil))
       end
 
-      it 'stores the currency and starts the trial' do
+      it 'stores the picked currency and starts the trial' do
         patch "/api/v1/accounts/#{account.id}/onboarding",
               params: params.merge(billing_currency: 'usd'), headers: admin.create_new_auth_token, as: :json
 
         expect(response).to have_http_status(:success)
-        expect(account.reload.custom_attributes).to include('billing_currency' => 'usd', 'trial_pending' => true)
+        expect(account.reload.custom_attributes['billing_currency']).to eq('usd')
         expect(account.billing_currency).to eq('usd')
+        expect(account.billing_currency_selection_required?).to be(false)
+        expect(account.custom_attributes['trial_pending']).to be(true)
         expect(Enterprise::CreateStripeCustomerJob).to have_received(:perform_later).with(account).once
       end
 
-      it 'falls back to the currency suggested by the locale' do
+      it 'keeps suggesting the currency from the locale when none is sent' do
         patch "/api/v1/accounts/#{account.id}/onboarding", params: params, headers: admin.create_new_auth_token, as: :json
 
-        expect(account.reload.billing_currency).to eq('brl')
-        expect(Enterprise::CreateStripeCustomerJob).to have_received(:perform_later).once
+        expect(account.reload.custom_attributes).not_to have_key('billing_currency')
+        expect(account.billing_currency).to eq('brl')
       end
 
       it 'rejects an unsupported currency without starting the trial' do
@@ -63,16 +65,43 @@ RSpec.describe 'Enterprise Onboarding API', type: :request do
 
         expect(response).to have_http_status(:unprocessable_entity)
         expect(account.reload.custom_attributes['onboarding_step']).to eq('account_details')
+        expect(account.custom_attributes).not_to have_key('billing_currency')
         expect(Enterprise::CreateStripeCustomerJob).not_to have_received(:perform_later)
       end
 
-      it 'does not start a trial again when the step is replayed' do
-        patch "/api/v1/accounts/#{account.id}/onboarding", params: params, headers: admin.create_new_auth_token, as: :json
+      it 'does not change the currency or start a trial again when the step is replayed' do
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: params.merge(billing_currency: 'brl'), headers: admin.create_new_auth_token, as: :json
         patch "/api/v1/accounts/#{account.id}/onboarding",
               params: params.merge(billing_currency: 'usd'), headers: admin.create_new_auth_token, as: :json
 
-        expect(account.reload.billing_currency).to eq('brl')
+        expect(account.reload.custom_attributes['billing_currency']).to eq('brl')
         expect(Enterprise::CreateStripeCustomerJob).to have_received(:perform_later).once
+      end
+
+      it 'ignores the currency for a Shopify-billed account' do
+        shopify_account = create(
+          :account,
+          internal_attributes: { 'billing_provider' => 'shopify', 'signup_source' => 'shopify' },
+          custom_attributes: { 'onboarding_step' => 'account_details', 'billing_currency' => 'usd' }
+        )
+        shopify_admin = create(:user, account: shopify_account, role: :administrator)
+
+        patch "/api/v1/accounts/#{shopify_account.id}/onboarding",
+              params: params.merge(billing_currency: 'brl'), headers: shopify_admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(shopify_account.reload.custom_attributes['billing_currency']).to eq('usd')
+      end
+
+      it 'ignores the currency when multi-currency billing is off' do
+        allow(Enterprise::Billing::Currencies).to receive(:enabled?).and_return(false)
+
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: params.merge(billing_currency: 'brl'), headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(account.reload.custom_attributes).not_to have_key('billing_currency')
       end
     end
   end
