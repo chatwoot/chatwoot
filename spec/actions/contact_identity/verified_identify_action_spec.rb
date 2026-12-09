@@ -263,6 +263,141 @@ RSpec.describe ContactIdentity::VerifiedIdentifyAction do
     end
   end
 
+  context 'when a contact keeps a verified value but its identifier is no longer verified' do
+    # A token identified this contact. Then an agent or an integration changed its identifier, so the identifier mark stopped counting.
+    def create_edited_contact(values, identifier:)
+      edited_contact = create_verified_contact(values.merge(identifier: 'user-1'))
+      edited_contact.update!(identifier: identifier)
+      create(:conversation, account: account, inbox: inbox, contact: edited_contact)
+      edited_contact
+    end
+
+    def expect_joined(survivor, attribute)
+      expect(Contact.exists?(contact.id)).to be(false)
+      expect(survivor.reload.identifier).to eq('user-1')
+      expect(verified_attribute_names(survivor)).to include('identifier', attribute)
+      expect(survivor.conversations.count).to eq(1)
+      expect(contact_inbox.reload).to have_attributes(contact_id: survivor.id, hmac_verified: true)
+    end
+
+    it 'joins the contact with a verified email and a blank identifier' do
+      edited_contact = create_edited_contact({ email: 'priya@example.com' }, identifier: nil)
+
+      result = identify(claims)
+
+      expect(result).to eq(edited_contact)
+      expect_joined(edited_contact, 'email')
+      expect(edited_contact.email).to eq('priya@example.com')
+      expect(account.contacts.count).to eq(1)
+    end
+
+    it 'replaces an identifier that is not verified when it joins the contact with a verified email' do
+      edited_contact = create_edited_contact({ email: 'priya@example.com' }, identifier: 'crm-9981')
+
+      result = identify(claims)
+
+      expect(result).to eq(edited_contact)
+      expect_joined(edited_contact, 'email')
+      expect(account.contacts.where(identifier: 'crm-9981')).to be_empty
+    end
+
+    it 'merges the contact with a verified email into the contact that holds the identifier' do
+      edited_contact = create_edited_contact({ email: 'priya@example.com' }, identifier: 'crm-9981')
+      contact.update!(identifier: 'user-1')
+
+      result = identify(claims)
+
+      expect(result).to eq(contact)
+      expect(Contact.exists?(edited_contact.id)).to be(false)
+      expect(contact.reload).to have_attributes(identifier: 'user-1', email: 'priya@example.com')
+      expect(verified_attribute_names(contact)).to include('identifier', 'email')
+      expect(contact.conversations.count).to eq(1)
+    end
+
+    it 'joins the contact with a verified phone number even when it has another email' do
+      edited_contact = create_edited_contact({ phone_number: '+919999888877', email: 'priya.old@example.com' }, identifier: nil)
+
+      result = identify(claims)
+
+      expect(result).to eq(edited_contact)
+      expect_joined(edited_contact, 'phone_number')
+      expect(edited_contact).to have_attributes(email: 'priya@example.com', phone_number: '+919999888877')
+      expect(account.contacts.count).to eq(1)
+    end
+
+    it 'replaces an identifier that is not verified when it joins the contact with a verified phone number' do
+      edited_contact = create_edited_contact({ phone_number: '+919999888877' }, identifier: 'crm-9981')
+
+      result = identify(claims)
+
+      expect(result).to eq(edited_contact)
+      expect_joined(edited_contact, 'phone_number')
+    end
+
+    it 'merges the contact with a verified phone number into the contact that holds the identifier' do
+      edited_contact = create_edited_contact({ phone_number: '+919999888877', email: 'priya.old@example.com' }, identifier: 'crm-9981')
+      contact.update!(identifier: 'user-1')
+
+      result = identify(claims)
+
+      expect(result).to eq(contact)
+      expect(Contact.exists?(edited_contact.id)).to be(false)
+      expect(contact.reload).to have_attributes(email: 'priya@example.com', phone_number: '+919999888877')
+      expect(verified_attribute_names(contact)).to include('identifier', 'phone_number')
+    end
+
+    it 'lets a token for another identifier that signs the same email take the contact' do
+      edited_contact = create_verified_contact(identifier: 'user-7', email: 'priya@example.com')
+      edited_contact.update!(identifier: nil)
+
+      result = identify(claims)
+
+      expect(result).to eq(edited_contact)
+      expect(edited_contact.reload.identifier).to eq('user-1')
+      expect(verified_attribute_names(edited_contact)).to include('identifier', 'email')
+    end
+
+    it 'joins the contact a session is on after the session moved to a new contact' do
+      edited_contact = create_edited_contact({ email: 'priya@example.com' }, identifier: 'crm-9981')
+      old_session = create_session(edited_contact, verified: true)
+      moved_session = create_session(create(:contact, account: account))
+
+      result = identify(claims, session: moved_session)
+
+      expect(result).to eq(edited_contact)
+      expect(edited_contact.reload.identifier).to eq('user-1')
+      expect(moved_session.reload).to have_attributes(contact_id: edited_contact.id, hmac_verified: true)
+      expect(old_session.reload).to have_attributes(contact_id: edited_contact.id, hmac_verified: false)
+    end
+
+    context 'with the sessions of both contacts' do
+      it 'verifies only the session that sent the token' do
+        edited_contact = create_edited_contact({ email: 'priya@example.com' }, identifier: nil)
+        edited_session = create_session(edited_contact, verified: true)
+        other_session = create_session(contact, verified: true)
+
+        identify(claims)
+
+        expect(contact_inbox.reload).to have_attributes(contact_id: edited_contact.id, hmac_verified: true)
+        expect(edited_session.reload).to have_attributes(contact_id: edited_contact.id, hmac_verified: false)
+        expect(other_session.reload).to have_attributes(contact_id: edited_contact.id, hmac_verified: false)
+      end
+
+      it 'keeps the sessions of a token identified holder and clears the sessions of the joined contact' do
+        edited_contact = create_edited_contact({ email: 'priya@example.com' }, identifier: 'crm-9981')
+        edited_session = create_session(edited_contact, verified: true)
+        holder = create_verified_contact(identifier: 'user-1')
+        holder_session = create_session(holder, verified: true)
+
+        identify(claims)
+
+        expect(contact_inbox.reload).to have_attributes(contact_id: holder.id, hmac_verified: true)
+        expect(holder_session.reload.hmac_verified).to be(true)
+        expect(edited_session.reload).to have_attributes(contact_id: holder.id, hmac_verified: false)
+      end
+    end
+  end
+
   context 'with ordinary values' do
     it 'deep merges custom attributes without marking them' do
       contact.update!(custom_attributes: { plan: 'free', limits: { seats: 3, storage: 10 } })
