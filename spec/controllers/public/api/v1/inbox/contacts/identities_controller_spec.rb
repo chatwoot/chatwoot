@@ -164,11 +164,18 @@ RSpec.describe 'POST /public/api/v1/inboxes/{identifier}/contacts/identify', typ
       [Contact.count, ContactInbox.count, contact.reload.attributes, contact_inbox.reload.attributes]
     end
 
+    def expect_invalid_token_response
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.parsed_body).to eq(
+        'error' => I18n.t('errors.contact_identity.invalid_token'),
+        'error_code' => 'invalid_identity_token'
+      )
+    end
+
     def expect_rejected(params)
       expect { identify(**params, source_id: contact_inbox.source_id) }.not_to(change { stored_state })
 
-      expect(response).to have_http_status(:unauthorized)
-      expect(response.parsed_body['error']).to eq(I18n.t('errors.contact_identity.invalid_token'))
+      expect_invalid_token_response
     end
 
     it 'rejects a request with no token' do
@@ -198,7 +205,7 @@ RSpec.describe 'POST /public/api/v1/inboxes/{identifier}/contacts/identify', typ
     it 'rejects a token without a source id and creates nothing' do
       expect { identify(identity_token: identity_token(claims, secret: 'a' * 64)) }.not_to change(Contact, :count)
 
-      expect(response).to have_http_status(:unauthorized)
+      expect_invalid_token_response
     end
   end
 
