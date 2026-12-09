@@ -15,8 +15,16 @@ module Enterprise::Concerns::AccountUser
   # on the first onboarding screen, which starts the trial instead. An account that already has an admin keeps its billing.
   def start_cloud_trial
     return if account.custom_attributes['onboarding_step'].present?
-    return if account.account_users.administrator.where.not(id: id).exists?
+    return if earlier_administrators.exists?
 
     Enterprise::Billing::TrialService.new(account: account).start
+  end
+
+  # Admins added together each see the other, so the one that became an admin first starts the trial (ties go to the
+  # lower id). TrialService#start claims it under a lock, so an admin whose earlier peer hasn't committed yet is harmless.
+  def earlier_administrators
+    table = self.class.arel_table
+    earlier = table[:updated_at].lt(updated_at).or(table[:updated_at].eq(updated_at).and(table[:id].lt(id)))
+    account.account_users.administrator.where.not(id: id).where(earlier)
   end
 end

@@ -109,6 +109,17 @@ RSpec.describe AccountUser, type: :model do
       expect(Enterprise::CreateStripeCustomerJob).to have_received(:perform_later).once
     end
 
+    it 'starts one trial when two administrators are added together' do
+      # Both rows commit before either callback runs, so each callback sees the other administrator.
+      ActiveRecord::Base.transaction do
+        create(:user, account: account, role: :administrator)
+        create(:user, account: account, role: :administrator)
+      end
+
+      expect(account.reload.custom_attributes['trial_pending']).to be(true)
+      expect(Enterprise::CreateStripeCustomerJob).to have_received(:perform_later).once
+    end
+
     it 'does not start a trial for an account that already has an administrator' do
       create(:user, account: account, role: :administrator)
       account.update!(custom_attributes: {})
