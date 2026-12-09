@@ -80,7 +80,6 @@ const v$ = useVuelidate(validationRules, {
   referralSource,
 });
 
-// The account JSON carries billing_currency only while multi-currency billing is on.
 const showBillingCurrency = computed(
   () =>
     isOnChatwootCloud.value &&
@@ -94,7 +93,6 @@ const currencyOptions = computed(() =>
   }))
 );
 
-// The currency follows the language (Brazilian Portuguese suggests BRL) until the admin picks one.
 watch(
   locale,
   value => {
@@ -155,7 +153,6 @@ const enableWebsiteEditing = () => {
   nextTick(() => websiteInput.value?.focus());
 };
 
-// An empty website has nothing to protect from accidental edits, so it opens on focus instead of needing the pencil.
 const handleWebsiteFocus = () => {
   if (!website.value) isEditingWebsite.value = true;
 };

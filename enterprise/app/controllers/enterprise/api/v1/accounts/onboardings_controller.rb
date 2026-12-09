@@ -12,7 +12,6 @@ module Enterprise::Api::V1::Accounts::OnboardingsController
 
   private
 
-  # Stored before the Stripe customer exists, so billing starts in the currency the admin picked here.
   def complete_account_details
     if current_step == self.class::STEP_ACCOUNT_DETAILS && billing_currency_param.present?
       @account.custom_attributes['billing_currency'] = billing_currency_param
