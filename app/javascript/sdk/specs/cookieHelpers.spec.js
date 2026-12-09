@@ -400,17 +400,18 @@ describe('removeCookieWithDomain', () => {
     vi.restoreAllMocks();
   });
 
-  it('removes a host only cookie when no base domain is given', () => {
+  it('removes only the host only cookie when no base domain is given', () => {
     removeCookieWithDomain('myCookie');
 
-    expect(Cookies.remove).toHaveBeenCalledWith('myCookie', {
-      domain: undefined,
-    });
+    expect(Cookies.remove).toHaveBeenCalledTimes(1);
+    expect(Cookies.remove).toHaveBeenCalledWith('myCookie');
   });
 
-  it('removes a cookie on the base domain', () => {
+  it('removes the host only cookie and the base domain cookie', () => {
     removeCookieWithDomain('myCookie', { baseDomain: '.example.com' });
 
+    expect(Cookies.remove).toHaveBeenCalledTimes(2);
+    expect(Cookies.remove).toHaveBeenCalledWith('myCookie');
     expect(Cookies.remove).toHaveBeenCalledWith('myCookie', {
       domain: '.example.com',
     });

@@ -81,5 +81,9 @@ export const removeCookieWithDomain = (
   name,
   { baseDomain = undefined } = {}
 ) => {
-  Cookies.remove(name, { domain: baseDomain });
+  // A site that added baseDomain later can still hold a host-only copy
+  Cookies.remove(name);
+  if (baseDomain) {
+    Cookies.remove(name, { domain: baseDomain });
+  }
 };
