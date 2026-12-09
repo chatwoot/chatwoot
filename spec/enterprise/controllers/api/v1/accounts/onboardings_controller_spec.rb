@@ -27,6 +27,62 @@ RSpec.describe 'Enterprise Onboarding API', type: :request do
         expect(service).to have_received(:perform)
       end
     end
+
+    context 'when the admin picks a billing currency' do
+      let(:params) { { website: 'acme.com', locale: 'pt_BR', onboarding_step: 'account_details' } }
+
+      before do
+        account.update!(custom_attributes: { 'onboarding_step' => 'account_details' })
+        allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+        allow(Enterprise::Billing::Currencies).to receive(:enabled?).and_return(true)
+        allow(Onboarding::HelpCenterCreationService).to receive(:new).and_return(instance_double(Onboarding::HelpCenterCreationService, perform: nil))
+      end
+
+      it 'stores the picked currency' do
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: params.merge(billing_currency: 'usd'), headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(account.reload.custom_attributes['billing_currency']).to eq('usd')
+        expect(account.billing_currency).to eq('usd')
+        expect(account.billing_currency_selection_required?).to be(false)
+      end
+
+      it 'keeps suggesting the currency from the locale when none is sent' do
+        patch "/api/v1/accounts/#{account.id}/onboarding", params: params, headers: admin.create_new_auth_token, as: :json
+
+        expect(account.reload.custom_attributes).not_to have_key('billing_currency')
+        expect(account.billing_currency).to eq('brl')
+      end
+
+      it 'rejects an unsupported currency without completing the step' do
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: params.merge(billing_currency: 'eur'), headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(account.reload.custom_attributes['onboarding_step']).to eq('account_details')
+        expect(account.custom_attributes).not_to have_key('billing_currency')
+      end
+
+      it 'does not change the currency when the step is replayed' do
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: params.merge(billing_currency: 'brl'), headers: admin.create_new_auth_token, as: :json
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: params.merge(billing_currency: 'usd'), headers: admin.create_new_auth_token, as: :json
+
+        expect(account.reload.custom_attributes['billing_currency']).to eq('brl')
+      end
+
+      it 'ignores the currency when multi-currency billing is off' do
+        allow(Enterprise::Billing::Currencies).to receive(:enabled?).and_return(false)
+
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: params.merge(billing_currency: 'brl'), headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(account.reload.custom_attributes).not_to have_key('billing_currency')
+      end
+    end
   end
 
   describe 'GET /api/v1/accounts/{account.id}/onboarding/help_center_generation' do

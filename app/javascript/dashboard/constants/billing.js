@@ -5,6 +5,12 @@
 
 export const DEFAULT_BILLING_CURRENCY = 'usd';
 
+// Account locale => suggested billing currency; mirrors Enterprise::Billing::Currencies::LOCALE_DEFAULTS.
+export const LOCALE_DEFAULT_CURRENCY = { pt_BR: 'brl' };
+
+export const currencyForLocale = locale =>
+  LOCALE_DEFAULT_CURRENCY[locale] || DEFAULT_BILLING_CURRENCY;
+
 // Order here drives the order of the currency toggle in the UI.
 export const SUPPORTED_BILLING_CURRENCIES = ['usd', 'brl'];
 
