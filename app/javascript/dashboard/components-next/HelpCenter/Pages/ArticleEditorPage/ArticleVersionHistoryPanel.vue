@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { useAlert } from 'dashboard/composables';
-import { dateFormat } from 'shared/helpers/timeHelper';
+import { dateFormat, dynamicTime } from 'shared/helpers/timeHelper';
 import { rendersIdentically } from 'dashboard/helper/articleDiffHelper';
 import { ARTICLE_STATUSES } from 'dashboard/helper/portalHelper';
 import ArticlesAPI from 'dashboard/api/helpCenter/articles';
@@ -24,6 +24,8 @@ const props = defineProps({
 const emit = defineEmits(['restore']);
 
 const VERSION_DATE_FORMAT = 'MMM d, yyyy, h:mm a';
+const VERSION_ROW_FORMAT = 'MMM d, h:mm a';
+const VERSION_GROUP_FORMAT = 'MMMM yyyy';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -92,6 +94,9 @@ const showVersionList = () => {
 const formatVersionDate = version =>
   dateFormat(version.created_at, VERSION_DATE_FORMAT);
 
+const formatVersionRowDate = version =>
+  dateFormat(version.created_at, VERSION_ROW_FORMAT);
+
 const publisherName = version =>
   version.user?.available_name || version.user?.name;
 
@@ -99,16 +104,28 @@ const publisherLabel = version =>
   publisherName(version) ||
   t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.SAVED_BEFORE_HISTORY');
 
-const versionMeta = version => {
-  if (version.title === liveTitle.value) return publisherLabel(version);
-  return t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.VERSION_META', {
+const versionMeta = version =>
+  t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.VERSION_META', {
     name: publisherLabel(version),
     title: version.title,
   });
-};
 
-const isCurrentVersion = index =>
-  index === 0 && props.article?.status === ARTICLE_STATUSES.PUBLISHED;
+const versionGroups = computed(() =>
+  versions.value.reduce((groups, version) => {
+    const label = dateFormat(version.created_at, VERSION_GROUP_FORMAT);
+    const lastGroup = groups[groups.length - 1];
+    if (lastGroup?.label === label) {
+      lastGroup.versions.push(version);
+    } else {
+      groups.push({ label, versions: [version] });
+    }
+    return groups;
+  }, [])
+);
+
+const isCurrentVersion = version =>
+  version.id === versions.value[0]?.id &&
+  props.article?.status === ARTICLE_STATUSES.PUBLISHED;
 
 const hasPendingChanges = computed(
   () => props.article?.draftTitle != null || props.article?.draftContent != null
@@ -201,46 +218,64 @@ const restoreSelectedVersion = () => {
       {{ t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.EMPTY') }}
     </p>
 
-    <ul v-else class="flex flex-col gap-1 p-0 m-0 list-none">
-      <li v-for="(version, index) in versions" :key="version.id">
-        <button
-          type="button"
-          class="flex items-center w-full gap-3 px-3 py-2.5 text-start transition-colors rounded-lg hover:bg-n-alpha-1"
-          @click="selectVersion(version)"
-        >
-          <Avatar
-            v-if="publisherName(version)"
-            :name="publisherName(version)"
-            :src="version.user?.thumbnail"
-            :size="24"
-            rounded-full
-          />
-          <span
-            v-else
-            class="flex items-center justify-center rounded-full size-6 shrink-0 bg-n-alpha-2"
-          >
-            <span class="i-lucide-history size-3.5 text-n-slate-11" />
-          </span>
-          <span class="flex flex-col flex-1 min-w-0">
-            <span class="text-sm font-medium truncate text-n-slate-12">
-              {{ formatVersionDate(version) }}
-            </span>
-            <span class="text-xs truncate text-n-slate-11">
-              {{ versionMeta(version) }}
-            </span>
-          </span>
-          <span
-            v-if="isCurrentVersion(index)"
-            class="inline-flex items-center h-6 px-2 py-0.5 text-xs font-medium rounded-md shrink-0 bg-n-alpha-2 text-n-teal-11"
-          >
-            {{ t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.CURRENT') }}
-          </span>
-          <span
-            class="i-lucide-chevron-right size-4 shrink-0 text-n-slate-10"
-          />
-        </button>
-      </li>
-    </ul>
+    <div v-else class="flex flex-col gap-4 -mx-3">
+      <section
+        v-for="group in versionGroups"
+        :key="group.label"
+        class="flex flex-col gap-1"
+      >
+        <h4 class="px-3 mb-0 text-label-small text-n-slate-10">
+          {{ group.label }}
+        </h4>
+        <ul class="flex flex-col gap-1 p-0 m-0 list-none">
+          <li v-for="version in group.versions" :key="version.id">
+            <button
+              type="button"
+              class="flex items-center w-full gap-3 px-3 py-2.5 text-start transition-colors rounded-lg hover:bg-n-alpha-1"
+              @click="selectVersion(version)"
+            >
+              <Avatar
+                v-if="publisherName(version)"
+                :name="publisherName(version)"
+                :src="version.user?.thumbnail"
+                :size="24"
+                rounded-full
+              />
+              <span
+                v-else
+                class="flex items-center justify-center rounded-full size-6 shrink-0 bg-n-alpha-2"
+              >
+                <span class="i-lucide-history size-3.5 text-n-slate-11" />
+              </span>
+              <span class="flex flex-col flex-1 min-w-0">
+                <span class="flex items-center gap-2">
+                  <span class="text-sm font-medium truncate text-n-slate-12">
+                    {{ formatVersionRowDate(version) }}
+                  </span>
+                  <span
+                    v-if="isCurrentVersion(version)"
+                    class="px-1.5 text-xs font-medium rounded-md shrink-0 bg-n-alpha-2 text-n-teal-11"
+                  >
+                    {{
+                      t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.CURRENT')
+                    }}
+                  </span>
+                </span>
+                <span class="text-xs truncate text-n-slate-11">
+                  {{ versionMeta(version) }}
+                </span>
+              </span>
+              <span class="text-xs shrink-0 text-n-slate-10">
+                {{ dynamicTime(version.created_at) }}
+              </span>
+              <span
+                class="i-lucide-chevron-right size-4 shrink-0 text-n-slate-10"
+              />
+            </button>
+          </li>
+        </ul>
+      </section>
+    </div>
 
     <template v-if="selectedVersion && !isLoadingVersion" #footer>
       <div class="flex items-center justify-between gap-4">
