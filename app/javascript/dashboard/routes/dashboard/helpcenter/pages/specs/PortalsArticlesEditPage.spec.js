@@ -203,4 +203,35 @@ describe('PortalsArticlesEditPage signed previews', () => {
       'https://app.example.com/hc/help/articles/article-1'
     );
   });
+
+  it('skips autosaves while a version restore is in flight', async () => {
+    let finishRestore;
+    dispatch.mockImplementation(action =>
+      action === 'articles/restoreVersion'
+        ? new Promise(resolve => {
+            finishRestore = resolve;
+          })
+        : Promise.resolve({})
+    );
+    wrapper = shallowMount(PortalsArticlesEditPage);
+    await flushPromises();
+    const editor = wrapper.findComponent({ name: 'ArticleEditor' });
+
+    editor.vm.$emit('restoreVersion', 7);
+    editor.vm.$emit('saveArticle', { title: 'Old', content: 'Old text' });
+    await flushPromises();
+    expect(dispatch).not.toHaveBeenCalledWith(
+      'articles/update',
+      expect.anything()
+    );
+
+    finishRestore(1);
+    await flushPromises();
+    editor.vm.$emit('saveArticle', { title: 'New', content: 'New text' });
+    await flushPromises();
+    expect(dispatch).toHaveBeenCalledWith(
+      'articles/update',
+      expect.objectContaining({ articleId: '1' })
+    );
+  });
 });

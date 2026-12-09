@@ -98,7 +98,12 @@ const stageDraftFields = values => {
   return staged;
 };
 
+// Edits made while a restore is in flight are dropped: a save landing after the
+// restore would overwrite the restored draft, which then replaces the editor text.
+const isRestoring = ref(false);
+
 const saveArticle = async ({ ...values }) => {
+  if (isRestoring.value) return;
   isUpdating.value = true;
   try {
     await store.dispatch('articles/update', {
@@ -192,6 +197,7 @@ const loadLatestVersion = async () => {
 };
 
 const restoreVersion = async versionId => {
+  isRestoring.value = true;
   try {
     await store.dispatch('articles/restoreVersion', {
       portalSlug: portalSlug.value,
@@ -207,6 +213,8 @@ const restoreVersion = async versionId => {
       error?.message ||
         t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.RESTORE_ERROR')
     );
+  } finally {
+    isRestoring.value = false;
   }
 };
 
