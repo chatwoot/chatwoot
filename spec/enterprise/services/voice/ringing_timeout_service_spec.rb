@@ -283,6 +283,14 @@ RSpec.describe Voice::RingingTimeoutService do
         expect(sent_twiml).to be_empty
       end
 
+      it 'returns false while another attempt holds a fresh timing_out_at mark on a still-ringing call' do
+        call.update!(ring_state: { 'timing_out_at' => 10.seconds.ago.to_i })
+
+        expect(described_class.end_overdue_wait(call)).to be(false)
+        expect(sent_twiml).to be_empty
+        expect(call.reload).to be_ringing
+      end
+
       it 'returns true and keeps the mark if finalization fails after Twilio already moved the caller' do
         allow(call).to receive(:broadcast_voice_call_event).and_raise(ActiveRecord::StatementInvalid)
 

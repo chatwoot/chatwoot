@@ -658,11 +658,34 @@ RSpec.describe 'Twilio::VoiceController', type: :request do
         Voice::EndUnansweredCallJob.perform_now(call.id)
 
         expect(response).to have_http_status(:ok)
-        expect(elements.map(&:name)).to eq(%w[Pause Redirect])
+        expect(elements.map(&:name)).to eq(%w[Play Redirect])
         expect(sent_twiml.size).to eq(1)
         expect(call.reload).to have_attributes(status: 'no_answer', end_reason: 'ring_timeout')
         expect(ActionCable.server).to have_received(:broadcast)
           .with("account_#{account.id}", hash_including(event: 'voice_call.ended')).once
+      end
+
+      it 'keeps playing hold music while a fresh timing_out_at mark from a killed worker is still within TTL' do
+        call.update!(ring_state: { 'timing_out_at' => 10.seconds.ago.to_i })
+
+        get_twilio_webhook("/twilio/voice/wait/#{digits}?hold=1&CallSid=#{call.provider_call_id}")
+
+        expect(response).to have_http_status(:ok)
+        expect(sent_twiml).to be_empty
+        expect(call.reload).to be_ringing
+        expect(elements.map(&:name)).to eq(%w[Play Redirect])
+        expect(elements.first.text).to eq('http://localhost:3000/audio/dashboard/hold-music.mp3')
+      end
+
+      it 'takes over and returns wait_pause once an expired timing_out_at mark passes TTL' do
+        call.update!(ring_state: { 'timing_out_at' => (Voice::RingingTimeoutService::ATTEMPT_TTL_SECONDS + 1).seconds.ago.to_i })
+
+        get_twilio_webhook("/twilio/voice/wait/#{digits}?hold=1&CallSid=#{call.provider_call_id}")
+
+        expect(response).to have_http_status(:ok)
+        expect(sent_twiml.size).to eq(1)
+        expect(call.reload).to have_attributes(status: 'no_answer', end_reason: 'ring_timeout')
+        expect(elements.map(&:name)).to eq(%w[Pause Redirect])
       end
 
       it 'keeps the caller on hold and clears the mark when Twilio cannot be reached' do

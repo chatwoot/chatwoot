@@ -23,18 +23,20 @@ class Voice::RingingTimeoutService
   end
 
   # Web-process backstop invoked on each wait_twiml turn if EndUnansweredCallJob did not run.
-  # Returns true once the call is terminal or a timeout is in progress (caller is being moved),
-  # false if the caller should keep waiting on hold audio.
+  # Returns true only when this request moved the caller out or the call is already terminal;
+  # returns false so the caller keeps hearing hold music otherwise (including while another
+  # attempt holds a fresh timing_out_at mark that may belong to a killed worker).
   def self.end_overdue_wait(call)
     return true if call.terminal?
     return false unless call.ringing?
 
-    new(call: call, grace_seconds: WAIT_GRACE_SECONDS).perform
-    call.terminal? || call.ring_timeout_in_progress?
+    service = new(call: call, grace_seconds: WAIT_GRACE_SECONDS)
+    service.perform
+    service.caller_moved? || call.terminal?
   rescue StandardError => e
     Rails.logger.error("[VOICE] call #{call.id}: wait deadline timeout failed: #{e.class}: #{e.message}")
     call.reload
-    call.terminal? || call.ring_timeout_in_progress?
+    service&.caller_moved? || call.terminal?
   end
 
   # The call is marked as timing out under the row lock, so another attempt, and the
@@ -54,6 +56,10 @@ class Voice::RingingTimeoutService
 
     finish_timeout(move_caller_out)
     nil
+  end
+
+  def caller_moved?
+    @caller_moved == true
   end
 
   private
@@ -77,7 +83,7 @@ class Voice::RingingTimeoutService
   end
 
   def move_caller_out
-    caller_gone?
+    @caller_moved = caller_gone?
   rescue StandardError
     call.with_lock { clear_timeout_mark if call.ring_state['timing_out_at'] == @attempt_at }
     raise

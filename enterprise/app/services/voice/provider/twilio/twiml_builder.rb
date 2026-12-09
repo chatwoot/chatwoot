@@ -59,11 +59,11 @@ class Voice::Provider::Twilio::TwimlBuilder
   end
 
   # Short silent pause inside waitUrl while Twilio moves the caller out of the conference
-  # (or when the call has already ended). Redirects back with hold=1 so if a racing timeout
-  # clears its mark, the next turn re-checks without replaying the greeting.
-  def wait_pause(seconds: WAIT_PAUSE_SECONDS)
+  # (or when the call has already ended). Redirects back with hold=1 so if the caller is
+  # still waiting on the next turn, it re-checks without replaying the greeting.
+  def wait_pause
     Twilio::TwiML::VoiceResponse.new do |response|
-      response.pause(length: seconds)
+      response.pause(length: WAIT_PAUSE_SECONDS)
       response.redirect(wait_loop_url, method: 'GET')
     end.to_s
   end
