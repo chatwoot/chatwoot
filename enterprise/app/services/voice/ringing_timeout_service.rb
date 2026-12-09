@@ -1,9 +1,10 @@
 # Ends an inbound call that has rung for longer than it may: a WhatsApp call past Meta's own
 # ring, found by the sweep, or a Twilio call past the inbox's ring time, run by the job queued
-# for it as the ring starts. Nothing else moves such a call on: the web keeps a ringing card,
-# phones keep their ring, and the missed call is never recorded.
+# for it as the ring starts (with a web-process backstop on wait_twiml if Sidekiq stalls).
+# Nothing else moves such a call on: the web keeps a ringing card, phones keep their ring, and
+# the missed call is never recorded.
 class Voice::RingingTimeoutService
-  pattr_initialize [:call!]
+  pattr_initialize [:call!, { grace_seconds: nil }]
 
   # Meta's carrier ring lasts up to about 60 s, so a call is never ended here while the
   # caller still hears it ring. A Twilio caller waits on the conference's music until they
@@ -11,12 +12,29 @@ class Voice::RingingTimeoutService
   RING_TIMEOUT_SECONDS = { 'whatsapp' => 60 }.freeze
   # Expired marks allow recovery after a worker dies.
   ATTEMPT_TTL_SECONDS = 120
+  # Buffer past the inbox's ring time so EndUnansweredCallJob acts first when Sidekiq is healthy.
+  WAIT_GRACE_SECONDS = 10
 
   def self.overdue
     RING_TIMEOUT_SECONDS.map { |provider, seconds| Call.where(status: 'ringing', provider: provider).where(created_at: ...seconds.seconds.ago) }
                         .reduce(:or)
                         .where(direction: :incoming)
                         .where("calls.ring_state ? 'ring_recipient_ids'")
+  end
+
+  # Web-process backstop invoked on each wait_twiml turn if EndUnansweredCallJob did not run.
+  # Returns true once the call is terminal or a timeout is in progress (caller is being moved),
+  # false if the caller should keep waiting on hold audio.
+  def self.end_overdue_wait(call)
+    return true if call.terminal?
+    return false unless call.ringing?
+
+    new(call: call, grace_seconds: WAIT_GRACE_SECONDS).perform
+    call.terminal? || call.ring_timeout_in_progress?
+  rescue StandardError => e
+    Rails.logger.error("[VOICE] call #{call.id}: wait deadline timeout failed: #{e.class}: #{e.message}")
+    call.reload
+    call.terminal? || call.ring_timeout_in_progress?
   end
 
   # The call is marked as timing out under the row lock, so another attempt, and the
@@ -29,29 +47,25 @@ class Voice::RingingTimeoutService
   # Returns the seconds to wait when an agent's connection is still on its way in, or another
   # attempt's mark is still fresh (its worker may have died), else nil.
   def perform
+    return unless eligible?
+
     started = start_timeout
     return started unless started == true
 
-    caller_gone = begin
-      caller_gone?
-    rescue StandardError
-      call.with_lock { clear_timeout_mark if call.ring_state['timing_out_at'] == @attempt_at }
-      raise
-    end
-    call.with_lock do
-      next unless call.ring_state['timing_out_at'] == @attempt_at
-
-      caller_gone && unanswered? ? finalize : clear_timeout_mark
-    end
+    finish_timeout(move_caller_out)
     nil
   end
 
   private
 
+  def eligible?
+    call.ringing? && call.incoming? && due?
+  end
+
   # An agent connection still on its way in is given its time to join first
   def start_timeout
     call.with_lock do
-      next unless call.ringing? && call.incoming? && due?
+      next unless eligible?
 
       wait = call.ring_timeout_wait || call.agent_leg_join_wait
       next wait if wait
@@ -62,12 +76,32 @@ class Voice::RingingTimeoutService
     end
   end
 
-  # Meta's ring is bounded by the sweep's clock; a Twilio ring by the job queued for it
-  def due?
-    return true if call.twilio?
+  def move_caller_out
+    caller_gone?
+  rescue StandardError
+    call.with_lock { clear_timeout_mark if call.ring_state['timing_out_at'] == @attempt_at }
+    raise
+  end
 
-    timeout = RING_TIMEOUT_SECONDS[call.provider]
-    timeout.present? && call.created_at < timeout.seconds.ago
+  def finish_timeout(caller_gone)
+    call.with_lock do
+      next unless call.ring_state['timing_out_at'] == @attempt_at
+
+      caller_gone && unanswered? ? finalize : clear_timeout_mark
+    end
+  end
+
+  # Meta's ring is bounded by the sweep's clock; a Twilio ring by the job queued for it,
+  # or by the inbox's ring time plus a grace window when checked from the wait loop.
+  def due?
+    if call.twilio?
+      return true if grace_seconds.nil?
+
+      Time.zone.now >= call.created_at + (call.inbox.channel.unanswered_call_timeout_seconds + grace_seconds).seconds
+    else
+      timeout = RING_TIMEOUT_SECONDS[call.provider]
+      timeout.present? && call.created_at < timeout.seconds.ago
+    end
   end
 
   # Whether the caller is gone. A WhatsApp caller has given up already. A Twilio caller is

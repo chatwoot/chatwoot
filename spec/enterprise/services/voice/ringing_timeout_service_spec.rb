@@ -245,5 +245,51 @@ RSpec.describe Voice::RingingTimeoutService do
       expect(sent_twiml).to be_present
       expect(call.reload.status).to eq('no_answer')
     end
+
+    describe 'with a wait-loop grace period' do
+      let(:grace_service) { described_class.new(call: call, grace_seconds: described_class::WAIT_GRACE_SECONDS) }
+
+      it 'does not act before the inbox ring time plus the grace period' do
+        call.update!(created_at: (30 + described_class::WAIT_GRACE_SECONDS - 1).seconds.ago)
+
+        expect(grace_service.perform).to be_nil
+        expect(sent_twiml).to be_empty
+        expect(call.reload).to be_ringing
+      end
+
+      it 'moves the caller and records the missed call once the ring time plus grace has elapsed' do
+        call.update!(created_at: (30 + described_class::WAIT_GRACE_SECONDS).seconds.ago)
+
+        expect(grace_service.perform).to be_nil
+        expect(sent_twiml.size).to eq(1)
+        expect(call.reload).to have_attributes(status: 'no_answer', end_reason: 'ring_timeout')
+      end
+    end
+
+    describe '.end_overdue_wait' do
+      before { call.update!(created_at: (30 + described_class::WAIT_GRACE_SECONDS).seconds.ago) }
+
+      it 'returns true immediately for a call that has already ended' do
+        call.update!(status: 'no_answer')
+
+        expect(described_class.end_overdue_wait(call)).to be(true)
+        expect(sent_twiml).to be_empty
+      end
+
+      it 'returns false immediately for an answered call' do
+        call.update!(status: 'in_progress')
+
+        expect(described_class.end_overdue_wait(call)).to be(false)
+        expect(sent_twiml).to be_empty
+      end
+
+      it 'returns true and keeps the mark if finalization fails after Twilio already moved the caller' do
+        allow(call).to receive(:broadcast_voice_call_event).and_raise(ActiveRecord::StatementInvalid)
+
+        expect(described_class.end_overdue_wait(call)).to be(true)
+        expect(sent_twiml.size).to eq(1)
+        expect(call.reload).to be_ring_timeout_in_progress
+      end
+    end
   end
 end

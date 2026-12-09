@@ -3,6 +3,9 @@
 class Voice::Provider::Twilio::TwimlBuilder
   # The playlist Twilio plays to a waiting participant when a conference sets no waitUrl
   DEFAULT_WAIT_URL = 'https://s3.amazonaws.com/com.twilio.sounds.music/index.xml'.freeze
+  # Bounded hold clip played between wait-deadline checks so an inbound caller is never stranded
+  HOLD_MUSIC_PATH = 'audio/dashboard/hold-music.mp3'.freeze
+  WAIT_PAUSE_SECONDS = 5
 
   pattr_initialize [:inbox!, { from: '' }]
 
@@ -45,12 +48,23 @@ class Voice::Provider::Twilio::TwimlBuilder
     end.to_s
   end
 
-  # What an inbound caller hears until an agent joins: the greeting once, then Twilio's own
-  # playlist, which loops itself
-  def wait
+  # What an inbound caller hears until an agent joins: the greeting once on the first turn,
+  # then a bounded hold clip and a redirect back here so each turn re-checks the ring deadline.
+  def wait(include_greeting: true)
     Twilio::TwiML::VoiceResponse.new do |response|
-      greeting.speak(response) if greeting.enabled?
-      response.redirect(DEFAULT_WAIT_URL, method: 'GET')
+      greeting.speak(response) if include_greeting && greeting.enabled?
+      response.play(url: hold_music_url)
+      response.redirect(wait_loop_url, method: 'GET')
+    end.to_s
+  end
+
+  # Short silent pause inside waitUrl while Twilio moves the caller out of the conference
+  # (or when the call has already ended). Redirects back with hold=1 so if a racing timeout
+  # clears its mark, the next turn re-checks without replaying the greeting.
+  def wait_pause(seconds: WAIT_PAUSE_SECONDS)
+    Twilio::TwiML::VoiceResponse.new do |response|
+      response.pause(length: seconds)
+      response.redirect(wait_loop_url, method: 'GET')
     end.to_s
   end
 
@@ -64,12 +78,21 @@ class Voice::Provider::Twilio::TwimlBuilder
     agent_leg? ? from.delete_prefix('client:') : 'contact'
   end
 
-  # An inbound caller hears the inbox's greeting first when one is on; otherwise Twilio's
-  # default wait applies, as on every other leg
+  # Every inbound caller waits through our wait document so each turn plays a bounded clip
+  # and enforces the inbox's ring deadline even if Sidekiq stalls. Agent and outbound legs
+  # keep Twilio's defaults.
   def leg_audio_options(call)
-    return {} if agent_leg? || !call.incoming? || !greeting.enabled?
+    return {} if agent_leg? || !call.incoming?
 
     { wait_url: url_helpers.twilio_voice_wait_url(phone: phone_digits), wait_method: 'GET' }
+  end
+
+  def wait_loop_url
+    url_helpers.twilio_voice_wait_url(phone: phone_digits, hold: 1)
+  end
+
+  def hold_music_url
+    URI.join(url_helpers.root_url, HOLD_MUSIC_PATH).to_s
   end
 
   def greeting
