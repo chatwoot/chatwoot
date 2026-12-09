@@ -33,28 +33,29 @@ class Public::Api::V1::Inboxes::ContactsController < Public::Api::V1::InboxesCon
     return if identity_proof.none? && !@inbox_channel.hmac_mandatory
     return render_unauthorized('HMAC failed: Invalid Identifier Hash Provided') unless valid_hmac?
 
-    # Only a signed token proves the identity of a token identified contact. A valid hash leaves the flag as it is.
-    @contact_inbox.update(hmac_verified: true) if @contact_inbox.present? && !@contact_inbox.contact.identity_verified?
+    # Only a signed token proves the identity of a contact that has a verified value. A valid hash leaves the flag as it is.
+    @contact_inbox.update(hmac_verified: true) if @contact_inbox.present? && !@contact_inbox.contact.any_attribute_verified?
   end
 
-  # A session can read the details of its contact. This endpoint takes no signed token, so it never adds a session to a token identified contact.
+  # A session can read the details of its contact. This endpoint takes no signed token.
+  # So it never adds a session to a contact that has a verified value.
   # A value that leads to such a contact is left out. The builder then finds a contact through the other values or creates one.
   def new_session_contact_attributes
     attributes = permitted_params.except(:identifier_hash)
-    attributes.except(*attributes_held_by_token_identified_contacts(attributes))
+    attributes.except(*attributes_held_by_contacts_with_verified_values(attributes))
   end
 
   # These lookups mirror ContactInboxWithContactBuilder#find_contact for the values this endpoint accepts.
-  # Change them together. The request spec for token identified contacts compares the two on fixed values only.
+  # Change them together. The request spec for contacts with verified values compares the two on fixed values only.
   # It does not catch a builder change that matches new forms of a value.
-  def attributes_held_by_token_identified_contacts(attributes)
+  def attributes_held_by_contacts_with_verified_values(attributes)
     contacts = @inbox_channel.inbox.account.contacts
     holders = {
       identifier: attributes[:identifier].present? && contacts.find_by(identifier: attributes[:identifier]),
       email: attributes[:email].present? && contacts.from_email(attributes[:email]),
       phone_number: attributes[:phone_number].present? && contacts.find_by(phone_number: attributes[:phone_number])
     }
-    holders.select { |_attribute, holder| holder.present? && holder.identity_verified? }.keys
+    holders.select { |_attribute, holder| holder.present? && holder.any_attribute_verified? }.keys
   end
 
   def valid_hmac?
