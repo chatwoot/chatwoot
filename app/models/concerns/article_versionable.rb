@@ -21,7 +21,11 @@ module ArticleVersionable
   private
 
   def record_version?
-    account.feature_enabled?('article_version_history') && published_text_changed?
+    account.feature_enabled?('article_version_history') && (published_text_changed? || left_published?)
+  end
+
+  def left_published?
+    saved_change_to_status? && status_before_last_save == 'published'
   end
 
   def published_text_changed?
@@ -30,6 +34,7 @@ module ArticleVersionable
 
   def record_published_version
     record_previous_live_version if versions.none?
+    return unless published?
     return if matches_latest_version?
 
     versions.create!(account_id: account_id, user: Current.user, title: title, content: content)
@@ -38,7 +43,6 @@ module ArticleVersionable
 
   def record_previous_live_version
     return unless status_before_last_save == 'published'
-    return unless saved_change_to_title? || saved_change_to_content?
 
     versions.create!(
       account_id: account_id,

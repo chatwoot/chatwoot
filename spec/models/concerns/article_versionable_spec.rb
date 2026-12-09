@@ -81,6 +81,17 @@ RSpec.describe ArticleVersionable do
       expect(article.versions.last.created_at).to be_within(1.second).of(previous_updated_at)
     end
 
+    it 'saves the live text when an article published before history existed moves to draft' do
+      article = create_article
+      article.versions.delete_all
+
+      article.update!(status: :draft)
+      article.update!(content: '14 days')
+      article.update!(status: :published)
+
+      expect(article.reload.versions.pluck(:content)).to eq(['14 days', '30 days'])
+    end
+
     it 'keeps only the latest 20 versions' do
       article = create_article
       21.times { |index| article.update!(content: "version #{index}") }
