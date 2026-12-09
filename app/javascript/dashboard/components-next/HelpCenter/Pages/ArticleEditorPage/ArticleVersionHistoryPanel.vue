@@ -92,7 +92,6 @@ const formatRelativeDate = version => dynamicTime(version.created_at);
 const publisherName = version =>
   version.user?.available_name || version.user?.name;
 
-// A version without a publisher is the live text copied when history started.
 const publisherLabel = version =>
   publisherName(version) ||
   t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.SAVED_BEFORE_HISTORY');
@@ -105,7 +104,6 @@ const versionMeta = version => {
   });
 };
 
-// Every publish saves a version, so the newest one is what's live while the article is published.
 const isCurrentVersion = index =>
   index === 0 && props.article?.status === ARTICLE_STATUSES.PUBLISHED;
 
@@ -119,7 +117,6 @@ const matchesLive = computed(
     rendersIdentically(selectedVersion.value.content, liveContent.value)
 );
 
-// Nothing would change if the editor already shows this version.
 const matchesEditor = computed(() => {
   const editorTitle = props.article?.draftTitle ?? liveTitle.value;
   const editorContent = props.article?.draftContent ?? liveContent.value;

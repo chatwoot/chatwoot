@@ -1,5 +1,3 @@
-# Keeps a copy of an article's live title and content each time it is published,
-# so an older version can be loaded back into the draft and republished.
 module ArticleVersionable
   extend ActiveSupport::Concern
 
@@ -15,8 +13,6 @@ module ArticleVersionable
     after_save :record_published_version, if: :record_version?
   end
 
-  # Loads the version into the draft fields; the live article changes only when the draft is published.
-  # Skips the updated_at bump, like draft autosaves, since the public article is untouched.
   def restore_version!(version)
     assign_attributes(draft_title: version.title, draft_content: version.content)
     save!(touch: false)
@@ -40,8 +36,6 @@ module ArticleVersionable
     prune_old_versions
   end
 
-  # Articles published before version history existed have no copy of their
-  # live text yet; save it before it is replaced.
   def record_previous_live_version
     return unless status_before_last_save == 'published'
     return unless saved_change_to_title? || saved_change_to_content?

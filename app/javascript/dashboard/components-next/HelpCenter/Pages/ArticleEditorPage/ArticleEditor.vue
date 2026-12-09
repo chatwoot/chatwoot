@@ -67,7 +67,6 @@ const diffPanelRef = ref(null);
 const historyPanelRef = ref(null);
 const editorRef = useTemplateRef('editorRef');
 
-// Per-article flag the store sets during publish, discard and restore requests.
 const articleUiFlags = useMapGetter('articles/uiFlags');
 
 const hasPendingUploads = () => !!editorRef.value?.hasPendingUploads();
@@ -206,8 +205,6 @@ const reloadArticle = () => {
   emit('reloadArticle');
 };
 
-// Like publishing, wait for saves and uploads: a save landing after the restore
-// would overwrite the restored draft, and reloading the editor drops upload cards.
 const restoreVersion = versionId => {
   const isPublishingOrDiscarding = articleUiFlags.value(
     props.article.id

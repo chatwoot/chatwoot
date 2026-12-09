@@ -98,9 +98,6 @@ const stageDraftFields = values => {
   return staged;
 };
 
-// Edits made while a restore is in flight are held back: a save landing after
-// the restore would overwrite the restored draft, which then replaces the editor
-// text. If the restore fails, the held edits are saved instead.
 const isRestoring = ref(false);
 let editsHeldDuringRestore = null;
 
