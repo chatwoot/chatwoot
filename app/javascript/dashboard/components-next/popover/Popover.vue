@@ -5,6 +5,7 @@ import {
   useBreakpoints,
   breakpointsTailwind,
   useEventListener,
+  useTimeoutFn,
 } from '@vueuse/core';
 import { useDropdownPosition } from 'dashboard/composables/useDropdownPosition';
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
@@ -28,9 +29,21 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  openOnHover: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const emit = defineEmits(['show', 'hide']);
+
+// The frame scales in from the corner nearest its trigger.
+const TRANSFORM_ORIGIN_CLASSES = {
+  'top-left': 'origin-top-left',
+  'top-right': 'origin-top-right',
+  'bottom-left': 'origin-bottom-left',
+  'bottom-right': 'origin-bottom-right',
+};
 
 defineOptions({ inheritAttrs: false });
 
@@ -51,7 +64,16 @@ const { fixedPosition, updatePosition } = useDropdownPosition(
   { align: props.align }
 );
 
+const transformOriginClass = computed(() => {
+  const { style } = fixedPosition.value;
+  const vertical = style.bottom ? 'bottom' : 'top';
+  const horizontal = style.right ? 'right' : 'left';
+  return TRANSFORM_ORIGIN_CLASSES[`${vertical}-${horizontal}`];
+});
+
 const SCROLL_CLOSE_THRESHOLD = 24;
+// Gives the pointer time to cross the gap between the trigger and the popover.
+const HOVER_CLOSE_DELAY = 150;
 const triggerTopAtOpen = ref(0);
 
 const show = async () => {
@@ -89,6 +111,39 @@ useEventListener(
 const toggle = async () => {
   if (isActive.value) hide();
   else await show();
+};
+
+const isHovering = ref(false);
+const { start: scheduleHoverHide, stop: cancelHoverHide } = useTimeoutFn(
+  () => {
+    isHovering.value = false;
+    hide();
+  },
+  HOVER_CLOSE_DELAY,
+  { immediate: false }
+);
+
+// Touch and pen keep the click behaviour, so a tap does not open and close at once.
+// The mobile modal covers the trigger, so leaving the trigger would close it; it opens on click.
+const isMouseHover = event =>
+  props.openOnHover && !isMobile.value && event.pointerType === 'mouse';
+
+const onPointerEnter = async event => {
+  if (!isMouseHover(event)) return;
+  cancelHoverHide();
+  isHovering.value = true;
+  if (!isActive.value) await show();
+};
+
+const onPointerLeave = event => {
+  if (!isMouseHover(event)) return;
+  scheduleHoverHide();
+};
+
+// A click while the pointer already opened the popover would close it under the cursor.
+const onTriggerClick = async () => {
+  if (isHovering.value && isActive.value) return;
+  await toggle();
 };
 
 // Recalculate position when switching from mobile to desktop while open
@@ -134,7 +189,14 @@ defineExpose({ show, hide, toggle });
 </script>
 
 <template>
-  <span ref="triggerRef" v-bind="$attrs" class="inline-flex" @click="toggle">
+  <span
+    ref="triggerRef"
+    v-bind="$attrs"
+    class="inline-flex"
+    @click="onTriggerClick"
+    @pointerenter="onPointerEnter"
+    @pointerleave="onPointerLeave"
+  >
     <slot :is-open="isActive" />
   </span>
 
@@ -163,21 +225,33 @@ defineExpose({ show, hide, toggle });
     </div>
 
     <!-- Desktop: fixed popover -->
-    <div
-      v-else-if="showPopover"
-      ref="popoverRef"
-      v-on-click-outside="[handleClickOutside, { ignore: clickOutsideIgnore }]"
-      data-popover-content
-      :class="fixedPosition.class"
-      :style="fixedPosition.style"
-      class="flex flex-col bg-n-alpha-3 backdrop-blur-[100px] shadow-xl rounded-xl"
+    <Transition
+      enter-active-class="transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity"
+      enter-from-class="opacity-0 scale-[0.97] motion-reduce:scale-100"
+      leave-active-class="transition-opacity duration-100 ease-out"
+      leave-to-class="opacity-0"
     >
       <div
-        class="flex-1 min-h-0 overflow-y-auto overscroll-contain rounded-xl"
-        :class="{ 'border border-n-strong': showContentBorder }"
+        v-if="showPopover"
+        ref="popoverRef"
+        v-on-click-outside="[
+          handleClickOutside,
+          { ignore: clickOutsideIgnore },
+        ]"
+        data-popover-content
+        :class="[fixedPosition.class, transformOriginClass]"
+        :style="fixedPosition.style"
+        class="flex flex-col bg-n-alpha-3 backdrop-blur-[100px] shadow-xl rounded-xl"
+        @pointerenter="onPointerEnter"
+        @pointerleave="onPointerLeave"
       >
-        <slot name="content" :hide="hide" />
+        <div
+          class="flex-1 min-h-0 overflow-y-auto overscroll-contain rounded-xl"
+          :class="{ 'border border-n-strong': showContentBorder }"
+        >
+          <slot name="content" :hide="hide" />
+        </div>
       </div>
-    </div>
+    </Transition>
   </TeleportWithDirection>
 </template>

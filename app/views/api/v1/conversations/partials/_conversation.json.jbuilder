@@ -29,6 +29,7 @@ json.meta do
     end
   end
   json.hmac_verified conversation.contact_inbox&.hmac_verified
+  json.participant_ids conversation.conversation_participants.map(&:user_id)
 end
 
 json.id conversation.display_id
