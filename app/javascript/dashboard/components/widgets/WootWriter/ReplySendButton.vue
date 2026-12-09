@@ -106,14 +106,15 @@ const { start: startResolveOffer } = useTimeoutFn(
   { immediate: false }
 );
 
-useEmitter(BUS_EVENTS.MESSAGE_SENT, async ({ delivery }) => {
-  if (isResolvingAfterSend.value) return;
+useEmitter(BUS_EVENTS.MESSAGE_SENT, async reply => {
+  const isSendingAndResolving = isResolvingAfterSend.value;
   const conversationId = currentChat.value.id;
   try {
-    await delivery;
+    await reply;
   } catch {
     return;
   }
+  if (isSendingAndResolving) return;
   repliedConversationId.value = conversationId;
   startResolveOffer();
 });
@@ -123,9 +124,8 @@ const sendThenResolve = async (customAttributes = null) => {
   isResolvingAfterSend.value = true;
 
   try {
-    const deliveries = await props.onSend();
-    if (!deliveries.length) return;
-    await Promise.all(deliveries);
+    const sent = await props.onSend();
+    if (!sent) return;
   } catch {
     useAlert(t('CONVERSATION.REPLYBOX.SEND_AND_RESOLVE_FAILED'));
     return;

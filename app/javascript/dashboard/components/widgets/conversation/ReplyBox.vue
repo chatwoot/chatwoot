@@ -626,6 +626,7 @@ export default {
     },
     conversationIdByRoute(conversationId, oldConversationId) {
       if (conversationId !== oldConversationId) {
+        if (this.$refs.confirmDialog.show) this.$refs.confirmDialog.cancel();
         this.switchDraftContext(conversationId, this.effectiveReplyMode);
         this.resetRecorderAndClearAttachments();
         this.isQuoteRemoved = false;
@@ -918,9 +919,10 @@ export default {
     },
     confirmOnSendReply() {
       if (this.isReplyButtonDisabled || this.showMentions) {
-        return [];
+        return null;
       }
-      const deliveries = this.sendReplyMessages();
+      const reply = Promise.all(this.sendReplyMessages());
+      emitter.emit(BUS_EVENTS.MESSAGE_SENT, reply);
 
       if (!this.isPrivate) {
         this.clearEmailField();
@@ -929,7 +931,7 @@ export default {
 
       this.clearMessage();
       this.hideEmojiPicker();
-      return deliveries;
+      return reply;
     },
     sendReplyMessages() {
       const copilotAcceptedMessage = this.getCopilotAcceptedMessage();
@@ -1029,48 +1031,42 @@ export default {
 
         const ok = await this.$refs.confirmDialog.showConfirmation();
         if (!ok) {
-          return [];
+          return null;
         }
       }
       return this.confirmOnSendReply();
     },
-    async sendMessage(
+    sendMessage(
       messagePayload,
       editorMessage = '',
       copilotAcceptedMessage = null
     ) {
-      try {
-        const { delivery } = await this.$store.dispatch(
-          'createPendingMessageAndSend',
-          messagePayload
-        );
-        emitter.emit(BUS_EVENTS.SCROLL_TO_MESSAGE);
-        emitter.emit(BUS_EVENTS.MESSAGE_SENT, { delivery });
-        this.removeFromDraft();
-        this.sendMessageAnalyticsData(messagePayload.private, {
-          editorMessage,
-          copilotAcceptedMessage,
-        });
-        return delivery;
-      } catch (error) {
-        const errorMessage =
-          error?.response?.data?.error || this.$t('CONVERSATION.MESSAGE_ERROR');
-        useAlert(errorMessage);
-        throw error;
-      }
+      const sending = this.$store.dispatch(
+        'createPendingMessageAndSend',
+        messagePayload
+      );
+      emitter.emit(BUS_EVENTS.SCROLL_TO_MESSAGE);
+      this.removeFromDraft();
+      this.sendMessageAnalyticsData(messagePayload.private, {
+        editorMessage,
+        copilotAcceptedMessage,
+      });
+      return sending;
     },
     async onSendWhatsAppReply(messagePayload) {
-      this.sendMessage({
+      const reply = this.sendMessage({
         conversationId: this.currentChat.id,
         ...messagePayload,
       });
+      emitter.emit(BUS_EVENTS.MESSAGE_SENT, reply);
       this.hideWhatsappTemplatesModal();
     },
     async onSendContentTemplateReply(messagePayload) {
-      this.sendMessage({
+      const reply = this.sendMessage({
         conversationId: this.currentChat.id,
         ...messagePayload,
       });
+      emitter.emit(BUS_EVENTS.MESSAGE_SENT, reply);
       this.hideContentTemplatesModal();
     },
     setReplyMode(mode = REPLY_EDITOR_MODES.REPLY) {

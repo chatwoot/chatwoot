@@ -570,15 +570,10 @@ describe('#actions', () => {
   });
 
   describe('#createPendingMessageAndSend', () => {
-    it('settles once the message is queued and hands back its delivery', async () => {
-      let markDelivered;
-      dispatch.mockReturnValue(
-        new Promise(resolve => {
-          markDelivered = resolve;
-        })
-      );
+    it('settles when the server has the message', async () => {
+      dispatch.mockResolvedValue('sent');
 
-      const { delivery } = await actions.createPendingMessageAndSend(
+      const sending = actions.createPendingMessageAndSend(
         { dispatch },
         { conversationId: 1, message: 'Glad that helped!' }
       );
@@ -590,8 +585,7 @@ describe('#actions', () => {
           content: 'Glad that helped!',
         })
       );
-      markDelivered('delivered');
-      await expect(delivery).resolves.toBe('delivered');
+      await expect(sending).resolves.toBe('sent');
     });
   });
 

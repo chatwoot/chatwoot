@@ -33,7 +33,7 @@ const mountButton = async ({ chat = OPEN_CHAT, ...props }) => {
       label: 'Send',
       hasDraft: true,
       canSendWithShortcut: true,
-      onSend: async () => [Promise.resolve()],
+      onSend: async () => [],
       ...props,
     },
     global: {
@@ -63,8 +63,8 @@ const pressSendAndResolve = async () => {
   await flushPromises();
 };
 
-const replySent = async (delivery = Promise.resolve()) => {
-  emitter.emit(BUS_EVENTS.MESSAGE_SENT, { delivery });
+const replySent = async (reply = Promise.resolve([])) => {
+  emitter.emit(BUS_EVENTS.MESSAGE_SENT, reply);
   await flushPromises();
 };
 
@@ -78,7 +78,7 @@ describe('ReplySendButton', () => {
 
   describe('send and resolve', () => {
     it('resolves on Shift + click and only sends on a plain click', async () => {
-      const onSend = vi.fn(async () => [Promise.resolve()]);
+      const onSend = vi.fn(async () => []);
       const { wrapper, button } = await mountButton({ onSend });
 
       await button.trigger('click');
@@ -103,16 +103,16 @@ describe('ReplySendButton', () => {
         markDelivered = resolve;
       });
       const { wrapper, store, button } = await mountButton({
-        onSend: async () => [delivery],
+        onSend: () => delivery,
       });
 
       await pressSendAndResolve();
-      await replySent();
+      await replySent(delivery);
       store.commit('selectChat', { ...OPEN_CHAT, id: 2 });
       expect(button.text()).not.toContain(RESOLVE_LABEL);
       expect(toggleStatus).not.toHaveBeenCalled();
 
-      markDelivered();
+      markDelivered([]);
       await flushPromises();
 
       expect(toggleStatus).toHaveBeenCalledTimes(1);
@@ -129,7 +129,9 @@ describe('ReplySendButton', () => {
       const onToast = ({ message }) => toasts.push(message);
       emitter.on('newToastMessage', onToast);
       const { wrapper } = await mountButton({
-        onSend: async () => [Promise.reject(new Error('Network Error'))],
+        onSend: async () => {
+          throw new Error('Network Error');
+        },
       });
 
       await pressSendAndResolve();
@@ -141,7 +143,7 @@ describe('ReplySendButton', () => {
     });
 
     it('only sends when the conversation is already resolved', async () => {
-      const onSend = vi.fn(async () => [Promise.resolve()]);
+      const onSend = vi.fn(async () => []);
       const { wrapper } = await mountButton({
         chat: { ...OPEN_CHAT, status: 'resolved' },
         onSend,
@@ -157,7 +159,7 @@ describe('ReplySendButton', () => {
     it('asks for the required attributes before it sends anything', async () => {
       const missing = [{ value: 'close_reason', type: 'text' }];
       checkMissingAttributes.mockReturnValue({ hasMissing: true, missing });
-      const onSend = vi.fn(async () => [Promise.resolve()]);
+      const onSend = vi.fn(async () => []);
       const { wrapper } = await mountButton({ onSend });
 
       await pressSendAndResolve();
@@ -195,7 +197,7 @@ describe('ReplySendButton', () => {
     });
 
     it('ignores the shortcut while the editor is not ready to send', async () => {
-      const onSend = vi.fn(async () => [Promise.resolve()]);
+      const onSend = vi.fn(async () => []);
       const { wrapper } = await mountButton({
         canSendWithShortcut: false,
         onSend,
