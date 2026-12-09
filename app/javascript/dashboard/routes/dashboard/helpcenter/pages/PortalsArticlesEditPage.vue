@@ -103,7 +103,7 @@ let editsHeldDuringRestore = null;
 
 const saveArticle = async ({ ...values }) => {
   if (isRestoring.value) {
-    editsHeldDuringRestore = values;
+    editsHeldDuringRestore = { ...editsHeldDuringRestore, ...values };
     return;
   }
   isUpdating.value = true;
@@ -221,7 +221,13 @@ const restoreVersion = async versionId => {
   } finally {
     isRestoring.value = false;
   }
-  if (!restored && editsHeldDuringRestore) saveArticle(editsHeldDuringRestore);
+  if (!editsHeldDuringRestore) return;
+  if (!restored) {
+    saveArticle(editsHeldDuringRestore);
+    return;
+  }
+  const { title, content, ...metadataEdits } = editsHeldDuringRestore;
+  if (Object.keys(metadataEdits).length) saveArticle(metadataEdits);
 };
 
 useEventListener(document, 'visibilitychange', checkForNewerVersion);
