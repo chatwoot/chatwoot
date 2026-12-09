@@ -409,4 +409,62 @@ RSpec.describe AutomationRule do
       expect(rule.pending_executions.pending.count).to eq(1)
     end
   end
+
+  describe 'whatsapp template action validation' do
+    let(:account) { create(:account) }
+    let(:whatsapp_inbox) { create(:channel_whatsapp, account: account, sync_templates: false, validate_provider_config: false).inbox }
+    let(:template_params) do
+      { inbox_id: whatsapp_inbox.id, content: 'Hello',
+        template_params: { name: 'ticket_status_updated', language: 'en', processed_params: { body: { name: 'Ana', ticket_id: '42' } } } }
+    end
+    let(:rule) { rule_with(template_params[:template_params]) }
+
+    def rule_with(template)
+      build(:automation_rule, account: account,
+                              actions: [{ action_name: 'send_whatsapp_template', action_params: [template_params.merge(template_params: template)] }])
+    end
+
+    it 'accepts a template from a WhatsApp inbox of the account' do
+      expect(rule).to be_valid
+    end
+
+    it 'rejects an inbox that is not a WhatsApp inbox of the account' do
+      template_params[:inbox_id] = create(:inbox, account: account).id
+
+      expect(rule).not_to be_valid
+      expect(rule.errors[:actions]).to include('WhatsApp template actions need a WhatsApp inbox, a template and its message.')
+    end
+
+    it 'still deactivates a saved rule after its WhatsApp inbox is deleted' do
+      rule.save!
+      whatsapp_inbox.delete
+
+      expect(rule.reload.update(active: false)).to be(true)
+    end
+
+    it 'rejects a template that is not approved in the inbox for that language' do
+      expect(rule_with(name: 'ticket_status_updated', language: 'fr', processed_params: { body: { name: 'Ana', ticket_id: '42' } })).not_to be_valid
+    end
+
+    it 'rejects missing, empty or malformed values for the template variables' do
+      expect(rule_with(name: 'ticket_status_updated', language: 'en')).not_to be_valid
+      expect(rule_with(name: 'ticket_status_updated', language: 'en', processed_params: { body: { name: 'Ana', ticket_id: '' } })).not_to be_valid
+      expect(rule_with(name: 'ticket_status_updated', language: 'en', processed_params: { body: %w[Ana 42] })).not_to be_valid
+    end
+
+    it 'requires the header values the template needs' do
+      whatsapp_inbox.channel.update!(message_templates: [
+                                       { 'name' => 'promo', 'language' => 'en', 'status' => 'APPROVED',
+                                         'components' => [{ 'type' => 'HEADER', 'format' => 'IMAGE' }] },
+                                       { 'name' => 'notice', 'language' => 'en', 'status' => 'APPROVED',
+                                         'components' => [{ 'type' => 'HEADER', 'format' => 'TEXT', 'text' => 'Hi {{1}}' }] }
+                                     ])
+
+      expect(rule_with(name: 'promo', language: 'en', processed_params: { header: { media_type: 'image' } })).not_to be_valid
+      expect(rule_with(name: 'promo', language: 'en',
+                       processed_params: { header: { media_url: 'https://example.com/a.png', media_type: 'image' } })).to be_valid
+      expect(rule_with(name: 'notice', language: 'en', processed_params: {})).not_to be_valid
+      expect(rule_with(name: 'notice', language: 'en', processed_params: { header: { '1' => 'Ana' } })).to be_valid
+    end
+  end
 end
