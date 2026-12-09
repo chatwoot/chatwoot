@@ -125,5 +125,19 @@ RSpec.describe ArticleVersionable do
       expect(article.updated_at).to eq(live_updated_at)
       expect(article.versions.count).to eq(2)
     end
+
+    it 'clears the pending draft when the version matches the live article' do
+      article = create_article
+      live_version = article.versions.first
+      article.update!(draft_title: 'Refunds', draft_content: '14 days')
+
+      article.restore_version!(live_version)
+      article.reload
+
+      expect(article.draft_title).to be_nil
+      expect(article.draft_content).to be_nil
+      expect(article.title).to eq('Refund policy')
+      expect(article.content).to eq('30 days')
+    end
   end
 end

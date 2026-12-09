@@ -14,7 +14,11 @@ module ArticleVersionable
   end
 
   def restore_version!(version)
-    assign_attributes(draft_title: version.title, draft_content: version.content)
+    if version.title == title && version.content == content
+      assign_attributes(draft_title: nil, draft_content: nil)
+    else
+      assign_attributes(draft_title: version.title, draft_content: version.content)
+    end
     save!(touch: false)
   end
 
