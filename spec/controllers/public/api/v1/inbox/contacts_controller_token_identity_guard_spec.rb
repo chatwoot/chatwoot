@@ -1,8 +1,8 @@
 require 'rails_helper'
 
-# Legacy input never reaches a token identified contact on the client API.
+# Legacy input never reaches a contact that has a verified value on the client API.
 # Only a signed token proves that identity.
-RSpec.describe 'Public Inbox Contacts API with token identified contacts', type: :request do
+RSpec.describe 'Public Inbox Contacts API with contacts that have verified values', type: :request do
   let(:api_channel) { create(:channel_api) }
   let(:account) { api_channel.account }
   let(:inbox) { api_channel.inbox }
@@ -68,6 +68,33 @@ RSpec.describe 'Public Inbox Contacts API with token identified contacts', type:
       let(:params) { { identifier: 'customer-1', identifier_hash: hash_for('customer-1') } }
 
       before { api_channel.update!(hmac_mandatory: true) }
+
+      it_behaves_like 'a request that creates a separate contact'
+    end
+
+    # An agent or an integration changed the identifier after a token verified it. The email and phone marks still count.
+    [nil, 'crm-9981'].each do |current_identifier|
+      context "when the identifier of the token identified contact changed to #{current_identifier.inspect}" do
+        before { token_contact.update!(identifier: current_identifier) }
+
+        context 'when the request names the email of the contact' do
+          let(:params) { { email: 'customer@example.com' } }
+
+          it_behaves_like 'a request that creates a separate contact'
+        end
+
+        context 'when the request names the phone number of the contact' do
+          let(:params) { { phone_number: '+919999888877' } }
+
+          it_behaves_like 'a request that creates a separate contact'
+        end
+      end
+    end
+
+    context 'when the request names the changed identifier of the token identified contact' do
+      let(:params) { { identifier: 'crm-9981' } }
+
+      before { token_contact.update!(identifier: 'crm-9981') }
 
       it_behaves_like 'a request that creates a separate contact'
     end
@@ -179,6 +206,17 @@ RSpec.describe 'Public Inbox Contacts API with token identified contacts', type:
       expect(response).to have_http_status(:success)
       expect(token_session.reload.hmac_verified).to be(true)
       expect(conversation_ids(token_session)).to contain_exactly(token_conversation.display_id)
+    end
+
+    it 'does not verify the session when the identifier of the contact changed and its email is still verified' do
+      token_contact.update!(identifier: 'crm-9981')
+
+      get "/public/api/v1/inboxes/#{api_channel.identifier}/contacts/#{session.source_id}",
+          params: { identifier: 'crm-9981', identifier_hash: hash_for('crm-9981') }
+
+      expect(response).to have_http_status(:success)
+      expect(session.reload.hmac_verified).to be(false)
+      expect(conversation_ids(session)).to be_empty
     end
 
     it 'still refuses a wrong hash' do
