@@ -272,6 +272,30 @@ RSpec.describe Webhooks::WhatsappEventsJob do
     end
   end
 
+  describe 'webhook account' do
+    before do
+      allow(Whatsapp::IncomingMessageWhatsappCloudService).to receive(:new).and_return(process_service)
+    end
+
+    def webhook_params(entry_id, field)
+      params.deep_merge(entry: [params[:entry].first.merge(id: entry_id, changes: [params.dig(:entry, 0, :changes, 0).merge(field: field)])])
+    end
+
+    %w[messages calls smb_message_echoes].each do |field|
+      it "records the account a #{field} webhook arrives through" do
+        job.perform_now(webhook_params('987654321', field))
+
+        expect(channel.reload.provider_config['webhook_messaging_account_id']).to eq('987654321')
+      end
+    end
+
+    it 'ignores accounts named by other webhook fields' do
+      job.perform_now(webhook_params('987654321', 'account_update'))
+
+      expect(channel.reload.provider_config).not_to have_key('webhook_messaging_account_id')
+    end
+  end
+
   context 'when default provider' do
     it 'enqueue Whatsapp::IncomingMessageService' do
       stub_request(:post, 'https://waba.360dialog.io/v1/configs/webhook')
