@@ -7,8 +7,12 @@ class IntegrationsAPI extends ApiClient {
     super('integrations/apps', { accountScoped: true });
   }
 
-  connectSlack(code) {
-    return axios.post(`${this.baseUrl()}/integrations/slack`, { code });
+  authorizeSlack() {
+    return axios.post(`${this.baseUrl()}/integrations/slack/auth`);
+  }
+
+  connectSlack({ code, state }) {
+    return axios.post(`${this.baseUrl()}/integrations/slack`, { code, state });
   }
 
   updateSlack({ referenceId, messageMode }) {
