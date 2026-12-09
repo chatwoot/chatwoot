@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { useAlert } from 'dashboard/composables';
-import { dateFormat, dynamicTime } from 'shared/helpers/timeHelper';
+import { dateFormat } from 'shared/helpers/timeHelper';
 import { rendersIdentically } from 'dashboard/helper/articleDiffHelper';
 import { ARTICLE_STATUSES } from 'dashboard/helper/portalHelper';
 import ArticlesAPI from 'dashboard/api/helpCenter/articles';
@@ -87,8 +87,6 @@ const showVersionList = () => {
 const formatVersionDate = version =>
   dateFormat(version.created_at, VERSION_DATE_FORMAT);
 
-const formatRelativeDate = version => dynamicTime(version.created_at);
-
 const publisherName = version =>
   version.user?.available_name || version.user?.name;
 
@@ -136,9 +134,6 @@ const restoreSelectedVersion = () => {
     ref="panelRef"
     width="lg"
     :title="t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.TITLE')"
-    :description="
-      t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.DESCRIPTION')
-    "
   >
     <div
       v-if="isLoadingVersions || isLoadingVersion"
@@ -222,11 +217,8 @@ const restoreSelectedVersion = () => {
             <span class="i-lucide-history size-3.5 text-n-slate-11" />
           </span>
           <span class="flex flex-col flex-1 min-w-0">
-            <span
-              v-tooltip.top="formatVersionDate(version)"
-              class="text-sm font-medium truncate text-n-slate-12 w-fit max-w-full"
-            >
-              {{ formatRelativeDate(version) }}
+            <span class="text-sm font-medium truncate text-n-slate-12">
+              {{ formatVersionDate(version) }}
             </span>
             <span class="text-xs truncate text-n-slate-11">
               {{ versionMeta(version) }}
