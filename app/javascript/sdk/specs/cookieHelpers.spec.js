@@ -5,6 +5,7 @@ import {
   getUserCookieName,
   getUserString,
   hasUserKeys,
+  removeCookieWithDomain,
   setCookieWithDomain,
 } from '../cookieHelpers';
 
@@ -386,6 +387,32 @@ describe('setCookieWithDomain', () => {
       expires: 7,
       sameSite: 'Lax',
       domain: 'example.com',
+    });
+  });
+});
+
+describe('removeCookieWithDomain', () => {
+  beforeEach(() => {
+    vi.spyOn(Cookies, 'remove');
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('removes a host only cookie when no base domain is given', () => {
+    removeCookieWithDomain('myCookie');
+
+    expect(Cookies.remove).toHaveBeenCalledWith('myCookie', {
+      domain: undefined,
+    });
+  });
+
+  it('removes a cookie on the base domain', () => {
+    removeCookieWithDomain('myCookie', { baseDomain: '.example.com' });
+
+    expect(Cookies.remove).toHaveBeenCalledWith('myCookie', {
+      domain: '.example.com',
     });
   });
 });

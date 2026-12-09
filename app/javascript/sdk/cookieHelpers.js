@@ -76,3 +76,10 @@ export const setCookieWithDomain = (
 
   Cookies.set(name, value, cookieOptions);
 };
+
+export const removeCookieWithDomain = (
+  name,
+  { baseDomain = undefined } = {}
+) => {
+  Cookies.remove(name, { domain: baseDomain });
+};
