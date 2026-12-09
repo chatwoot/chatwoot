@@ -4,6 +4,7 @@ import { useTimeoutFn } from '@vueuse/core';
 import { onBeforeRouteLeave } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
+import { useMapGetter } from 'dashboard/composables/store.js';
 import { ARTICLE_EDITOR_MENU_OPTIONS } from 'dashboard/constants/editor';
 
 import HelpCenterLayout from 'dashboard/components-next/HelpCenter/HelpCenterLayout.vue';
@@ -65,6 +66,9 @@ const localContent = ref(effectiveContent());
 const diffPanelRef = ref(null);
 const historyPanelRef = ref(null);
 const editorRef = useTemplateRef('editorRef');
+
+// Per-article flag the store sets during publish, discard and restore requests.
+const articleUiFlags = useMapGetter('articles/uiFlags');
 
 const hasPendingUploads = () => !!editorRef.value?.hasPendingUploads();
 
@@ -205,7 +209,10 @@ const reloadArticle = () => {
 // Like publishing, wait for saves and uploads: a save landing after the restore
 // would overwrite the restored draft, and reloading the editor drops upload cards.
 const restoreVersion = versionId => {
-  if (isSaving.value || props.isUpdating) {
+  const isPublishingOrDiscarding = articleUiFlags.value(
+    props.article.id
+  ).isUpdating;
+  if (isSaving.value || props.isUpdating || isPublishingOrDiscarding) {
     useAlert(t('HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.SAVE_IN_PROGRESS'));
     return;
   }

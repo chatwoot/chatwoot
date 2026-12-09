@@ -98,12 +98,17 @@ const stageDraftFields = values => {
   return staged;
 };
 
-// Edits made while a restore is in flight are dropped: a save landing after the
-// restore would overwrite the restored draft, which then replaces the editor text.
+// Edits made while a restore is in flight are held back: a save landing after
+// the restore would overwrite the restored draft, which then replaces the editor
+// text. If the restore fails, the held edits are saved instead.
 const isRestoring = ref(false);
+let editsHeldDuringRestore = null;
 
 const saveArticle = async ({ ...values }) => {
-  if (isRestoring.value) return;
+  if (isRestoring.value) {
+    editsHeldDuringRestore = values;
+    return;
+  }
   isUpdating.value = true;
   try {
     await store.dispatch('articles/update', {
@@ -198,12 +203,15 @@ const loadLatestVersion = async () => {
 
 const restoreVersion = async versionId => {
   isRestoring.value = true;
+  editsHeldDuringRestore = null;
+  let restored = false;
   try {
     await store.dispatch('articles/restoreVersion', {
       portalSlug: portalSlug.value,
       articleId: articleSlug.value,
       versionId,
     });
+    restored = true;
     articleEditorRef.value.syncLocalState();
     useAlert(
       t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.RESTORE_SUCCESS')
@@ -216,6 +224,7 @@ const restoreVersion = async versionId => {
   } finally {
     isRestoring.value = false;
   }
+  if (!restored && editsHeldDuringRestore) saveArticle(editsHeldDuringRestore);
 };
 
 useEventListener(document, 'visibilitychange', checkForNewerVersion);

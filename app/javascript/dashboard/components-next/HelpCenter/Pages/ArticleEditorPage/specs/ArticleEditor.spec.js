@@ -1,10 +1,16 @@
 import { mount } from '@vue/test-utils';
+import { ref } from 'vue';
 import { useAlert } from 'dashboard/composables';
 import ArticleEditor from '../ArticleEditor.vue';
 
 vi.mock('vue-router', () => ({ onBeforeRouteLeave: vi.fn() }));
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: key => key }) }));
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
+
+const articleUiFlags = ref(() => ({ isUpdating: false }));
+vi.mock('dashboard/composables/store.js', () => ({
+  useMapGetter: () => articleUiFlags,
+}));
 
 const hasPendingUploads = vi.fn(() => false);
 const closeHistoryPanel = vi.fn();
@@ -59,6 +65,7 @@ describe('ArticleEditor version restore', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     hasPendingUploads.mockReturnValue(false);
+    articleUiFlags.value = () => ({ isUpdating: false });
     closeHistoryPanel.mockClear();
     useAlert.mockClear();
   });
@@ -78,6 +85,18 @@ describe('ArticleEditor version restore', () => {
 
   it('waits for an in-flight save', () => {
     const wrapper = mountEditor({ isUpdating: true });
+
+    restore(wrapper);
+
+    expect(wrapper.emitted('restoreVersion')).toBeUndefined();
+    expect(useAlert).toHaveBeenCalledWith(
+      'HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.SAVE_IN_PROGRESS'
+    );
+  });
+
+  it('waits for a publish or discard request', () => {
+    articleUiFlags.value = id => ({ isUpdating: id === 1 });
+    const wrapper = mountEditor();
 
     restore(wrapper);
 

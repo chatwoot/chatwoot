@@ -234,4 +234,30 @@ describe('PortalsArticlesEditPage signed previews', () => {
       expect.objectContaining({ articleId: '1' })
     );
   });
+
+  it('saves edits held during a restore when the restore fails', async () => {
+    let failRestore;
+    dispatch.mockImplementation(action =>
+      action === 'articles/restoreVersion'
+        ? new Promise((_, reject) => {
+            failRestore = reject;
+          })
+        : Promise.resolve({})
+    );
+    wrapper = shallowMount(PortalsArticlesEditPage);
+    await flushPromises();
+    const editor = wrapper.findComponent({ name: 'ArticleEditor' });
+
+    editor.vm.$emit('restoreVersion', 7);
+    editor.vm.$emit('saveArticle', { title: 'Typed', content: 'Typed text' });
+    await flushPromises();
+    failRestore(new Error('Not found'));
+    await flushPromises();
+
+    expect(useAlert).toHaveBeenCalledWith('Not found');
+    expect(dispatch).toHaveBeenCalledWith(
+      'articles/update',
+      expect.objectContaining({ articleId: '1' })
+    );
+  });
 });
