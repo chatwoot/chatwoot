@@ -32,6 +32,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  isRestoring: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const emit = defineEmits([
@@ -73,11 +77,17 @@ const hasPendingUploads = () => !!editorRef.value?.hasPendingUploads();
 
 // Files picked between the create dispatch and its redirect would die with
 // this editor instance; hold them off for that window.
-const uploadsBlockedMessage = computed(() =>
-  isNewArticle.value && props.isUpdating
-    ? t('HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.CREATE_IN_PROGRESS')
-    : ''
-);
+const uploadsBlockedMessage = computed(() => {
+  if (isNewArticle.value && props.isUpdating) {
+    return t('HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.CREATE_IN_PROGRESS');
+  }
+  if (props.isRestoring) {
+    return t(
+      'HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.RESTORE_IN_PROGRESS'
+    );
+  }
+  return '';
+});
 
 onBeforeRouteLeave(() => {
   // Always let the post-create redirect through: blocking it strands a "new"

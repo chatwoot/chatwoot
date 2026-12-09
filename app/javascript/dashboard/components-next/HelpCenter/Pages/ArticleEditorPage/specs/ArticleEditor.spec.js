@@ -37,7 +37,8 @@ const stubs = {
     template: '<div />',
   },
   FullEditor: {
-    props: ['modelValue'],
+    name: 'FullEditor',
+    props: ['modelValue', 'uploadsBlockedMessage'],
     emits: ['update:modelValue'],
     setup(_, { expose }) {
       expose({ hasPendingUploads });
@@ -131,5 +132,17 @@ describe('ArticleEditor version restore', () => {
       'HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.UPLOAD_IN_PROGRESS'
     );
     expect(closeHistoryPanel).not.toHaveBeenCalled();
+  });
+
+  it('blocks new uploads while a restore is in flight', async () => {
+    const wrapper = mountEditor();
+    const editor = () => wrapper.findComponent({ name: 'FullEditor' });
+    expect(editor().props('uploadsBlockedMessage')).toBe('');
+
+    await wrapper.setProps({ isRestoring: true });
+
+    expect(editor().props('uploadsBlockedMessage')).toBe(
+      'HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.RESTORE_IN_PROGRESS'
+    );
   });
 });

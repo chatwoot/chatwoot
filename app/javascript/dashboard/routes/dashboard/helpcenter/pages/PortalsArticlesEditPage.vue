@@ -275,6 +275,7 @@ watch([articleSlug, portalSlug], fetchArticleDetails, { immediate: true });
     :article="article"
     :is-updating="isUpdating"
     :is-saved="isSaved"
+    :is-restoring="isRestoring"
     @save-article="saveArticle"
     @preview-article="previewArticle"
     @go-back="goBackToArticles"

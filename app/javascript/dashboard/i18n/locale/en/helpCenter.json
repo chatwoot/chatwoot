@@ -857,7 +857,8 @@
         "RESTORE_HINT": "The live article won't change until you publish.",
         "REPLACES_DRAFT": "This replaces your unpublished changes. The live article won't change until you publish.",
         "RESTORE_SUCCESS": "Version restored to draft. Publish to make it live.",
-        "RESTORE_ERROR": "Couldn't restore this version. Try again."
+        "RESTORE_ERROR": "Couldn't restore this version. Try again.",
+        "RESTORE_IN_PROGRESS": "A version is still being restored. Add files again in a moment."
       },
       "DIFF_DIALOG": {
         "TITLE": "Unpublished changes",
