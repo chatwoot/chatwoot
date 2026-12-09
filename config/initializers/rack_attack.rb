@@ -327,7 +327,7 @@ class Rack::Attack
           # Read website_token from the query string only; reading .params would
           # force parsing the multipart audio body before the throttle decision.
           website_token = req.GET['website_token'].presence
-          [website_token, req.ip].compact.join(':')
+          [website_token, req.remote_ip].compact.join(':')
         end
       end
     end
