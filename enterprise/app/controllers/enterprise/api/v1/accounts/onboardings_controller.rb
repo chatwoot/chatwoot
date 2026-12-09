@@ -1,6 +1,8 @@
 module Enterprise::Api::V1::Accounts::OnboardingsController
   def update
-    return render_could_not_create_error(I18n.t('errors.billing.invalid_currency')) if invalid_billing_currency?
+    if billing_currency.present? && !Enterprise::Billing::Currencies.supported?(billing_currency)
+      return render_could_not_create_error(I18n.t('errors.billing.invalid_currency'))
+    end
 
     super
   end
@@ -13,24 +15,14 @@ module Enterprise::Api::V1::Accounts::OnboardingsController
   private
 
   def complete_account_details
-    if current_step == self.class::STEP_ACCOUNT_DETAILS && billing_currency_param.present?
-      @account.custom_attributes['billing_currency'] = billing_currency_param
-    end
+    @account.custom_attributes['billing_currency'] = billing_currency if current_step == self.class::STEP_ACCOUNT_DETAILS && billing_currency.present?
     super
   end
 
-  def billing_currency_param
-    return unless Enterprise::Billing::Currencies.enabled? && billing_currency_selectable?
+  def billing_currency
+    return unless Enterprise::Billing::Currencies.enabled? && Current.account.billing_provider == 'stripe'
 
     Enterprise::Billing::Currencies.normalize(params[:billing_currency])
-  end
-
-  def billing_currency_selectable?
-    Current.account.billing_provider == Account::DEFAULT_BILLING_PROVIDER && !Current.account.billing_currency_locked?
-  end
-
-  def invalid_billing_currency?
-    billing_currency_param.present? && !Enterprise::Billing::Currencies.supported?(billing_currency_param)
   end
 
   def create_onboarding_inboxes

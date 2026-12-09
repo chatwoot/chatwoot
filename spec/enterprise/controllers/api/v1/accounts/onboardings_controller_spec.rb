@@ -88,16 +88,6 @@ RSpec.describe 'Enterprise Onboarding API', type: :request do
         expect(shopify_account.reload.custom_attributes['billing_currency']).to eq('usd')
       end
 
-      it 'ignores the currency once the Stripe customer exists' do
-        account.update!(custom_attributes: account.custom_attributes.merge('stripe_customer_id' => 'cus_123'))
-
-        patch "/api/v1/accounts/#{account.id}/onboarding",
-              params: params.merge(billing_currency: 'brl'), headers: admin.create_new_auth_token, as: :json
-
-        expect(response).to have_http_status(:success)
-        expect(account.reload.custom_attributes).not_to have_key('billing_currency')
-      end
-
       it 'ignores the currency when multi-currency billing is off' do
         allow(Enterprise::Billing::Currencies).to receive(:enabled?).and_return(false)
 

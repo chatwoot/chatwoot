@@ -28,10 +28,6 @@ module Enterprise::AccountBillingIdentity
     self.internal_attributes = normalized_internal_attributes.merge('signup_source' => source.to_s)
   end
 
-  def billing_currency_locked?
-    custom_attributes&.dig('stripe_customer_id').present? || custom_attributes&.dig('is_creating_customer').present?
-  end
-
   private
 
   def normalized_internal_attributes
