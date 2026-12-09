@@ -155,6 +155,11 @@ const enableWebsiteEditing = () => {
   nextTick(() => websiteInput.value?.focus());
 };
 
+// An empty website has nothing to protect from accidental edits, so it opens on focus instead of needing the pencil.
+const handleWebsiteFocus = () => {
+  if (!website.value) isEditingWebsite.value = true;
+};
+
 const handleWebsiteEnter = () => {
   websiteInput.value?.blur();
 };
@@ -328,6 +333,7 @@ const handleSubmit = async () => {
                   'w-auto text-end px-1 py-0.5 -my-0.5 mx-0 placeholder:text-n-slate-9 rounded',
                   { 'animate-shake': showErrorOnFields && v$.website.$error },
                 ]"
+                @focus="handleWebsiteFocus"
                 @enter-press="handleWebsiteEnter"
                 @blur="isEditingWebsite = false"
               />
