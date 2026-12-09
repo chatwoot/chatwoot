@@ -18,11 +18,11 @@ responses:
         schema:
           $ref: '#/components/schemas/public_contact'
   '401':
-    description: The token is missing, is not signed with a signing key of the inbox, or has expired
+    description: The token is missing, is not signed with a signing key of the inbox, or has expired. The body carries the error code `invalid_identity_token`.
     content:
       application/json:
         schema:
-          $ref: '#/components/schemas/bad_request_error'
+          $ref: '#/components/schemas/identity_token_error'
   '404':
     description: The inbox does not exist
     content:

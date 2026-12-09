@@ -4,6 +4,8 @@ bad_request_error:
   $ref: ./error/bad_request.yml
 request_error:
   $ref: ./error/request.yml
+identity_token_error:
+  $ref: ./error/identity_token.yml
 
 ## ---------- RESOURCE ------------ ##
 ## -------------------------------- ##
