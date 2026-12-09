@@ -1,6 +1,10 @@
 # Writes the values a trusted source vouches for to the contact of the session that presented the proof,
 # and marks that session as verified. Returns the contact that survives any merge.
 #
+# Provenance lives on each value. A contact counts as another token identity only while its identifier is verified.
+# A contact that keeps a verified email or phone number without a verified identifier is joined by the next token
+# that signs that value.
+#
 # ContactIdentifyAction handles visitor input, and it stays after HMAC is removed.
 # This action keeps its own rules, so a change to one action does not touch the other.
 class ContactIdentity::VerifiedIdentifyAction
@@ -95,12 +99,23 @@ class ContactIdentity::VerifiedIdentifyAction
 
   def resolve_clash(attribute, other_contact)
     if other_contact.attribute_verified?(attribute)
-      drop_claim(attribute, "contact #{other_contact.id} holds it as verified")
+      resolve_verified_clash(attribute, other_contact)
     elsif other_contact.identifier.present?
       other_contact.update!(attribute => nil)
       log("Moved #{attribute} from contact #{other_contact.id} to contact #{@contact.id}")
     elsif attribute == 'phone_number' && holds_another_email?(other_contact)
       drop_claim(attribute, "contact #{other_contact.id} holds it with another email")
+    else
+      merge_with(other_contact)
+    end
+  end
+
+  # A contact with a verified identifier is another token identity, so it keeps the value.
+  # Without a verified identifier, the verified value is what ties the contact to a token, so this token joins it.
+  # A verified phone number came from a token, so the exception for channel phone numbers does not apply.
+  def resolve_verified_clash(attribute, other_contact)
+    if other_contact.identity_verified?
+      drop_claim(attribute, "contact #{other_contact.id} holds it as verified with a verified identifier")
     else
       merge_with(other_contact)
     end
@@ -121,8 +136,9 @@ class ContactIdentity::VerifiedIdentifyAction
     other_contact.email != own_email
   end
 
-  # The contact that holds the identifier survives. Without one, the contact that holds the clashing value
-  # survives and takes the identifier when the claims are written.
+  # The contact that holds the identifier survives, and the other contact's identifier is dropped.
+  # Without one, the contact that holds the clashing value survives and takes the identifier when the claims are written.
+  # Either way the other contact's identifier is blank or not verified, so the token's identifier replaces it.
   def merge_with(other_contact)
     if @contact.identifier == @claims['identifier']
       merge(base: @contact, mergee: other_contact)
