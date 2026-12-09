@@ -1,12 +1,4 @@
 module Enterprise::Api::V1::Accounts::OnboardingsController
-  def update
-    if billing_currency.present? && !Enterprise::Billing::Currencies.supported?(billing_currency)
-      return render_could_not_create_error(I18n.t('errors.billing.invalid_currency'))
-    end
-
-    super
-  end
-
   def help_center_generation
     @account = Current.account
     render json: help_center_generation_status
@@ -15,14 +7,14 @@ module Enterprise::Api::V1::Accounts::OnboardingsController
   private
 
   def complete_account_details
-    @account.custom_attributes['billing_currency'] = billing_currency if current_step == self.class::STEP_ACCOUNT_DETAILS && billing_currency.present?
+    if current_step == self.class::STEP_ACCOUNT_DETAILS && @account.billing_provider == 'stripe' && billing_currency_param.present?
+      @account.custom_attributes['billing_currency'] = billing_currency_param
+    end
     super
   end
 
-  def billing_currency
-    return unless Enterprise::Billing::Currencies.enabled? && Current.account.billing_provider == 'stripe'
-
-    Enterprise::Billing::Currencies.normalize(params[:billing_currency])
+  def billing_currency_param
+    Enterprise::Billing::Currencies.normalize(params[:billing_currency]) if Enterprise::Billing::Currencies.enabled?
   end
 
   def create_onboarding_inboxes

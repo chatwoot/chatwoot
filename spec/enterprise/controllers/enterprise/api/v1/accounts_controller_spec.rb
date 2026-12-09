@@ -180,6 +180,23 @@ RSpec.describe 'Enterprise Billing APIs', type: :request do
     end
   end
 
+  describe 'POST /enterprise/api/v1/accounts/{account.id}/select_billing_currency' do
+    let(:account) { create(:account, locale: 'pt_BR') }
+
+    before { allow(Enterprise::Billing::Currencies).to receive(:enabled?).and_return(true) }
+
+    [nil, '', '  ', 'eur'].each do |currency|
+      it "rejects #{currency.inspect} without creating the Stripe customer" do
+        expect do
+          post "/enterprise/api/v1/accounts/#{account.id}/select_billing_currency",
+               headers: admin.create_new_auth_token, params: { currency: currency }, as: :json
+        end.not_to have_enqueued_job(Enterprise::CreateStripeCustomerJob)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+    end
+  end
+
   describe 'POST /enterprise/api/v1/accounts/{account.id}/checkout' do
     context 'when it is an unauthenticated user' do
       it 'returns unauthorized' do
