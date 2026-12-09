@@ -304,6 +304,27 @@ describe ContactIdentifyAction do
             end
           end
 
+          it 'does not merge a verified session that sends only the email of the contact' do
+            contact_inbox.update!(hmac_verified: true)
+
+            result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: { email: 'customer@test.com' }).perform
+
+            expect(result.id).to eq contact.id
+            expect(contact.reload.email).to be_nil
+            expect(customer.reload.contact_inboxes).to be_empty
+          end
+
+          it 'does not merge a client API session that sends only the email of the contact' do
+            api_inbox = create(:inbox, account: account, channel: create(:channel_api, account: account))
+            api_session = create(:contact_inbox, contact: contact, inbox: api_inbox)
+
+            result = described_class.new(contact: contact, contact_inbox: api_session, params: { email: 'customer@test.com' }).perform
+
+            expect(result.id).to eq contact.id
+            expect(contact.reload.email).to be_nil
+            expect(customer.reload.contact_inboxes).to be_empty
+          end
+
           it 'merges an anonymous visitor through a typed email and keeps the verified values' do
             params = { email: 'customer@test.com', name: 'Visitor', phone_number: '+911111111111' }
 

@@ -92,15 +92,15 @@ class ContactIdentifyAction
   end
 
   # A merge removes the contact of the session and gives the session the conversations of the other contact.
-  # Legacy input cannot remove a contact that has a verified value.
-  # A request that names an identifier cannot join a contact that has a verified value. Only a signed token can join it.
+  # Legacy input cannot remove a contact that has a verified value, and it cannot join one. Only a signed token can join it.
+  # The one exception is an anonymous widget visitor who types its email or phone number. See anonymous_widget_visitor_on_open_inbox?.
   # Each value keeps its own mark. An agent can change the identifier, and the email and phone marks still count.
-  # An anonymous widget visitor can still join it through an email or phone number. See anonymous_widget_visitor_on_open_inbox?.
   # The contact can change after each merge, so this asks the current one.
   def merge_blocked_by_verified_values?(existing_contact)
     return true if @contact.any_attribute_verified?
+    return false unless existing_contact.any_attribute_verified?
 
-    params[:identifier].present? && existing_contact.any_attribute_verified?
+    params[:identifier].present? || !anonymous_widget_visitor_on_open_inbox?
   end
 
   # An anonymous widget visitor can join an identified contact by entering its email or phone number.
