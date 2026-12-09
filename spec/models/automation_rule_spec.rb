@@ -417,7 +417,12 @@ RSpec.describe AutomationRule do
       { inbox_id: whatsapp_inbox.id, content: 'Hello',
         template_params: { name: 'ticket_status_updated', language: 'en', processed_params: { body: { name: 'Ana', ticket_id: '42' } } } }
     end
-    let(:rule) { build(:automation_rule, account: account, actions: [{ action_name: 'send_whatsapp_template', action_params: [template_params] }]) }
+    let(:rule) { rule_with(template_params[:template_params]) }
+
+    def rule_with(template)
+      build(:automation_rule, account: account,
+                              actions: [{ action_name: 'send_whatsapp_template', action_params: [template_params.merge(template_params: template)] }])
+    end
 
     it 'accepts a template from a WhatsApp inbox of the account' do
       expect(rule).to be_valid
@@ -438,20 +443,28 @@ RSpec.describe AutomationRule do
     end
 
     it 'rejects a template that is not approved in the inbox for that language' do
-      template_params[:template_params][:language] = 'fr'
-
-      expect(rule).not_to be_valid
+      expect(rule_with(name: 'ticket_status_updated', language: 'fr', processed_params: { body: { name: 'Ana', ticket_id: '42' } })).not_to be_valid
     end
 
     it 'rejects missing, empty or malformed values for the template variables' do
-      template_params[:template_params].delete(:processed_params)
-      expect(rule).not_to be_valid
+      expect(rule_with(name: 'ticket_status_updated', language: 'en')).not_to be_valid
+      expect(rule_with(name: 'ticket_status_updated', language: 'en', processed_params: { body: { name: 'Ana', ticket_id: '' } })).not_to be_valid
+      expect(rule_with(name: 'ticket_status_updated', language: 'en', processed_params: { body: %w[Ana 42] })).not_to be_valid
+    end
 
-      template_params[:template_params][:processed_params] = { body: { name: 'Ana', ticket_id: '' } }
-      expect(rule).not_to be_valid
+    it 'requires the header values the template needs' do
+      whatsapp_inbox.channel.update!(message_templates: [
+                                       { 'name' => 'promo', 'language' => 'en', 'status' => 'APPROVED',
+                                         'components' => [{ 'type' => 'HEADER', 'format' => 'IMAGE' }] },
+                                       { 'name' => 'notice', 'language' => 'en', 'status' => 'APPROVED',
+                                         'components' => [{ 'type' => 'HEADER', 'format' => 'TEXT', 'text' => 'Hi {{1}}' }] }
+                                     ])
 
-      template_params[:template_params][:processed_params] = { body: %w[Ana 42] }
-      expect(rule).not_to be_valid
+      expect(rule_with(name: 'promo', language: 'en', processed_params: { header: { media_type: 'image' } })).not_to be_valid
+      expect(rule_with(name: 'promo', language: 'en',
+                       processed_params: { header: { media_url: 'https://example.com/a.png', media_type: 'image' } })).to be_valid
+      expect(rule_with(name: 'notice', language: 'en', processed_params: {})).not_to be_valid
+      expect(rule_with(name: 'notice', language: 'en', processed_params: { header: { '1' => 'Ana' } })).to be_valid
     end
   end
 end
