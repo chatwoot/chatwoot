@@ -57,7 +57,7 @@ class Integrations::Slack::SendOnSlackService < Base::SendOnChannelService
     if conversation.identifier.present?
       "#{private_indicator}#{sanitized_content}"
     else
-      "#{formatted_inbox_name}#{formatted_conversation_link}#{email_subject_line}\n#{sanitized_content}"
+      "#{formatted_inbox_name}#{formatted_conversation_link}#{thread_reply_warning}#{email_subject_line}\n#{sanitized_content}"
     end
   end
 
@@ -81,6 +81,12 @@ class Integrations::Slack::SendOnSlackService < Base::SendOnChannelService
 
   def formatted_conversation_link
     "#{link_to_conversation} to view the conversation.\n"
+  end
+
+  def thread_reply_warning
+    return '' if hook.slack_alert_mode?
+
+    "\n#{I18n.t('integration_apps.slack.thread_reply_warning')}\n"
   end
 
   def email_subject_line
