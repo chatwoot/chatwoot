@@ -52,7 +52,7 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController
   end
 
   def reject_non_string_email
-    render_create_error_bad_credentials unless params[:email].nil? || params[:email].is_a?(String)
+    render_create_error_bad_credentials if params.key?(:email) && !params[:email].is_a?(String)
   end
 
   def find_user_for_authentication

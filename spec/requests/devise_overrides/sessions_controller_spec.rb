@@ -47,6 +47,13 @@ RSpec.describe 'Session authentication responses', type: :request do
     expect(response.parsed_body).not_to have_key('data')
   end
 
+  it 'returns unauthorized when the email is null' do
+    post '/auth/sign_in', params: { email: nil, password: 'Test@123456' }, as: :json
+
+    expect(response).to have_http_status(:unauthorized)
+    expect(response.parsed_body).not_to have_key('data')
+  end
+
   context 'with MFA' do
     before do
       skip('Skipping since MFA is not configured in this environment') unless Chatwoot.encryption_configured?
