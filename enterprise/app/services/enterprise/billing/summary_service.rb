@@ -106,6 +106,8 @@ class Enterprise::Billing::SummaryService
   def stripe_topup_available?
     attributes = account.custom_attributes
     return false if attributes['stripe_customer_id'].blank? || attributes['plan_name'].blank?
+    # Trial credits are granted with the card, and purchased credits would outlive a trial that ends without one.
+    return false if attributes['subscription_status'] == 'trialing'
 
     default_plan_name = Enterprise::Billing::PlanConfiguration.default_plan&.dig('name')
     default_plan_name.blank? || !attributes['plan_name'].casecmp?(default_plan_name)

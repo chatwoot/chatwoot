@@ -26,7 +26,9 @@ class AdministratorNotifications::AccountNotificationMailer < AdministratorNotif
   def contact_import_complete(resource)
     subject = 'Contact Import Completed'
 
-    action_url = if resource.failed_records.attached?
+    action_url = if resource.csv_import?
+                   settings_url("data/#{resource.id}")
+                 elsif resource.failed_records.attached?
                    Rails.application.routes.url_helpers.rails_blob_url(resource.failed_records)
                  else
                    "#{ENV.fetch('FRONTEND_URL', nil)}/app/accounts/#{resource.account.id}/contacts"
@@ -50,12 +52,24 @@ class AdministratorNotifications::AccountNotificationMailer < AdministratorNotif
     send_notification(subject, to: email_to, action_url: file_url)
   end
 
+  def data_export_complete(export)
+    title = I18n.t("mailers.data_export.types.#{export.data_type}")
+    subject = I18n.t('mailers.data_export.subject', type: title)
+    send_notification(subject, to: export.initiated_by.email, action_url: settings_url("data/exports/#{export.id}"), meta: { 'type' => title })
+  end
+
   def automation_rule_disabled(rule)
     subject = 'Automation rule disabled due to validation errors.'
     action_url = settings_url('automation/list')
     meta = { 'rule_name' => rule.name }
 
     send_notification(subject, action_url: action_url, meta: meta)
+  end
+
+  # Sent three days before a Chatwoot Cloud free trial ends.
+  def trial_ending(meta)
+    subject = "Your Chatwoot free trial ends on #{meta['trial_ends_on']}"
+    send_notification(subject, action_url: settings_url('billing'), meta: meta)
   end
 
   private

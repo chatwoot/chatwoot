@@ -83,4 +83,76 @@ RSpec.describe AccountUser, type: :model do
       end
     end
   end
+
+  describe 'cloud trial' do
+    let(:account) { create(:account) }
+
+    before do
+      allow(Enterprise::Billing::TrialService).to receive(:enabled?).and_return(true)
+      allow(Enterprise::CreateStripeCustomerJob).to receive(:perform_later)
+    end
+
+    it 'claims a trial and queues billing setup when the account gets its first administrator' do
+      create(:user, account: account, role: :administrator)
+
+      expect(account.reload.custom_attributes).to include('trial_pending' => true, 'is_creating_customer' => true)
+      expect(Enterprise::CreateStripeCustomerJob).to have_received(:perform_later).with(account).once
+    end
+
+    it 'starts the trial when an agent of an account without administrators is promoted' do
+      agent = create(:user, account: account, role: :agent)
+      expect(Enterprise::CreateStripeCustomerJob).not_to have_received(:perform_later)
+
+      agent.account_users.find_by(account: account).update!(role: :administrator)
+
+      expect(account.reload.custom_attributes['trial_pending']).to be(true)
+      expect(Enterprise::CreateStripeCustomerJob).to have_received(:perform_later).once
+    end
+
+    it 'does not start a trial for an account that already has an administrator' do
+      create(:user, account: account, role: :administrator)
+      account.update!(custom_attributes: {})
+
+      create(:user, account: account, role: :administrator)
+
+      expect(account.reload.custom_attributes).not_to have_key('trial_pending')
+      expect(Enterprise::CreateStripeCustomerJob).to have_received(:perform_later).once
+    end
+
+    it 'does not start a trial for an account that already has a Stripe customer' do
+      account.update!(custom_attributes: { 'stripe_customer_id' => 'cus_123' })
+
+      create(:user, account: account, role: :administrator)
+
+      expect(account.reload.custom_attributes).not_to have_key('trial_pending')
+      expect(Enterprise::CreateStripeCustomerJob).not_to have_received(:perform_later)
+    end
+
+    it 'leaves the trial to onboarding for a signup that has not picked its billing currency' do
+      account.update!(custom_attributes: { 'onboarding_step' => 'account_details' })
+
+      create(:user, account: account, role: :administrator)
+
+      expect(account.reload.custom_attributes).not_to have_key('trial_pending')
+      expect(Enterprise::CreateStripeCustomerJob).not_to have_received(:perform_later)
+    end
+
+    it 'does not start a trial when trials are turned off' do
+      allow(Enterprise::Billing::TrialService).to receive(:enabled?).and_return(false)
+
+      create(:user, account: account, role: :administrator)
+
+      expect(account.reload.custom_attributes).not_to have_key('trial_pending')
+      expect(Enterprise::CreateStripeCustomerJob).not_to have_received(:perform_later)
+    end
+
+    it 'does not start a trial for a Shopify-billed account' do
+      shopify_account = create(:account, billing_provider: 'shopify', signup_source: 'shopify')
+
+      create(:user, account: shopify_account, role: :administrator)
+
+      expect(shopify_account.reload.custom_attributes).not_to have_key('trial_pending')
+      expect(Enterprise::CreateStripeCustomerJob).not_to have_received(:perform_later)
+    end
+  end
 end

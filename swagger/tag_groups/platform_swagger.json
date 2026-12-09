@@ -973,6 +973,15 @@
       },
       "canned_response": {
         "type": "object",
+        "required": [
+          "id",
+          "account_id",
+          "short_code",
+          "content",
+          "created_at",
+          "updated_at",
+          "files"
+        ],
         "properties": {
           "id": {
             "type": "integer",
@@ -997,6 +1006,42 @@
           "updated_at": {
             "type": "string",
             "description": "The date and time when the canned response was updated"
+          },
+          "files": {
+            "type": "array",
+            "description": "Files attached to the canned response",
+            "items": {
+              "type": "object",
+              "required": [
+                "signed_id",
+                "filename",
+                "content_type",
+                "byte_size",
+                "file_url"
+              ],
+              "properties": {
+                "signed_id": {
+                  "type": "string",
+                  "description": "Signed id of the file"
+                },
+                "filename": {
+                  "type": "string",
+                  "description": "Name of the file"
+                },
+                "content_type": {
+                  "type": "string",
+                  "description": "MIME type of the file"
+                },
+                "byte_size": {
+                  "type": "integer",
+                  "description": "Size of the file in bytes"
+                },
+                "file_url": {
+                  "type": "string",
+                  "description": "URL to access the file"
+                }
+              }
+            }
           }
         }
       },
@@ -1623,6 +1668,13 @@
               }
             ],
             "description": "The last non activity message"
+          },
+          "last_message_at": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Unix timestamp of the most recent public, non-activity message."
           },
           "last_activity_at": {
             "type": "number",
@@ -2497,7 +2549,10 @@
                 "message_updated",
                 "webwidget_triggered",
                 "conversation_typing_on",
-                "conversation_typing_off"
+                "conversation_typing_off",
+                "article_created",
+                "article_updated",
+                "article_deleted"
               ]
             },
             "description": "The list of subscribed events"
@@ -3719,6 +3774,14 @@
             "type": "string",
             "description": "Short Code for quick access of the canned response",
             "example": "welcome"
+          },
+          "files": {
+            "type": "array",
+            "description": "Signed ids of the uploaded files to attach, up to 15. The list replaces the files already attached; send an empty list to remove them all, or leave it out to keep them.",
+            "maxItems": 15,
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -4112,7 +4175,7 @@
           },
           "content_attributes": {
             "type": "object",
-            "description": "Attributes based on the content type. For `input_select`, provide an `items` array with\n`title`, `value`, and optional `description`. WhatsApp list messages use `description`\nas the row subtitle when present.\n",
+            "description": "Attributes based on the content type. For `input_select`, provide an `items` array with\n`title`, `value`, and optional `description`. WhatsApp list messages use `description`\nas the row subtitle when present.\n\nFor replies, set `in_reply_to` to a Chatwoot message ID in this conversation,\nor `in_reply_to_external_id` to its `source_id`.\n",
             "example": {
               "items": [
                 {
@@ -4122,6 +4185,29 @@
                 }
               ]
             }
+          },
+          "source_id": {
+            "type": "string",
+            "description": "External message ID, returned as `source_id`. Use it with\n`content_attributes.in_reply_to_external_id` to reference this message in a reply.\n",
+            "example": "external-message-123"
+          },
+          "sender_type": {
+            "type": "string",
+            "enum": [
+              "AgentBot"
+            ],
+            "description": "Use `AgentBot` with `sender_id` to send an outgoing message as that bot.\n",
+            "example": "AgentBot"
+          },
+          "sender_id": {
+            "type": "integer",
+            "description": "Agent bot ID when `sender_type` is `AgentBot`.",
+            "example": 1
+          },
+          "echo_id": {
+            "type": "string",
+            "description": "Client-generated ID returned in the response and real-time event to match an optimistic message.\n",
+            "example": "client-message-123"
           },
           "campaign_id": {
             "type": "integer",
@@ -4272,6 +4358,13 @@
             "type": "object",
             "description": "CSAT survey configuration.",
             "properties": {
+              "response_window_days": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 14,
+                "description": "Number of elapsed days after the survey is sent during which responses and changes are accepted. Applies to outstanding surveys too.",
+                "example": 1
+              },
               "display_type": {
                 "type": "string",
                 "description": "Display style for the CSAT survey.",
@@ -4442,6 +4535,13 @@
             "type": "object",
             "description": "CSAT survey configuration.",
             "properties": {
+              "response_window_days": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 14,
+                "description": "Number of elapsed days after the survey is sent during which responses and changes are accepted. Applies to outstanding surveys too.",
+                "example": 1
+              },
               "display_type": {
                 "type": "string",
                 "description": "Display style for the CSAT survey.",
@@ -4933,7 +5033,8 @@
                 "required": [
                   "api_key",
                   "phone_number_id",
-                  "business_account_id"
+                  "business_account_id",
+                  "app_secret"
                 ],
                 "properties": {
                   "api_key": {
@@ -4950,12 +5051,18 @@
                     "type": "string",
                     "description": "Business account ID for WhatsApp Cloud",
                     "example": "your-business-account-id"
+                  },
+                  "app_secret": {
+                    "type": "string",
+                    "description": "App secret of your Meta app, from App settings > Basic. Used to verify incoming webhook signatures.",
+                    "example": "your-app-secret"
                   }
                 },
                 "example": {
                   "api_key": "your-api-key",
                   "phone_number_id": "your-phone-number-id",
-                  "business_account_id": "your-business-account-id"
+                  "business_account_id": "your-business-account-id",
+                  "app_secret": "your-app-secret"
                 }
               }
             }
@@ -5017,7 +5124,8 @@
         "title": "SMS channel",
         "required": [
           "type",
-          "phone_number"
+          "phone_number",
+          "provider_config"
         ],
         "properties": {
           "type": {
@@ -5034,10 +5142,38 @@
           },
           "provider_config": {
             "type": "object",
-            "description": "Provider-specific SMS configuration",
+            "description": "Bandwidth OAuth configuration. New SMS inboxes require client credentials.",
+            "required": [
+              "account_id",
+              "application_id",
+              "client_id",
+              "client_secret"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "account_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "application_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "client_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "client_secret": {
+                "type": "string",
+                "minLength": 1,
+                "writeOnly": true
+              }
+            },
             "example": {
               "account_id": "your-account-id",
-              "application_id": "your-application-id"
+              "application_id": "your-application-id",
+              "client_id": "your-client-id",
+              "client_secret": "your-client-secret"
             }
           }
         }
@@ -5315,7 +5451,7 @@
           },
           "provider_config": {
             "type": "object",
-            "description": "WhatsApp provider configuration. Cloud channels use `api_key`, `phone_number_id`, and `business_account_id`; legacy 360dialog channels use `api_key`.",
+            "description": "WhatsApp provider configuration. Cloud channels use `api_key`, `phone_number_id`, `business_account_id`, and `app_secret`; legacy 360dialog channels use `api_key`.",
             "properties": {
               "api_key": {
                 "type": "string",
@@ -5331,12 +5467,18 @@
                 "type": "string",
                 "description": "Business account ID for WhatsApp Cloud",
                 "example": "your-business-account-id"
+              },
+              "app_secret": {
+                "type": "string",
+                "description": "App secret of your Meta app, used to verify incoming webhook signatures. Required for manually configured Cloud channels that already have one, when moving an embedded signup channel to manual setup, and when switching a channel to `whatsapp_cloud`. It cannot be removed once set.",
+                "example": "your-app-secret"
               }
             },
             "example": {
               "api_key": "your-api-key",
               "phone_number_id": "your-phone-number-id",
-              "business_account_id": "your-business-account-id"
+              "business_account_id": "your-business-account-id",
+              "app_secret": "your-app-secret"
             }
           }
         }
@@ -5468,7 +5610,10 @@
                 "contact_updated",
                 "webwidget_triggered",
                 "conversation_typing_on",
-                "conversation_typing_off"
+                "conversation_typing_off",
+                "article_created",
+                "article_updated",
+                "article_deleted"
               ]
             },
             "description": "The events you want to subscribe to.",
@@ -5985,6 +6130,13 @@
                     "hmac_verified": {
                       "type": "boolean",
                       "description": "Whether the hmac is verified"
+                    },
+                    "participant_ids": {
+                      "type": "array",
+                      "description": "IDs of the users participating in the conversation",
+                      "items": {
+                        "type": "number"
+                      }
                     }
                   }
                 }
@@ -6128,6 +6280,13 @@
                             "hmac_verified": {
                               "type": "boolean",
                               "description": "Whether the hmac is verified"
+                            },
+                            "participant_ids": {
+                              "type": "array",
+                              "description": "IDs of the users participating in the conversation",
+                              "items": {
+                                "type": "number"
+                              }
                             }
                           }
                         }
@@ -6227,6 +6386,13 @@
                   "hmac_verified": {
                     "type": "boolean",
                     "description": "Whether the hmac is verified"
+                  },
+                  "participant_ids": {
+                    "type": "array",
+                    "description": "IDs of the users participating in the conversation",
+                    "items": {
+                      "type": "number"
+                    }
                   }
                 }
               }
@@ -7495,6 +7661,13 @@
                         "hmac_verified": {
                           "type": "boolean",
                           "description": "Whether the hmac is verified"
+                        },
+                        "participant_ids": {
+                          "type": "array",
+                          "description": "IDs of the users participating in the conversation",
+                          "items": {
+                            "type": "number"
+                          }
                         }
                       }
                     }
@@ -7952,6 +8125,445 @@
             }
           }
         }
+      },
+      "data_export": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "data_type",
+          "status",
+          "export_options",
+          "processed_records",
+          "downloadable"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "example": "Conversations - 2026-11-09"
+          },
+          "data_type": {
+            "type": "string",
+            "enum": [
+              "contacts",
+              "conversations"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "processing",
+              "completed",
+              "failed"
+            ]
+          },
+          "export_options": {
+            "type": "object",
+            "description": "Validated body options with default columns filled in and duplicate columns removed."
+          },
+          "processed_records": {
+            "type": "integer"
+          },
+          "total_records": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "error_message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "initiated_by": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "artifacts_expired_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "stalled": {
+            "type": "boolean"
+          },
+          "downloadable": {
+            "type": "boolean"
+          },
+          "can_rerun": {
+            "type": "boolean",
+            "deprecated": true,
+            "description": "Whether the legacy contact rerun endpoint can start a new export from this entry."
+          },
+          "file_format": {
+            "type": "string",
+            "enum": [
+              "csv",
+              "zip"
+            ]
+          },
+          "can_retry": {
+            "type": "boolean"
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "contact_export_options": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data_type": {
+            "type": "string",
+            "enum": [
+              "contacts"
+            ]
+          },
+          "column_names": {
+            "type": "array",
+            "description": "Contact column names to export. Omitted or empty uses the default columns.",
+            "items": {
+              "type": "string"
+            },
+            "default": [
+              "id",
+              "name",
+              "email",
+              "phone_number",
+              "labels"
+            ]
+          },
+          "payload": {
+            "type": "array",
+            "description": "Contact filters, using the same format as POST /contacts/filter. A non-empty payload takes precedence over label.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "attribute_key",
+                "filter_operator",
+                "values"
+              ],
+              "properties": {
+                "attribute_key": {
+                  "type": "string"
+                },
+                "attribute_model": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "filter_operator": {
+                  "type": "string"
+                },
+                "query_operator": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "custom_attribute_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "values": {
+                  "type": "array",
+                  "description": "Values must match the selected attribute and operator; text attributes require strings.",
+                  "items": {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean"
+                    ]
+                  }
+                },
+                "timezone": {
+                  "type": "string",
+                  "description": "IANA timezone for date filters. Omit to use UTC."
+                }
+              }
+            }
+          },
+          "label": {
+            "type": "string",
+            "description": "An existing account label to select contacts when payload is absent or empty. Empty selects all resolved contacts."
+          },
+          "scope_name": {
+            "type": "string",
+            "description": "Display name for the selection. Does not filter contacts."
+          }
+        }
+      },
+      "conversation_export_options": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data_type"
+        ],
+        "properties": {
+          "data_type": {
+            "type": "string",
+            "enum": [
+              "conversations"
+            ]
+          },
+          "columns": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "Ordered columns. The first must be conversation_display_id. Captain and SLA fields require the corresponding account feature.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "conversation_display_id",
+                "created_at",
+                "last_activity_at",
+                "last_resolved_at",
+                "inbox_name",
+                "team_name",
+                "assignee_name",
+                "contact_name",
+                "status",
+                "priority",
+                "labels",
+                "contact_id",
+                "channel",
+                "contact_phone_number",
+                "contact_email",
+                "contact_country",
+                "first_reply_at",
+                "first_response_time_seconds",
+                "resolution_time_seconds",
+                "avg_next_response_time_seconds",
+                "last_captain_handoff_at",
+                "sla_policy_name",
+                "sla_status"
+              ]
+            }
+          },
+          "include_message_history": {
+            "type": "boolean",
+            "default": false
+          },
+          "filters": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Combine fields with AND, choices inside a field with OR. Use none for an unset optional choice. Creation date bounds are UTC.",
+            "properties": {
+              "created_at": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": false,
+                "properties": {
+                  "gte": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  },
+                  "lt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  }
+                }
+              },
+              "inbox_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "assignee_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "none"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "team_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "none"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "label_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "none"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "statuses": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "resolved",
+                    "pending",
+                    "snoozed"
+                  ]
+                }
+              },
+              "priorities": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "urgent",
+                    "high",
+                    "medium",
+                    "low",
+                    "none"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "data_export_page": {
+        "type": "object",
+        "required": [
+          "payload",
+          "has_more"
+        ],
+        "properties": {
+          "payload": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/data_export"
+            }
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "capacity": {
+            "type": "object",
+            "required": [
+              "limit",
+              "in_use"
+            ],
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "in_use": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "data_export_capacity_conflict": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/data_export_page"
+          },
+          {
+            "type": "object",
+            "required": [
+              "code",
+              "capacity"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "export_limit_reached"
+                ]
+              }
+            }
+          }
+        ]
       }
     },
     "parameters": {
@@ -8027,6 +8639,29 @@
         },
         "required": false,
         "description": "The attribute by which list should be sorted"
+      },
+      "conversation_sort": {
+        "name": "sort_by",
+        "in": "query",
+        "description": "Order conversations before pagination. Last message sorting requires the account feature and places conversations without public messages last.",
+        "schema": {
+          "type": "string",
+          "default": "last_activity_at_desc",
+          "enum": [
+            "last_activity_at_asc",
+            "last_activity_at_desc",
+            "last_message_at_desc",
+            "last_message_at_asc",
+            "created_at_asc",
+            "created_at_desc",
+            "priority_asc",
+            "priority_desc",
+            "waiting_since_asc",
+            "waiting_since_desc",
+            "priority_desc_created_at_asc",
+            "unread"
+          ]
+        }
       },
       "conversation_id": {
         "in": "path",
@@ -8143,14 +8778,24 @@
         "required": true,
         "description": "The source id of contact obtained on contact create"
       },
-      "portal_id": {
+      "public_identifier_hash": {
+        "in": "query",
+        "name": "identifier_hash",
+        "schema": {
+          "type": "string"
+        },
+        "required": false,
+        "description": "HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token. Required when the inbox enforces identity validation."
+      },
+      "portal_slug": {
         "in": "path",
-        "name": "id",
+        "name": "portal_slug",
         "schema": {
           "type": "string"
         },
         "required": true,
-        "description": "The slug identifier of the portal"
+        "description": "The slug of the portal. The numeric portal ID is not accepted.",
+        "example": "handbook"
       }
     },
     "securitySchemes": {

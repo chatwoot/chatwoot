@@ -1,6 +1,4 @@
 module Enterprise::Account
-  include Enterprise::Account::CloudTrial
-
   class << self
     def captain_document_sync_intervals
       parse_captain_document_sync_intervals(InstallationConfig.find_by(name: 'CAPTAIN_DOCUMENT_AUTO_SYNC_INTERVALS')&.value)
@@ -72,6 +70,11 @@ module Enterprise::Account
 
   def translation_service
     translation_provider.presence || 'captain'
+  end
+
+  # The zone Copilot cuts report days in. An account without a reporting time zone reports in UTC.
+  def report_time_zone
+    reporting_timezone.presence || 'UTC'
   end
 
   def google_translate_hook

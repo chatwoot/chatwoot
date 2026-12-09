@@ -1,7 +1,7 @@
 class Enterprise::Billing::CreateStripeCustomerService
   include BillingHelper
 
-  # A trial is created when the account's first administrator claimed one (trial_pending, kept until setup succeeds so a
+  # Starts a trial when the account's first administrator claimed one (trial_pending, kept until setup succeeds so a
   # retry still gets it). Otherwise this sets up the free plan.
   pattr_initialize [:account!]
 
@@ -14,24 +14,34 @@ class Enterprise::Billing::CreateStripeCustomerService
     customer_id = prepare_customer_id
     subscription = active_sub || create_subscription(customer_id)
     custom_attributes = build_custom_attributes(customer_id, subscription)
-    custom_attributes['trial_started_at'] ||= Time.current if trial_end && active_sub.nil?
+    if start_trial? && active_sub.nil?
+      custom_attributes['trial_started_at'] = Time.current
+      custom_attributes['card_on_file'] = false
+    end
     custom_attributes.except!('is_creating_customer', 'trial_pending')
 
-    account.update!(custom_attributes: custom_attributes)
+    account.update!(custom_attributes: custom_attributes, limits: limits_for(subscription))
     Enterprise::Billing::ReconcilePlanFeaturesService.new(account: account).perform
     true
   end
 
   private
 
-  def trial_end
-    @trial_end ||= (Enterprise::Billing::TrialService::TRIAL_DAYS.days.from_now.to_i if account.custom_attributes['trial_pending'])
+  # A trial has no Captain credits until a card is added; without an explicit limit the plan's allowance would apply.
+  def limits_for(subscription)
+    return account.limits if subscription['status'] != 'trialing'
+
+    (account.limits || {}).merge('captain_responses' => 0)
+  end
+
+  def start_trial?
+    account.custom_attributes['trial_pending'].present?
   end
 
   def create_subscription(customer_id)
-    params = { customer: customer_id, items: [{ price: price_id, quantity: default_quantity }] }
-    params[:trial_end] = trial_end if trial_end
-    Stripe::Subscription.create(params)
+    return Stripe::Subscription.create(Enterprise::Billing::TrialService.subscription_params(account).merge(customer: customer_id)) if start_trial?
+
+    Stripe::Subscription.create(customer: customer_id, items: [{ price: price_id, quantity: default_quantity }])
   end
 
   def prepare_customer_id
@@ -68,12 +78,12 @@ class Enterprise::Billing::CreateStripeCustomerService
     Enterprise::Billing::PlanConfiguration.price_id_for(default_plan, account.billing_currency)
   end
 
-  # Without a status filter Stripe lists every subscription that isn't cancelled, so a trialing one is found too.
+  # A trialing subscription is the account's current plan too, so setting up billing again must not add a free one beside it.
   def active_subscription
     stripe_customer_id = account.custom_attributes['stripe_customer_id']
     return nil if stripe_customer_id.blank?
 
-    Stripe::Subscription.list({ customer: stripe_customer_id, limit: 1 }).data.first
+    current_subscriptions(stripe_customer_id).first
   end
 
   def default_plan_subscription?(subscription)
@@ -85,14 +95,18 @@ class Enterprise::Billing::CreateStripeCustomerService
       'stripe_customer_id' => customer_id,
       'stripe_price_id' => subscription['plan']['id'],
       'stripe_product_id' => subscription['plan']['product'],
-      'plan_name' => default_plan['name'],
+      'plan_name' => plan_for(subscription)['name'],
       'subscribed_quantity' => subscription['quantity'],
       'subscription_status' => subscription['status'],
       'subscription_ends_on' => subscription_ends_on(subscription),
       'subscription_cancels_on' => subscription_cancels_on(subscription),
-      'trial_ends_at' => subscription['trial_end'] && Time.zone.at(subscription['trial_end']),
+      'trial_ends_at' => trial_ends_at(subscription),
       'billing_currency' => billing_currency_for(subscription)
     )
+  end
+
+  def plan_for(subscription)
+    Enterprise::Billing::PlanConfiguration.find_plan_by_product_id(subscription['plan']['product']) || default_plan
   end
 
   # Persist the currency Stripe actually billed, read straight from the price; the

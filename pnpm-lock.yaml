@@ -21,6 +21,15 @@ importers:
       '@breezystack/lamejs':
         specifier: ^1.2.7
         version: 1.2.7
+      '@chatwoot/captain-avatar':
+        specifier: 0.2.0
+        version: 0.2.0(vue@3.5.12(typescript@5.6.2))
+      '@chatwoot/jumpbar':
+        specifier: ^0.1.3
+        version: 0.1.3(vue@3.5.12(typescript@5.6.2))
+      '@chatwoot/natural-date':
+        specifier: ^0.1.0
+        version: 0.1.0(date-fns@2.21.1)
       '@chatwoot/ninja-keys':
         specifier: 1.2.3
         version: 1.2.3
@@ -28,11 +37,11 @@ importers:
         specifier: 0.6.2
         version: 0.6.2
       '@chatwoot/prosemirror-schema':
-        specifier: 1.4.6
-        version: 1.4.6
+        specifier: 1.4.10
+        version: 1.4.10
       '@chatwoot/utils':
-        specifier: ^0.0.57
-        version: 0.0.57
+        specifier: ^0.0.58
+        version: 0.0.58
       '@chatwoot/viz':
         specifier: ^0.1.6
         version: 0.1.6(vue@3.5.12(typescript@5.6.2))
@@ -157,8 +166,8 @@ importers:
         specifier: ^2.0.5
         version: 2.0.5
       lettersanitizer:
-        specifier: ^1.0.8
-        version: 1.0.8
+        specifier: ^1.0.9
+        version: 1.0.9
       libphonenumber-js:
         specifier: ^1.11.9
         version: 1.11.9
@@ -174,6 +183,9 @@ importers:
       opus-recorder:
         specifier: ^8.0.5
         version: 8.0.5
+      papaparse:
+        specifier: 5.7.0
+        version: 5.7.0
       pinia:
         specifier: ^3.0.4
         version: 3.0.4(typescript@5.6.2)(vue@3.5.12(typescript@5.6.2))
@@ -220,8 +232,8 @@ importers:
         specifier: 9.14.5
         version: 9.14.5(vue@3.5.12(typescript@5.6.2))
       vue-letter:
-        specifier: ^0.2.2
-        version: 0.2.2
+        specifier: ^0.2.3
+        version: 0.2.3
       vue-router:
         specifier: ~4.4.5
         version: 4.4.5(vue@3.5.12(typescript@5.6.2))
@@ -446,17 +458,38 @@ packages:
   '@breezystack/lamejs@1.2.7':
     resolution: {integrity: sha512-6wc7ck65ctA75Hq7FYHTtTvGnYs6msgdxiSUICQ+A01nVOWg6rqouZB8IdyteRlfpYYiFovkf67dIeOgWIUzTA==}
 
+  '@chatwoot/captain-avatar@0.2.0':
+    resolution: {integrity: sha512-ZFvsZFkQ9aO0zPidtvnx0G67vp9HPv8RkkvjZyMmibXe9tTUdxtXHbPvmY4GBkl2+m37kBtehk+oqfqILc7p2g==}
+    peerDependencies:
+      vue: '>=3.3.0'
+    peerDependenciesMeta:
+      vue:
+        optional: true
+
+  '@chatwoot/jumpbar@0.1.3':
+    resolution: {integrity: sha512-TaZg6dV2mQVIqVdxeEF0QXFl6M1hZMaLz7sRZVPFufVoOgp5nSfUKiFQ/+prnVcKMINCWK79dzsYQD9TW3ISig==}
+    peerDependencies:
+      vue: ^3.4.0
+    peerDependenciesMeta:
+      vue:
+        optional: true
+
+  '@chatwoot/natural-date@0.1.0':
+    resolution: {integrity: sha512-t6DZoBMBHFRBb9VqCtDPj3NDPFzn3QfboLbk4TPz+ohD5n+I0RnYhGUlL5J5VipClwTKx6vU5KnBhaczAOJzuQ==}
+    peerDependencies:
+      date-fns: '>=2.21.1 <5'
+
   '@chatwoot/ninja-keys@1.2.3':
     resolution: {integrity: sha512-xM8d9P5ikDMZm2WbaCTk/TW5HFauylrU3cJ75fq5je6ixKwyhl/0kZbVN/vbbZN4+AUX/OaSIn6IJbtCgIF67g==}
 
   '@chatwoot/pico-search@0.6.2':
     resolution: {integrity: sha512-uZnt/c06sN3epXv42uzweoqKLCY94s+h9vpbw/1SYCPTww4kCo18vUUD3QZ7tPPSBQB130Fjc79tLQMSWoGt4w==}
 
-  '@chatwoot/prosemirror-schema@1.4.6':
-    resolution: {integrity: sha512-C5RGpnhfcxmtK6nrgcCsmATP/rVMAz+8sT9Hl07uj69+rG0zuMhS7xaMDi7jj77hpDdMGKPaeXah3O5xDh9qvA==}
+  '@chatwoot/prosemirror-schema@1.4.10':
+    resolution: {integrity: sha512-JSqw3HNdoMnloGempckG/FWkDVSyfJbntBvYHfw4I+Zm9osAztC033ySGjH4XQ0S/krrafnRsxkagZp3inQ3yw==}
 
-  '@chatwoot/utils@0.0.57':
-    resolution: {integrity: sha512-L4QrCmimkULY9ZQk0MJRLfwry3Pqq2e7psETqoZGYopMZ+8DSWe4t6cModSjTCBnDjqgp/gTl0oorntCYrDE8w==}
+  '@chatwoot/utils@0.0.58':
+    resolution: {integrity: sha512-UnV/6y4yYOKbkm/1Eeq9RRiTDdzdj00YqvQ8qGu2ZTYN2/T4rmKv21+D5ba5NvYa0OQh9uMkAUjwKt4C86FrsQ==}
     engines: {node: '>=10'}
 
   '@chatwoot/viz@0.1.6':
@@ -3170,8 +3203,8 @@ packages:
   launch-editor@2.9.1:
     resolution: {integrity: sha512-Gcnl4Bd+hRO9P9icCP/RVVT2o8SFlPXofuCxvA2SaZuH45whSvf5p8x5oih5ftLiVhEI4sp5xDY+R+b3zJBh5w==}
 
-  lettersanitizer@1.0.8:
-    resolution: {integrity: sha512-xVP+ip61D7FgJsR9j3fsGo2xMw8+EUudVmvfj5CXg0DxbznVIurRyQcak+uT988AZT6g/SUW29ize8eq1NuBRw==}
+  lettersanitizer@1.0.9:
+    resolution: {integrity: sha512-RcQgbvMrtCouiI881RR6nMi+VCLIjCniKnMQCBOiCZbzxAA3PaaVvZRMuelgnzwbw3zQE58hkT5u9MrGwiqzgA==}
 
   levn@0.4.1:
     resolution: {integrity: sha512-+bT2uH4E5LGE7h/n3evcS/sQlJXCpIp6ym8OWJ5eV6+67Dsql/LaaT7qJBAt2rzfoa/5QBGBhxDix1dMt2kQKQ==}
@@ -3628,6 +3661,9 @@ packages:
 
   package-manager-detector@1.6.0:
     resolution: {integrity: sha512-61A5ThoTiDG/C8s8UMZwSorAGwMJ0ERVGj2OjoW5pAalsNOg15+iQiPzrLJ4jhZ1HJzmC2PIHT2oEiH3R5fzNA==}
+
+  papaparse@5.7.0:
+    resolution: {integrity: sha512-qBGxg/7Q3Kl9Wfhrz2Z74UnvnHTXLNG6jmKJFeBvP2+y4lV7So+7SR62+Zd47JvdrCkX+nDcnr0ObPzek/+6RA==}
 
   param-case@3.0.4:
     resolution: {integrity: sha512-RXlj7zCYokReqWpOPH9oYivUzLYZ5vAPIfEmCTNViosC78F8F0H9y7T7gG2M39ymgutxF5gcFEsyZQSph9Bp3A==}
@@ -4820,8 +4856,8 @@ packages:
     peerDependencies:
       vue: ^3.0.0
 
-  vue-letter@0.2.2:
-    resolution: {integrity: sha512-Y7Jk1lgNtkJqie2NelUyIUGckEjwji5zOImTBUIViUDkl4US8mv1g+FwobbvIpmUiwglTOJh7wrxlDBQYQIrDw==}
+  vue-letter@0.2.3:
+    resolution: {integrity: sha512-xbN8ufW7e2L5UtzLRmLl5KaBEEcv58w8aObxsiZlt8AZCe0jrOItuIR4sk8oR3WmoORbbmbkwSTjRV4jSJmQuw==}
 
   vue-resize@2.0.0-alpha.1:
     resolution: {integrity: sha512-7+iqOueLU7uc9NrMfrzbG8hwMqchfVfSzpVlCMeJQe4pyibqyoifDNbKTZvwxZKDvGkB+PdFeKvnGZMoEb8esg==}
@@ -5182,6 +5218,18 @@ snapshots:
 
   '@breezystack/lamejs@1.2.7': {}
 
+  '@chatwoot/captain-avatar@0.2.0(vue@3.5.12(typescript@5.6.2))':
+    optionalDependencies:
+      vue: 3.5.12(typescript@5.6.2)
+
+  '@chatwoot/jumpbar@0.1.3(vue@3.5.12(typescript@5.6.2))':
+    optionalDependencies:
+      vue: 3.5.12(typescript@5.6.2)
+
+  '@chatwoot/natural-date@0.1.0(date-fns@2.21.1)':
+    dependencies:
+      date-fns: 2.21.1
+
   '@chatwoot/ninja-keys@1.2.3':
     dependencies:
       '@material/mwc-icon': 0.25.3
@@ -5190,7 +5238,7 @@ snapshots:
 
   '@chatwoot/pico-search@0.6.2': {}
 
-  '@chatwoot/prosemirror-schema@1.4.6':
+  '@chatwoot/prosemirror-schema@1.4.10':
     dependencies:
       linkify-it: 5.0.2
       markdown-it: 14.3.2
@@ -5210,7 +5258,7 @@ snapshots:
       prosemirror-utils: 1.2.2(prosemirror-model@1.22.3)(prosemirror-state@1.4.3)
       prosemirror-view: 1.34.1
 
-  '@chatwoot/utils@0.0.57':
+  '@chatwoot/utils@0.0.58':
     dependencies:
       date-fns: 2.30.0
 
@@ -8247,7 +8295,7 @@ snapshots:
       picocolors: 1.1.1
       shell-quote: 1.8.1
 
-  lettersanitizer@1.0.8: {}
+  lettersanitizer@1.0.9: {}
 
   levn@0.4.1:
     dependencies:
@@ -8699,6 +8747,8 @@ snapshots:
   package-json-from-dist@1.0.0: {}
 
   package-manager-detector@1.6.0: {}
+
+  papaparse@5.7.0: {}
 
   param-case@3.0.4:
     dependencies:
@@ -10024,9 +10074,9 @@ snapshots:
       '@vue/devtools-api': 6.6.4
       vue: 3.5.12(typescript@5.6.2)
 
-  vue-letter@0.2.2:
+  vue-letter@0.2.3:
     dependencies:
-      lettersanitizer: 1.0.8
+      lettersanitizer: 1.0.9
 
   vue-resize@2.0.0-alpha.1(vue@3.5.12(typescript@5.6.2)):
     dependencies:

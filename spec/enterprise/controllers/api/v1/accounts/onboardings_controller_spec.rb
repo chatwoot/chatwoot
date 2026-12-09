@@ -27,6 +27,54 @@ RSpec.describe 'Enterprise Onboarding API', type: :request do
         expect(service).to have_received(:perform)
       end
     end
+
+    context 'when the admin picks a billing currency' do
+      let(:params) { { website: 'acme.com', locale: 'pt_BR', onboarding_step: 'account_details' } }
+
+      before do
+        account.update!(custom_attributes: { 'onboarding_step' => 'account_details' })
+        allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+        allow(Enterprise::Billing::Currencies).to receive(:enabled?).and_return(true)
+        allow(Enterprise::Billing::TrialService).to receive(:enabled?).and_return(true)
+        allow(Enterprise::CreateStripeCustomerJob).to receive(:perform_later)
+        allow(Onboarding::HelpCenterCreationService).to receive(:new).and_return(instance_double(Onboarding::HelpCenterCreationService, perform: nil))
+      end
+
+      it 'stores the currency and starts the trial' do
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: params.merge(billing_currency: 'usd'), headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(account.reload.custom_attributes).to include('billing_currency' => 'usd', 'trial_pending' => true)
+        expect(account.billing_currency).to eq('usd')
+        expect(Enterprise::CreateStripeCustomerJob).to have_received(:perform_later).with(account).once
+      end
+
+      it 'falls back to the currency suggested by the locale' do
+        patch "/api/v1/accounts/#{account.id}/onboarding", params: params, headers: admin.create_new_auth_token, as: :json
+
+        expect(account.reload.billing_currency).to eq('brl')
+        expect(Enterprise::CreateStripeCustomerJob).to have_received(:perform_later).once
+      end
+
+      it 'rejects an unsupported currency without starting the trial' do
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: params.merge(billing_currency: 'eur'), headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(account.reload.custom_attributes['onboarding_step']).to eq('account_details')
+        expect(Enterprise::CreateStripeCustomerJob).not_to have_received(:perform_later)
+      end
+
+      it 'does not start a trial again when the step is replayed' do
+        patch "/api/v1/accounts/#{account.id}/onboarding", params: params, headers: admin.create_new_auth_token, as: :json
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: params.merge(billing_currency: 'usd'), headers: admin.create_new_auth_token, as: :json
+
+        expect(account.reload.billing_currency).to eq('brl')
+        expect(Enterprise::CreateStripeCustomerJob).to have_received(:perform_later).once
+      end
+    end
   end
 
   describe 'GET /api/v1/accounts/{account.id}/onboarding/help_center_generation' do

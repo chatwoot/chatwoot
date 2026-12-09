@@ -18,11 +18,12 @@ class Enterprise::Billing::ReconcilePlanFeaturesService
     advanced_search_indexing
     advanced_search
     linear_integration
+    stripe_integration
     channel_voice
     whatsapp_embedded_signup_inbox_creation
     api_and_webhooks
-    data_import
     companies
+    auto_translate
   ] + PAID_PLAN_FEATURES).freeze
 
   BUSINESS_PLAN_FEATURES = %w[
@@ -35,14 +36,10 @@ class Enterprise::Billing::ReconcilePlanFeaturesService
     custom_tools
     conversation_monitors
     company_enrichment
+    delayed_automations
   ].freeze
   ENTERPRISE_PLAN_FEATURES = %w[audit_logs disable_branding saml].freeze
   PREMIUM_PLAN_FEATURES = (STARTUP_PLAN_FEATURES + BUSINESS_PLAN_FEATURES + ENTERPRISE_PLAN_FEATURES).freeze
-  # A trial without a card gets Business features except email and Captain, which unlock once a card is added.
-  CARD_REQUIRED_TRIAL_FEATURES = %w[
-    channel_email inbound_emails captain_integration captain_document_auto_sync captain_classifier custom_tools
-  ].freeze
-  NO_CARD_TRIAL_FEATURES = (STARTUP_PLAN_FEATURES + BUSINESS_PLAN_FEATURES - CARD_REQUIRED_TRIAL_FEATURES).freeze
   SHOPIFY_BASE_MANAGED_FEATURES = (PREMIUM_PLAN_FEATURES + %w[channel_tiktok]).freeze
 
   pattr_initialize [:account!, { shopify_lifecycle_cleanup: false }]
@@ -60,9 +57,15 @@ class Enterprise::Billing::ReconcilePlanFeaturesService
   private
 
   def current_plan_features
-    return account.cloud_trial_state == 'no_card' ? NO_CARD_TRIAL_FEATURES : [] if default_plan?
+    return [] if default_plan?
     return Enterprise::Billing::PlanConfiguration.current_plan!(account).fetch('features') + PAID_PLAN_FEATURES if shopify_billing?
+    # A trial without a card holds back the features that need one, until a payment method is added.
+    return stripe_plan_features - Enterprise::Billing::TrialService::CARD_REQUIRED_FEATURES if account.cloud_trial_state == 'no_card'
 
+    stripe_plan_features
+  end
+
+  def stripe_plan_features
     case account.custom_attributes['plan_name']
     when 'Startups' then STARTUP_PLAN_FEATURES
     when 'Business' then STARTUP_PLAN_FEATURES + BUSINESS_PLAN_FEATURES

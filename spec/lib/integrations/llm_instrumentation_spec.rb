@@ -26,7 +26,7 @@ RSpec.describe Integrations::LlmInstrumentation do
       account_id: 123,
       conversation_id: 456,
       feature_name: 'reply_suggestion',
-      model: 'gpt-4o-mini',
+      model: 'gpt-6-luna',
       messages: [{ 'role' => 'user', 'content' => 'Hello' }],
       temperature: 0.7
     }
@@ -51,6 +51,41 @@ RSpec.describe Integrations::LlmInstrumentation do
 
       expect(span).to have_received(:set_attribute).with('gen_ai.usage.reasoning.output_tokens', 12)
       expect(span).to have_received(:set_attribute).with('gen_ai.usage.output_tokens', 20)
+    end
+
+    it 'records prompt cache and reasoning tokens as separate Langfuse usage details' do
+      tokens = RubyLLM::Tokens.new(input: 300, output: 20, cache_read: 1200, cache_write: 100, thinking: 15)
+      message = RubyLLM::Message.new(role: :assistant, content: 'Answer', tokens: tokens)
+      instance.instrument_llm_call(params) { message }
+
+      expect(span).to have_received(:set_attribute).with(
+        'langfuse.observation.usage_details',
+        { input: 300, input_cached_tokens: 1200, input_cache_write_tokens: 100, output: 5, output_reasoning_tokens: 15 }.to_json
+      )
+    end
+
+    it 'records prompt cache reads from the tokens a service passes with its result hash' do
+      tokens = RubyLLM::Tokens.new(input: 300, output: 20, cache_read: 1200)
+      result = { message: 'Answer', usage: Integrations::LlmUsageDetails.usage_hash(tokens), tokens: tokens }
+      instance.instrument_llm_call(params) { result }
+
+      expect(span).to have_received(:set_attribute).with(
+        'langfuse.observation.usage_details', { input: 300, input_cached_tokens: 1200, output: 20 }.to_json
+      )
+    end
+
+    it 'splits cache and reasoning tokens out of the totals in raw API usage' do
+      result = {
+        'output' => [{ 'type' => 'message', 'content' => [{ 'type' => 'output_text', 'text' => 'Answer' }] }],
+        'usage' => { 'input_tokens' => 1600, 'input_tokens_details' => { 'cached_tokens' => 1200, 'cache_write_tokens' => 100 },
+                     'output_tokens' => 20, 'output_tokens_details' => { 'reasoning_tokens' => 15 } }
+      }
+      instance.instrument_llm_call(params) { result }
+
+      expect(span).to have_received(:set_attribute).with(
+        'langfuse.observation.usage_details',
+        { input: 300, input_cached_tokens: 1200, input_cache_write_tokens: 100, output: 5, output_reasoning_tokens: 15 }.to_json
+      )
     end
 
     it 'records Responses output text and preserves a reported zero reasoning count' do
@@ -141,7 +176,7 @@ RSpec.describe Integrations::LlmInstrumentation do
         instance.instrument_llm_call(params) { 'result' }
 
         expect(mock_span).to have_received(:set_attribute).with('gen_ai.provider.name', 'openai')
-        expect(mock_span).to have_received(:set_attribute).with('gen_ai.request.model', 'gpt-4o-mini')
+        expect(mock_span).to have_received(:set_attribute).with('gen_ai.request.model', 'gpt-6-luna')
         expect(mock_span).to have_received(:set_attribute).with('gen_ai.request.temperature', 0.7)
       end
 

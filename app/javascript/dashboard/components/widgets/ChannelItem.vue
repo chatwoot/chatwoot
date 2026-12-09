@@ -1,6 +1,9 @@
 <script setup>
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { useTrialStatus } from 'dashboard/composables/useTrialStatus';
 import ChannelSelector from '../ChannelSelector.vue';
 
 const props = defineProps({
@@ -15,7 +18,10 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['channelItemClick']);
-const { isOnChatwootCloud } = useAccount();
+const { t } = useI18n();
+const router = useRouter();
+const { accountId, isOnChatwootCloud } = useAccount();
+const { isTrialWithoutCard } = useTrialStatus();
 
 const hasFbConfigured = computed(() => {
   return window.chatwootConfig?.fbAppId;
@@ -72,15 +78,19 @@ const isActive = computed(() => {
   ].includes(key);
 });
 
-const isComingSoon = computed(() => {
-  const { key } = props.channel;
-  // Show "Coming Soon" only if the channel is marked as coming soon
-  // and the corresponding feature flag is not enabled yet.
-  return ['voice'].includes(key) && !isActive.value;
-});
-
 const isBeta = computed(() => {
   return ['tiktok', 'voice', 'whatsapp_call'].includes(props.channel.key);
+});
+
+const unavailableReason = computed(() => {
+  if (
+    props.channel.key === 'voice' &&
+    Object.keys(props.enabledFeatures).length > 0 &&
+    !isActive.value
+  ) {
+    return t('INBOX_MGMT.ADD.AUTH.CHANNEL.VOICE.NOT_ENABLED');
+  }
+  return null;
 });
 
 const canRequestTiktokAccess = computed(() => {
@@ -100,7 +110,23 @@ const hasVoiceBadge = computed(() => {
   );
 });
 
+// Email inboxes unlock once a card is added during the trial, so the card links to billing instead of staying disabled.
+const needsCardForTrial = computed(
+  () =>
+    props.channel.key === 'email' &&
+    isTrialWithoutCard.value &&
+    !props.enabledFeatures.channel_email
+);
+
 const onItemClick = () => {
+  if (needsCardForTrial.value) {
+    router.push({
+      name: 'billing_settings_index',
+      params: { accountId: accountId.value },
+    });
+    return;
+  }
+
   if (canRequestTiktokAccess.value) {
     window.$chatwoot?.toggle();
     return;
@@ -114,13 +140,20 @@ const onItemClick = () => {
 
 <template>
   <ChannelSelector
+    v-tooltip.top="unavailableReason"
     :title="channel.title"
     :description="channel.description"
     :icon="channel.icon"
-    :is-coming-soon="isComingSoon"
     :is-beta="isBeta"
     :has-voice-badge="hasVoiceBadge"
-    :disabled="!isActive && !canRequestTiktokAccess"
+    :needs-card="needsCardForTrial"
+    :disabled="
+      !isActive &&
+      !canRequestTiktokAccess &&
+      !unavailableReason &&
+      !needsCardForTrial
+    "
+    :aria-disabled="unavailableReason ? true : undefined"
     @click="onItemClick"
   />
 </template>

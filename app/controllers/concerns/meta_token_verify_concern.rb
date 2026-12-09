@@ -41,6 +41,15 @@ module MetaTokenVerifyConcern
     @meta_request_body ||= request.raw_post
   end
 
+  def meta_payload
+    @meta_payload ||= begin
+      payload = JSON.parse(meta_request_body)
+      payload.is_a?(Hash) ? payload.with_indifferent_access : ActiveSupport::HashWithIndifferentAccess.new
+    rescue JSON::ParserError
+      ActiveSupport::HashWithIndifferentAccess.new
+    end
+  end
+
   def meta_app_secrets
     raise 'Overwrite this method in your controller'
   end

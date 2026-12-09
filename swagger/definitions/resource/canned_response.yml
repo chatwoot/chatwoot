@@ -1,4 +1,12 @@
 type: object
+required:
+  - id
+  - account_id
+  - short_code
+  - content
+  - created_at
+  - updated_at
+  - files
 properties:
   id:
     type: integer
@@ -18,3 +26,30 @@ properties:
   updated_at:
     type: string
     description: The date and time when the canned response was updated
+  files:
+    type: array
+    description: Files attached to the canned response
+    items:
+      type: object
+      required:
+        - signed_id
+        - filename
+        - content_type
+        - byte_size
+        - file_url
+      properties:
+        signed_id:
+          type: string
+          description: Signed id of the file
+        filename:
+          type: string
+          description: Name of the file
+        content_type:
+          type: string
+          description: MIME type of the file
+        byte_size:
+          type: integer
+          description: Size of the file in bytes
+        file_url:
+          type: string
+          description: URL to access the file

@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Shopify::CallbacksController, type: :request do
+  include_context 'with Shopify credential encryption'
+
   let(:account) { create(:account) }
   let(:code) { SecureRandom.hex(10) }
   let(:state) { 'header.payload.signature' }
@@ -34,6 +36,9 @@ RSpec.describe Shopify::CallbacksController, type: :request do
     let(:response_body) do
       {
         'access_token' => access_token,
+        'refresh_token' => 'test-refresh-token',
+        'expires_in' => 3600,
+        'refresh_token_expires_in' => 7_776_000,
         'scope' => 'read_products,write_products'
       }
     end
@@ -81,16 +86,52 @@ RSpec.describe Shopify::CallbacksController, type: :request do
         end.to change(Integrations::Hook, :count).by(1)
 
         hook = Integrations::Hook.last
-        expect(hook.access_token).to eq(access_token)
-        expect(hook.app_id).to eq('shopify')
-        expect(hook.status).to eq('enabled')
-        expect(hook.reference_id).to eq(shop)
+        expect(auth_code_strategy).to have_received(:get_token).with(code, redirect_uri: "#{frontend_url}/shopify/callback", expiring: 1)
+        expect(hook).to have_attributes(access_token: access_token, shopify_refresh_token: 'test-refresh-token',
+                                        app_id: 'shopify', status: 'enabled', reference_id: shop)
         expect(hook.settings).to include(
           'scope' => 'read_products,write_products',
           'connected_at' => be_present,
           'installation_id' => match(/\A[0-9a-f-]{36}\z/)
         )
         expect(response).to redirect_to(shopify_redirect_uri)
+      end
+
+      [true, false].each do |same_account|
+        it "allows public authorization with unfinished custom setup in #{same_account ? 'the same' : 'another'} account" do
+          skip('encryption keys missing; see run_mfa_spec workflow') unless Chatwoot.encryption_configured?
+
+          custom_account = same_account ? account : create(:account)
+          Shopify::CustomApp.create!(
+            account: custom_account, shop_domain: shop, client_id: 'custom-client', client_secret: 'custom-secret', enabled: true,
+            install_url: 'https://admin.shopify.com/store/my-store/oauth/install_custom_app?client_id=custom-client&signature=unverified'
+          )
+          params = { code: code, host: host, state: state, shop: shop }
+          params[:hmac] = compute_hmac(params, client_secret)
+
+          expect { get shopify_callback_path, params: params }.to change(Integrations::Hook, :count).by(1)
+          expect(response).to redirect_to(shopify_redirect_uri)
+          expect(account.hooks.find_by!(app_id: 'shopify').access_token).to eq(access_token)
+        end
+      end
+
+      it 'preserves a connected custom app when the public callback is used' do
+        skip('encryption keys missing; see run_mfa_spec workflow') unless Chatwoot.encryption_configured?
+
+        custom_app = Shopify::CustomApp.create!(
+          account: account, shop_domain: shop, client_id: 'custom-client', client_secret: 'custom-secret', enabled: true,
+          install_url: 'https://admin.shopify.com/store/my-store/oauth/install_custom_app?client_id=custom-client&signature=verified'
+        )
+        hook = create(:integrations_hook, :shopify, account: account, reference_id: shop,
+                                                    access_token: 'custom-token', settings: { custom_app_id: custom_app.id })
+        params = { code: code, host: host, state: state, shop: shop }
+        params[:hmac] = compute_hmac(params, client_secret)
+
+        get shopify_callback_path, params: params
+
+        expect(response).to redirect_to("#{shopify_redirect_uri}?error=true")
+        expect(auth_code_strategy).not_to have_received(:get_token)
+        expect(hook.reload.access_token).to eq('custom-token')
       end
 
       it 'reconnects a retained hook and ignores an older uninstall' do
@@ -225,6 +266,11 @@ RSpec.describe Shopify::CallbacksController, type: :request do
           access_token: access_token,
           shop: shop,
           scope: 'read_products,write_products',
+          token_metadata: {
+            'refresh_token' => 'test-refresh-token',
+            'access_token_expires_at' => be_within(2).of(1.hour.from_now.to_i),
+            'refresh_token_expires_at' => be_within(2).of(90.days.from_now.to_i)
+          },
           shop_generation: 0
         ).and_return(pending_install_token)
 

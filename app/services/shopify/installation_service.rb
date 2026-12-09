@@ -5,6 +5,8 @@ class Shopify::InstallationService
   end
 
   def perform
+    raise Shopify::PendingInstallation::Error, 'This account uses a custom Shopify app' if @account.shopify_custom_app&.enabled?
+
     hook = @pending_installation.with_current_installation { install_hook }
     @pending_installation.consume!
   rescue Shopify::PendingInstallation::CommitOutcomeUnknown
@@ -40,15 +42,7 @@ class Shopify::InstallationService
       end
 
       @account.hooks.create!(
-        app_id: 'shopify',
-        access_token: data['access_token'],
-        status: 'enabled',
-        reference_id: data['shop'],
-        settings: {
-          scope: data['scope'],
-          connected_at: data.fetch('connected_at'),
-          installation_id: SecureRandom.uuid
-        }
+        Shopify::OfflineToken.installation_attributes(data, shop: data['shop'], connected_at: data.fetch('connected_at'))
       )
     end
   end

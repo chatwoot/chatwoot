@@ -10,12 +10,17 @@ class Enterprise::Billing::HandleStripeEventService
 
   def perform(event:)
     @event = event
+    log_event
 
     case @event.type
     when 'customer.subscription.updated'
       process_subscription_updated
     when 'customer.subscription.deleted'
       process_subscription_deleted
+    when 'customer.updated'
+      process_customer_updated
+    when 'customer.subscription.trial_will_end'
+      Enterprise::Billing::TrialService.new(account: account).notify_ending(event_subscription) if stripe_billed_account?
     else
       Rails.logger.debug { "Unhandled event type: #{event.type}" }
     end
@@ -23,7 +28,15 @@ class Enterprise::Billing::HandleStripeEventService
 
   private
 
+  def log_event
+    object = @event.data.object
+    Rails.logger.info("Stripe event: id=#{@event.id} type=#{@event.type} customer=#{object['customer']} status=#{object['status']}")
+  end
+
   def process_subscription_updated
+    # skipping self hosted plan events
+    return unless stripe_billed_account?
+
     # A cancelled subscription keeps emitting updates that still carry its old plan.
     # Acting on one re-applies that plan over the downgrade customer.subscription.deleted
     # just made, so the account keeps paid features it no longer pays for.
@@ -32,39 +45,64 @@ class Enterprise::Billing::HandleStripeEventService
     plan = find_plan(subscription['plan']['product']) if subscription['plan'].present?
 
     # skipping self hosted plan events
-    return if plan.blank? || !stripe_billed_account?
+    return if plan.blank?
 
-    previous_usage = capture_previous_usage
-    sync_account_plan(plan)
-    sync_subscription_credits(plan, previous_usage)
-    track_marketing_plan_activation(activation_previous_plan_name, plan['name']) if plan_activated?
+    account.with_lock { apply_subscription(plan) }
+    Enterprise::Billing::PlanActivationTrackingService.new(event: @event, account: account).perform
     broadcast_billing_updated
   end
 
-  def sync_account_plan(plan)
+  # Adding a card in the billing portal sets the customer's default payment method, which unlocks a trial's card-required
+  # features. Read the customer as it is now, since events arrive out of order.
+  def process_customer_updated
+    return unless stripe_billed_account?
+    return if account.cloud_trial_state.blank?
+
+    Enterprise::Billing::TrialService.new(account: account).sync_card(Stripe::Customer.retrieve(stripe_customer_id))
+    broadcast_billing_updated
+  end
+
+  # Credits are settled by diffing the stored account against the current subscription, so the plan and
+  # credit writes commit together: a failed delivery leaves the old state for its retry to diff again,
+  # and concurrent deliveries can't both settle the same change.
+  def apply_subscription(plan)
+    # Stripe is read before taking the lock, so a slow call never holds it, but concurrent deliveries
+    # can then reach the lock out of order.
+    return if subscription_read.overtaken_on?(account)
+
+    previous_usage = capture_previous_usage
     update_account_attributes(subscription, plan)
-    # A converted trial is a paid plan now, so a later move back to the free plan must not read as an ended trial.
-    account.update!(custom_attributes: account.custom_attributes.except('trial_started_at')) if trial_converted?
     Enterprise::Billing::ReconcilePlanFeaturesService.new(account: account).perform
-    Enterprise::Billing::TrialService.new(account: account).reset_seats(subscription)
+    sync_subscription_credits(plan, previous_usage)
   end
 
   def sync_subscription_credits(plan, previous_usage)
-    if billing_period_renewed?
-      ActiveRecord::Base.transaction do
-        handle_subscription_credits(plan, previous_usage)
-        account.reset_response_usage
-      end
-    elsif plan_changed?
+    # A trial's credits are granted when a card is added; the plan's allowance starts with the first paid period.
+    return if subscription['status'] == 'trialing'
+
+    if billing_period_renewed?(previous_usage)
+      handle_subscription_credits(plan, previous_usage)
+      account.reset_response_usage
+    # Compare with the stored plan, not the event: whichever event first applies a new plan settles its credits.
+    elsif previous_usage[:plan_name] != plan['name']
       handle_plan_change_credits(plan, previous_usage)
     end
   end
 
   def capture_previous_usage
-    { responses: account.custom_attributes['captain_responses_usage'].to_i, monthly: current_plan_credits[:responses] }
+    {
+      responses: account.custom_attributes['captain_responses_usage'].to_i,
+      monthly: current_plan_credits[:responses],
+      plan_name: account.custom_attributes['plan_name'],
+      period_ends_on: account.custom_attributes['subscription_ends_on']
+    }
   end
 
   def current_plan_credits
+    if account.custom_attributes['subscription_status'] == 'trialing'
+      return { responses: account.custom_attributes['trial_captain_responses'].to_i, documents: 0 }
+    end
+
     plan_name = account.custom_attributes['plan_name']
     plan_credits = get_plan_credits(plan_name) if plan_name.present?
     plan_credits || { responses: 0, documents: 0 }
@@ -82,38 +120,25 @@ class Enterprise::Billing::HandleStripeEventService
         'subscription_status' => subscription['status'],
         'subscription_ends_on' => subscription_ends_on(subscription),
         'subscription_cancels_on' => subscription_cancels_on(subscription),
-        'trial_ends_at' => subscription['trial_end'].present? ? Time.zone.at(subscription['trial_end']) : nil,
+        'trial_ends_at' => trial_ends_at(subscription),
         'billing_currency' => billing_currency_for(subscription, plan)
-      )
+      ).except(*converted_trial_attributes(plan)),
+      internal_attributes: subscription_read.mark_applied(account.internal_attributes)
     )
   end
 
-  def default_plan_name?(plan_name)
-    plan_name == Enterprise::Billing::PlanConfiguration.default_plan&.dig('name')
+  # A trial that is active on a paid plan has converted, so a later move to the free plan must not read as an ended trial.
+  def converted_trial_attributes(plan)
+    return [] if subscription['status'] != 'active' || plan['name'] == Enterprise::Billing::PlanConfiguration.default_plan&.dig('name')
+
+    %w[trial_started_at trial_captain_responses]
   end
 
   # Paid subscriptions define the currency; the free/default plan keeps the stored preference.
   def billing_currency_for(subscription, plan)
-    return account.billing_currency if default_plan_name?(plan['name'])
+    return account.billing_currency if plan['name'] == Enterprise::Billing::PlanConfiguration.default_plan&.dig('name')
 
     Enterprise::Billing::Currencies.to_supported(subscription['plan']['currency'])
-  end
-
-  def track_marketing_plan_activation(previous_plan_name, current_plan_name)
-    subscription_plan = subscription['plan']
-
-    Internal::Accounts::CloudPlanActivationConversionService.new(
-      account: account,
-      previous_plan_name: previous_plan_name,
-      current_plan_name: current_plan_name,
-      activated_at: Time.zone.at(@event.created),
-      conversion_value: subscription_conversion_value(subscription_plan),
-      currency_code: subscription_plan['currency'].upcase
-    ).perform
-  end
-
-  def subscription_conversion_value(subscription_plan)
-    ((subscription_plan['amount'] || subscription_plan['amount_decimal']).to_d * subscription['quantity'].to_i / 100).to_f
   end
 
   def process_subscription_deleted
@@ -170,43 +195,37 @@ class Enterprise::Billing::HandleStripeEventService
     config[plan_name.downcase]&.symbolize_keys
   end
 
+  # Stripe delivers events out of order and retries a failed one for days, so a payload can be older
+  # than state already applied. Read the subscription as it is now, in the payload's API version.
   def subscription
-    @subscription ||= @event.data.object
+    subscription_read.subscription
   end
 
-  def previous_attributes
-    @previous_attributes ||= JSON.parse((@event.data.previous_attributes || {}).to_json)
+  def subscription_read
+    @subscription_read ||= Enterprise::Billing::StripeSubscriptionRead.new(
+      subscription_id: event_subscription.id, stripe_version: @event.api_version
+    )
   end
 
-  def plan_changed?
-    return false if previous_attributes['plan'].blank?
-
-    previous_attributes.dig('plan', 'id') != subscription['plan']['id']
+  def event_subscription
+    @event.data.object
   end
 
-  # A trial unlocks the plan without a payment, so the activation is tracked when it converts instead.
-  def plan_activated?
-    return false if subscription['status'] == 'trialing'
+  # Like the plan, a renewal is detected against the stored period, so whichever event first sees the
+  # new period settles it with the old plan's allowance, even if that event isn't the renewal itself.
+  def billing_period_renewed?(previous_usage)
+    return false if previous_usage[:period_ends_on].blank?
 
-    plan_changed? || trial_converted?
-  end
-
-  def trial_converted?
-    previous_attributes['status'] == 'trialing' && subscription['status'] == 'active' && !default_plan_name?(account.custom_attributes['plan_name'])
-  end
-
-  def activation_previous_plan_name
-    trial_converted? ? Enterprise::Billing::PlanConfiguration.default_plan&.dig('name') : previous_plan_name
-  end
-
-  def billing_period_renewed?
-    return false if previous_attributes['current_period_start'].blank?
-
-    previous_attributes['current_period_start'] != subscription['current_period_start']
+    Time.zone.parse(previous_usage[:period_ends_on].to_s) != subscription_ends_on(subscription)
   end
 
   def account
-    @account ||= Account.where("custom_attributes->>'stripe_customer_id' = ?", subscription.customer).first
+    # A subscription never changes customer, so the payload finds the account without a Stripe read.
+    @account ||= Account.where("custom_attributes->>'stripe_customer_id' = ?", stripe_customer_id).first
+  end
+
+  def stripe_customer_id
+    @event.type == 'customer.updated' ? @event.data.object.id : event_subscription.customer
   end
 
   def stripe_billed_account?
@@ -215,12 +234,5 @@ class Enterprise::Billing::HandleStripeEventService
 
   def find_plan(product_id)
     Enterprise::Billing::PlanConfiguration.find_plan_by_product_id(product_id)
-  end
-
-  def previous_plan_name
-    stripe_plan = previous_attributes['plan']
-    return if stripe_plan.blank?
-
-    find_plan(stripe_plan['product'])&.dig('name')
   end
 end

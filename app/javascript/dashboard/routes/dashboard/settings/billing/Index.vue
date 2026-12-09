@@ -2,27 +2,38 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useMapGetter, useStore } from 'dashboard/composables/store.js';
+import { useAlert } from 'dashboard/composables';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useCaptain } from 'dashboard/composables/useCaptain';
 import { usePaymentStatus } from 'dashboard/composables/usePaymentStatus';
+import { useTrialStatus } from 'dashboard/composables/useTrialStatus';
 import { format } from 'date-fns';
 import sessionStorage from 'shared/helpers/sessionStorage';
 
 import BillingMeter from './components/BillingMeter.vue';
 import BillingCard from './components/BillingCard.vue';
+import TrialStatusCard from './components/TrialStatusCard.vue';
 import BillingHeader from './components/BillingHeader.vue';
 import DetailItem from './components/DetailItem.vue';
+import BillingHelpCard from './components/BillingHelpCard.vue';
+import LegalComplianceCard from './components/LegalComplianceCard.vue';
 import PurchaseCreditsModal from './components/PurchaseCreditsModal.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import SettingsLayout from '../SettingsLayout.vue';
 import ButtonV4 from 'next/button/Button.vue';
 import Banner from 'next/banner/Banner.vue';
 import { getCurrencyConfig } from 'dashboard/constants/billing';
+import BillingTrialAPI from 'dashboard/api/billingTrial';
+import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 import { useI18n } from 'vue-i18n';
+import { useLegalCompliance } from './composables/useLegalCompliance';
 
 const router = useRouter();
 const { currentAccount, isOnChatwootCloud } = useAccount();
 const { isPastDue } = usePaymentStatus();
+const { dpaSigningUrl, billingHelp } = useLegalCompliance();
+const { isTrialing, isTrialWithoutCard, hasTrialEnded, trialEndsAt } =
+  useTrialStatus();
 const {
   captainEnabled,
   captainLimits,
@@ -46,6 +57,9 @@ const purchaseCreditsModalRef = ref(null);
 const currencySelectionRequired = ref(false);
 const currencyOptions = ref([]);
 
+const isOpeningCardForm = ref(false);
+const isUpdatingTrialSeats = ref(false);
+
 const customAttributes = computed(() => {
   return currentAccount.value.custom_attributes || {};
 });
@@ -60,7 +74,8 @@ const planName = computed(() => {
 
 const canPurchaseCredits = computed(() => {
   const plan = planName.value?.toLowerCase();
-  return plan && plan !== 'hacker';
+  // Trial credits come with the card; top-ups open once the trial converts.
+  return plan && plan !== 'hacker' && !isTrialing.value;
 });
 
 /**
@@ -92,6 +107,10 @@ const subscriptionCancelsOn = computed(() => {
   return format(cancelDate, 'dd MMM, yyyy');
 });
 
+const trialEndsOn = computed(() =>
+  trialEndsAt.value ? format(trialEndsAt.value, 'dd MMM, yyyy') : ''
+);
+
 /**
  * Computed property indicating if user has a billing plan
  * @returns {boolean}
@@ -108,6 +127,31 @@ const fetchAccountDetails = async () => {
   }
   // Always fetch limits for billing page to show credit usage
   fetchLimits();
+};
+
+const onUpdateTrialSeats = async quantity => {
+  isUpdatingTrialSeats.value = true;
+  try {
+    await BillingTrialAPI.updateSeats(quantity);
+    await store.dispatch('accounts/get', { silent: true });
+    useAlert(t('BILLING_SETTINGS.TRIAL.STATUS.SEATS.UPDATED'));
+  } catch (error) {
+    useAlert(parseAPIErrorResponse(error));
+  } finally {
+    isUpdatingTrialSeats.value = false;
+  }
+};
+
+// Opens Stripe's form for adding a card; the card becomes the customer's default and unlocks email and Captain.
+const onAddTrialCard = async () => {
+  isOpeningCardForm.value = true;
+  try {
+    const { data } = await BillingTrialAPI.addCard();
+    window.location = data.redirect_url;
+  } catch (error) {
+    useAlert(parseAPIErrorResponse(error));
+    isOpeningCardForm.value = false;
+  }
 };
 
 const handleBillingPageLogic = async () => {
@@ -198,7 +242,7 @@ onMounted(handleBillingPageLogic);
       />
     </template>
     <template #body>
-      <section v-if="currencySelectionRequired" class="grid gap-4">
+      <section v-if="currencySelectionRequired" class="grid gap-3">
         <BillingCard
           :title="$t('BILLING_SETTINGS.CURRENCY.SELECT.TITLE')"
           :description="$t('BILLING_SETTINGS.CURRENCY.SELECT.DESCRIPTION')"
@@ -221,7 +265,7 @@ onMounted(handleBillingPageLogic);
           </template>
         </BillingCard>
       </section>
-      <section v-else class="grid gap-4">
+      <section v-else class="grid gap-3">
         <Banner
           v-if="isPastDue"
           color="ruby"
@@ -233,6 +277,32 @@ onMounted(handleBillingPageLogic);
         >
           {{ $t('BILLING_SETTINGS.PAYMENT_RECOVERY.DESCRIPTION') }}
         </Banner>
+        <TrialStatusCard
+          v-if="isTrialing"
+          :is-managing="isOpeningCardForm || uiFlags.isCheckoutInProcess"
+          :seats="subscribedQuantity"
+          :is-updating-seats="isUpdatingTrialSeats"
+          @add-card="onAddTrialCard"
+          @update-seats="onUpdateTrialSeats"
+          @manage="onClickBillingPortal"
+        />
+        <BillingCard
+          v-else-if="hasTrialEnded"
+          :title="$t('BILLING_SETTINGS.TRIAL.ENDED.TITLE')"
+          :description="$t('BILLING_SETTINGS.TRIAL.ENDED.DESCRIPTION')"
+        >
+          <template #action>
+            <ButtonV4
+              sm
+              solid
+              blue
+              :is-loading="uiFlags.isCheckoutInProcess"
+              @click="onClickBillingPortal"
+            >
+              {{ $t('BILLING_SETTINGS.TRIAL.ENDED.BUTTON') }}
+            </ButtonV4>
+          </template>
+        </BillingCard>
         <BillingCard
           :title="$t('BILLING_SETTINGS.MANAGE_SUBSCRIPTION.TITLE')"
           :description="$t('BILLING_SETTINGS.MANAGE_SUBSCRIPTION.DESCRIPTION')"
@@ -259,6 +329,11 @@ onMounted(handleBillingPageLogic);
               v-if="subscriptionCancelsOn"
               :label="$t('BILLING_SETTINGS.CURRENT_PLAN.CANCELS_ON')"
               :value="subscriptionCancelsOn"
+            />
+            <DetailItem
+              v-else-if="trialEndsOn"
+              :label="$t('BILLING_SETTINGS.CURRENT_PLAN.TRIAL_ENDS_ON')"
+              :value="trialEndsOn"
             />
             <DetailItem
               v-else-if="subscriptionRenewsOn && !isPastDue"
@@ -300,13 +375,13 @@ onMounted(handleBillingPageLogic);
               </ButtonV4>
             </div>
           </template>
-          <div v-if="captainLimits && responseLimits" class="px-5">
+          <div v-if="captainLimits && responseLimits" class="px-4">
             <BillingMeter
               :title="$t('BILLING_SETTINGS.CAPTAIN.RESPONSES')"
               v-bind="responseLimits"
             />
           </div>
-          <div v-if="captainLimits && documentLimits" class="px-5">
+          <div v-if="captainLimits && documentLimits" class="px-4">
             <BillingMeter
               :title="$t('BILLING_SETTINGS.CAPTAIN.DOCUMENTS')"
               v-bind="documentLimits"
@@ -314,7 +389,7 @@ onMounted(handleBillingPageLogic);
           </div>
         </BillingCard>
         <BillingCard
-          v-else
+          v-else-if="!isTrialWithoutCard"
           :title="$t('BILLING_SETTINGS.CAPTAIN.TITLE')"
           :description="$t('BILLING_SETTINGS.CAPTAIN.UPGRADE')"
         >
@@ -325,8 +400,12 @@ onMounted(handleBillingPageLogic);
           </template>
         </BillingCard>
 
+        <BillingHelpCard v-if="billingHelp" :content="billingHelp" />
+
+        <LegalComplianceCard :dpa-signing-url="dpaSigningUrl" />
+
         <BillingHeader
-          class="px-1 mt-5"
+          class="px-1 mt-3"
           :title="$t('BILLING_SETTINGS.CHAT_WITH_US.TITLE')"
           :description="$t('BILLING_SETTINGS.CHAT_WITH_US.DESCRIPTION')"
         >

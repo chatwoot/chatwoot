@@ -1,0 +1,19 @@
+<p>Hello there,</p>
+
+<p>The free {{ meta.plan_name }} trial for your Chatwoot account <strong>{{ meta.account_name }}</strong> ends on <strong>{{ meta.trial_ends_on }}</strong>.</p>
+
+{% if meta.cancelled %}
+<p>You cancelled this trial, so you won't be charged. Your account moves to the free {{ meta.free_plan_name }} plan when it ends.</p>
+
+<p><a href="{{ action_url }}">Review your billing</a></p>
+{% elsif meta.has_card %}
+<p>Your <strong>{{ meta.plan_name }}</strong> plan starts that day, and the first payment is charged to the card you added. If you don't want to continue, cancel before then and you won't be charged.</p>
+
+<p><a href="{{ action_url }}">Review your plan or cancel</a></p>
+{% else %}
+<p>To keep {{ meta.plan_name }}, add a card before then. You won't be charged until the trial ends. Without a card, your account moves to the free {{ meta.free_plan_name }} plan and paid features switch off.</p>
+
+<p><a href="{{ action_url }}">Add a card</a></p>
+{% endif %}
+
+<p>— The Chatwoot Team</p>

@@ -78,6 +78,22 @@ RSpec.describe 'Enterprise Billing Provider APIs', type: :request do
       )
     end
 
+    it 'returns the trial end and withholds credit purchases while the Stripe subscription is trialing' do
+      stripe_account.update!(
+        custom_attributes: stripe_account.custom_attributes.merge(
+          'subscription_status' => 'trialing', 'trial_ends_at' => '2026-08-15T10:00:00Z', 'trial_started_at' => '2026-07-31T10:00:00Z'
+        )
+      )
+
+      get "/enterprise/api/v1/accounts/#{stripe_account.id}/billing_summary",
+          headers: stripe_admin.create_new_auth_token,
+          as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to include('state' => 'trialing', 'trial_ends_at' => '2026-08-15T10:00:00Z')
+      expect(response.parsed_body['allowed_actions']['purchase_credits']).to be(false)
+    end
+
     it 'returns the resolved Stripe currency when no currency attribute is stored' do
       stripe_account.update!(
         custom_attributes: stripe_account.custom_attributes.except('billing_currency')
