@@ -90,9 +90,12 @@ describe('WhatsAppCampaignFormPage', () => {
     expect(wrapper.vm.scheduleButtonLabel).toBe(
       'CAMPAIGN.WHATSAPP.FORM.SCHEDULED_FOR'
     );
-    expect(mocks.t).toHaveBeenCalledWith('CAMPAIGN.WHATSAPP.FORM.SCHEDULED_FOR', {
-      date: expect.stringMatching(/^\d{2} \/ \d{2} \/ \d{2}$/),
-    });
+    expect(mocks.t).toHaveBeenCalledWith(
+      'CAMPAIGN.WHATSAPP.FORM.SCHEDULED_FOR',
+      {
+        date: expect.stringMatching(/^\d{2} \/ \d{2} \/ \d{2}$/),
+      }
+    );
     wrapper.unmount();
   });
 
