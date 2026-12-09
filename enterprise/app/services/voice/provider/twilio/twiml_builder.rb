@@ -88,7 +88,7 @@ class Voice::Provider::Twilio::TwimlBuilder
   end
 
   def wait_loop_url(call_sid)
-    url_helpers.twilio_voice_wait_url({ phone: phone_digits, hold: 1, call_sid: call_sid }.compact)
+    url_helpers.twilio_voice_wait_url({ phone: phone_digits, hold: 1, call_sid: call_sid }.compact_blank)
   end
 
   def hold_music_url

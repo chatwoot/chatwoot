@@ -610,6 +610,26 @@ RSpec.describe 'Twilio::VoiceController', type: :request do
         expect(elements.map(&:name)).to eq(%w[Play Redirect])
       end
 
+      it 'plays the wait loop for an unknown call SID' do
+        get_twilio_webhook("/twilio/voice/wait/#{digits}?call_sid=not-a-real-sid&hold=1")
+
+        expect(response).to have_http_status(:ok)
+        expect(sent_twiml).to be_empty
+        expect(call.reload).to be_ringing
+        expect(elements.map(&:name)).to eq(%w[Play Redirect])
+      end
+
+      it 'rejects a wait request whose call SID was changed after signing' do
+        signed_path = "/twilio/voice/wait/#{digits}?call_sid=CA_other&hold=1"
+        signature = Twilio::Security::RequestValidator.new(channel.auth_token).build_signature_for("http://www.example.com#{signed_path}", {})
+
+        get "/twilio/voice/wait/#{digits}?call_sid=#{call.provider_call_id}&hold=1", headers: { 'X-Twilio-Signature' => signature }
+
+        expect(response).to have_http_status(:forbidden)
+        expect(sent_twiml).to be_empty
+        expect(call.reload).to be_ringing
+      end
+
       it 'updates the call message, conversation, and account broadcast on a web-triggered timeout' do
         get_twilio_webhook("/twilio/voice/wait/#{digits}?call_sid=#{call.provider_call_id}&hold=1")
 
