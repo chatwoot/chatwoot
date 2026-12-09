@@ -97,6 +97,7 @@
   parameters:
     - $ref: '#/components/parameters/public_inbox_identifier'
     - $ref: '#/components/parameters/public_contact_identifier'
+    - $ref: '#/components/parameters/public_identity_token'
   get:
     $ref: './public/inboxes/contacts/show.yml'
   patch:
@@ -107,6 +108,7 @@
     - $ref: '#/components/parameters/public_inbox_identifier'
     - $ref: '#/components/parameters/public_contact_identifier'
     - $ref: '#/components/parameters/public_identifier_hash'
+    - $ref: '#/components/parameters/public_identity_token'
   post:
     $ref: ./public/inboxes/conversations/create.yml
   get:
@@ -117,6 +119,7 @@
     - $ref: '#/components/parameters/public_inbox_identifier'
     - $ref: '#/components/parameters/public_contact_identifier'
     - $ref: '#/components/parameters/public_identifier_hash'
+    - $ref: '#/components/parameters/public_identity_token'
     - $ref: '#/components/parameters/conversation_id'
   get:
     $ref: ./public/inboxes/conversations/show.yml
@@ -126,6 +129,7 @@
     - $ref: '#/components/parameters/public_inbox_identifier'
     - $ref: '#/components/parameters/public_contact_identifier'
     - $ref: '#/components/parameters/public_identifier_hash'
+    - $ref: '#/components/parameters/public_identity_token'
     - $ref: '#/components/parameters/conversation_id'
   post:
     $ref: ./public/inboxes/conversations/toggle_status.yml
@@ -135,6 +139,7 @@
     - $ref: '#/components/parameters/public_inbox_identifier'
     - $ref: '#/components/parameters/public_contact_identifier'
     - $ref: '#/components/parameters/public_identifier_hash'
+    - $ref: '#/components/parameters/public_identity_token'
     - $ref: '#/components/parameters/conversation_id'
   post:
     $ref: ./public/inboxes/conversations/toggle_typing.yml
@@ -144,6 +149,7 @@
     - $ref: '#/components/parameters/public_inbox_identifier'
     - $ref: '#/components/parameters/public_contact_identifier'
     - $ref: '#/components/parameters/public_identifier_hash'
+    - $ref: '#/components/parameters/public_identity_token'
     - $ref: '#/components/parameters/conversation_id'
   post:
     $ref: ./public/inboxes/conversations/update_last_seen.yml
@@ -153,6 +159,7 @@
     - $ref: '#/components/parameters/public_inbox_identifier'
     - $ref: '#/components/parameters/public_contact_identifier'
     - $ref: '#/components/parameters/public_identifier_hash'
+    - $ref: '#/components/parameters/public_identity_token'
     - $ref: '#/components/parameters/conversation_id'
   post:
     $ref: ./public/inboxes/messages/create.yml
@@ -164,6 +171,7 @@
     - $ref: '#/components/parameters/public_inbox_identifier'
     - $ref: '#/components/parameters/public_contact_identifier'
     - $ref: '#/components/parameters/public_identifier_hash'
+    - $ref: '#/components/parameters/public_identity_token'
     - $ref: '#/components/parameters/conversation_id'
     - $ref: '#/components/parameters/message_id'
   patch:

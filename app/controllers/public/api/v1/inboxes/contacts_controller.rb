@@ -30,11 +30,20 @@ class Public::Api::V1::Inboxes::ContactsController < Public::Api::V1::InboxesCon
   end
 
   def process_hmac
+    return ensure_hmac_verified if session_token_request?
     return if identity_proof.none? && !@inbox_channel.hmac_mandatory
     return render_unauthorized('HMAC failed: Invalid Identifier Hash Provided') unless valid_hmac?
 
     # Only a signed token proves the identity of a contact that has a verified value. A valid hash leaves the flag as it is.
     @contact_inbox.update(hmac_verified: true) if @contact_inbox.present? && !@contact_inbox.contact.any_attribute_verified?
+  end
+
+  # A signed token in the header takes the place of the hash on show and update, as on the other session requests.
+  # The inherited filter skips them, because this controller loads their session after it runs.
+  # Contact create keeps the hash path even when contact_id names a session. The base controller loads that session on create too.
+  # Inboxes that do not require identity validation keep the hash path, which ignores the token.
+  def session_token_request?
+    action_name != 'create' && session_identity_token.present? && @inbox_channel.hmac_mandatory
   end
 
   # A session can read the details of its contact. This endpoint takes no signed token.

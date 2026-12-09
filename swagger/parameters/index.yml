@@ -58,5 +58,8 @@ public_contact_identifier:
 public_identifier_hash:
   $ref: ./public/identifier_hash.yml
 
+public_identity_token:
+  $ref: ./public/identity_token.yml
+
 portal_slug:
   $ref: ./portal_slug.yml
