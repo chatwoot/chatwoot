@@ -50,21 +50,21 @@ class Voice::Provider::Twilio::TwimlBuilder
 
   # What an inbound caller hears until an agent joins: the greeting once on the first turn,
   # then a bounded hold clip and a redirect back here so each turn re-checks the ring deadline.
-  def wait(include_greeting: true)
+  def wait(call_sid:, include_greeting: true)
     Twilio::TwiML::VoiceResponse.new do |response|
       greeting.speak(response) if include_greeting && greeting.enabled?
       response.play(url: hold_music_url)
-      response.redirect(wait_loop_url, method: 'GET')
+      response.redirect(wait_loop_url(call_sid), method: 'GET')
     end.to_s
   end
 
   # Short silent pause inside waitUrl while Twilio moves the caller out of the conference
   # (or when the call has already ended). Redirects back with hold=1 so if the caller is
   # still waiting on the next turn, it re-checks without replaying the greeting.
-  def wait_pause
+  def wait_pause(call_sid:)
     Twilio::TwiML::VoiceResponse.new do |response|
       response.pause(length: WAIT_PAUSE_SECONDS)
-      response.redirect(wait_loop_url, method: 'GET')
+      response.redirect(wait_loop_url(call_sid), method: 'GET')
     end.to_s
   end
 
@@ -79,16 +79,16 @@ class Voice::Provider::Twilio::TwimlBuilder
   end
 
   # Every inbound caller waits through our wait document so each turn plays a bounded clip
-  # and enforces the inbox's ring deadline even if Sidekiq stalls. Agent and outbound legs
-  # keep Twilio's defaults.
+  # and enforces the inbox's ring deadline even if Sidekiq stalls. Twilio's waitUrl requests
+  # carry no CallSid, so the URL names the call. Agent and outbound legs keep Twilio's defaults.
   def leg_audio_options(call)
     return {} if agent_leg? || !call.incoming?
 
-    { wait_url: url_helpers.twilio_voice_wait_url(phone: phone_digits), wait_method: 'GET' }
+    { wait_url: url_helpers.twilio_voice_wait_url(phone: phone_digits, call_sid: call.provider_call_id), wait_method: 'GET' }
   end
 
-  def wait_loop_url
-    url_helpers.twilio_voice_wait_url(phone: phone_digits, hold: 1)
+  def wait_loop_url(call_sid)
+    url_helpers.twilio_voice_wait_url({ phone: phone_digits, hold: 1, call_sid: call_sid }.compact)
   end
 
   def hold_music_url
