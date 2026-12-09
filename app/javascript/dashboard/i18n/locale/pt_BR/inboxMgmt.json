@@ -468,16 +468,6 @@
           "SUCCESS_FALLBACK": "A conta do WhatsApp Business foi configurada com sucesso",
           "MANUAL_FALLBACK": "Se o seu número já estiver conectado à Plataforma WhatsApp Business (API) ou se você for um provedor de tecnologia integrando o seu próprio número, use o fluxo de {link}",
           "MANUAL_LINK_TEXT": "fluxo de configuração manual",
-          "ACCESS_REQUEST": {
-            "TITLE": "Configuração rápida com a Meta",
-            "DESCRIPTION": "Conecte um número novo ou um já usado no aplicativo WhatsApp Business sem configuração manual. Conte-nos o que sua empresa faz e como pretende usar o WhatsApp para habilitar esta opção.",
-            "BUTTON": "Solicitar acesso",
-            "FORM_DESCRIPTION": "Conte-nos sobre sua empresa e como pretende usar o WhatsApp. Envie seu caso de uso para habilitar a configuração rápida na sua conta.",
-            "USE_CASE_LABEL": "Caso de uso da empresa",
-            "USE_CASE_PLACEHOLDER": "Por exemplo, vendemos móveis e artigos para casa e usamos o WhatsApp para responder a perguntas sobre produtos e ajudar os clientes com seus pedidos.",
-            "SUBMIT": "Enviar",
-            "ERROR": "Não foi possível habilitar o acesso. Por favor, tente novamente."
-          },
           "RESTRICTED_WARNING": "O cadastro integrado do WhatsApp está temporariamente indisponível devido a um problema na API da Meta, e não por uma falha no Chatwoot. Você pode utilizar a configuração manual para números compatíveis com a Cloud API. Estamos trabalhando em conjunto com a Meta para resolver a situação o mais rápido possível.",
           "STATUS_LINK": "Ver atualizações de status",
           "CALLING_ENABLE_FAILED": "Sua caixa de entrada do WhatsApp está pronta, mas as chamadas de voz não puderam ser ativadas — este número ainda não está cadastrado na API de Chamadas do WhatsApp Business. Entre em contato com a Meta ou com seu provedor de soluções WhatsApp Business para realizar o cadastro e, depois, ative as chamadas nas configurações de Chamadas da caixa de entrada."
@@ -665,7 +655,8 @@
           },
           "VOICE": {
             "TITLE": "Voz",
-            "DESCRIPTION": "Integre com o Twilio Voice"
+            "DESCRIPTION": "Conecte seu número de telefone",
+            "NOT_ENABLED": "As chamadas de voz estão desativadas nesta conta."
           }
         }
       },
@@ -832,11 +823,9 @@
         "MANAGE_CONNECTION": "Gerenciar conexão",
         "HIDE_CONNECTION": "Ocultar conexão",
         "UPDATE_CONNECTION": "Atualizar conexão",
-        "WHATSAPP_ENABLE": "Ativar chamadas do WhatsApp",
-        "WHATSAPP_ENABLE_HELP": "Os clientes podem ligar para este número pelo WhatsApp. Os agentes atendem pelo navegador, que precisa de acesso ao microfone.",
-        "META_ON": "Chamadas ativadas na Meta",
-        "META_HELP": "As chamadas tocam neste número do WhatsApp",
-        "TURN_OFF": "Desativar chamadas"
+        "WHATSAPP": "Chamadas do WhatsApp",
+        "WHATSAPP_HELP": "Faça e receba chamadas do WhatsApp por esta caixa de entrada. Os agentes precisam de acesso ao microfone.",
+        "WHATSAPP_ACCEPT_INCOMING": "Aceitar chamadas recebidas"
       },
       "INCOMING": {
         "TITLE": "Quando uma chamada chega",
@@ -909,6 +898,8 @@
       "CALLING_CUSTOMERS": {
         "TITLE": "Chamadas para clientes",
         "DESCRIPTION": "O WhatsApp exige a permissão do cliente antes que você possa ligar para ele.",
+        "CALLBACK_PERMISSION": "Pedir permissão para retornar chamadas",
+        "CALLBACK_PERMISSION_HELP": "Depois que um cliente liga, o WhatsApp pergunta se você pode retornar a chamada. Se o cliente autorizar, os agentes podem ligar para ele sem enviar uma solicitação de permissão.",
         "PERMISSION_MESSAGE": "Mensagem de solicitação de permissão",
         "PERMISSION_PLACEHOLDER": "Podemos ligar para você pelo WhatsApp para falar sobre sua solicitação?",
         "PERMISSION_HELP": "Enviada quando um agente tenta ligar para um cliente que ainda não autorizou chamadas. Deixe em branco para usar a mensagem padrão."
@@ -1221,6 +1212,35 @@
         "EXPECTED_URL": "URL esperada",
         "COPY_URL": "Copiar URL do webhook",
         "COPY_SUCCESS": "URL do webhook copiada para a área de transferência"
+      },
+      "CALLING": {
+        "TITLE": "Chamadas do WhatsApp",
+        "DESCRIPTION": "Verifica se o número está configurado na Meta para fazer e receber chamadas por esta caixa de entrada.",
+        "UNVERIFIED_HINT": "A Meta não retornou o resultado desta verificação. Atualize a página para tentar novamente.",
+        "STATUSES": {
+          "ENABLED": "Ativado",
+          "DISABLED": "Desativado",
+          "CONFIGURED": "Configurado",
+          "MISSING": "Ausente",
+          "ELIGIBLE": "Sem restrições",
+          "RESTRICTED": "Restrito",
+          "UNVERIFIED": "Não foi possível verificar"
+        },
+        "META_STATUS": {
+          "LABEL": "Chamadas na Meta",
+          "DISABLED_HINT": "As chamadas estão desativadas na Meta para este número. Por isso, os clientes não podem ligar para ele e os agentes não podem fazer chamadas.",
+          "FIX_BUTTON": "Ativar chamadas na Meta"
+        },
+        "WEBHOOK_SUBSCRIPTION": {
+          "LABEL": "Inscrição no webhook de chamadas",
+          "APP_NOT_SUBSCRIBED": "O aplicativo da Meta não está inscrito nesta conta do WhatsApp Business. Por isso, nenhuma chamada ou mensagem chega a esta caixa de entrada. Registre o webhook para refazer a inscrição.",
+          "CALLS_FIELD_MISSING": "O aplicativo da Meta conectado a esta caixa de entrada não está inscrito no campo de webhook \"calls\". No painel de aplicativos da Meta, acesse as configurações de Webhooks do aplicativo e adicione \"calls\" em WhatsApp Business Account."
+        },
+        "ELIGIBILITY": {
+          "LABEL": "Disponibilidade de chamadas",
+          "RESTRICTED_BUSINESS_INITIATED_CALLING": "A Meta suspendeu as chamadas de saída e as solicitações de permissão para ligar até {date} porque muitos clientes bloquearam ou denunciaram chamadas. A restrição será removida automaticamente.",
+          "RESTRICTED_USER_INITIATED_CALLING": "A Meta suspendeu as chamadas recebidas e ocultou o botão de chamada até {date} porque muitos clientes bloquearam ou denunciaram chamadas. A restrição será removida automaticamente."
+        }
       }
     },
     "SETTINGS": "Configurações",
@@ -1511,6 +1531,11 @@
       }
     },
     "CSAT": {
+      "RESPONSE_WINDOW": {
+        "LABEL": "Prazo para responder à pesquisa (dias)",
+        "DESCRIPTION": "Os clientes podem enviar ou alterar a avaliação dentro desse prazo, contado a partir do envio da pesquisa. Mudanças no prazo também se aplicam às pesquisas já enviadas.",
+        "ERROR": "Informe um número inteiro de dias maior que zero."
+      },
       "TITLE": "Habilitar CSAT",
       "SUBTITLE": "Iniciar automaticamente pesquisas de CSAT no final das conversas para entender como os clientes se sentem em relação à sua experiência de suporte. Acompanhe as tendências de satisfação e identifique áreas para melhoria ao longo do tempo.",
       "DISPLAY_TYPE": {

@@ -93,6 +93,8 @@ es:
     sessions:
       cannot_revoke_current: No puede revocar la sesión actual.
   errors:
+    installation_config:
+      invalid_dpa_signing_url: 'DPA Signing URL must be an HTTPS link to %{host}.'
     bandwidth:
       token_request_failed: "Unable to reach Bandwidth authentication. Please try again later."
       invalid_configuration: 'Provide a valid Bandwidth account ID, application ID, client ID, and client secret.'
@@ -156,6 +158,12 @@ es:
       feature_not_enabled: SAML feature not enabled for this account
       sso_not_enabled: SAML SSO is not enabled for this installation
       multi_account_invitation_not_allowed: Los usuarios asociados con otra cuenta no pueden ser añadidos mientras SAML está habilitado
+      saml_user_invitation_not_allowed: This user signs in with SAML through another account and cannot be added to this account
+    csat_survey:
+      expired:
+        one: 'You cannot update the CSAT survey after %{count} day'
+        other: 'You cannot update the CSAT survey after %{count} days'
+      invalid_response_window: 'Response window must be a positive whole number of days'
     conversations:
       anonymous_caller_reply: 'Messages cannot be sent because this caller’s phone number is unavailable.'
       resolved: La conversación está resuelta y no acepta nuevos mensajes
@@ -233,12 +241,17 @@ es:
         already_accepted: 'Otro agente ya aceptó la llamada'
         no_recording: 'Ningún archivo de grabación proporcionado'
         recording_disabled: 'La grabación de llamadas está desactivada para esta bandeja de entrada'
-        no_message: 'La llamada no tiene ningún mensaje asociado'
         sdp_offer_required: 'sdp_offer es requerido'
         contact_phone_required: 'Se requiere un número de teléfono de contacto'
         permission_request_failed: 'Error al enviar la solicitud de permiso de llamada'
+        permission_window_closed: "This contact hasn't allowed calls and hasn't messaged you in the last 24 hours, so a call permission request can't be sent. Send them a message template first."
+    dialogflow:
+      invalid_credentials: 'Enter a JSON key from a Google Cloud service account for Dialogflow.'
+      invalid_region: 'Select a supported Dialogflow region.'
     google_translate:
       invalid_credentials: 'This Google Cloud key is not working. Check the project ID and key file and try again.'
+    leadsquared:
+      invalid_endpoint_url: 'Endpoint URL must be a LeadSquared API URL.'
     openai:
       invalid_api_key: 'La clave API OpenAI no es válida o revocada. Por favor, compruebe su clave en su panel de control OpenAI.'
     inboxes:
@@ -249,6 +262,8 @@ es:
         host_unreachable_error: Host inaccesible. Verifique la dirección IMAP, el puerto IMAP e intente nuevamente.
         connection_timed_out_error: Se agotó el tiempo de conexión para %{address}:%{port}
         connection_closed_error: Conexión cerrada.
+        connection_error: Could not connect to IMAP server. Please check the IMAP address and port.
+        ssl_error: SSL/TLS error. Please verify your encryption settings.
       smtp:
         authentication_error: SMTP authentication failed. Please verify your login credentials.
         connection_error: Could not connect to SMTP server. Please check the server address and port.
@@ -382,15 +397,6 @@ es:
   conversations:
     captain:
       handoff: 'Transferring to another agent for further assistance.'
-    unverified_contact_match:
-      note: |-
-        This visitor entered contact details that belong to an existing contact. We couldn't verify the visitor's identity, so we didn't link this conversation to that contact or save these details.
-
-        %{matches}
-
-        If you confirm this visitor is the same person, merge the contacts from the contact panel.
-      email: '- Email: `%{value}`, matches [`%{contact_name}`](%{contact_url})'
-      phone_number: '- Phone: `%{value}`, matches [`%{contact_name}`](%{contact_url})'
     messages:
       instagram_story_content: '%{story_sender} te mencionó en la historia: '
       instagram_deleted_story_content: Esta historia ya no está disponible.
@@ -594,6 +600,7 @@ es:
         display: 'Preparing the results'
         get_report: 'Reading the reports'
         get_account_directory: 'Looking up agents, inboxes and teams'
+        search_chatwoot_docs: 'Searching the Chatwoot docs'
     documents:
       limit_exceeded: 'Document limit exceeded'
       pdf_format_error: 'must be a PDF file'
@@ -679,7 +686,7 @@ es:
       results_for: "Resultados de búsqueda para '%{query}'"
       no_results: "No se han encontrado resultados para '%{query}'"
       found_results:
-        one: Se encontró 1 resultado
+        one: 'Found %{count} result'
         other: 'Se encontraron %{count} resultados'
       submit: Buscar
     toc_header: 'En esta página'
@@ -894,6 +901,7 @@ es:
         editor: 'Editor'
         assistant: 'Asistente'
         copilot_workflows: 'Copilot'
+        scenario_tool_suggestion: 'Scenario tool suggestions'
         document_faq_generation: 'Generación de FAQ de documentos'
         conversation_faq_generation: 'Generación de FAQ de conversación'
         conversation_faq_matching: 'Coincidencia de preguntas frecuentes con conversaciones'

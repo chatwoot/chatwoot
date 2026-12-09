@@ -93,6 +93,8 @@ hr:
     sessions:
       cannot_revoke_current: Nije moguće opozvati trenutačnu sesiju.
   errors:
+    installation_config:
+      invalid_dpa_signing_url: 'DPA Signing URL must be an HTTPS link to %{host}.'
     bandwidth:
       token_request_failed: "Nije moguće pristupiti Bandwidth autentifikaciji. Pokušajte ponovno kasnije."
       invalid_configuration: 'Unesite valjani ID Bandwidth računa, ID aplikacije, ID klijenta i tajni ključ klijenta.'
@@ -156,6 +158,13 @@ hr:
       feature_not_enabled: SAML feature not enabled for this account
       sso_not_enabled: SAML SSO is not enabled for this installation
       multi_account_invitation_not_allowed: Korisnike povezane s drugim računom nije moguće dodati dok je SAML omogućen
+      saml_user_invitation_not_allowed: This user signs in with SAML through another account and cannot be added to this account
+    csat_survey:
+      expired:
+        one: 'You cannot update the CSAT survey after %{count} day'
+        few: 'You cannot update the CSAT survey after %{count} days'
+        other: 'You cannot update the CSAT survey after %{count} days'
+      invalid_response_window: 'Response window must be a positive whole number of days'
     conversations:
       anonymous_caller_reply: 'Poruke nije moguće slati jer telefonski broj ovog pozivatelja nije dostupan.'
       resolved: Razgovor je riješen i ne prihvaća nove poruke
@@ -233,12 +242,17 @@ hr:
         already_accepted: 'Poziv je već prihvatio drugi djelatnik'
         no_recording: 'Datoteka snimke nije dostavljena'
         recording_disabled: 'Snimanje poziva onemogućeno je za ovaj pretinac'
-        no_message: 'Poziv nema povezanu poruku'
         sdp_offer_required: 'sdp_offer je obvezan'
         contact_phone_required: 'Telefonski broj kontakta je obvezan'
         permission_request_failed: 'Slanje zahtjeva za dopuštenje poziva nije uspjelo'
+        permission_window_closed: "This contact hasn't allowed calls and hasn't messaged you in the last 24 hours, so a call permission request can't be sent. Send them a message template first."
+    dialogflow:
+      invalid_credentials: 'Enter a JSON key from a Google Cloud service account for Dialogflow.'
+      invalid_region: 'Select a supported Dialogflow region.'
     google_translate:
       invalid_credentials: 'Ovaj Google Cloud ključ ne radi. Provjerite ID projekta i datoteku ključa pa pokušajte ponovno.'
+    leadsquared:
+      invalid_endpoint_url: 'Endpoint URL must be a LeadSquared API URL.'
     openai:
       invalid_api_key: 'OpenAI API ključ nije valjan ili je opozvan. Provjerite ključ na svojoj OpenAI nadzornoj ploči.'
     inboxes:
@@ -249,6 +263,8 @@ hr:
         host_unreachable_error: Host unreachable, Please check the IMAP address, IMAP port and try again.
         connection_timed_out_error: Connection timed out for %{address}:%{port}
         connection_closed_error: Connection closed.
+        connection_error: Could not connect to IMAP server. Please check the IMAP address and port.
+        ssl_error: SSL/TLS error. Please verify your encryption settings.
       smtp:
         authentication_error: SMTP authentication failed. Please verify your login credentials.
         connection_error: Could not connect to SMTP server. Please check the server address and port.
@@ -382,15 +398,6 @@ hr:
   conversations:
     captain:
       handoff: 'Preusmjeravanje na drugog agenta za dodatnu pomoć.'
-    unverified_contact_match:
-      note: |-
-        Ovaj je posjetitelj unio kontaktne podatke koji pripadaju postojećem kontaktu. Nismo mogli potvrditi identitet posjetitelja pa razgovor nismo povezali s tim kontaktom niti smo spremili te podatke.
-
-        %{matches}
-
-        Ako potvrdite da je riječ o istoj osobi, spojite kontakte na ploči kontakta.
-      email: '- E-pošta: `%{value}`, odgovara kontaktu [`%{contact_name}`](%{contact_url})'
-      phone_number: '- Telefon: `%{value}`, odgovara kontaktu [`%{contact_name}`](%{contact_url})'
     messages:
       instagram_story_content: '%{story_sender} mentioned you in the story: '
       instagram_deleted_story_content: This story is no longer available.
@@ -594,6 +601,7 @@ hr:
         display: 'Priprema rezultata'
         get_report: 'Čitanje izvješća'
         get_account_directory: 'Dohvaćanje agenata, pretinaca i timova'
+        search_chatwoot_docs: 'Searching the Chatwoot docs'
     documents:
       limit_exceeded: 'Document limit exceeded'
       pdf_format_error: 'must be a PDF file'
@@ -899,6 +907,7 @@ hr:
         editor: 'Uređivač'
         assistant: 'Asistent'
         copilot_workflows: 'Copilot'
+        scenario_tool_suggestion: 'Scenario tool suggestions'
         document_faq_generation: 'Generiranje čestih pitanja iz dokumenata'
         conversation_faq_generation: 'Generiranje čestih pitanja iz razgovora'
         conversation_faq_matching: 'Povezivanje razgovora s čestim pitanjima'
