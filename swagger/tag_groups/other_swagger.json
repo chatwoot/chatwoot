@@ -7928,7 +7928,16 @@
           "type": "string"
         },
         "required": false,
-        "description": "HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token. Required when the inbox enforces identity validation."
+        "description": "HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token. Required when the inbox enforces identity validation, unless the request sends the `X-Identity-Token` header."
+      },
+      "public_identity_token": {
+        "in": "header",
+        "name": "X-Identity-Token",
+        "schema": {
+          "type": "string"
+        },
+        "required": false,
+        "description": "A token that your server signed, as on contact identify. When the inbox enforces identity validation, send it in this header instead of `identifier_hash`. The identifier in the token must equal the identifier of the contact, so a contact without an identifier cannot pass. Call contact identify first for such a session. A request that sends both is refused. All these refusals, and a token that is not valid or has expired, answer 401 with the error code `invalid_identity_token`. Inboxes that do not enforce identity validation ignore it. It does not verify the session, and its claims are not stored. Use contact identify for that. These requests read only the identifier, so a token for them can carry only `identifier` and a short `exp`."
       },
       "portal_slug": {
         "in": "path",

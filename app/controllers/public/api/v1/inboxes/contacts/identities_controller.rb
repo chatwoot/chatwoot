@@ -1,5 +1,7 @@
 # Identifies a client API session from a token that the business signed.
 # The HMAC path in Inboxes::ContactsController is separate, so it can be deleted on its own.
+# Its process_hmac also sends contact show and update requests that carry the token header to the token check.
+# Keep that route when HMAC goes.
 class Public::Api::V1::Inboxes::Contacts::IdentitiesController < Public::Api::V1::InboxesController
   # This endpoint accepts a signed token only.
   TOKEN_STRATEGIES = [ContactIdentity::Strategies::JwtStrategy].freeze
@@ -18,12 +20,6 @@ class Public::Api::V1::Inboxes::Contacts::IdentitiesController < Public::Api::V1
   end
 
   private
-
-  # The shared render_unauthorized sends only a message. A client matches on the error code to fetch a fresh token.
-  def render_invalid_identity_token
-    render json: { error: I18n.t('errors.contact_identity.invalid_token'), error_code: ContactIdentity::ErrorCodes::INVALID_IDENTITY_TOKEN },
-           status: :unauthorized
-  end
 
   # The builder finds the session of the source id in this inbox, as contact create does.
   # It creates the session with that source id when the inbox has none, and with a new one when no source id is sent.
