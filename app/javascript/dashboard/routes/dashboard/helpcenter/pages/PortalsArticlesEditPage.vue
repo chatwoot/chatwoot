@@ -55,19 +55,19 @@ const articleLink = computed(() => {
 // off the live site). Anywhere else they save straight to the live record — and
 // we drop any leftover draft (e.g. left behind when the card/bulk menu moved a
 // published article to draft) so a later publish can't resurrect stale content.
-const stageDraftFields = values => {
-  if (article.value?.status !== ARTICLE_STATUSES.PUBLISHED) {
+const stageDraftFields = (values, targetArticle) => {
+  if (targetArticle?.status !== ARTICLE_STATUSES.PUBLISHED) {
     const hasStaleDraft =
-      article.value?.draftTitle != null || article.value?.draftContent != null;
+      targetArticle?.draftTitle != null || targetArticle?.draftContent != null;
     if (!hasStaleDraft) return values;
     // The editor is showing the staged draft, so promote both fields to the live
     // record (the field being autosaved wins) before dropping the drafts —
     // otherwise saving one field would snap the other back to the old live value.
     return {
       ...values,
-      title: values.title ?? article.value.draftTitle ?? article.value.title,
+      title: values.title ?? targetArticle.draftTitle ?? targetArticle.title,
       content:
-        values.content ?? article.value.draftContent ?? article.value.content,
+        values.content ?? targetArticle.draftContent ?? targetArticle.content,
       draft_title: null,
       draft_content: null,
     };
@@ -85,11 +85,11 @@ const stageDraftFields = values => {
   // the renderer ignores like a blank line) so it doesn't leave a "pending
   // changes" badge with nothing to compare. The title is shown as raw escaped
   // text, so compare it exactly; only the body is Markdown, so compare its render.
-  const liveTitle = article.value.title ?? '';
-  const liveContent = article.value.content ?? '';
-  const nextTitle = staged.draft_title ?? article.value.draftTitle ?? liveTitle;
+  const liveTitle = targetArticle.title ?? '';
+  const liveContent = targetArticle.content ?? '';
+  const nextTitle = staged.draft_title ?? targetArticle.draftTitle ?? liveTitle;
   const nextContent =
-    staged.draft_content ?? article.value.draftContent ?? liveContent;
+    staged.draft_content ?? targetArticle.draftContent ?? liveContent;
   if (nextTitle === liveTitle && rendersIdentically(liveContent, nextContent)) {
     staged.draft_title = null;
     staged.draft_content = null;
@@ -98,20 +98,22 @@ const stageDraftFields = values => {
   return staged;
 };
 
-const isRestoring = ref(false);
+const restoringArticleId = ref(null);
+const isRestoring = computed(
+  () => restoringArticleId.value === articleSlug.value
+);
 let editsHeldDuringRestore = null;
 
-const saveArticle = async ({ ...values }) => {
-  if (isRestoring.value) {
-    editsHeldDuringRestore = { ...editsHeldDuringRestore, ...values };
-    return;
-  }
+const updateArticle = async (
+  { portalSlug: targetPortalSlug, articleId },
+  values
+) => {
   isUpdating.value = true;
   try {
     await store.dispatch('articles/update', {
-      portalSlug: portalSlug.value,
-      articleId: articleSlug.value,
-      ...stageDraftFields(values),
+      portalSlug: targetPortalSlug,
+      articleId,
+      ...stageDraftFields(values, articleById.value(articleId)),
     });
     isSaved.value = true;
   } catch (error) {
@@ -124,6 +126,17 @@ const saveArticle = async ({ ...values }) => {
       isSaved.value = true;
     }, 1500);
   }
+};
+
+const saveArticle = ({ ...values }) => {
+  if (isRestoring.value) {
+    editsHeldDuringRestore = { ...editsHeldDuringRestore, ...values };
+    return;
+  }
+  updateArticle(
+    { portalSlug: portalSlug.value, articleId: articleSlug.value },
+    values
+  );
 };
 
 const isCategoryArticles = computed(() => {
@@ -199,17 +212,16 @@ const loadLatestVersion = async () => {
 };
 
 const restoreVersion = async versionId => {
-  isRestoring.value = true;
+  const target = { portalSlug: portalSlug.value, articleId: articleSlug.value };
+  restoringArticleId.value = target.articleId;
   editsHeldDuringRestore = null;
   let restored = false;
   try {
-    await store.dispatch('articles/restoreVersion', {
-      portalSlug: portalSlug.value,
-      articleId: articleSlug.value,
-      versionId,
-    });
+    await store.dispatch('articles/restoreVersion', { ...target, versionId });
     restored = true;
-    articleEditorRef.value.syncLocalState();
+    if (articleSlug.value === target.articleId) {
+      articleEditorRef.value.syncLocalState();
+    }
     useAlert(
       t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.RESTORE_SUCCESS')
     );
@@ -219,15 +231,15 @@ const restoreVersion = async versionId => {
         t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.RESTORE_ERROR')
     );
   } finally {
-    isRestoring.value = false;
+    restoringArticleId.value = null;
   }
   if (!editsHeldDuringRestore) return;
   if (!restored) {
-    saveArticle(editsHeldDuringRestore);
+    updateArticle(target, editsHeldDuringRestore);
     return;
   }
   const { title, content, ...metadataEdits } = editsHeldDuringRestore;
-  if (Object.keys(metadataEdits).length) saveArticle(metadataEdits);
+  if (Object.keys(metadataEdits).length) updateArticle(target, metadataEdits);
 };
 
 useEventListener(document, 'visibilitychange', checkForNewerVersion);

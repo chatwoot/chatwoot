@@ -289,4 +289,36 @@ describe('PortalsArticlesEditPage signed previews', () => {
     expect(updates[0][1]).not.toHaveProperty('title');
     expect(updates[0][1]).not.toHaveProperty('draft_content');
   });
+
+  it('saves held edits to the restored article after switching articles', async () => {
+    let finishRestore;
+    dispatch.mockImplementation(action =>
+      action === 'articles/restoreVersion'
+        ? new Promise(resolve => {
+            finishRestore = resolve;
+          })
+        : Promise.resolve({})
+    );
+    wrapper = shallowMount(PortalsArticlesEditPage);
+    await flushPromises();
+    const editor = wrapper.findComponent({ name: 'ArticleEditor' });
+
+    editor.vm.$emit('restoreVersion', 7);
+    editor.vm.$emit('saveArticle', { slug: 'refunds' });
+    route.params.articleSlug = '2';
+    await flushPromises();
+    editor.vm.$emit('saveArticle', { title: 'Other article' });
+    await flushPromises();
+    finishRestore(1);
+    await flushPromises();
+
+    const updates = dispatch.mock.calls
+      .filter(([action]) => action === 'articles/update')
+      .map(([, payload]) => payload);
+    expect(updates).toEqual([
+      expect.objectContaining({ articleId: '2' }),
+      expect.objectContaining({ articleId: '1', slug: 'refunds' }),
+    ]);
+    expect(updates[1]).not.toHaveProperty('title');
+  });
 });
