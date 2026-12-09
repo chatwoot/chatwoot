@@ -72,7 +72,8 @@ class ContactIdentity::VerifiedIdentifyAction
     check
   end
 
-  # Contacts with different identifiers never merge. Moving the session to a new contact is the caller's job.
+  # A token never rewrites the identifier of the session's own contact. The caller moves the session to a new contact first.
+  # A join through a verified email or phone number is another rule. See resolve_verified_clash.
   def identified_as_someone_else?
     @contact.identifier.present? && @contact.identifier != @claims['identifier']
   end
