@@ -321,4 +321,36 @@ describe('PortalsArticlesEditPage signed previews', () => {
     ]);
     expect(updates[1]).not.toHaveProperty('title');
   });
+
+  it('keeps held edits separate for overlapping restores', async () => {
+    const pendingRestores = {};
+    dispatch.mockImplementation((action, payload) =>
+      action === 'articles/restoreVersion'
+        ? new Promise(resolve => {
+            pendingRestores[payload.articleId] = resolve;
+          })
+        : Promise.resolve({})
+    );
+    wrapper = shallowMount(PortalsArticlesEditPage);
+    await flushPromises();
+    const editor = wrapper.findComponent({ name: 'ArticleEditor' });
+
+    editor.vm.$emit('restoreVersion', 7);
+    route.params.articleSlug = '2';
+    await flushPromises();
+    editor.vm.$emit('restoreVersion', 8);
+    editor.vm.$emit('saveArticle', { slug: 'second' });
+    pendingRestores['1'](1);
+    await flushPromises();
+    editor.vm.$emit('saveArticle', { slug: 'still-second' });
+    pendingRestores['2'](2);
+    await flushPromises();
+
+    const updates = dispatch.mock.calls
+      .filter(([action]) => action === 'articles/update')
+      .map(([, payload]) => payload);
+    expect(updates).toEqual([
+      expect.objectContaining({ articleId: '2', slug: 'still-second' }),
+    ]);
+  });
 });

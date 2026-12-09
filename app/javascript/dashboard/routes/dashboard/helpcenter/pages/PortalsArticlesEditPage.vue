@@ -98,11 +98,10 @@ const stageDraftFields = (values, targetArticle) => {
   return staged;
 };
 
-const restoringArticleId = ref(null);
+const editsHeldByRestoringArticle = ref({});
 const isRestoring = computed(
-  () => restoringArticleId.value === articleSlug.value
+  () => articleSlug.value in editsHeldByRestoringArticle.value
 );
-let editsHeldDuringRestore = null;
 
 const updateArticle = async (
   { portalSlug: targetPortalSlug, articleId },
@@ -130,7 +129,11 @@ const updateArticle = async (
 
 const saveArticle = ({ ...values }) => {
   if (isRestoring.value) {
-    editsHeldDuringRestore = { ...editsHeldDuringRestore, ...values };
+    const heldEdits = editsHeldByRestoringArticle.value;
+    heldEdits[articleSlug.value] = {
+      ...heldEdits[articleSlug.value],
+      ...values,
+    };
     return;
   }
   updateArticle(
@@ -213,8 +216,7 @@ const loadLatestVersion = async () => {
 
 const restoreVersion = async versionId => {
   const target = { portalSlug: portalSlug.value, articleId: articleSlug.value };
-  restoringArticleId.value = target.articleId;
-  editsHeldDuringRestore = null;
+  editsHeldByRestoringArticle.value[target.articleId] = {};
   let restored = false;
   try {
     await store.dispatch('articles/restoreVersion', { ...target, versionId });
@@ -230,15 +232,15 @@ const restoreVersion = async versionId => {
       error?.message ||
         t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.RESTORE_ERROR')
     );
-  } finally {
-    restoringArticleId.value = null;
   }
-  if (!editsHeldDuringRestore) return;
+  const heldEdits = editsHeldByRestoringArticle.value[target.articleId];
+  delete editsHeldByRestoringArticle.value[target.articleId];
+  if (!Object.keys(heldEdits).length) return;
   if (!restored) {
-    updateArticle(target, editsHeldDuringRestore);
+    updateArticle(target, heldEdits);
     return;
   }
-  const { title, content, ...metadataEdits } = editsHeldDuringRestore;
+  const { title, content, ...metadataEdits } = heldEdits;
   if (Object.keys(metadataEdits).length) updateArticle(target, metadataEdits);
 };
 
