@@ -774,22 +774,10 @@
       "CURRENCY": "Currency"
     },
     "TRIAL": {
-      "STATUS": {
-        "TITLE": "{plan} trial: last day | {plan} trial: {days} day left | {plan} trial: {days} days left",
-        "DESCRIPTION": "Your paid plan starts on {date} and is charged to your saved payment method. Cancel anytime before then and you won't be charged.",
-        "DESCRIPTION_NO_CARD": "Your {plan} trial runs until {date}. Add a card to unlock email inboxes and Captain. You won't be charged until the trial ends.",
-        "DESCRIPTION_CANCELLED": "This trial is cancelled, so you won't be charged. You can use {plan} until {date}.",
-        "ADD_CARD": "Add a card",
-        "MANAGE": "Manage or cancel",
-        "MANAGE_CANCELLED": "Manage trial",
-        "SEATS": {
-          "LABEL": "Seats",
-          "HELP": "Add seats for free during your trial. You're billed for them once your plan starts.",
-          "INCREASE": "Add a seat",
-          "DECREASE": "Remove a seat",
-          "UPDATE": "Update seats",
-          "UPDATED": "Seats updated"
-        }
+      "ADD_CARD": {
+        "TITLE": "Unlock email inboxes and Captain AI",
+        "DESCRIPTION": "Add a payment method to try these features for free. You won't be charged until your trial ends.",
+        "BUTTON": "Add a card"
       },
       "ENDED": {
         "TITLE": "Your free trial has ended",

@@ -60,38 +60,6 @@ describe Enterprise::Billing::TrialService do
     end
   end
 
-  describe '#update_seats' do
-    let(:trialing_subscription) do
-      Stripe::Subscription.construct_from(id: 'sub_123', status: 'trialing', items: { data: [{ id: 'si_123', quantity: 2 }] })
-    end
-
-    before do
-      allow(Stripe::Subscription).to receive(:list)
-        .with(customer: 'cus_123', status: 'trialing', limit: 1).and_return(Stripe::ListObject.construct_from(data: [trialing_subscription]))
-      allow(Stripe::Subscription).to receive(:update)
-    end
-
-    it 'changes the trial seats without proration, so nothing is charged before the trial ends' do
-      service.update_seats(7)
-
-      expect(Stripe::Subscription).to have_received(:update)
-        .with('sub_123', items: [{ id: 'si_123', quantity: 7 }], proration_behavior: 'none')
-      expect(account.reload.custom_attributes['subscribed_quantity']).to eq(7)
-    end
-
-    it 'rejects a seat count outside the trial limit' do
-      expect { service.update_seats(described_class::MAX_SEATS + 1) }.to raise_error(described_class::Error)
-      expect(Stripe::Subscription).not_to have_received(:update)
-    end
-
-    it 'refuses once the subscription is no longer trialing' do
-      allow(Stripe::Subscription).to receive(:list).and_return(Stripe::ListObject.construct_from(data: []))
-
-      expect { service.update_seats(3) }.to raise_error(described_class::Error)
-      expect(Stripe::Subscription).not_to have_received(:update)
-    end
-  end
-
   describe 'Account#cloud_trial_state' do
     it 'is ended once the trial is cancelled and the account is back on the free plan' do
       account.update!(custom_attributes: account.custom_attributes.merge('plan_name' => 'Hacker', 'subscription_status' => 'active'))

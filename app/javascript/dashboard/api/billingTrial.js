@@ -9,10 +9,6 @@ class BillingTrialAPI extends ApiClient {
   addCard() {
     return axios.post(this.url);
   }
-
-  updateSeats(quantity) {
-    return axios.patch(this.url, { quantity });
-  }
 }
 
 export default new BillingTrialAPI();

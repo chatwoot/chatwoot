@@ -7,13 +7,12 @@ class Enterprise::Billing::TrialService
   ENABLED_CONFIG = 'CHATWOOT_CLOUD_TRIAL_ENABLED'.freeze
   TRIAL_DAYS = 15
   TRIAL_PLAN_NAME = 'Business'.freeze
-  # Trials start on the free plan's seat count, so an ended trial needs no seat change; admins add seats for free while trialing.
+  # Trials start on the free plan's seat count, so an ended trial needs no seat change; admins change seats in the billing portal.
   TRIAL_QUANTITY = 2
-  MAX_SEATS = 25
   # Captain responses granted once a card is added during the trial; the plan's full allowance comes with the first payment.
   TRIAL_CAPTAIN_RESPONSES = 300
   CARD_REQUIRED_FEATURES = %w[
-    channel_email inbound_emails captain_integration captain_document_auto_sync captain_classifier custom_tools
+    channel_email inbound_emails captain_integration captain_document_auto_sync captain_classifier custom_tools conversation_monitors
   ].freeze
 
   pattr_initialize [:account!]
@@ -48,17 +47,6 @@ class Enterprise::Billing::TrialService
   end
 
   # Stripe's hosted form saves the card as the customer's default payment method, which the customer.updated webhook syncs.
-  # Seats change without proration, so nothing is charged until the trial ends and the first invoice bills the new count.
-  def update_seats(quantity)
-    raise Error, I18n.t('errors.billing.trial.invalid_seats', max: MAX_SEATS) unless quantity.is_a?(Integer) && quantity.between?(1, MAX_SEATS)
-
-    subscription = Stripe::Subscription.list(customer: account.custom_attributes['stripe_customer_id'], status: 'trialing', limit: 1).data.first
-    raise Error, I18n.t('errors.billing.trial.not_trialing') if subscription.nil?
-
-    Stripe::Subscription.update(subscription.id, items: [{ id: subscription.items.data.first.id, quantity: quantity }], proration_behavior: 'none')
-    account.update!(custom_attributes: account.custom_attributes.merge('subscribed_quantity' => quantity))
-  end
-
   def add_card_url
     raise Error, I18n.t('errors.billing.trial.not_eligible') if account.cloud_trial_state != 'no_card'
 

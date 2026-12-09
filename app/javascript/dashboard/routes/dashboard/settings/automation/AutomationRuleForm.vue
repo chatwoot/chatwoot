@@ -2,6 +2,8 @@
 import { ref, computed, h, shallowRef, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { useTrialStatus } from 'dashboard/composables/useTrialStatus';
+import TrialCardCallout from 'dashboard/components-next/paywall/TrialCardCallout.vue';
 import { useConfig } from 'dashboard/composables/useConfig';
 import { useOperators } from 'dashboard/components-next/filter/operators';
 import NextButton from 'dashboard/components-next/button/Button.vue';
@@ -120,6 +122,11 @@ const allowsMonitorEvents = computed(
 );
 const allowsCaptainConditions = computed(() =>
   isCloudFeatureEnabled(FEATURE_FLAGS.CAPTAIN_CLASSIFIER)
+);
+// During a trial without a card, Captain conditions stay pickable and the form explains that a card unlocks them.
+const { isTrialWithoutCard } = useTrialStatus();
+const captainConditionsNeedCard = computed(
+  () => isTrialWithoutCard.value && !allowsCaptainConditions.value
 );
 
 // The wait lives here rather than in the wait section so that switching between the two run
@@ -254,7 +261,9 @@ const filterTypes = computed(() => {
   // A type the account can no longer use stays while the rule still has it, so the saved row
   // renders, but it cannot be picked again.
   const isUnavailable = attr =>
-    attr.key === CAPTAIN_CONDITION.key && !allowsCaptainConditions.value;
+    attr.key === CAPTAIN_CONDITION.key &&
+    !allowsCaptainConditions.value &&
+    !captainConditionsNeedCard.value;
   const attributes = getTranslatedAttributes(
     props.automationTypes,
     event
@@ -518,6 +527,12 @@ defineExpose({ open, close });
           @retry="fetchMonitors"
         />
       </AutomationInstantTrigger>
+      <TrialCardCallout
+        v-if="captainConditionsNeedCard && usesCaptainCondition"
+        :title="$t('AUTOMATION.TRIAL_PAYWALL.TITLE')"
+        :description="$t('AUTOMATION.TRIAL_PAYWALL.DESCRIPTION')"
+        :button-label="$t('AUTOMATION.TRIAL_PAYWALL.BUTTON')"
+      />
       <AutomationActions
         v-model="automation.actions"
         :action-types="automationActionTypes"
@@ -544,6 +559,7 @@ defineExpose({ open, close });
           blue
           type="button"
           :label="$t(submitKey)"
+          :disabled="captainConditionsNeedCard && usesCaptainCondition"
           @click="emitSaveAutomation"
         />
       </div>

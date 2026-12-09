@@ -5,6 +5,8 @@ import { useI18n } from 'vue-i18n';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import { useTrialStatus } from 'dashboard/composables/useTrialStatus';
+import TrialPaywall from 'dashboard/components-next/paywall/TrialPaywall.vue';
 import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
 import MonitorsAPI from 'dashboard/api/monitors';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -28,6 +30,13 @@ const route = useRoute();
 const { accountId, currentAccount, accountScopedRoute, isCloudFeatureEnabled } =
   useAccount();
 const { isAdmin } = useAdmin();
+const { isTrialWithoutCard } = useTrialStatus();
+// Monitors unlock once a card is added during the trial; until then the templates sit behind the trial paywall.
+const needsCardForTrial = computed(
+  () =>
+    isTrialWithoutCard.value &&
+    !isCloudFeatureEnabled(FEATURE_FLAGS.CONVERSATION_MONITORS)
+);
 const canCreateAutomation = computed(
   () =>
     isAdmin.value &&
@@ -83,6 +92,7 @@ const isChangingPage = computed(
 );
 
 const fetchMonitors = async () => {
+  if (needsCardForTrial.value) return;
   try {
     const response = await run(signal =>
       MonitorsAPI.get({ page: page.value }, signal)
@@ -168,76 +178,103 @@ watch(
           :header-description="t('MONITORS.DESCRIPTION')"
         >
           <Button
-            v-if="isAdmin"
+            v-if="isAdmin && !needsCardForTrial"
             icon="i-lucide-plus"
             size="sm"
             :label="t('MONITORS.CREATE')"
             @click="openForm()"
           />
         </ReportHeader>
-        <MonitorUsageWarning :usage="meta.usage" />
-        <p v-if="notice" role="status" class="mb-4 text-sm text-n-slate-11">
-          {{ notice }}
-        </p>
-        <p
-          v-if="!meta.configured && isAdmin"
-          role="status"
-          class="mb-4 rounded-lg bg-n-amber-3 p-4 text-sm text-n-amber-11"
-        >
-          {{ t('MONITORS.ERRORS.NOT_CONFIGURED') }}
-        </p>
-        <TabBar
-          v-if="meta.total_count"
-          :tabs="sections"
-          :initial-active-tab="activeSectionIndex"
-          class="mb-4"
-          @tab-changed="tab => (activeSection = tab.key)"
-        />
-        <section v-if="showTemplates" class="flex flex-col gap-4">
-          <h2
-            v-if="!meta.total_count"
-            class="m-0 text-heading-2 text-n-slate-12"
+        <div v-if="needsCardForTrial" class="relative">
+          <div
+            aria-hidden="true"
+            class="grid grid-cols-1 gap-4 pointer-events-none select-none md:grid-cols-2 blur-[1px]"
           >
-            {{ t('MONITORS.TEMPLATES.TITLE') }}
-          </h2>
-          <p v-if="!isAdmin" class="m-0 text-body-main text-n-slate-11">
-            {{ t('MONITORS.TEMPLATES.ADMIN_HELP') }}
-          </p>
-          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <MonitorTemplateCard
-              v-for="template in templates"
+              v-for="template in templates.slice(0, 4)"
               :key="template.id"
               :template="template"
-              :can-create="isAdmin"
-              @use="openTemplate"
+              :can-create="false"
             />
           </div>
-        </section>
-        <div v-else-if="isPending && !loaded" class="flex justify-center py-20">
-          <Spinner />
-        </div>
-        <div
-          v-else-if="hasError"
-          role="alert"
-          class="flex flex-col items-center gap-4 py-12"
-        >
-          <p class="text-n-ruby-11">{{ t('MONITORS.LIST.FETCH_FAILED') }}</p>
-          <Button :label="t('MONITORS.RETRY')" @click="fetchMonitors" />
-        </div>
-        <div
-          v-else
-          class="flex flex-col divide-y divide-n-weak border-t border-n-weak"
-          :class="{ 'pointer-events-none opacity-50': isChangingPage }"
-        >
-          <MonitorListItem
-            v-for="monitor in monitors"
-            :key="monitor.id"
-            :monitor="monitor"
-            :show-actions="isAdmin"
-            :can-create-automation="canCreateAutomation"
-            @action="action => actionDialog.open(action, monitor)"
+          <div
+            aria-hidden="true"
+            class="absolute inset-0 bg-gradient-to-b from-n-surface-1/40 via-n-surface-1/60 to-n-surface-1"
+          />
+          <TrialPaywall
+            class="absolute inset-x-0 top-8 mx-auto"
+            feature-prefix="MONITORS"
+            icon="i-lucide-radar"
           />
         </div>
+        <template v-else>
+          <MonitorUsageWarning :usage="meta.usage" />
+          <p v-if="notice" role="status" class="mb-4 text-sm text-n-slate-11">
+            {{ notice }}
+          </p>
+          <p
+            v-if="!meta.configured && isAdmin"
+            role="status"
+            class="mb-4 rounded-lg bg-n-amber-3 p-4 text-sm text-n-amber-11"
+          >
+            {{ t('MONITORS.ERRORS.NOT_CONFIGURED') }}
+          </p>
+          <TabBar
+            v-if="meta.total_count"
+            :tabs="sections"
+            :initial-active-tab="activeSectionIndex"
+            class="mb-4"
+            @tab-changed="tab => (activeSection = tab.key)"
+          />
+          <section v-if="showTemplates" class="flex flex-col gap-4">
+            <h2
+              v-if="!meta.total_count"
+              class="m-0 text-heading-2 text-n-slate-12"
+            >
+              {{ t('MONITORS.TEMPLATES.TITLE') }}
+            </h2>
+            <p v-if="!isAdmin" class="m-0 text-body-main text-n-slate-11">
+              {{ t('MONITORS.TEMPLATES.ADMIN_HELP') }}
+            </p>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <MonitorTemplateCard
+                v-for="template in templates"
+                :key="template.id"
+                :template="template"
+                :can-create="isAdmin"
+                @use="openTemplate"
+              />
+            </div>
+          </section>
+          <div
+            v-else-if="isPending && !loaded"
+            class="flex justify-center py-20"
+          >
+            <Spinner />
+          </div>
+          <div
+            v-else-if="hasError"
+            role="alert"
+            class="flex flex-col items-center gap-4 py-12"
+          >
+            <p class="text-n-ruby-11">{{ t('MONITORS.LIST.FETCH_FAILED') }}</p>
+            <Button :label="t('MONITORS.RETRY')" @click="fetchMonitors" />
+          </div>
+          <div
+            v-else
+            class="flex flex-col divide-y divide-n-weak border-t border-n-weak"
+            :class="{ 'pointer-events-none opacity-50': isChangingPage }"
+          >
+            <MonitorListItem
+              v-for="monitor in monitors"
+              :key="monitor.id"
+              :monitor="monitor"
+              :show-actions="isAdmin"
+              :can-create-automation="canCreateAutomation"
+              @action="action => actionDialog.open(action, monitor)"
+            />
+          </div>
+        </template>
       </div>
     </main>
     <footer

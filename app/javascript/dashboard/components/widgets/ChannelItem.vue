@@ -1,7 +1,6 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useTrialStatus } from 'dashboard/composables/useTrialStatus';
 import ChannelSelector from '../ChannelSelector.vue';
@@ -19,8 +18,7 @@ const props = defineProps({
 
 const emit = defineEmits(['channelItemClick']);
 const { t } = useI18n();
-const router = useRouter();
-const { accountId, isOnChatwootCloud } = useAccount();
+const { isOnChatwootCloud } = useAccount();
 const { isTrialWithoutCard } = useTrialStatus();
 
 const hasFbConfigured = computed(() => {
@@ -110,7 +108,7 @@ const hasVoiceBadge = computed(() => {
   );
 });
 
-// Email inboxes unlock once a card is added during the trial, so the card links to billing instead of staying disabled.
+// Email inboxes unlock once a card is added during the trial; the email page explains that instead of the card staying disabled.
 const needsCardForTrial = computed(
   () =>
     props.channel.key === 'email' &&
@@ -119,20 +117,12 @@ const needsCardForTrial = computed(
 );
 
 const onItemClick = () => {
-  if (needsCardForTrial.value) {
-    router.push({
-      name: 'billing_settings_index',
-      params: { accountId: accountId.value },
-    });
-    return;
-  }
-
   if (canRequestTiktokAccess.value) {
     window.$chatwoot?.toggle();
     return;
   }
 
-  if (isActive.value) {
+  if (isActive.value || needsCardForTrial.value) {
     emit('channelItemClick', props.channel.key);
   }
 };

@@ -1,10 +1,9 @@
 <script setup>
-import { useI18n } from 'vue-i18n';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import Icon from 'next/icon/Icon.vue';
 import ButtonV4 from 'next/button/Button.vue';
 
-const props = defineProps({
+defineProps({
   featurePrefix: {
     type: String,
     required: true,
@@ -29,15 +28,6 @@ const emit = defineEmits(['upgrade']);
 // the escalation message instead of a button they cannot use. Mirrors the
 // pattern in UpgradePage.vue.
 const { isAdmin } = useAdmin();
-const { te } = useI18n();
-
-// A variant such as TRIAL_PAYWALL may override the title and button copy; anything it leaves out comes from PAYWALL.
-const copyKey = field => {
-  const variantKey = `${props.featurePrefix}.${props.i18nKey}.${field}`;
-  return te(variantKey) || te(variantKey, 'en')
-    ? variantKey
-    : `${props.featurePrefix}.PAYWALL.${field}`;
-};
 </script>
 
 <template>
@@ -54,7 +44,7 @@ const copyKey = field => {
         />
       </span>
       <span class="text-base font-medium text-n-slate-12">
-        {{ $t(copyKey('TITLE')) }}
+        {{ $t(`${featurePrefix}.PAYWALL.TITLE`) }}
       </span>
     </div>
     <p
@@ -72,10 +62,10 @@ const copyKey = field => {
     </p>
     <template v-if="isOnChatwootCloud && isAdmin">
       <ButtonV4 blue solid md @click="emit('upgrade')">
-        {{ $t(copyKey('UPGRADE_NOW')) }}
+        {{ $t(`${featurePrefix}.PAYWALL.UPGRADE_NOW`) }}
       </ButtonV4>
       <span class="mt-2 text-xs tracking-tight text-center text-n-slate-11">
-        {{ $t(copyKey('CANCEL_ANYTIME')) }}
+        {{ $t(`${featurePrefix}.PAYWALL.CANCEL_ANYTIME`) }}
       </span>
     </template>
     <template v-else-if="!isOnChatwootCloud && isSuperAdmin">

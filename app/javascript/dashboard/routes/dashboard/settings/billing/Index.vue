@@ -2,7 +2,6 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useMapGetter, useStore } from 'dashboard/composables/store.js';
-import { useAlert } from 'dashboard/composables';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useCaptain } from 'dashboard/composables/useCaptain';
 import { usePaymentStatus } from 'dashboard/composables/usePaymentStatus';
@@ -12,7 +11,6 @@ import sessionStorage from 'shared/helpers/sessionStorage';
 
 import BillingMeter from './components/BillingMeter.vue';
 import BillingCard from './components/BillingCard.vue';
-import TrialStatusCard from './components/TrialStatusCard.vue';
 import BillingHeader from './components/BillingHeader.vue';
 import DetailItem from './components/DetailItem.vue';
 import BillingHelpCard from './components/BillingHelpCard.vue';
@@ -23,8 +21,7 @@ import SettingsLayout from '../SettingsLayout.vue';
 import ButtonV4 from 'next/button/Button.vue';
 import Banner from 'next/banner/Banner.vue';
 import { getCurrencyConfig } from 'dashboard/constants/billing';
-import BillingTrialAPI from 'dashboard/api/billingTrial';
-import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
+import TrialCardCallout from 'dashboard/components-next/paywall/TrialCardCallout.vue';
 import { useI18n } from 'vue-i18n';
 import { useLegalCompliance } from './composables/useLegalCompliance';
 
@@ -56,9 +53,6 @@ const purchaseCreditsModalRef = ref(null);
 // Currency selection shown to new accounts whose locale supports a non-USD currency.
 const currencySelectionRequired = ref(false);
 const currencyOptions = ref([]);
-
-const isOpeningCardForm = ref(false);
-const isUpdatingTrialSeats = ref(false);
 
 const customAttributes = computed(() => {
   return currentAccount.value.custom_attributes || {};
@@ -127,31 +121,6 @@ const fetchAccountDetails = async () => {
   }
   // Always fetch limits for billing page to show credit usage
   fetchLimits();
-};
-
-const onUpdateTrialSeats = async quantity => {
-  isUpdatingTrialSeats.value = true;
-  try {
-    await BillingTrialAPI.updateSeats(quantity);
-    await store.dispatch('accounts/get', { silent: true });
-    useAlert(t('BILLING_SETTINGS.TRIAL.STATUS.SEATS.UPDATED'));
-  } catch (error) {
-    useAlert(parseAPIErrorResponse(error));
-  } finally {
-    isUpdatingTrialSeats.value = false;
-  }
-};
-
-// Opens Stripe's form for adding a card; the card becomes the customer's default and unlocks email and Captain.
-const onAddTrialCard = async () => {
-  isOpeningCardForm.value = true;
-  try {
-    const { data } = await BillingTrialAPI.addCard();
-    window.location = data.redirect_url;
-  } catch (error) {
-    useAlert(parseAPIErrorResponse(error));
-    isOpeningCardForm.value = false;
-  }
 };
 
 const handleBillingPageLogic = async () => {
@@ -277,17 +246,8 @@ onMounted(handleBillingPageLogic);
         >
           {{ $t('BILLING_SETTINGS.PAYMENT_RECOVERY.DESCRIPTION') }}
         </Banner>
-        <TrialStatusCard
-          v-if="isTrialing"
-          :is-managing="isOpeningCardForm || uiFlags.isCheckoutInProcess"
-          :seats="subscribedQuantity"
-          :is-updating-seats="isUpdatingTrialSeats"
-          @add-card="onAddTrialCard"
-          @update-seats="onUpdateTrialSeats"
-          @manage="onClickBillingPortal"
-        />
         <BillingCard
-          v-else-if="hasTrialEnded"
+          v-if="hasTrialEnded"
           :title="$t('BILLING_SETTINGS.TRIAL.ENDED.TITLE')"
           :description="$t('BILLING_SETTINGS.TRIAL.ENDED.DESCRIPTION')"
         >
@@ -308,7 +268,15 @@ onMounted(handleBillingPageLogic);
           :description="$t('BILLING_SETTINGS.MANAGE_SUBSCRIPTION.DESCRIPTION')"
         >
           <template #action>
-            <ButtonV4 sm solid blue @click="onClickBillingPortal">
+            <!-- Adding a card is the one step that matters during a no-card trial, so the portal steps back -->
+            <ButtonV4
+              sm
+              :solid="!isTrialWithoutCard"
+              :blue="!isTrialWithoutCard"
+              :faded="isTrialWithoutCard"
+              :slate="isTrialWithoutCard"
+              @click="onClickBillingPortal"
+            >
               {{ $t('BILLING_SETTINGS.MANAGE_SUBSCRIPTION.BUTTON_TXT') }}
             </ButtonV4>
           </template>
@@ -346,6 +314,13 @@ onMounted(handleBillingPageLogic);
               :value="billingCurrency"
             />
           </div>
+          <TrialCardCallout
+            v-if="isTrialWithoutCard"
+            class="mx-4 mt-3"
+            :title="$t('BILLING_SETTINGS.TRIAL.ADD_CARD.TITLE')"
+            :description="$t('BILLING_SETTINGS.TRIAL.ADD_CARD.DESCRIPTION')"
+            :button-label="$t('BILLING_SETTINGS.TRIAL.ADD_CARD.BUTTON')"
+          />
         </BillingCard>
         <BillingCard
           v-if="captainEnabled"

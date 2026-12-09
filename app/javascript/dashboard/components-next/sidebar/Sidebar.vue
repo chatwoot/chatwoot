@@ -49,7 +49,7 @@ const emit = defineEmits([
 ]);
 
 const { accountScopedRoute, isOnChatwootCloud } = useAccount();
-const { isTrialing } = useTrialStatus();
+const { isTrialing, isTrialWithoutCard } = useTrialStatus();
 const { isEnterprise } = useConfig();
 const store = useStore();
 
@@ -83,13 +83,16 @@ const isFeatureEnabledonAccount = useMapGetter(
   'accounts/isFeatureEnabledonAccount'
 );
 
-const isMonitorsAvailable = computed(
-  () =>
-    (isOnChatwootCloud.value || isEnterprise) &&
-    [FEATURE_FLAGS.REPORTS, FEATURE_FLAGS.CONVERSATION_MONITORS].every(flag =>
-      isFeatureEnabledonAccount.value(accountId.value, flag)
-    )
-);
+// During a trial without a card, Monitors stays in the menu so admins find the page that explains how to unlock it.
+const isMonitorsAvailable = computed(() => {
+  const isEnabled = flag =>
+    isFeatureEnabledonAccount.value(accountId.value, flag);
+  if (!(isOnChatwootCloud.value || isEnterprise)) return false;
+  if (!isEnabled(FEATURE_FLAGS.REPORTS)) return false;
+  return (
+    isEnabled(FEATURE_FLAGS.CONVERSATION_MONITORS) || isTrialWithoutCard.value
+  );
+});
 
 const { uiSettings } = useUISettings();
 const hasCommandBarV2 = computed(

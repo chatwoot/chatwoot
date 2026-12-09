@@ -81,3 +81,11 @@ export const PREMIUM_FEATURES = [
 
 // Paywalled on Chatwoot Cloud only; free on self-hosted installs.
 export const CLOUD_PAYWALLED_FEATURES = [FEATURE_FLAGS.COMPANIES];
+
+// Held back during a Cloud trial until a card is added (Enterprise::Billing::TrialService::CARD_REQUIRED_FEATURES);
+// their pages stay reachable so they can explain how to unlock them.
+export const TRIAL_CARD_REQUIRED_FEATURES = [
+  FEATURE_FLAGS.CAPTAIN,
+  FEATURE_FLAGS.CAPTAIN_CUSTOM_TOOLS,
+  FEATURE_FLAGS.CONVERSATION_MONITORS,
+];
