@@ -8,7 +8,7 @@ class Api::V1::Widget::Contacts::IdentitiesController < Api::V1::Widget::BaseCon
 
   def create
     proof = ContactIdentity::Verifier.new(channel: @web_widget, identifier: nil, params: params, strategies: TOKEN_STRATEGIES).perform
-    return render_unauthorized(I18n.t('errors.contact_identity.invalid_token')) unless proof.verified?
+    return render_invalid_token unless proof.verified?
 
     move_session_from_other_identity(proof.identifier)
     @contact = ContactIdentity::VerifiedIdentifyAction.new(
@@ -20,6 +20,12 @@ class Api::V1::Widget::Contacts::IdentitiesController < Api::V1::Widget::BaseCon
   end
 
   private
+
+  # The shared render_unauthorized sends only a message. A page that listens for errors matches on the error code.
+  def render_invalid_token
+    render json: { error: I18n.t('errors.contact_identity.invalid_token'), error_code: ContactIdentity::ErrorCodes::INVALID_IDENTITY_TOKEN },
+           status: :unauthorized
+  end
 
   # Contacts with different identifiers never merge. The session moves to a new contact with its own session token.
   def move_session_from_other_identity(identifier)

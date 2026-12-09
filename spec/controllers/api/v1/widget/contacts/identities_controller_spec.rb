@@ -359,9 +359,9 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
         .with(/Skipped phone_number claim for contact #{contact.id}: contact #{phone_contact.id} holds it with another email/)
     end
 
-    it 'leaves the email with an identified contact whose email is verified' do
-      other_contact = create(:contact, account: account, identifier: 'user-9')
-      other_contact.assign_verified_attributes({ email: 'priya@example.com' }, source: 'jwt')
+    it 'leaves the email with a token identified contact whose email is verified' do
+      other_contact = create(:contact, account: account)
+      other_contact.assign_verified_attributes({ identifier: 'user-9', email: 'priya@example.com' }, source: 'jwt')
       other_contact.save!
       allow(Rails.logger).to receive(:info)
 
@@ -374,11 +374,27 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
       expect(Rails.logger).to have_received(:info)
         .with(/Skipped email claim for contact #{contact.id}: contact #{other_contact.id} holds it as verified/)
     end
+
+    it 'brings the session back to its contact when the contact keeps the verified email under an edited identifier' do
+      identify(identity_token(claims))
+      contact.update!(identifier: 'crm-9981')
+
+      identify(identity_token(claims))
+
+      expect(response.parsed_body['id']).to eq(contact.id)
+      expect(contact.reload.identifier).to eq('user-1')
+      expect(contact.attribute_verified?(:identifier)).to be(true)
+      expect(account.contacts.count).to eq(1)
+      new_session_source_id = Widget::TokenService.new(token: response.parsed_body['widget_auth_token']).decode_token[:source_id]
+      expect(contact.contact_inboxes.find_by!(source_id: new_session_source_id).hmac_verified).to be(true)
+      expect(contact_inbox.reload).to have_attributes(contact_id: contact.id, hmac_verified: false)
+    end
   end
 
   context 'without a valid token' do
     def expect_unchanged_session
       expect(response).to have_http_status(:unauthorized)
+      expect(response.parsed_body['error_code']).to eq('invalid_identity_token')
       expect(contact_inbox.reload.hmac_verified).to be(false)
       expect(contact.reload).to have_attributes(identifier: nil, verified_attributes: {})
     end
@@ -428,7 +444,7 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
       expect { identify(identity_token(claims)) }.not_to(change { contact.reload.attributes })
 
       expect(response).to have_http_status(:unauthorized)
-      expect(response.parsed_body['error']).to eq(I18n.t('errors.contact_identity.invalid_token'))
+      expect(response.parsed_body).to eq('error' => I18n.t('errors.contact_identity.invalid_token'), 'error_code' => 'invalid_identity_token')
       expect(contact_inbox.reload.hmac_verified).to be(false)
     end
   end
@@ -440,12 +456,14 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
       identify(identity_token(claims, secret: 'a' * 64))
 
       expect(response).to have_http_status(:unauthorized)
+      expect(response.parsed_body['error_code']).to eq('invalid_identity_token')
     end
 
     it 'rejects an unsigned token' do
       identify(identity_token(claims, secret: nil, algorithm: 'none'))
 
       expect(response).to have_http_status(:unauthorized)
+      expect(response.parsed_body['error_code']).to eq('invalid_identity_token')
     end
   end
 end
