@@ -86,6 +86,134 @@ describe('Popover', () => {
     });
   });
 
+  describe('open on hover', () => {
+    const HOVER_CLOSE_DELAY = 150;
+    const trigger = () =>
+      wrapper.find('[data-test="trigger"]').element.parentElement;
+
+    const pointer = async (element, type, pointerType = 'mouse') => {
+      const event = new Event(type);
+      event.pointerType = pointerType;
+      element.dispatchEvent(event);
+      await flushPromises();
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('opens when the mouse enters the trigger', async () => {
+      mountPopover({ openOnHover: true });
+      await pointer(trigger(), 'pointerenter');
+      expect(desktopPopover().exists()).toBe(true);
+    });
+
+    it('closes after a short delay once the mouse leaves', async () => {
+      mountPopover({ openOnHover: true });
+      await pointer(trigger(), 'pointerenter');
+      await pointer(trigger(), 'pointerleave');
+      expect(desktopPopover().exists()).toBe(true);
+
+      vi.advanceTimersByTime(HOVER_CLOSE_DELAY);
+      await flushPromises();
+      expect(desktopPopover().exists()).toBe(false);
+      expect(wrapper.emitted('hide')).toHaveLength(1);
+    });
+
+    it('stays open while the mouse moves from the trigger into the content', async () => {
+      mountPopover({ openOnHover: true });
+      await pointer(trigger(), 'pointerenter');
+      await pointer(trigger(), 'pointerleave');
+      await pointer(desktopPopover().element, 'pointerenter');
+
+      vi.advanceTimersByTime(HOVER_CLOSE_DELAY);
+      await flushPromises();
+      expect(desktopPopover().exists()).toBe(true);
+    });
+
+    it('stays open when the hovered trigger is clicked', async () => {
+      mountPopover({ openOnHover: true });
+      await pointer(trigger(), 'pointerenter');
+      await openPopover();
+      expect(desktopPopover().exists()).toBe(true);
+    });
+
+    it('ignores touch pointers so a tap toggles on click', async () => {
+      mountPopover({ openOnHover: true });
+      await pointer(trigger(), 'pointerenter', 'touch');
+      expect(desktopPopover().exists()).toBe(false);
+
+      await openPopover();
+      expect(desktopPopover().exists()).toBe(true);
+    });
+
+    it('opens on click, not hover, in the mobile layout', async () => {
+      belowMd.value = true;
+      mountPopover({ openOnHover: true });
+      await pointer(trigger(), 'pointerenter');
+      expect(mobileBackdrop().exists()).toBe(false);
+
+      await openPopover();
+      await pointer(trigger(), 'pointerleave');
+      vi.advanceTimersByTime(HOVER_CLOSE_DELAY);
+      await flushPromises();
+      expect(mobileBackdrop().exists()).toBe(true);
+    });
+
+    it('does not open on hover unless the option is set', async () => {
+      mountPopover();
+      await pointer(trigger(), 'pointerenter');
+      expect(desktopPopover().exists()).toBe(false);
+    });
+  });
+
+  describe('entrance origin', () => {
+    const POPOVER_SIZE = 100;
+
+    // jsdom has no layout, so give every element a box at the given place.
+    const placeElements = ({ top, left }) => {
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+        top,
+        left,
+        bottom: top + POPOVER_SIZE,
+        right: left + POPOVER_SIZE,
+        width: POPOVER_SIZE,
+        height: POPOVER_SIZE,
+        x: left,
+        y: top,
+      });
+    };
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('grows from the top-left corner when aligned to the start', async () => {
+      placeElements({ top: 100, left: 400 });
+      mountPopover({ align: 'start' });
+      await openPopover();
+      expect(desktopPopover().classes()).toContain('origin-top-left');
+    });
+
+    it('grows from the top-right corner when aligned to the end', async () => {
+      placeElements({ top: 100, left: 400 });
+      mountPopover({ align: 'end' });
+      await openPopover();
+      expect(desktopPopover().classes()).toContain('origin-top-right');
+    });
+
+    it('grows from a bottom corner when it flips above the trigger', async () => {
+      placeElements({ top: window.innerHeight - POPOVER_SIZE, left: 400 });
+      mountPopover({ align: 'start' });
+      await openPopover();
+      expect(desktopPopover().classes()).toContain('origin-bottom-left');
+    });
+  });
+
   describe('content slot hide', () => {
     it('closes when the slot invokes the provided hide function', async () => {
       mountPopover();

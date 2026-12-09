@@ -124,20 +124,26 @@ export const applyRoleFilter = (
   const isUnassigned = !conversationAssignee;
   const isAssignedToUser = conversationAssignee?.id === currentUserId;
 
-  // Check unassigned management permission
-  if (permissions.includes('conversation_unassigned_manage')) {
-    return isUnassigned || isAssignedToUser;
-  }
+  const participantIds = conversation.meta.participant_ids || [];
+  const isParticipant = participantIds.includes(currentUserId);
 
-  // Check participating conversation management permission
-  if (permissions.includes('conversation_participating_manage')) {
-    return isAssignedToUser;
-  }
+  // Each permission grants its own access, like ConversationPolicy on the server
+  const canManageUnassigned =
+    permissions.includes('conversation_unassigned_manage') &&
+    (isUnassigned || isAssignedToUser);
+  const canManageParticipating =
+    permissions.includes('conversation_participating_manage') &&
+    (isAssignedToUser || isParticipant);
 
-  return false;
+  return canManageUnassigned || canManageParticipating;
 };
 
+export const isLastMessageSort = key =>
+  key === 'last_message_at_desc' || key === 'last_message_at_asc';
+
 const SORT_OPTIONS = {
+  last_message_at_asc: ['sortOnLastMessageAt', 'asc'],
+  last_message_at_desc: ['sortOnLastMessageAt', 'desc'],
   last_activity_at_asc: ['sortOnLastActivityAt', 'asc'],
   last_activity_at_desc: ['sortOnLastActivityAt', 'desc'],
   created_at_asc: ['sortOnCreatedAt', 'asc'],
@@ -156,6 +162,15 @@ const getSortOrderFunction = sortOrder =>
   sortOrder === 'asc' ? sortAscending : sortDescending;
 
 const sortConfig = {
+  sortOnLastMessageAt: (a, b, sortDirection) => {
+    const first = a.last_message_at;
+    const second = b.last_message_at;
+    if (first == null && second != null) return 1;
+    if (second == null && first != null) return -1;
+    const compare = getSortOrderFunction(sortDirection);
+    return compare(first, second) || compare(a.id, b.id);
+  },
+
   sortOnLastActivityAt: (a, b, sortDirection) =>
     getSortOrderFunction(sortDirection)(a.last_activity_at, b.last_activity_at),
 

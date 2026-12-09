@@ -4,7 +4,7 @@ import { required, url } from '@vuelidate/validators';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import MultiselectDropdown from 'shared/components/ui/MultiselectDropdown.vue';
 import HelperTextPopup from 'dashboard/components/ui/HelperTextPopup.vue';
-import { isValidURL } from '../helper/URLHelper';
+import { isSafeHttpLink } from 'shared/helpers/documentHelper';
 import { getRegexp } from 'shared/helpers/Validators';
 import { useVuelidate } from '@vuelidate/core';
 import { emitter } from 'shared/helpers/mitt';
@@ -86,11 +86,8 @@ export default {
     hasValue() {
       return this.value !== null && this.value !== '';
     },
-    urlValue() {
-      return isValidURL(this.value) ? this.value : '---';
-    },
     hrefURL() {
-      return isValidURL(this.value) ? this.value : '';
+      return isSafeHttpLink(this.value) ? this.value : '';
     },
     notAttributeTypeCheckboxAndList() {
       return !this.isAttributeTypeCheckbox && !this.isAttributeTypeList;
@@ -197,7 +194,7 @@ export default {
       this.$emit('delete', this.attributeKey);
     },
     onCopy() {
-      this.$emit('copy', this.value);
+      this.$emit('copy', this.displayValue);
     },
   },
 };
@@ -276,13 +273,13 @@ export default {
         :class="{ 'is-editable': showActions }"
       >
         <a
-          v-if="isAttributeTypeLink"
+          v-if="isAttributeTypeLink && hrefURL"
           :href="hrefURL"
           target="_blank"
           rel="noopener noreferrer"
           class="group-hover:bg-n-slate-3 group-hover:dark:bg-n-solid-3 inline-block rounded-sm mb-0 break-all py-0.5 px-1"
         >
-          {{ urlValue }}
+          {{ hrefURL }}
         </a>
         <p
           v-else

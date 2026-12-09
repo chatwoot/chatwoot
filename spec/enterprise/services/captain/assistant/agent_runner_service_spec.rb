@@ -47,6 +47,8 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
     allow(mock_runner).to receive(:run).and_return(mock_result)
     allow(mock_runner).to receive(:on_tool_complete).and_return(mock_runner)
     allow(mock_runner).to receive(:on_run_complete).and_return(mock_runner)
+    allow(mock_runner).to receive(:on_agent_handoff).and_return(mock_runner)
+    allow(mock_runner).to receive(:configure_handoffs).and_return(mock_runner)
     allow(mock_agent).to receive(:register_handoffs)
     allow(mock_scenario_agent).to receive(:register_handoffs)
     # The runner adds the email verification tools with clone, so the doubles return themselves
@@ -198,6 +200,85 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
       configured_assistant = service.send(:build_and_wire_agents).first
 
       expect(configured_assistant.instructions.call(context)).to eq('Copilot instructions')
+    end
+
+    it 'gives reply suggestions the response format without the handoff field' do
+      assistant_agent = Agents::Agent.new(name: 'assistant', response_schema: Captain::HandoffResponseSchema)
+      service = described_class.new(
+        assistant: assistant,
+        conversation: conversation,
+        run_options: run_options(source: described_class::REPLY_SUGGESTION_SOURCE)
+      )
+
+      allow(assistant).to receive(:agent).and_return(assistant_agent)
+
+      expect(service.send(:build_and_wire_agents).first.response_schema).to eq(Captain::ResponseSchema)
+    end
+  end
+
+  describe 'handoff field detection' do
+    let(:service) { described_class.new(assistant: assistant, conversation: conversation) }
+    let(:root_span) { instance_double(OpenTelemetry::Trace::Span, set_attribute: nil) }
+    let(:callbacks) { { tool_complete: [], run_complete: [] } }
+
+    def handoff_result(text: 'A teammate will take it from here.')
+      instance_double(Agents::RunResult, output: { 'handoff' => true, 'response_parts' => [{ 'text' => text, 'citation_indexes' => [] }] })
+    end
+
+    def complete_run(result, runner_service = service)
+      runner = instance_double(Agents::AgentRunner)
+      allow(runner).to receive(:on_tool_complete) do |&block|
+        callbacks[:tool_complete] << block
+        runner
+      end
+      allow(runner).to receive(:on_run_complete) do |&block|
+        callbacks[:run_complete] << block
+        runner
+      end
+      runner_service.send(:add_usage_metadata_callback, runner)
+      yield if block_given?
+
+      context_wrapper = Struct.new(:context).new({ __otel_tracing: { root_span: root_span } })
+      callbacks[:run_complete].each { |callback| callback.call('assistant', result, context_wrapper) }
+    end
+
+    before do
+      allow(ChatwootApp).to receive(:otel_enabled?).and_return(false)
+      allow(Rails.logger).to receive(:info)
+    end
+
+    it 'records a reply that sets the handoff field when the handoff tool was not called' do
+      complete_run(handoff_result)
+
+      expect(Rails.logger).to have_received(:info).with(
+        include('Handoff field set without the handoff tool', "account=#{account.id}", "conversation=#{conversation.display_id}")
+      )
+      expect(root_span).to have_received(:set_attribute).with('langfuse.trace.metadata.handoff_without_tool', 'true')
+    end
+
+    it 'records nothing when the handoff tool was called' do
+      complete_run(handoff_result) do
+        tool_context = Struct.new(:context).new({ state: {} })
+        callbacks[:tool_complete].each { |callback| callback.call(Captain::Tools::HandoffTool.new(assistant).name, 'failed', tool_context) }
+      end
+
+      expect(Rails.logger).not_to have_received(:info).with(include('Handoff field set'))
+    end
+
+    it 'records nothing when a newer customer message discards the reply' do
+      responding_to_message = create(:message, conversation: conversation, message_type: :incoming)
+      burst_protected_service = described_class.new(assistant: assistant, conversation: conversation,
+                                                    run_options: run_options(responding_to_message_id: responding_to_message.id))
+
+      complete_run(handoff_result, burst_protected_service) { create(:message, conversation: conversation, message_type: :incoming) }
+
+      expect(Rails.logger).not_to have_received(:info).with(include('Handoff field set'))
+    end
+
+    it 'records nothing when the reply is leaked tool call text, which is retried' do
+      complete_run(handoff_result(text: '{"reason":"customer asked"}'))
+
+      expect(Rails.logger).not_to have_received(:info).with(include('Handoff field set'))
     end
   end
 
@@ -944,7 +1025,7 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
     end
 
     it 'marks final response generations for observation-level evaluators' do
-      message = instance_double(RubyLLM::Message, tool_calls: {})
+      message = instance_double(RubyLLM::Message, tool_calls: {}, tokens: RubyLLM::Tokens.new)
       context_wrapper = Struct.new(:context).new(
         { __otel_tracing: { request_attributes: { protocol: :responses } } }
       )
@@ -959,6 +1040,17 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
       expect(attributes).not_to have_key('langfuse.observation.metadata.discarded')
     end
 
+    it 'records prompt cache reads separately so Langfuse prices them' do
+      tokens = RubyLLM::Tokens.new(input: 2065, output: 147, cache_read: 4096)
+      message = instance_double(RubyLLM::Message, tool_calls: {}, tokens: tokens)
+
+      attributes = provider.generation_attributes(nil, chat, message)
+
+      expect(JSON.parse(attributes['langfuse.observation.usage_details'])).to eq(
+        'input' => 2065, 'input_cached_tokens' => 4096, 'output' => 147
+      )
+    end
+
     it 'marks a protected generation as not discarded when no newer message has arrived' do
       responding_to_message = create(:message, conversation: conversation, message_type: :incoming)
       runner_service = described_class.new(
@@ -967,7 +1059,7 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
         run_options: run_options(responding_to_message_id: responding_to_message.id)
       )
       attribute_provider = Captain::Assistant::InstrumentationAttributeProvider.new(runner_service)
-      message = instance_double(RubyLLM::Message, tool_calls: {})
+      message = instance_double(RubyLLM::Message, tool_calls: {}, tokens: RubyLLM::Tokens.new)
 
       attributes = attribute_provider.generation_attributes(nil, chat, message)
 
@@ -976,7 +1068,7 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
 
     it 'marks tool call generations separately from final responses' do
       tool_call = instance_double(RubyLLM::ToolCall)
-      message = instance_double(RubyLLM::Message, tool_calls: { 'call_1' => tool_call })
+      message = instance_double(RubyLLM::Message, tool_calls: { 'call_1' => tool_call }, tokens: RubyLLM::Tokens.new)
 
       attributes = provider.generation_attributes(nil, chat, message)
 
@@ -991,7 +1083,7 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
         run_options: run_options(responding_to_message_id: responding_to_message.id)
       )
       attribute_provider = Captain::Assistant::InstrumentationAttributeProvider.new(runner_service)
-      message = instance_double(RubyLLM::Message, tool_calls: {})
+      message = instance_double(RubyLLM::Message, tool_calls: {}, tokens: RubyLLM::Tokens.new)
       create(:message, conversation: conversation, message_type: :incoming)
 
       attributes = attribute_provider.generation_attributes(nil, chat, message)
@@ -1195,13 +1287,13 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
       expect(service.response_discarded?).to be true
     end
 
-    it 'does not register a run callback when OTEL and burst protection are disabled' do
+    it 'registers only the handoff field detection when OTEL and burst protection are disabled' do
       service = described_class.new(assistant: assistant, conversation: conversation)
       runner = instance_double(Agents::AgentRunner)
 
       allow(ChatwootApp).to receive(:otel_enabled?).and_return(false)
       allow(runner).to receive(:on_tool_complete).and_return(runner)
-      expect(runner).not_to receive(:on_run_complete)
+      expect(runner).to receive(:on_run_complete).once.and_return(runner)
 
       service.send(:add_usage_metadata_callback, runner)
     end
@@ -1301,6 +1393,78 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
       run_complete_callback.call('assistant', mock_result, context_wrapper)
 
       expect(service.response_discarded?).to be true
+    end
+  end
+
+  describe 'handoff configuration' do
+    def build_handoff_agents
+      main = Agents::Agent.new(name: 'Main Assistant', model: 'gpt-4o', instructions: 'Main')
+      billing = Agents::Agent.new(name: 'Billing Scenario', model: 'gpt-4o', instructions: 'Billing')
+      support = Agents::Agent.new(name: 'Support Scenario', model: 'gpt-4o', instructions: 'Support')
+      main.register_handoffs(billing, support)
+      billing.register_handoffs(main)
+      support.register_handoffs(main)
+      [main, billing, support]
+    end
+
+    it 'configures Captain handoff tool descriptions and result messages' do
+      service = described_class.new(assistant: assistant, conversation: conversation)
+      main_agent, billing_agent, support_agent = build_handoff_agents
+      real_runner = Agents::AgentRunner.new([main_agent, billing_agent, support_agent])
+      service.send(:configure_runner_handoffs, real_runner, main_agent)
+
+      config = real_runner.instance_variable_get(:@handoff_config)
+      handoff_tool = Agents::HandoffTool.new(
+        main_agent,
+        source_agent: billing_agent,
+        description: config[:description],
+        result_message: config[:result_message]
+      )
+      context_hash = {}
+      tool_context = instance_double(
+        Agents::ToolContext,
+        run_context: instance_double(Agents::RunContext, context: context_hash)
+      )
+
+      expect(handoff_tool.description).to eq(
+        'Pass the conversation to the AI agent Main Assistant. This is an internal step, and no person is involved.'
+      )
+      expect(handoff_tool.perform(tool_context)).to eq(
+        'Billing Scenario handed this conversation to Main Assistant. No person has joined the conversation. ' \
+        'Main Assistant must now reply to the customer, or bring in a person with a tool if one is needed. ' \
+        "Pass the conversation to another AI agent only if the request clearly belongs to that agent's role."
+      )
+    end
+
+    it 'hides the route back to a returning scenario on the main assistant for that turn only' do
+      service = described_class.new(assistant: assistant, conversation: conversation)
+      main_agent, billing_agent, support_agent = build_handoff_agents
+      real_runner = Agents::AgentRunner.new([main_agent, billing_agent, support_agent])
+      service.send(:configure_runner_handoffs, real_runner, main_agent)
+
+      config = real_runner.instance_variable_get(:@handoff_config)
+      callbacks = real_runner.instance_variable_get(:@callbacks)
+      low_level_runner = Agents::Runner.new
+      run_context = Agents::RunContext.new({}, callbacks: callbacks)
+
+      # Turn start: main assistant sees both scenarios
+      initial_tools = low_level_runner.send(:build_agent_tools, main_agent, run_context, handoff_config: config).map(&:name)
+      expect(initial_tools).to contain_exactly('handoff_to_billing_scenario', 'handoff_to_support_scenario')
+
+      # Main -> Billing: Billing keeps its route back to Main
+      run_context.callback_manager.emit_agent_handoff(main_agent.name, billing_agent.name, 'handoff', run_context)
+      billing_tools = low_level_runner.send(:build_agent_tools, billing_agent, run_context, handoff_config: config).map(&:name)
+      expect(billing_tools).to contain_exactly('handoff_to_main_assistant')
+
+      # Billing -> Main: Main loses handoff_to_billing_scenario, keeps handoff_to_support_scenario
+      run_context.callback_manager.emit_agent_handoff(billing_agent.name, main_agent.name, 'handoff', run_context)
+      main_after_return = low_level_runner.send(:build_agent_tools, main_agent, run_context, handoff_config: config).map(&:name)
+      expect(main_after_return).to contain_exactly('handoff_to_support_scenario')
+
+      # Next turn (fresh context): Billing is available on Main again
+      next_turn_context = Agents::RunContext.new({}, callbacks: callbacks)
+      next_turn_tools = low_level_runner.send(:build_agent_tools, main_agent, next_turn_context, handoff_config: config).map(&:name)
+      expect(next_turn_tools).to contain_exactly('handoff_to_billing_scenario', 'handoff_to_support_scenario')
     end
   end
 

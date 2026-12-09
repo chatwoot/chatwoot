@@ -1,19 +1,69 @@
+<%
+  show_branding = !@portal.account.feature_enabled?('disable_branding')
+  footer_columns = @portal.config['footer_columns'] || []
+  footer_text = @portal.config['footer_text'].presence
+%>
 
-<footer class="pt-16 pb-8 flex flex-col items-center justify-center">
-  <div class="mx-auto max-w-2xl text-center py-2">
-    <div class="flex items-center gap-2">
+<% if footer_columns.any? || footer_text %>
+  <footer class="w-full mt-16 border-t border-solid border-slate-100 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 md:px-8 pt-10 pb-8 flex flex-col gap-8">
+      <div class="flex flex-col md:flex-row md:justify-between gap-8">
+        <div>
+          <div class="inline-flex items-center gap-2">
+            <% if @portal.logo.present? %>
+              <%= render 'public/api/v1/portals/logo', portal: @portal, css_class: 'w-auto h-6' %>
+            <% end %>
+            <span class="text-base font-semibold text-slate-900 dark:text-white"><%= @portal.localized_value('name', @locale) %></span>
+          </div>
+          <% if footer_text %>
+            <p class="mt-3 text-sm text-slate-600 dark:text-slate-400 max-w-xs"><%= footer_text %></p>
+          <% end %>
+        </div>
 
-        <img
-          class="w-4 h-4"
-          alt="<%= @global_config['BRAND_NAME'] %>"
-          src="<%= @global_config['LOGO_THUMBNAIL'] %>"
-        />
-        <p class="text-slate-700 dark:text-slate-300 text-sm font-medium text-center">
-          <%= I18n.t('public_portal.footer.made_with') %>
+        <% if footer_columns.any? %>
+          <div class="flex flex-wrap gap-x-16 gap-y-8">
+            <% footer_columns.each do |column| %>
+              <div class="flex flex-col items-start gap-y-3 min-w-28">
+                <% if column['name'].present? %>
+                  <span class="text-xs font-semibold tracking-wider text-slate-500 dark:text-slate-400 uppercase"><%= column['name'] %></span>
+                <% end %>
+                <% column['links'].each do |link| %>
+                  <a class="text-sm text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors" href="<%= link['url'] %>" target="_blank" rel="noopener noreferrer nofollow"><%= link['label'] %></a>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
 
-            <a class="hover:underline" href="<%= generate_portal_brand_url(@global_config['BRAND_URL'], request.referer) %>" target="_blank" rel="noopener noreferrer nofollow"><%= @global_config['INSTALLATION_NAME'] %></a>
-
-        </p>
+      <% if show_branding %>
+        <div>
+          <a class="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 transition-colors" href="<%= generate_portal_brand_url(@global_config['BRAND_URL'], request.referer) %>" target="_blank" rel="noopener noreferrer nofollow">
+            <%= I18n.t('public_portal.footer.made_with') %>
+            <img class="w-3.5 h-3.5" alt="<%= @global_config['BRAND_NAME'] %>" src="<%= @global_config['LOGO_THUMBNAIL'] %>" />
+            <span class="font-medium"><%= @global_config['INSTALLATION_NAME'] %></span>
+          </a>
+        </div>
+      <% end %>
     </div>
-  </div>
-</footer>
+  </footer>
+<% elsif show_branding %>
+  <footer class="pt-16 pb-8 flex flex-col items-center justify-center">
+    <div class="mx-auto max-w-2xl text-center py-2">
+      <div class="flex items-center gap-2">
+
+          <img
+            class="w-4 h-4"
+            alt="<%= @global_config['BRAND_NAME'] %>"
+            src="<%= @global_config['LOGO_THUMBNAIL'] %>"
+          />
+          <p class="text-slate-700 dark:text-slate-300 text-sm font-medium text-center">
+            <%= I18n.t('public_portal.footer.made_with') %>
+
+              <a class="hover:underline" href="<%= generate_portal_brand_url(@global_config['BRAND_URL'], request.referer) %>" target="_blank" rel="noopener noreferrer nofollow"><%= @global_config['INSTALLATION_NAME'] %></a>
+
+          </p>
+      </div>
+    </div>
+  </footer>
+<% end %>
