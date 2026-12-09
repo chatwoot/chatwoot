@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe 'Api::V1::Accounts::Articles::Versions', type: :request do
-  let(:account) { create(:account) }
+  let(:account) { create(:account).tap { |account| account.enable_features!('article_version_history') } }
   let(:agent) { create(:user, account: account, role: :agent) }
   let(:admin) { create(:user, account: account, role: :administrator) }
   let(:portal) { create(:portal, account: account) }
@@ -23,6 +23,14 @@ RSpec.describe 'Api::V1::Accounts::Articles::Versions', type: :request do
       payload = response.parsed_body['payload']
       expect(payload.pluck('id')).to eq(article.versions.pluck(:id))
       expect(payload.first.keys).to contain_exactly('id', 'article_id', 'title', 'created_at', 'user')
+    end
+
+    it 'returns unauthorized when the account does not have version history' do
+      account.disable_features!('article_version_history')
+
+      get versions_url, headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
     end
 
     it 'returns unauthorized for an agent without help center access' do

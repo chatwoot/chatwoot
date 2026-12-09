@@ -12,7 +12,7 @@ module ArticleVersionable
              dependent: :delete_all,
              inverse_of: :article
 
-    after_save :record_published_version, if: :published_text_changed?
+    after_save :record_published_version, if: :record_version?
   end
 
   # Loads the version into the draft fields; the live article changes only when the draft is published.
@@ -23,6 +23,10 @@ module ArticleVersionable
   end
 
   private
+
+  def record_version?
+    account.feature_enabled?('article_version_history') && published_text_changed?
+  end
 
   def published_text_changed?
     published? && (saved_change_to_status? || saved_change_to_title? || saved_change_to_content?)

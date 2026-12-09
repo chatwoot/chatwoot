@@ -16,6 +16,7 @@ export const FEATURE_FLAGS = {
   DATA_IMPORT: 'data_import',
   DELAYED_AUTOMATIONS: 'delayed_automations',
   API_AND_WEBHOOKS: 'api_and_webhooks',
+  ARTICLE_VERSION_HISTORY: 'article_version_history',
   INBOX_MANAGEMENT: 'inbox_management',
   INTEGRATIONS: 'integrations',
   LABELS: 'labels',

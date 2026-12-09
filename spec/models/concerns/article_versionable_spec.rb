@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe ArticleVersionable do
-  let(:account) { create(:account) }
+  let(:account) { create(:account).tap { |account| account.enable_features!('article_version_history') } }
   let(:admin) { create(:user, account: account, role: :administrator) }
   let(:portal) { create(:portal, account: account) }
 
@@ -14,6 +14,14 @@ RSpec.describe ArticleVersionable do
       article = create_article
 
       expect(article.versions.map { |version| [version.title, version.content] }).to eq([['Refund policy', '30 days']])
+    end
+
+    it 'does not save versions when the account does not have version history' do
+      account.disable_features!('article_version_history')
+      article = create_article
+      article.update!(content: '14 days')
+
+      expect(article.versions).to be_empty
     end
 
     it 'does not save a version for a draft article' do

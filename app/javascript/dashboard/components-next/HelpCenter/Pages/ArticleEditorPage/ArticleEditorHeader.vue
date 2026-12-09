@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { useStore, useMapGetter } from 'dashboard/composables/store.js';
 import { useAlert, useTrack } from 'dashboard/composables';
+import { useAccount } from 'dashboard/composables/useAccount';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { PORTALS_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 import { OnClickOutside } from '@vueuse/components';
 import { getArticleStatus } from 'dashboard/helper/portalHelper.js';
@@ -65,6 +67,11 @@ const emit = defineEmits([
 const { t } = useI18n();
 const store = useStore();
 const route = useRoute();
+const { isCloudFeatureEnabled } = useAccount();
+
+const isVersionHistoryEnabled = computed(() =>
+  isCloudFeatureEnabled(FEATURE_FLAGS.ARTICLE_VERSION_HISTORY)
+);
 
 const isArticlePublishing = ref(false);
 
@@ -320,6 +327,7 @@ const onDraftFailed = error => {
       </span>
       <div class="relative flex items-center gap-2 shrink-0">
         <Button
+          v-if="isVersionHistoryEnabled"
           v-tooltip.bottom="
             t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.TITLE')
           "
