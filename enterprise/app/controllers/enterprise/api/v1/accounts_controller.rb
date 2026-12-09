@@ -30,8 +30,6 @@ class Enterprise::Api::V1::AccountsController < Api::BaseController
     return render_could_not_create_error(I18n.t('errors.billing.invalid_currency')) unless @account.billing_currency_selection_required?
 
     currency = Enterprise::Billing::Currencies.normalize(params[:currency])
-    return render_could_not_create_error(I18n.t('errors.billing.invalid_currency')) unless Enterprise::Billing::Currencies.supported?(currency)
-
     @account.update!(custom_attributes: @account.custom_attributes.merge('billing_currency' => currency))
     ensure_stripe_customer
     head :no_content
