@@ -174,10 +174,10 @@ RSpec.describe '/api/v1/widget/contacts', type: :request do
       end
     end
 
-    context 'when the identifier belongs to a token identified contact' do
+    context 'when the identifier belongs to a contact with verified values' do
       let(:web_widget) { create(:channel_widget, account: account) }
 
-      it 'keeps the session on its own contact' do
+      it 'refuses the update and keeps the session on its own contact' do
         victim.assign_verified_attributes({ identifier: 'victim-identifier' }, source: 'jwt')
         victim.save!
         contact_inbox.update!(hmac_verified: true)
@@ -187,9 +187,11 @@ RSpec.describe '/api/v1/widget/contacts', type: :request do
               headers: { 'X-Auth-Token' => token },
               as: :json
 
-        expect(response).to have_http_status(:success)
+        expect(response).to have_http_status(:unauthorized)
+        expect(response.parsed_body['error_code']).to eq(ContactIdentity::ErrorCodes::IDENTITY_TOKEN_REQUIRED)
         expect(contact_inbox.reload.contact_id).to eq(contact.id)
         expect(contact.reload.identifier).to be_nil
+        expect(contact.name).not_to eq('Visitor')
         expect(victim.reload).to have_attributes(name: 'Victim', identifier: 'victim-identifier')
       end
     end

@@ -3,6 +3,8 @@ class Api::V1::Widget::ContactsController < Api::V1::Widget::BaseController
 
   before_action :validate_hmac, only: [:set_user]
   before_action :validate_hmac_for_identified_update, only: [:update]
+  # The hash checks run first. A wrong hash gets the hash error and does not learn whether the contact has verified values.
+  before_action :refuse_contact_with_verified_values, only: [:set_user, :update]
 
   def show; end
 
@@ -20,9 +22,7 @@ class Api::V1::Widget::ContactsController < Api::V1::Widget::BaseController
       contact = @contact
     end
 
-    # Only a signed token proves the identity of a token identified contact. A valid hash leaves the flag as it is.
-    # The session's own contact needs no second check. For any other identifier, the session moved to a new contact above.
-    @contact_inbox.update(hmac_verified: true) if should_verify_hmac? && !@web_widget.account.contacts.identity_verified_for?(params[:identifier])
+    @contact_inbox.update(hmac_verified: true) if should_verify_hmac?
 
     identify_contact(contact)
   end
@@ -58,6 +58,26 @@ class Api::V1::Widget::ContactsController < Api::V1::Widget::BaseController
     return if params[:identifier].blank?
 
     validate_hmac
+  end
+
+  # Only a signed token can identify a contact that has a verified value. A legacy request that would land on such a
+  # contact is refused before anything is written. The error code tells the page to send a token.
+  # An update without an identifier comes from the pre-chat form. Its email or phone join stays as it is.
+  def refuse_contact_with_verified_values
+    return if action_name == 'update' && params[:identifier].blank?
+    return unless lands_on_contact_with_verified_values?
+
+    render json: { error: I18n.t('errors.contact_identity.token_required'), error_code: ContactIdentity::ErrorCodes::IDENTITY_TOKEN_REQUIRED },
+           status: :unauthorized
+  end
+
+  # The request lands on the contact that holds its identifier. It also lands on the session's own contact,
+  # unless set_user moves the session to a new contact first. An update never moves the session.
+  def lands_on_contact_with_verified_values?
+    return true if @web_widget.account.contacts.identifier_holder_has_verified_value?(params[:identifier])
+
+    stays_on_session_contact = action_name == 'update' || !a_different_contact?
+    stays_on_session_contact && @contact.any_attribute_verified?
   end
 
   def validate_hmac

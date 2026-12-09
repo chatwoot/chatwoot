@@ -98,38 +98,45 @@ RSpec.describe VerifiableAttributes do
     end
   end
 
-  describe '.identity_verified_for?' do
+  describe '.identifier_holder_has_verified_value?' do
     let(:contacts) { contact.account.contacts }
 
-    it 'is true when the contact that holds the identifier is token identified' do
+    it 'is true when the contact that holds the identifier has a verified identifier' do
       verify(identifier: 'user-1')
 
-      expect(contacts.identity_verified_for?('user-1')).to be(true)
+      expect(contacts.identifier_holder_has_verified_value?('user-1')).to be(true)
     end
 
-    it 'is false when the contact that holds the identifier has no verified identifier' do
+    it 'is true when the contact that holds the identifier has only another verified value' do
+      verify(identifier: 'user-1', email: 'visitor@example.com')
+      contact.update!(identifier: 'crm-9981')
+
+      expect(contacts.identifier_holder_has_verified_value?('crm-9981')).to be(true)
+    end
+
+    it 'is false when the contact that holds the identifier has no verified value' do
       contact.update!(identifier: 'user-1')
 
-      expect(contacts.identity_verified_for?('user-1')).to be(false)
+      expect(contacts.identifier_holder_has_verified_value?('user-1')).to be(false)
     end
 
     it 'is false when no contact holds the identifier' do
       verify(identifier: 'user-1')
 
-      expect(contacts.identity_verified_for?('user-2')).to be(false)
+      expect(contacts.identifier_holder_has_verified_value?('user-2')).to be(false)
     end
 
     it 'is false for a blank identifier' do
       verify(identifier: 'user-1')
 
-      expect(contacts.identity_verified_for?(nil)).to be(false)
-      expect(contacts.identity_verified_for?('')).to be(false)
+      expect(contacts.identifier_holder_has_verified_value?(nil)).to be(false)
+      expect(contacts.identifier_holder_has_verified_value?('')).to be(false)
     end
 
     it 'only looks at the contacts it is called on' do
       verify(identifier: 'user-1')
 
-      expect(create(:account).contacts.identity_verified_for?('user-1')).to be(false)
+      expect(create(:account).contacts.identifier_holder_has_verified_value?('user-1')).to be(false)
     end
   end
 
