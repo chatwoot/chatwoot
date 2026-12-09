@@ -72,9 +72,14 @@ class ContactIdentifyAction
 
   def merge_contacts?(existing_contact, key)
     return if existing_contact.blank?
-    # A visitor cannot change a verified value, so the contact cannot join another one through it.
+
+    # A merge removes the contact of the session. Visitor input cannot remove a contact that has a verified value.
+    # The other contact keeps the value, so the request does not write it.
     # The contact can change after each merge, so this asks the current one.
-    return false if @contact.attribute_verified?(key)
+    if @contact.any_attribute_verified?
+      @attributes_to_update.delete(key)
+      return false
+    end
 
     return true if params[:identifier].blank? && anonymous_widget_visitor_on_open_inbox?
 
@@ -103,18 +108,13 @@ class ContactIdentifyAction
   # params: email: 2@test.com, phone: 123456789
   # we don't want to overwrite 1@test.com since email parameter takes higer priority
   def mergable_phone_contact?
-    return true if kept_email.blank?
+    return true if params[:email].blank?
 
-    if existing_phone_number_contact.email.present? && existing_phone_number_contact.email != kept_email
+    if existing_phone_number_contact.email.present? && existing_phone_number_contact.email != params[:email]
       @attributes_to_update.delete(:phone_number)
       return false
     end
     true
-  end
-
-  # A visitor cannot change a verified email, so the contact keeps it whatever the request sends.
-  def kept_email
-    @contact.attribute_verified?(:email) ? @contact.email : params[:email]
   end
 
   # A visitor cannot change a verified value. The contact can be another one after a merge,

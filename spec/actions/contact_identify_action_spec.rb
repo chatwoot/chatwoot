@@ -204,23 +204,21 @@ describe ContactIdentifyAction do
         expect(phone_contact.reload.email).to eq 'other@test.com'
       end
 
-      # The visitor cannot change the verified email, so the phone check compares the email the contact keeps.
       [
-        { name: 'the email of that contact', email: 'other@test.com' },
-        { name: 'no email', email: nil }
-      ].each do |request|
-        it "does not merge into the contact of a phone number with another email when the request sends #{request[:name]}" do
-          contact.update!(identifier: 'visitor-1')
-          contact.assign_verified_attributes({ email: 'visitor@test.com' }, source: 'jwt')
+        { name: 'phone number', holder: { phone_number: '+919999888877' } },
+        { name: 'email', holder: { email: 'other@test.com' } }
+      ].each do |match|
+        it "does not merge a contact with a verified value into an unidentified contact that holds the requested #{match[:name]}" do
+          contact.assign_verified_attributes({ identifier: 'visitor-1' }, source: 'jwt')
           contact.save!
-          phone_contact = create(:contact, account: account, phone_number: '+919999888877', email: 'other@test.com')
-          params = { identifier: 'visitor-1', email: request[:email], phone_number: '+919999888877' }.compact
+          holder = create(:contact, account: account, **match[:holder])
 
-          result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
+          result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: match[:holder].merge(name: 'Visitor'),
+                                       retain_original_contact_name: true).perform
 
           expect(result.id).to eq contact.id
-          expect(contact.reload).to have_attributes(email: 'visitor@test.com', phone_number: nil)
-          expect(phone_contact.reload).to have_attributes(email: 'other@test.com', phone_number: '+919999888877')
+          expect(contact.reload).to have_attributes(identifier: 'visitor-1', name: 'Visitor', email: nil, phone_number: nil)
+          expect(holder.reload).to have_attributes(match[:holder])
         end
       end
 

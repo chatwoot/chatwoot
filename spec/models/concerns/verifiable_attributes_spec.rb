@@ -77,6 +77,25 @@ RSpec.describe VerifiableAttributes do
     end
   end
 
+  describe '#any_attribute_verified?' do
+    it 'is false when no value is verified' do
+      expect(contact.any_attribute_verified?).to be(false)
+    end
+
+    it 'is true when any value is verified' do
+      verify(phone_number: '+919999888877')
+
+      expect(contact.any_attribute_verified?).to be(true)
+    end
+
+    it 'is false when every verified value changed after it was verified' do
+      verify(email: 'visitor@example.com')
+      contact.update!(email: 'someone.else@example.com')
+
+      expect(contact.any_attribute_verified?).to be(false)
+    end
+  end
+
   describe 'a write without a trusted source' do
     before { verify(name: 'Priya', email: 'priya@example.com') }
 
