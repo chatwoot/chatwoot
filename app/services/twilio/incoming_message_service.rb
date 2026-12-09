@@ -2,6 +2,7 @@ class Twilio::IncomingMessageService
   include ::FileTypeHelper
   include ::Twilio::WhatsappIdentifierHelper
   include ::Twilio::ReferralParamsHelper
+  include ::Twilio::IncomingMessageDeduplication
 
   pattr_initialize [:params!]
 
@@ -14,7 +15,16 @@ class Twilio::IncomingMessageService
 
   def perform
     return if twilio_channel.blank?
+    return if message_already_received?
 
+    # Media is downloaded before the transaction, so no transaction stays open across Twilio's media retries.
+    media_files = download_media_files
+    store_once { create_message(media_files) }
+  end
+
+  private
+
+  def create_message(media_files)
     set_contact
     set_conversation
     @message = @conversation.messages.build(
@@ -23,15 +33,13 @@ class Twilio::IncomingMessageService
       inbox_id: @inbox.id,
       message_type: :incoming,
       sender: @contact,
-      source_id: params[:SmsSid],
+      source_id: message_sid,
       content_attributes: message_content_attributes.merge(in_reply_to_external_id: params[:OriginalRepliedMessageSid].presence).compact
     )
-    attach_files
+    attach_files(media_files)
     attach_location if location_message?
     @message.save!
   end
-
-  private
 
   def twilio_channel
     @twilio_channel ||= self.class.find_channel(params)
@@ -142,35 +150,35 @@ class Twilio::IncomingMessageService
     end
   end
 
-  def attach_files
-    num_media = params[:NumMedia].to_i
-    return if num_media.zero?
-
-    num_media.times do |i|
-      media_url = params[:"MediaUrl#{i}"]
-      attach_single_file(media_url, i) if media_url.present?
-    end
+  def download_media_files
+    Array.new(params[:NumMedia].to_i) { |media_index| download_media_file(media_index) }.compact
   end
 
-  def attach_single_file(media_url, media_index)
-    attachment_file = Twilio::MediaDownloadService.new(
+  def download_media_file(media_index)
+    media_url = params[:"MediaUrl#{media_index}"]
+    return if media_url.blank?
+
+    Twilio::MediaDownloadService.new(
       channel: twilio_channel,
       media_url: media_url,
-      message_sid: params[:SmsSid].presence || params[:MessageSid],
+      message_sid: message_sid,
       media_index: media_index,
       retry_delays: media_retry_delays
     ).perform
-    return if attachment_file.blank?
+  end
 
-    @message.attachments.new(
-      account_id: @message.account_id,
-      file_type: file_type(attachment_file.content_type),
-      file: {
-        io: attachment_file,
-        filename: attachment_file.original_filename,
-        content_type: attachment_file.content_type
-      }
-    )
+  def attach_files(media_files)
+    media_files.each do |attachment_file|
+      @message.attachments.new(
+        account_id: @message.account_id,
+        file_type: file_type(attachment_file.content_type),
+        file: {
+          io: attachment_file,
+          filename: attachment_file.original_filename,
+          content_type: attachment_file.content_type
+        }
+      )
+    end
   end
 
   def media_retry_delays

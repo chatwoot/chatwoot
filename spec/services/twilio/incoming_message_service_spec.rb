@@ -16,6 +16,66 @@ describe Twilio::IncomingMessageService do
   end
 
   describe '#perform' do
+    context 'when the same message is delivered more than once' do
+      let(:params) do
+        {
+          SmsSid: 'SMrepeated',
+          From: '+12345',
+          AccountSid: 'ACxxx',
+          MessagingServiceSid: twilio_channel.messaging_service_sid,
+          Body: 'Only once, please'
+        }
+      end
+
+      it 'stores a replayed message once and skips its media downloads' do
+        described_class.new(params: params).perform
+        expect(Twilio::MediaDownloadService).not_to receive(:new)
+
+        expect do
+          described_class.new(params: params.merge(NumMedia: '1', MediaUrl0: 'https://api.twilio.com/media')).perform
+        end.not_to change(Message, :count)
+        expect(conversation.messages.where(source_id: 'SMrepeated').count).to eq(1)
+      end
+
+      it 'stores a MessageSid-only callback with its SID and recognises its replay' do
+        message_sid_params = params.except(:SmsSid).merge(MessageSid: ' SMcanonical ')
+
+        expect do
+          described_class.new(params: message_sid_params).perform
+          described_class.new(params: message_sid_params).perform
+          described_class.new(params: params.merge(SmsSid: 'SMcanonical')).perform
+        end.to change(Message, :count).by(1)
+        expect(conversation.messages.last.source_id).to eq('SMcanonical')
+      end
+
+      it 'stores the same SID again when it arrives in another inbox' do
+        other_conversation = create(:conversation, account: account, inbox: create(:inbox, account: account))
+        create(:message, conversation: other_conversation, source_id: 'SMrepeated')
+
+        expect { described_class.new(params: params).perform }.to change { conversation.messages.incoming.count }.by(1)
+      end
+
+      it 'stores the message when a delivery is retried after a failed attempt' do
+        failing_service = described_class.new(params: params)
+        allow(failing_service).to receive(:set_conversation).and_raise(ActiveRecord::StatementInvalid, 'connection lost')
+
+        expect { failing_service.perform }.to raise_error(ActiveRecord::StatementInvalid)
+        expect { described_class.new(params: params).perform }.to change { conversation.messages.where(source_id: 'SMrepeated').count }.from(0).to(1)
+      end
+
+      it 'locks on the inbox and the SID before checking for the message' do
+        sid_key = Digest::SHA256.digest('SMrepeated').unpack1('l>')
+        queries = []
+        callback = ->(*, payload) { queries << payload[:sql] }
+
+        ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') do
+          described_class.new(params: params).perform
+        end
+
+        expect(queries).to include("SELECT pg_advisory_xact_lock(#{twilio_channel.inbox.id}, #{sid_key})")
+      end
+    end
+
     context 'when a WhatsApp message replies to an earlier message' do
       let!(:twilio_channel) do
         create(:channel_twilio_sms, :whatsapp, account: account, account_sid: 'ACxxx',
