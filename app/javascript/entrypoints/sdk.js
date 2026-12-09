@@ -52,7 +52,6 @@ const runSDK = ({ baseUrl, websiteToken }) => {
 
   const chatwootSettings = window.chatwootSettings || {};
   let locale = chatwootSettings.locale;
-  let baseDomain = chatwootSettings.baseDomain;
 
   if (chatwootSettings.useBrowserLanguage) {
     locale = window.navigator.language.replace('-', '_');
@@ -60,7 +59,7 @@ const runSDK = ({ baseUrl, websiteToken }) => {
 
   window.$chatwoot = {
     baseUrl,
-    baseDomain,
+    baseDomain: chatwootSettings.baseDomain,
     hasLoaded: false,
     hideMessageBubble: chatwootSettings.hideMessageBubble || false,
     isOpen: false,
@@ -130,9 +129,7 @@ const runSDK = ({ baseUrl, websiteToken }) => {
       window.$chatwoot.user = user;
       IFrameHelper.sendMessage('set-user', { identifier, user });
 
-      setCookieWithDomain(userCookieName, hashToBeStored, {
-        baseDomain,
-      });
+      setCookieWithDomain(userCookieName, hashToBeStored);
     },
 
     setCustomAttributes(customAttributes = {}) {
@@ -196,8 +193,8 @@ const runSDK = ({ baseUrl, websiteToken }) => {
         IFrameHelper.events.toggleBubble();
       }
 
-      removeCookieWithDomain('cw_conversation', { baseDomain });
-      removeCookieWithDomain(getUserCookieName(), { baseDomain });
+      removeCookieWithDomain('cw_conversation');
+      removeCookieWithDomain(getUserCookieName());
 
       const iframe = IFrameHelper.getAppFrame();
       iframe.src = IFrameHelper.getUrl({

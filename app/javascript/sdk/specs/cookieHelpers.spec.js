@@ -312,10 +312,9 @@ describe('#hasUserKeys', () => {
   });
 });
 
-// Mock the 'set' method of the 'Cookies' object
-
 describe('setCookieWithDomain', () => {
   beforeEach(() => {
+    window.$chatwoot = { websiteToken: '123456' };
     vi.spyOn(Cookies, 'set');
   });
 
@@ -323,7 +322,7 @@ describe('setCookieWithDomain', () => {
     vi.restoreAllMocks();
   });
 
-  it('should set a cookie with default parameters', () => {
+  it('sets a host only cookie when the SDK has no base domain', () => {
     setCookieWithDomain('myCookie', 'cookieValue');
 
     expect(Cookies.set).toHaveBeenCalledWith('myCookie', 'cookieValue', {
@@ -333,38 +332,20 @@ describe('setCookieWithDomain', () => {
     });
   });
 
-  it('should set a cookie with custom expiration and sameSite attribute', () => {
-    setCookieWithDomain('myCookie', 'cookieValue', {
-      expires: 30,
-    });
+  it('sets the cookie on the SDK base domain', () => {
+    window.$chatwoot.baseDomain = '.example.com';
+
+    setCookieWithDomain('myCookie', 'cookieValue', { expires: 7 });
 
     expect(Cookies.set).toHaveBeenCalledWith('myCookie', 'cookieValue', {
-      expires: 30,
+      expires: 7,
       sameSite: 'Lax',
-      domain: undefined,
+      domain: '.example.com',
     });
   });
 
-  it('should set a cookie with a specific base domain', () => {
-    setCookieWithDomain('myCookie', 'cookieValue', {
-      baseDomain: 'example.com',
-    });
-
-    expect(Cookies.set).toHaveBeenCalledWith('myCookie', 'cookieValue', {
-      expires: 365,
-      sameSite: 'Lax',
-      domain: 'example.com',
-    });
-  });
-
-  it('should stringify the cookie value when setting the value', () => {
-    setCookieWithDomain(
-      'myCookie',
-      { value: 'cookieValue' },
-      {
-        baseDomain: 'example.com',
-      }
-    );
+  it('stringifies an object value', () => {
+    setCookieWithDomain('myCookie', { value: 'cookieValue' });
 
     expect(Cookies.set).toHaveBeenCalledWith(
       'myCookie',
@@ -372,27 +353,15 @@ describe('setCookieWithDomain', () => {
       {
         expires: 365,
         sameSite: 'Lax',
-        domain: 'example.com',
+        domain: undefined,
       }
     );
-  });
-
-  it('should set a cookie with custom expiration, sameSite attribute, and specific base domain', () => {
-    setCookieWithDomain('myCookie', 'cookieValue', {
-      expires: 7,
-      baseDomain: 'example.com',
-    });
-
-    expect(Cookies.set).toHaveBeenCalledWith('myCookie', 'cookieValue', {
-      expires: 7,
-      sameSite: 'Lax',
-      domain: 'example.com',
-    });
   });
 });
 
 describe('removeCookieWithDomain', () => {
   beforeEach(() => {
+    window.$chatwoot = { websiteToken: '123456' };
     vi.spyOn(Cookies, 'remove');
   });
 
@@ -400,7 +369,7 @@ describe('removeCookieWithDomain', () => {
     vi.restoreAllMocks();
   });
 
-  it('removes only the host only cookie when no base domain is given', () => {
+  it('removes only the host only cookie when the SDK has no base domain', () => {
     removeCookieWithDomain('myCookie');
 
     expect(Cookies.remove).toHaveBeenCalledTimes(1);
@@ -408,7 +377,9 @@ describe('removeCookieWithDomain', () => {
   });
 
   it('removes the host only cookie and the base domain cookie', () => {
-    removeCookieWithDomain('myCookie', { baseDomain: '.example.com' });
+    window.$chatwoot.baseDomain = '.example.com';
+
+    removeCookieWithDomain('myCookie');
 
     expect(Cookies.remove).toHaveBeenCalledTimes(2);
     expect(Cookies.remove).toHaveBeenCalledWith('myCookie');

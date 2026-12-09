@@ -56,15 +56,11 @@ export const computeHashForUserData = (...args) =>
 export const hasUserKeys = user =>
   REQUIRED_USER_KEYS.reduce((acc, key) => acc || !!user[key], false);
 
-export const setCookieWithDomain = (
-  name,
-  value,
-  { expires = 365, baseDomain = undefined } = {}
-) => {
+export const setCookieWithDomain = (name, value, { expires = 365 } = {}) => {
   const cookieOptions = {
     expires,
     sameSite: 'Lax',
-    domain: baseDomain,
+    domain: window.$chatwoot.baseDomain,
   };
 
   // if type of value is object, stringify it
@@ -77,10 +73,8 @@ export const setCookieWithDomain = (
   Cookies.set(name, value, cookieOptions);
 };
 
-export const removeCookieWithDomain = (
-  name,
-  { baseDomain = undefined } = {}
-) => {
+export const removeCookieWithDomain = name => {
+  const { baseDomain } = window.$chatwoot;
   // A site that added baseDomain later can still hold a host-only copy
   Cookies.remove(name);
   if (baseDomain) {
