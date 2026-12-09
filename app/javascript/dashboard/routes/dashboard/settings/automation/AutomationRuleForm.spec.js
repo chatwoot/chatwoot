@@ -6,6 +6,7 @@ import AutomationInstantTrigger from './components/AutomationInstantTrigger.vue'
 import AutomationMonitorSelect from './components/AutomationMonitorSelect.vue';
 import AutomationRunTypeSelector from './components/AutomationRunTypeSelector.vue';
 import AutomationWaitCondition from './components/AutomationWaitCondition.vue';
+import AutomationActions from './components/AutomationActions.vue';
 import MonitorsAPI from 'dashboard/api/monitors';
 import TrialCardCallout from 'dashboard/components-next/paywall/TrialCardCallout.vue';
 
@@ -35,6 +36,12 @@ vi.mock('dashboard/composables/useAccount', () => ({
 
 vi.mock('dashboard/composables/useTrialStatus', () => ({
   useTrialStatus: () => ({ isTrialWithoutCard: featureState.trialWithoutCard }),
+}));
+
+const whatsAppInboxes = vi.hoisted(() => ({ value: [] }));
+
+vi.mock('dashboard/composables/store', () => ({
+  useMapGetter: () => whatsAppInboxes,
 }));
 
 vi.mock('dashboard/composables/useConfig', () => ({
@@ -195,6 +202,7 @@ describe('AutomationRuleForm', () => {
     ]);
     featureState.cloud.value = true;
     featureState.trialWithoutCard.value = false;
+    whatsAppInboxes.value = [];
     MonitorsAPI.get.mockResolvedValue({
       data: { payload: [{ id: 7, name: 'Refunds' }], meta: { total_count: 1 } },
     });
@@ -397,5 +405,31 @@ describe('AutomationRuleForm', () => {
         .some(event => event.key === 'monitor_matched')
     ).toBe(false);
     expect(MonitorsAPI.get).not.toHaveBeenCalled();
+  });
+
+  it('offers the WhatsApp template action only with a WhatsApp inbox or an existing use', () => {
+    const actionKeys = wrapper =>
+      wrapper
+        .findComponent(AutomationActions)
+        .props('actionTypes')
+        .map(action => action.key);
+    const automation = buildAutomation();
+    expect(
+      actionKeys(mountComponent({ mode: 'create', automation }))
+    ).not.toContain('send_whatsapp_template');
+
+    automation.actions = [
+      { action_name: 'send_whatsapp_template', action_params: [] },
+    ];
+    expect(actionKeys(mountComponent({ mode: 'edit', automation }))).toContain(
+      'send_whatsapp_template'
+    );
+
+    whatsAppInboxes.value = [{ id: 7, name: 'Support WhatsApp' }];
+    expect(
+      actionKeys(
+        mountComponent({ mode: 'create', automation: buildAutomation() })
+      )
+    ).toContain('send_whatsapp_template');
   });
 });
