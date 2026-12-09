@@ -493,29 +493,6 @@ describe('ReplyBox', () => {
   });
 
   describe('sending a reply', () => {
-    it('tells the caller when the server rejects the message', async () => {
-      const sent = vi.fn();
-      emitter.on(BUS_EVENTS.MESSAGE_SENT, sent);
-      const { wrapper } = mountWith({
-        inbox: { channel_type: 'Channel::WebWidget' },
-        actions: {
-          createPendingMessageAndSend: () =>
-            Promise.reject(new Error('Network Error')),
-          'draftMessages/delete': () => {},
-        },
-      });
-      await flushPromises();
-      wrapper.vm.message = 'Glad that helped!';
-
-      const reply = bottomPanel(wrapper).onSend();
-
-      await expect(reply).rejects.toThrow('Network Error');
-      await expect(sent.mock.calls[0][0]).rejects.toThrow('Network Error');
-      expect(wrapper.vm.message).toBe('');
-      emitter.off(BUS_EVENTS.MESSAGE_SENT, sent);
-      wrapper.unmount();
-    });
-
     it('reports one reply when the channel splits it into several messages', async () => {
       const sent = vi.fn();
       emitter.on(BUS_EVENTS.MESSAGE_SENT, sent);

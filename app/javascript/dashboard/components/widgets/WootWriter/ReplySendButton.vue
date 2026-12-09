@@ -47,6 +47,10 @@ const props = defineProps({
 });
 
 const RESOLVE_OFFER_DURATION = 5000;
+const SHOWN_LABEL_CLASS =
+  'grid-cols-[1fr] [transition:grid-template-columns_300ms_cubic-bezier(0.22,1,0.36,1),opacity_200ms_ease-out_100ms,filter_200ms_ease-out_100ms]';
+const HIDDEN_LABEL_CLASS =
+  'grid-cols-[0fr] opacity-0 blur-[2px] [transition:grid-template-columns_300ms_cubic-bezier(0.22,1,0.36,1),opacity_120ms_ease-out,filter_120ms_ease-out]';
 
 const { t } = useI18n();
 const store = useStore();
@@ -107,14 +111,14 @@ const { start: startResolveOffer } = useTimeoutFn(
 );
 
 useEmitter(BUS_EVENTS.MESSAGE_SENT, async reply => {
-  const isSendingAndResolving = isResolvingAfterSend.value;
+  repliedConversationId.value = null;
+  if (isResolvingAfterSend.value) return;
   const conversationId = currentChat.value.id;
   try {
     await reply;
   } catch {
     return;
   }
-  if (isSendingAndResolving) return;
   repliedConversationId.value = conversationId;
   startResolveOffer();
 });
@@ -206,28 +210,29 @@ useKeyboardEvents({
     :color="color"
     :variant="offersResolve ? 'faded' : 'solid'"
     :disabled="disabled && !offersResolve"
-    class="overflow-hidden relative flex-shrink-0"
+    class="overflow-hidden relative flex-shrink-0 duration-300"
     @click="onClick"
   >
-    <span class="grid place-items-center">
+    <span class="flex">
       <span
-        class="col-start-1 row-start-1"
-        :class="{ invisible: offersResolve }"
+        class="grid motion-reduce:!transition-none"
+        :class="offersResolve ? HIDDEN_LABEL_CLASS : SHOWN_LABEL_CLASS"
+        :aria-hidden="offersResolve"
       >
-        {{ sendLabel }}
+        <span class="overflow-hidden whitespace-nowrap">{{ sendLabel }}</span>
       </span>
-      <Transition
-        enter-active-class="transition duration-200 ease-out"
-        enter-from-class="opacity-0 translate-y-1"
+      <span
+        class="grid motion-reduce:!transition-none"
+        :class="offersResolve ? SHOWN_LABEL_CLASS : HIDDEN_LABEL_CLASS"
+        :aria-hidden="!offersResolve"
       >
         <span
-          v-if="offersResolve"
-          class="flex col-start-1 row-start-1 gap-1.5 items-center"
+          class="flex overflow-hidden gap-1.5 items-center whitespace-nowrap"
         >
-          <Icon icon="i-lucide-circle-check" class="size-4" />
+          <Icon icon="i-lucide-circle-check" class="size-4 flex-shrink-0" />
           {{ t('CONVERSATION.HEADER.RESOLVE_ACTION') }}
         </span>
-      </Transition>
+      </span>
     </span>
     <Transition
       enter-active-class="ease-linear transition-[width] duration-[5000ms]"

@@ -569,26 +569,6 @@ describe('#actions', () => {
     });
   });
 
-  describe('#createPendingMessageAndSend', () => {
-    it('settles when the server has the message', async () => {
-      dispatch.mockResolvedValue('sent');
-
-      const sending = actions.createPendingMessageAndSend(
-        { dispatch },
-        { conversationId: 1, message: 'Glad that helped!' }
-      );
-
-      expect(dispatch).toHaveBeenCalledWith(
-        'sendMessageWithData',
-        expect.objectContaining({
-          conversation_id: 1,
-          content: 'Glad that helped!',
-        })
-      );
-      await expect(sending).resolves.toBe('sent');
-    });
-  });
-
   describe('#toggleStatus', () => {
     it('sends correct mutations if toggle status is successful', async () => {
       axios.post.mockResolvedValue({

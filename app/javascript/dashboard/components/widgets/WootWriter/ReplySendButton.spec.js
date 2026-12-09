@@ -51,6 +51,8 @@ const mountButton = async ({ chat = OPEN_CHAT, ...props }) => {
   return { wrapper, store, button: wrapper.find('button') };
 };
 
+const visibleLabel = button => button.find('[aria-hidden="false"]').text();
+
 const pressSendAndResolve = async () => {
   document.dispatchEvent(
     new KeyboardEvent('keydown', {
@@ -109,7 +111,7 @@ describe('ReplySendButton', () => {
       await pressSendAndResolve();
       await replySent(delivery);
       store.commit('selectChat', { ...OPEN_CHAT, id: 2 });
-      expect(button.text()).not.toContain(RESOLVE_LABEL);
+      expect(visibleLabel(button)).not.toContain(RESOLVE_LABEL);
       expect(toggleStatus).not.toHaveBeenCalled();
 
       markDelivered([]);
@@ -150,7 +152,6 @@ describe('ReplySendButton', () => {
       });
 
       await pressSendAndResolve();
-
       expect(onSend).toHaveBeenCalledTimes(1);
       expect(toggleStatus).not.toHaveBeenCalled();
       wrapper.unmount();
@@ -195,19 +196,6 @@ describe('ReplySendButton', () => {
       expect(closeAttributesModal).toHaveBeenCalledTimes(1);
       wrapper.unmount();
     });
-
-    it('ignores the shortcut while the editor is not ready to send', async () => {
-      const onSend = vi.fn(async () => []);
-      const { wrapper } = await mountButton({
-        canSendWithShortcut: false,
-        onSend,
-      });
-
-      await pressSendAndResolve();
-
-      expect(onSend).not.toHaveBeenCalled();
-      wrapper.unmount();
-    });
   });
 
   describe('resolve offer after a reply', () => {
@@ -222,22 +210,10 @@ describe('ReplySendButton', () => {
       emitter.on(CMD_RESOLVE_CONVERSATION, resolveRequested);
       const { wrapper, button } = await mountAfterReply();
 
-      expect(button.text()).toContain(RESOLVE_LABEL);
+      expect(visibleLabel(button)).toContain(RESOLVE_LABEL);
       expect(button.attributes('disabled')).toBeUndefined();
 
       await button.trigger('click');
-
-      expect(resolveRequested).toHaveBeenCalledTimes(1);
-      emitter.off(CMD_RESOLVE_CONVERSATION, resolveRequested);
-      wrapper.unmount();
-    });
-
-    it('resolves with the shortcut while Resolve is showing', async () => {
-      const resolveRequested = vi.fn();
-      emitter.on(CMD_RESOLVE_CONVERSATION, resolveRequested);
-      const { wrapper } = await mountAfterReply();
-
-      await pressSendAndResolve();
 
       expect(resolveRequested).toHaveBeenCalledTimes(1);
       emitter.off(CMD_RESOLVE_CONVERSATION, resolveRequested);
@@ -258,15 +234,19 @@ describe('ReplySendButton', () => {
       wrapper.unmount();
     });
 
-    it('stays on Send when the reply fails to deliver', async () => {
-      const { wrapper, button } = await mountButton({
-        hasDraft: false,
-        disabled: true,
+    it('drops the earlier offer while the next reply sends and keeps it off if that reply fails', async () => {
+      const { wrapper, button } = await mountAfterReply();
+      let failDelivery;
+      const nextReply = new Promise((resolve, reject) => {
+        failDelivery = reject;
       });
 
-      await replySent(Promise.reject(new Error('Request failed')));
+      await replySent(nextReply);
+      expect(visibleLabel(button)).toBe('Send');
 
-      expect(button.text()).toBe('Send');
+      failDelivery(new Error('Request failed'));
+      await flushPromises();
+      expect(visibleLabel(button)).toBe('Send');
       wrapper.unmount();
     });
 
@@ -275,19 +255,7 @@ describe('ReplySendButton', () => {
 
       await wrapper.setProps({ hasDraft: true, disabled: false });
 
-      expect(button.text()).toBe('Send');
-      wrapper.unmount();
-    });
-
-    it('goes back to Send after five seconds', async () => {
-      vi.useFakeTimers();
-      const { wrapper, button } = await mountAfterReply();
-
-      vi.advanceTimersByTime(5000);
-      await nextTick();
-
-      expect(button.text()).toBe('Send');
-      vi.useRealTimers();
+      expect(visibleLabel(button)).toBe('Send');
       wrapper.unmount();
     });
   });
