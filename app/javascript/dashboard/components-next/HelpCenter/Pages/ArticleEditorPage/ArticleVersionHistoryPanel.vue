@@ -32,6 +32,7 @@ const panelRef = ref(null);
 const versions = ref([]);
 const isLoadingVersions = ref(false);
 const selectedVersion = ref(null);
+const requestedVersionId = ref(null);
 const isLoadingVersion = ref(false);
 
 const liveTitle = computed(() => props.article?.title ?? '');
@@ -55,6 +56,7 @@ const loadVersions = async () => {
 };
 
 const open = () => {
+  requestedVersionId.value = null;
   selectedVersion.value = null;
   versions.value = [];
   panelRef.value?.open();
@@ -66,13 +68,16 @@ const close = () => panelRef.value?.close();
 defineExpose({ open, close });
 
 const selectVersion = async version => {
+  requestedVersionId.value = version.id;
   isLoadingVersion.value = true;
   try {
     const { data } = await ArticlesAPI.getVersion({
       ...requestParams(),
       versionId: version.id,
     });
-    selectedVersion.value = data.payload;
+    if (requestedVersionId.value === version.id) {
+      selectedVersion.value = data.payload;
+    }
   } catch {
     useAlert(t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.LOAD_ERROR'));
   } finally {
