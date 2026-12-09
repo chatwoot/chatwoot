@@ -259,11 +259,19 @@ describe('#actions', () => {
         '/api/v1/portals/room-rental/articles/1/versions/5/restore'
       );
       expect(commit.mock.calls).toEqual([
+        [
+          types.default.UPDATE_ARTICLE_FLAG,
+          { uiFlags: { isUpdating: true }, articleId: 1 },
+        ],
         [types.default.UPDATE_ARTICLE, { id: 1, draftContent: '30 days' }],
+        [
+          types.default.UPDATE_ARTICLE_FLAG,
+          { uiFlags: { isUpdating: false }, articleId: 1 },
+        ],
       ]);
     });
 
-    it('throws and commits nothing if the API fails', async () => {
+    it('throws and clears the updating flag if the API fails', async () => {
       axios.post.mockRejectedValue({ message: 'Not found' });
       await expect(
         actions.restoreVersion(
@@ -271,7 +279,16 @@ describe('#actions', () => {
           { portalSlug: 'room-rental', articleId: 1, versionId: 5 }
         )
       ).rejects.toThrow(Error);
-      expect(commit.mock.calls).toEqual([]);
+      expect(commit.mock.calls).toEqual([
+        [
+          types.default.UPDATE_ARTICLE_FLAG,
+          { uiFlags: { isUpdating: true }, articleId: 1 },
+        ],
+        [
+          types.default.UPDATE_ARTICLE_FLAG,
+          { uiFlags: { isUpdating: false }, articleId: 1 },
+        ],
+      ]);
     });
   });
 

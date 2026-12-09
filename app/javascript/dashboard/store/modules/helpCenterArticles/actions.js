@@ -138,7 +138,12 @@ export const actions = {
     }),
 
   // Loads an older version into the draft; the live article is unchanged.
+  // Marks the article as updating so publish and discard wait for the restore.
   restoreVersion: async ({ commit }, { portalSlug, articleId, versionId }) => {
+    commit(types.UPDATE_ARTICLE_FLAG, {
+      uiFlags: { isUpdating: true },
+      articleId,
+    });
     try {
       const { data } = await articlesAPI.restoreVersion({
         portalSlug,
@@ -149,6 +154,11 @@ export const actions = {
       return articleId;
     } catch (error) {
       return throwErrorMessage(error);
+    } finally {
+      commit(types.UPDATE_ARTICLE_FLAG, {
+        uiFlags: { isUpdating: false },
+        articleId,
+      });
     }
   },
 
