@@ -202,9 +202,17 @@ const reloadArticle = () => {
   emit('reloadArticle');
 };
 
-// Drop the queued save first, or it would land after the restore and overwrite the restored draft.
+// Like publishing, wait for saves and uploads: a save landing after the restore
+// would overwrite the restored draft, and reloading the editor drops upload cards.
 const restoreVersion = versionId => {
-  cancelSave();
+  if (isSaving.value || props.isUpdating) {
+    useAlert(t('HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.SAVE_IN_PROGRESS'));
+    return;
+  }
+  if (hasPendingUploads()) {
+    useAlert(t('HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.UPLOAD_IN_PROGRESS'));
+    return;
+  }
   historyPanelRef.value?.close();
   emit('restoreVersion', versionId);
 };
