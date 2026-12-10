@@ -66,11 +66,18 @@ class Captain::Document < ApplicationRecord
 
   scope :for_account, ->(account_id) { where(account_id: account_id) }
   scope :for_assistant, ->(assistant_id) { where(assistant_id: assistant_id) }
-  scope :syncable, -> { where("external_link NOT LIKE 'PDF:%' AND external_link NOT LIKE 'MARKDOWN:%' AND external_link NOT LIKE '%.pdf'") }
-  scope :pdf_documents, -> { where("external_link LIKE 'PDF:%' OR external_link LIKE '%.pdf'") }
+  # The third argument of the Arel LIKE helpers makes the match case-sensitive (LIKE, not ILIKE).
+  scope :syncable, -> { where.not(arel_table[:external_link].matches_any(['PDF:%', 'MARKDOWN:%', '%.pdf'], nil, true)) }
+  scope :pdf_documents, -> { where(arel_table[:external_link].matches_any(['PDF:%', '%.pdf'], nil, true)) }
   scope :sync_in_progress, -> { sync_syncing.where(arel_table[:last_sync_attempted_at].gteq(SYNC_STALE_TIMEOUT.ago)) }
   scope :stale, lambda { |stale_before|
     sync_failed.or(sync_synced.where(arel_table[:last_synced_at].lt(stale_before)))
+  }
+  # Documents the scheduler should sync again: synced or failed before due_before, or stuck syncing since stuck_before.
+  scope :due_for_sync, lambda { |due_before, stuck_before|
+    sync_synced.where(arel_table[:last_synced_at].lt(due_before))
+               .or(sync_failed.where(arel_table[:last_sync_attempted_at].lt(due_before)))
+               .or(sync_syncing.where(arel_table[:last_sync_attempted_at].lt(stuck_before)))
   }
   scope :synced_since, lambda { |time|
     sync_synced.where(arel_table[:last_synced_at].gteq(time))
@@ -127,6 +134,10 @@ class Captain::Document < ApplicationRecord
 
   def syncable?
     !file_document?
+  end
+
+  def auto_sync_enabled?
+    account.feature_enabled?('captain_document_auto_sync') && assistant.feature_document_auto_sync
   end
 
   def sync_stale?
