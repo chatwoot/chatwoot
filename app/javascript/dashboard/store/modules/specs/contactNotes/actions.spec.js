@@ -81,17 +81,40 @@ describe('#actions', () => {
   describe('#delete', () => {
     it('sends correct actions if API is success', async () => {
       axios.delete.mockResolvedValue({ data: notesData[0] });
-      await actions.delete({ commit }, { contactId: 1, noteId: 2 });
+      const state = { meta: { 1: { page: 2, totalPages: 2 } } };
+      await actions.delete({ commit, state }, { contactId: 1, noteId: 2 });
+      expect(axios.get).not.toHaveBeenCalled();
       expect(commit.mock.calls).toEqual([
         [types.default.SET_CONTACT_NOTES_UI_FLAG, { isDeleting: true }],
         [types.default.DELETE_CONTACT_NOTE, { contactId: 1, noteId: 2 }],
         [types.default.SET_CONTACT_NOTES_UI_FLAG, { isDeleting: false }],
       ]);
     });
+    it('fetches the last loaded page again when more pages remain', async () => {
+      const meta = { total_count: 20, page: 1, total_pages: 1 };
+      axios.delete.mockResolvedValue({ data: notesData[0] });
+      axios.get.mockResolvedValue({ data: { payload: notesData, meta } });
+      const state = { meta: { 1: { page: 1, totalPages: 2 } } };
+      await actions.delete({ commit, state }, { contactId: 1, noteId: 2 });
+      expect(axios.get).toHaveBeenCalledWith(
+        expect.stringContaining('/contacts/1/notes'),
+        { params: { page: 1 } }
+      );
+      expect(commit.mock.calls).toEqual([
+        [types.default.SET_CONTACT_NOTES_UI_FLAG, { isDeleting: true }],
+        [types.default.DELETE_CONTACT_NOTE, { contactId: 1, noteId: 2 }],
+        [types.default.APPEND_CONTACT_NOTES, { contactId: 1, data: notesData }],
+        [types.default.SET_CONTACT_NOTES_META, { contactId: 1, meta }],
+        [types.default.SET_CONTACT_NOTES_UI_FLAG, { isDeleting: false }],
+      ]);
+    });
     it('sends correct actions if API is error', async () => {
       axios.delete.mockRejectedValue({ message: 'Incorrect header' });
       await expect(
-        actions.delete({ commit }, { contactId: 1, noteId: 2 })
+        actions.delete(
+          { commit, state: { meta: {} } },
+          { contactId: 1, noteId: 2 }
+        )
       ).rejects.toThrow(Error);
       expect(commit.mock.calls).toEqual([
         [types.default.SET_CONTACT_NOTES_UI_FLAG, { isDeleting: true }],

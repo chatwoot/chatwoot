@@ -66,11 +66,20 @@ export const actions = {
     }
   },
 
-  async delete({ commit }, { noteId, contactId }) {
+  async delete({ commit, state: _state }, { noteId, contactId }) {
     commit(types.SET_CONTACT_NOTES_UI_FLAG, { isDeleting: true });
     try {
       await ContactNotesAPI.delete(contactId, noteId);
       commit(types.DELETE_CONTACT_NOTE, { contactId, noteId });
+
+      const { page, totalPages } = _state.meta[contactId] || {};
+      if (page < totalPages) {
+        const {
+          data: { payload, meta },
+        } = await ContactNotesAPI.get(contactId, page);
+        commit(types.APPEND_CONTACT_NOTES, { contactId, data: payload });
+        commit(types.SET_CONTACT_NOTES_META, { contactId, meta });
+      }
     } catch (error) {
       throw new Error(error);
     } finally {
