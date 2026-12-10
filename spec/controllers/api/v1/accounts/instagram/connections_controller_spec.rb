@@ -46,7 +46,7 @@ RSpec.describe 'Instagram Unified Login connections', type: :request do
 
   it 'creates the selected inbox and consumes the pending connection' do
     stub_request(:post, 'https://graph.facebook.com/v22.0/ig1/subscribed_apps')
-      .with(query: { subscribed_fields: 'messages,message_reactions,messaging_seen' }).to_return(body: { success: true }.to_json)
+      .with(query: { subscribed_fields: 'messages,message_reactions,messaging_seen,comments' }).to_return(body: { success: true }.to_json)
     post "#{path}/connections", headers: admin.create_new_auth_token,
                                 params: { connection_token: token, instagram_id: 'ig1' }, as: :json
 
@@ -70,7 +70,7 @@ RSpec.describe 'Instagram Unified Login connections', type: :request do
 
     it 'creates the selected inbox and returns to onboarding without the consumed token' do
       stub_request(:post, 'https://graph.facebook.com/v22.0/ig1/subscribed_apps')
-        .with(query: { subscribed_fields: 'messages,message_reactions,messaging_seen' }).to_return(body: { success: true }.to_json)
+        .with(query: { subscribed_fields: 'messages,message_reactions,messaging_seen,comments' }).to_return(body: { success: true }.to_json)
       expect do
         post "#{path}/connections", headers: admin.create_new_auth_token,
                                     params: { connection_token: token, instagram_id: 'ig1' }, as: :json
@@ -106,7 +106,7 @@ RSpec.describe 'Instagram Unified Login connections', type: :request do
       expect(channel.reload[:access_token]).to eq(original_token)
 
       stub_request(:post, 'https://graph.facebook.com/v22.0/ig1/subscribed_apps')
-        .with(query: { subscribed_fields: 'messages,message_reactions,messaging_seen' }).to_return(body: { success: true }.to_json)
+        .with(query: { subscribed_fields: 'messages,message_reactions,messaging_seen,comments' }).to_return(body: { success: true }.to_json)
       expect do
         post "#{path}/connections", headers: admin.create_new_auth_token,
                                     params: { connection_token: saved_token, instagram_id: 'ig1' }, as: :json

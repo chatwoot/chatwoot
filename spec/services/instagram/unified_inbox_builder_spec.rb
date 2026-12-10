@@ -10,7 +10,7 @@ RSpec.describe Instagram::UnifiedInboxBuilder do
   let(:token_response) { { 'access_token' => 'system_token' } }
   let(:subscription) do
     stub_request(:post, 'https://graph.facebook.com/v22.0/ig1/subscribed_apps')
-      .with(headers: { 'Authorization' => 'Bearer system_token' }, query: { subscribed_fields: 'messages,message_reactions,messaging_seen' })
+      .with(headers: { 'Authorization' => 'Bearer system_token' }, query: { subscribed_fields: 'messages,message_reactions,messaging_seen,comments' })
   end
 
   before { subscription.to_return(body: { success: true }.to_json) }
@@ -45,8 +45,9 @@ RSpec.describe Instagram::UnifiedInboxBuilder do
   it 'does not create an inbox or change credentials when subscription fails' do
     channel = create(:channel_instagram, account: account, instagram_id: 'ig1')
     old_token = channel[:access_token]
+    # Both the comments subscription and the messaging-only fallback are denied.
     stub_request(:post, 'https://graph.facebook.com/v22.0/ig1/subscribed_apps')
-      .with(query: { subscribed_fields: 'messages,message_reactions,messaging_seen' })
+      .with(query: hash_including('subscribed_fields'))
       .to_return(status: 403, body: { error: { message: 'Permission denied' } }.to_json)
 
     expect { builder.perform }.to raise_error(Instagram::UnifiedLoginService::Error, 'Permission denied')
@@ -81,7 +82,7 @@ RSpec.describe Instagram::UnifiedInboxBuilder do
     before do
       stub_request(:post, 'https://graph.facebook.com/v22.0/ig1/subscribed_apps')
         .with(headers: { 'Authorization' => "Bearer #{token_response.fetch('access_token')}" },
-              query: { subscribed_fields: 'messages,message_reactions,messaging_seen' })
+              query: { subscribed_fields: 'messages,message_reactions,messaging_seen,comments' })
         .to_return(body: { success: true }.to_json)
     end
 

@@ -175,6 +175,11 @@ RSpec.describe Instagram::CallbacksController do
         expect(existing_channel.provider_name).to eq('test_user')
         expect(existing_channel.inbox.reload.name).to eq('Custom Inbox Name')
         expect(existing_channel.reauthorization_required?).to be false
+        # Reauthorization resubscribes with the refreshed token so newly granted comment access takes effect.
+        expect(WebMock).to have_requested(
+          :post,
+          'https://graph.instagram.com/v22.0/12345/subscribed_apps?access_token=long_lived_test_token&subscribed_fields%5B%5D=messages&subscribed_fields%5B%5D=message_reactions&subscribed_fields%5B%5D=messaging_seen&subscribed_fields%5B%5D=comments'
+        ).once
       end
 
       context 'when migrating an existing Unified Login inbox to Instagram Login' do
@@ -184,7 +189,7 @@ RSpec.describe Instagram::CallbacksController do
         end
         let(:subscription) do
           stub_request(:post, 'https://graph.instagram.com/v22.0/12345/subscribed_apps')
-            .with(query: { access_token: 'long_lived_test_token', subscribed_fields: %w[messages message_reactions messaging_seen] })
+            .with(query: { access_token: 'long_lived_test_token', subscribed_fields: %w[messages message_reactions messaging_seen comments] })
         end
 
         before do
@@ -209,8 +214,15 @@ RSpec.describe Instagram::CallbacksController do
         [200, 400].each do |status|
           it "preserves the connection when subscription fails with HTTP #{status}" do
             subscription.to_return(status: status, body: { success: false }.to_json, headers: { 'Content-Type' => 'application/json' })
+            messaging_only_subscription = stub_request(:post, 'https://graph.instagram.com/v22.0/12345/subscribed_apps')
+                                          .with(query: { access_token: 'long_lived_test_token',
+                                                         subscribed_fields: %w[messages message_reactions messaging_seen] })
+                                          .to_return(status: status, body: { success: false }.to_json,
+                                                     headers: { 'Content-Type' => 'application/json' })
 
             expect { get :show, params: valid_params }.not_to change(Inbox, :count)
+
+            expect(messaging_only_subscription).to have_been_requested.once
 
             expect(subscription).to have_been_requested.once
             expect(channel.reload).to be_unified_login

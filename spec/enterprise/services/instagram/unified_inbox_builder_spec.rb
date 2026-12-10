@@ -9,7 +9,7 @@ RSpec.describe Instagram::UnifiedInboxBuilder do
 
   before do
     stub_request(:post, 'https://graph.facebook.com/v22.0/ig1/subscribed_apps')
-      .with(query: { subscribed_fields: 'messages,message_reactions,messaging_seen' })
+      .with(query: { subscribed_fields: 'messages,message_reactions,messaging_seen,comments' })
       .to_return(body: { success: true }.to_json)
   end
 

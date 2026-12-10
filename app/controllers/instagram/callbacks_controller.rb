@@ -146,9 +146,6 @@ class Instagram::CallbacksController < ApplicationController
 
     if channel_instagram
       update_channel(channel_instagram, user_details)
-      # Re-subscribe so newly granted scopes (e.g. comments) take effect on the
-      # refreshed token; new channels already subscribe via after_create_commit.
-      channel_instagram.subscribe
     else
       channel_instagram = create_channel_with_inbox(user_details)
     end
@@ -178,6 +175,9 @@ class Instagram::CallbacksController < ApplicationController
     channel_instagram.validate!
     channel_instagram.subscribe! if switching_login_method
     channel_instagram.save!
+    # Reauthorization can grant newly requested permissions (e.g. comments); resubscribe
+    # with the refreshed token. New channels subscribe via after_create_commit.
+    channel_instagram.subscribe unless switching_login_method
 
     channel_instagram
   end
