@@ -864,6 +864,36 @@ RSpec.describe ConversationReplyMailer do
       end
     end
 
+    context 'when a google inbox has aliases' do
+      let(:google_channel) do
+        create(:channel_email, email: 'support@example.com', imap_login: 'support@example.com', imap_enabled: true, account: account,
+                               provider: 'google', provider_config: { access_token: 'access_token' }, aliases: ['sales@example.com'])
+      end
+      let(:conversation) { create(:conversation, assignee: agent, inbox: google_channel.inbox, account: account).reload }
+      let(:message) { create(:message, conversation: conversation, account: account, message_type: 'outgoing', content: 'Reply') }
+
+      before do
+        create(:message, conversation: conversation, account: account, message_type: :incoming,
+                         content_attributes: { email: { to: ['sales@example.com'], message_id: 'incoming@example.com' } })
+      end
+
+      it 'replies from the alias the customer wrote to' do
+        mail = described_class.email_reply(message)
+
+        expect(mail.from).to eq(['sales@example.com'])
+        expect(mail.reply_to).to eq(['sales@example.com'])
+      end
+
+      it 'replies from the alias with the reply mailer migration enabled' do
+        account.enable_features!('reply_mailer_migration')
+
+        mail = described_class.email_reply(message)
+
+        expect(mail.from).to eq(['sales@example.com'])
+        expect(mail.reply_to).to eq(['sales@example.com'])
+      end
+    end
+
     context 'when oauth provider is set but imap is disabled' do
       let(:google_channel) do
         create(:channel_email, imap_enabled: false, account: account, provider: 'google', provider_config: { access_token: 'access_token' })

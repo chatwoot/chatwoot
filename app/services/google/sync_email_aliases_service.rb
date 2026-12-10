@@ -1,0 +1,29 @@
+# Stores the Gmail "Send mail as" addresses of a Google inbox, so replies can go out from the alias a customer wrote to.
+# Gmail only keeps a custom From address when it is an accepted send-as address of the account; it rewrites any other.
+# Refer: https://developers.google.com/gmail/api/reference/rest/v1/users.settings.sendAs/list
+class Google::SyncEmailAliasesService
+  SEND_AS_URL = 'https://gmail.googleapis.com/gmail/v1/users/me/settings/sendAs'.freeze
+
+  pattr_initialize [:channel!]
+
+  def perform
+    response = HTTParty.get(SEND_AS_URL, headers: { 'Authorization' => "Bearer #{access_token}" }, timeout: 15)
+    raise "Gmail sendAs request failed for channel #{channel.id}: #{response.code} #{response.body}" unless response.success?
+
+    channel.update!(aliases: accepted_aliases(response.parsed_response['sendAs']))
+  end
+
+  private
+
+  def access_token
+    Google::RefreshOauthTokenService.new(channel: channel).access_token
+  end
+
+  def accepted_aliases(send_as_entries)
+    accepted_entries = Array.wrap(send_as_entries).select do |entry|
+      entry['verificationStatus'] == 'accepted' && !entry['isPrimary']
+    end
+    addresses = accepted_entries.map { |entry| entry['sendAsEmail'].downcase }
+    addresses.uniq - [channel.email.downcase]
+  end
+end

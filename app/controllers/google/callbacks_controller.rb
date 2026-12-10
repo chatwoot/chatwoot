@@ -12,6 +12,12 @@ class Google::CallbacksController < OauthCallbackController
 
   private
 
+  def find_or_create_inbox
+    inbox, already_exists = super
+    Inboxes::SyncEmailAliasesJob.perform_later(inbox.channel)
+    [inbox, already_exists]
+  end
+
   def provider_name
     'google'
   end
