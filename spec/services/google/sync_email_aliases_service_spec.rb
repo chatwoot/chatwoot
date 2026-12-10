@@ -43,4 +43,18 @@ RSpec.describe Google::SyncEmailAliasesService do
     expect { described_class.new(channel: channel).perform }.to raise_error(described_class::SyncFailed, /Gmail sendAs request failed/)
     expect(channel.reload.aliases).to eq(['sales@example.com'])
   end
+
+  it 'raises SyncFailed when Google rejects the token refresh' do
+    channel.update!(provider_config: channel.provider_config.merge('expires_on' => 1.hour.ago.utc.to_s))
+    stub_request(:post, 'https://oauth2.googleapis.com/token')
+      .to_return(status: 400, body: { error: 'invalid_grant' }.to_json, headers: { 'Content-Type' => 'application/json' })
+
+    expect { described_class.new(channel: channel).perform }.to raise_error(described_class::SyncFailed, /OAuth2::Error/)
+  end
+
+  it 'raises SyncFailed when Gmail times out' do
+    stub_request(:get, described_class::SEND_AS_URL).to_timeout
+
+    expect { described_class.new(channel: channel).perform }.to raise_error(described_class::SyncFailed, /Net::OpenTimeout/)
+  end
 end

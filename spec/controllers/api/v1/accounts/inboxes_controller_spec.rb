@@ -43,6 +43,16 @@ RSpec.describe 'Inboxes API', type: :request do
       expect(channel.reload.aliases).to eq(['sales@example.com'])
     end
 
+    it 'returns unprocessable entity when Google rejects the token refresh' do
+      channel.update!(provider_config: channel.provider_config.merge('expires_on' => 1.hour.ago.utc.to_s))
+      stub_request(:post, 'https://oauth2.googleapis.com/token')
+        .to_return(status: 400, body: { error: 'invalid_grant' }.to_json, headers: { 'Content-Type' => 'application/json' })
+
+      post url, headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+
     it 'rejects an agent' do
       create(:inbox_member, user: agent, inbox: channel.inbox)
 

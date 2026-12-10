@@ -9,13 +9,19 @@ class Google::SyncEmailAliasesService
   pattr_initialize [:channel!]
 
   def perform
-    response = HTTParty.get(SEND_AS_URL, headers: { 'Authorization' => "Bearer #{access_token}" }, timeout: 15)
+    response = request_send_as_addresses
     raise SyncFailed, "Gmail sendAs request failed for channel #{channel.id}: #{response.code} #{response.body}" unless response.success?
 
     channel.update!(aliases: accepted_aliases(response.parsed_response['sendAs']), aliases_synced_at: Time.current)
   end
 
   private
+
+  def request_send_as_addresses
+    HTTParty.get(SEND_AS_URL, headers: { 'Authorization' => "Bearer #{access_token}" }, timeout: 15)
+  rescue OAuth2::Error, Net::OpenTimeout, Net::ReadTimeout => e
+    raise SyncFailed, "Gmail sendAs request failed for channel #{channel.id}: #{e.class} #{e.message}"
+  end
 
   def access_token
     Google::RefreshOauthTokenService.new(channel: channel).access_token
