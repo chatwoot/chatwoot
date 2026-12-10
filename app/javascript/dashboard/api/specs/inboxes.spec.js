@@ -13,6 +13,7 @@ describe('#InboxesAPI', () => {
     expect(inboxesAPI).toHaveProperty('getAgentBot');
     expect(inboxesAPI).toHaveProperty('setAgentBot');
     expect(inboxesAPI).toHaveProperty('syncTemplates');
+    expect(inboxesAPI).toHaveProperty('syncEmailAliases');
     expect(inboxesAPI).toHaveProperty('getMessageTemplates');
   });
 
@@ -48,6 +49,13 @@ describe('#InboxesAPI', () => {
       inboxesAPI.syncTemplates(2);
       expect(axiosMock.post).toHaveBeenCalledWith(
         '/api/v1/inboxes/2/sync_templates'
+      );
+    });
+
+    it('#syncEmailAliases', () => {
+      inboxesAPI.syncEmailAliases(2);
+      expect(axiosMock.post).toHaveBeenCalledWith(
+        '/api/v1/inboxes/2/sync_email_aliases'
       );
     });
 

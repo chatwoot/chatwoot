@@ -4,13 +4,15 @@
 class Google::SyncEmailAliasesService
   SEND_AS_URL = 'https://gmail.googleapis.com/gmail/v1/users/me/settings/sendAs'.freeze
 
+  class SyncFailed < StandardError; end
+
   pattr_initialize [:channel!]
 
   def perform
     response = HTTParty.get(SEND_AS_URL, headers: { 'Authorization' => "Bearer #{access_token}" }, timeout: 15)
-    raise "Gmail sendAs request failed for channel #{channel.id}: #{response.code} #{response.body}" unless response.success?
+    raise SyncFailed, "Gmail sendAs request failed for channel #{channel.id}: #{response.code} #{response.body}" unless response.success?
 
-    channel.update!(aliases: accepted_aliases(response.parsed_response['sendAs']))
+    channel.update!(aliases: accepted_aliases(response.parsed_response['sendAs']), aliases_synced_at: Time.current)
   end
 
   private

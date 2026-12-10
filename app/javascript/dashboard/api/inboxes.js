@@ -33,6 +33,10 @@ class Inboxes extends CacheEnabledApiClient {
     return axios.post(`${this.url}/${inboxId}/sync_templates`);
   }
 
+  syncEmailAliases(inboxId) {
+    return axios.post(`${this.url}/${inboxId}/sync_email_aliases`);
+  }
+
   getMessageTemplates(inboxId, params = {}, config = {}) {
     return axios.get(`${this.url}/${inboxId}/message_templates`, {
       ...config,

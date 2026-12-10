@@ -319,6 +319,10 @@ export const actions = {
       throw new Error(error);
     }
   },
+  syncEmailAliases: async ({ commit }, inboxId) => {
+    const response = await InboxesAPI.syncEmailAliases(inboxId);
+    commit(types.default.EDIT_INBOXES, response.data);
+  },
   syncTemplates: async (_, inboxId) => {
     try {
       await InboxesAPI.syncTemplates(inboxId);

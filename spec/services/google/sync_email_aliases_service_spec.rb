@@ -18,9 +18,12 @@ RSpec.describe Google::SyncEmailAliasesService do
       .with(headers: { 'Authorization' => 'Bearer token' })
       .to_return(status: 200, body: { sendAs: send_as }.to_json, headers: { 'Content-Type' => 'application/json' })
 
-    described_class.new(channel: channel).perform
+    freeze_time do
+      described_class.new(channel: channel).perform
 
-    expect(channel.reload.aliases).to eq(['sales@example.com'])
+      expect(channel.reload.aliases).to eq(['sales@example.com'])
+      expect(channel.aliases_synced_at).to eq(Time.current)
+    end
   end
 
   it 'clears aliases removed from Gmail' do
@@ -37,7 +40,7 @@ RSpec.describe Google::SyncEmailAliasesService do
     channel.update!(aliases: ['sales@example.com'])
     stub_request(:get, described_class::SEND_AS_URL).to_return(status: 403, body: { error: { status: 'PERMISSION_DENIED' } }.to_json)
 
-    expect { described_class.new(channel: channel).perform }.to raise_error(RuntimeError, /Gmail sendAs request failed/)
+    expect { described_class.new(channel: channel).perform }.to raise_error(described_class::SyncFailed, /Gmail sendAs request failed/)
     expect(channel.reload.aliases).to eq(['sales@example.com'])
   end
 end

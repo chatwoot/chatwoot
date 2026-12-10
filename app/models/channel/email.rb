@@ -4,6 +4,7 @@
 #
 #  id                        :bigint           not null, primary key
 #  aliases                   :jsonb            not null
+#  aliases_synced_at         :datetime
 #  email                     :string           not null
 #  forward_to_email          :string           not null
 #  imap_address              :string           default("")

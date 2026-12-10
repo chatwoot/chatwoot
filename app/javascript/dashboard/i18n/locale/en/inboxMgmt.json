@@ -1308,6 +1308,18 @@
       "HMAC_MANDATORY_DESCRIPTION": "If enabled, requests that cannot be verified will be rejected.",
       "INBOX_IDENTIFIER": "Inbox Identifier",
       "INBOX_IDENTIFIER_SUB_TEXT": "Use the `inbox_identifier` token shown here to authentication your API clients.",
+      "SEND_AS_ADDRESSES": {
+        "TITLE": "Send-as addresses",
+        "DESCRIPTION": "When a customer emails one of these addresses, replies go out from that same address. Add more under \"Send mail as\" in Gmail, then refresh.",
+        "MAIN_ADDRESS": "Main address",
+        "READY": "Ready",
+        "EMPTY": "No other send-as addresses found in Gmail yet.",
+        "LAST_SYNCED": "Last synced from Gmail {time}",
+        "NEVER_SYNCED": "Not synced from Gmail yet",
+        "REFRESH": "Refresh from Gmail",
+        "SUCCESS_MESSAGE": "Send-as addresses refreshed",
+        "ERROR_MESSAGE": "Could not refresh send-as addresses from Gmail. Make sure the inbox is connected and the Gmail API is enabled, then try again."
+      },
       "FORWARD_EMAIL_TITLE": "Forward to Email",
       "FORWARD_EMAIL_SUB_TEXT": "Start forwarding your emails to the following email address.",
       "FORWARD_EMAIL_NOT_CONFIGURED": "Forwarding emails to your inbox is currently disabled on this installation. To use this feature, it must be enabled by your administrator. Please get in touch with them to proceed.",
