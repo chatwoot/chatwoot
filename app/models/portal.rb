@@ -35,6 +35,7 @@ class Portal < ApplicationRecord
   has_many :folders,  through: :categories
   has_many :articles, dependent: :destroy_async
   has_one_attached :logo
+  has_one_attached :dark_logo
   has_many :inboxes, dependent: :nullify
   belongs_to :channel_web_widget, class_name: 'Channel::WebWidget', optional: true
 
@@ -46,24 +47,81 @@ class Portal < ApplicationRecord
   validates :color, format: { with: /\A#(?:\h{3}|\h{6})\z/ }, allow_blank: true
   before_validation :normalize_config
   validate :validate_config
+  validate :validate_analytics
   validates_with JsonSchemaValidator,
                  schema: PortalConfigSchema::CONFIG_PARAMS_SCHEMA,
                  attribute_resolver: ->(record) { record.config }
 
   scope :active, -> { where(archived: false) }
 
-  # TODO: 'website_token' is an unused reserved key; remove with a migration that scrubs it from existing portals' config
-  CONFIG_JSON_KEYS = %w[allowed_locales default_locale draft_locales website_token social_profiles layout locale_translations].freeze
+  # Analytics id fields and the format each must match. Formats keep values safe to
+  # interpolate into markup. Add a provider here and its snippet in _portal_analytics.html.erb.
+  ANALYTICS_CONFIG_FORMATS = {
+    'gtm_container_id' => /\AGTM-[A-Z0-9]+\z/,
+    'ga4_measurement_id' => /\AG-[A-Z0-9]+\z/,
+    'hotjar_site_id' => /\A\d+\z/,
+    'plausible_domain' => /\A[a-z0-9]([a-z0-9.-]*[a-z0-9])?\z/i,
+    'amplitude_api_key' => /\A[a-z0-9]+\z/i,
+    'clarity_project_id' => /\A[a-z0-9]+\z/i,
+    'meta_pixel_id' => /\A\d+\z/
+  }.freeze
 
-  def file_base_data
+  # TODO: 'website_token' is an unused reserved key; remove with a migration that scrubs it from existing portals' config
+  CONFIG_JSON_KEYS = %w[allowed_locales default_locale draft_locales website_token social_profiles layout
+                        locale_translations popular_content analytics disable_search_indexing footer_text footer_columns].freeze
+
+  def analytics
+    value = config_value('analytics')
+    value.is_a?(Hash) ? value : {}
+  end
+
+  # Reader per analytics id (e.g. portal.ga4_measurement_id) so the snippet partials stay simple.
+  ANALYTICS_CONFIG_FORMATS.each_key do |key|
+    define_method(key) { analytics[key].presence }
+  end
+
+  # Public Help Center origin: the portal's custom domain, else HELPCENTER_URL or FRONTEND_URL.
+  def help_center_url
+    root = (custom_domain || ChatwootApp.help_center_root).to_s
+    root = "https://#{root}" if root.present? && root.exclude?('://')
+    root.chomp('/')
+  end
+
+  def search_indexing_disabled?
+    config_value('disable_search_indexing') == true
+  end
+
+  # Published articles whose public page carries a canonical link; an article's public locale is its category's locale.
+  def search_indexable_articles
+    return [] if search_indexing_disabled?
+
+    published = articles.published.left_joins(:category)
+    in_public_locale = published.where(categories: { locale: public_locale_codes })
+                                .or(published.where(category_id: nil, locale: public_locale_codes))
+    in_public_locale.reject(&:noindex?)
+  end
+
+  # Max number of recommended categories/articles shown per locale.
+  POPULAR_CATEGORY_LIMIT = 3
+  POPULAR_ARTICLE_LIMIT = 6
+
+  def file_base_data(attachment = logo)
     {
-      id: logo.id,
+      id: attachment.id,
       portal_id: id,
-      file_type: logo.content_type,
+      file_type: attachment.content_type,
       account_id: account_id,
-      file_url: url_for(logo),
-      blob_id: logo.blob.signed_id,
-      filename: logo.filename.to_s
+      file_url: url_for(attachment),
+      blob_id: attachment.blob.signed_id,
+      filename: attachment.filename.to_s
+    }
+  end
+
+  def webhook_data
+    {
+      id: id,
+      name: name,
+      slug: slug
     }
   end
 
@@ -115,8 +173,32 @@ class Portal < ApplicationRecord
     config_value('layout').presence || 'classic'
   end
 
+  def popular_category_ids(locale = default_locale)
+    Array(config.dig('popular_content', locale.to_s, 'category_ids')).first(POPULAR_CATEGORY_LIMIT)
+  end
+
+  def popular_article_ids(locale = default_locale)
+    Array(config.dig('popular_content', locale.to_s, 'article_ids')).first(POPULAR_ARTICLE_LIMIT)
+  end
+
   def social_profiles
     config_value('social_profiles') || {}
+  end
+
+  def widget_data
+    { slug: slug, config: { allowed_locales: config&.dig('allowed_locales') } }
+  end
+
+  def remove_locale!(locale)
+    transaction do
+      update!(config: {
+                allowed_locales: allowed_locale_codes - [locale],
+                locale_translations: (config['locale_translations'] || {}).except(locale),
+                popular_content: (config['popular_content'] || {}).except(locale)
+              })
+      articles.where(locale: locale).destroy_all
+      categories.where(locale: locale).destroy_all
+    end
   end
 
   private
@@ -126,12 +208,22 @@ class Portal < ApplicationRecord
     config['allowed_locales'] = allowed_locale_codes
     config['default_locale'] = default_locale
     config['draft_locales'] = draft_locale_codes
+    config['layout'] ||= 'documentation' if new_record?
   end
 
   def validate_config
     denied_keys = config.keys - CONFIG_JSON_KEYS
     errors.add(:config, "in portal on #{denied_keys.join(',')} is not supported.") if denied_keys.any?
     errors.add(:config, 'default locale cannot be drafted.') if draft_locale?(default_locale)
+  end
+
+  def validate_analytics
+    ANALYTICS_CONFIG_FORMATS.each do |key, format|
+      value = analytics[key]
+      next if value.blank?
+
+      errors.add(:config, "#{key.humanize} is invalid") unless value.to_s.match?(format)
+    end
   end
 
   def normalize_locale_codes(locale_codes)

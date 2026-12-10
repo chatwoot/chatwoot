@@ -74,7 +74,7 @@ class MailPresenter < SimpleDelegator
   # if inline, upload to AWS and and take the URL
   def attachments
     # ref : https://github.com/gorails-screencasts/action-mailbox-action-text/blob/master/app/mailboxes/posts_mailbox.rb
-    mail.attachments.map do |attachment|
+    mail_attachments.map do |attachment|
       blob = ActiveStorage::Blob.create_and_upload!(
         io: StringIO.new(attachment.body.to_s),
         filename: attachment.filename.presence || "attachment_#{SecureRandom.hex(4)}",
@@ -85,7 +85,7 @@ class MailPresenter < SimpleDelegator
   end
 
   def number_of_attachments
-    mail.attachments.count
+    mail_attachments.count
   end
 
   def serialized_data
@@ -126,7 +126,8 @@ class MailPresenter < SimpleDelegator
 
   def from
     # changing to downcase to avoid case mismatch while finding contact
-    Array.wrap(@mail.reply_to.presence || @mail.from).map(&:downcase)
+    addresses = Array.wrap(@mail.reply_to).compact_blank.presence || Array.wrap(@mail.from).compact_blank
+    addresses.map(&:downcase)
   end
 
   def sender_name
@@ -180,6 +181,16 @@ class MailPresenter < SimpleDelegator
   end
 
   private
+
+  # The mail gem only lists attachments found inside parts.
+  # An email whose whole body is a file has no parts, so it is its own attachment.
+  def mail_attachments
+    standalone_attachment? ? [mail] : mail.attachments
+  end
+
+  def standalone_attachment?
+    mail.attachment? && !mail.multipart? && !text_mail_body? && !html_mail_body?
+  end
 
   def parse_mail_address(email)
     return if email.blank?

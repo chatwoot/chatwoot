@@ -7,6 +7,37 @@
     "LEARN_MORE": "Learn more about audit logs",
     "SEARCH_404": "Tidak ada item yang cocok dengan kueri ini",
     "SIDEBAR_TXT": "<p><b>Catatan Audit</b> </p><p> Catatan Audit adalah jejak untuk peristiwa dan tindakan dalam Sistem Chatwoot. </p>",
+    "COUNT": "{n} peristiwa | {n} peristiwa",
+    "FILTERS": {
+      "SEARCH_PLACEHOLDER": "Cari berdasarkan nama atau email",
+      "ALL_EVENTS": "Semua peristiwa",
+      "DATE_RANGE": "Rentang tanggal",
+      "CLEAR_ALL": "Clear filters",
+      "EVENT_TYPE_GROUPS": {
+        "ACCESS": "Akses",
+        "AGENTS_TEAMS": "Agen & tim",
+        "CONFIGURATION": "Konfigurasi",
+        "CONVERSATIONS": "Percakapan"
+      },
+      "EVENT_TYPES": {
+        "SIGN_IN_OUT": "Masuk / keluar",
+        "AGENTS": "Agen",
+        "TEAMS": "Tim",
+        "TEAM_MEMBERS": "Anggota tim",
+        "INBOX_MEMBERS": "Kolaborator kotak masuk",
+        "ACCOUNT": "Pengaturan akun",
+        "INBOXES": "Kotak masuk",
+        "WEBHOOKS": "Webhooks",
+        "AUTOMATION_RULES": "Aturan otomatisasi",
+        "MACROS": "Makro",
+        "CONVERSATION_DELETIONS": "Penghapusan percakapan",
+        "MESSAGE_DELETIONS": "Penghapusan pesan"
+      },
+      "SORT": {
+        "NEWEST": "Terbaru terlebih dahulu",
+        "OLDEST": "Terlama terlebih dahulu"
+      }
+    },
     "LIST": {
       "404": "Tidak ada Catatan Audit yang tersedia di akun ini.",
       "TITLE": "Kelola Catatan Audit",
@@ -14,7 +45,8 @@
       "TABLE_HEADER": {
         "ACTIVITY": "Pengguna",
         "TIME": "Tindakan",
-        "IP_ADDRESS": "Alamat IP"
+        "IP_ADDRESS": "Alamat IP",
+        "LOCATION": "Lokasi"
       }
     },
     "API": {
@@ -72,6 +104,9 @@
     },
     "CONVERSATION": {
       "DELETE": "{agentName} deleted conversation #{id}"
+    },
+    "MESSAGE": {
+      "DELETE": "{agentName} menghapus pesan dalam percakapan #{conversationId}"
     }
   }
 }

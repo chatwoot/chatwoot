@@ -1,6 +1,6 @@
 {
   "AUTOMATION": {
-    "HEADER": "Automation",
+    "HEADER": "Automatizacija",
     "DESCRIPTION": "Automation can replace and streamline existing processes that require manual effort, such as adding labels and assigning conversations to the most suitable agent. This allows the team to focus on their strengths while reducing time spent on routine tasks.",
     "LEARN_MORE": "Learn more about automation",
     "COUNT": "{n} automation | {n} automations",
@@ -10,26 +10,76 @@
     "NO_RESULTS": "No automation rules found matching your search",
     "ADD": {
       "TITLE": "Add Automation Rule",
-      "SUBMIT": "Create",
+      "SUBMIT": "Izradi",
       "CANCEL_BUTTON_TEXT": "Odustani",
       "FORM": {
         "NAME": {
           "LABEL": "Rule Name",
           "PLACEHOLDER": "Enter rule name",
-          "ERROR": "Name is required"
+          "ERROR": "Ime je obavezno"
         },
         "DESC": {
-          "LABEL": "Description",
+          "LABEL": "Opis",
           "PLACEHOLDER": "Enter rule description",
-          "ERROR": "Description is required"
+          "ERROR": "Opis je obavezan"
         },
         "EVENT": {
-          "LABEL": "Event",
+          "LABEL": "Događaj",
           "PLACEHOLDER": "Please select one",
           "ERROR": "Event is required"
         },
+        "MONITOR": {
+          "LABEL": "Monitor",
+          "PLACEHOLDER": "Odaberite aktivni monitor",
+          "ERROR": "Odaberite aktivni monitor",
+          "FETCH_FAILED": "Učitavanje monitora nije uspjelo. Pokušajte ponovno kasnije.",
+          "API_UNAVAILABLE": "Ovaj monitor više nije dostupan. Odaberite aktivni monitor i pokušajte ponovno.",
+          "EMPTY": "Još nema aktivnih monitora. Izradite monitor ili nastavite njegov rad kako biste koristili ovaj događaj.",
+          "GO_TO_MONITORS": "Idi na monitore",
+          "RETRY": "Pokušaj ponovno",
+          "UNAVAILABLE": "Nedostupan monitor",
+          "UNAVAILABLE_HELP": "Ovaj monitor nije dostupan za automatizaciju. Odaberite aktivni monitor kako biste aktivirali ovo pravilo.",
+          "HELP": "Izvršava se jednom kada monitor na temelju nove aktivnosti prvi put prepozna razgovor koji zadovoljava uvjete. Pregled prethodnih aktivnosti ne pokreće radnje."
+        },
+        "RUN_TYPE": {
+          "LABEL": "Kada se ovo pravilo treba izvršiti?",
+          "OPTIONS": {
+            "INSTANT": {
+              "LABEL": "Pokreni odmah",
+              "DESCRIPTION": "Pokreće se čim se događaj dogodi, ako su uvjeti zadovoljeni."
+            },
+            "WAIT": {
+              "LABEL": "Pokreni nakon čekanja",
+              "DESCRIPTION": "Čeka zadano vrijeme i pokreće se samo ako su uvjeti i dalje zadovoljeni. Ako se promijene, pravilo se preskače."
+            }
+          }
+        },
+        "WAIT": {
+          "LABEL": "Uvjet čekanja",
+          "WHEN_LABEL": "Kada",
+          "STATUS_LABEL": "Status je",
+          "FOR_LABEL": "U trajanju od",
+          "INBOX_LABEL": "Pretinac",
+          "ERROR": "Vrijeme čekanja mora biti između 10 minuta i 30 dana",
+          "OPTIONS": {
+            "CONVERSATION_STATUS": "Razgovor ostaje u statusu",
+            "CUSTOMER_UNRESPONSIVE": "Korisnik nije odgovorio",
+            "AGENT_UNRESPONSIVE": "Nijedan član tima nije odgovorio"
+          },
+          "DURATION": {
+            "MINUTES": "{count} minuta | {count} minute",
+            "HOURS": "{count} sat | {count} sata",
+            "DAYS": "{count} dan | {count} dana"
+          },
+          "EXPLANATION": {
+            "CONVERSATION_STATUS": "Vrijeme se počinje odbrojavati kada razgovor prijeđe u ovaj status. Ako je i nakon {duration} u istom statusu, izvršavaju se radnje u nastavku. Ako se status prije toga promijeni, radnje se ne izvršavaju.",
+            "CUSTOMER_UNRESPONSIVE": "Vrijeme se počinje odbrojavati kada član tima odgovori. Ako korisnik ne odgovori u roku od {duration}, izvršavaju se radnje u nastavku. Ako korisnik odgovori, radnje se ne izvršavaju, sljedeći odgovor člana tima ponovno pokreće odbrojavanje.",
+            "AGENT_UNRESPONSIVE": "Vrijeme se počinje odbrojavati kada korisnik pošalje poruku. Ako nijedan član tima ne odgovori u roku od {duration}, izvršavaju se radnje u nastavku. Ako netko odgovori prije toga, radnje se ne izvršavaju."
+          },
+          "FOOTNOTE": "Samo nova aktivnost pokreće odbrojavanje. Za razgovore koji su već u ovom stanju odbrojavanje počinje pri sljedećoj aktivnosti u njima."
+        },
         "CONDITIONS": {
-          "LABEL": "Conditions"
+          "LABEL": "Uvjeti"
         },
         "ACTIONS": {
           "LABEL": "Radnje"
@@ -45,11 +95,20 @@
     "LIST": {
       "TABLE_HEADER": {
         "NAME": "Ime",
-        "ACTIVE": "Active",
-        "CREATED_ON": "Created on",
-        "ACTIONS": "Radnje"
+        "ACTIVE": "Aktivno",
+        "CREATED_ON": "Created on"
       },
-      "404": "No automation rules found"
+      "404": "No automation rules found",
+      "404_DELAYED": "Još nema pravila koja se izvršavaju nakon čekanja",
+      "TABS": {
+        "INSTANT": "Pokreće se odmah",
+        "DELAYED": "Pokreće se nakon čekanja"
+      },
+      "DELAY_BADGE": "Pokreće se nakon {delay}",
+      "MONITOR_PAUSED": "Monitor je pauziran",
+      "MONITOR_DELETED": "Monitor je izbrisan",
+      "MONITOR_UNAVAILABLE": "Značajka monitora nije dostupna",
+      "DELAY_DISABLED_BANNER": "Odgođeno pokretanje isključeno je za ovaj račun pa su pravila u nastavku koja se izvršavaju nakon čekanja pauzirana dok se ponovno ne uključi."
     },
     "DELETE": {
       "TITLE": "Delete Automation Rule",
@@ -57,7 +116,7 @@
       "CANCEL_BUTTON_TEXT": "Odustani",
       "CONFIRM": {
         "TITLE": "Potvrdi brisanje",
-        "MESSAGE": "Are you sure to delete ",
+        "MESSAGE": "Jeste li sigurni da želite izbrisati ",
         "YES": "Da, izbriši",
         "NO": "Ne, zadrži"
       },
@@ -68,7 +127,7 @@
     },
     "EDIT": {
       "TITLE": "Edit Automation Rule",
-      "SUBMIT": "Update",
+      "SUBMIT": "Ažuriraj",
       "CANCEL_BUTTON_TEXT": "Odustani",
       "API": {
         "SUCCESS_MESSAGE": "Automation rule updated successfully",
@@ -84,7 +143,7 @@
     },
     "FORM": {
       "EDIT": "Uredi",
-      "CREATE": "Create",
+      "CREATE": "Izradi",
       "DELETE": "Izbriši",
       "CANCEL": "Odustani",
       "RESET_MESSAGE": "Changing event type will reset the conditions and events you have added below"
@@ -92,14 +151,18 @@
     "CONDITION": {
       "DELETE_MESSAGE": "You need to have atleast one condition to save",
       "CONTACT_CUSTOM_ATTR_LABEL": "Contact Custom Attributes",
-      "CONVERSATION_CUSTOM_ATTR_LABEL": "Conversation Custom Attributes"
+      "CONVERSATION_CUSTOM_ATTR_LABEL": "Conversation Custom Attributes",
+      "PLACEHOLDERS": {
+        "CAPTAIN": "Opišite što treba tražiti, npr. korisnik želi otkazati"
+      }
     },
     "ACTION": {
       "DELETE_MESSAGE": "You need to have atleast one action to save",
       "TEAM_MESSAGE_INPUT_PLACEHOLDER": "Enter your message here",
-      "TEAM_DROPDOWN_PLACEHOLDER": "Select teams",
+      "TEAM_DROPDOWN_PLACEHOLDER": "Odaberite timove",
       "EMAIL_INPUT_PLACEHOLDER": "Enter email",
-      "URL_INPUT_PLACEHOLDER": "Enter URL"
+      "URL_INPUT_PLACEHOLDER": "Enter URL",
+      "INSERT_CONTACT_EMAIL": "Koristi e-adresu kontakta"
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "Activate Automation Rule",
@@ -123,24 +186,25 @@
     "ERRORS": {
       "ATTRIBUTE_KEY_REQUIRED": "Attribute key is required",
       "FILTER_OPERATOR_REQUIRED": "Filter operator is required",
-      "VALUE_REQUIRED": "Value is required",
+      "VALUE_REQUIRED": "Vrijednost je obavezna",
       "VALUE_MUST_BE_BETWEEN_1_AND_998": "Value must be between 1 and 998",
       "ACTION_PARAMETERS_REQUIRED": "Action parameters are required",
       "ATLEAST_ONE_CONDITION_REQUIRED": "At least one condition is required",
       "ATLEAST_ONE_ACTION_REQUIRED": "At least one action is required"
     },
     "NONE_OPTION": "Nijedno",
-    "LAST_RESPONDING_AGENT": "Last Responding Agent",
+    "LAST_RESPONDING_AGENT": "Agent koji je posljednji odgovorio",
     "EVENTS": {
       "CONVERSATION_CREATED": "Conversation Created",
       "CONVERSATION_UPDATED": "Conversation Updated",
       "MESSAGE_CREATED": "Message Created",
       "CONVERSATION_RESOLVED": "Conversation Resolved",
-      "CONVERSATION_OPENED": "Conversation Opened"
+      "CONVERSATION_OPENED": "Conversation Opened",
+      "MONITOR_MATCHED": "Uvjeti monitora su zadovoljeni"
     },
     "ACTIONS": {
       "ASSIGN_AGENT": "Assign to Agent",
-      "ASSIGN_TEAM": "Assign a Team",
+      "ASSIGN_TEAM": "Dodijeli tim",
       "REMOVE_ASSIGNED_AGENT": "Remove Assigned Agent",
       "REMOVE_ASSIGNED_TEAM": "Remove Assigned Team",
       "ADD_LABEL": "Add a Label",
@@ -148,8 +212,8 @@
       "SEND_EMAIL_TO_TEAM": "Send an Email to Team",
       "SEND_EMAIL_TRANSCRIPT": "Send an Email Transcript",
       "MUTE_CONVERSATION": "Mute Conversation",
-      "SNOOZE_CONVERSATION": "Snooze Conversation",
-      "RESOLVE_CONVERSATION": "Resolve Conversation",
+      "SNOOZE_CONVERSATION": "Odgodi razgovor",
+      "RESOLVE_CONVERSATION": "Riješi razgovor",
       "SEND_WEBHOOK_EVENT": "Send Webhook Event",
       "SEND_ATTACHMENT": "Send Attachment",
       "SEND_MESSAGE": "Send a Message",
@@ -164,7 +228,7 @@
       "OUTGOING": "Outgoing Message"
     },
     "PRIORITY_TYPES": {
-      "NONE": "None",
+      "NONE": "Nijedno",
       "LOW": "Nisko",
       "MEDIUM": "Srednje",
       "HIGH": "Visoko",
@@ -173,21 +237,22 @@
     "ATTRIBUTES": {
       "MESSAGE_TYPE": "Message Type",
       "PRIVATE_NOTE": "Private Note",
-      "MESSAGE_CONTAINS": "Message Contains",
-      "EMAIL": "Email",
-      "INBOX": "Inbox",
+      "MESSAGE_CONTAINS": "Sadržaj poruke",
+      "EMAIL": "E-pošta",
+      "INBOX": "Pretinac",
       "CONVERSATION_LANGUAGE": "Conversation Language",
-      "PHONE_NUMBER": "Phone Number",
+      "PHONE_NUMBER": "Telefonski broj",
       "STATUS": "Status",
-      "BROWSER_LANGUAGE": "Browser Language",
+      "BROWSER_LANGUAGE": "Jezik preglednika",
       "MAIL_SUBJECT": "Email Subject",
-      "COUNTRY_NAME": "Country",
-      "COMPANY_NAME": "Company",
+      "COUNTRY_NAME": "Država",
+      "COMPANY_NAME": "Tvrtka",
       "REFERER_LINK": "Referrer Link",
-      "ASSIGNEE_NAME": "Assignee",
+      "ASSIGNEE_NAME": "Dodijeljeni agent",
       "TEAM_NAME": "Tim",
       "PRIORITY": "Prioritet",
-      "LABELS": "Labels"
+      "LABELS": "Oznake",
+      "CAPTAIN": "Captain"
     }
   }
 }

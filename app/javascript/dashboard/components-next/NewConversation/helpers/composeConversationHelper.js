@@ -37,10 +37,11 @@ const transformInbox = ({
   channelType,
   phoneNumber,
   medium,
+  voiceEnabled,
   ...rest
 }) => ({
   id,
-  icon: getInboxIconByType(channelType, medium, 'line'),
+  icon: getInboxIconByType(channelType, medium, 'line', voiceEnabled),
   label: generateLabelForContactableInboxesList({
     name,
     email,
@@ -54,6 +55,7 @@ const transformInbox = ({
   phoneNumber,
   channelType,
   medium,
+  voiceEnabled,
   ...rest,
 });
 
@@ -110,10 +112,11 @@ export const prepareAttachmentPayload = (
 ) => {
   const files = [];
   attachedFiles.forEach(attachment => {
-    if (directUploadsEnabled) {
+    if (directUploadsEnabled && attachment.blobSignedId) {
       files.push(attachment.blobSignedId);
     } else {
-      files.push(attachment.resource.file);
+      // A canned response file is already uploaded and has no local file
+      files.push(attachment.resource.file ?? attachment.blobSignedId);
     }
   });
   return files;

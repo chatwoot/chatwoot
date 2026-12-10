@@ -59,6 +59,9 @@
   },
   "POWERED_BY": "مدعوم بواسطة Chatwoot",
   "EMAIL_PLACEHOLDER": "الرجاء إدخال بريدك الإلكتروني",
+  "TRANSLATING": "Translating",
+  "VIEW_ORIGINAL": "View original",
+  "VIEW_TRANSLATION": "View translation",
   "CHAT_PLACEHOLDER": "أكتب رسالتك",
   "TODAY": "اليوم",
   "YESTERDAY": "الأمس",
@@ -106,9 +109,15 @@
     "NOT_FOUND": "لا يوجد إيموجي يطابق بحثك",
     "ARIA_LABEL": "أداة اختيار الايموجي"
   },
+  "EMOJI_ICON_PICKER": {
+    "SEARCH_EMOJI": "Search emoji…",
+    "FREQUENTLY_USED": "Frequently used",
+    "NO_EMOJI": "لا يوجد إيموجي يطابق بحثك"
+  },
   "CSAT": {
     "TITLE": "قيم محادثتك",
     "SUBMITTED_TITLE": "شكرا لك على تقييم المحادثة",
+    "EXPIRED_TITLE": "This survey has expired and is no longer accepting ratings",
     "PLACEHOLDER": "أخبرنا المزيد..."
   },
   "EMAIL_TRANSCRIPT": {
@@ -125,6 +134,7 @@
   "PORTAL": {
     "POPULAR_ARTICLES": "المقالات الشائعة",
     "VIEW_ALL_ARTICLES": "عرض جميع المقالات",
+    "IFRAME_ERROR": "URL is empty or invalid. Unable to display content.",
     "IFRAME_LOAD_ERROR": "حدث خطأ أثناء جلب المقال، الرجاء تحديث الصفحة والمحاولة مرة أخرى."
   },
   "ATTACHMENTS": {

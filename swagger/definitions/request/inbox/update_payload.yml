@@ -31,6 +31,12 @@ properties:
     type: object
     description: CSAT survey configuration.
     properties:
+      response_window_days:
+        type: integer
+        minimum: 1
+        default: 14
+        description: Number of elapsed days after the survey is sent during which responses and changes are accepted. Applies to outstanding surveys too.
+        example: 1
       display_type:
         type: string
         description: Display style for the CSAT survey.
@@ -109,6 +115,16 @@ properties:
 
       Available for: `Website` `Email`
     example: 'My Business'
+  branded_email_layout:
+    type:
+      - string
+      - 'null'
+    maxLength: 262144
+    description: |
+      Liquid HTML layout for outbound email replies. Must include `{{ content_for_layout }}` and be 262,144 characters or shorter.
+
+      Available for: `Email`
+    example: '<html><body>{{ content_for_layout }}</body></html>'
   channel:
     anyOf:
       - $ref: '#/components/schemas/inbox_update_web_widget_channel_payload'

@@ -41,16 +41,18 @@ RSpec.describe 'Api::V1::Accounts::Captain::Scenarios', type: :request do
         expect(json_response[:payload].length).to eq(5)
       end
 
-      it 'returns only enabled scenarios' do
-        create(:captain_scenario, assistant: assistant, account: account, enabled: true)
-        create(:captain_scenario, assistant: assistant, account: account, enabled: false)
+      it 'returns enabled and disabled scenarios' do
+        enabled_scenario = create(:captain_scenario, assistant: assistant, account: account, enabled: true)
+        disabled_scenario = create(:captain_scenario, assistant: assistant, account: account, enabled: false)
         get "/api/v1/accounts/#{account.id}/captain/assistants/#{assistant.id}/scenarios",
             headers: admin.create_new_auth_token,
             as: :json
 
         expect(response).to have_http_status(:success)
-        expect(json_response[:payload].length).to eq(1)
-        expect(json_response[:payload].first[:enabled]).to be(true)
+        expect(json_response[:payload]).to contain_exactly(
+          hash_including(id: enabled_scenario.id, enabled: true),
+          hash_including(id: disabled_scenario.id, enabled: false)
+        )
       end
     end
   end
@@ -194,6 +196,7 @@ RSpec.describe 'Api::V1::Accounts::Captain::Scenarios', type: :request do
         expect(response).to have_http_status(:success)
         expect(json_response[:title]).to eq('Updated Scenario Title')
         expect(json_response[:enabled]).to be(false)
+        expect(scenario.reload.enabled).to be(false)
       end
 
       context 'with invalid parameters' do
@@ -253,6 +256,43 @@ RSpec.describe 'Api::V1::Accounts::Captain::Scenarios', type: :request do
           expect(response).to have_http_status(:not_found)
         end
       end
+    end
+  end
+
+  describe 'POST /api/v1/accounts/{account.id}/captain/assistants/{assistant.id}/scenarios/tool_suggestions' do
+    let(:path) { "/api/v1/accounts/#{account.id}/captain/assistants/#{assistant.id}/scenarios/tool_suggestions" }
+    let(:suggestion_service) { instance_double(Captain::ScenarioToolSuggestionService) }
+
+    before do
+      allow(Captain::ScenarioToolSuggestionService).to receive(:new).and_return(suggestion_service)
+    end
+
+    it 'does not let agents request suggestions' do
+      post path, params: { instruction: 'Add a private note' }, headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(Captain::ScenarioToolSuggestionService).not_to have_received(:new)
+    end
+
+    it 'returns the suggestions for the instruction of the assistant' do
+      suggestion = { tool_id: 'add_private_note', tool_title: 'Add Private Note', phrase: 'Add a private note',
+                     replacement: 'Add a private note [@Add Private Note](tool://add_private_note)' }
+      allow(suggestion_service).to receive(:perform).and_return(suggestions: [suggestion])
+
+      post path, params: { instruction: 'Add a private note' }, headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(json_response).to eq(suggestions: [suggestion])
+      expect(Captain::ScenarioToolSuggestionService).to have_received(:new).with(assistant: assistant, instruction: 'Add a private note')
+    end
+
+    it 'returns unprocessable content when the model call fails' do
+      allow(suggestion_service).to receive(:perform).and_return(error: 'LLM timeout')
+
+      post path, params: { instruction: 'Add a private note' }, headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(json_response).to eq(error: 'LLM timeout')
     end
   end
 end

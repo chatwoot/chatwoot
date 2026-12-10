@@ -21,7 +21,6 @@
 #  index_captain_assistant_responses_on_account_id    (account_id)
 #  index_captain_assistant_responses_on_assistant_id  (assistant_id)
 #  index_captain_assistant_responses_on_status        (status)
-#  vector_idx_knowledge_entries_embedding             (embedding) USING ivfflat
 #
 class Captain::AssistantResponse < ApplicationRecord
   self.table_name = 'captain_assistant_responses'
@@ -33,6 +32,7 @@ class Captain::AssistantResponse < ApplicationRecord
 
   validates :question, presence: true
   validates :answer, presence: true
+  validate :assistant_belongs_to_account
 
   before_validation :ensure_account
   before_validation :ensure_status
@@ -43,12 +43,21 @@ class Captain::AssistantResponse < ApplicationRecord
   scope :by_account, ->(account_id) { where(account_id: account_id) }
   scope :by_assistant, ->(assistant_id) { where(assistant_id: assistant_id) }
   scope :with_document, ->(document_id) { where(document_id: document_id) }
+  # The approved FAQs a reply suggestion can search: the inbox assistant's, or the whole account's without one.
+  scope :for_reply_search, lambda { |account:, assistant: nil|
+    relation = approved.where(account_id: account.id)
+    assistant.present? ? relation.where(assistant_id: assistant.id) : relation
+  }
 
-  enum status: { pending: 0, approved: 1 }
+  enum :status, { approved: 1 }
 
   def self.search(query, account_id: nil)
     embedding = Captain::Llm::EmbeddingService.new(account_id: account_id).get_embedding(query)
     nearest_neighbors(:embedding, embedding, distance: 'cosine').limit(5)
+  end
+
+  def customer_visible_source_url
+    documentable.customer_visible_source_url if documentable.is_a?(Captain::Document)
   end
 
   private
@@ -62,7 +71,13 @@ class Captain::AssistantResponse < ApplicationRecord
   end
 
   def ensure_account
-    self.account = assistant&.account
+    self.account ||= assistant&.account
+  end
+
+  def assistant_belongs_to_account
+    return if assistant.blank? || assistant.account_id == account_id
+
+    errors.add(:assistant, :invalid)
   end
 
   def update_response_embedding

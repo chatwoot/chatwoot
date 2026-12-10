@@ -62,6 +62,29 @@ RSpec.describe 'Reports API', type: :request do
     end
   end
 
+  describe 'GET /api/v2/accounts/:account_id/reports/conversations_summary (deprecated)' do
+    let(:url) { "/api/v2/accounts/#{account.id}/reports/conversations_summary" }
+    let(:period) { { since: start_of_today, until: end_of_today } }
+
+    it 'returns the period and account-wide totals in the released CSV layout' do
+      get url, params: period, headers: admin.create_new_auth_token
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq('text/csv')
+      expect(response.headers['Content-Disposition']).to eq('attachment; filename=conversations_summary_report.csv')
+      rows = CSV.parse(response.body, skip_blanks: true)
+      expect(rows.first).to eq(["Reporting period #{Time.zone.today} to #{Time.zone.today}"])
+      expect(rows.second).to eq(['Conversations', 'Messages received', 'Messages sent', 'Avg first response time',
+                                 'Avg resolution time', 'Resolution count', 'Avg customer waiting time'])
+      expect(rows.third).to eq(%w[10 0 0 N/A N/A 0 N/A])
+    end
+
+    it 'requires reports permission' do
+      get url, params: period, headers: agent.create_new_auth_token
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
+
   describe 'GET /api/v2/accounts/:account_id/reports/conversations' do
     context 'when it is an authenticated user' do
       it 'return conversation metrics in account level' do
@@ -229,6 +252,155 @@ RSpec.describe 'Reports API', type: :request do
 
         expect(json_response['bot_resolutions_count']).to eq(0)
         expect(json_response['bot_handoffs_count']).to eq(0)
+      end
+    end
+  end
+
+  describe 'GET /api/v2/accounts/:account_id/reports/drilldown' do
+    let(:params) do
+      super().merge(
+        metric: 'conversations_count',
+        type: :account,
+        since: start_of_today.to_s,
+        until: end_of_today.to_s,
+        bucket_timestamp: start_of_today.to_s,
+        group_by: 'day'
+      )
+    end
+
+    context 'when it is an unauthenticated user' do
+      it 'returns unauthorized' do
+        get "/api/v2/accounts/#{account.id}/reports/drilldown"
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
+    context 'when it is an authenticated user' do
+      it 'returns unauthorized for agents' do
+        get "/api/v2/accounts/#{account.id}/reports/drilldown",
+            params: params,
+            headers: agent.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+
+      it 'returns drilldown records for the selected bucket' do
+        get "/api/v2/accounts/#{account.id}/reports/drilldown",
+            params: params,
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        json_response = response.parsed_body
+
+        expect(json_response['meta']['metric']).to eq('conversations_count')
+        expect(json_response['meta']['record_type']).to eq('conversation')
+        expect(json_response['meta']['total_count']).to eq(10)
+        expect(json_response['payload'].first['conversation']).to include('display_id', 'contact_name', 'inbox_name')
+      end
+
+      it 'returns unprocessable entity for missing bucket timestamp' do
+        get "/api/v2/accounts/#{account.id}/reports/drilldown",
+            params: params.except(:bucket_timestamp),
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
+      it 'returns unprocessable entity for invalid bucket timestamp' do
+        get "/api/v2/accounts/#{account.id}/reports/drilldown",
+            params: params.merge(bucket_timestamp: 'abc'),
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
+      it 'returns unprocessable entity for bucket timestamp outside the requested range' do
+        get "/api/v2/accounts/#{account.id}/reports/drilldown",
+            params: params.merge(bucket_timestamp: end_of_today.to_s),
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
+      it 'returns drilldown records for a partial first weekly bucket' do
+        range_start = Time.zone.local(2026, 5, 20, 12)
+        range_end = Time.zone.local(2026, 5, 27, 12)
+        week_start = range_start.beginning_of_week(:sunday)
+
+        get "/api/v2/accounts/#{account.id}/reports/drilldown",
+            params: params.merge(
+              since: range_start.to_i.to_s,
+              until: range_end.to_i.to_s,
+              bucket_timestamp: week_start.to_i.to_s,
+              group_by: 'week'
+            ),
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+      end
+
+      it 'returns unprocessable entity for unsupported drilldown type' do
+        get "/api/v2/accounts/#{account.id}/reports/drilldown",
+            params: params.merge(type: :unsupported),
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+    end
+
+    context 'with an hourly inbox traffic bucket' do
+      let(:bucket_start) { Time.utc(2026, 5, 20, 4, 30) }
+      let(:headers) { admin.create_new_auth_token }
+      let(:traffic_params) do
+        {
+          type: :inbox, id: inbox.id, group_by: 'hour', timezone_offset: 5.5, business_hours: false,
+          since: (bucket_start - 1.hour).to_i, until: (bucket_start + 2.hours).to_i
+        }
+      end
+
+      it 'returns only conversations created in the selected hour and inbox' do
+        conversation = create(:conversation, account: account, inbox: inbox, created_at: bucket_start)
+        create(:conversation, account: account, inbox: inbox, created_at: bucket_start + 1.hour)
+        create(:conversation, account: account, created_at: bucket_start)
+        query = traffic_params.merge(metric: 'conversations_count')
+
+        get "/api/v2/accounts/#{account.id}/reports", params: query, headers: headers
+        bucket = response.parsed_body.find { |point| point['timestamp'] == bucket_start.to_i }
+        expect(bucket['value']).to eq(1)
+
+        get "/api/v2/accounts/#{account.id}/reports/drilldown",
+            params: query.merge(bucket_timestamp: bucket['timestamp']), headers: headers
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body['meta']['total_count']).to eq(bucket['value'])
+        expect(response.parsed_body['payload'].map { |record| record['conversation']['id'] }).to eq([conversation.id])
+      end
+
+      it 'returns resolutions recorded in the selected hour even for conversations created earlier' do
+        conversation = create(:conversation, account: account, inbox: inbox, created_at: bucket_start - 1.day)
+        create(:reporting_event, account: account, inbox: inbox, conversation: conversation, name: :conversation_resolved, created_at: bucket_start)
+        create(:reporting_event, account: account, inbox: inbox, name: :conversation_resolved, created_at: bucket_start + 1.hour)
+        create(:reporting_event, account: account, name: :conversation_resolved, created_at: bucket_start)
+        query = traffic_params.merge(metric: 'resolutions_count')
+
+        get "/api/v2/accounts/#{account.id}/reports", params: query, headers: headers
+        bucket = response.parsed_body.find { |point| point['timestamp'] == bucket_start.to_i }
+        expect(bucket['value']).to eq(1)
+
+        get "/api/v2/accounts/#{account.id}/reports/drilldown",
+            params: query.merge(bucket_timestamp: bucket['timestamp']), headers: headers
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body['meta']['total_count']).to eq(bucket['value'])
+        expect(response.parsed_body['payload'].map { |record| record['conversation']['id'] }).to eq([conversation.id])
       end
     end
   end

@@ -5,6 +5,81 @@ RSpec.describe 'Enterprise Billing APIs', type: :request do
   let!(:admin) { create(:user, account: account, role: :administrator) }
   let!(:agent) { create(:user, account: account, role: :agent) }
 
+  describe 'GET /api/v1/accounts/{account.id}' do
+    it 'exposes Stripe as the default billing provider' do
+      get "/api/v1/accounts/#{account.id}",
+          headers: admin.create_new_auth_token,
+          as: :json
+
+      expect(response.parsed_body['billing_provider']).to eq('stripe')
+    end
+
+    it 'exposes the Shopify billing provider' do
+      shopify_account = create(:account, internal_attributes: { 'billing_provider' => 'shopify', 'signup_source' => 'shopify' })
+      shopify_admin = create(:user, account: shopify_account, role: :administrator)
+
+      get "/api/v1/accounts/#{shopify_account.id}",
+          headers: shopify_admin.create_new_auth_token,
+          as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['billing_provider']).to eq('shopify')
+    end
+  end
+
+  describe 'API token access' do
+    before do
+      allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+      account.disable_features!('api_and_webhooks')
+    end
+
+    it 'returns forbidden when API and webhook access is disabled for the account' do
+      get "/enterprise/api/v1/accounts/#{account.id}/limits",
+          headers: { api_access_token: admin.access_token.token },
+          as: :json
+
+      expect(response).to have_http_status(:forbidden)
+      expect(response.parsed_body['error']).to eq('API access is not enabled for this account')
+    end
+
+    it 'allows session-authenticated requests' do
+      get "/enterprise/api/v1/accounts/#{account.id}/limits",
+          headers: admin.create_new_auth_token,
+          as: :json
+
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
+  describe 'API token access when the account enforces MFA' do
+    before do
+      skip('Skipping since MFA is not configured in this environment') unless Chatwoot.encryption_configured?
+      allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+      account.enable_features!('api_and_webhooks')
+      account.update!(enforce_mfa: true)
+    end
+
+    it 'blocks api_access_token requests from non-enrolled users' do
+      get "/enterprise/api/v1/accounts/#{account.id}/limits",
+          headers: { api_access_token: admin.access_token.token },
+          as: :json
+
+      expect(response).to have_http_status(:forbidden)
+      expect(response.parsed_body['error_code']).to eq('mfa_enrollment_required')
+    end
+
+    it 'allows enrolled users' do
+      admin.enable_two_factor!
+      admin.update!(otp_required_for_login: true)
+
+      get "/enterprise/api/v1/accounts/#{account.id}/limits",
+          headers: { api_access_token: admin.access_token.token },
+          as: :json
+
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
   describe 'POST /enterprise/api/v1/accounts/{account.id}/subscription' do
     context 'when it is an unauthenticated user' do
       it 'returns unauthorized' do
@@ -53,6 +128,53 @@ RSpec.describe 'Enterprise Billing APIs', type: :request do
                  headers: admin.create_new_auth_token,
                  as: :json
           end.not_to have_enqueued_job(Enterprise::CreateStripeCustomerJob).with(account)
+        end
+
+        it 'rejects Stripe setup for a Shopify account before creating customer state' do
+          shopify_account = create(
+            :account,
+            internal_attributes: {
+              'billing_provider' => 'shopify',
+              'signup_source' => 'shopify'
+            }
+          )
+          shopify_admin = create(:user, account: shopify_account, role: :administrator)
+          shopify_account.enable_features!('shopify_integration')
+          create(:installation_config, name: 'ENABLE_SHOPIFY_INTEGRATION', value: true)
+
+          expect do
+            post "/enterprise/api/v1/accounts/#{shopify_account.id}/subscription",
+                 headers: shopify_admin.create_new_auth_token,
+                 as: :json
+          end.not_to have_enqueued_job(Enterprise::CreateStripeCustomerJob)
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response.parsed_body['error']).to eq(
+            'This billing action is not available for Shopify-billed accounts'
+          )
+          expect(shopify_account.reload.custom_attributes).not_to have_key('is_creating_customer')
+        end
+
+        it 'rejects Stripe checkout for a Shopify account with residual customer metadata' do
+          shopify_account = create(
+            :account,
+            internal_attributes: {
+              'billing_provider' => 'shopify',
+              'signup_source' => 'shopify'
+            },
+            custom_attributes: { 'stripe_customer_id' => 'cus_from_previous_billing' }
+          )
+          shopify_admin = create(:user, account: shopify_account, role: :administrator)
+          shopify_account.enable_features!('shopify_integration')
+          create(:installation_config, name: 'ENABLE_SHOPIFY_INTEGRATION', value: true)
+
+          expect(Enterprise::Billing::CreateSessionService).not_to receive(:new)
+
+          post "/enterprise/api/v1/accounts/#{shopify_account.id}/checkout",
+               headers: shopify_admin.create_new_auth_token,
+               as: :json
+
+          expect(response).to have_http_status(:unprocessable_entity)
         end
       end
     end
@@ -242,6 +364,39 @@ RSpec.describe 'Enterprise Billing APIs', type: :request do
           expect(JSON.parse(response.body)).to eq(expected_response)
         end
       end
+
+      context 'when the account is billed through Shopify' do
+        let(:account) do
+          create(
+            :account,
+            internal_attributes: { 'billing_provider' => 'shopify' },
+            custom_attributes: { 'plan_name' => nil }
+          )
+        end
+
+        it 'uses the Shopify catalog when resolving the provider default plan' do
+          create(
+            :installation_config,
+            name: 'CHATWOOT_SHOPIFY_PLANS',
+            value: [
+              {
+                'name' => 'Shopify Basic',
+                'handle' => 'shopify-basic',
+                'features' => [],
+                'limits' => { 'agents' => 5, 'inboxes' => 10 }
+              }
+            ],
+            locked: true
+          )
+
+          get "/enterprise/api/v1/accounts/#{account.id}/limits",
+              headers: admin.create_new_auth_token,
+              as: :json
+
+          expect(response).to have_http_status(:ok)
+          expect(response.parsed_body.dig('limits', 'agents', 'allowed')).to eq(0)
+        end
+      end
     end
   end
 
@@ -256,6 +411,14 @@ RSpec.describe 'Enterprise Billing APIs', type: :request do
                { 'name' => 'Hacker', 'product_id' => ['prod_hacker'], 'price_ids' => ['price_hacker'] },
                { 'name' => 'Business', 'product_id' => ['prod_business'], 'price_ids' => ['price_business'] }
              ])
+      create(:installation_config, name: 'CAPTAIN_TOPUP_OPTIONS', value: {
+               'usd' => [
+                 { 'credits' => 1000, 'amount' => 20.0 },
+                 { 'credits' => 2500, 'amount' => 50.0 },
+                 { 'credits' => 6000, 'amount' => 100.0 },
+                 { 'credits' => 12_000, 'amount' => 200.0 }
+               ]
+             })
     end
 
     it 'returns unauthorized for unauthenticated user' do
@@ -361,11 +524,7 @@ RSpec.describe 'Enterprise Billing APIs', type: :request do
           InstallationConfig.where(name: 'DEPLOYMENT_ENV').first_or_initialize.update!(value: 'cloud')
         end
 
-        it 'marks the account for deletion when action is delete' do
-          cancellation_service = instance_double(Enterprise::Billing::CancelCloudSubscriptionsService, perform: true)
-          allow(Enterprise::Billing::CancelCloudSubscriptionsService).to receive(:new).with(account: account)
-                                                                                      .and_return(cancellation_service)
-
+        it 'marks the account for deletion and queues the subscription cancellation' do
           post "/enterprise/api/v1/accounts/#{account.id}/toggle_deletion",
                headers: admin.create_new_auth_token,
                params: { action_type: 'delete' },
@@ -374,24 +533,7 @@ RSpec.describe 'Enterprise Billing APIs', type: :request do
           expect(response).to have_http_status(:ok)
           expect(account.reload.custom_attributes['marked_for_deletion_at']).to be_present
           expect(account.custom_attributes['marked_for_deletion_reason']).to eq('manual_deletion')
-          expect(Enterprise::Billing::CancelCloudSubscriptionsService).to have_received(:new).with(account: account)
-          expect(cancellation_service).to have_received(:perform)
-        end
-
-        it 'returns success even if stripe cancellation fails' do
-          cancellation_service = instance_double(Enterprise::Billing::CancelCloudSubscriptionsService)
-          allow(Enterprise::Billing::CancelCloudSubscriptionsService).to receive(:new).with(account: account)
-                                                                                      .and_return(cancellation_service)
-          allow(cancellation_service).to receive(:perform).and_raise(Stripe::APIError.new('stripe unavailable'))
-
-          post "/enterprise/api/v1/accounts/#{account.id}/toggle_deletion",
-               headers: admin.create_new_auth_token,
-               params: { action_type: 'delete' },
-               as: :json
-
-          expect(response).to have_http_status(:ok)
-          expect(account.reload.custom_attributes['marked_for_deletion_at']).to be_present
-          expect(account.custom_attributes['marked_for_deletion_reason']).to eq('manual_deletion')
+          expect(Enterprise::CancelCloudSubscriptionsJob).to have_been_enqueued.with(account)
         end
 
         it 'unmarks the account for deletion when action is undelete' do
@@ -432,6 +574,110 @@ RSpec.describe 'Enterprise Billing APIs', type: :request do
           expect(JSON.parse(response.body)['error']).to include('Invalid action_type')
         end
       end
+    end
+  end
+
+  describe 'GET /enterprise/api/v1/accounts/{account.id}/legal_compliance' do
+    let(:path) { "/enterprise/api/v1/accounts/#{account.id}/legal_compliance" }
+    let(:dpa_signing_url) { 'https://app.hellosign.com/s/example' }
+
+    before do
+      InstallationConfig.where(name: 'CHATWOOT_DPA_SIGNING_URL').delete_all
+      InstallationConfig.create!(name: 'CHATWOOT_DPA_SIGNING_URL', value: dpa_signing_url)
+    end
+
+    it 'returns unauthorized for unauthenticated users' do
+      get path, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    context 'when on Chatwoot Cloud' do
+      before { allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true) }
+
+      it 'returns the DPA signing URL to administrators' do
+        get path, headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body).to eq('dpa_signing_url' => dpa_signing_url, 'billing_help' => nil)
+      end
+
+      it 'returns unauthorized for agents' do
+        get path, headers: agent.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+
+      it 'returns a nil DPA signing URL when none is configured' do
+        InstallationConfig.where(name: 'CHATWOOT_DPA_SIGNING_URL').delete_all
+
+        get path, headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['dpa_signing_url']).to be_nil
+      end
+
+      context 'with billing help configured' do
+        let(:content) { { 'en' => '**Jane Doe** is your point of contact.', 'pt_BR' => '**Jane Doe** é seu ponto de contato.' } }
+
+        before do
+          InstallationConfig.where(name: 'BILLING_HELP').delete_all
+          InstallationConfig.create!(name: 'BILLING_HELP', value: content.to_json)
+        end
+
+        it 'returns the content in the user locale' do
+          account.update!(locale: 'en', custom_attributes: { 'billing_help_enabled' => true })
+          admin.update!(ui_settings: { 'locale' => 'pt_BR' })
+
+          get path, headers: admin.create_new_auth_token, as: :json
+
+          expect(response.parsed_body['billing_help']).to eq(content['pt_BR'])
+        end
+
+        it 'uses English when the user has no locale, even when the account locale has content' do
+          account.update!(locale: 'pt_BR', custom_attributes: { 'billing_help_enabled' => true })
+
+          get path, headers: admin.create_new_auth_token, as: :json
+
+          expect(response.parsed_body['billing_help']).to eq(content['en'])
+        end
+
+        { 'missing' => nil, 'empty' => '', 'whitespace-only' => " \t\n" }.each do |state, translation|
+          it "falls back to English when the user locale content is #{state}" do
+            account.update!(locale: 'pt_BR', custom_attributes: { 'billing_help_enabled' => true })
+            admin.update!(ui_settings: { 'locale' => 'fr' })
+            InstallationConfig.find_by!(name: 'BILLING_HELP').update!(value: content.merge('fr' => translation).compact.to_json)
+
+            get path, headers: admin.create_new_auth_token, as: :json
+
+            expect(response.parsed_body['billing_help']).to eq(content['en'])
+          end
+
+          it "returns no help when the user locale has no content and the English content is #{state}" do
+            account.update!(locale: 'pt_BR', custom_attributes: { 'billing_help_enabled' => true })
+            admin.update!(ui_settings: { 'locale' => 'fr' })
+            InstallationConfig.find_by!(name: 'BILLING_HELP').update!(value: content.merge('en' => translation).compact.to_json)
+
+            get path, headers: admin.create_new_auth_token, as: :json
+
+            expect(response.parsed_body).to eq('billing_help' => nil, 'dpa_signing_url' => dpa_signing_url)
+          end
+        end
+
+        it 'does not return billing help when the account does not have one enabled' do
+          get path, headers: admin.create_new_auth_token, as: :json
+
+          expect(response.parsed_body['billing_help']).to be_nil
+        end
+      end
+    end
+
+    it 'returns not found on self-hosted installations' do
+      allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(false)
+
+      get path, headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:not_found)
     end
   end
 end

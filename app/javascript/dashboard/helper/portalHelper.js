@@ -53,6 +53,25 @@ export const buildPortalArticleURL = (
   return `${portalURL}/articles/${articleSlug}`;
 };
 
+const buildFooterLinks = links =>
+  links
+    .map(({ label, url }) => ({ label: label.trim(), url: url.trim() }))
+    .filter(({ label, url }) => label || url);
+
+export const buildFooterColumns = columns =>
+  columns
+    .map(({ name, links }) => ({
+      name: (name || '').trim(),
+      links: buildFooterLinks(links),
+    }))
+    .filter(({ name, links }) => name || links.length);
+
+// Same rule as the server (PortalConfigSchema), so the form accepts what the API accepts.
+export const isFooterLinkUrlValid = url => /^https?:\/\/[^\s/?#]\S*$/.test(url);
+
+export const isFooterLinkValid = ({ label, url }) =>
+  Boolean(label) && isFooterLinkUrlValid(url);
+
 export const getArticleStatus = status => {
   switch (status) {
     case 'draft':
@@ -127,10 +146,6 @@ export const ARTICLE_TABS_OPTIONS = [
     value: 'all',
   },
   {
-    key: 'MINE',
-    value: 'mine',
-  },
-  {
     key: 'DRAFT',
     value: 'draft',
   },
@@ -166,6 +181,13 @@ export const LOCALE_MENU_ITEMS = {
     value: 'customize-content',
     icon: 'i-lucide-pencil',
   },
+  selectPopularContent: {
+    label:
+      'HELP_CENTER.LOCALES_PAGE.LOCALE_CARD.DROPDOWN_MENU.SELECT_POPULAR_CONTENT',
+    action: 'select-popular-content',
+    value: 'select-popular-content',
+    icon: 'i-lucide-sparkles',
+  },
   delete: {
     label: 'HELP_CENTER.LOCALES_PAGE.LOCALE_CARD.DROPDOWN_MENU.DELETE',
     action: 'delete',
@@ -185,6 +207,7 @@ export const buildLocaleMenuItems = ({ isDefault, isDraft }) => {
         LOCALE_MENU_ITEMS.moveToDraft,
       ]),
       LOCALE_MENU_ITEMS.customizeContent,
+      LOCALE_MENU_ITEMS.selectPopularContent,
       ...disableLocaleMenuItems([LOCALE_MENU_ITEMS.delete]),
     ];
   }
@@ -193,6 +216,7 @@ export const buildLocaleMenuItems = ({ isDefault, isDraft }) => {
     return [
       LOCALE_MENU_ITEMS.publishLocale,
       LOCALE_MENU_ITEMS.customizeContent,
+      LOCALE_MENU_ITEMS.selectPopularContent,
       LOCALE_MENU_ITEMS.delete,
     ];
   }
@@ -201,6 +225,7 @@ export const buildLocaleMenuItems = ({ isDefault, isDraft }) => {
     LOCALE_MENU_ITEMS.makeDefault,
     LOCALE_MENU_ITEMS.moveToDraft,
     LOCALE_MENU_ITEMS.customizeContent,
+    LOCALE_MENU_ITEMS.selectPopularContent,
     LOCALE_MENU_ITEMS.delete,
   ];
 };

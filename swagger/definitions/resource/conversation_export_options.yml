@@ -1,0 +1,104 @@
+type: object
+additionalProperties: false
+required: [data_type]
+properties:
+  data_type:
+    type: string
+    enum: [conversations]
+  columns:
+    type: array
+    minItems: 1
+    uniqueItems: true
+    description: Ordered columns. The first must be conversation_display_id. Captain and SLA fields require the corresponding account feature.
+    items:
+      type: string
+      enum:
+        - conversation_display_id
+        - created_at
+        - last_activity_at
+        - last_resolved_at
+        - inbox_name
+        - team_name
+        - assignee_name
+        - contact_name
+        - status
+        - priority
+        - labels
+        - contact_id
+        - channel
+        - contact_phone_number
+        - contact_email
+        - contact_country
+        - first_reply_at
+        - first_response_time_seconds
+        - resolution_time_seconds
+        - avg_next_response_time_seconds
+        - last_captain_handoff_at
+        - sla_policy_name
+        - sla_status
+  include_message_history:
+    type: boolean
+    default: false
+  filters:
+    type: object
+    additionalProperties: false
+    description: Combine fields with AND, choices inside a field with OR. Use none for an unset optional choice. Creation date bounds are UTC.
+    properties:
+      created_at:
+        type: object
+        minProperties: 1
+        additionalProperties: false
+        properties:
+          gte:
+            type: string
+            format: date-time
+            pattern: 'Z$'
+          lt:
+            type: string
+            format: date-time
+            pattern: 'Z$'
+      inbox_ids:
+        type: array
+        minItems: 1
+        items:
+          type: integer
+          minimum: 1
+      assignee_ids:
+        type: array
+        minItems: 1
+        items:
+          oneOf:
+            - type: integer
+              minimum: 1
+            - type: string
+              enum: [none]
+      team_ids:
+        type: array
+        minItems: 1
+        items:
+          oneOf:
+            - type: integer
+              minimum: 1
+            - type: string
+              enum: [none]
+      label_ids:
+        type: array
+        minItems: 1
+        items:
+          oneOf:
+            - type: integer
+              minimum: 1
+            - type: string
+              enum: [none]
+      statuses:
+        type: array
+        minItems: 1
+        items:
+          type: string
+          enum: [open, resolved, pending, snoozed]
+      priorities:
+        type: array
+        minItems: 1
+        items:
+          type: string
+          enum: [urgent, high, medium, low, none]

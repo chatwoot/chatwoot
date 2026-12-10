@@ -13,6 +13,37 @@ vi.mock('shared/helpers/mitt', () => ({
 import { emitter } from 'shared/helpers/mitt';
 
 describe('#mutations', () => {
+  it('preserves the latest public time across message events, conversation updates and page refreshes', () => {
+    const state = {
+      allConversations: [{ id: 1, messages: [], updated_at: 10 }],
+      selectedChatId: null,
+    };
+    const message = {
+      id: 9,
+      conversation_id: 1,
+      created_at: 20,
+      conversation: { last_message_at: 20.5 },
+    };
+    mutations[types.ADD_MESSAGE](state, message);
+    expect(state.allConversations[0].last_message_at).toBe(20.5);
+    mutations[types.ADD_MESSAGE](state, {
+      ...message,
+      id: 10,
+      private: true,
+      conversation: { last_message_at: 15 },
+    });
+    mutations[types.UPDATE_CONVERSATION](state, {
+      id: 1,
+      updated_at: 30,
+      last_message_at: null,
+    });
+    mutations[types.SET_ALL_CONVERSATION](state, [
+      { id: 1, last_message_at: 18 },
+    ]);
+    mutations[types.REPLACE_CONVERSATION_LIST](state, [{ id: 1 }]);
+    expect(state.allConversations[0].last_message_at).toBe(20.5);
+  });
+
   describe('#EMPTY_ALL_CONVERSATION', () => {
     it('empty conversations', () => {
       const state = { allConversations: [{ id: 1 }], selectedChatId: 1 };
@@ -61,6 +92,25 @@ describe('#mutations', () => {
       ]);
     });
   });
+  describe('#SET_CONVERSATION_PARTICIPANT_IDS', () => {
+    it('replaces the participant ids of the conversation', () => {
+      const state = {
+        allConversations: [
+          { id: 1, meta: { assignee: { id: 2 }, participant_ids: [1, 3] } },
+          { id: 2, meta: { participant_ids: [1] } },
+        ],
+      };
+      mutations[types.SET_CONVERSATION_PARTICIPANT_IDS](state, {
+        conversationId: 1,
+        participantIds: [3],
+      });
+      expect(state.allConversations).toEqual([
+        { id: 1, meta: { assignee: { id: 2 }, participant_ids: [3] } },
+        { id: 2, meta: { participant_ids: [1] } },
+      ]);
+    });
+  });
+
   describe('#UPDATE_CONVERSATION_LAST_ACTIVITY', () => {
     it('update conversation last activity', () => {
       const state = { allConversations: [{ id: 1, meta: {} }] };
@@ -298,7 +348,7 @@ describe('#mutations', () => {
       expect(state.allConversations).toEqual(data);
     });
 
-    it('set all conversation in reconnect if selected chat id and conversation id is the same', () => {
+    it('updates the selected conversation on reconnect without emitting a scroll event', () => {
       const state = {
         allConversations: [{ id: 1, status: 'open' }],
         selectedChatId: 1,
@@ -306,6 +356,7 @@ describe('#mutations', () => {
       const data = [{ id: 1, name: 'test', status: 'resolved' }];
       mutations[types.SET_ALL_CONVERSATION](state, data);
       expect(state.allConversations).toEqual(data);
+      expect(emitter.emit).not.toHaveBeenCalled();
     });
 
     it('set all conversation in reconnect if selected chat id and conversation id is the same then do not update messages, attachments, dataFetched, allMessagesLoaded', () => {
@@ -652,6 +703,34 @@ describe('#mutations', () => {
   });
 
   describe('#SET_PREVIOUS_CONVERSATIONS', () => {
+    it('merges overlapping history once while preserving newer realtime message data', () => {
+      const realtimeMessage = {
+        id: 2,
+        content: 'Updated content',
+        status: 'read',
+      };
+      const state = {
+        allConversations: [{ id: 1, messages: [realtimeMessage, { id: 3 }] }],
+      };
+      const payload = {
+        id: 1,
+        data: [
+          { id: 1 },
+          { id: 1 },
+          { id: 2, content: 'Old content', status: 'sent' },
+        ],
+      };
+
+      mutations[types.SET_PREVIOUS_CONVERSATIONS](state, payload);
+      mutations[types.SET_PREVIOUS_CONVERSATIONS](state, payload);
+
+      expect(state.allConversations[0].messages).toEqual([
+        { id: 1 },
+        realtimeMessage,
+        { id: 3 },
+      ]);
+    });
+
     it('should prepend messages to conversation messages array', () => {
       const state = {
         allConversations: [{ id: 1, messages: [{ id: 'msg2' }] }],
@@ -712,9 +791,53 @@ describe('#mutations', () => {
       mutations[types.ASSIGN_AGENT](state, {
         conversationId: 1,
         assignee,
+        assigneeType: 'AgentBot',
       });
       expect(state.allConversations[0].meta.assignee).toEqual(assignee);
+      expect(state.allConversations[0].meta.assignee_type).toEqual('AgentBot');
       expect(state.allConversations[1].meta.assignee).toBeUndefined();
+    });
+
+    it('should update assignee type when provided', () => {
+      const assignee = { id: 1, name: 'Agent' };
+      const state = {
+        allConversations: [{ id: 1, meta: { assignee_type: 'AgentBot' } }],
+      };
+
+      mutations[types.ASSIGN_AGENT](state, {
+        conversationId: 1,
+        assignee,
+        assigneeType: 'User',
+      });
+
+      expect(state.allConversations[0].meta.assignee_type).toEqual('User');
+    });
+
+    it('should infer user assignee type when assignee type is omitted', () => {
+      const assignee = { id: 1, name: 'Agent' };
+      const state = {
+        allConversations: [{ id: 1, meta: { assignee_type: 'AgentBot' } }],
+      };
+
+      mutations[types.ASSIGN_AGENT](state, {
+        conversationId: 1,
+        assignee,
+      });
+
+      expect(state.allConversations[0].meta.assignee_type).toEqual('User');
+    });
+
+    it('should clear assignee type when assignee type and assignee are omitted', () => {
+      const state = {
+        allConversations: [{ id: 1, meta: { assignee_type: 'AgentBot' } }],
+      };
+
+      mutations[types.ASSIGN_AGENT](state, {
+        conversationId: 1,
+        assignee: null,
+      });
+
+      expect(state.allConversations[0].meta.assignee_type).toBeNull();
     });
   });
 

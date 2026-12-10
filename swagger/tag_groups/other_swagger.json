@@ -82,6 +82,15 @@
       },
       "canned_response": {
         "type": "object",
+        "required": [
+          "id",
+          "account_id",
+          "short_code",
+          "content",
+          "created_at",
+          "updated_at",
+          "files"
+        ],
         "properties": {
           "id": {
             "type": "integer",
@@ -106,6 +115,42 @@
           "updated_at": {
             "type": "string",
             "description": "The date and time when the canned response was updated"
+          },
+          "files": {
+            "type": "array",
+            "description": "Files attached to the canned response",
+            "items": {
+              "type": "object",
+              "required": [
+                "signed_id",
+                "filename",
+                "content_type",
+                "byte_size",
+                "file_url"
+              ],
+              "properties": {
+                "signed_id": {
+                  "type": "string",
+                  "description": "Signed id of the file"
+                },
+                "filename": {
+                  "type": "string",
+                  "description": "Name of the file"
+                },
+                "content_type": {
+                  "type": "string",
+                  "description": "MIME type of the file"
+                },
+                "byte_size": {
+                  "type": "integer",
+                  "description": "Size of the file in bytes"
+                },
+                "file_url": {
+                  "type": "string",
+                  "description": "URL to access the file"
+                }
+              }
+            }
           }
         }
       },
@@ -733,6 +778,13 @@
             ],
             "description": "The last non activity message"
           },
+          "last_message_at": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Unix timestamp of the most recent public, non-activity message."
+          },
           "last_activity_at": {
             "type": "number",
             "description": "The last activity at of the conversation"
@@ -1139,8 +1191,74 @@
             "description": "The name of the inbox"
           },
           "website_url": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "Website URL"
+          },
+          "page_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Facebook Page ID associated with the inbox"
+          },
+          "instagram_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Instagram account ID associated with the inbox"
+          },
+          "business_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "TikTok business ID associated with the inbox"
+          },
+          "provider_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Provider username or page name associated with the social inbox"
+          },
+          "profile_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "X profile ID associated with the inbox"
+          },
+          "line_channel_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "LINE channel ID associated with the inbox"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Email address associated with the inbox"
+          },
+          "bot_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Telegram bot name associated with the inbox"
+          },
+          "inbox_identifier": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Public identifier associated with an API inbox"
           },
           "channel_type": {
             "type": "string",
@@ -1151,11 +1269,17 @@
             "description": "The avatar image of the inbox"
           },
           "widget_color": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "Widget Color used for customization of the widget"
           },
           "website_token": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "Website Token"
           },
           "enable_auto_assignment": {
@@ -1163,7 +1287,10 @@
             "description": "The flag which shows whether Auto Assignment is enabled or not"
           },
           "web_widget_script": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "Script used to load the website widget"
           },
           "welcome_title": {
@@ -1297,8 +1424,18 @@
             ],
             "description": "Business name associated with the inbox"
           },
+          "branded_email_layout": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Liquid HTML layout for branded email replies. Available to administrators for Email inbox show/update responses."
+          },
           "hmac_mandatory": {
-            "type": "boolean",
+            "type": [
+              "boolean",
+              "null"
+            ],
             "description": "Whether HMAC verification is mandatory"
           },
           "selected_feature_flags": {
@@ -1312,7 +1449,10 @@
             }
           },
           "reply_time": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "Expected reply time"
           },
           "messaging_service_sid": {
@@ -1339,6 +1479,19 @@
               "null"
             ],
             "description": "Provider of the channel"
+          }
+        }
+      },
+      "branded_email_layout": {
+        "type": "object",
+        "properties": {
+          "branded_email_layout": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Account-scoped Liquid HTML layout for branded email replies.",
+            "example": "<html><body>{{ content_for_layout }}</body></html>"
           }
         }
       },
@@ -1505,7 +1658,10 @@
                 "message_updated",
                 "webwidget_triggered",
                 "conversation_typing_on",
-                "conversation_typing_off"
+                "conversation_typing_off",
+                "article_created",
+                "article_updated",
+                "article_deleted"
               ]
             },
             "description": "The list of subscribed events"
@@ -1749,6 +1905,14 @@
             "type": "boolean",
             "description": "If this setting is turned on, the system would automatically assign the conversation to an agent in the team while assigning the conversation to a team"
           },
+          "icon": {
+            "type": "string",
+            "description": "An emoji or icon shown next to the team"
+          },
+          "icon_color": {
+            "type": "string",
+            "description": "The color used for the team icon"
+          },
           "account_id": {
             "type": "number",
             "description": "The ID of the account with the team is a part of"
@@ -1869,8 +2033,11 @@
             "description": "The type of the audited object (e.g., Conversation, Contact, User)"
           },
           "auditable": {
-            "type": "object",
-            "description": "The audited object data"
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "The audited object data. Null for message deletion entries, which are served without the message payload."
           },
           "associated_id": {
             "type": "integer",
@@ -1929,7 +2096,14 @@
               "string",
               "null"
             ],
-            "description": "IP address from which the action was performed"
+            "description": "IP address from which the action was performed. Masked to the network portion (for example 203.0.113.x) unless the account has the audit_log_ip_address feature enabled, in which case the full address is returned."
+          },
+          "location": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "City and country resolved from remote_address, present only when the account has the ip_lookup feature enabled and the address has been resolved. Omitted when the account returns full IP addresses."
           }
         }
       },
@@ -2709,6 +2883,14 @@
             "type": "string",
             "description": "Short Code for quick access of the canned response",
             "example": "welcome"
+          },
+          "files": {
+            "type": "array",
+            "description": "Signed ids of the uploaded files to attach, up to 15. The list replaces the files already attached; send an empty list to remove them all, or leave it out to keep them.",
+            "maxItems": 15,
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -3102,8 +3284,39 @@
           },
           "content_attributes": {
             "type": "object",
-            "description": "Attributes based on the content type",
-            "example": {}
+            "description": "Attributes based on the content type. For `input_select`, provide an `items` array with\n`title`, `value`, and optional `description`. WhatsApp list messages use `description`\nas the row subtitle when present.\n\nFor replies, set `in_reply_to` to a Chatwoot message ID in this conversation,\nor `in_reply_to_external_id` to its `source_id`.\n",
+            "example": {
+              "items": [
+                {
+                  "title": "Option 1",
+                  "value": "option_1",
+                  "description": "Optional WhatsApp list row subtitle"
+                }
+              ]
+            }
+          },
+          "source_id": {
+            "type": "string",
+            "description": "External message ID, returned as `source_id`. Use it with\n`content_attributes.in_reply_to_external_id` to reference this message in a reply.\n",
+            "example": "external-message-123"
+          },
+          "sender_type": {
+            "type": "string",
+            "enum": [
+              "AgentBot"
+            ],
+            "description": "Use `AgentBot` with `sender_id` to send an outgoing message as that bot.\n",
+            "example": "AgentBot"
+          },
+          "sender_id": {
+            "type": "integer",
+            "description": "Agent bot ID when `sender_type` is `AgentBot`.",
+            "example": 1
+          },
+          "echo_id": {
+            "type": "string",
+            "description": "Client-generated ID returned in the response and real-time event to match an optimistic message.\n",
+            "example": "client-message-123"
           },
           "campaign_id": {
             "type": "integer",
@@ -3141,6 +3354,15 @@
                 "type": "string",
                 "description": "Language code of the template (BCP 47 format)",
                 "example": "en_US"
+              },
+              "content_mode": {
+                "type": "string",
+                "enum": [
+                  "raw_template",
+                  "rendered"
+                ],
+                "default": "rendered",
+                "description": "Format of the top-level `content` field. Existing clients may send rendered\ncontent or omit this field. Set this to `raw_template` only when `content`\ncontains the original template body placeholders.\n"
               },
               "processed_params": {
                 "type": "object",
@@ -3245,6 +3467,13 @@
             "type": "object",
             "description": "CSAT survey configuration.",
             "properties": {
+              "response_window_days": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 14,
+                "description": "Number of elapsed days after the survey is sent during which responses and changes are accepted. Applies to outstanding surveys too.",
+                "example": 1
+              },
               "display_type": {
                 "type": "string",
                 "description": "Display style for the CSAT survey.",
@@ -3415,6 +3644,13 @@
             "type": "object",
             "description": "CSAT survey configuration.",
             "properties": {
+              "response_window_days": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 14,
+                "description": "Number of elapsed days after the survey is sent during which responses and changes are accepted. Applies to outstanding surveys too.",
+                "example": 1
+              },
               "display_type": {
                 "type": "string",
                 "description": "Display style for the CSAT survey.",
@@ -3509,6 +3745,15 @@
             "description": "Business name for outbound email replies.\n\nAvailable for: `Website` `Email`\n",
             "example": "My Business"
           },
+          "branded_email_layout": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 262144,
+            "description": "Liquid HTML layout for outbound email replies. Must include `{{ content_for_layout }}` and be 262,144 characters or shorter.\n\nAvailable for: `Email`\n",
+            "example": "<html><body>{{ content_for_layout }}</body></html>"
+          },
           "channel": {
             "anyOf": [
               {
@@ -3533,6 +3778,20 @@
                 "$ref": "#/components/schemas/inbox_update_sms_channel_payload"
               }
             ]
+          }
+        }
+      },
+      "account_branded_email_layout_payload": {
+        "type": "object",
+        "properties": {
+          "branded_email_layout": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 262144,
+            "description": "Account-scoped Liquid HTML layout for branded email replies. Maximum length is 262,144 characters. Blank or null removes the account override.",
+            "example": "<html><body>{{ content_for_layout }}</body></html>"
           }
         }
       },
@@ -3883,7 +4142,8 @@
                 "required": [
                   "api_key",
                   "phone_number_id",
-                  "business_account_id"
+                  "business_account_id",
+                  "app_secret"
                 ],
                 "properties": {
                   "api_key": {
@@ -3900,12 +4160,18 @@
                     "type": "string",
                     "description": "Business account ID for WhatsApp Cloud",
                     "example": "your-business-account-id"
+                  },
+                  "app_secret": {
+                    "type": "string",
+                    "description": "App secret of your Meta app, from App settings > Basic. Used to verify incoming webhook signatures.",
+                    "example": "your-app-secret"
                   }
                 },
                 "example": {
                   "api_key": "your-api-key",
                   "phone_number_id": "your-phone-number-id",
-                  "business_account_id": "your-business-account-id"
+                  "business_account_id": "your-business-account-id",
+                  "app_secret": "your-app-secret"
                 }
               }
             }
@@ -3967,7 +4233,8 @@
         "title": "SMS channel",
         "required": [
           "type",
-          "phone_number"
+          "phone_number",
+          "provider_config"
         ],
         "properties": {
           "type": {
@@ -3984,10 +4251,38 @@
           },
           "provider_config": {
             "type": "object",
-            "description": "Provider-specific SMS configuration",
+            "description": "Bandwidth OAuth configuration. New SMS inboxes require client credentials.",
+            "required": [
+              "account_id",
+              "application_id",
+              "client_id",
+              "client_secret"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "account_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "application_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "client_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "client_secret": {
+                "type": "string",
+                "minLength": 1,
+                "writeOnly": true
+              }
+            },
             "example": {
               "account_id": "your-account-id",
-              "application_id": "your-application-id"
+              "application_id": "your-application-id",
+              "client_id": "your-client-id",
+              "client_secret": "your-client-secret"
             }
           }
         }
@@ -4265,7 +4560,7 @@
           },
           "provider_config": {
             "type": "object",
-            "description": "WhatsApp provider configuration. Cloud channels use `api_key`, `phone_number_id`, and `business_account_id`; legacy 360dialog channels use `api_key`.",
+            "description": "WhatsApp provider configuration. Cloud channels use `api_key`, `phone_number_id`, `business_account_id`, and `app_secret`; legacy 360dialog channels use `api_key`.",
             "properties": {
               "api_key": {
                 "type": "string",
@@ -4281,12 +4576,18 @@
                 "type": "string",
                 "description": "Business account ID for WhatsApp Cloud",
                 "example": "your-business-account-id"
+              },
+              "app_secret": {
+                "type": "string",
+                "description": "App secret of your Meta app, used to verify incoming webhook signatures. Required for manually configured Cloud channels that already have one, when moving an embedded signup channel to manual setup, and when switching a channel to `whatsapp_cloud`. It cannot be removed once set.",
+                "example": "your-app-secret"
               }
             },
             "example": {
               "api_key": "your-api-key",
               "phone_number_id": "your-phone-number-id",
-              "business_account_id": "your-business-account-id"
+              "business_account_id": "your-business-account-id",
+              "app_secret": "your-app-secret"
             }
           }
         }
@@ -4329,6 +4630,16 @@
             "type": "boolean",
             "description": "If this setting is turned on, the system would automatically assign the conversation to an agent in the team while assigning the conversation to a team",
             "example": true
+          },
+          "icon": {
+            "type": "string",
+            "description": "An emoji or icon shown next to the team",
+            "example": "🚀"
+          },
+          "icon_color": {
+            "type": "string",
+            "description": "The color used for the team icon",
+            "example": "#6C5CE7"
           }
         }
       },
@@ -4408,7 +4719,10 @@
                 "contact_updated",
                 "webwidget_triggered",
                 "conversation_typing_on",
-                "conversation_typing_off"
+                "conversation_typing_off",
+                "article_created",
+                "article_updated",
+                "article_deleted"
               ]
             },
             "description": "The events you want to subscribe to.",
@@ -4925,6 +5239,13 @@
                     "hmac_verified": {
                       "type": "boolean",
                       "description": "Whether the hmac is verified"
+                    },
+                    "participant_ids": {
+                      "type": "array",
+                      "description": "IDs of the users participating in the conversation",
+                      "items": {
+                        "type": "number"
+                      }
                     }
                   }
                 }
@@ -5068,6 +5389,13 @@
                             "hmac_verified": {
                               "type": "boolean",
                               "description": "Whether the hmac is verified"
+                            },
+                            "participant_ids": {
+                              "type": "array",
+                              "description": "IDs of the users participating in the conversation",
+                              "items": {
+                                "type": "number"
+                              }
                             }
                           }
                         }
@@ -5167,6 +5495,13 @@
                   "hmac_verified": {
                     "type": "boolean",
                     "description": "Whether the hmac is verified"
+                  },
+                  "participant_ids": {
+                    "type": "array",
+                    "description": "IDs of the users participating in the conversation",
+                    "items": {
+                      "type": "number"
+                    }
                   }
                 }
               }
@@ -6435,6 +6770,13 @@
                         "hmac_verified": {
                           "type": "boolean",
                           "description": "Whether the hmac is verified"
+                        },
+                        "participant_ids": {
+                          "type": "array",
+                          "description": "IDs of the users participating in the conversation",
+                          "items": {
+                            "type": "number"
+                          }
                         }
                       }
                     }
@@ -6557,6 +6899,780 @@
             "description": "List of reporting events"
           }
         }
+      },
+      "campaign": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Account-scoped campaign ID. Use this value in campaign API paths."
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "account_id": {
+            "type": "integer"
+          },
+          "inbox": {
+            "$ref": "#/components/schemas/inbox"
+          },
+          "sender": {
+            "type": "object",
+            "description": "Sender details, or an empty object when no sender is assigned.",
+            "additionalProperties": true
+          },
+          "message": {
+            "type": "string"
+          },
+          "template_params": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": true
+          },
+          "campaign_status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "processing",
+              "completed"
+            ]
+          },
+          "campaign_type": {
+            "type": "string",
+            "enum": [
+              "ongoing",
+              "one_off"
+            ],
+            "description": "Derived from the inbox type; website campaigns are ongoing and supported messaging campaigns are one-off."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "scheduled_at": {
+            "type": "integer",
+            "description": "Scheduled time in Unix seconds. Only present for one-off campaigns."
+          },
+          "started_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Start time in Unix seconds. Only present for one-off campaigns."
+          },
+          "completed_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Completion time in Unix seconds. Only present for one-off campaigns."
+          },
+          "audience": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Audience for a one-off campaign. Only present for one-off campaigns.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "trigger_rules": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "trigger_only_during_business_hours": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "campaign_fields": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Campaign title."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Internal description of the campaign."
+          },
+          "inbox_id": {
+            "type": "integer",
+            "description": "ID of an inbox in this account. Supported inbox types are Website, Twilio SMS, SMS, and WhatsApp."
+          },
+          "sender_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "ID of a user in this account to use as the campaign sender."
+          },
+          "message": {
+            "type": "string",
+            "description": "Campaign message content."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether an ongoing website campaign is enabled. This does not cancel a scheduled one-off campaign."
+          },
+          "scheduled_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Scheduled time for a one-off campaign, as an ISO 8601 timestamp with timezone. Defaults to the current time when omitted; website campaigns ignore this field. Responses return Unix seconds instead.",
+            "example": "2027-01-15T10:00:00Z"
+          },
+          "audience": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Required when creating a one-off SMS or WhatsApp campaign. Provide at least one label from this account. Contacts matching any selected label are included. When updating, omit this field to retain the existing audience.",
+            "items": {
+              "type": "object",
+              "required": [
+                "type",
+                "id"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "Label"
+                  ]
+                },
+                "id": {
+                  "type": "integer",
+                  "description": "ID of a label in this account."
+                }
+              }
+            }
+          },
+          "trigger_rules": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Website campaign trigger rules. Defaults to an empty object and can be omitted for a one-off campaign.",
+            "example": {
+              "url": "https://example.com/pricing",
+              "time_on_page": 10
+            }
+          },
+          "trigger_only_during_business_hours": {
+            "type": "boolean",
+            "description": "Restrict an ongoing website campaign to inbox business hours."
+          },
+          "template_params": {
+            "$ref": "#/components/schemas/campaign_whatsapp_template_params"
+          }
+        }
+      },
+      "campaign_create_payload": {
+        "type": "object",
+        "required": [
+          "campaign"
+        ],
+        "properties": {
+          "campaign": {
+            "description": "Choose the variant matching the inbox referenced by inbox_id. The channel type is stored on the inbox and cannot be inferred from this request by a schema validator. These variants describe the inputs needed for delivery; creation can accept incomplete inputs without guaranteeing that the campaign will send.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/campaign_fields"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "title",
+                  "inbox_id",
+                  "message"
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "title": "Website campaign",
+                    "description": "For a Website inbox, supply URL trigger rules. An audience is not required.",
+                    "type": "object",
+                    "required": [
+                      "trigger_rules"
+                    ],
+                    "properties": {
+                      "trigger_rules": {
+                        "type": "object",
+                        "required": [
+                          "url"
+                        ],
+                        "properties": {
+                          "url": {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "title": "SMS campaign",
+                    "description": "For an SMS or Twilio SMS inbox, supply at least one audience label.",
+                    "type": "object",
+                    "required": [
+                      "audience"
+                    ]
+                  },
+                  {
+                    "title": "WhatsApp campaign",
+                    "description": "For a WhatsApp Cloud inbox with campaigns enabled, supply audience labels and template parameters.",
+                    "type": "object",
+                    "required": [
+                      "audience",
+                      "template_params"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "campaign_update_payload": {
+        "type": "object",
+        "required": [
+          "campaign"
+        ],
+        "properties": {
+          "campaign": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/campaign_fields"
+              }
+            ]
+          }
+        }
+      },
+      "campaign_whatsapp_template_params": {
+        "type": "object",
+        "required": [
+          "name",
+          "language"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Name of the approved template in the selected inbox's message_templates."
+          },
+          "language": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Language code matching that template in the selected inbox.",
+            "example": "en"
+          },
+          "namespace": {
+            "type": "string",
+            "description": "Template namespace, when present in the selected template."
+          },
+          "category": {
+            "type": "string",
+            "description": "Category of the selected template."
+          },
+          "processed_params": {
+            "type": "object",
+            "description": "Values for the selected template's variables, grouped by component. Supply all parameters needed by that template. May be omitted for a template without variables. Body keys use positional numbers or the template's named parameters. Liquid expressions such as {{ contact.name }} are rendered separately for each recipient.",
+            "properties": {
+              "body": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "header": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Text parameter values or media_url, media_type, and optional media_name for a media header."
+              },
+              "footer": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "buttons": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "example": {
+              "body": {
+                "1": "{{ contact.name }}"
+              }
+            }
+          }
+        }
+      },
+      "data_export": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "data_type",
+          "status",
+          "export_options",
+          "processed_records",
+          "downloadable"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "example": "Conversations - 2026-11-09"
+          },
+          "data_type": {
+            "type": "string",
+            "enum": [
+              "contacts",
+              "conversations"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "processing",
+              "completed",
+              "failed"
+            ]
+          },
+          "export_options": {
+            "type": "object",
+            "description": "Validated body options with default columns filled in and duplicate columns removed."
+          },
+          "processed_records": {
+            "type": "integer"
+          },
+          "total_records": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "error_message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "initiated_by": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "artifacts_expired_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "stalled": {
+            "type": "boolean"
+          },
+          "downloadable": {
+            "type": "boolean"
+          },
+          "can_rerun": {
+            "type": "boolean",
+            "deprecated": true,
+            "description": "Whether the legacy contact rerun endpoint can start a new export from this entry."
+          },
+          "file_format": {
+            "type": "string",
+            "enum": [
+              "csv",
+              "zip"
+            ]
+          },
+          "can_retry": {
+            "type": "boolean"
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "contact_export_options": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data_type": {
+            "type": "string",
+            "enum": [
+              "contacts"
+            ]
+          },
+          "column_names": {
+            "type": "array",
+            "description": "Contact column names to export. Omitted or empty uses the default columns.",
+            "items": {
+              "type": "string"
+            },
+            "default": [
+              "id",
+              "name",
+              "email",
+              "phone_number",
+              "labels"
+            ]
+          },
+          "payload": {
+            "type": "array",
+            "description": "Contact filters, using the same format as POST /contacts/filter. A non-empty payload takes precedence over label.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "attribute_key",
+                "filter_operator",
+                "values"
+              ],
+              "properties": {
+                "attribute_key": {
+                  "type": "string"
+                },
+                "attribute_model": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "filter_operator": {
+                  "type": "string"
+                },
+                "query_operator": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "custom_attribute_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "values": {
+                  "type": "array",
+                  "description": "Values must match the selected attribute and operator; text attributes require strings.",
+                  "items": {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean"
+                    ]
+                  }
+                },
+                "timezone": {
+                  "type": "string",
+                  "description": "IANA timezone for date filters. Omit to use UTC."
+                }
+              }
+            }
+          },
+          "label": {
+            "type": "string",
+            "description": "An existing account label to select contacts when payload is absent or empty. Empty selects all resolved contacts."
+          },
+          "scope_name": {
+            "type": "string",
+            "description": "Display name for the selection. Does not filter contacts."
+          }
+        }
+      },
+      "conversation_export_options": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data_type"
+        ],
+        "properties": {
+          "data_type": {
+            "type": "string",
+            "enum": [
+              "conversations"
+            ]
+          },
+          "columns": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "Ordered columns. The first must be conversation_display_id. Captain and SLA fields require the corresponding account feature.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "conversation_display_id",
+                "created_at",
+                "last_activity_at",
+                "last_resolved_at",
+                "inbox_name",
+                "team_name",
+                "assignee_name",
+                "contact_name",
+                "status",
+                "priority",
+                "labels",
+                "contact_id",
+                "channel",
+                "contact_phone_number",
+                "contact_email",
+                "contact_country",
+                "first_reply_at",
+                "first_response_time_seconds",
+                "resolution_time_seconds",
+                "avg_next_response_time_seconds",
+                "last_captain_handoff_at",
+                "sla_policy_name",
+                "sla_status"
+              ]
+            }
+          },
+          "include_message_history": {
+            "type": "boolean",
+            "default": false
+          },
+          "filters": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Combine fields with AND, choices inside a field with OR. Use none for an unset optional choice. Creation date bounds are UTC.",
+            "properties": {
+              "created_at": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": false,
+                "properties": {
+                  "gte": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  },
+                  "lt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  }
+                }
+              },
+              "inbox_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "assignee_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "none"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "team_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "none"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "label_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "none"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "statuses": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "resolved",
+                    "pending",
+                    "snoozed"
+                  ]
+                }
+              },
+              "priorities": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "urgent",
+                    "high",
+                    "medium",
+                    "low",
+                    "none"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "data_export_page": {
+        "type": "object",
+        "required": [
+          "payload",
+          "has_more"
+        ],
+        "properties": {
+          "payload": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/data_export"
+            }
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "capacity": {
+            "type": "object",
+            "required": [
+              "limit",
+              "in_use"
+            ],
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "in_use": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "data_export_capacity_conflict": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/data_export_page"
+          },
+          {
+            "type": "object",
+            "required": [
+              "code",
+              "capacity"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "export_limit_reached"
+                ]
+              }
+            }
+          }
+        ]
       }
     },
     "parameters": {
@@ -6632,6 +7748,29 @@
         },
         "required": false,
         "description": "The attribute by which list should be sorted"
+      },
+      "conversation_sort": {
+        "name": "sort_by",
+        "in": "query",
+        "description": "Order conversations before pagination. Last message sorting requires the account feature and places conversations without public messages last.",
+        "schema": {
+          "type": "string",
+          "default": "last_activity_at_desc",
+          "enum": [
+            "last_activity_at_asc",
+            "last_activity_at_desc",
+            "last_message_at_desc",
+            "last_message_at_asc",
+            "created_at_asc",
+            "created_at_desc",
+            "priority_asc",
+            "priority_desc",
+            "waiting_since_asc",
+            "waiting_since_desc",
+            "priority_desc_created_at_asc",
+            "unread"
+          ]
+        }
       },
       "conversation_id": {
         "in": "path",
@@ -6748,34 +7887,59 @@
         "required": true,
         "description": "The source id of contact obtained on contact create"
       },
-      "portal_id": {
+      "public_identifier_hash": {
+        "in": "query",
+        "name": "identifier_hash",
+        "schema": {
+          "type": "string"
+        },
+        "required": false,
+        "description": "HMAC-SHA256 of the contact identifier, signed with the inbox HMAC token. Required when the inbox enforces identity validation."
+      },
+      "portal_slug": {
         "in": "path",
-        "name": "id",
+        "name": "portal_slug",
         "schema": {
           "type": "string"
         },
         "required": true,
-        "description": "The slug identifier of the portal"
+        "description": "The slug of the portal. The numeric portal ID is not accepted.",
+        "example": "handbook"
       }
     },
     "securitySchemes": {
+      "userBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using a user API token from **Profile Settings**. Available in Chatwoot `v4.19.0` and later."
+      },
+      "agentBotBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using an agent bot token from **Settings → Agent Bots**. Available in Chatwoot `v4.19.0` and later."
+      },
+      "platformAppBearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Authenticate with `Authorization: Bearer <token>` using a platform app token from **Super Admin**. Available in Chatwoot `v4.19.0` and later."
+      },
       "userApiKey": {
         "type": "apiKey",
         "in": "header",
         "name": "api_access_token",
-        "description": "This token can be obtained by visiting the profile page or via rails console. Provides access to  endpoints based on the user permissions levels. This token can be saved by an external system when user is created via API, to perform activities on behalf of the user."
+        "description": "Find your API token in **Profile Settings**. The `api_access_token` header remains supported, but will be deprecated in a future release. For new integrations, use Bearer authentication."
       },
       "agentBotApiKey": {
         "type": "apiKey",
         "in": "header",
         "name": "api_access_token",
-        "description": "This token should be provided by system admin or obtained via rails console. This token can be used to build bot integrations and can only access limited apis."
+        "description": "Find your agent bot token in **Settings → Agent Bots**. For new integrations, use Bearer authentication in Chatwoot `v4.19.0` and later. Agent bot tokens can access only bot-permitted APIs."
       },
       "platformAppApiKey": {
         "type": "apiKey",
         "in": "header",
         "name": "api_access_token",
-        "description": "This token can be obtained by the system admin after creating a platformApp. This token should be used to provision agent bots, accounts, users and their roles."
+        "description": "Create a platform app in **Super Admin** to get its token. For new integrations, use Bearer authentication in Chatwoot `v4.19.0` and later. Platform app tokens can provision agent bots, accounts, users, and roles."
       }
     }
   },
@@ -6802,6 +7966,7 @@
         "Account",
         "Agents",
         "Audit Logs",
+        "Campaigns",
         "Canned Responses",
         "Contacts",
         "Contact Labels",

@@ -16,6 +16,7 @@ class ReportsAPI extends ApiClient {
     id,
     groupBy,
     businessHours,
+    signal,
   }) {
     return axios.get(`${this.url}`, {
       params: {
@@ -28,7 +29,44 @@ class ReportsAPI extends ApiClient {
         business_hours: businessHours,
         timezone_offset: getTimeOffset(),
       },
+      ...(signal && { signal }),
     });
+  }
+
+  getDrilldown({
+    metric,
+    bucketTimestamp,
+    from,
+    to,
+    type = 'account',
+    id,
+    groupBy,
+    businessHours,
+    page,
+    perPage,
+    signal,
+  }) {
+    const requestConfig = {
+      params: {
+        metric,
+        bucket_timestamp: bucketTimestamp,
+        since: from,
+        until: to,
+        type,
+        id,
+        group_by: groupBy,
+        business_hours: businessHours,
+        timezone_offset: getTimeOffset(),
+        page,
+        per_page: perPage,
+      },
+    };
+
+    if (signal) {
+      requestConfig.signal = signal;
+    }
+
+    return axios.get(`${this.url}/drilldown`, requestConfig);
   }
 
   // eslint-disable-next-line default-param-last
@@ -57,12 +95,6 @@ class ReportsAPI extends ApiClient {
 
   getAgentReports({ from: since, to: until, businessHours }) {
     return axios.get(`${this.url}/agents`, {
-      params: { since, until, business_hours: businessHours },
-    });
-  }
-
-  getConversationsSummaryReports({ from: since, to: until, businessHours }) {
-    return axios.get(`${this.url}/conversations_summary`, {
       params: { since, until, business_hours: businessHours },
     });
   }

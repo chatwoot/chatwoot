@@ -33,6 +33,47 @@ RSpec.describe MailPresenter do
       expect(decorated_mail.number_of_attachments).to eq(2)
     end
 
+    context 'when the whole body of the mail is a file' do
+      let(:mail) { create_inbound_email_from_fixture('standalone_attachment.eml').mail }
+
+      it 'returns the body as an attachment' do
+        attachments = decorated_mail.attachments
+
+        expect(attachments.length).to eq(1)
+        expect(attachments.first[:blob].filename.to_s).to eq('Købsordre_1001.PDF')
+        expect(attachments.first[:blob].content_type).to eq('application/pdf')
+        expect(attachments.first[:blob].download).to eq(mail.decoded)
+        expect(decorated_mail.number_of_attachments).to eq(1)
+      end
+
+      it 'returns a file named only in the content disposition' do
+        mail.content_type = 'application/pdf'
+        mail.content_disposition = 'attachment; filename="order.pdf"'
+
+        expect(decorated_mail.attachments.first[:blob].filename.to_s).to eq('order.pdf')
+      end
+
+      it 'returns a file with multipart in its name' do
+        mail.content_type = 'application/pdf; name="multipart-order.pdf"'
+
+        expect(decorated_mail.number_of_attachments).to eq(1)
+      end
+
+      it 'does not return a text or html body that has a filename' do
+        ['text/plain; name="order.txt"', 'text/html; name="order.html"'].each do |content_type|
+          mail.content_type = content_type
+
+          expect(described_class.new(mail).number_of_attachments).to eq(0)
+        end
+      end
+
+      it 'does not return a multipart mail that has no parts' do
+        mail.content_type = 'multipart/mixed; name="order"; boundary="missing"'
+
+        expect(decorated_mail.number_of_attachments).to eq(0)
+      end
+    end
+
     it 'give the serialized data of the email to be stored in the message' do
       data = decorated_mail.serialized_data
       expect(data.keys).to eq([
@@ -96,6 +137,37 @@ RSpec.describe MailPresenter do
 
     it 'give email from in downcased format' do
       expect(decorated_mail.from.first.eql?(mail.from.first.downcase)).to be true
+    end
+
+    describe '#from' do
+      let(:mail_with_sender) { Mail.new { from 'Sender <SENDER@EXAMPLE.COM>' } }
+
+      it 'drops blank reply-to entries and keeps valid reply-to addresses' do
+        allow(mail_with_sender).to receive(:reply_to).and_return([nil, '', 'REPLY@EXAMPLE.COM'])
+
+        expect(described_class.new(mail_with_sender).from).to eq(['reply@example.com'])
+      end
+
+      it 'falls back to from when reply-to has no usable addresses' do
+        allow(mail_with_sender).to receive(:reply_to).and_return([nil, ''])
+
+        expect(described_class.new(mail_with_sender).from).to eq(['sender@example.com'])
+      end
+
+      it 'drops blank entries from the from list' do
+        allow(mail_with_sender).to receive(:reply_to).and_return(nil)
+        allow(mail_with_sender).to receive(:from).and_return([nil, '', 'SENDER@EXAMPLE.COM'])
+
+        expect(described_class.new(mail_with_sender).from).to eq(['sender@example.com'])
+      end
+
+      it 'returns no addresses when both lists lack a sender' do
+        empty_mail = Mail.new
+        allow(empty_mail).to receive(:reply_to).and_return([nil, ''])
+        allow(empty_mail).to receive(:from).and_return([nil, ''])
+
+        expect(described_class.new(empty_mail).from).to eq([])
+      end
     end
 
     it 'parse html content in the mail' do

@@ -86,9 +86,21 @@
         "NOTE": "Manage additional security features for your account.",
         "MFA_BUTTON": "Manage Two-Factor Authentication"
       },
+      "SESSIONS_SECTION": {
+        "TITLE": "Aktív munkamenetek",
+        "NOTE": "Ezek az eszközök vannak jelenleg bejelentkezve a fiókjába.",
+        "CURRENT": "Jelenlegi munkamenet",
+        "REVOKE": "Visszavonás",
+        "REVOKE_SUCCESS": "A munkamenet visszavonása sikerült",
+        "REVOKE_ERROR": "Nem sikerült visszavonni a munkamenetet. Próbálja újra.",
+        "FETCH_ERROR": "Nem sikerült betölteni a munkameneteket. Próbálja újra.",
+        "LAST_ACTIVE": "Utolsó aktivitás",
+        "UNKNOWN_DEVICE": "Ismeretlen eszköz"
+      },
       "ACCESS_TOKEN": {
         "TITLE": "Hozzáférési kulcs",
         "NOTE": "Ez a kulcs akkor használható, ha API-alapú integrációt építesz",
+        "PAID_PLAN_NOTE": "API hozzáférési tokenek fizetős csomagokban érhetők el.",
         "COPY": "Másolás",
         "RESET": "Reset",
         "CONFIRM_RESET": "Are you sure?",
@@ -145,7 +157,8 @@
         "PARTICIPATING_CONVERSATION_NEW_MESSAGE": "Kapj e-mailt amikor egy üzenet létrejön egy hozzád rendelt beszélgetésben",
         "SLA_MISSED_FIRST_RESPONSE": "Send email notifications when a conversation misses first response SLA",
         "SLA_MISSED_NEXT_RESPONSE": "Send email notifications when a conversation misses next response SLA",
-        "SLA_MISSED_RESOLUTION": "Send email notifications when a conversation misses resolution SLA"
+        "SLA_MISSED_RESOLUTION": "Send email notifications when a conversation misses resolution SLA",
+        "VOICE_CALL_MISSED": "E-mailes értesítés küldése, ha nem fogad hívást"
       },
       "NOTIFICATIONS": {
         "TITLE": "Notification preferences",
@@ -160,7 +173,8 @@
           "PARTICIPATING_CONVERSATION_NEW_MESSAGE": "A new message is created in a participating conversation",
           "SLA_MISSED_FIRST_RESPONSE": "A conversation misses first response SLA",
           "SLA_MISSED_NEXT_RESPONSE": "A conversation misses next response SLA",
-          "SLA_MISSED_RESOLUTION": "A conversation misses resolution SLA"
+          "SLA_MISSED_RESOLUTION": "A conversation misses resolution SLA",
+          "VOICE_CALL_MISSED": "Nem fogadott hívása van"
         },
         "BROWSER_PERMISSION": "Enable push notifications for your browser so you’re able to receive them"
       },
@@ -180,7 +194,8 @@
         "REQUEST_PUSH": "Push üznetek engedélyezése",
         "SLA_MISSED_FIRST_RESPONSE": "Send push notifications when a conversation misses first response SLA",
         "SLA_MISSED_NEXT_RESPONSE": "Send push notifications when a conversation misses next response SLA",
-        "SLA_MISSED_RESOLUTION": "Send push notifications when a conversation misses resolution SLA"
+        "SLA_MISSED_RESOLUTION": "Send push notifications when a conversation misses resolution SLA",
+        "VOICE_CALL_MISSED": "Push értesítés küldése, ha nem fogad hívást"
       },
       "PROFILE_IMAGE": {
         "LABEL": "Profilkép"
@@ -241,6 +256,7 @@
     "SUPER_ADMIN_CONSOLE": "SuperAdmin console",
     "DOCS": "Read documentation",
     "CHANGELOG": "Changelog",
+    "CHANGELOG_DISMISS_ALL": "Összes elvetése",
     "LOGOUT": "Log out"
   },
   "APP_GLOBAL": {
@@ -250,9 +266,14 @@
     "EMAIL_VERIFICATION_PENDING": "It seems that you haven't verified your email address yet. Please check your inbox for the verification email.",
     "RESEND_VERIFICATION_MAIL": "Resend verification email",
     "EMAIL_VERIFICATION_SENT": "Verification email has been sent. Please check your inbox.",
+    "IMPERSONATION": {
+      "MESSAGE": "Ön {name} ({email}) nevében jár el. Minden művelet úgy jelenik meg, mintha ezt a felhasználó végezte volna.",
+      "STOP": "Felhasználó nevében végzett művelet befejezése"
+    },
     "ACCOUNT_SUSPENDED": {
       "TITLE": "Felfüggesztett Fiók",
-      "MESSAGE": "A fiókod felfüggesztés alatt van. Bővebb információkért, kérlek, lépj kapcsolatba az ügfyélszolgálattal."
+      "MESSAGE": "A fiókod felfüggesztés alatt van. Bővebb információkért, kérlek, lépj kapcsolatba az ügfyélszolgálattal.",
+      "MANAGE_BILLING": "Számlázás kezelése"
     },
     "NO_ACCOUNTS": {
       "TITLE": "No account found",
@@ -265,7 +286,8 @@
     "CODE": {
       "BUTTON_TEXT": "Másolás",
       "CODEPEN": "Megnyitás CodePen-ben",
-      "COPY_SUCCESSFUL": "Vágólapra másolva"
+      "COPY_SUCCESSFUL": "Vágólapra másolva",
+      "COPY_ERROR": "Nem sikerült a vágólapra másolni. Próbálja újra."
     },
     "SHOW_MORE_BLOCK": {
       "SHOW_MORE": "Mutass többet",
@@ -312,10 +334,13 @@
     "COMPANIES": "Companies",
     "ALL_COMPANIES": "All Companies",
     "CAPTAIN": "Captain",
+    "CALLS": "Hívások",
     "CAPTAIN_ASSISTANTS": "Assistants",
+    "CAPTAIN_OVERVIEW": "Áttekintés",
     "CAPTAIN_DOCUMENTS": "Documents",
     "CAPTAIN_RESPONSES": "FAQs",
     "CAPTAIN_TOOLS": "Tools",
+    "CAPTAIN_TOOLS_AND_MCP": "Eszközök és MCP",
     "CAPTAIN_SCENARIOS": "Scenarios",
     "CAPTAIN_PLAYGROUND": "Playground",
     "CAPTAIN_INBOXES": "Fiókok",
@@ -325,9 +350,11 @@
     "AGENT_BOTS": "Botok",
     "AUDIT_LOGS": "Audit logok",
     "INBOXES": "Bejövők",
+    "WHATSAPP_TEMPLATES": "Sablonok",
     "NOTIFICATIONS": "Értesítések",
     "CANNED_RESPONSES": "Mentett válaszok",
     "INTEGRATIONS": "Integrációk",
+    "DATA": "Adatok",
     "PROFILE_SETTINGS": "Profilbeállítások",
     "ACCOUNT_SETTINGS": "Fiókbeállítások",
     "APPLICATIONS": "Alkalmazások",
@@ -374,15 +401,222 @@
       "SETTINGS": "Beállítások"
     },
     "CHANNELS": "Csatornák",
+    "ACCEPT_CONVERSATIONS": {
+      "TEXT": "Beszélgetések fogadása",
+      "INFO_SHORT": "Az új beszélgetések automatikus hozzárendelése Önhöz."
+    },
+    "ACCEPT_CALLS": {
+      "TEXT": "Hanghívások fogadása",
+      "INFO_SHORT": "Bejövő hívások fogadása weben és mobilon."
+    },
+    "WORK_PAUSED": "Nem kap új beszélgetéseket vagy hívásokat, amíg ismét Online állapotba nem vált.",
     "SET_AUTO_OFFLINE": {
       "TEXT": "Offline állapot automatikusan",
       "INFO_TEXT": "Hagyd, hogy a rendszer automatikusan offline módban jelöljön meg, amikor nem használod az alkalmazást vagy az irányítópultot.",
       "INFO_SHORT": "Automatically mark offline when you aren't using the app."
     },
+    "SORT_TOOLTIP": "Rendezés",
+    "SORT_BY": "Rendezés",
+    "SORT_GROUPS": {
+      "CREATED": "Rendezés a létrehozás dátuma szerint",
+      "ALPHABETICAL": "Rendezés betűrendben",
+      "UNREAD_COUNT": "Rendezés az olvasatlanok száma szerint"
+    },
+    "SORT_OPTIONS": {
+      "CREATED_DESC": "Legújabb elöl",
+      "CREATED_ASC": "Legrégebbi elöl",
+      "ALPHABETICAL_ASC": "Növekvő (A–Z)",
+      "ALPHABETICAL_DESC": "Csökkenő (Z–A)",
+      "UNREAD_COUNT_DESC": "Legtöbb olvasatlan elöl",
+      "UNREAD_COUNT_ASC": "Legkevesebb olvasatlan elöl"
+    },
     "DOCS": "Dokumentum olvasása",
     "SECURITY": "Security",
     "CAPTAIN_AI": "Captain",
-    "CONVERSATION_WORKFLOW": "Conversation Workflow"
+    "CONVERSATION_WORKFLOW": "Conversation Workflow",
+    "COPILOT": "Copilot"
+  },
+  "DATA_IMPORTS": {
+    "HEADER": "Adatok",
+    "DESCRIPTION": "Importálja ügyféladatait, és kezelje a kontaktok exportálását.",
+    "LOADING": "Importálások és exportálások lekérése",
+    "DEFAULT_IMPORT_NAME": "Intercom importálás",
+    "DEFAULT_IMPORT_NAMES": {
+      "CSV": "Kontaktok importálása - {date}",
+      "INTERCOM": "Intercom importálás - {date}",
+      "FRESHDESK": "Freshdesk importálás - {date}"
+    },
+    "TABS": {
+      "IMPORT": "Importálások",
+      "EXPORT": "Exportálások"
+    },
+    "TYPES": {
+      "CONTACTS": "Kontaktok",
+      "CONVERSATIONS": "Beszélgetések",
+      "MESSAGES": "Üzenetek"
+    },
+    "DRAWER": {
+      "TITLE": "Új importálás",
+      "SOURCE": "Forrás",
+      "NAME": "Importálás neve",
+      "NAME_PLACEHOLDER": "Júliusi ügyfélszolgálati migráció",
+      "ACCESS_KEY": "Intercom hozzáférési kulcs",
+      "ACCESS_KEY_PLACEHOLDER": "Illessze be az Intercom hozzáférési kulcsát",
+      "INTERCOM_ACCESS_KEY": "Intercom hozzáférési kulcs",
+      "INTERCOM_ACCESS_KEY_PLACEHOLDER": "Illessze be az Intercom hozzáférési kulcsát",
+      "FRESHDESK_API_KEY": "Freshdesk API kulcs",
+      "FRESHDESK_API_KEY_PLACEHOLDER": "Illessze be a Freshdesk API kulcsát",
+      "FRESHDESK_DOMAIN": "Freshdesk domain",
+      "FRESHDESK_DOMAIN_PLACEHOLDER": "acme.freshdesk.com",
+      "DATA_TYPES": "Importálandó adatok",
+      "VALIDATING": "Hozzáférési kulcs ellenőrzése…",
+      "VALID_KEY": "A hozzáférési kulcs ellenőrzése sikerült.",
+      "INVALID_KEY": "Nem sikerült ellenőrizni a hozzáférési kulcsot.",
+      "ACTIVE_IMPORT": "Ebben a fiókban már folyamatban van egy importálás. Új indítása előtt várja meg, amíg befejeződik.",
+      "CANCEL": "Mégse",
+      "IMPORT": "Importálás"
+    },
+    "CSV": {
+      "ROW_ERRORS": "Sorhibák",
+      "SOURCE": "CSV fájl",
+      "FILE": "Kontaktokat tartalmazó CSV fájl",
+      "HELP": "Használja a mintában szereplő oszlopneveket és a meglévő címkéket. Legfeljebb 250 000 sor és mezőnként 1 MiB engedélyezett.",
+      "SILENT_UPDATES": "Az egyező kontaktok frissülnek. Az importálások nem indítanak el kontaktautomatizálásokat vagy webhookokat.",
+      "INVALID_FILE": "Válasszon egy nem üres, legfeljebb 50 MiB méretű CSV fájlt.",
+      "SAMPLE": "Minta CSV letöltése",
+      "UPLOADING": "Feltöltés: {percent}%. A feldolgozás a feltöltés befejezése után indul.",
+      "OUTCOMES": "{created} létrehozva · {updated} frissítve · {failed} sikertelen",
+      "PROCESSED": "{total} elemből feldolgozva",
+      "REJECTED_HELP": "Töltse le az elutasított sorokat, javítsa ki őket, majd töltse fel új importálásként. A fájlok 30 napig érhetők el.",
+      "DOWNLOAD_REJECTED": "Elutasított sorok letöltése",
+      "EXPIRED": "A forrásfájl és az elutasított sorokat tartalmazó fájlok lejártak. A kontaktok újbóli importálásához töltsön fel új fájlt.",
+      "FILE_REMOVED": "Ezt a fájlt 30 nap után eltávolítottuk.",
+      "CHOOSE_FILE": "Kattintson a feltöltéshez, vagy húzza ide a fájlt",
+      "FILE_LIMIT": "Csak CSV · legfeljebb 50 MiB",
+      "REMOVE_FILE": "Fájl eltávolítása",
+      "PREVIEW_TITLE": "Fájl előnézete",
+      "PREVIEW_DESCRIPTION": "Legfeljebb {count} sor megjelenítése. A fájl az importálás indításakor töltődik fel.",
+      "PREVIEW_LOADING": "Előnézet beolvasása...",
+      "PREVIEW_ERROR": "Nem sikerült megjeleníteni ennek a CSV-nek az előnézetét. A fájl ellenőrzéséhez továbbra is elindíthatja az importálást.",
+      "PREVIEW_EMPTY": "A fájl nem tartalmaz adatsorokat.",
+      "REJECTED_TITLE": "Néhány sor figyelmet igényel",
+      "CREATED": "Létrehozva",
+      "UPDATED": "Frissítve",
+      "FAILED": "Failed"
+    },
+    "TABLE": {
+      "TITLE": "Legutóbbi importálások",
+      "EMPTY": "Még nincs importálás",
+      "EMPTY_DESCRIPTION": "Importáljon kontaktokat CSV fájlból, vagy hozza át az ügyfélelőzményeket egy másik ügyfélszolgálati eszközből.",
+      "NEW_IMPORT": "Új importálás",
+      "COUNT": "{count} importálás",
+      "UNNAMED": "Névtelen importálás",
+      "IMPORTED_COUNT": "{count} importálva",
+      "VIEW": "Importálás megtekintése",
+      "NAME": "Név",
+      "TYPE": "Típus",
+      "STATUS": "Státusz",
+      "IMPORTED": "Importálva",
+      "CREATED": "Létrehozva",
+      "RETRY": "Újrapróbálás",
+      "RESUME": "Folytatás",
+      "ABANDON": "Megszakítás"
+    },
+    "DETAIL": {
+      "BACK": "Vissza az importálásokhoz és exportálásokhoz",
+      "ERRORS": "Hibák",
+      "SKIP_LOGS": "Kihagyott elemek naplója",
+      "SOURCE": "Forrás",
+      "IMPORT_TYPES": "Importálás típusai",
+      "CREATED": "Létrehozva",
+      "DURATION": "Időszak",
+      "INITIATED_BY": "Indította",
+      "PROGRESS": "Importálás állapota",
+      "PROGRESS_WITH_TOTAL": "{imported}/{total} importálva",
+      "PROGRESS_WITHOUT_TOTAL": "{imported} importálva",
+      "PROGRESS_OF_TOTAL": "/ {total} importálva",
+      "PROGRESS_IMPORTED": "importálva",
+      "LAST_UPDATED_TOOLTIP": "Utolsó frissítés: {time}",
+      "NO_SKIP_LOGS": "Nincs rögzített kihagyott vagy sikertelen rekord.",
+      "DOWNLOAD_SKIP_LOGS": "Kihagyási napló letöltése CSV formátumban",
+      "DOWNLOAD_ERROR_LOGS": "Hibanapló letöltése CSV formátumban",
+      "ALL_SKIP_LOGS": "Mind",
+      "KIND": "Típus",
+      "NO_ERRORS": "Nincs rögzített hiba.",
+      "ERROR_CODE": "Code",
+      "SOURCE_OBJECT": "Forrásobjektum",
+      "MESSAGE": "Üzenet"
+    },
+    "MONITOR": {
+      "LIVE": "Élő frissítés {seconds} másodpercenként",
+      "LAST_UPDATED": "Utolsó frissítés: {time}",
+      "REFRESH": "Frissítés",
+      "REFRESHING": "Frissítés…",
+      "STAGES": {
+        "unknown": "Frissítésre vár",
+        "queued": "Várólistán",
+        "preparing": "CSV ellenőrzése és előkészítése",
+        "contacts": "Kontaktok importálása",
+        "conversations": "Beszélgetések importálása",
+        "finalizing": "Importálás véglegesítése",
+        "completed": "Lezárt",
+        "completed_with_errors": "Hibákkal befejezve",
+        "failed": "Failed",
+        "abandoned": "Megszakítva"
+      }
+    },
+    "ALERTS": {
+      "LOAD_FAILED": "Nem sikerült frissíteni az importálásokat és exportálásokat. Próbálja újra.",
+      "IMPORT_STARTED": "Az importálás elindult.",
+      "IMPORT_RETRIED": "Az importálás folytatásra várólistára került.",
+      "IMPORT_RETRY_FAILED": "Nem sikerült újrapróbálni az importálást.",
+      "IMPORT_ABANDONED": "Az importálás megszakítva.",
+      "IMPORT_FAILED": "Nem sikerült elindítani az importálást."
+    },
+    "STATUS": {
+      "PENDING": "Várólistán",
+      "PROCESSING": "Folyamatban",
+      "COMPLETED": "Lezárt",
+      "COMPLETED_WITH_ERRORS": "Hibákkal befejezve",
+      "FAILED": "Failed",
+      "ABANDONED": "Megszakítva"
+    }
+  },
+  "DATA_EXPORTS": {
+    "INITIATOR": "{name} indította ekkor: {date}",
+    "TITLE": "Kontaktok exportálása",
+    "NEW": "Export contacts",
+    "START": "Exportálás indítása",
+    "EMPTY": "Még nincsenek exportálások",
+    "ALL_CONTACTS": "Összes kontakt",
+    "FILTERED_CONTACTS": "A jelenlegi szűrőknek megfelelő kontaktok",
+    "SCOPE": "Exportálandó kontaktok: {scope}",
+    "DESCRIPTION": "Exportálja a kiválasztott kontaktokat CSV fájlba. Az adatokat az exportálás futásakor rögzíti.",
+    "PROCESSED": "{count} kontakt exportálva",
+    "ESTIMATE": "Becsült összesen: {count}. Ez a kontaktok frissítése közben változhat.",
+    "DOWNLOAD": "Kihagyási napló letöltése CSV formátumban",
+    "RERUN": "Újrafuttatás",
+    "STALLED": "Ez az exportálás már nem jelez előrehaladást. Új exportálás létrehozásához futtassa újra.",
+    "EXPIRED": "Ez a letöltés lejárt. Új fájl létrehozásához futtassa újra az exportálást.",
+    "RETENTION": "Az exportált fájlok a befejezéstől számított 30 napig érhetők el.",
+    "ERROR": "Nem sikerült betölteni vagy elindítani ezt az exportálást. Próbálja újra.",
+    "LOAD_ERROR": "Nem sikerült betölteni ezt az exportálást. Próbálja újra.",
+    "RETRY": "Újrapróbálás",
+    "LOAD_OLDER": "Régebbi exportálások betöltése",
+    "LOAD_OLDER_ERROR": "Nem sikerült betölteni a régebbi exportálásokat. Próbálja újra.",
+    "DOWNLOAD_ERROR": "Ez a fájl már nem érhető el. A jelenlegi állapot megtekintéséhez frissítse az oldalt.",
+    "DRAFT_UNAVAILABLE": "Az exportálási kijelölés nem érhető el vagy lejárt. Térjen vissza a Kontaktokhoz, és válassza újra az Exportálás lehetőséget. Nem indult el exportálás.",
+    "EMPTY_DESCRIPTION": "Exportálja kontaktjait CSV fájlba. Az exportálási előzmények és a letöltések itt jelennek meg.",
+    "NOTIFICATION": "E-mailben értesítjük, amikor elkészül a CSV. Itt is követheti a folyamatot, és letöltheti a fájlt.",
+    "FILE_FORMAT": "CSV fájl (.csv)",
+    "SELECTION": "Kontaktok",
+    "PROGRESS": "Exportálás állapota",
+    "FILE_READY": "Az exportálás elkészült",
+    "IN_PROGRESS": "A CSV előkészítése folyamatban. Az exportálás futása közben elhagyhatja ezt az oldalt.",
+    "TABLE": {
+      "EXPORTED": "Exportálva",
+      "COUNT": "{count} exportálás megjelenítése | {count} exportálás megjelenítése"
+    }
   },
   "CAPTAIN_SETTINGS": {
     "TITLE": "Captain Settings",
@@ -414,17 +648,13 @@
       "DESCRIPTION": "Enable or disable AI-powered features.",
       "AUDIO_TRANSCRIPTION": {
         "TITLE": "Audio Transcription",
-        "DESCRIPTION": "Automatically convert voice messages and call recordings into searchable text transcripts."
+        "DESCRIPTION": "Automatically convert voice messages and call recordings into searchable text transcripts.",
+        "MODEL_TITLE": "Hangátírási modell",
+        "MODEL_DESCRIPTION": "Válassza ki a hangüzenetek szöveges átiratához használt MI modellt."
       },
       "HELP_CENTER_SEARCH": {
         "TITLE": "Help Center Search Indexing",
         "DESCRIPTION": "Use AI for context aware search inside your help center articles."
-      },
-      "LABEL_SUGGESTION": {
-        "TITLE": "Label Suggestion",
-        "DESCRIPTION": "Automatically suggest relevant labels and tags for conversations based on content analysis and context.",
-        "MODEL_TITLE": "Label Suggestion Model",
-        "MODEL_DESCRIPTION": "Select the AI model to use for analyzing conversations and suggesting appropriate labels"
       }
     },
     "API": {
@@ -432,20 +662,132 @@
       "ERROR": "Failed to update Captain settings. Please try again."
     }
   },
+  "COPILOT_SETTINGS": {
+    "TITLE": "Copilot",
+    "DESCRIPTION": "Copilot helps your agents inside Chatwoot. Customers never see it.",
+    "LINK_TEXT": "Learn more about Copilot",
+    "LOADING": "Loading Copilot settings...",
+    "HOME_SCREEN": {
+      "TITLE": "Show Copilot on the conversations home screen",
+      "DESCRIPTION": "Agents see the Copilot ask bar and starter questions when no conversation is open. When this is off, they can still open Copilot from its button."
+    },
+    "TABS": {
+      "GENERAL": "Általános",
+      "TOOLS": "Tools"
+    },
+    "TOOLS": {
+      "BUILT_IN": {
+        "TITLE": "Built-in tools",
+        "DESCRIPTION": "Copilot can always use these tools. Each agent sees only what their role allows."
+      },
+      "GROUPS": {
+        "CONVERSATIONS": {
+          "TITLE": "Conversations, contacts and reports",
+          "DESCRIPTION": "Reads conversations, contacts, reports and your team list. Makes bulk changes only after the agent approves them."
+        },
+        "ARTICLES": {
+          "TITLE": "Help center articles",
+          "DESCRIPTION": "Searches and reads your help center articles."
+        },
+        "FAQS": {
+          "TITLE": "Assistant FAQs",
+          "DESCRIPTION": "Searches the approved FAQs of {name}.",
+          "NO_ASSISTANTS": "Searches assistant FAQs once you create an assistant in Captain.",
+          "CHOOSE": "Choose assistant"
+        },
+        "LINEAR": {
+          "TITLE": "Linear issues",
+          "DESCRIPTION": "Searches issues through your Linear integration.",
+          "NOT_CONNECTED_DESCRIPTION": "Connect Linear in Integrations to let Copilot search your issues."
+        }
+      },
+      "STATUS": {
+        "CONNECTED": "Csatlakoztatva"
+      },
+      "CONNECT_LINEAR": "Kapcsolódás",
+      "ADD_MORE": {
+        "TITLE": "Add more",
+        "DESCRIPTION": "Give Copilot tools from the apps your team already uses.",
+        "CATALOG": {
+          "TITLE": "From the catalog",
+          "DESCRIPTION": "Add ready-made tools for popular apps in a few clicks."
+        },
+        "MCP": {
+          "TITLE": "MCP server",
+          "DESCRIPTION": "Connect a server and choose which of its tools Copilot may use."
+        },
+        "CUSTOM": {
+          "TITLE": "Custom tool",
+          "DESCRIPTION": "Call your own API and choose what Copilot sends back."
+        },
+        "COMING_SOON": "Coming soon"
+      }
+    },
+    "KNOWLEDGE": {
+      "TITLE": "Assistant knowledge",
+      "DESCRIPTION": "When an agent asks about your product, Copilot searches the approved FAQs of the assistant you choose here.",
+      "TABLE": {
+        "ASSISTANT": "Asszisztens",
+        "FAQS": "Jóváhagyott GYIK-ek",
+        "INBOXES": "Fiókok"
+      },
+      "FAQS_COUNT": "No approved FAQs | {count} approved FAQ | {count} approved FAQs",
+      "NO_INBOXES": "Nincs",
+      "EMPTY": {
+        "TITLE": "No assistants yet",
+        "DESCRIPTION": "Create an assistant in Captain, and Copilot can search its approved FAQs.",
+        "CREATE": "Create an assistant"
+      },
+      "SUGGEST_NOTE": "Suggested replies come from the assistant connected to the conversation's inbox, with that assistant's guidelines and FAQs."
+    },
+    "API": {
+      "SUCCESS": "Copilot settings updated successfully.",
+      "ERROR": "Could not update Copilot settings. Please try again."
+    }
+  },
   "BILLING_SETTINGS": {
+    "PAYMENT_RECOVERY": {
+      "DESCRIPTION": "Fizetése lejárt. Az előfizetés aktív állapotának megőrzéséhez frissítse a fizetési módot, vagy fizesse ki a fennálló számlát a számlázási felületen.",
+      "ACTION": "Fizetés rendezése"
+    },
     "TITLE": "Számlázás",
     "DESCRIPTION": "Manage your subscription here, upgrade your plan and get more for your team.",
     "CURRENT_PLAN": {
       "TITLE": "Aktuális előfizetés",
       "PLAN_NOTE": "Jelenleg előfizetett a **{plan}** csomagra **{quantity}** licensszel",
       "SEAT_COUNT": "Number of seats",
-      "RENEWS_ON": "Renews on"
+      "RENEWS_ON": "Renews on",
+      "CANCELS_ON": "Lemondás dátuma",
+      "CURRENCY": "Pénznem"
+    },
+    "CURRENCY": {
+      "SELECT": {
+        "TITLE": "Számlázási pénznem kiválasztása",
+        "DESCRIPTION": "Válassza ki, milyen pénznemben szeretne fizetni. Az előfizetés létrehozása után ez már nem módosítható."
+      },
+      "OPTIONS": {
+        "USD": "Amerikai dollár (USD)",
+        "BRL": "Brazil real (BRL)"
+      }
     },
     "VIEW_PRICING": "View Pricing",
     "MANAGE_SUBSCRIPTION": {
       "TITLE": "Előfizetés kezelése",
       "DESCRIPTION": "Korábbi számlák nézete, fizetési részletek szerkesztése, vagy az előfizetés törlése",
       "BUTTON_TXT": "Ugrás a számlázási felületre"
+    },
+    "LEGAL_COMPLIANCE": {
+      "TITLE": "Legal & Compliance",
+      "DPA": {
+        "TITLE": "Data Processing Agreement (DPA)",
+        "DESCRIPTION": "Sign a Data Processing Agreement between your organization and Chatwoot.",
+        "BUTTON_TXT": "Sign DPA"
+      },
+      "TRUST_CENTER": {
+        "TITLE": "Security & Compliance",
+        "DESCRIPTION": "Review our security practices and compliance documentation.",
+        "BUTTON_TXT": "Trust Center"
+      }
     },
     "CAPTAIN": {
       "TITLE": "Captain",
@@ -462,6 +804,38 @@
       "BUTTON_TXT": "Chatelj velünk"
     },
     "NO_BILLING_USER": "Számlázási fiókod konfigurálás alatt áll. Kérjük, frissítsd az oldalt, és próbáld újra.",
+    "SHOPIFY": {
+      "TITLE": "Számlázás a Shopify felületén keresztül",
+      "DESCRIPTION": "A Chatwoot előfizetésének számlázása és kezelése biztonságosan a Shopify felületén történik.",
+      "UNAVAILABLE": "A Shopify számlázása jelenleg nem érhető el. Ha a probléma továbbra is fennáll, forduljon az ügyfélszolgálathoz.",
+      "LOADING": "Shopify előfizetésének ellenőrzése…",
+      "PLAN_TITLE": "Shopify előfizetés",
+      "PLAN_DESCRIPTION": "Válassza ki vagy kezelje Chatwoot csomagját biztonságosan a Shopify felületén.",
+      "CURRENT_PLAN": "Jelenlegi csomag",
+      "SUBSCRIPTION_STATUS": "Státusz",
+      "PRICE": "Ár",
+      "PER_MONTH": "{price} / hónap",
+      "PER_YEAR": "{price} / év",
+      "TRIAL_ENDS_ON": "Próbaidőszak vége",
+      "RENEWS_ON": "Renews on",
+      "ACCESS_UNTIL": "Hozzáférés eddig",
+      "LAST_VERIFIED": "Utolsó ellenőrzés",
+      "VIEW_PLANS": "Csomagok megtekintése a Shopify felületén",
+      "MANAGE_PLAN": "Kezelés a Shopify felületén",
+      "RETRY": "Újrapróbálás",
+      "ERROR_TITLE": "Nem sikerült ellenőrizni a Shopify előfizetését",
+      "ERROR_DESCRIPTION": "Próbálja újra kis idő múlva. Az utoljára ellenőrzött hozzáférés nem változott.",
+      "STALE_TITLE": "Az utoljára ellenőrzött előfizetés megjelenítése",
+      "STALE_DESCRIPTION": "A Shopify nem érhető el. A hozzáférése nem változott.",
+      "STATUS": {
+        "PENDING": "Függőben lévő",
+        "ACTIVE": "Aktív",
+        "TRIALING": "Próbaidőszak",
+        "CANCELLED": "Lemondás ütemezve",
+        "EXPIRED": "Lejárt",
+        "MISSING": "Nincs aktív csomag"
+      }
+    },
     "TOPUP": {
       "BUY_CREDITS": "Buy more credits",
       "MODAL_TITLE": "Buy AI Credits",
@@ -475,6 +849,7 @@
       "PURCHASE": "Purchase Credits",
       "LOADING": "Loading options...",
       "FETCH_ERROR": "Failed to load credit options. Please try again.",
+      "RETRY": "Újrapróbálás",
       "PURCHASE_ERROR": "Failed to process purchase. Please try again.",
       "PURCHASE_SUCCESS": "Successfully added {credits} credits to your account",
       "CONFIRM": {
@@ -491,12 +866,22 @@
     "DESCRIPTION": "Manage your account security settings.",
     "LINK_TEXT": "Learn more about SAML SSO",
     "SAML_DISABLED_MESSAGE": "SAML SSO is currently disabled. Please contact your administrator to enable this feature.",
+    "NO_SETTINGS_AVAILABLE": "Ehhez a telepítéshez nem érhetők el biztonsági beállítások. A kétlépcsős hitelesítés kötelezővé tételéhez állítsa be az MFA titkosítási kulcsait.",
     "SAML": {
       "TITLE": "SAML SSO",
       "NOTE": "Configure SAML single sign-on for your account. Users will authenticate through your identity provider instead of using email/password.",
       "ACS_URL": {
         "LABEL": "ACS URL",
         "TOOLTIP": "Assertion Consumer Service URL - Configure this URL in your IdP as the destination for SAML responses"
+      },
+      "SOURCE": {
+        "METADATA_URL": "Metaadat-URL",
+        "MANUAL": "Manuális"
+      },
+      "METADATA_URL": {
+        "LABEL": "Metaadat-URL",
+        "HELP": "Az SSO URL, az entitásazonosító és az aláíró tanúsítvány ebből az URL-ből töltődik be. Automatikusan frissülnek, amikor a tanúsítvány hamarosan lejár. Ha az identitásszolgáltató korábban módosítja ezeket, kattintson a Metaadatok frissítése gombra.",
+        "PLACEHOLDER": "https://sso.example.com/saml/metadata"
       },
       "SSO_URL": {
         "LABEL": "SSO URL",
@@ -524,14 +909,18 @@
         "PLACEHOLDER": "https://your-idp.com/saml"
       },
       "UPDATE_BUTTON": "Update SAML Settings",
+      "REFRESH_BUTTON": "Metaadatok frissítése",
       "API": {
         "SUCCESS": "SAML settings updated successfully",
+        "REFRESH_SUCCESS": "Metaadatok frissítve az identitásszolgáltatótól",
+        "REFRESH_ERROR": "Nem sikerült frissíteni a metaadatokat",
         "ERROR": "Failed to update SAML settings",
         "ERROR_LOADING": "Failed to load SAML settings",
         "DISABLED": "SAML settings disabled successfully"
       },
       "VALIDATION": {
         "REQUIRED_FIELDS": "SSO URL, Identity Provider Entity ID, and Certificate are required fields",
+        "METADATA_URL_ERROR": "Adjon meg érvényes metaadat-URL-t",
         "SSO_URL_ERROR": "Please enter a valid SSO URL",
         "CERTIFICATE_ERROR": "Certificate is required",
         "IDP_ENTITY_ID_ERROR": "Identity Provider Entity ID is required"
@@ -775,6 +1164,10 @@
           "DESCRIPTION": "Set the maximum number of conversations that can be assigned per agent within a time window to avoid overloading any one agent. This required field defaults to 100 conversations per hour.",
           "INPUT_MAX": "Assign max",
           "DURATION": "Conversations per agent in every"
+        },
+        "EXCLUDE_OLDER_THAN": {
+          "LABEL": "Régi beszélgetések kihagyása",
+          "DESCRIPTION": "Hagyja ki az ennél régebbi, kiosztatlan beszélgetéseket. Alapértelmezés szerint 7 nap. A beállítás kikapcsolásához törölje az értéket."
         },
         "INBOXES": {
           "LABEL": "Added inboxes",

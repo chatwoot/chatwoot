@@ -3,5 +3,33 @@
     "PLACEHOLDER": "Search emojis",
     "NOT_FOUND": "No emoji match your search",
     "REMOVE": "Izbaci"
+  },
+  "EMOJI_ICON_PICKER": {
+    "TABS": {
+      "ICONS": "Ikone",
+      "EMOJIS": "Emotikoni"
+    },
+    "SEARCH_EMOJI": "Pretraži emotikone…",
+    "SEARCH_ICON": "Pretraži ikone…",
+    "FREQUENTLY_USED": "Često korišteno",
+    "NO_EMOJI": "Nema emojija koji odgovaraju vašoj pretrazi",
+    "NO_ICON": "Nijedna ikona ne odgovara vašoj pretrazi",
+    "REMOVE": "Izbriši",
+    "STYLE": {
+      "OUTLINE": "Konturne ikone",
+      "FILLED": "Ispunjene ikone"
+    },
+    "COLORS": {
+      "SLATE": "Plavosiva",
+      "RED": "Crvena",
+      "ORANGE": "Narančasta",
+      "AMBER": "Jantarna",
+      "GREEN": "Zelena",
+      "TEAL": "Plavozelena",
+      "BLUE": "Plava",
+      "INDIGO": "Indigo",
+      "VIOLET": "Ljubičasta",
+      "PINK": "Ružičasta"
+    }
   }
 }

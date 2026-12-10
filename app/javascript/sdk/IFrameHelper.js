@@ -35,7 +35,6 @@ import {
 } from 'shared/helpers/AudioNotificationHelper';
 import { isFlatWidgetStyle } from './settingsHelper';
 import { popoutChatWindow } from '../widget/helpers/popoutHelper';
-import addHours from 'date-fns/addHours';
 
 const updateAuthCookie = (cookieContent, baseDomain = '') =>
   setCookieWithDomain('cw_conversation', cookieContent, {
@@ -43,7 +42,7 @@ const updateAuthCookie = (cookieContent, baseDomain = '') =>
   });
 
 const updateCampaignReadStatus = baseDomain => {
-  const expireBy = addHours(new Date(), 1);
+  const expireBy = new Date(Date.now() + 60 * 60 * 1000);
   setCookieWithDomain('cw_snooze_campaigns_till', Number(expireBy), {
     expires: expireBy,
     baseDomain,
@@ -104,6 +103,10 @@ export const IFrameHelper = {
         typeof e.data !== 'string' ||
         e.data.indexOf('chatwoot-widget:') !== 0
       ) {
+        return;
+      }
+      const iframe = IFrameHelper.getAppFrame();
+      if (!iframe || e.source !== iframe.contentWindow) {
         return;
       }
       const message = JSON.parse(e.data.replace('chatwoot-widget:', ''));
@@ -233,7 +236,8 @@ export const IFrameHelper = {
       onBubbleClick(bubbleState);
     },
 
-    popoutChatWindow: ({ baseUrl, websiteToken, locale }) => {
+    popoutChatWindow: ({ locale } = {}) => {
+      const { baseUrl, websiteToken } = window.$chatwoot;
       const cwCookie = Cookies.get('cw_conversation');
       window.$chatwoot.toggle('close');
       popoutChatWindow(baseUrl, websiteToken, locale, cwCookie);
