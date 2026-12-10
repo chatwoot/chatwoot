@@ -50,7 +50,11 @@ const isTypeImage = file => {
   return type.includes('image');
 };
 
-const isEditable = file => isEditableImage(file.content_type || file.type);
+// The editor reads the staged image from its data URL. A canned response image has
+// only a URL, so it cannot be edited.
+const isEditable = ({ resource, thumb }) =>
+  thumb?.startsWith('data:') &&
+  isEditableImage(resource.content_type || resource.type);
 
 const fileName = file => {
   return file.filename || file.name;
@@ -88,7 +92,7 @@ const fileName = file => {
       </div>
       <div class="flex items-center justify-center">
         <Button
-          v-if="isEditable(attachment.resource)"
+          v-if="isEditable(attachment)"
           ghost
           slate
           xs
