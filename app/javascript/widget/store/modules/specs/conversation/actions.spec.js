@@ -7,8 +7,14 @@ vi.mock('widget/helpers/axios');
 
 const commit = vi.fn();
 const dispatch = vi.fn();
+const MOCK_TIME_MS = 1466424490000;
 
 describe('#actions', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
   describe('#createConversation', () => {
     it('sends correct mutations', async () => {
       API.post.mockResolvedValue({
@@ -18,8 +24,7 @@ describe('#actions', () => {
         },
       });
 
-      let windowSpy = vi.spyOn(window, 'window', 'get');
-      windowSpy.mockImplementation(() => ({
+      vi.spyOn(window, 'window', 'get').mockReturnValue({
         WOOT_WIDGET: {
           $root: {
             $i18n: {
@@ -30,7 +35,7 @@ describe('#actions', () => {
         location: {
           search: '?param=1',
         },
-      }));
+      });
       await actions.createConversation(
         { commit },
         { contact: {}, message: 'This is a test message' }
@@ -43,7 +48,6 @@ describe('#actions', () => {
         ],
         ['setConversationUIFlag', { isCreating: false }],
       ]);
-      windowSpy.mockRestore();
     });
   });
 
@@ -95,11 +99,9 @@ describe('#actions', () => {
 
   describe('#sendMessage', () => {
     it('sends correct mutations', async () => {
-      const mockDate = new Date(1466424490000);
+      vi.useFakeTimers({ toFake: ['Date'], now: MOCK_TIME_MS });
       getUuid.mockImplementationOnce(() => '1111');
-      const spy = vi.spyOn(global, 'Date').mockImplementation(() => mockDate);
-      const windowSpy = vi.spyOn(window, 'window', 'get');
-      windowSpy.mockImplementation(() => ({
+      vi.spyOn(window, 'window', 'get').mockReturnValue({
         WOOT_WIDGET: {
           $root: {
             $i18n: {
@@ -110,14 +112,12 @@ describe('#actions', () => {
         location: {
           search: '?param=1',
         },
-      }));
+      });
       const state = { pendingCustomAttributes: {}, pendingLabels: [] };
       await actions.sendMessage(
         { commit, dispatch, state },
         { content: 'hello', replyTo: 124 }
       );
-      spy.mockRestore();
-      windowSpy.mockRestore();
       expect(dispatch).toBeCalledWith('sendMessageWithData', {
         message: {
           attachments: undefined,
@@ -134,9 +134,8 @@ describe('#actions', () => {
     });
 
     it('includes pending metadata when available', async () => {
-      const mockDate = new Date(1466424490000);
+      vi.useFakeTimers({ toFake: ['Date'], now: MOCK_TIME_MS });
       getUuid.mockImplementationOnce(() => '2222');
-      const spy = vi.spyOn(global, 'Date').mockImplementation(() => mockDate);
       const state = {
         pendingCustomAttributes: { plan: 'enterprise' },
         pendingLabels: ['vip'],
@@ -145,7 +144,6 @@ describe('#actions', () => {
         { commit, dispatch, state },
         { content: 'hello' }
       );
-      spy.mockRestore();
       expect(dispatch).toBeCalledWith('sendMessageWithData', {
         message: expect.objectContaining({ content: 'hello' }),
         pendingCustomAttributes: { plan: 'enterprise' },
@@ -155,19 +153,17 @@ describe('#actions', () => {
   });
 
   describe('#sendAttachment', () => {
-    it('sends correct mutations', () => {
-      const mockDate = new Date(1466424490000);
+    it('sends correct mutations', async () => {
+      vi.useFakeTimers({ toFake: ['Date'], now: MOCK_TIME_MS });
       getUuid.mockImplementationOnce(() => '1111');
-      const spy = vi.spyOn(global, 'Date').mockImplementation(() => mockDate);
       const thumbUrl = '';
       const attachment = { thumbUrl, fileType: 'file' };
       const state = { pendingCustomAttributes: {}, pendingLabels: [] };
 
-      actions.sendAttachment(
+      await actions.sendAttachment(
         { commit, dispatch, state },
         { attachment, replyTo: 135 }
       );
-      spy.mockRestore();
       expect(commit).toBeCalledWith('pushMessageToConversation', {
         id: '1111',
         content: undefined,
