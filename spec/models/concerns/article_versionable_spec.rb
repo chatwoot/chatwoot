@@ -16,12 +16,12 @@ RSpec.describe ArticleVersionable do
       expect(article.versions.map { |version| [version.title, version.content] }).to eq([['Refund policy', '30 days']])
     end
 
-    it 'does not save versions when the account does not have version history' do
+    it 'saves versions even when the account does not have version history' do
       account.disable_features!('article_version_history')
       article = create_article
       article.update!(content: '14 days')
 
-      expect(article.versions).to be_empty
+      expect(article.versions.pluck(:content)).to eq(['14 days', '30 days'])
     end
 
     it 'does not save a version for a draft article' do

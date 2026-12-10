@@ -31,7 +31,7 @@ module ArticleVersionable
   end
 
   def record_version?
-    account.feature_enabled?('article_version_history') && (published_text_changed? || left_published?)
+    published_text_changed? || left_published?
   end
 
   def left_published?
