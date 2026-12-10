@@ -93,9 +93,9 @@ end
 if resource.email?
   ## Email Channel Attributes
   json.email resource.channel.try(:email)
-  forwarding_enabled = resource.account.inbound_email_domain.present?
-  json.forwarding_enabled forwarding_enabled
-  json.forward_to_email resource.channel.try(:forward_to_email) if forwarding_enabled
+  forwarding_address = resource.channel.forwarding_address(resource.account.inbound_email_domain)
+  json.forwarding_enabled forwarding_address.present?
+  json.forward_to_email forwarding_address if forwarding_address
   if Current.account_user&.administrator? && defined?(with_branded_email_layout) && with_branded_email_layout.present? &&
      Current.account.feature_enabled?(:branded_email_templates)
     json.branded_email_layout resource.branded_email_layout
