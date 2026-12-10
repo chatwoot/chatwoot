@@ -148,6 +148,27 @@ RSpec.describe AccountUser, type: :model do
       expect(Enterprise::CreateStripeCustomerJob).not_to have_received(:perform_later)
     end
 
+    context 'when the billing currency has to be picked' do
+      let(:account) { create(:account, locale: 'pt_BR') }
+
+      before { allow(Enterprise::Billing::Currencies).to receive(:enabled?).and_return(true) }
+
+      it 'does not start a trial, which would lock in the currency the locale suggests' do
+        create(:user, account: account, role: :administrator)
+
+        expect(account.reload.custom_attributes).not_to have_key('trial_pending')
+        expect(Enterprise::CreateStripeCustomerJob).not_to have_received(:perform_later)
+      end
+
+      it 'starts the trial once the account has a billing currency' do
+        account.update!(custom_attributes: { 'billing_currency' => 'usd' })
+
+        create(:user, account: account, role: :administrator)
+
+        expect(account.reload.custom_attributes['trial_pending']).to be(true)
+      end
+    end
+
     it 'does not start a trial when trials are turned off' do
       allow(Enterprise::Billing::TrialService).to receive(:enabled?).and_return(false)
 

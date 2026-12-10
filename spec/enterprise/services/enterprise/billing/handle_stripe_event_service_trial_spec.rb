@@ -90,6 +90,44 @@ describe Enterprise::Billing::HandleStripeEventService do
     end
   end
 
+  describe 'when a trial event arrives after the subscription turned active' do
+    it 'tracks the conversion from the subscription as it is now' do
+      allow(Stripe::Subscription).to receive(:retrieve)
+        .with('sub_123', { stripe_version: '2024-06-20' })
+        .and_return(Stripe::Subscription.construct_from(subscription_on(:business, status: 'active', period_end: next_period_end)))
+      late_event = Stripe::Event.construct_from(
+        type: 'customer.subscription.updated', api_version: '2024-06-20', created: account.created_at.to_i + 2.days.to_i,
+        data: { object: subscription_on(:business, status: 'trialing', period_end: trial_end), previous_attributes: { quantity: 2 } }
+      )
+
+      described_class.new.perform(event: late_event)
+
+      expect(account.reload.custom_attributes).not_to have_key('trial_started_at')
+      expect(Internal::Accounts::CloudPlanActivationConversionService).to have_received(:new)
+        .with(hash_including(previous_plan_name: 'Hacker', current_plan_name: 'Business')).once
+    end
+  end
+
+  describe 'when tracking the conversion fails' do
+    it 'keeps the trial so that Stripe\'s retry still tracks the conversion' do
+      attempts = 0
+      allow(conversion_service).to receive(:perform) do
+        attempts += 1
+        raise ActiveRecord::ConnectionTimeoutError if attempts == 1
+      end
+
+      expect do
+        deliver_subscription_update(:business, status: 'active', period_end: next_period_end, previous: { status: 'trialing' })
+      end.to raise_error(ActiveRecord::ConnectionTimeoutError)
+      expect(account.reload.custom_attributes).to have_key('trial_started_at')
+
+      deliver_subscription_update(:business, status: 'active', period_end: next_period_end, previous: { status: 'trialing' })
+
+      expect(account.reload.custom_attributes).not_to have_key('trial_started_at')
+      expect(conversion_service).to have_received(:perform).twice
+    end
+  end
+
   describe 'when the plan changes during the trial' do
     it 'keeps the trial credits and does not track an activation' do
       deliver_subscription_update(:startups, status: 'trialing', period_end: trial_end, previous: { plan: prices[:business] })
