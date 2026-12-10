@@ -1,4 +1,5 @@
 import { mount, flushPromises } from '@vue/test-utils';
+import { ref } from 'vue';
 import ArticlesAPI from 'dashboard/api/helpCenter/articles';
 import ArticleVersionHistoryPanel from '../ArticleVersionHistoryPanel.vue';
 
@@ -7,6 +8,11 @@ vi.mock('vue-router', () => ({
 }));
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: key => key }) }));
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
+
+const showPaywall = ref(false);
+vi.mock('dashboard/composables/useArticleVersionHistory', () => ({
+  useArticleVersionHistory: () => ({ showPaywall }),
+}));
 vi.mock('dashboard/api/helpCenter/articles', () => ({
   default: { getVersions: vi.fn(), getVersion: vi.fn() },
 }));
@@ -21,6 +27,9 @@ const stubs = {
   Avatar: true,
   Spinner: true,
   ArticleDiffContent: true,
+  ArticleVersionHistoryPaywall: {
+    template: '<div class="version-history-paywall" />',
+  },
   Button: {
     props: ['label'],
     template: '<button class="panel-button">{{ label }}</button>',
@@ -49,6 +58,8 @@ const deferred = () => {
 
 describe('ArticleVersionHistoryPanel', () => {
   beforeEach(() => {
+    showPaywall.value = false;
+    ArticlesAPI.getVersions.mockClear();
     ArticlesAPI.getVersions.mockResolvedValue({ data: { payload: versions } });
   });
 
@@ -75,5 +86,20 @@ describe('ArticleVersionHistoryPanel', () => {
     expect(wrapper.text()).not.toContain(
       'HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.ALL_VERSIONS'
     );
+  });
+
+  it('shows the upgrade prompt without loading versions on plans without version history', async () => {
+    showPaywall.value = true;
+    const wrapper = mount(ArticleVersionHistoryPanel, {
+      props: { article },
+      global: { stubs },
+    });
+
+    wrapper.vm.open();
+    await flushPromises();
+
+    expect(wrapper.find('.version-history-paywall').exists()).toBe(true);
+    expect(ArticlesAPI.getVersions).not.toHaveBeenCalled();
+    expect(wrapper.findAll('li')).toHaveLength(0);
   });
 });

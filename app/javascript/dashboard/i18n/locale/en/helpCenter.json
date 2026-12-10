@@ -857,7 +857,19 @@
         "REPLACES_DRAFT": "Replaces your unpublished changes. Nothing goes live until you publish.",
         "RESTORE_SUCCESS": "Version restored as a draft. Publish to make it live.",
         "RESTORE_ERROR": "Couldn't restore this version. Try again.",
-        "RESTORE_IN_PROGRESS": "A version is still being restored. Add files again in a moment."
+        "RESTORE_IN_PROGRESS": "A version is still being restored. Add files again in a moment.",
+        "PAYWALL": {
+          "TITLE": "Unlock version history",
+          "AVAILABLE_ON": "Version history is available on Business and Enterprise plans.",
+          "UPGRADE_PROMPT": "Upgrade to see every published version of an article and restore an older one.",
+          "UPGRADE_NOW": "View plans",
+          "CANCEL_ANYTIME": "Change or cancel your plan anytime."
+        },
+        "ENTERPRISE_PAYWALL": {
+          "AVAILABLE_ON": "Version history is available on paid self-hosted plans.",
+          "UPGRADE_PROMPT": "Upgrade your installation to see every published version of an article and restore an older one.",
+          "ASK_ADMIN": "Contact your instance administrator to upgrade."
+        }
       },
       "DIFF_DIALOG": {
         "TITLE": "Unpublished changes",

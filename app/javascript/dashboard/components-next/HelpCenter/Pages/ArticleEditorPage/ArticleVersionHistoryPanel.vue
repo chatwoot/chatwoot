@@ -7,11 +7,13 @@ import { dateFormat, dynamicTime } from 'shared/helpers/timeHelper';
 import { rendersIdentically } from 'dashboard/helper/articleDiffHelper';
 import { ARTICLE_STATUSES } from 'dashboard/helper/portalHelper';
 import ArticlesAPI from 'dashboard/api/helpCenter/articles';
+import { useArticleVersionHistory } from 'dashboard/composables/useArticleVersionHistory';
 
 import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import ArticleVersionHistoryPaywall from 'dashboard/components-next/HelpCenter/Pages/ArticleEditorPage/ArticleVersionHistoryPaywall.vue';
 import ArticleDiffContent from 'dashboard/components-next/HelpCenter/Pages/ArticleEditorPage/ArticleDiffContent.vue';
 
 const props = defineProps({
@@ -29,6 +31,7 @@ const VERSION_GROUP_FORMAT = 'MMMM yyyy';
 
 const { t } = useI18n();
 const route = useRoute();
+const { showPaywall } = useArticleVersionHistory();
 
 const panelRef = ref(null);
 const versions = ref([]);
@@ -62,6 +65,7 @@ const open = () => {
   selectedVersion.value = null;
   versions.value = [];
   panelRef.value?.open();
+  if (showPaywall.value) return;
   loadVersions();
 };
 
@@ -157,8 +161,10 @@ const restoreSelectedVersion = () => {
     width="lg"
     :title="t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.TITLE')"
   >
+    <ArticleVersionHistoryPaywall v-if="showPaywall" />
+
     <div
-      v-if="isLoadingVersions || isLoadingVersion"
+      v-else-if="isLoadingVersions || isLoadingVersion"
       class="flex justify-center py-10"
     >
       <Spinner />
