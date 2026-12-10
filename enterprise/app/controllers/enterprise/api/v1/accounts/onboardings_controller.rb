@@ -13,11 +13,10 @@ module Enterprise::Api::V1::Accounts::OnboardingsController
     super
   end
 
-  # The trial starts as soon as the account details are saved, so its billing job runs alongside the inbox and help center
-  # setup and a failure there can't hold it back.
-  def move_to_step(step)
+  # The trial starts once onboarding is done, after the inbox and help center setup, so nothing left in onboarding can hold it back.
+  def finish_onboarding
     super
-    Enterprise::Billing::TrialService.new(account: @account).start if step == self.class::STEP_INBOX_SETUP
+    Enterprise::Billing::TrialService.new(account: @account).start
   end
 
   def billing_currency_param
