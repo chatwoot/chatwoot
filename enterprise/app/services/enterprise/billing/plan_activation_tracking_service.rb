@@ -20,10 +20,12 @@ class Enterprise::Billing::PlanActivationTrackingService
   private
 
   # A trial unlocks its plan before any payment, so it counts as an activation when it converts, not when the plan is picked.
+  # The conversion comes from the account, so it counts even when a late event still says trialing.
   def plan_activated?
+    return true if trial_converted
     return false if event_subscription['status'] == 'trialing'
 
-    plan_changed? || trial_converted
+    plan_changed?
   end
 
   def plan_changed?

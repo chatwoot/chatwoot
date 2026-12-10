@@ -47,18 +47,19 @@ class Enterprise::Billing::HandleStripeEventService
     # skipping self hosted plan events
     return if plan.blank?
 
-    trial_converted = apply_subscription_and_detect_trial_conversion(plan)
-    Enterprise::Billing::PlanActivationTrackingService.new(event: @event, account: account, trial_converted: trial_converted).perform
+    apply_subscription_and_track_activation(plan)
     broadcast_billing_updated
   end
 
   # A trial converts on the update that clears trial_started_at. That can come after a failed first payment
   # (trialing, then past_due, then active), so the account's trial state decides it rather than the event.
-  def apply_subscription_and_detect_trial_conversion(plan)
+  # The update and its tracking commit together, so if tracking fails Stripe's retry still finds the trial to convert.
+  def apply_subscription_and_track_activation(plan)
     account.with_lock do
       in_trial = account.custom_attributes['trial_started_at'].present?
       apply_subscription(plan)
-      in_trial && account.custom_attributes['trial_started_at'].blank?
+      trial_converted = in_trial && account.custom_attributes['trial_started_at'].blank?
+      Enterprise::Billing::PlanActivationTrackingService.new(event: @event, account: account, trial_converted: trial_converted).perform
     end
   end
 

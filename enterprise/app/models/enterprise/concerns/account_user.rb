@@ -12,9 +12,11 @@ module Enterprise::Concerns::AccountUser
 
   # A Stripe-billed cloud account starts its trial when it gets its first administrator, the person it bills: for Super
   # Admin and Platform API accounts, when an admin is added or an agent is promoted. Signups pick their billing currency
-  # on the first onboarding screen, which starts the trial instead. An account that already has an admin keeps its billing.
+  # in onboarding, which starts the trial instead. An account that already has an admin keeps its billing. An account whose
+  # currency still has to be picked gets no trial here, since the trial would lock in the currency its locale suggests.
   def start_cloud_trial
     return if account.custom_attributes['onboarding_step'].present?
+    return if account.billing_currency_selection_required?
     return if earlier_administrators.exists?
 
     Enterprise::Billing::TrialService.new(account: account).start

@@ -44,6 +44,13 @@ describe Enterprise::Billing::PlanActivationTrackingService do
       .with(hash_including(previous_plan_name: 'Hacker', current_plan_name: 'Business', conversion_value: 78.0))
   end
 
+  it 'records a converted trial from a late event that still says trialing' do
+    track(:business, status: 'trialing', previous: { quantity: 1 }, trial_converted: true)
+
+    expect(Internal::Accounts::CloudPlanActivationConversionService).to have_received(:new)
+      .with(hash_including(previous_plan_name: 'Hacker', current_plan_name: 'Business'))
+  end
+
   it 'does not record a plan picked during a trial' do
     track(:startups, status: 'trialing', previous: { plan: prices[:business] })
 
