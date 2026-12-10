@@ -15,9 +15,9 @@ class Messages::MessageBuilder
     @attachments = params[:attachments]
     @is_voice_message = ActiveModel::Type::Boolean.new.cast(params[:is_voice_message])
     @automation_rule = content_attributes&.dig(:automation_rule_id)
+    @in_reply_to = (content_attributes || {}).with_indifferent_access[:in_reply_to]
     return unless params.instance_of?(ActionController::Parameters)
 
-    @in_reply_to = content_attributes&.dig(:in_reply_to)
     @items = content_attributes&.dig(:items)
   end
 
