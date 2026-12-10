@@ -121,7 +121,7 @@
     "@iconify-json/ph": "^1.2.2",
     "@iconify-json/ri": "^1.2.6",
     "@iconify-json/teenyicons": "^1.2.2",
-    "@intlify/eslint-plugin-vue-i18n": "^3.2.0",
+    "@intlify/eslint-plugin-vue-i18n": "^4.5.1",
     "@rollup/plugin-yaml": "^4.1.2",
     "@size-limit/file": "^8.2.4",
     "@vitest/coverage-v8": "3.0.5",
@@ -150,7 +150,8 @@
     "tailwindcss": "^3.4.19",
     "vite": "6.4.2",
     "vite-plugin-ruby": "^5.2.1",
-    "vitest": "3.0.5"
+    "vitest": "3.0.5",
+    "vue-eslint-parser": "^10.5.1"
   },
   "engines": {
     "node": "24.x",
