@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, computed } from 'vue';
+import { reactive, computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useRoute } from 'vue-router';
@@ -32,12 +32,18 @@ const hasMoreNotes = computed(
   () => notesMeta.value.page < notesMeta.value.totalPages
 );
 const loadMoreObserverOptions = { rootMargin: '100px 0px 100px 0px' };
+const hasLoadMoreFailed = ref(false);
 
-const loadMoreNotes = () => {
-  store.dispatch('contactNotes/get', {
-    contactId: route.params.contactId,
-    page: notesMeta.value.page + 1,
-  });
+const loadMoreNotes = async () => {
+  hasLoadMoreFailed.value = false;
+  try {
+    await store.dispatch('contactNotes/get', {
+      contactId: route.params.contactId,
+      page: notesMeta.value.page + 1,
+    });
+  } catch {
+    hasLoadMoreFailed.value = true;
+  }
 };
 
 const getWrittenBy = note => {
@@ -113,6 +119,16 @@ useKeyboardEvents(keyboardEvents);
         class="flex items-center justify-center py-4 text-n-slate-11"
       >
         <Spinner />
+      </div>
+      <div v-else-if="hasLoadMoreFailed" class="flex justify-center py-4">
+        <Button
+          variant="faded"
+          color="slate"
+          size="sm"
+          icon="i-lucide-cloud-download"
+          :label="t('CONTACTS_LAYOUT.LOAD_MORE')"
+          @click="loadMoreNotes"
+        />
       </div>
       <IntersectionObserver
         v-else-if="hasMoreNotes"

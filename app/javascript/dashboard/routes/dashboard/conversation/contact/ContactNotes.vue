@@ -37,16 +37,22 @@ const hasMoreNotes = computed(
   () => notesMeta.value.page < notesMeta.value.totalPages
 );
 const notesListRef = ref(null);
+const hasLoadMoreFailed = ref(false);
 const loadMoreObserverOptions = computed(() => ({
   root: notesListRef.value,
   rootMargin: '100px 0px 100px 0px',
 }));
 
-const loadMoreNotes = () => {
-  store.dispatch('contactNotes/get', {
-    contactId: contactId.value,
-    page: notesMeta.value.page + 1,
-  });
+const loadMoreNotes = async () => {
+  hasLoadMoreFailed.value = false;
+  try {
+    await store.dispatch('contactNotes/get', {
+      contactId: contactId.value,
+      page: notesMeta.value.page + 1,
+    });
+  } catch {
+    hasLoadMoreFailed.value = true;
+  }
 };
 
 const getWrittenBy = ({ user } = {}) => {
@@ -107,6 +113,7 @@ watch(
   contactId,
   newContactId => {
     closeCreateModal();
+    hasLoadMoreFailed.value = false;
     if (newContactId) {
       store.dispatch('contactNotes/get', { contactId: newContactId });
     }
@@ -154,6 +161,16 @@ watch(
         class="flex items-center justify-center py-3 text-n-slate-11"
       >
         <Spinner />
+      </div>
+      <div v-else-if="hasLoadMoreFailed" class="flex justify-center py-3">
+        <NextButton
+          faded
+          slate
+          xs
+          icon="i-lucide-cloud-download"
+          :label="t('CONTACTS_LAYOUT.LOAD_MORE')"
+          @click="loadMoreNotes"
+        />
       </div>
       <IntersectionObserver
         v-else-if="hasMoreNotes && notesListRef"
