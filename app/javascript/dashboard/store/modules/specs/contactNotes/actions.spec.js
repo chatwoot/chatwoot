@@ -10,12 +10,36 @@ vi.mock('axios');
 describe('#actions', () => {
   describe('#get', () => {
     it('sends correct actions if API is success', async () => {
-      axios.get.mockResolvedValue({ data: notesData });
+      const meta = { total_count: 30, page: 1 };
+      axios.get.mockResolvedValue({ data: { payload: notesData, meta } });
       await actions.get({ commit }, { contactId: 23 });
+      expect(axios.get).toHaveBeenCalledWith(
+        expect.stringContaining('/contacts/23/notes'),
+        { params: { page: 1 } }
+      );
       expect(commit.mock.calls).toEqual([
         [types.default.SET_CONTACT_NOTES_UI_FLAG, { isFetching: true }],
         [types.default.SET_CONTACT_NOTES, { contactId: 23, data: notesData }],
+        [types.default.SET_CONTACT_NOTES_META, { contactId: 23, meta }],
         [types.default.SET_CONTACT_NOTES_UI_FLAG, { isFetching: false }],
+      ]);
+    });
+    it('appends the notes when it fetches a later page', async () => {
+      const meta = { total_count: 30, page: 2 };
+      axios.get.mockResolvedValue({ data: { payload: notesData, meta } });
+      await actions.get({ commit }, { contactId: 23, page: 2 });
+      expect(axios.get).toHaveBeenCalledWith(
+        expect.stringContaining('/contacts/23/notes'),
+        { params: { page: 2 } }
+      );
+      expect(commit.mock.calls).toEqual([
+        [types.default.SET_CONTACT_NOTES_UI_FLAG, { isFetchingMore: true }],
+        [
+          types.default.APPEND_CONTACT_NOTES,
+          { contactId: 23, data: notesData },
+        ],
+        [types.default.SET_CONTACT_NOTES_META, { contactId: 23, meta }],
+        [types.default.SET_CONTACT_NOTES_UI_FLAG, { isFetchingMore: false }],
       ]);
     });
     it('sends correct actions if API is error', async () => {

@@ -8,6 +8,7 @@ import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
 import Editor from 'dashboard/components-next/Editor/Editor.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
+import IntersectionObserver from 'dashboard/components/IntersectionObserver.vue';
 import ContactNoteItem from './components/ContactNoteItem.vue';
 
 const { t } = useI18n();
@@ -20,10 +21,24 @@ const state = reactive({
 
 const currentUser = useMapGetter('getCurrentUser');
 const notesByContact = useMapGetter('contactNotes/getAllNotesByContactId');
+const metaByContact = useMapGetter('contactNotes/getMetaByContactId');
 const uiFlags = useMapGetter('contactNotes/getUIFlags');
 const isFetchingNotes = computed(() => uiFlags.value.isFetching);
+const isFetchingMoreNotes = computed(() => uiFlags.value.isFetchingMore);
 const isCreatingNote = computed(() => uiFlags.value.isCreating);
 const notes = computed(() => notesByContact.value(route.params.contactId));
+const notesMeta = computed(() => metaByContact.value(route.params.contactId));
+const hasMoreNotes = computed(
+  () => notesMeta.value.page < notesMeta.value.totalPages
+);
+const loadMoreObserverOptions = { rootMargin: '100px 0px 100px 0px' };
+
+const loadMoreNotes = () => {
+  store.dispatch('contactNotes/get', {
+    contactId: route.params.contactId,
+    page: notesMeta.value.page + 1,
+  });
+};
 
 const getWrittenBy = note => {
   const isCurrentUser = note?.user?.id === currentUser.value.id;
@@ -92,6 +107,17 @@ useKeyboardEvents(keyboardEvents);
         :written-by="getWrittenBy(note)"
         allow-delete
         @delete="onDelete"
+      />
+      <div
+        v-if="isFetchingMoreNotes"
+        class="flex items-center justify-center py-4 text-n-slate-11"
+      >
+        <Spinner />
+      </div>
+      <IntersectionObserver
+        v-else-if="hasMoreNotes"
+        :options="loadMoreObserverOptions"
+        @observed="loadMoreNotes"
       />
     </div>
     <p v-else class="px-6 py-6 text-sm leading-6 text-center text-n-slate-11">

@@ -4,38 +4,53 @@ import camelcaseKeys from 'camelcase-keys';
 
 export const state = {
   records: {},
+  meta: {},
   uiFlags: {
     isFetching: false,
+    isFetchingMore: false,
     isCreating: false,
     isDeleting: false,
   },
 };
 
+const sortLatestFirst = notes =>
+  [...notes].sort(
+    (note1, note2) => note2.created_at - note1.created_at || note2.id - note1.id
+  );
+
 export const getters = {
   getAllNotesByContact: _state => contactId => {
-    const records = _state.records[contactId] || [];
-    return records.sort((r1, r2) => r2.id - r1.id);
+    return sortLatestFirst(_state.records[contactId] || []);
   },
   getUIFlags(_state) {
     return _state.uiFlags;
   },
+  getMetaByContactId: _state => contactId => {
+    return _state.meta[contactId] || {};
+  },
   getAllNotesByContactId: _state => contactId => {
-    const records = _state.records[contactId] || [];
-    const contactNotes = records.sort((r1, r2) => r2.id - r1.id);
-    return camelcaseKeys(contactNotes);
+    return camelcaseKeys(sortLatestFirst(_state.records[contactId] || []));
   },
 };
 
 export const actions = {
-  async get({ commit }, { contactId }) {
-    commit(types.SET_CONTACT_NOTES_UI_FLAG, { isFetching: true });
+  async get({ commit }, { contactId, page = 1 }) {
+    const isFirstPage = page === 1;
+    const fetchingFlag = isFirstPage ? 'isFetching' : 'isFetchingMore';
+    commit(types.SET_CONTACT_NOTES_UI_FLAG, { [fetchingFlag]: true });
     try {
-      const { data } = await ContactNotesAPI.get(contactId);
-      commit(types.SET_CONTACT_NOTES, { contactId, data });
+      const {
+        data: { payload, meta },
+      } = await ContactNotesAPI.get(contactId, page);
+      commit(
+        isFirstPage ? types.SET_CONTACT_NOTES : types.APPEND_CONTACT_NOTES,
+        { contactId, data: payload }
+      );
+      commit(types.SET_CONTACT_NOTES_META, { contactId, meta });
     } catch (error) {
       throw new Error(error);
     } finally {
-      commit(types.SET_CONTACT_NOTES_UI_FLAG, { isFetching: false });
+      commit(types.SET_CONTACT_NOTES_UI_FLAG, { [fetchingFlag]: false });
     }
   },
 
@@ -76,6 +91,18 @@ export const mutations = {
     $state.records = {
       ...$state.records,
       [contactId]: data,
+    };
+  },
+  [types.APPEND_CONTACT_NOTES]($state, { data, contactId }) {
+    const contactNotes = $state.records[contactId] || [];
+    const loadedIds = new Set(contactNotes.map(note => note.id));
+    const newNotes = data.filter(note => !loadedIds.has(note.id));
+    $state.records[contactId] = [...contactNotes, ...newNotes];
+  },
+  [types.SET_CONTACT_NOTES_META]($state, { meta, contactId }) {
+    $state.meta = {
+      ...$state.meta,
+      [contactId]: camelcaseKeys(meta),
     };
   },
   [types.ADD_CONTACT_NOTE]($state, { data, contactId }) {

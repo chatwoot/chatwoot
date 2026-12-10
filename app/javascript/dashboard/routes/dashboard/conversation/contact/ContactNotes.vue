@@ -8,6 +8,7 @@ import Editor from 'dashboard/components-next/Editor/Editor.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import ContactNoteItem from 'next/Contacts/ContactsSidebar/components/ContactNoteItem.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import IntersectionObserver from 'dashboard/components/IntersectionObserver.vue';
 
 const props = defineProps({
   contactId: { type: [String, Number], required: true },
@@ -18,7 +19,9 @@ const store = useStore();
 const currentUser = useMapGetter('getCurrentUser');
 const uiFlags = useMapGetter('contactNotes/getUIFlags');
 const notesByContact = useMapGetter('contactNotes/getAllNotesByContactId');
+const metaByContact = useMapGetter('contactNotes/getMetaByContactId');
 const isFetchingNotes = computed(() => uiFlags.value.isFetching);
+const isFetchingMoreNotes = computed(() => uiFlags.value.isFetchingMore);
 const isCreatingNote = computed(() => uiFlags.value.isCreating);
 const contactId = computed(() => props.contactId);
 const noteContent = ref('');
@@ -29,6 +32,22 @@ const notes = computed(() => {
   }
   return notesByContact.value(contactId.value) || [];
 });
+const notesMeta = computed(() => metaByContact.value(contactId.value));
+const hasMoreNotes = computed(
+  () => notesMeta.value.page < notesMeta.value.totalPages
+);
+const notesListRef = ref(null);
+const loadMoreObserverOptions = computed(() => ({
+  root: notesListRef.value,
+  rootMargin: '100px 0px 100px 0px',
+}));
+
+const loadMoreNotes = () => {
+  store.dispatch('contactNotes/get', {
+    contactId: contactId.value,
+    page: notesMeta.value.page + 1,
+  });
+};
 
 const getWrittenBy = ({ user } = {}) => {
   const currentUserId = currentUser.value?.id;
@@ -117,6 +136,7 @@ watch(
     </div>
     <div
       v-else-if="notes.length"
+      ref="notesListRef"
       class="flex flex-col max-h-[300px] overflow-y-auto"
     >
       <ContactNoteItem
@@ -128,6 +148,17 @@ watch(
         allow-delete
         collapsible
         @delete="onDelete"
+      />
+      <div
+        v-if="isFetchingMoreNotes"
+        class="flex items-center justify-center py-3 text-n-slate-11"
+      >
+        <Spinner />
+      </div>
+      <IntersectionObserver
+        v-else-if="hasMoreNotes && notesListRef"
+        :options="loadMoreObserverOptions"
+        @observed="loadMoreNotes"
       />
     </div>
     <p v-else class="px-6 py-6 text-sm leading-6 text-center text-n-slate-11">
