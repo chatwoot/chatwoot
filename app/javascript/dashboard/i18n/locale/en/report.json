@@ -76,19 +76,6 @@
   },
   "MONITORS": {
     "TITLE": "Monitors",
-    "TRIAL_PAYWALL": {
-      "BADGE": "Included in your trial",
-      "TITLE": "Unlock monitors",
-      "DESCRIPTION": "Monitors are included in your trial. Add a payment method to try them for free.",
-      "FEATURES": [
-        "Watch every conversation for the moments you care about",
-        "Get alerted in Slack when a conversation matches",
-        "Trigger automations when a monitor finds a match"
-      ],
-      "BUTTON": "Add a payment method",
-      "NOTE": "You won't be charged until your trial ends. Cancel anytime from the billing portal.",
-      "ASK_ADMIN": "Ask an administrator to add a payment method to unlock monitors during your trial."
-    },
     "SLACK_ALERT": {
       "TITLE": "Slack alerts",
       "DESCRIPTION": "Post to a Slack channel when this monitor first matches a conversation from new live activity.",

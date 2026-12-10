@@ -9,7 +9,6 @@ import {
 import {
   CLOUD_PAYWALLED_FEATURES,
   PREMIUM_FEATURES,
-  TRIAL_CARD_REQUIRED_FEATURES,
 } from 'dashboard/featureFlags';
 
 import { INSTALLATION_TYPES } from 'dashboard/constants/installationTypes';
@@ -23,15 +22,7 @@ export function usePolicy() {
   );
 
   const { isEnterprise, enterprisePlanName } = useConfig();
-  const { accountId, currentAccount } = useAccount();
-
-  const isTrialWithoutCard = computed(() => {
-    const attributes = currentAccount.value?.custom_attributes || {};
-    return (
-      attributes.subscription_status === 'trialing' &&
-      attributes.trial_state === 'no_card'
-    );
-  });
+  const { accountId } = useAccount();
 
   const getUserPermissionsForAccount = () => {
     return getUserPermissions(user.value, accountId.value);
@@ -63,9 +54,7 @@ export function usePolicy() {
   };
 
   const isCloudPaywalledFeature = featureFlag =>
-    CLOUD_PAYWALLED_FEATURES.includes(featureFlag) ||
-    (isTrialWithoutCard.value &&
-      TRIAL_CARD_REQUIRED_FEATURES.includes(featureFlag));
+    CLOUD_PAYWALLED_FEATURES.includes(featureFlag);
 
   const isPremiumFeature = featureFlag => {
     if (!featureFlag) return true;

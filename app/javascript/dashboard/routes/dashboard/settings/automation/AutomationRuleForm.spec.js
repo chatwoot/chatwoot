@@ -8,7 +8,6 @@ import AutomationRunTypeSelector from './components/AutomationRunTypeSelector.vu
 import AutomationWaitCondition from './components/AutomationWaitCondition.vue';
 import AutomationActions from './components/AutomationActions.vue';
 import MonitorsAPI from 'dashboard/api/monitors';
-import TrialCardCallout from 'dashboard/components-next/paywall/TrialCardCallout.vue';
 
 vi.mock('vue-i18n', () => ({
   useI18n: () => ({ t: key => key }),
@@ -23,7 +22,6 @@ const featureState = vi.hoisted(() => ({
     'captain_classifier',
   ]),
   cloud: { value: true },
-  trialWithoutCard: { value: false },
 }));
 
 vi.mock('dashboard/composables/useAccount', () => ({
@@ -32,10 +30,6 @@ vi.mock('dashboard/composables/useAccount', () => ({
     isCloudFeatureEnabled: feature => featureState.enabled.has(feature),
     isOnChatwootCloud: featureState.cloud,
   }),
-}));
-
-vi.mock('dashboard/composables/useTrialStatus', () => ({
-  useTrialStatus: () => ({ isTrialWithoutCard: featureState.trialWithoutCard }),
 }));
 
 const whatsAppInboxes = vi.hoisted(() => ({ value: [] }));
@@ -201,7 +195,6 @@ describe('AutomationRuleForm', () => {
       'captain_classifier',
     ]);
     featureState.cloud.value = true;
-    featureState.trialWithoutCard.value = false;
     whatsAppInboxes.value = [];
     MonitorsAPI.get.mockResolvedValue({
       data: { payload: [{ id: 7, name: 'Refunds' }], meta: { total_count: 1 } },
@@ -252,34 +245,6 @@ describe('AutomationRuleForm', () => {
       .props('filterTypes')
       .map(filter => filter.attributeKey);
     expect(keys).toEqual(['status']);
-  });
-
-  it('offers the Captain condition during a trial without a card and asks for a card once it is used', () => {
-    featureState.enabled.delete('captain_classifier');
-    featureState.trialWithoutCard.value = true;
-    const automation = buildAutomation();
-    automation.conditions = [
-      {
-        attribute_key: 'captain_condition',
-        filter_operator: 'detects',
-        values: 'the customer wants a refund',
-        query_operator: 'and',
-        custom_attribute_type: '',
-      },
-    ];
-    const wrapper = mountComponent({
-      mode: 'create',
-      automation,
-      types: captainAutomationTypes,
-    });
-
-    const filterTypes = wrapper
-      .findComponent(AutomationInstantTrigger)
-      .props('filterTypes');
-    expect(filterTypes.map(filter => filter.attributeKey)).toContain(
-      'captain_condition'
-    );
-    expect(wrapper.findComponent(TrialCardCallout).exists()).toBe(true);
   });
 
   it('keeps a saved Captain condition renderable but not selectable without the classifier feature', () => {

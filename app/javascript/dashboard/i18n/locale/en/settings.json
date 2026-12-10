@@ -318,13 +318,6 @@
   },
   "SIDEBAR": {
     "NO_ITEMS": "No items",
-    "TRIAL": {
-      "TITLE": "{plan} trial",
-      "DAYS_LEFT": "Ends today | 1 day left | {days} days left",
-      "TOOLTIP_NO_CARD": "Add a card to unlock email inboxes and Captain",
-      "TOOLTIP": "Your paid plan starts on {date}",
-      "TOOLTIP_CANCELLED": "Cancelled. You can use the trial until {date}"
-    },
     "CURRENTLY_VIEWING_ACCOUNT": "Currently viewing:",
     "SWITCH": "Switch",
     "INBOX_VIEW": "Inbox View",
@@ -770,20 +763,7 @@
       "SEAT_COUNT": "Number of seats",
       "RENEWS_ON": "Renews on",
       "CANCELS_ON": "Cancels on",
-      "TRIAL_ENDS_ON": "Trial ends on",
       "CURRENCY": "Currency"
-    },
-    "TRIAL": {
-      "ADD_CARD": {
-        "TITLE": "Unlock email inboxes and Captain AI",
-        "DESCRIPTION": "Add a payment method to try these features for free. You won't be charged until your trial ends.",
-        "BUTTON": "Add a card"
-      },
-      "ENDED": {
-        "TITLE": "Your free trial has ended",
-        "DESCRIPTION": "No card was added, so your account moved to the free Hacker plan. Choose a paid plan to get email inboxes, Captain and the other paid features back.",
-        "BUTTON": "Choose a plan"
-      }
     },
     "CURRENCY": {
       "SELECT": {
