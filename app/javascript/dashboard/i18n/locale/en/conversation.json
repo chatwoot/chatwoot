@@ -13,6 +13,11 @@
     "404": "Sorry, we cannot find the conversation. Please try again",
     "SWITCH_VIEW_LAYOUT": "Switch the layout",
     "DASHBOARD_APP_TAB_MESSAGES": "Messages",
+    "INSTAGRAM_COMMENT": {
+      "BADGE": "Post comment",
+      "TOOLTIP": "Started from a comment on an Instagram post or reel",
+      "REPLY_BANNER": "Your reply will be posted publicly under this comment on Instagram. Anyone who can see the post can read it."
+    },
     "UNVERIFIED_VISITOR": {
       "BADGE": "Unverified",
       "TITLE": "Unverified visitor",
@@ -324,6 +329,7 @@
       "DISABLE_SIGN_TOOLTIP": "Disable signature",
       "MSG_INPUT": "Shift + enter for new line. Start with '/' to select a Canned Response.",
       "PRIVATE_MSG_INPUT": "Shift + enter for new line. This will be visible only to Agents",
+      "INSTAGRAM_COMMENT_MSG_INPUT": "Write a public reply to this comment",
       "MESSAGING_RESTRICTED": "You cannot reply to this conversation",
       "MESSAGING_RESTRICTED_WHATSAPP": "You can only reply using a template message due to 24-hour message window restriction",
       "MESSAGING_RESTRICTED_API": "You can only reply using a template message due to message window restriction",

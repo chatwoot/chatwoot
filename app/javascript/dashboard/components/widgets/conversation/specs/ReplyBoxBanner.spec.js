@@ -1,6 +1,7 @@
 import { flushPromises, shallowMount } from '@vue/test-utils';
 import { createStore } from 'vuex';
 import Banner from 'dashboard/components/ui/Banner.vue';
+import NextBanner from 'dashboard/components-next/banner/Banner.vue';
 import ReplyBoxBanner from '../ReplyBoxBanner.vue';
 import ConversationApi from 'dashboard/api/inbox/conversation';
 
@@ -87,4 +88,48 @@ describe('ReplyBoxBanner', () => {
       });
     }
   );
+
+  describe('Instagram comment conversations', () => {
+    const mountWithChat = (chat, props = {}) => {
+      const store = createStore({
+        state: { chat },
+        getters: {
+          getSelectedChat: state => state.chat,
+          getCurrentUser: () => currentUser,
+        },
+      });
+      return shallowMount(ReplyBoxBanner, {
+        props,
+        global: { plugins: [store], mocks: { $t: key => key } },
+      });
+    };
+
+    const commentChat = {
+      id: 1,
+      status: 'open',
+      additional_attributes: { type: 'instagram_comment' },
+      meta: { assignee: currentUser },
+    };
+
+    it('warns that the reply is posted publicly', () => {
+      const wrapper = mountWithChat(commentChat);
+
+      expect(wrapper.findComponent(NextBanner).exists()).toBe(true);
+    });
+
+    it('does not warn on private notes', () => {
+      const wrapper = mountWithChat(commentChat, { isOnPrivateNote: true });
+
+      expect(wrapper.findComponent(NextBanner).exists()).toBe(false);
+    });
+
+    it('does not warn in direct message conversations', () => {
+      const wrapper = mountWithChat({
+        ...commentChat,
+        additional_attributes: {},
+      });
+
+      expect(wrapper.findComponent(NextBanner).exists()).toBe(false);
+    });
+  });
 });

@@ -23,8 +23,8 @@ class MessageTemplates::HookExecutionService
 
   def should_send_out_of_office_message?
     return false if conversation.campaign.present?
-    # should not send if its a tweet message
-    return false if conversation.tweet?
+    # should not send if its a tweet message or a public Instagram comment thread
+    return false if public_thread?
     # should not send for outbound messages
     return false unless message.incoming?
     # prevents sending out-of-office message if an agent has sent a message in last 5 minutes
@@ -40,8 +40,8 @@ class MessageTemplates::HookExecutionService
 
   def should_send_greeting?
     return false if conversation.campaign.present?
-    # should not send if its a tweet message
-    return false if conversation.tweet?
+    # should not send if its a tweet message or a public Instagram comment thread
+    return false if public_thread?
     # should not send for outbound messages
     return false unless message.incoming?
 
@@ -53,8 +53,13 @@ class MessageTemplates::HookExecutionService
   end
 
   # TODO: we should be able to reduce this logic once we have a toggle for email collect messages
+  def public_thread?
+    conversation.tweet? || conversation.instagram_comment?
+  end
+
   def should_send_email_collect?
     return false if conversation.campaign.present?
+    return false if conversation.instagram_comment?
     # Only react to a contact's incoming message, not to the template messages this hook creates.
     return false unless message.incoming?
 

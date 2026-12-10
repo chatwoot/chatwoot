@@ -249,6 +249,11 @@ class Conversation < ApplicationRecord
     inbox.inbox_type == 'Twitter' && additional_attributes['type'] == 'tweet'
   end
 
+  # Public Instagram post/reel comment thread: replies are published under the post.
+  def instagram_comment?
+    additional_attributes.to_h.with_indifferent_access['type'] == 'instagram_comment' && inbox.channel_type == 'Channel::Instagram'
+  end
+
   def self.unread_messages_count_arel
     messages = Message.arel_table
     conversations = arel_table

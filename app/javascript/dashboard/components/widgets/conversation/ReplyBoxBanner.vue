@@ -5,10 +5,12 @@ import { useMapGetter } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
 import { useI18n } from 'vue-i18n';
 import { isAIAssigneeType } from 'dashboard/helper/agentHelper';
+import { isInstagramCommentConversation } from 'dashboard/helper/conversationHelper';
 import ConversationApi from 'dashboard/api/inbox/conversation';
 import wootConstants from 'dashboard/constants/globals';
 
 import Banner from 'dashboard/components/ui/Banner.vue';
+import NextBanner from 'dashboard/components-next/banner/Banner.vue';
 
 const props = defineProps({
   message: {
@@ -34,6 +36,11 @@ const showSelfAssignBanner = computed(
     props.message !== '' &&
     !props.isOnPrivateNote &&
     (!assignedAgent.value || assignedAgent.value.id !== currentUser.value?.id)
+);
+
+const showPublicCommentReplyBanner = computed(
+  () =>
+    !props.isOnPrivateNote && isInstagramCommentConversation(currentChat.value)
 );
 
 const showBotHandoffBanner = computed(
@@ -86,6 +93,13 @@ const onClickBotHandoff = async () => {
 </script>
 
 <template>
+  <NextBanner
+    v-if="showPublicCommentReplyBanner"
+    color="amber"
+    class="mx-2 mb-2"
+  >
+    {{ $t('CONVERSATION.INSTAGRAM_COMMENT.REPLY_BANNER') }}
+  </NextBanner>
   <Banner
     v-if="showSelfAssignBanner && !showBotHandoffBanner"
     action-button-variant="ghost"

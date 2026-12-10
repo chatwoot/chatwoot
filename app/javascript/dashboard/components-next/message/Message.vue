@@ -423,6 +423,7 @@ const contextMenuEnabledOptions = computed(() => {
   const hasAttachments = !!(props.attachments && props.attachments.length > 0);
 
   const isOutgoing = props.messageType === MESSAGE_TYPES.OUTGOING;
+  const isIncoming = props.messageType === MESSAGE_TYPES.INCOMING;
   const isFailedOrProcessing =
     props.status === MESSAGE_STATUS.FAILED ||
     props.status === MESSAGE_STATUS.PROGRESS;
@@ -442,7 +443,8 @@ const contextMenuEnabledOptions = computed(() => {
       !isAutoTranslated.value,
     replyTo:
       !props.private &&
-      props.inboxSupportsReplyTo.outgoing &&
+      (props.inboxSupportsReplyTo.outgoing ||
+        (!!props.inboxSupportsReplyTo.incomingComment && isIncoming)) &&
       !isFailedOrProcessing,
     forwardEmail:
       props.isEmailInbox &&
