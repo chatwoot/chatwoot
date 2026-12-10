@@ -863,7 +863,7 @@
           "TITLE": "Unlock version history",
           "AVAILABLE_ON": "Version history is available on Business and Enterprise plans.",
           "UPGRADE_PROMPT": "Upgrade to see every published version of an article and restore an older one.",
-          "UPGRADE_NOW": "View plans",
+          "UPGRADE_NOW": "Upgrade now",
           "CANCEL_ANYTIME": "Change or cancel your plan anytime."
         },
         "ENTERPRISE_PAYWALL": {
