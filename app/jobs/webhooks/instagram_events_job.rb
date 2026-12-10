@@ -12,6 +12,7 @@ class Webhooks::InstagramEventsJob < MutexApplicationJob
 
   # @return [Array] We will support further events like reaction or seen in future
   SUPPORTED_EVENTS = [:message, :read, :postback].freeze
+  COMMENTS_FIELD = 'comments'.freeze
 
   def perform(entries)
     @entries = entries
@@ -40,38 +41,29 @@ class Webhooks::InstagramEventsJob < MutexApplicationJob
   private
 
   def process_single_entry(entry)
-    return process_comments(entry) if instagram_comment_event?(entry)
-
-    if test_event?(entry)
-      process_test_event(entry)
-      return
-    end
+    return process_comments(entry) if comment_values(entry).any?
+    return process_test_event(entry) if test_event?(entry)
 
     process_messages(entry)
   end
 
-  # Comment webhooks usually arrive as `changes` with field `comments` (the
-  # test-event path also uses `changes`, field `messages`, so we route by field).
-  # Some Instagram Login payloads carry `field`/`value` directly on the entry, so
-  # we support that shape too.
-  def instagram_comment_event?(entry)
-    comment_values(entry).any?
-  end
-
+  # Comment notifications arrive either as `changes: [{ field: 'comments', value: {...} }]`
+  # or with `field`/`value` directly on the entry. The business account is `entry[:id]`.
+  # ref: https://developers.facebook.com/docs/instagram-platform/webhooks/examples
   def process_comments(entry)
     channel = Channel::Instagram.find_by(instagram_id: entry[:id])
     return if channel.blank?
 
     comment_values(entry).each do |value|
-      Rails.logger.info("Instagram Events Job Comment: #{value}")
+      Rails.logger.info("Instagram Events Job Comment: inbox #{channel.inbox&.id}")
       ::Instagram::CommentText.new(value, channel).perform
     end
   end
 
   def comment_values(entry)
-    values = Array(entry[:changes]).select { |change| change[:field] == 'comments' }.pluck(:value)
-    values << entry[:value] if entry[:field] == 'comments'
-    values.compact
+    values = Array(entry[:changes]).select { |change| change[:field] == COMMENTS_FIELD }.pluck(:value)
+    values << entry[:value] if entry[:field] == COMMENTS_FIELD
+    values.compact_blank
   end
 
   def process_messages(entry)
@@ -93,8 +85,10 @@ class Webhooks::InstagramEventsJob < MutexApplicationJob
     messaging[:message].present? && messaging[:message][:is_echo].present?
   end
 
+  # Meta's dashboard "Test" button sends a `messages` change. Other change fields we do
+  # not handle (e.g. live_comments, mentions) must be ignored rather than treated as tests.
   def test_event?(entry)
-    entry[:changes].present?
+    Array(entry[:changes]).any? { |change| change[:field] == 'messages' }
   end
 
   def process_test_event(entry)
@@ -104,7 +98,7 @@ class Webhooks::InstagramEventsJob < MutexApplicationJob
   end
 
   def extract_messaging_from_test_event(entry)
-    entry[:changes].first&.dig(:value) if entry[:changes].present?
+    Array(entry[:changes]).find { |change| change[:field] == 'messages' }&.dig(:value)
   end
 
   def instagram_id(messaging)

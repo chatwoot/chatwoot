@@ -132,6 +132,37 @@ RSpec.describe 'Webhooks::InstagramController', type: :request do
       expect(Webhooks::InstagramEventsJob).not_to have_received(:perform_later)
     end
 
+    context 'when receiving a comment notification' do
+      let(:comment_value) do
+        { id: 'comment-1', text: 'Hello', from: { id: 'ig-user-1', username: 'customer' }, media: { id: 'media-1' } }
+      end
+
+      [
+        ['changes', ->(value) { { id: 'business-1', time: 1, changes: [{ field: 'comments', value: value }] } }],
+        ['entry-level field/value', ->(value) { { id: 'business-1', time: 1, field: 'comments', value: value } }]
+      ].each do |shape, entry_builder|
+        it "verifies the signature and enqueues a #{shape} payload" do
+          allow(Webhooks::InstagramEventsJob).to receive(:perform_later)
+          comment_body = { object: 'instagram', entry: [entry_builder.call(comment_value)] }.to_json
+
+          post_instagram_webhook(comment_body)
+
+          expect(response).to have_http_status(:success)
+          expect(Webhooks::InstagramEventsJob).to have_received(:perform_later).once
+        end
+      end
+
+      it 'rejects an unsigned comment notification' do
+        allow(Webhooks::InstagramEventsJob).to receive(:perform_later)
+        comment_body = { object: 'instagram', entry: [{ id: 'business-1', changes: [{ field: 'comments', value: comment_value }] }] }.to_json
+
+        post_instagram_webhook(comment_body, signature: 'sha256=invalid')
+
+        expect(response).to have_http_status(:unauthorized)
+        expect(Webhooks::InstagramEventsJob).not_to have_received(:perform_later)
+      end
+    end
+
     context 'when processing echo events' do
       let!(:echo_params) { build(:instagram_story_mention_event_with_echo).with_indifferent_access }
       let(:echo_body) { echo_params.merge(object: 'instagram').to_json }

@@ -62,6 +62,36 @@ describe Instagram::CommentText do
     end
   end
 
+  describe 'comments without a commenter id' do
+    let(:comment_without_id) { comment_value('from' => { 'username' => 'cliente_teste' }) }
+    let(:lookup_url) { "#{channel.base_uri}/comment-1" }
+
+    it 'reads the author from the comment before creating the contact' do
+      stub_request(:get, lookup_url)
+        .with(query: hash_including('fields' => 'from'))
+        .to_return(status: 200, body: { from: { id: '999888777', username: 'cliente_teste' }, id: 'comment-1' }.to_json,
+                   headers: { 'Content-Type' => 'application/json' })
+
+      described_class.new(comment_without_id, channel).perform
+
+      expect(inbox.contact_inboxes.pluck(:source_id)).to eq(['999888777'])
+      expect(inbox.messages.last.source_id).to eq('comment-1')
+    end
+
+    it 'reports the event instead of keying a contact on the username when the author cannot be resolved' do
+      stub_request(:get, lookup_url).with(query: hash_including('fields' => 'from'))
+                                    .to_return(status: 400, body: { error: { message: 'bad' } }.to_json,
+                                               headers: { 'Content-Type' => 'application/json' })
+      tracker = instance_double(ChatwootExceptionTracker, capture_exception: true)
+      allow(ChatwootExceptionTracker).to receive(:new).and_return(tracker)
+
+      expect { described_class.new(comment_without_id, channel).perform }.not_to change(Message, :count)
+
+      expect(inbox.contact_inboxes).to be_empty
+      expect(ChatwootExceptionTracker).to have_received(:new).with(kind_of(described_class::AuthorMissingError), account: account)
+    end
+  end
+
   describe 'routing via Webhooks::InstagramEventsJob' do
     let(:comment_entry) do
       [{ 'id' => channel.instagram_id, 'time' => 1,
@@ -76,6 +106,25 @@ describe Instagram::CommentText do
     it 'does not treat a real comment change as a test event' do
       expect(Instagram::TestEventService).not_to receive(:new)
       Webhooks::InstagramEventsJob.perform_now(comment_entry)
+    end
+
+    it 'does not log the comment text or commenter identifiers' do
+      logged = []
+      allow(Rails.logger).to receive(:info) { |message| logged << message.to_s }
+
+      Webhooks::InstagramEventsJob.perform_now(comment_entry)
+
+      expect(logged.join).not_to include('Que produto lindo', '999888777', 'cliente_teste')
+    end
+
+    %w[live_comments mentions].each do |field|
+      it "ignores unsupported #{field} changes instead of treating them as Meta test events (#15494)" do
+        entry = [{ 'id' => channel.instagram_id, 'time' => 1, 'changes' => [{ 'field' => field, 'value' => comment_value }] }]
+        expect(Instagram::TestEventService).not_to receive(:new)
+        expect(described_class).not_to receive(:new)
+
+        expect { Webhooks::InstagramEventsJob.perform_now(entry) }.not_to raise_error
+      end
     end
 
     it 'also handles entry-level comment payloads (field/value on the entry)' do

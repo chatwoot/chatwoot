@@ -1,4 +1,6 @@
 class Instagram::CommentText < Instagram::WebhooksBaseService
+  class AuthorMissingError < StandardError; end
+
   attr_reader :comment
 
   def initialize(comment, channel)
@@ -14,6 +16,10 @@ class Instagram::CommentText < Instagram::WebhooksBaseService
       Rails.logger.info("Skipping comment; reauthorization required for inbox #{@inbox.id}")
       return
     end
+
+    ensure_commenter!
+
+    return report_missing_commenter if commenter_id.blank?
 
     # Ignore comments authored by the connected account itself (our own replies / echoes)
     # to avoid feedback loops.
@@ -33,6 +39,26 @@ class Instagram::CommentText < Instagram::WebhooksBaseService
 
   def commenter_id
     @comment.dig(:from, :id).to_s
+  end
+
+  # Meta documents `from.id` (Instagram-scoped ID) on comment notifications. If a payload
+  # arrives without it, read the author from the comment itself instead of dropping the
+  # event or keying the contact on a mutable username.
+  # ref: https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-comment
+  def ensure_commenter!
+    return if @comment.dig(:from, :id).present? || @comment[:id].blank?
+
+    response = HTTParty.get("#{@channel.base_uri}/#{@comment[:id]}",
+                            query: { fields: 'from', access_token: @channel.access_token }, timeout: 10)
+    author = response.parsed_response['from'] if response.success? && response.parsed_response.is_a?(Hash)
+    @comment[:from] = author.with_indifferent_access if author.is_a?(Hash) && author['id'].present?
+  rescue StandardError => e
+    Rails.logger.warn("Instagram comment author lookup failed: #{e.class} : inbox #{@inbox&.id}")
+  end
+
+  def report_missing_commenter
+    error = AuthorMissingError.new("Instagram comment without author id : inbox #{@inbox.id}")
+    ChatwootExceptionTracker.new(error, account: @inbox.account).capture_exception
   end
 
   # Build the user hash expected by WebhooksBaseService#find_or_create_contact.
