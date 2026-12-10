@@ -10,6 +10,10 @@ RSpec.describe ActionCableBroadcastJob do
     allow(ActionCable.server).to receive(:broadcast)
   end
 
+  it 'does not log job arguments' do
+    expect(described_class.log_arguments?).to be(false)
+  end
+
   it 'refreshes a conversation event with the full payload for agents and the widget payload for widget sessions' do
     described_class.perform_now(['agent-token'], Events::Types::CONVERSATION_STATUS_CHANGED, stale_data,
                                 widget_members: ['widget-token'], widget_data: stale_data)

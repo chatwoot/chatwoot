@@ -39,6 +39,8 @@ class AutomationRule < ApplicationRecord
   validate :captain_conditions_operator
   validate :captain_conditions_description
   validate :json_actions_format
+  # Only on action changes, so a rule whose WhatsApp inbox was deleted can still be deactivated or edited.
+  validate :whatsapp_template_actions_format, if: :actions_changed?
   validate :query_operator_presence
   validate :query_operator_value
   validates :account_id, presence: true
@@ -61,7 +63,7 @@ class AutomationRule < ApplicationRecord
     %w[send_message add_label remove_label send_email_to_team assign_team assign_agent remove_assigned_agent
        remove_assigned_team send_webhook_event mute_conversation send_attachment change_status resolve_conversation
        open_conversation pending_conversation snooze_conversation change_priority send_email_transcript
-       add_private_note].freeze
+       add_private_note send_whatsapp_template].freeze
   end
 
   def file_base_data
@@ -137,6 +139,56 @@ class AutomationRule < ApplicationRecord
     actions = attributes - actions_attributes
 
     errors.add(:actions, "Automation actions #{actions.join(',')} not supported.") if actions.any?
+  end
+
+  def whatsapp_template_actions_format
+    template_actions = actions.select { |obj| obj['action_name'] == 'send_whatsapp_template' }
+    return if template_actions.all? { |obj| whatsapp_template_params?(obj['action_params']) }
+
+    errors.add(:actions, 'WhatsApp template actions need a WhatsApp inbox, a template and its message.')
+  end
+
+  def whatsapp_template_params?(action_params)
+    params = action_params.is_a?(Array) && action_params.first
+    return false unless params.is_a?(Hash) && params['content'].present? && params['inbox_id'].is_a?(Integer)
+
+    channel = account.inboxes.find_by(id: params['inbox_id'], channel_type: 'Channel::Whatsapp')&.channel
+    channel.present? && whatsapp_template_complete?(channel, params['template_params'])
+  end
+
+  def whatsapp_template_complete?(channel, template)
+    return false unless template.is_a?(Hash)
+
+    processed_params = template['processed_params'] || {}
+    approved = approved_whatsapp_template(channel, template)
+    processed_params.is_a?(Hash) && approved.present? && whatsapp_template_values_filled?(approved['components'] || [], processed_params)
+  end
+
+  # Matches the send path's lookup, so a rule saves only when its template can actually be sent.
+  def approved_whatsapp_template(channel, template)
+    channel.message_templates.find do |candidate|
+      candidate['name'] == template['name'] && candidate['status'].to_s.casecmp?('approved') &&
+        candidate['language'].to_s.casecmp?(template['language'].to_s)
+    end
+  end
+
+  def whatsapp_template_values_filled?(components, processed_params)
+    body = components.find { |component| component['type'] == 'BODY' }
+    header = components.find { |component| component['type'] == 'HEADER' }
+    header_keys = %w[IMAGE VIDEO DOCUMENT].include?(header&.dig('format')) ? %w[media_url media_type] : whatsapp_variables(header)
+
+    whatsapp_values_present?(processed_params['body'], whatsapp_variables(body)) &&
+      whatsapp_values_present?(processed_params['header'], header_keys)
+  end
+
+  def whatsapp_variables(component)
+    component&.dig('text').to_s.scan(/{{([^}]+)}}/).flatten.map(&:strip).uniq
+  end
+
+  def whatsapp_values_present?(values, keys)
+    return true if keys.empty?
+
+    values.is_a?(Hash) && keys.all? { |key| values[key].present? }
   end
 
   def query_operator_presence

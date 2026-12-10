@@ -5,7 +5,7 @@ FactoryBot.define do
     user
     identifier { 'test' }
     subscription_type { 'browser_push' }
-    subscription_attributes { { endpoint: 'test', auth: 'test' } }
+    subscription_attributes { { endpoint: 'https://fcm.googleapis.com/fcm/send/test', auth: 'test' } }
 
     trait :browser_push do
       subscription_type { 'browser_push' }

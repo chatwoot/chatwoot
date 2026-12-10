@@ -33,6 +33,47 @@ RSpec.describe MailPresenter do
       expect(decorated_mail.number_of_attachments).to eq(2)
     end
 
+    context 'when the whole body of the mail is a file' do
+      let(:mail) { create_inbound_email_from_fixture('standalone_attachment.eml').mail }
+
+      it 'returns the body as an attachment' do
+        attachments = decorated_mail.attachments
+
+        expect(attachments.length).to eq(1)
+        expect(attachments.first[:blob].filename.to_s).to eq('Købsordre_1001.PDF')
+        expect(attachments.first[:blob].content_type).to eq('application/pdf')
+        expect(attachments.first[:blob].download).to eq(mail.decoded)
+        expect(decorated_mail.number_of_attachments).to eq(1)
+      end
+
+      it 'returns a file named only in the content disposition' do
+        mail.content_type = 'application/pdf'
+        mail.content_disposition = 'attachment; filename="order.pdf"'
+
+        expect(decorated_mail.attachments.first[:blob].filename.to_s).to eq('order.pdf')
+      end
+
+      it 'returns a file with multipart in its name' do
+        mail.content_type = 'application/pdf; name="multipart-order.pdf"'
+
+        expect(decorated_mail.number_of_attachments).to eq(1)
+      end
+
+      it 'does not return a text or html body that has a filename' do
+        ['text/plain; name="order.txt"', 'text/html; name="order.html"'].each do |content_type|
+          mail.content_type = content_type
+
+          expect(described_class.new(mail).number_of_attachments).to eq(0)
+        end
+      end
+
+      it 'does not return a multipart mail that has no parts' do
+        mail.content_type = 'multipart/mixed; name="order"; boundary="missing"'
+
+        expect(decorated_mail.number_of_attachments).to eq(0)
+      end
+    end
+
     it 'give the serialized data of the email to be stored in the message' do
       data = decorated_mail.serialized_data
       expect(data.keys).to eq([
