@@ -6,20 +6,18 @@ module Enterprise::Api::V1::Accounts::OnboardingsController
 
   private
 
-  # The trial starts last, since the inbox and help center setup rewrites custom_attributes from memory and would undo the
-  # billing job's writes. It still starts if that setup fails, because a retry can't return here once the step is saved.
   def complete_account_details
     if current_step == self.class::STEP_ACCOUNT_DETAILS && @account.billing_provider == 'stripe' && billing_currency_param.present?
       @account.custom_attributes['billing_currency'] = billing_currency_param
     end
     super
-  ensure
-    Enterprise::Billing::TrialService.new(account: @account).start if @account_details_saved
   end
 
+  # The trial starts as soon as the account details are saved, so its billing job runs alongside the inbox and help center
+  # setup and a failure there can't hold it back.
   def move_to_step(step)
     super
-    @account_details_saved = true if step == self.class::STEP_INBOX_SETUP
+    Enterprise::Billing::TrialService.new(account: @account).start if step == self.class::STEP_INBOX_SETUP
   end
 
   def billing_currency_param

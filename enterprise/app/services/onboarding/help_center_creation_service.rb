@@ -77,7 +77,10 @@ class Onboarding::HelpCenterCreationService
 
     generation_id = SecureRandom.uuid
     Onboarding::HelpCenterArticleGenerationJob.perform_later(@account.id, portal.id, @user.id, generation_id)
-    @account.update!(custom_attributes: @account.custom_attributes.merge('help_center_generation_id' => generation_id))
+    # Locked and reloaded, so it keeps what the trial's billing job writes while onboarding runs.
+    @account.with_lock do
+      @account.update!(custom_attributes: @account.custom_attributes.merge('help_center_generation_id' => generation_id))
+    end
   rescue StandardError => e
     Rails.logger.error "[HelpCenterCreation] Failed to enqueue article generation for account #{@account.id}: #{e.class} - #{e.message}"
   end

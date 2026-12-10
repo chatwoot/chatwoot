@@ -18,6 +18,17 @@ RSpec.describe Onboarding::HelpCenterCreationService do
       end
     end
 
+    context 'when the billing job saves the account during setup' do
+      it 'keeps the billing attributes when it saves the generation id' do
+        account
+        Account.find(account.id).update!(custom_attributes: account.custom_attributes.merge('stripe_customer_id' => 'cus_123'))
+
+        described_class.new(account, admin).perform
+
+        expect(account.reload.custom_attributes).to include('stripe_customer_id' => 'cus_123', 'help_center_generation_id' => generation_id)
+      end
+    end
+
     context 'when account has only a brand_info domain' do
       let(:account) { create(:account, custom_attributes: { 'brand_info' => { 'domain' => 'enrichment.com' } }) }
 

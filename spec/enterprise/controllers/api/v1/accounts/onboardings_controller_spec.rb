@@ -52,15 +52,20 @@ RSpec.describe 'Enterprise Onboarding API', type: :request do
         expect(Enterprise::CreateStripeCustomerJob).to have_received(:perform_later).with(account).once
       end
 
-      it 'still starts the trial when help center setup fails after the step is saved' do
+      it 'starts the trial before the inbox and help center setup, so a setup failure cannot hold it back' do
+        trial_claimed_before_setup = nil
         service = instance_double(Onboarding::HelpCenterCreationService)
-        allow(service).to receive(:perform).and_raise(ActiveRecord::RecordInvalid.new(Portal.new))
+        allow(service).to receive(:perform) do
+          trial_claimed_before_setup = Account.find(account.id).custom_attributes['trial_pending']
+          raise ActiveRecord::RecordInvalid, Portal.new
+        end
         allow(Onboarding::HelpCenterCreationService).to receive(:new).and_return(service)
 
         patch "/api/v1/accounts/#{account.id}/onboarding",
               params: params.merge(billing_currency: 'usd'), headers: admin.create_new_auth_token, as: :json
 
         expect(response).to have_http_status(:unprocessable_entity)
+        expect(trial_claimed_before_setup).to be(true)
         expect(account.reload.custom_attributes['onboarding_step']).to eq('inbox_setup')
         expect(account.custom_attributes['trial_pending']).to be(true)
         expect(Enterprise::CreateStripeCustomerJob).to have_received(:perform_later).with(account).once
