@@ -11,12 +11,12 @@ describe Enterprise::Billing::PlanActivationTrackingService do
     }
   end
 
-  def track(plan, status:, previous:)
+  def track(plan, status:, previous:, trial_converted: false)
     event = Stripe::Event.construct_from(
       type: 'customer.subscription.updated', created: 1_763_000_000,
       data: { object: { id: 'sub_123', status: status, quantity: 2, plan: prices.fetch(plan) }, previous_attributes: previous }
     )
-    described_class.new(event: event, account: account).perform
+    described_class.new(event: event, account: account, trial_converted: trial_converted).perform
   end
 
   before do
@@ -38,7 +38,7 @@ describe Enterprise::Billing::PlanActivationTrackingService do
   end
 
   it 'records a converted trial as an activation from the free plan' do
-    track(:business, status: 'active', previous: { status: 'trialing' })
+    track(:business, status: 'active', previous: { status: 'past_due' }, trial_converted: true)
 
     expect(Internal::Accounts::CloudPlanActivationConversionService).to have_received(:new)
       .with(hash_including(previous_plan_name: 'Hacker', current_plan_name: 'Business', conversion_value: 78.0))
@@ -46,6 +46,12 @@ describe Enterprise::Billing::PlanActivationTrackingService do
 
   it 'does not record a plan picked during a trial' do
     track(:startups, status: 'trialing', previous: { plan: prices[:business] })
+
+    expect(Internal::Accounts::CloudPlanActivationConversionService).not_to have_received(:new)
+  end
+
+  it 'does not record a paid subscription recovering from a failed payment' do
+    track(:business, status: 'active', previous: { status: 'past_due' })
 
     expect(Internal::Accounts::CloudPlanActivationConversionService).not_to have_received(:new)
   end

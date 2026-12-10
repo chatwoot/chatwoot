@@ -47,9 +47,19 @@ class Enterprise::Billing::HandleStripeEventService
     # skipping self hosted plan events
     return if plan.blank?
 
-    account.with_lock { apply_subscription(plan) }
-    Enterprise::Billing::PlanActivationTrackingService.new(event: @event, account: account).perform
+    trial_converted = apply_subscription_and_detect_trial_conversion(plan)
+    Enterprise::Billing::PlanActivationTrackingService.new(event: @event, account: account, trial_converted: trial_converted).perform
     broadcast_billing_updated
+  end
+
+  # A trial converts on the update that clears trial_started_at. That can come after a failed first payment
+  # (trialing, then past_due, then active), so the account's trial state decides it rather than the event.
+  def apply_subscription_and_detect_trial_conversion(plan)
+    account.with_lock do
+      in_trial = account.custom_attributes['trial_started_at'].present?
+      apply_subscription(plan)
+      in_trial && account.custom_attributes['trial_started_at'].blank?
+    end
   end
 
   # Adding a card in the billing portal sets the customer's default payment method, which unlocks a trial's card-required

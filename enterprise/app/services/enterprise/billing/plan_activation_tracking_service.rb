@@ -1,7 +1,8 @@
 # Records a cloud plan activation for marketing conversion tracking. It reads the event's own payload, not the current
-# subscription, so a retried or late event records the activation it describes.
+# subscription, so a retried or late event records the activation it describes. Whether a trial converted comes from the
+# caller, which knows the account's trial state; the event alone can't tell after a failed first payment.
 class Enterprise::Billing::PlanActivationTrackingService
-  pattr_initialize [:event!, :account!]
+  pattr_initialize [:event!, :account!, :trial_converted!]
 
   def perform
     return unless plan_activated?
@@ -22,7 +23,7 @@ class Enterprise::Billing::PlanActivationTrackingService
   def plan_activated?
     return false if event_subscription['status'] == 'trialing'
 
-    plan_changed? || trial_converted?
+    plan_changed? || trial_converted
   end
 
   def plan_changed?
@@ -31,13 +32,9 @@ class Enterprise::Billing::PlanActivationTrackingService
     previous_attributes.dig('plan', 'id') != subscription_plan['id']
   end
 
-  def trial_converted?
-    previous_attributes['status'] == 'trialing' && event_subscription['status'] == 'active'
-  end
-
   # A converted trial was on no paid plan before, so it is recorded as an activation from the free plan.
   def activation_previous_plan_name
-    return Enterprise::Billing::PlanConfiguration.default_plan&.dig('name') if trial_converted?
+    return Enterprise::Billing::PlanConfiguration.default_plan&.dig('name') if trial_converted
 
     previous_plan = previous_attributes['plan']
     find_plan(previous_plan['product'])&.dig('name') if previous_plan.present?

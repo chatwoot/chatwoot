@@ -75,6 +75,21 @@ describe Enterprise::Billing::HandleStripeEventService do
     end
   end
 
+  describe 'when the first payment after the trial fails and is paid later' do
+    it 'tracks the conversion once the payment succeeds' do
+      deliver_subscription_update(:business, status: 'past_due', period_end: next_period_end, previous: { status: 'trialing' })
+
+      expect(account.reload.custom_attributes).to have_key('trial_started_at')
+      expect(Internal::Accounts::CloudPlanActivationConversionService).not_to have_received(:new)
+
+      deliver_subscription_update(:business, status: 'active', period_end: next_period_end, previous: { status: 'past_due' })
+
+      expect(account.reload.custom_attributes).not_to have_key('trial_started_at')
+      expect(Internal::Accounts::CloudPlanActivationConversionService).to have_received(:new)
+        .with(hash_including(previous_plan_name: 'Hacker', current_plan_name: 'Business', conversion_value: 195.0)).once
+    end
+  end
+
   describe 'when the plan changes during the trial' do
     it 'keeps the trial credits and does not track an activation' do
       deliver_subscription_update(:startups, status: 'trialing', period_end: trial_end, previous: { plan: prices[:business] })
