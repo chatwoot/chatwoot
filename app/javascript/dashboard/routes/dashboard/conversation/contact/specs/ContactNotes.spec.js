@@ -74,4 +74,22 @@ describe('Conversation sidebar ContactNotes', () => {
     ).toBe(false);
     expect(wrapper.findAllComponents(ContactNoteItem)).toHaveLength(21);
   });
+
+  it('disables delete on every note while a delete is running', async () => {
+    ContactNotesAPI.get.mockResolvedValueOnce(buildNotesPage(1, 20));
+    const wrapper = shallowMount(ContactNotes, {
+      props: { contactId: 7 },
+      global: { plugins: [store] },
+    });
+    await flushPromises();
+
+    store.commit('contactNotes/SET_CONTACT_NOTES_UI_FLAG', {
+      isDeleting: true,
+    });
+    await flushPromises();
+
+    const noteItems = wrapper.findAllComponents(ContactNoteItem);
+    expect(noteItems).toHaveLength(20);
+    expect(noteItems.every(item => item.props('isLoading'))).toBe(true);
+  });
 });

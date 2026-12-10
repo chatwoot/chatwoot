@@ -23,6 +23,7 @@ const metaByContact = useMapGetter('contactNotes/getMetaByContactId');
 const isFetchingNotes = computed(() => uiFlags.value.isFetching);
 const isFetchingMoreNotes = computed(() => uiFlags.value.isFetchingMore);
 const isCreatingNote = computed(() => uiFlags.value.isCreating);
+const isDeletingNote = computed(() => uiFlags.value.isDeleting);
 const contactId = computed(() => props.contactId);
 const noteContent = ref('');
 const shouldShowCreateModal = ref(false);
@@ -153,6 +154,7 @@ watch(
         :note="note"
         :written-by="getWrittenBy(note)"
         allow-delete
+        :is-loading="isDeletingNote"
         collapsible
         @delete="onDelete"
       />

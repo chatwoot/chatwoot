@@ -85,4 +85,22 @@ describe('Contact page ContactNotes', () => {
     expect(ContactNotesAPI.get).toHaveBeenLastCalledWith('7', 2);
     expect(wrapper.findAllComponents(ContactNoteItem)).toHaveLength(21);
   });
+
+  it('disables delete on every note while a delete is running', async () => {
+    ContactNotesAPI.get.mockResolvedValueOnce(buildNotesPage(1, 20));
+    await store.dispatch('contactNotes/get', { contactId: '7' });
+    const wrapper = shallowMount(ContactNotes, {
+      global: { plugins: [store, router] },
+    });
+    await flushPromises();
+
+    store.commit('contactNotes/SET_CONTACT_NOTES_UI_FLAG', {
+      isDeleting: true,
+    });
+    await flushPromises();
+
+    const noteItems = wrapper.findAllComponents(ContactNoteItem);
+    expect(noteItems).toHaveLength(20);
+    expect(noteItems.every(item => item.props('isLoading'))).toBe(true);
+  });
 });

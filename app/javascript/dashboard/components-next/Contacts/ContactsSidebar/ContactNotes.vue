@@ -26,6 +26,7 @@ const uiFlags = useMapGetter('contactNotes/getUIFlags');
 const isFetchingNotes = computed(() => uiFlags.value.isFetching);
 const isFetchingMoreNotes = computed(() => uiFlags.value.isFetchingMore);
 const isCreatingNote = computed(() => uiFlags.value.isCreating);
+const isDeletingNote = computed(() => uiFlags.value.isDeleting);
 const notes = computed(() => notesByContact.value(route.params.contactId));
 const notesMeta = computed(() => metaByContact.value(route.params.contactId));
 const hasMoreNotes = computed(
@@ -112,6 +113,7 @@ useKeyboardEvents(keyboardEvents);
         :note="note"
         :written-by="getWrittenBy(note)"
         allow-delete
+        :is-loading="isDeletingNote"
         @delete="onDelete"
       />
       <div
