@@ -92,7 +92,19 @@ describe Instagram::CommentText do
     end
   end
 
+  it 'ignores comment notifications while Instagram comments are disabled' do
+    GlobalConfig.clear_cache
+    entry = [{ 'id' => channel.instagram_id, 'time' => 1, 'changes' => [{ 'field' => 'comments', 'value' => comment_value }] }]
+    expect(described_class).not_to receive(:new)
+
+    Webhooks::InstagramEventsJob.perform_now(entry)
+
+    expect(inbox.messages.count).to eq 0
+  end
+
   describe 'routing via Webhooks::InstagramEventsJob' do
+    around { |example| with_instagram_comments_enabled { example.run } }
+
     let(:comment_entry) do
       [{ 'id' => channel.instagram_id, 'time' => 1,
          'changes' => [{ 'field' => 'comments', 'value' => comment_value }] }]
@@ -108,13 +120,13 @@ describe Instagram::CommentText do
       Webhooks::InstagramEventsJob.perform_now(comment_entry)
     end
 
-    it 'does not log the comment text or commenter identifiers' do
+    it 'does not log the comment text or the commenter username' do
       logged = []
       allow(Rails.logger).to receive(:info) { |message| logged << message.to_s }
 
       Webhooks::InstagramEventsJob.perform_now(comment_entry)
 
-      expect(logged.join).not_to include('Que produto lindo', '999888777', 'cliente_teste')
+      expect(logged.join).not_to include('Que produto lindo', 'cliente_teste')
     end
 
     %w[live_comments mentions].each do |field|

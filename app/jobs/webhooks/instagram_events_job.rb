@@ -51,6 +51,8 @@ class Webhooks::InstagramEventsJob < MutexApplicationJob
   # or with `field`/`value` directly on the entry. The business account is `entry[:id]`.
   # ref: https://developers.facebook.com/docs/instagram-platform/webhooks/examples
   def process_comments(entry)
+    return unless Channel::Instagram.comments_enabled?
+
     channel = Channel::Instagram.find_by(instagram_id: entry[:id])
     return if channel.blank?
 
@@ -119,15 +121,20 @@ class Webhooks::InstagramEventsJob < MutexApplicationJob
 
     # Handle both messaging and standby arrays
     messaging = (entry[:messaging].presence || entry[:standby] || []).first
-    return nil unless messaging
+    # Comment notifications have no messaging array; lock per commenter instead of per account.
+    return comment_author_id(entry) unless messaging
 
-    # For echo messages (outgoing from our account), use recipient's ID (the contact)
-    # For incoming messages (from contact), use sender's ID (the contact)
-    if messaging.dig(:message, :is_echo)
-      messaging.dig(:recipient, :id)
-    else
-      messaging.dig(:sender, :id)
-    end
+    messaging_contact_id(messaging)
+  end
+
+  # For echo messages (outgoing from our account), use recipient's ID (the contact)
+  # For incoming messages (from contact), use sender's ID (the contact)
+  def messaging_contact_id(messaging)
+    messaging.dig(:message, :is_echo) ? messaging.dig(:recipient, :id) : messaging.dig(:sender, :id)
+  end
+
+  def comment_author_id(entry)
+    comment_values(entry.with_indifferent_access).first&.dig(:from, :id)
   end
 
   def sender_id

@@ -1,9 +1,10 @@
 module Instagram::IntegrationHelper
-  REQUIRED_SCOPES = %w[
-    instagram_business_basic
-    instagram_business_manage_messages
-    instagram_business_manage_comments
-  ].freeze
+  REQUIRED_SCOPES = %w[instagram_business_basic instagram_business_manage_messages].freeze
+  COMMENTS_SCOPE = 'instagram_business_manage_comments'.freeze
+
+  def instagram_scopes
+    Channel::Instagram.comments_enabled? ? REQUIRED_SCOPES + [COMMENTS_SCOPE] : REQUIRED_SCOPES
+  end
 
   # Generates a signed JWT token for Instagram integration
   #

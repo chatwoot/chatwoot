@@ -59,12 +59,20 @@ class Channel::Instagram < ApplicationRecord
     true
   end
 
+  def self.comments_enabled?
+    ActiveModel::Type::Boolean.new.cast(GlobalConfigService.load('ENABLE_INSTAGRAM_CHANNEL_COMMENTS', false)) == true
+  end
+
   # Tokens granted before comment management was requested cannot subscribe to `comments`.
   # Fall back to the messaging fields so direct messages keep working; reauthorizing the
   # inbox grants the new permission and resubscribes with comments.
   def subscribe!
+    return subscribe_webhook_fields!(MESSAGING_WEBHOOK_FIELDS) unless self.class.comments_enabled?
+
     subscribe_comments!
   rescue Instagram::ConnectionError, Instagram::UnifiedLoginService::Error => e
+    raise unless self.class.comments_enabled?
+
     Rails.logger.warn("Instagram comments subscription unavailable for channel #{id}: #{e.message}")
     subscribe_webhook_fields!(MESSAGING_WEBHOOK_FIELDS)
   end

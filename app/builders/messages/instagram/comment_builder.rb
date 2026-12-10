@@ -50,8 +50,8 @@ class Messages::Instagram::CommentBuilder
       contact_id: contact.id,
       contact_inbox_id: contact_inbox.id,
       additional_attributes: {
-        type: 'instagram_comment',
-        instagram_media_id: media_id
+        'type' => 'instagram_comment',
+        'instagram_media_id' => media_id
       }
     )
   end

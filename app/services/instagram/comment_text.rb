@@ -48,12 +48,18 @@ class Instagram::CommentText < Instagram::WebhooksBaseService
   def ensure_commenter!
     return if @comment.dig(:from, :id).present? || @comment[:id].blank?
 
+    author = fetch_comment_author
+    @comment[:from] = author.with_indifferent_access if author.is_a?(Hash) && author['id'].present?
+  end
+
+  def fetch_comment_author
     response = HTTParty.get("#{@channel.base_uri}/#{@comment[:id]}",
                             query: { fields: 'from', access_token: @channel.access_token }, timeout: 10)
-    author = response.parsed_response['from'] if response.success? && response.parsed_response.is_a?(Hash)
-    @comment[:from] = author.with_indifferent_access if author.is_a?(Hash) && author['id'].present?
+    parsed = response.parsed_response
+    parsed['from'] if response.success? && parsed.is_a?(Hash)
   rescue StandardError => e
     Rails.logger.warn("Instagram comment author lookup failed: #{e.class} : inbox #{@inbox&.id}")
+    nil
   end
 
   def report_missing_commenter

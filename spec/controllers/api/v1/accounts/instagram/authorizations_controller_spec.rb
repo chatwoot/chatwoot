@@ -144,6 +144,19 @@ RSpec.describe 'Instagram Authorization API', type: :request do
         )
         expect(response.parsed_body['url']).to eq response_url
       end
+
+      it 'requests comment management only when Instagram comments are enabled' do
+        scope_for = lambda do
+          post "/api/v1/accounts/#{account.id}/instagram/authorization", headers: administrator.create_new_auth_token, as: :json
+          Rack::Utils.parse_query(URI(response.parsed_body['url']).query)['scope'].split(',')
+        end
+
+        expect(scope_for.call).not_to include('instagram_business_manage_comments')
+        with_instagram_comments_enabled do
+          expect(scope_for.call).to include('instagram_business_basic', 'instagram_business_manage_messages',
+                                            'instagram_business_manage_comments')
+        end
+      end
     end
   end
 end

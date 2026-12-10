@@ -4,13 +4,9 @@ class Instagram::SendOnInstagramService < Instagram::BaseSendService
   # Instagram comment conversations reply publicly via the Comments API,
   # while DMs continue through the parent (messaging) flow.
   def perform_reply
-    return send_comment_reply if instagram_comment_conversation?
+    return send_comment_reply if message.conversation.instagram_comment?
 
     super
-  end
-
-  def instagram_comment_conversation?
-    message.conversation.additional_attributes['type'] == 'instagram_comment'
   end
 
   def send_comment_reply

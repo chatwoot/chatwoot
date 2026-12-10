@@ -13,8 +13,7 @@ class Messages::InReplyToMessageBuilder
 
   def instagram_comment_reply?
     message.new_record? && !message.private? && message.source_id.blank? &&
-      (message.outgoing? || message.template?) && conversation.inbox.channel_type == 'Channel::Instagram' &&
-      conversation.additional_attributes['type'] == 'instagram_comment'
+      (message.outgoing? || message.template?) && conversation.instagram_comment?
   end
 
   # Bind the destination before after_create_commit enqueues SendReplyJob. An

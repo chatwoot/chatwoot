@@ -89,6 +89,17 @@ describe CsatSurveyService do
         expect(Conversations::ActivityMessageJob).not_to have_received(:perform_later)
       end
 
+      it 'does nothing for public Instagram comment threads' do
+        instagram_inbox = create(:channel_instagram).inbox
+        instagram_inbox.update!(csat_survey_enabled: true)
+        comment_conversation = create(:conversation, inbox: instagram_inbox, status: :resolved,
+                                                     additional_attributes: { 'type' => 'instagram_comment' })
+
+        described_class.new(conversation: comment_conversation).perform
+
+        expect(MessageTemplates::Template::CsatSurvey).not_to have_received(:new)
+      end
+
       context 'when survey rules block sending' do
         before do
           inbox.update(csat_config: {
