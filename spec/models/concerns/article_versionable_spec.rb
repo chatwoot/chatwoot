@@ -139,5 +139,21 @@ RSpec.describe ArticleVersionable do
       expect(article.title).to eq('Refund policy')
       expect(article.content).to eq('30 days')
     end
+
+    it 'writes the version straight into an unpublished article like an ordinary edit' do
+      article = create_article
+      old_version = article.versions.first
+      article.update!(title: 'Refunds', content: '14 days')
+      article.update!(status: :draft, draft_title: 'Stale', draft_content: 'stale draft')
+
+      article.restore_version!(old_version)
+      article.reload
+
+      expect(article.title).to eq('Refund policy')
+      expect(article.content).to eq('30 days')
+      expect(article.draft_title).to be_nil
+      expect(article.draft_content).to be_nil
+      expect(article.versions.count).to eq(2)
+    end
   end
 end

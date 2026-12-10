@@ -14,6 +14,8 @@ module ArticleVersionable
   end
 
   def restore_version!(version)
+    return restore_unpublished_version!(version) unless published?
+
     if version.title == title && version.content == content
       assign_attributes(draft_title: nil, draft_content: nil)
     else
@@ -23,6 +25,10 @@ module ArticleVersionable
   end
 
   private
+
+  def restore_unpublished_version!(version)
+    update!(title: version.title, content: version.content, draft_title: nil, draft_content: nil)
+  end
 
   def record_version?
     account.feature_enabled?('article_version_history') && (published_text_changed? || left_published?)
