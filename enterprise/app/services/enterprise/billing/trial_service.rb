@@ -85,7 +85,7 @@ class Enterprise::Billing::TrialService
   def ending_notice(trialing_subscription)
     {
       'account_name' => account.name,
-      'trial_ends_on' => Time.zone.at(trialing_subscription['trial_end']).strftime('%B %d, %Y'),
+      'trial_end' => trialing_subscription['trial_end'],
       'has_card' => account.custom_attributes['card_on_file'].present?,
       'cancelled' => trialing_subscription['cancel_at'].present? || trialing_subscription['cancel_at_period_end'].present?,
       'plan_name' => account.custom_attributes['plan_name'],

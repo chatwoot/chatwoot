@@ -67,9 +67,11 @@ class AdministratorNotifications::AccountNotificationMailer < AdministratorNotif
   end
 
   # Sent three days before a Chatwoot Cloud free trial ends.
-  def trial_ending(meta)
-    subject = "Your Chatwoot free trial ends on #{meta['trial_ends_on']}"
-    send_notification(subject, action_url: settings_url('billing'), meta: meta)
+  # The date is formatted here, in the account's locale, since the notice is built before the mail switches to it.
+  def trial_ending(notice)
+    trial_ends_on = I18n.l(Time.zone.at(notice['trial_end']).to_date, format: :long)
+    subject = I18n.t('administrator_notifications.trial_ending.subject', date: trial_ends_on)
+    send_notification(subject, action_url: settings_url('billing'), meta: notice.merge('trial_ends_on' => trial_ends_on))
   end
 
   private
