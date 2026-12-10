@@ -6,9 +6,11 @@ class Messages::Instagram::CommentBuilder
 
   def perform
     return if @inbox.channel.reauthorization_required?
-    return if message_already_exists?
 
-    ActiveRecord::Base.transaction do
+    # Serialize deduplication and conversation creation for this contact/inbox.
+    contact_inbox.with_lock do
+      next if message_already_exists?
+
       conversation.messages.create!(message_params)
     end
   rescue StandardError => e
@@ -73,7 +75,7 @@ class Messages::Instagram::CommentBuilder
   end
 
   def message_already_exists?
-    Message.find_by(source_id: comment_id).present?
+    @inbox.messages.exists?(source_id: comment_id)
   end
 
   def commenter_id
