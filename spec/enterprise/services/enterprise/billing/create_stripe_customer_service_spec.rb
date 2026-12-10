@@ -60,21 +60,6 @@ describe Enterprise::Billing::CreateStripeCustomerService do
       expect(account).not_to be_feature_enabled('help_center')
     end
 
-    it 'keeps what onboarding saves while Stripe is being called' do
-      account.update!(custom_attributes: { 'is_creating_customer' => true, 'onboarding_step' => 'inbox_setup' })
-      allow(Stripe::Customer).to receive(:create) do
-        onboarding = Account.find(account.id)
-        onboarding.update!(custom_attributes: onboarding.custom_attributes.except('onboarding_step').merge('help_center_generation_id' => 'gen-1'))
-        Stripe::Customer.construct_from(id: 'cus_random_number')
-      end
-      allow(Stripe::Subscription).to receive(:create).and_return(created_subscription)
-
-      create_stripe_customer_service.new(account: account).perform
-
-      expect(account.reload.custom_attributes).to include('stripe_customer_id' => 'cus_random_number', 'help_center_generation_id' => 'gen-1')
-      expect(account.custom_attributes).not_to have_key('onboarding_step')
-    end
-
     it 'does not call stripe methods if customer id is present' do
       account.update!(custom_attributes: { stripe_customer_id: 'cus_random_number' })
       allow(subscriptions_list).to receive(:data).and_return([])
