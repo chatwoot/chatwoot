@@ -5,6 +5,7 @@ import { useMapGetter, useStore } from 'dashboard/composables/store.js';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useCaptain } from 'dashboard/composables/useCaptain';
 import { usePaymentStatus } from 'dashboard/composables/usePaymentStatus';
+import { useTrialStatus } from 'dashboard/composables/useTrialStatus';
 import { format } from 'date-fns';
 import sessionStorage from 'shared/helpers/sessionStorage';
 
@@ -20,6 +21,7 @@ import SettingsLayout from '../SettingsLayout.vue';
 import ButtonV4 from 'next/button/Button.vue';
 import Banner from 'next/banner/Banner.vue';
 import { getCurrencyConfig } from 'dashboard/constants/billing';
+import TrialCardCallout from 'dashboard/components-next/paywall/TrialCardCallout.vue';
 import { useI18n } from 'vue-i18n';
 import { useLegalCompliance } from './composables/useLegalCompliance';
 
@@ -27,6 +29,8 @@ const router = useRouter();
 const { currentAccount, isOnChatwootCloud } = useAccount();
 const { isPastDue } = usePaymentStatus();
 const { dpaSigningUrl, billingHelp } = useLegalCompliance();
+const { isTrialing, isTrialWithoutCard, hasTrialEnded, trialEndsAt } =
+  useTrialStatus();
 const {
   captainEnabled,
   captainLimits,
@@ -64,7 +68,8 @@ const planName = computed(() => {
 
 const canPurchaseCredits = computed(() => {
   const plan = planName.value?.toLowerCase();
-  return plan && plan !== 'hacker';
+  // Trial credits come with the card; top-ups open once the trial converts.
+  return plan && plan !== 'hacker' && !isTrialing.value;
 });
 
 /**
@@ -95,6 +100,10 @@ const subscriptionCancelsOn = computed(() => {
   const cancelDate = new Date(customAttributes.value.subscription_cancels_on);
   return format(cancelDate, 'dd MMM, yyyy');
 });
+
+const trialEndsOn = computed(() =>
+  trialEndsAt.value ? format(trialEndsAt.value, 'dd MMM, yyyy') : ''
+);
 
 /**
  * Computed property indicating if user has a billing plan
@@ -238,11 +247,36 @@ onMounted(handleBillingPageLogic);
           {{ $t('BILLING_SETTINGS.PAYMENT_RECOVERY.DESCRIPTION') }}
         </Banner>
         <BillingCard
+          v-if="hasTrialEnded"
+          :title="$t('BILLING_SETTINGS.TRIAL.ENDED.TITLE')"
+          :description="$t('BILLING_SETTINGS.TRIAL.ENDED.DESCRIPTION')"
+        >
+          <template #action>
+            <ButtonV4
+              sm
+              solid
+              blue
+              :is-loading="uiFlags.isCheckoutInProcess"
+              @click="onClickBillingPortal"
+            >
+              {{ $t('BILLING_SETTINGS.TRIAL.ENDED.BUTTON') }}
+            </ButtonV4>
+          </template>
+        </BillingCard>
+        <BillingCard
           :title="$t('BILLING_SETTINGS.MANAGE_SUBSCRIPTION.TITLE')"
           :description="$t('BILLING_SETTINGS.MANAGE_SUBSCRIPTION.DESCRIPTION')"
         >
           <template #action>
-            <ButtonV4 sm solid blue @click="onClickBillingPortal">
+            <!-- Adding a card is the one step that matters during a no-card trial, so the portal steps back -->
+            <ButtonV4
+              sm
+              :solid="!isTrialWithoutCard"
+              :blue="!isTrialWithoutCard"
+              :faded="isTrialWithoutCard"
+              :slate="isTrialWithoutCard"
+              @click="onClickBillingPortal"
+            >
               {{ $t('BILLING_SETTINGS.MANAGE_SUBSCRIPTION.BUTTON_TXT') }}
             </ButtonV4>
           </template>
@@ -265,6 +299,11 @@ onMounted(handleBillingPageLogic);
               :value="subscriptionCancelsOn"
             />
             <DetailItem
+              v-else-if="trialEndsOn"
+              :label="$t('BILLING_SETTINGS.CURRENT_PLAN.TRIAL_ENDS_ON')"
+              :value="trialEndsOn"
+            />
+            <DetailItem
               v-else-if="subscriptionRenewsOn && !isPastDue"
               :label="$t('BILLING_SETTINGS.CURRENT_PLAN.RENEWS_ON')"
               :value="subscriptionRenewsOn"
@@ -275,6 +314,13 @@ onMounted(handleBillingPageLogic);
               :value="billingCurrency"
             />
           </div>
+          <TrialCardCallout
+            v-if="isTrialWithoutCard"
+            class="mx-4 mt-3"
+            :title="$t('BILLING_SETTINGS.TRIAL.ADD_CARD.TITLE')"
+            :description="$t('BILLING_SETTINGS.TRIAL.ADD_CARD.DESCRIPTION')"
+            :button-label="$t('BILLING_SETTINGS.TRIAL.ADD_CARD.BUTTON')"
+          />
         </BillingCard>
         <BillingCard
           v-if="captainEnabled"
@@ -318,7 +364,7 @@ onMounted(handleBillingPageLogic);
           </div>
         </BillingCard>
         <BillingCard
-          v-else
+          v-else-if="!isTrialWithoutCard"
           :title="$t('BILLING_SETTINGS.CAPTAIN.TITLE')"
           :description="$t('BILLING_SETTINGS.CAPTAIN.UPGRADE')"
         >

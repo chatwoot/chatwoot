@@ -5,6 +5,9 @@ import Microsoft from './emailChannels/Microsoft.vue';
 import Google from './emailChannels/Google.vue';
 import ChannelSelector from 'dashboard/components/ChannelSelector.vue';
 import PageHeader from '../../SettingsSubPageHeader.vue';
+import TrialPaywall from 'dashboard/components-next/paywall/TrialPaywall.vue';
+import { useAccount } from 'dashboard/composables/useAccount';
+import { useTrialStatus } from 'dashboard/composables/useTrialStatus';
 
 import { useStoreGetters } from 'dashboard/composables/store';
 import { useI18n } from 'vue-i18n';
@@ -16,6 +19,14 @@ const { t } = useI18n();
 
 const globalConfig = getters['globalConfig/get'];
 const isAChatwootInstance = getters['globalConfig/isAChatwootInstance'];
+const { currentAccount } = useAccount();
+const { isTrialWithoutCard } = useTrialStatus();
+
+// During a trial without a card, email inboxes unlock once a card is added; the providers stay visible behind the paywall.
+const needsCardForTrial = computed(
+  () =>
+    isTrialWithoutCard.value && !currentAccount.value?.features?.channel_email
+);
 
 const emailProviderList = computed(() => {
   return [
@@ -62,7 +73,30 @@ function onClick(emailProvider) {
       :header-title="$t('INBOX_MGMT.ADD.EMAIL_PROVIDER.TITLE')"
       :header-content="$t('INBOX_MGMT.ADD.EMAIL_PROVIDER.DESCRIPTION')"
     />
-    <div class="grid max-w-3xl grid-cols-4 gap-6 mx-0 mt-6">
+    <div v-if="needsCardForTrial" class="relative mt-6 max-w-3xl">
+      <div
+        aria-hidden="true"
+        class="grid grid-cols-4 gap-6 pointer-events-none select-none blur-[1px]"
+      >
+        <ChannelSelector
+          v-for="emailProvider in emailProviderList"
+          :key="emailProvider.key"
+          :title="emailProvider.title"
+          :description="emailProvider.description"
+          :icon="emailProvider.icon"
+        />
+      </div>
+      <div
+        aria-hidden="true"
+        class="absolute inset-0 bg-gradient-to-b from-n-surface-1/40 via-n-surface-1/60 to-n-surface-1"
+      />
+      <TrialPaywall
+        class="relative mx-auto -mt-16"
+        feature-prefix="INBOX_MGMT"
+        icon="i-woot-mail"
+      />
+    </div>
+    <div v-else class="grid max-w-3xl grid-cols-4 gap-6 mx-0 mt-6">
       <ChannelSelector
         v-for="emailProvider in emailProviderList"
         :key="emailProvider.key"

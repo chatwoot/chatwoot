@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { useTrialStatus } from 'dashboard/composables/useTrialStatus';
 import ChannelSelector from '../ChannelSelector.vue';
 
 const props = defineProps({
@@ -18,6 +19,7 @@ const props = defineProps({
 const emit = defineEmits(['channelItemClick']);
 const { t } = useI18n();
 const { isOnChatwootCloud } = useAccount();
+const { isTrialWithoutCard } = useTrialStatus();
 
 const hasFbConfigured = computed(() => {
   return window.chatwootConfig?.fbAppId;
@@ -106,13 +108,21 @@ const hasVoiceBadge = computed(() => {
   );
 });
 
+// Email inboxes unlock once a card is added during the trial; the email page explains that instead of the card staying disabled.
+const needsCardForTrial = computed(
+  () =>
+    props.channel.key === 'email' &&
+    isTrialWithoutCard.value &&
+    !props.enabledFeatures.channel_email
+);
+
 const onItemClick = () => {
   if (canRequestTiktokAccess.value) {
     window.$chatwoot?.toggle();
     return;
   }
 
-  if (isActive.value) {
+  if (isActive.value || needsCardForTrial.value) {
     emit('channelItemClick', props.channel.key);
   }
 };
@@ -126,7 +136,13 @@ const onItemClick = () => {
     :icon="channel.icon"
     :is-beta="isBeta"
     :has-voice-badge="hasVoiceBadge"
-    :disabled="!isActive && !canRequestTiktokAccess && !unavailableReason"
+    :needs-card="needsCardForTrial"
+    :disabled="
+      !isActive &&
+      !canRequestTiktokAccess &&
+      !unavailableReason &&
+      !needsCardForTrial
+    "
     :aria-disabled="unavailableReason ? true : undefined"
     @click="onItemClick"
   />
