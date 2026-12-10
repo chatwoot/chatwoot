@@ -141,6 +141,38 @@ RSpec.describe Captain::RewriteService do
 
       expect(result[:message]).to eq('Rewritten text')
     end
+
+    context 'with the improve prompt file' do
+      before do
+        allow(service).to receive(:prompt_from_file).with('improve').and_call_original
+      end
+
+      it 'tells the model which formatting the conversation channel can send' do
+        expect(service).to receive(:make_api_call) do |args|
+          expect(args[:messages][0][:content]).to include('- Format with only bold, italic, inline code, links, strikethrough,')
+          { message: 'Improved text' }
+        end
+
+        service.perform
+      end
+
+      context 'when the draft is a private note on a plain text channel' do
+        let(:inbox) { create(:channel_sms, account: account).inbox }
+        let(:service) do
+          described_class.new(account: account, content: content, operation: operation, conversation_display_id: conversation.display_id,
+                              private_note: true)
+        end
+
+        it 'tells the model the private note formats instead' do
+          expect(service).to receive(:make_api_call) do |args|
+            expect(args[:messages][0][:content]).to include('- Format with only bold, italic, inline code, links, strikethrough,')
+            { message: 'Improved text' }
+          end
+
+          service.perform
+        end
+      end
+    end
   end
 
   describe '#perform with invalid operation' do

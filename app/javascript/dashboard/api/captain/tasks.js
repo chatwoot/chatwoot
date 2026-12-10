@@ -22,13 +22,14 @@ class TasksAPI extends ApiClient {
    * @param {AbortSignal} [signal] - AbortSignal to cancel the request.
    * @returns {Promise} A promise that resolves with the rewritten content.
    */
-  rewrite({ content, operation, conversationId }, signal) {
+  rewrite({ content, operation, conversationId, isPrivateNote }, signal) {
     return axios.post(
       `${this.url}/rewrite`,
       {
         content,
         operation,
         conversation_display_id: conversationId,
+        private_note: isPrivateNote,
       },
       { signal }
     );
@@ -75,13 +76,17 @@ class TasksAPI extends ApiClient {
    * @param {AbortSignal} [signal] - AbortSignal to cancel the request.
    * @returns {Promise} A promise that resolves with the follow-up response and updated follow-up context.
    */
-  followUp({ followUpContext, message, conversationId }, signal) {
+  followUp(
+    { followUpContext, message, conversationId, isPrivateNote },
+    signal
+  ) {
     return axios.post(
       `${this.url}/follow_up`,
       {
         follow_up_context: followUpContext,
         message,
         conversation_display_id: conversationId,
+        private_note: isPrivateNote,
       },
       { signal }
     );
