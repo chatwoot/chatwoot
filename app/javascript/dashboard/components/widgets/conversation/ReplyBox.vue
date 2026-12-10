@@ -60,7 +60,10 @@ import ConversationResolveAttributesModal from 'dashboard/components-next/Conver
 import { useKbd } from 'dashboard/composables/utils/useKbd';
 import { isFileTypeAllowedForChannel } from 'shared/helpers/FileHelper';
 import { isAIAssigneeType } from 'dashboard/helper/agentHelper';
-import { getLastMessage } from 'dashboard/helper/conversationHelper';
+import {
+  getLastMessage,
+  isInstagramCommentConversation,
+} from 'dashboard/helper/conversationHelper';
 import { CONTENT_TYPES } from 'dashboard/components-next/message/constants';
 
 import { LOCAL_STORAGE_KEYS } from 'dashboard/constants/localStorage';
@@ -229,11 +232,15 @@ export default {
       if (!senderId) return {};
       return this.$store.getters['contacts/getContact'](senderId);
     },
+    isInstagramComment() {
+      return isInstagramCommentConversation(this.currentChat);
+    },
     shouldShowReplyToMessage() {
       return (
         this.inReplyTo?.id &&
         !this.isPrivate &&
-        this.inboxHasFeature(INBOX_FEATURES.REPLY_TO) &&
+        (this.inboxHasFeature(INBOX_FEATURES.REPLY_TO) ||
+          this.isInstagramComment) &&
         !this.is360DialogWhatsAppChannel &&
         !this.copilot.isActive.value
       );
@@ -329,9 +336,13 @@ export default {
         }
         return this.$t('CONVERSATION.FOOTER.MESSAGING_RESTRICTED');
       }
-      return this.isPrivate
-        ? this.$t('CONVERSATION.FOOTER.PRIVATE_MSG_INPUT')
-        : this.$t('CONVERSATION.FOOTER.MSG_INPUT');
+      if (this.isPrivate) {
+        return this.$t('CONVERSATION.FOOTER.PRIVATE_MSG_INPUT');
+      }
+      if (this.isInstagramComment) {
+        return this.$t('CONVERSATION.FOOTER.INSTAGRAM_COMMENT_MSG_INPUT');
+      }
+      return this.$t('CONVERSATION.FOOTER.MSG_INPUT');
     },
     isMessageLengthReachingThreshold() {
       return this.message.length > this.maxLength - 50;
@@ -398,6 +409,9 @@ export default {
       return MESSAGE_MAX_LENGTH.GENERAL;
     },
     showFileUpload() {
+      // Instagram comment replies are text-only
+      if (this.isInstagramComment) return false;
+
       const { image_send: imageSend } =
         this.currentChat?.additional_attributes?.tiktok_capabilities ?? {};
       const tiktokAttachmentSupported = imageSend ?? true;
