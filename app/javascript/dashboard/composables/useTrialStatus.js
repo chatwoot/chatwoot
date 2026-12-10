@@ -9,7 +9,6 @@ import {
 
 export function useTrialStatus() {
   const { currentAccount } = useAccount();
-  // A ticking clock, so the countdown advances while the dashboard stays open.
   const now = useNow({ interval: TRIAL_CLOCK_INTERVAL_MS });
 
   const customAttributes = computed(
@@ -24,7 +23,6 @@ export function useTrialStatus() {
 
   const isTrialing = computed(() => Boolean(trialEndsAt.value));
 
-  // A trial without a card holds back email inboxes and Captain until a card is added.
   const isTrialWithoutCard = computed(
     () => isTrialing.value && customAttributes.value.trial_state === 'no_card'
   );

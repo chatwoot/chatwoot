@@ -28,7 +28,6 @@ const { accountId, isOnChatwootCloud } = useAccount();
 const { isTrialWithoutCard } = useTrialStatus();
 const { te } = useI18n();
 
-// During a trial without a card, Captain unlocks once a card is added rather than by upgrading.
 const showTrialPaywall = computed(() => {
   const trialKey = `${props.featurePrefix}.TRIAL_PAYWALL.TITLE`;
   return (
@@ -55,7 +54,6 @@ const openBilling = () => {
     v-if="showTrialPaywall"
     class="grid overflow-hidden relative place-content-center py-10 mx-auto w-full max-w-5xl h-full min-h-[34rem]"
   >
-    <!-- A faded preview of the page Captain unlocks, so the paywall sits on the feature rather than on a blank page -->
     <div
       aria-hidden="true"
       class="grid absolute inset-0 grid-cols-1 gap-4 content-start p-1 pointer-events-none select-none sm:grid-cols-2 lg:grid-cols-3 blur-[1px]"

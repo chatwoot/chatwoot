@@ -105,6 +105,10 @@ const trialEndsOn = computed(() =>
   trialEndsAt.value ? format(trialEndsAt.value, 'dd MMM, yyyy') : ''
 );
 
+const isPortalButtonSecondary = computed(
+  () => isTrialWithoutCard.value || hasTrialEnded.value
+);
+
 /**
  * Computed property indicating if user has a billing plan
  * @returns {boolean}
@@ -268,13 +272,10 @@ onMounted(handleBillingPageLogic);
           :description="$t('BILLING_SETTINGS.MANAGE_SUBSCRIPTION.DESCRIPTION')"
         >
           <template #action>
-            <!-- Adding a card is the one step that matters during a no-card trial, so the portal steps back -->
             <ButtonV4
               sm
-              :solid="!isTrialWithoutCard"
-              :blue="!isTrialWithoutCard"
-              :faded="isTrialWithoutCard"
-              :slate="isTrialWithoutCard"
+              :variant="isPortalButtonSecondary ? 'faded' : 'solid'"
+              :color="isPortalButtonSecondary ? 'slate' : 'blue'"
               @click="onClickBillingPortal"
             >
               {{ $t('BILLING_SETTINGS.MANAGE_SUBSCRIPTION.BUTTON_TXT') }}

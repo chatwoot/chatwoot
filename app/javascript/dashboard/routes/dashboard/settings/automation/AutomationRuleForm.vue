@@ -125,7 +125,6 @@ const allowsMonitorEvents = computed(
 const allowsCaptainConditions = computed(() =>
   isCloudFeatureEnabled(FEATURE_FLAGS.CAPTAIN_CLASSIFIER)
 );
-// During a trial without a card, Captain conditions stay pickable and the form explains that a card unlocks them.
 const { isTrialWithoutCard } = useTrialStatus();
 const captainConditionsNeedCard = computed(
   () => isTrialWithoutCard.value && !allowsCaptainConditions.value
@@ -254,6 +253,9 @@ const usesCaptainCondition = computed(() =>
   automation.value.conditions.some(
     condition => condition.attribute_key === CAPTAIN_CONDITION.key
   )
+);
+const isBlockedByMissingCard = computed(
+  () => captainConditionsNeedCard.value && usesCaptainCondition.value
 );
 
 const filterTypes = computed(() => {
@@ -542,7 +544,7 @@ defineExpose({ open, close });
         />
       </AutomationInstantTrigger>
       <TrialCardCallout
-        v-if="captainConditionsNeedCard && usesCaptainCondition"
+        v-if="isBlockedByMissingCard"
         :title="$t('AUTOMATION.TRIAL_PAYWALL.TITLE')"
         :description="$t('AUTOMATION.TRIAL_PAYWALL.DESCRIPTION')"
         :button-label="$t('AUTOMATION.TRIAL_PAYWALL.BUTTON')"
@@ -573,7 +575,7 @@ defineExpose({ open, close });
           blue
           type="button"
           :label="$t(submitKey)"
-          :disabled="captainConditionsNeedCard && usesCaptainCondition"
+          :disabled="isBlockedByMissingCard"
           @click="emitSaveAutomation"
         />
       </div>

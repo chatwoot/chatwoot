@@ -31,11 +31,13 @@ const { accountId, currentAccount, accountScopedRoute, isCloudFeatureEnabled } =
   useAccount();
 const { isAdmin } = useAdmin();
 const { isTrialWithoutCard } = useTrialStatus();
-// Monitors unlock once a card is added during the trial; until then the templates sit behind the trial paywall.
 const needsCardForTrial = computed(
   () =>
     isTrialWithoutCard.value &&
     !isCloudFeatureEnabled(FEATURE_FLAGS.CONVERSATION_MONITORS)
+);
+const canLoadMonitors = computed(
+  () => Boolean(currentAccount.value?.id) && !needsCardForTrial.value
 );
 const canCreateAutomation = computed(
   () =>
@@ -92,7 +94,7 @@ const isChangingPage = computed(
 );
 
 const fetchMonitors = async () => {
-  if (needsCardForTrial.value) return;
+  if (!canLoadMonitors.value) return;
   try {
     const response = await run(signal =>
       MonitorsAPI.get({ page: page.value }, signal)
@@ -116,7 +118,7 @@ watch(accountId, () => {
   page.value = 1;
   meta.value = { total_count: 0, configured: true };
 });
-watch([accountId, page], fetchMonitors, { immediate: true });
+watch([accountId, page, canLoadMonitors], fetchMonitors, { immediate: true });
 useMonitorRefresh(fetchMonitors);
 
 const openForm = async prefill => {
@@ -178,7 +180,7 @@ watch(
           :header-description="t('MONITORS.DESCRIPTION')"
         >
           <Button
-            v-if="isAdmin && !needsCardForTrial"
+            v-if="isAdmin && canLoadMonitors"
             icon="i-lucide-plus"
             size="sm"
             :label="t('MONITORS.CREATE')"

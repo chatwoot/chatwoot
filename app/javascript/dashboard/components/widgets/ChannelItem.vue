@@ -108,7 +108,6 @@ const hasVoiceBadge = computed(() => {
   );
 });
 
-// Email inboxes unlock once a card is added during the trial; the email page explains that instead of the card staying disabled.
 const needsCardForTrial = computed(
   () =>
     props.channel.key === 'email' &&

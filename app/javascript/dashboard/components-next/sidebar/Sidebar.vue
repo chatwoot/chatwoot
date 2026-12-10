@@ -83,7 +83,6 @@ const isFeatureEnabledonAccount = useMapGetter(
   'accounts/isFeatureEnabledonAccount'
 );
 
-// During a trial without a card, Monitors stays in the menu so admins find the page that explains how to unlock it.
 const isMonitorsAvailable = computed(() => {
   const isEnabled = flag =>
     isFeatureEnabledonAccount.value(accountId.value, flag);

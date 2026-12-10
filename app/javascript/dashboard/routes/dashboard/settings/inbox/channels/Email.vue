@@ -7,6 +7,7 @@ import ChannelSelector from 'dashboard/components/ChannelSelector.vue';
 import PageHeader from '../../SettingsSubPageHeader.vue';
 import TrialPaywall from 'dashboard/components-next/paywall/TrialPaywall.vue';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { useTrialStatus } from 'dashboard/composables/useTrialStatus';
 
 import { useStoreGetters } from 'dashboard/composables/store';
@@ -19,13 +20,13 @@ const { t } = useI18n();
 
 const globalConfig = getters['globalConfig/get'];
 const isAChatwootInstance = getters['globalConfig/isAChatwootInstance'];
-const { currentAccount } = useAccount();
+const { isCloudFeatureEnabled } = useAccount();
 const { isTrialWithoutCard } = useTrialStatus();
 
-// During a trial without a card, email inboxes unlock once a card is added; the providers stay visible behind the paywall.
 const needsCardForTrial = computed(
   () =>
-    isTrialWithoutCard.value && !currentAccount.value?.features?.channel_email
+    isTrialWithoutCard.value &&
+    !isCloudFeatureEnabled(FEATURE_FLAGS.CHANNEL_EMAIL)
 );
 
 const emailProviderList = computed(() => {

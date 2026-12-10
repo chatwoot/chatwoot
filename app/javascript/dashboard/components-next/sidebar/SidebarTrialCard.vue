@@ -51,7 +51,6 @@ const tooltip = computed(() => {
   });
 });
 
-// Amber once the trial nears its end, so the card reads as a reminder rather than a status.
 const tone = computed(() => {
   if (isTrialEndingSoon.value) {
     return { icon: 'i-lucide-hourglass', text: 'text-n-amber-11' };
@@ -62,7 +61,6 @@ const tone = computed(() => {
   return { icon: 'i-lucide-sparkles', text: 'text-n-teal-11' };
 });
 
-// The ring around the icon fills as the trial runs.
 const RING_RADIUS = 12;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 const ringOffset = computed(
