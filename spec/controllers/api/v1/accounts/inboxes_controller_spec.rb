@@ -626,7 +626,7 @@ RSpec.describe 'Inboxes API', type: :request do
         expect(channel.smtp_enabled).to be false
       end
 
-      it 'defers both immediate and scheduled imports until the wizard saves agents' do
+      it 'leaves the first wizard import to the poller after agents are saved' do
         allow(Net::IMAP).to receive(:new).and_return(imap_connection)
         headers = admin.create_new_auth_token
         post "/api/v1/accounts/#{account.id}/inboxes",
@@ -643,10 +643,10 @@ RSpec.describe 'Inboxes API', type: :request do
         expect(Inboxes::FetchImapEmailsJob).not_to have_been_enqueued
 
         expect { patch members_url, headers: headers, params: agents, as: :json }
-          .to have_enqueued_job(Inboxes::FetchImapEmailsJob).with(inbox.channel)
-        expect(inbox.reload.members).to contain_exactly(admin)
-        expect { patch members_url, headers: headers, params: agents, as: :json }
           .not_to have_enqueued_job(Inboxes::FetchImapEmailsJob)
+        expect(inbox.reload.members).to contain_exactly(admin)
+        expect { Inboxes::FetchImapEmailInboxesJob.perform_now }
+          .to have_enqueued_job(Inboxes::FetchImapEmailsJob).with(inbox.channel)
       end
 
       [{}, { imap_enable_ssl: true }, { imap_enable_ssl: false }, { imap_enable_ssl: nil }].each do |ssl_attributes|

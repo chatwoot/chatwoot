@@ -1,7 +1,7 @@
 class Api::V1::Accounts::InboxMembersController < Api::V1::Accounts::BaseController
   before_action :fetch_inbox
   before_action :current_agents_ids, only: [:create, :update]
-  after_action :complete_imap_setup, only: [:create, :update]
+  after_action :notify_channel_members_saved, only: [:create, :update]
 
   def show
     authorize @inbox, :show?
@@ -36,8 +36,8 @@ class Api::V1::Accounts::InboxMembersController < Api::V1::Accounts::BaseControl
 
   private
 
-  def complete_imap_setup
-    @inbox.channel.complete_imap_setup! if response.successful? && @inbox.email?
+  def notify_channel_members_saved
+    @inbox.channel.try(:after_inbox_members_saved) if response.successful?
   end
 
   def valid_member_ids?

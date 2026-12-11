@@ -96,7 +96,7 @@ class Channel::Email < ApplicationRecord
     ::Inboxes::FetchImapEmailsJob.perform_later(self) if imap_fetchable?
   end
 
-  def complete_imap_setup!
+  def after_inbox_members_saved
     return unless imap_setup_pending?
 
     with_lock do
@@ -104,7 +104,6 @@ class Channel::Email < ApplicationRecord
 
       update!(provider_config: provider_config.except('imap_setup_pending'))
     end
-    enqueue_imap_fetch
   end
 
   private
