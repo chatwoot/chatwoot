@@ -67,6 +67,66 @@ describe('#actions', () => {
     });
   });
 
+  describe('#identify', () => {
+    const refreshCalls = [
+      ['conversation/clearMessages', {}, { root: true }],
+      ['conversation/fetchOldConversations', {}, { root: true }],
+      ['conversationAttributes/getAttributes', {}, { root: true }],
+    ];
+
+    it('stores the new session token and refreshes when the session moved', async () => {
+      API.post.mockResolvedValue({
+        data: { id: 2, widget_auth_token: 'new-token' },
+      });
+      await actions.identify(
+        { commit, dispatch },
+        { identityToken: 'signed-token' }
+      );
+      expect(API.post).toHaveBeenCalledWith(
+        expect.stringContaining('/api/v1/widget/contact/identify'),
+        { identity_token: 'signed-token' }
+      );
+      expect(sendMessage.mock.calls).toEqual([
+        [{ data: { widgetAuthToken: 'new-token' }, event: 'setAuthCookie' }],
+      ]);
+      expect(dispatch.mock.calls).toEqual([
+        ['get'],
+        ['conversation/clearConversations', {}, { root: true }],
+        ...refreshCalls,
+      ]);
+    });
+
+    it('refreshes messages and keeps queued metadata when the session token stays the same', async () => {
+      API.post.mockResolvedValue({ data: { id: 1 } });
+      await actions.identify(
+        { commit, dispatch },
+        { identityToken: 'signed-token' }
+      );
+      expect(sendMessage.mock.calls).toEqual([]);
+      expect(dispatch.mock.calls).toEqual([['get'], ...refreshCalls]);
+    });
+
+    it('sends an identify error to the SDK when the token is refused', async () => {
+      API.post.mockRejectedValue({
+        response: { status: 401, data: { error: 'Invalid identity token' } },
+      });
+      await actions.identify(
+        { commit, dispatch },
+        { identityToken: 'expired-token' }
+      );
+      expect(sendMessage.mock.calls).toEqual([
+        [
+          {
+            event: 'error',
+            errorType: 'IDENTIFY_ERROR',
+            data: { error: 'Invalid identity token' },
+          },
+        ],
+      ]);
+      expect(dispatch.mock.calls).toEqual([]);
+    });
+  });
+
   describe('#update', () => {
     it('sends correct actions', async () => {
       const user = {

@@ -265,6 +265,13 @@ describe('#actions', () => {
     });
   });
 
+  describe('#clearMessages', () => {
+    it('clears messages only', () => {
+      actions.clearMessages({ commit });
+      expect(commit.mock.calls).toEqual([['clearMessages']]);
+    });
+  });
+
   describe('#fetchOldConversations', () => {
     it('sends correct actions', async () => {
       API.get.mockResolvedValue({

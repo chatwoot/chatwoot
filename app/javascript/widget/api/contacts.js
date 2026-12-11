@@ -15,6 +15,11 @@ export default {
       ...userObject,
     });
   },
+  identify(identityToken) {
+    return API.post(buildUrl('widget/contact/identify'), {
+      identity_token: identityToken,
+    });
+  },
   setCustomAttributes(customAttributes = {}) {
     return API.patch(buildUrl('widget/contact'), {
       custom_attributes: customAttributes,
