@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { useDarkMode } from '../useDarkMode';
 import { useMapGetter } from 'dashboard/composables/store';
 
@@ -12,6 +12,10 @@ describe('useDarkMode', () => {
   beforeEach(() => {
     mockDarkMode = { value: 'light' };
     vi.mocked(useMapGetter).mockReturnValue(mockDarkMode);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it('returns darkMode, prefersDarkMode', () => {
@@ -34,14 +38,14 @@ describe('useDarkMode', () => {
 
     it('returns true when darkMode is auto and OS prefers dark mode', () => {
       mockDarkMode.value = 'auto';
-      vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true });
+      vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true }));
       const { prefersDarkMode } = useDarkMode();
       expect(prefersDarkMode.value).toBe(true);
     });
 
     it('returns false when darkMode is auto and OS prefers light mode', () => {
       mockDarkMode.value = 'auto';
-      vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: false });
+      vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
       const { prefersDarkMode } = useDarkMode();
       expect(prefersDarkMode.value).toBe(false);
     });

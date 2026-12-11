@@ -60,7 +60,9 @@ describe('getContentNode', () => {
       const mockTransformer = {
         parse: vi.fn().mockReturnValue(mockNode),
       };
-      MessageMarkdownTransformer.mockImplementation(() => mockTransformer);
+      MessageMarkdownTransformer.mockImplementation(function MockTransformer() {
+        return mockTransformer;
+      });
 
       const result = getContentNode(
         editorView,
@@ -83,7 +85,9 @@ describe('getContentNode', () => {
 
     it('should keep the placeholder for variables that have no value', () => {
       const mockTransformer = { parse: vi.fn().mockReturnValue({}) };
-      MessageMarkdownTransformer.mockImplementation(() => mockTransformer);
+      MessageMarkdownTransformer.mockImplementation(function MockTransformer() {
+        return mockTransformer;
+      });
 
       getContentNode(
         editorView,
@@ -100,7 +104,9 @@ describe('getContentNode', () => {
 
     it('should keep every placeholder when no variables are available', () => {
       const mockTransformer = { parse: vi.fn().mockReturnValue({}) };
-      MessageMarkdownTransformer.mockImplementation(() => mockTransformer);
+      MessageMarkdownTransformer.mockImplementation(function MockTransformer() {
+        return mockTransformer;
+      });
 
       getContentNode(
         editorView,

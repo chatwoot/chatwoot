@@ -124,7 +124,7 @@
     "@intlify/eslint-plugin-vue-i18n": "^3.2.0",
     "@rollup/plugin-yaml": "^4.1.2",
     "@size-limit/file": "^8.2.4",
-    "@vitest/coverage-v8": "3.0.5",
+    "@vitest/coverage-v8": "4.1.12",
     "@vue/test-utils": "^2.4.6",
     "autoprefixer": "^10.4.20",
     "eslint": "^8.57.0",
@@ -150,7 +150,7 @@
     "tailwindcss": "^3.4.19",
     "vite": "6.4.2",
     "vite-plugin-ruby": "^5.2.1",
-    "vitest": "3.0.5"
+    "vitest": "4.1.12"
   },
   "engines": {
     "node": "24.x",
@@ -164,7 +164,7 @@
   "pnpm": {
     "overrides": {
       "vite": "6.4.2",
-      "vitest": "3.0.5",
+      "vitest": "4.1.12",
       "minimatch@<4": "3.1.5",
       "minimatch@>=9.0.0 <9.0.7": "9.0.9",
       "rollup": ">=4.59.0"
