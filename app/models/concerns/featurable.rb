@@ -96,6 +96,11 @@ module Featurable
     send("feature_#{name}?")
   end
 
+  # Enterprise gates this by plan on Chatwoot Cloud.
+  def whatsapp_embedded_signup_enabled?
+    true
+  end
+
   def all_features
     FEATURE_LIST.pluck('name').index_with do |feature_name|
       feature_enabled?(feature_name)

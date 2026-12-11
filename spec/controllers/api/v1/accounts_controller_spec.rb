@@ -357,6 +357,14 @@ RSpec.describe 'Accounts API', type: :request do
         expect(response.body).to include(account.locale)
       end
 
+      it 'exposes whether WhatsApp Embedded Signup is enabled' do
+        get "/api/v1/accounts/#{account.id}",
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        expect(response.parsed_body['whatsapp_embedded_signup_enabled']).to be true
+      end
+
       it 'exposes the latest chatwoot version' do
         Redis::Alfred.set(Redis::Alfred::LATEST_CHATWOOT_VERSION, '4.16.1')
 

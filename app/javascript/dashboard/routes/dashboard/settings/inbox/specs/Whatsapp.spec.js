@@ -2,7 +2,6 @@ import { shallowMount } from '@vue/test-utils';
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAccount } from 'dashboard/composables/useAccount';
-import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import Whatsapp from '../channels/Whatsapp.vue';
 import WhatsappEmbeddedSignup from '../channels/WhatsappEmbeddedSignup.vue';
 import WhatsappManualSetup from '../channels/WhatsappManualSetup.vue';
@@ -19,11 +18,10 @@ describe('WhatsApp inbox setup', () => {
   }) => {
     useRoute.mockReturnValue({ name: 'whatsapp', params: {}, query });
     useAccount.mockReturnValue({
-      isOnChatwootCloud: ref(true),
+      currentAccount: ref({
+        whatsapp_embedded_signup_enabled: quickSetupEnabled,
+      }),
       isMetaInboxCreationDisabled: ref(false),
-      isCloudFeatureEnabled: flag =>
-        flag === FEATURE_FLAGS.WHATSAPP_EMBEDDED_SIGNUP_FLOW &&
-        quickSetupEnabled,
     });
 
     return shallowMount(Whatsapp);
@@ -39,13 +37,13 @@ describe('WhatsApp inbox setup', () => {
     vi.unstubAllGlobals();
   });
 
-  it('shows Quick setup directly to accounts with the flag', () => {
+  it('shows Quick setup directly to accounts with Embedded Signup enabled', () => {
     const wrapper = mountSetup({ quickSetupEnabled: true });
 
     expect(wrapper.findComponent(WhatsappEmbeddedSignup).exists()).toBe(true);
   });
 
-  it('shows manual setup without offering an access request when the flag is off', () => {
+  it('shows manual setup without offering an access request when Embedded Signup is off', () => {
     const wrapper = mountSetup({ quickSetupEnabled: false });
 
     expect(wrapper.findComponent(WhatsappManualSetup).exists()).toBe(true);
@@ -55,7 +53,7 @@ describe('WhatsApp inbox setup', () => {
     ).toBe(false);
   });
 
-  it('describes the available setup and routes accounts without the flag to manual setup', () => {
+  it('describes the available setup and routes accounts without Embedded Signup to manual setup', () => {
     const wrapper = mountSetup({ quickSetupEnabled: false, query: {} });
     const cloudProvider = wrapper.findComponent({ name: 'ChannelSelector' });
 

@@ -17,6 +17,7 @@ const mountComposable = ({
   inboxes = [],
   isOnChatwootCloud = false,
   disableMetaInboxCreation = false,
+  whatsappEmbeddedSignupEnabled = true,
 } = {}) => {
   const store = createStore({
     modules: {
@@ -36,6 +37,7 @@ const mountComposable = ({
           getAccount: () => () => ({
             id: 1,
             features,
+            whatsapp_embedded_signup_enabled: whatsappEmbeddedSignupEnabled,
             custom_attributes: { brand_info: brandInfo },
           }),
           isFeatureEnabledonAccount: () => (_accountId, feature) =>
@@ -217,11 +219,6 @@ describe('useDetectedChannels', () => {
 
     it('hides Meta channels on Chatwoot Cloud during the Meta restriction', () => {
       const { displayedChannels } = mountComposable({
-        features: {
-          channel_instagram: true,
-          channel_tiktok: true,
-          whatsapp_embedded_signup_inbox_creation: true,
-        },
         isOnChatwootCloud: true,
         disableMetaInboxCreation: true,
         brandInfo: {
@@ -236,6 +233,23 @@ describe('useDetectedChannels', () => {
 
       expect(displayedChannels.value.map(channel => channel.type)).toEqual([
         'tiktok',
+      ]);
+    });
+
+    it('hides WhatsApp when Embedded Signup is not enabled for the account', () => {
+      const { displayedChannels } = mountComposable({
+        isOnChatwootCloud: true,
+        whatsappEmbeddedSignupEnabled: false,
+        brandInfo: {
+          socials: [
+            { type: 'whatsapp', url: 'https://wa.me/14155552671' },
+            { type: 'facebook', url: 'https://facebook.com/acme' },
+          ],
+        },
+      });
+
+      expect(displayedChannels.value.map(channel => channel.type)).toEqual([
+        'facebook',
       ]);
     });
 

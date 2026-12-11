@@ -99,6 +99,49 @@ RSpec.describe Account, type: :model do
     end
   end
 
+  describe '#whatsapp_embedded_signup_enabled?' do
+    let(:account) { create(:account, custom_attributes: { 'plan_name' => 'Hacker' }) }
+
+    before do
+      InstallationConfig.where(name: 'CHATWOOT_CLOUD_PLANS').first_or_create!(value: [{ 'name' => 'Hacker' }, { 'name' => 'Startups' }])
+      account.disable_features!('whatsapp_embedded_signup_inbox_creation')
+    end
+
+    it 'is always enabled for self-hosted enterprise accounts' do
+      allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(false)
+      account.update!(created_at: 1.year.ago)
+
+      expect(account.whatsapp_embedded_signup_enabled?).to be true
+    end
+
+    context 'when on Chatwoot Cloud' do
+      before { allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true) }
+
+      it 'is enabled by the account feature flag' do
+        account.update!(created_at: 1.year.ago)
+        account.enable_features!('whatsapp_embedded_signup_inbox_creation')
+
+        expect(account.whatsapp_embedded_signup_enabled?).to be true
+      end
+
+      it 'is enabled for default plan accounts during the 15 day trial and disabled after it' do
+        travel_to(account.created_at + 15.days - 1.minute) do
+          expect(account.whatsapp_embedded_signup_enabled?).to be true
+        end
+
+        travel_to(account.created_at + 15.days + 1.minute) do
+          expect(account.whatsapp_embedded_signup_enabled?).to be false
+        end
+      end
+
+      it 'is disabled for a new account on another plan without the feature flag' do
+        account.update!(custom_attributes: { 'plan_name' => 'Startups' })
+
+        expect(account.whatsapp_embedded_signup_enabled?).to be false
+      end
+    end
+  end
+
   describe 'billing identity' do
     it 'defaults existing accounts to Stripe and Chatwoot signup' do
       account = create(:account)

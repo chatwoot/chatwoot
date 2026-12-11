@@ -5,6 +5,7 @@ module Enterprise::Account::PlanUsageAndLimits # rubocop:disable Metrics/ModuleL
   CAPTAIN_RESPONSES_USAGE_ALERTED = 'captain_responses_usage_alerted'.freeze
   CAPTAIN_DOCUMENTS_USAGE = 'captain_documents_usage'.freeze
   CAPTAIN_RESPONSES_USAGE_ALERT_THRESHOLD = 0.8
+  TRIAL_PERIOD = 15.days
 
   def usage_limits
     {
@@ -62,6 +63,14 @@ module Enterprise::Account::PlanUsageAndLimits # rubocop:disable Metrics/ModuleL
     return true if default_plan.blank?
 
     plan_name.present? && plan_name != default_plan['name']
+  end
+
+  # Paid plans get Embedded Signup through the plan feature flag; default plan accounts get it during their trial.
+  def whatsapp_embedded_signup_enabled?
+    return true unless ChatwootApp.chatwoot_cloud?
+    return true if feature_enabled?('whatsapp_embedded_signup_inbox_creation')
+
+    free_plan? && created_at > TRIAL_PERIOD.ago
   end
 
   def email_rate_limit
