@@ -137,23 +137,23 @@ class MailPresenter < SimpleDelegator
   def original_sender
     [
       @mail[:reply_to]&.value,
-      @mail['X-Original-Sender']&.value,
+      header_value('X-Original-Sender'),
       @mail[:from]&.value
     ].filter_map { |email| parse_mail_address(email)&.address }.first
   end
 
   def headers_data
     headers = {
-      'x-original-from' => @mail['X-Original-From']&.value,
-      'x-original-sender' => @mail['X-Original-Sender']&.value,
-      'x-forwarded-for' => @mail['X-Forwarded-For']&.value
+      'x-original-from' => header_value('X-Original-From'),
+      'x-original-sender' => header_value('X-Original-Sender'),
+      'x-forwarded-for' => header_value('X-Forwarded-For')
     }.compact
 
     headers.presence
   end
 
   def email_forwarded_for
-    @mail['X-Forwarded-For'].try(:value)
+    header_value('X-Forwarded-For')
   end
 
   def mail_receiver
@@ -171,7 +171,7 @@ class MailPresenter < SimpleDelegator
   end
 
   def bounced?
-    @mail.bounced? || @mail['X-Failed-Recipients'].try(:value).present?
+    @mail.bounced? || header_value('X-Failed-Recipients').present?
   end
 
   def notification_email_from_chatwoot?
@@ -200,12 +200,20 @@ class MailPresenter < SimpleDelegator
     nil
   end
 
+  # Each forwarding hop can add its own copy of a header. The mail gem returns
+  # an Array of fields when a header repeats, so read the topmost copy, which
+  # comes from the last hop.
+  def header_value(name)
+    Array.wrap(@mail[name]).first&.value
+  end
+
   def auto_submitted?
-    @mail['Auto-Submitted'].present? && @mail['Auto-Submitted'].value != 'no'
+    auto_submitted = header_value('Auto-Submitted')
+    auto_submitted.present? && auto_submitted != 'no'
   end
 
   def x_auto_reply?
-    @mail['X-Autoreply'].present? && @mail['X-Autoreply'].value == 'yes'
+    header_value('X-Autoreply') == 'yes'
   end
 
   # forcing the encoding of the content to UTF-8 so as to be compatible with database and serializers

@@ -135,6 +135,59 @@ RSpec.describe MailPresenter do
       expect(data[:headers]).to be_nil
     end
 
+    describe 'repeated headers' do
+      # Each forwarding hop can add its own copy of these headers. The topmost copy comes from the last hop.
+      let(:mail_with_repeated_headers) do
+        Mail.new(<<~MAIL)
+          From: Sender <sender@example.com>
+          Subject: Forwarded twice
+          X-Original-From: First Original <first.original@example.com>
+          X-Original-From: Second Original <second.original@example.com>
+          X-Original-Sender: first.sender@example.com
+          X-Original-Sender: second.sender@example.com
+          X-Forwarded-For: mailbox@example.com inbox@reply.example.com
+          X-Forwarded-For: alias@example.com mailbox@example.com
+          X-Failed-Recipients: first.failed@example.com
+          X-Failed-Recipients: second.failed@example.com
+          Auto-Submitted: auto-replied
+          Auto-Submitted: no
+
+          Hi
+        MAIL
+      end
+      let(:presenter) { described_class.new(mail_with_repeated_headers) }
+
+      it 'serializes the topmost value of each repeated forwarding header' do
+        expect(presenter.serialized_data[:headers]).to eq(
+          'x-original-from' => 'First Original <first.original@example.com>',
+          'x-original-sender' => 'first.sender@example.com',
+          'x-forwarded-for' => 'mailbox@example.com inbox@reply.example.com'
+        )
+      end
+
+      it 'uses the topmost X-Original-Sender as the original sender' do
+        expect(presenter.original_sender).to eq('first.sender@example.com')
+      end
+
+      it 'uses the topmost X-Forwarded-For as the receiver when To is missing' do
+        expect(presenter.mail_receiver).to eq(['mailbox@example.com inbox@reply.example.com'])
+      end
+
+      it 'treats the mail as bounced when X-Failed-Recipients is repeated' do
+        expect(presenter.bounced?).to be(true)
+      end
+
+      it 'uses the topmost Auto-Submitted to detect auto replies' do
+        expect(presenter.auto_reply?).to be(true)
+      end
+
+      it 'uses the topmost X-Autoreply to detect auto replies' do
+        mail = Mail.new("From: sender@example.com\nX-Autoreply: yes\nX-Autoreply: no\n\nHi")
+
+        expect(described_class.new(mail).auto_reply?).to be(true)
+      end
+    end
+
     it 'give email from in downcased format' do
       expect(decorated_mail.from.first.eql?(mail.from.first.downcase)).to be true
     end
