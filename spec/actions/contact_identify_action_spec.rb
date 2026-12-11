@@ -204,34 +204,16 @@ describe ContactIdentifyAction do
         expect(phone_contact.reload.email).to eq 'other@test.com'
       end
 
-      [
-        { name: 'phone number', holder: { phone_number: '+919999888877' } },
-        { name: 'email', holder: { email: 'other@test.com' } }
-      ].each do |match|
-        it "does not merge a contact with a verified value into an unidentified contact that holds the requested #{match[:name]}" do
-          contact.assign_verified_attributes({ identifier: 'visitor-1' }, source: 'jwt')
-          contact.save!
-          holder = create(:contact, account: account, **match[:holder])
-
-          result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: match[:holder].merge(name: 'Visitor'),
-                                       retain_original_contact_name: true).perform
-
-          expect(result.id).to eq contact.id
-          expect(contact.reload).to have_attributes(identifier: 'visitor-1', name: 'Visitor', email: nil, phone_number: nil)
-          expect(holder.reload).to have_attributes(match[:holder])
-        end
-      end
-
-      it 'does not match another contact through a verified value of the contact it merged into' do
+      it 'does not match another contact after it merged into a contact with a verified value' do
         customer = verified_contact(email: 'customer@test.com')
-        other_contact = create(:contact, account: account, email: 'other@test.com')
-        params = { identifier: 'customer-1', email: 'other@test.com' }
+        other_contact = create(:contact, account: account, phone_number: '+911111111111')
+        params = { email: 'customer@test.com', phone_number: '+911111111111' }
 
         result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
 
         expect(result.id).to eq customer.id
-        expect(customer.reload.email).to eq 'customer@test.com'
-        expect(other_contact.reload.email).to eq 'other@test.com'
+        expect(customer.reload).to have_attributes(email: 'customer@test.com', phone_number: nil)
+        expect(other_contact.reload.phone_number).to eq '+911111111111'
       end
 
       it 'does not match another contact through a value the visitor cannot change' do
@@ -257,6 +239,136 @@ describe ContactIdentifyAction do
         expect(result.id).to eq contact.id
         expect(contact.reload.identifier).to eq 'visitor-1'
         expect(other_contact.reload).to be_present
+      end
+
+      it 'does not merge a request that names the identifier of a token identified contact into it' do
+        customer = verified_contact(identifier: 'customer-1')
+        customer.update!(name: 'Customer')
+
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: { identifier: 'customer-1', name: 'Visitor' }).perform
+
+        expect(result.id).to eq contact.id
+        expect(contact.reload).to have_attributes(identifier: nil, name: 'Visitor')
+        expect(customer.reload).to have_attributes(identifier: 'customer-1', name: 'Customer')
+        expect(customer.identity_verified?).to be(true)
+      end
+
+      [
+        { name: 'email', params: { identifier: 'customer-1', email: 'customer@test.com' } },
+        { name: 'phone number', params: { identifier: 'customer-1', phone_number: '+919999888877' } }
+      ].each do |match|
+        it "does not merge a request that names the identifier of a token identified contact found through its #{match[:name]}" do
+          customer = verified_contact(identifier: 'customer-1')
+          customer.update!(email: 'customer@test.com', phone_number: '+919999888877')
+
+          result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: match[:params]).perform
+
+          expect(result.id).to eq contact.id
+          expect(contact.reload).to have_attributes(identifier: nil, email: nil, phone_number: nil)
+          expect(customer.reload).to have_attributes(identifier: 'customer-1', email: 'customer@test.com', phone_number: '+919999888877')
+        end
+      end
+
+      it 'does not merge a request that names the identifier of a contact whose identifier is not verified but whose email is' do
+        customer = verified_contact(email: 'customer@test.com')
+        customer.update!(name: 'Customer')
+
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: { identifier: 'customer-1', name: 'Visitor' }).perform
+
+        expect(result.id).to eq contact.id
+        expect(contact.reload).to have_attributes(identifier: nil, name: 'Visitor')
+        expect(customer.reload).to have_attributes(identifier: 'customer-1', name: 'Customer')
+      end
+
+      # An agent or an integration changed the identifier after a token verified it. The email and phone marks still count.
+      requests_with_old_identifier = [
+        { name: 'email', params: { identifier: 'customer-1', email: 'customer@test.com' } },
+        { name: 'phone number', params: { identifier: 'customer-1', phone_number: '+919999888877' } }
+      ]
+      [nil, 'crm-9981'].each do |current_identifier|
+        context "when the identifier of the contact changed to #{current_identifier.inspect}" do
+          let!(:customer) do
+            verified_contact(identifier: 'customer-1', email: 'customer@test.com', phone_number: '+919999888877').tap do |verified|
+              verified.update!(identifier: current_identifier)
+            end
+          end
+
+          requests_with_old_identifier.each do |match|
+            it "does not merge a request that names the old identifier and the #{match[:name]} of the contact" do
+              result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: match[:params]).perform
+
+              expect(result.id).to eq contact.id
+              expect(contact.reload).to have_attributes(identifier: 'customer-1', email: nil, phone_number: nil)
+              expect(customer.reload).to have_attributes(identifier: current_identifier, email: 'customer@test.com', phone_number: '+919999888877')
+              expect(customer.identity_verified?).to be(false)
+            end
+          end
+
+          it 'does not merge a verified session that sends only the email of the contact' do
+            contact_inbox.update!(hmac_verified: true)
+
+            result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: { email: 'customer@test.com' }).perform
+
+            expect(result.id).to eq contact.id
+            expect(contact.reload.email).to be_nil
+            expect(customer.reload.contact_inboxes).to be_empty
+          end
+
+          it 'does not merge a client API session that sends only the email of the contact' do
+            api_inbox = create(:inbox, account: account, channel: create(:channel_api, account: account))
+            api_session = create(:contact_inbox, contact: contact, inbox: api_inbox)
+
+            result = described_class.new(contact: contact, contact_inbox: api_session, params: { email: 'customer@test.com' }).perform
+
+            expect(result.id).to eq contact.id
+            expect(contact.reload.email).to be_nil
+            expect(customer.reload.contact_inboxes).to be_empty
+          end
+
+          it 'merges an anonymous visitor through a typed email and keeps the verified values' do
+            params = { email: 'customer@test.com', name: 'Visitor', phone_number: '+911111111111' }
+
+            result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
+
+            expect(result.id).to eq customer.id
+            expect(customer.reload).to have_attributes(identifier: current_identifier, name: 'Visitor', email: 'customer@test.com',
+                                                       phone_number: '+919999888877')
+            expect(customer.attribute_verified?(:email)).to be(true)
+            expect(customer.attribute_verified?(:phone_number)).to be(true)
+          end
+        end
+      end
+
+      [
+        { name: 'phone number', holder: { phone_number: '+919999888877' } },
+        { name: 'email', holder: { email: 'other@test.com' } }
+      ].each do |match|
+        it "does not merge a contact with a verified value into an unidentified contact that holds the requested #{match[:name]}" do
+          contact.assign_verified_attributes({ identifier: 'visitor-1' }, source: 'jwt')
+          contact.save!
+          holder = create(:contact, account: account, **match[:holder])
+
+          result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: match[:holder].merge(name: 'Visitor'),
+                                       retain_original_contact_name: true).perform
+
+          expect(result.id).to eq contact.id
+          expect(contact.reload).to have_attributes(identifier: 'visitor-1', name: 'Visitor', email: nil, phone_number: nil)
+          expect(holder.reload).to have_attributes(match[:holder])
+        end
+      end
+
+      it 'merges an anonymous visitor into a token identified contact through a typed email' do
+        customer = verified_contact(identifier: 'customer-1', name: 'Customer', email: 'customer@test.com')
+        params = { email: 'customer@test.com', name: 'Visitor', phone_number: '+919999888877', custom_attributes: { plan: 'pro' } }
+
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
+
+        expect(result.id).to eq customer.id
+        expect(contact_inbox.reload).to have_attributes(contact_id: customer.id, hmac_verified: false)
+        expect(customer.reload).to have_attributes(identifier: 'customer-1', name: 'Customer', email: 'customer@test.com',
+                                                   phone_number: '+919999888877')
+        expect(customer.custom_attributes).to include('plan' => 'pro')
+        expect(%w[identifier name email].map { |attribute| customer.attribute_verified?(attribute) }).to all(be(true))
       end
     end
 
