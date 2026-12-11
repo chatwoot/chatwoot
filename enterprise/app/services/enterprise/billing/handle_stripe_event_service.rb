@@ -122,8 +122,9 @@ class Enterprise::Billing::HandleStripeEventService
     plan_credits || { responses: 0, documents: 0 }
   end
 
+  # A trial that ended without paying keeps trial_started_at to show it ended, but it is on the free plan and no longer a trial.
   def in_trial?
-    account.custom_attributes['trial_started_at'].present?
+    account.custom_attributes['trial_started_at'].present? && account.cloud_trial_state != 'ended'
   end
 
   def update_account_attributes(subscription, plan)

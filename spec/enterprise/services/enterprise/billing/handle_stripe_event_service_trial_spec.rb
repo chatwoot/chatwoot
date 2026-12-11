@@ -75,6 +75,29 @@ describe Enterprise::Billing::HandleStripeEventService do
     end
   end
 
+  describe 'when a trial that ended on the free plan is later billed' do
+    before do
+      account.update!(custom_attributes: account.custom_attributes.merge('plan_name' => 'Hacker', 'subscription_status' => 'active',
+                                                                         'captain_responses_usage' => 0),
+                      limits: { 'captain_responses' => 0 })
+    end
+
+    it 'grants the full plan allowance on a paid upgrade' do
+      deliver_subscription_update(:business, status: 'active', period_end: next_period_end, previous: { plan: prices[:hacker] })
+
+      expect(account.reload.limits['captain_responses']).to eq(3000)
+    end
+
+    it 'renews the free plan like any other account' do
+      account.update!(custom_attributes: account.custom_attributes.merge('captain_responses_usage' => 40))
+      deliver_subscription_update(:hacker, status: 'active', period_end: next_period_end, previous: { current_period_end: trial_end })
+
+      account.reload
+      expect(account.limits['captain_responses']).to eq(0)
+      expect(account.custom_attributes['captain_responses_usage']).to eq(0)
+    end
+  end
+
   describe 'when the first payment after the trial fails and is paid later' do
     it 'keeps the trial credits until the payment succeeds, then grants the plan allowance' do
       deliver_subscription_update(:business, status: 'past_due', period_end: next_period_end, previous: { status: 'trialing' })
