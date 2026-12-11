@@ -98,6 +98,48 @@ RSpec.describe VerifiableAttributes do
     end
   end
 
+  describe '.identifier_holder_has_verified_value?' do
+    let(:contacts) { contact.account.contacts }
+
+    it 'is true when the contact that holds the identifier has a verified identifier' do
+      verify(identifier: 'user-1')
+
+      expect(contacts.identifier_holder_has_verified_value?('user-1')).to be(true)
+    end
+
+    it 'is true when the contact that holds the identifier has only another verified value' do
+      verify(identifier: 'user-1', email: 'visitor@example.com')
+      contact.update!(identifier: 'crm-9981')
+
+      expect(contacts.identifier_holder_has_verified_value?('crm-9981')).to be(true)
+    end
+
+    it 'is false when the contact that holds the identifier has no verified value' do
+      contact.update!(identifier: 'user-1')
+
+      expect(contacts.identifier_holder_has_verified_value?('user-1')).to be(false)
+    end
+
+    it 'is false when no contact holds the identifier' do
+      verify(identifier: 'user-1')
+
+      expect(contacts.identifier_holder_has_verified_value?('user-2')).to be(false)
+    end
+
+    it 'is false for a blank identifier' do
+      verify(identifier: 'user-1')
+
+      expect(contacts.identifier_holder_has_verified_value?(nil)).to be(false)
+      expect(contacts.identifier_holder_has_verified_value?('')).to be(false)
+    end
+
+    it 'only looks at the contacts it is called on' do
+      verify(identifier: 'user-1')
+
+      expect(create(:account).contacts.identifier_holder_has_verified_value?('user-1')).to be(false)
+    end
+  end
+
   describe '#any_attribute_verified?' do
     it 'is false when no value is verified' do
       expect(contact.any_attribute_verified?).to be(false)
