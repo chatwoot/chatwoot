@@ -130,13 +130,14 @@ export default {
         class="search-input"
         autofocus="true"
         :placeholder="$t('CONTACT_PANEL.LABELS.LABEL_SELECT.PLACEHOLDER')"
+        @keydown.down.prevent="$refs.menu.focusFirstItem()"
       />
     </div>
     <div
       class="flex items-start justify-start flex-auto flex-grow flex-shrink overflow-auto"
     >
       <div class="w-full my-1">
-        <woot-dropdown-menu>
+        <woot-dropdown-menu ref="menu" @exit-at-top="$refs.searchbar.focus()">
           <LabelDropdownItem
             v-for="label in filteredActiveLabels"
             :key="label.title"
