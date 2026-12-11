@@ -118,12 +118,6 @@ class Messages::MessageBuilder
     @message.content_attributes[:email] = email_attributes
   end
 
-  def process_email_string(email_string)
-    return [] if email_string.blank?
-
-    email_string.gsub(/\s+/, '').split(',')
-  end
-
   def message_type
     raise StandardError, 'Message type is not supported' unless Message.message_types.key?(@message_type)
 
