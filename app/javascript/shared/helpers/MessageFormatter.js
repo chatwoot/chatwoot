@@ -2,12 +2,22 @@ import MarkdownIt from 'markdown-it';
 import mila from 'markdown-it-link-attributes';
 import mentionPlugin from './markdownIt/link';
 import linkifyHardBreakPlugin from './markdownIt/linkifyHardBreak';
+import { sanitizePixelValue } from './sanitizeData';
+
+const parseImageUrl = src => {
+  try {
+    return new URL(src, window.location.href);
+  } catch {
+    return null;
+  }
+};
 
 const setImageSizing = inlineToken => {
   const imgSrc = inlineToken.attrGet('src');
   if (!imgSrc) return;
-  const url = new URL(imgSrc);
-  const width = url.searchParams.get('cw_image_width');
+  const url = parseImageUrl(imgSrc);
+  if (!url) return;
+  const width = sanitizePixelValue(url.searchParams.get('cw_image_width'));
   if (width) {
     inlineToken.attrSet(
       'style',
@@ -15,7 +25,8 @@ const setImageSizing = inlineToken => {
     );
     return;
   }
-  const height = url.searchParams.get('cw_image_height');
+  const rawHeight = url.searchParams.get('cw_image_height');
+  const height = rawHeight === 'auto' ? 'auto' : sanitizePixelValue(rawHeight);
   if (height) inlineToken.attrSet('style', `height: ${height};`);
 };
 
@@ -51,6 +62,26 @@ const fillEmptyTableCells = md => {
       const nbsp = new state.Token('text', '', 0);
       nbsp.content = '\u00a0';
       inline.children.push(nbsp);
+    });
+  });
+};
+
+// Help center articles write a list inside a table cell as bare <ul>, <ol> and
+// <li> tags. Runs before `text_join`, so an escaped `\<ul>` stays text.
+const ESCAPED_LIST_TAG = /&lt;(\/?(?:ul|ol|li))&gt;/g;
+const tableCellLists = md => {
+  md.core.ruler.before('text_join', 'table-cell-lists', state => {
+    state.tokens.forEach((token, index) => {
+      const opener = state.tokens[index - 1]?.type;
+      if (opener !== 'th_open' && opener !== 'td_open') return;
+      token.children.forEach(child => {
+        if (child.type !== 'text') return;
+        child.type = 'html_inline';
+        // The space keeps words apart when the result is read as plain text.
+        child.content = md.utils
+          .escapeHtml(child.content)
+          .replace(ESCAPED_LIST_TAG, ' <$1>');
+      });
     });
   });
 };
@@ -127,6 +158,10 @@ class MessageFormatter {
   disableImageRendering() {
     this.md.disable(['add-image-sizing']);
     this.md.renderer.rules.image = () => '';
+  }
+
+  renderTableCellLists() {
+    this.md.use(tableCellLists);
   }
 
   get formattedMessage() {

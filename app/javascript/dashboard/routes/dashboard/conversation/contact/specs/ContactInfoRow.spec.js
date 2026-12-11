@@ -3,7 +3,7 @@ import ContactInfoRow from '../ContactInfoRow.vue';
 
 const mountComponent = (props, slots = {}) =>
   shallowMount(ContactInfoRow, {
-    props: { icon: 'map', emoji: '🌍', ...props },
+    props: { icon: 'i-lucide-map-pin', ...props },
     slots,
     global: { mocks: { $t: key => key } },
   });

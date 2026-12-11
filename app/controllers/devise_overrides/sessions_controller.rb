@@ -10,6 +10,7 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController
   # Mirror that up front so every pre-authentication check in create sees the
   # same credentials a header-only request would authenticate with.
   before_action :merge_credential_headers, only: [:create]
+  before_action :reject_non_string_email, only: [:create]
   before_action :process_sso_auth_token, only: [:create]
 
   def new
@@ -48,6 +49,10 @@ class DeviseOverrides::SessionsController < DeviseTokenAuth::SessionsController
   def merge_credential_headers
     params[:email] ||= request.headers['email'] unless request.headers['email'].nil?
     params[:password] ||= request.headers['password'] unless request.headers['password'].nil?
+  end
+
+  def reject_non_string_email
+    render_create_error_bad_credentials if params.key?(:email) && !params[:email].is_a?(String)
   end
 
   def find_user_for_authentication
