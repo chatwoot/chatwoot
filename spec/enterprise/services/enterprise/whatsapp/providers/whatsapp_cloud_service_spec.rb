@@ -22,6 +22,20 @@ describe Whatsapp::Providers::WhatsappCloudService do
       expect(service.pre_accept_call('WACALL', 'sdp_answer')).to be true
     end
 
+    it 'names the confirmed Messaging account on call actions' do
+      stub_request(:get, %r{https://graph\.facebook\.com/v\d+\.\d+/debug_token})
+        .to_return(status: 200, headers: headers,
+                   body: { data: { granular_scopes: [{ scope: 'whatsapp_business_messaging', target_ids: ['123456789'] }] } }.to_json)
+      whatsapp_channel.confirm_messaging_account('123456789')
+      accept = stub_request(:post, calls_url)
+               .with(body: hash_including(action: 'accept', messaging_account_id: '123456789'))
+               .to_return(status: 200, body: '{}', headers: headers)
+
+      service.accept_call('WACALL', 'sdp_answer')
+
+      expect(accept).to have_been_requested
+    end
+
     it 'returns false when Meta responds with a non-success status' do
       stub_request(:post, calls_url).to_return(status: 400, body: '{}', headers: headers)
 
@@ -31,6 +45,14 @@ describe Whatsapp::Providers::WhatsappCloudService do
 
   describe 'calling settings' do
     let(:settings_url) { 'https://graph.facebook.com/v22.0/123456789/settings' }
+
+    it 'sends only the callback permission setting, leaving the other calling settings alone' do
+      update = stub_request(:post, settings_url).with(body: { calling: { callback_permission_status: 'ENABLED' } }.to_json)
+                                                .to_return(status: 200, headers: headers, body: '{}')
+
+      expect(service.update_callback_permission_status('ENABLED')).to be(true)
+      expect(update).to have_been_requested
+    end
 
     it 'bounds reading and updating the settings, so saving business hours never hangs on WhatsApp' do
       stub_request(:get, settings_url).to_return(status: 200, headers: headers, body: { calling: {} }.to_json)

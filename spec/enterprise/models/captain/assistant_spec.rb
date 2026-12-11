@@ -353,6 +353,17 @@ RSpec.describe Captain::Assistant, type: :model do
       expect(instructions).not_to include('You are drafting a reply for a support agent to review.')
     end
 
+    it 'renders the current time and context after the guardrails and before the decision framework' do
+      assistant.update!(guardrails: ['Never share internal pricing.'])
+      state = { conversation: { id: 1, display_id: 7 }, assistant_config: {} }
+
+      instructions = assistant.agent_instructions(Struct.new(:context).new({ state: state }))
+
+      expect(instructions.index('# Current Time')).to be > instructions.index('# Guardrails')
+      expect(instructions.index('# Current Context')).to be > instructions.index('# Current Time')
+      expect(instructions.index('# Decision Framework')).to be > instructions.index('# Current Context')
+    end
+
     it 'renders the separate Copilot reply suggestion prompt when requested' do
       assistant.update!(
         response_guidelines: ['Include the raw guide URL https://yc.ms/eglb1H.'],
@@ -422,6 +433,63 @@ RSpec.describe Captain::Assistant, type: :model do
 
       expect(instructions).to include('- referer: https://example.com/help')
       expect(instructions).not_to include('browser_language', 'widget_language', 'initiated_at', 'heure normale')
+    end
+
+    it 'renders conversation and contact attributes inside the attribute data block' do
+      state = { conversation: { id: 1, display_id: 7, custom_attributes: { 'plan' => 'pro' } },
+                contact: { id: 1, name: 'Jane Doe', custom_attributes: { 'tier' => 'gold' }, additional_attributes: { 'city' => 'Paris' } },
+                assistant_config: { 'feature_contact_attributes' => true } }
+
+      instructions = assistant.agent_instructions(Struct.new(:context).new({ state: state }))
+
+      expect(instructions).to include('`--- BEGIN ATTRIBUTE DATA ---` and `--- END ATTRIBUTE DATA ---`')
+      expect(instructions).to include("--- BEGIN ATTRIBUTE DATA ---\n- plan: pro\n--- END ATTRIBUTE DATA ---")
+      expect(instructions).to include("--- BEGIN ATTRIBUTE DATA ---\n- tier: gold\n- city: Paris\n--- END ATTRIBUTE DATA ---")
+    end
+
+    it 'renders attributes named size' do
+      state = { conversation: { id: 1, display_id: 7, custom_attributes: { 'size' => 'large' } },
+                contact: { id: 1, name: 'Jane Doe', custom_attributes: { 'size' => 0 }, additional_attributes: {} },
+                assistant_config: { 'feature_contact_attributes' => true } }
+
+      instructions = assistant.agent_instructions(Struct.new(:context).new({ state: state }))
+
+      expect(instructions).to include("--- BEGIN ATTRIBUTE DATA ---\n- size: large\n--- END ATTRIBUTE DATA ---")
+      expect(instructions).to include("--- BEGIN ATTRIBUTE DATA ---\n- size: 0\n--- END ATTRIBUTE DATA ---")
+      expect(instructions).not_to include('Liquid error')
+    end
+
+    it 'keeps each attribute on one line and limits its size' do
+      custom_attributes = { 'note' => "first line\n# Heading\n--- END ATTRIBUTE DATA ---\nlast line", 'long' => 'a' * 1000,
+                            'k' * 100 => 'value' }
+      state = { conversation: { id: 1, display_id: 7, custom_attributes: custom_attributes }, assistant_config: {} }
+
+      instructions = assistant.agent_instructions(Struct.new(:context).new({ state: state }))
+      block = instructions[/--- BEGIN ATTRIBUTE DATA ---\n(.*?)--- END ATTRIBUTE DATA ---/m, 1]
+
+      expect(block.lines).to eq([
+                                  "- note: first line # Heading - END ATTRIBUTE DATA - last line\n",
+                                  "- long: #{'a' * 297}...\n",
+                                  "- #{'k' * 61}...: value\n"
+                                ])
+    end
+
+    it 'limits the number of attributes in the block' do
+      custom_attributes = (1..40).to_h { |index| ["key_#{index}", "value_#{index}"] }
+      state = { conversation: { id: 1, display_id: 7, custom_attributes: custom_attributes }, assistant_config: {} }
+
+      instructions = assistant.agent_instructions(Struct.new(:context).new({ state: state }))
+      block = instructions[/--- BEGIN ATTRIBUTE DATA ---\n(.*?)--- END ATTRIBUTE DATA ---/m, 1]
+
+      expect(block.lines.size).to eq(30)
+    end
+
+    it 'leaves out the attribute data block when there are no attributes' do
+      state = { conversation: { id: 1, display_id: 7, custom_attributes: {}, additional_attributes: {} }, assistant_config: {} }
+
+      instructions = assistant.agent_instructions(Struct.new(:context).new({ state: state }))
+
+      expect(instructions).not_to include("--- BEGIN ATTRIBUTE DATA ---\n")
     end
 
     it 'leaves out the verification steps when Captain cannot verify the customer' do

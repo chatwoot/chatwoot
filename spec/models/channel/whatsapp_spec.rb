@@ -121,6 +121,74 @@ RSpec.describe Channel::Whatsapp do
     end
   end
 
+  describe '#record_webhook_messaging_account' do
+    let(:channel) { create(:channel_whatsapp, provider: 'whatsapp_cloud', sync_templates: false, validate_provider_config: false) }
+
+    it 'records an account that differs from the stored business account' do
+      channel.record_webhook_messaging_account('987654321')
+
+      expect(channel.reload.provider_config).to include('business_account_id' => '123456789', 'webhook_messaging_account_id' => '987654321')
+    end
+
+    it 'ignores the stored business account' do
+      channel.record_webhook_messaging_account('123456789')
+
+      expect(channel.reload.provider_config).not_to have_key('webhook_messaging_account_id')
+    end
+
+    it 'does not save again for an account it already recorded' do
+      channel.record_webhook_messaging_account('987654321')
+
+      expect { channel.record_webhook_messaging_account('987654321') }.not_to(change { channel.reload.updated_at })
+    end
+  end
+
+  describe '#adopt_webhook_messaging_account!' do
+    let(:channel) { create(:channel_whatsapp, provider: 'whatsapp_cloud', sync_templates: false, validate_provider_config: false) }
+
+    before { channel.record_webhook_messaging_account('987654321') }
+
+    it 'makes the recorded webhook account the business account' do
+      expect(channel.adopt_webhook_messaging_account!('987654321', replacing: '123456789')).to be(true)
+
+      expect(channel.reload.provider_config['business_account_id']).to eq('987654321')
+      expect(channel.provider_config).not_to have_key('webhook_messaging_account_id')
+    end
+
+    it 'drops the templates of the previous account' do
+      channel.update!(message_templates: [{ 'name' => 'old_template' }])
+
+      channel.adopt_webhook_messaging_account!('987654321', replacing: '123456789')
+
+      expect(channel.reload.message_templates).to eq({})
+    end
+
+    it 'keeps config changes saved after the channel was loaded' do
+      stale_channel = described_class.find(channel.id)
+      channel.provider_config['api_key'] = 'rotated_key'
+      channel.save!(validate: false)
+
+      stale_channel.adopt_webhook_messaging_account!('987654321', replacing: '123456789')
+
+      expect(channel.reload.provider_config).to include('api_key' => 'rotated_key', 'business_account_id' => '987654321')
+    end
+
+    it 'does not switch when the recorded account changed since it was checked' do
+      expect(channel.adopt_webhook_messaging_account!('111111111', replacing: '123456789')).to be(false)
+
+      expect(channel.reload.provider_config['business_account_id']).to eq('123456789')
+    end
+
+    it 'does not switch when the business account changed since its templates failed' do
+      channel.provider_config['business_account_id'] = '555555555'
+      channel.save!(validate: false)
+
+      expect(channel.adopt_webhook_messaging_account!('987654321', replacing: '123456789')).to be(false)
+
+      expect(channel.reload.provider_config['business_account_id']).to eq('555555555')
+    end
+  end
+
   describe 'app secret' do
     let(:account) { create(:account) }
     let(:manual_config) { { 'api_key' => 'test_key', 'phone_number_id' => '123456789', 'source' => 'manual_setup_v2' } }
@@ -473,6 +541,46 @@ RSpec.describe Channel::Whatsapp do
       channel.update!(provider_config: channel.provider_config.merge('inbound_calls_enabled' => false))
 
       expect(channel.inbound_calls_enabled?).to be false
+    end
+  end
+
+  describe '#confirm_messaging_account' do
+    let(:channel) { create(:channel_whatsapp, provider: 'whatsapp_cloud', validate_provider_config: false, sync_templates: false) }
+
+    before do
+      stub_request(:get, %r{https://graph\.facebook\.com/v\d+\.\d+/debug_token})
+        .to_return(status: 200, headers: { 'Content-Type' => 'application/json' },
+                   body: { data: { granular_scopes: [{ scope: 'whatsapp_business_messaging', target_ids: ['123456789'] }] } }.to_json)
+    end
+
+    it 'records the stored WABA id once a webhook arrives through it' do
+      channel.confirm_messaging_account('123456789')
+
+      expect(channel.reload.provider_config['messaging_account_id']).to eq('123456789')
+    end
+
+    it 'ignores a webhook that arrives through another Messaging account' do
+      channel.confirm_messaging_account('987654321')
+
+      expect(channel.reload.provider_config).not_to have_key('messaging_account_id')
+    end
+
+    it 'forgets the confirmation when the WABA id or token changes' do
+      channel.confirm_messaging_account('123456789')
+      channel.update!(provider_config: channel.provider_config.merge('business_account_id' => '555000111'))
+      expect(channel.reload.provider_config).not_to have_key('messaging_account_id')
+
+      channel.update!(provider_config: channel.provider_config.merge('business_account_id' => '123456789'))
+      channel.confirm_messaging_account('123456789')
+      channel.update!(provider_config: channel.provider_config.merge('api_key' => 'rotated_key'))
+      expect(channel.reload.provider_config).not_to have_key('messaging_account_id')
+    end
+
+    it 'keeps the confirmation across unrelated settings changes' do
+      channel.confirm_messaging_account('123456789')
+      channel.update!(provider_config: channel.provider_config.merge('inbound_calls_enabled' => false))
+
+      expect(channel.reload.provider_config['messaging_account_id']).to eq('123456789')
     end
   end
 end

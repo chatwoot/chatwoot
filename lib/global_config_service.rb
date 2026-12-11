@@ -11,7 +11,7 @@ class GlobalConfigService
 
     i = InstallationConfig.where(name: config_key).first_or_create(value: config_value, locked: false)
     # Clear the cached blank even when another request created the configured value.
-    GlobalConfig.clear_cache if i.value.present? || i.value == false
+    GlobalConfig.invalidate_cache(config_key) if i.value.present? || i.value == false
     i.value
   end
 

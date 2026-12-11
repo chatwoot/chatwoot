@@ -71,5 +71,15 @@ RSpec.describe 'Captain task conversation access', type: :request do
 
       expect(response).to have_http_status(:ok)
     end
+
+    it "tells #{action} when the draft is a private note" do
+      create(:inbox_member, inbox: conversation.inbox, user: agent)
+      service = instance_double(service_class, perform: { message: 'Allowed result' })
+      expect(service_class).to receive(:new).with(hash_including(private_note: true)).and_return(service)
+      post "/api/v1/accounts/#{account.id}/captain/tasks/#{action}",
+           params: params.merge(private_note: true), headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:ok)
+    end
   end
 end
