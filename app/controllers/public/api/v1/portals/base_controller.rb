@@ -7,8 +7,11 @@ class Public::Api::V1::Portals::BaseController < PublicController
   around_action :set_locale
   after_action :allow_iframe_requests
   after_action :disallow_search_indexing
+  after_action :allow_shared_caching
 
   PORTAL_LAYOUTS = %w[classic documentation].freeze
+  # Lets a CDN in front of the help center serve public pages from cache; browsers still revalidate on every visit.
+  SHARED_CACHE_CONTROL = 'public, s-maxage=300, stale-while-revalidate=86400'.freeze
 
   private
 
@@ -84,6 +87,13 @@ class Public::Api::V1::Portals::BaseController < PublicController
 
   def disallow_search_indexing
     response.headers['X-Robots-Tag'] = 'noindex' if @portal&.search_indexing_disabled? || @article&.noindex? || @is_internal_preview
+  end
+
+  def allow_shared_caching
+    return unless response.ok? && response.media_type == 'text/html'
+    return if request.query_string.present? || @is_internal_preview
+
+    response.headers['CDN-Cache-Control'] = SHARED_CACHE_CONTROL
   end
 
   def render_404
