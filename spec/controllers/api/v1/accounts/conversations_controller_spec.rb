@@ -360,6 +360,22 @@ RSpec.describe 'Conversations API', type: :request do
         response_data = JSON.parse(response.body, symbolize_names: true)
         expect(response_data[:error]).to eq('Invalid operator. The allowed operators for status are [equal_to,not_equal_to].')
       end
+
+      it 'returns error if a condition other than the last has no query operator' do
+        post "/api/v1/accounts/#{account.id}/conversations/filter",
+             headers: agent.create_new_auth_token,
+             params: {
+               payload: [
+                 { attribute_key: 'status', filter_operator: 'equal_to', values: ['open'] },
+                 { attribute_key: 'labels', filter_operator: 'equal_to', values: ['support'] }
+               ]
+             },
+             as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        response_data = JSON.parse(response.body, symbolize_names: true)
+        expect(response_data[:error]).to eq('Query operator must be either "AND" or "OR".')
+      end
     end
   end
 
