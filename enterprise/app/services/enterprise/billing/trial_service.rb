@@ -65,7 +65,10 @@ class Enterprise::Billing::TrialService
 
   # Stripe sends trial_will_end three days before a trial ends; one reminder goes out per trial end date, since Stripe
   # can deliver an event more than once. Enqueueing inside the lock rolls the marker back if it fails, so a retry still sends it.
+  # A trial that has already ended gets no reminder.
   def notify_ending(trialing_subscription)
+    return if trialing_subscription['status'] != 'trialing'
+
     account.with_lock do
       next if account.custom_attributes['trial_ending_notified_for'] == trialing_subscription['trial_end']
 

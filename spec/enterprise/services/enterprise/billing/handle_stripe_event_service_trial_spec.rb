@@ -53,6 +53,31 @@ describe Enterprise::Billing::HandleStripeEventService do
     allow(Internal::Accounts::CloudPlanActivationConversionService).to receive(:new).and_return(conversion_service)
   end
 
+  describe 'when Stripe says the trial will end' do
+    def deliver_trial_will_end(current_status:)
+      allow(Stripe::Subscription).to receive(:retrieve)
+        .with('sub_123', { stripe_version: '2024-06-20' })
+        .and_return(Stripe::Subscription.construct_from(subscription_on(:business, status: current_status, period_end: trial_end)))
+      event = Stripe::Event.construct_from(
+        type: 'customer.subscription.trial_will_end', api_version: '2024-06-20', created: account.created_at.to_i + 12.days.to_i,
+        data: { object: subscription_on(:business, status: 'trialing', period_end: trial_end) }
+      )
+      described_class.new.perform(event: event)
+    end
+
+    it 'sends one reminder for the trial end, even when the event is delivered again' do
+      expect do
+        deliver_trial_will_end(current_status: 'trialing')
+        deliver_trial_will_end(current_status: 'trialing')
+      end.to have_enqueued_mail(AdministratorNotifications::AccountNotificationMailer, :trial_ending).once
+    end
+
+    it 'sends no reminder when the trial was already ended' do
+      expect { deliver_trial_will_end(current_status: 'past_due') }
+        .not_to have_enqueued_mail(AdministratorNotifications::AccountNotificationMailer, :trial_ending)
+    end
+  end
+
   describe 'when the trial converts to a paid subscription' do
     it 'replaces the trial credits with the plan allowance and clears the trial' do
       deliver_subscription_update(:business, status: 'active', period_end: next_period_end, previous: { status: 'trialing' })

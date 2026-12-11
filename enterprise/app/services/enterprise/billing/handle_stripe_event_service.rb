@@ -20,7 +20,8 @@ class Enterprise::Billing::HandleStripeEventService
     when 'customer.updated'
       process_customer_updated
     when 'customer.subscription.trial_will_end'
-      Enterprise::Billing::TrialService.new(account: account).notify_ending(event_subscription) if stripe_billed_account?
+      # Stripe also sends this when a trial is ended early, with the old trial end, so read the subscription as it is now.
+      Enterprise::Billing::TrialService.new(account: account).notify_ending(subscription) if stripe_billed_account?
     else
       Rails.logger.debug { "Unhandled event type: #{event.type}" }
     end
