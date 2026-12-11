@@ -77,7 +77,7 @@ class Captain::Tools::PublicHttpTool < Captain::Tools::HttpTool
       param = param_def['name'].to_sym
       name = @custom_tool.stored_name(param_def)
       values = store.read(name)
-      raise Captain::ParamSources::Unavailable, missing_value_message(name) if values.empty?
+      raise Captain::ParamSources::Unavailable, missing_value_message(name, looked_up: store.written?(name)) if values.empty?
 
       passed = filled[param].to_s.strip
       picked = passed.presence || (values.first if values.one?)
@@ -87,7 +87,13 @@ class Captain::Tools::PublicHttpTool < Captain::Tools::HttpTool
     end
   end
 
-  def missing_value_message(name)
+  # A lookup that found nothing is an answer. Asking for it again would repeat the same request.
+  def missing_value_message(name, looked_up:)
+    if looked_up
+      return "The lookup found no #{name} for this customer's verified email. Do not look it up again. " \
+             'Tell the customer that no record was found for that email, and ask whether they want to talk to a support agent.'
+    end
+
     writers = @custom_tool.store_writers(name)
     next_step = writers.any? ? "Call #{writers.join(' or ')} first, then call this tool again." : 'Ask whether they want to talk to a support agent.'
     "No #{name} has been found for this customer yet. #{next_step}"

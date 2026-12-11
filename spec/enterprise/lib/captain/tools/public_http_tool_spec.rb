@@ -215,6 +215,20 @@ RSpec.describe Captain::Tools::PublicHttpTool, type: :model do
         end
       end
 
+      context 'when the lookup finds nothing for the customer' do
+        let(:customers) { [] }
+
+        it 'says no record exists and does not ask for the lookup again' do
+          described_class.new(assistant, find_tool).perform(tool_context)
+
+          result = described_class.new(assistant, list_tool).perform(tool_context)
+
+          expect(result).to include('The lookup found no customer_id', 'Do not look it up again')
+          expect(result).not_to include(find_tool.slug)
+          expect(WebMock).not_to have_requested(:get, %r{\Ahttps://example.com/invoices})
+        end
+      end
+
       it 'does not keep values for an email the customer verified while the lookup was running' do
         verification = instance_double(Captain::EmailVerification, verified_email: 'jane@example.com', verified_ttl: 1.hour)
         allow(Captain::EmailVerification).to receive(:new).with(conversation).and_return(verification)
