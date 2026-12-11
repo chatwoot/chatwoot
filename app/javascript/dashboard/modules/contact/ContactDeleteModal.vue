@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useStore } from 'vuex';
 import { useRoute, useRouter } from 'vue-router';
@@ -31,6 +31,10 @@ const router = useRouter();
 
 const uiFlags = useMapGetter('contacts/getUIFlags');
 
+const popoverRef = ref(null);
+
+defineExpose({ open: () => popoverRef.value.show() });
+
 const confirmMessage = computed(
   () => `${t('DELETE_CONTACT.CONFIRM.MESSAGE')} ${props.contact.name}?`
 );
@@ -57,7 +61,7 @@ const onDelete = async hide => {
 </script>
 
 <template>
-  <Popover @hide="$emit('close')">
+  <Popover ref="popoverRef" @hide="$emit('close')">
     <slot name="trigger" />
     <template #content="{ hide }">
       <div class="w-full md:w-80 p-6 flex flex-col gap-4">

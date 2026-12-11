@@ -556,11 +556,16 @@
         "YOU": "You",
         "SAVE": "Save note",
         "ADD_NOTE": "Add contact note",
-        "EXPAND": "Expand",
-        "COLLAPSE": "Collapse",
+        "EXPAND": "Show more",
+        "COLLAPSE": "Show less",
         "NO_NOTES": "No notes, you can add notes from the contact details page.",
         "EMPTY_STATE": "There are no notes associated to this contact. You can add a note by typing in the box above.",
-        "CONVERSATION_EMPTY_STATE": "There are no notes yet. Use the Add note button to create one."
+        "CONVERSATION_EMPTY_STATE": "There are no notes yet. Use the Add note button to create one.",
+        "PIN": "Pin note",
+        "UNPIN": "Unpin note",
+        "PINNED": "Pinned",
+        "PIN_LIMIT": "You can pin up to {count} notes. Unpin one to pin this note.",
+        "PIN_ERROR": "Could not update the note. Please try again."
       }
     },
     "EMPTY_STATE": {

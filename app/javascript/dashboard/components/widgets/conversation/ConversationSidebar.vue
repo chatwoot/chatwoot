@@ -1,10 +1,13 @@
 <script setup>
 import { computed } from 'vue';
 import ContactPanel from 'dashboard/routes/dashboard/conversation/ContactPanel.vue';
+import ContactPanelNext from 'dashboard/components-next/Conversation/ContactPanel/ContactPanel.vue';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import { useWindowSize } from '@vueuse/core';
 import { vOnClickOutside } from '@vueuse/components';
 import wootConstants from 'dashboard/constants/globals';
+import { LOCAL_STORAGE_KEYS } from 'dashboard/constants/localStorage';
+import { LocalStorage } from 'shared/helpers/localStorage';
 
 defineProps({
   currentChat: {
@@ -15,6 +18,11 @@ defineProps({
 
 const { uiSettings, updateUISettings } = useUISettings();
 const { width: windowWidth } = useWindowSize();
+
+// Opt in from the browser console:
+// localStorage.setItem('conversationSidebarNext', 'true'), then reload.
+const isNextPanelEnabled =
+  LocalStorage.get(LOCAL_STORAGE_KEYS.CONVERSATION_SIDEBAR_NEXT) === true;
 
 const activeTab = computed(() => {
   const { is_contact_sidebar_open: isContactSidebarOpen } = uiSettings.value;
@@ -60,7 +68,9 @@ const closeContactPanel = () => {
     ]"
   >
     <div class="flex flex-1 overflow-auto">
+      <ContactPanelNext v-if="isNextPanelEnabled" v-show="activeTab === 0" />
       <ContactPanel
+        v-else
         v-show="activeTab === 0"
         :conversation-id="currentChat.id"
         :inbox-id="currentChat.inbox_id"

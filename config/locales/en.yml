@@ -210,6 +210,8 @@ en:
         invalid: Invalid email
       phone_number:
         invalid: should be in e164 format
+    notes:
+      pinned_limit: 'A contact can have up to %{limit} pinned notes'
     companies:
       domain:
         invalid: must be a valid domain name
