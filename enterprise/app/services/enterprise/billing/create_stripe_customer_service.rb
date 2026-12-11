@@ -1,8 +1,8 @@
 class Enterprise::Billing::CreateStripeCustomerService
   include BillingHelper
 
-  # Starts a trial when the account's first administrator claimed one (trial_pending, kept until setup succeeds so a
-  # retry still gets it). Otherwise this sets up the free plan.
+  # Starts a trial when the account claimed one (trial_pending, kept until setup succeeds so a retry still gets it, and
+  # until the currency is picked when the claim had to wait for it). Otherwise this sets up the free plan.
   pattr_initialize [:account!]
 
   DEFAULT_QUANTITY = 2

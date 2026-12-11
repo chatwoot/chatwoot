@@ -153,10 +153,11 @@ RSpec.describe AccountUser, type: :model do
 
       before { allow(Enterprise::Billing::Currencies).to receive(:enabled?).and_return(true) }
 
-      it 'does not start a trial, which would lock in the currency the locale suggests' do
+      it 'keeps the trial claim for the currency choice instead of setting up billing in the locale\'s currency' do
         create(:user, account: account, role: :administrator)
 
-        expect(account.reload.custom_attributes).not_to have_key('trial_pending')
+        expect(account.reload.custom_attributes['trial_pending']).to be(true)
+        expect(account.custom_attributes).not_to have_key('is_creating_customer')
         expect(Enterprise::CreateStripeCustomerJob).not_to have_received(:perform_later)
       end
 

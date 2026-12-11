@@ -11,12 +11,14 @@ describe Enterprise::Billing::PlanActivationTrackingService do
     }
   end
 
-  def track(plan, status:, previous:, trial_converted: false)
+  def track(plan, status:, previous:, trial_converted: false, current: nil)
+    event_subscription = { id: 'sub_123', status: status, quantity: 2, plan: prices.fetch(plan) }
     event = Stripe::Event.construct_from(
       type: 'customer.subscription.updated', created: 1_763_000_000,
-      data: { object: { id: 'sub_123', status: status, quantity: 2, plan: prices.fetch(plan) }, previous_attributes: previous }
+      data: { object: event_subscription, previous_attributes: previous }
     )
-    described_class.new(event: event, account: account, trial_converted: trial_converted).perform
+    subscription = Stripe::Subscription.construct_from(current || event_subscription)
+    described_class.new(event: event, account: account, trial_converted: trial_converted, subscription: subscription).perform
   end
 
   before do
@@ -44,11 +46,14 @@ describe Enterprise::Billing::PlanActivationTrackingService do
       .with(hash_including(previous_plan_name: 'Hacker', current_plan_name: 'Business', conversion_value: 78.0))
   end
 
-  it 'records a converted trial from a late event that still says trialing' do
-    track(:business, status: 'trialing', previous: { quantity: 1 }, trial_converted: true)
+  it 'records a conversion revealed by a late trial event from the subscription as it is now' do
+    current = { id: 'sub_123', status: 'active', quantity: 5, trial_end: 1_763_500_000, plan: prices[:business] }
+    track(:startups, status: 'trialing', previous: { quantity: 1 }, trial_converted: true, current: current)
 
-    expect(Internal::Accounts::CloudPlanActivationConversionService).to have_received(:new)
-      .with(hash_including(previous_plan_name: 'Hacker', current_plan_name: 'Business'))
+    expect(Internal::Accounts::CloudPlanActivationConversionService).to have_received(:new).with(
+      account: account, previous_plan_name: 'Hacker', current_plan_name: 'Business', activated_at: Time.zone.at(1_763_500_000),
+      conversion_value: 195.0, currency_code: 'USD'
+    )
   end
 
   it 'does not record a plan picked during a trial' do

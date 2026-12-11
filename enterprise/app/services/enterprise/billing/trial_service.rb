@@ -35,13 +35,19 @@ class Enterprise::Billing::TrialService
   end
 
   # The row lock makes the check and the is_creating_customer claim atomic, so concurrent callers queue one job.
+  # Billing setup locks in the currency, so while one still has to be picked the claim waits: the billing page's currency
+  # choice sets up billing, and trial_pending makes it a trial.
   def start
     return unless self.class.enabled? && account.billing_provider == Account::DEFAULT_BILLING_PROVIDER
 
     claimed = account.with_lock do
       next false if account.custom_attributes.values_at('stripe_customer_id', 'is_creating_customer').any?(&:present?)
 
-      account.update!(custom_attributes: account.custom_attributes.merge('is_creating_customer' => true, 'trial_pending' => true))
+      set_up_now = !account.billing_currency_selection_required?
+      claim = { 'trial_pending' => true }
+      claim['is_creating_customer'] = true if set_up_now
+      account.update!(custom_attributes: account.custom_attributes.merge(claim))
+      set_up_now
     end
     Enterprise::CreateStripeCustomerJob.perform_later(account) if claimed
   end
