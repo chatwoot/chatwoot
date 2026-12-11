@@ -50,11 +50,17 @@ class Captain::Tools::HttpTool < Captain::Tools::BasePublicTool
   def request(tool_context, params)
     url = @custom_tool.build_request_url(params)
     body = @custom_tool.build_request_body(params)
-    @custom_tool.format_response(execute_http_request(url, body, tool_context))
+    response_body = execute_http_request(url, body, tool_context)
+    record_response(tool_context, response_body)
+    @custom_tool.format_response(response_body)
   rescue StandardError => e
     Rails.logger.error("HttpTool execution error for #{@custom_tool.slug}: #{e.class} - #{e.message}")
     failure_result('An error occurred while executing the request', tool_context.state)
   end
+
+  # Runs after a successful request, before the response template. PublicHttpTool keeps stored values here.
+  # It must not raise, or a request that already happened would read as failed.
+  def record_response(_tool_context, _response_body); end
 
   # Route through SafeFetch so custom tool requests share the app's centralized HTTP
   # fetching (resolution, timeouts, response size limits, and redirect handling).
