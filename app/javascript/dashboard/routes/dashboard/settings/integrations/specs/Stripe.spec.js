@@ -46,6 +46,9 @@ vi.mock('dashboard/composables/store', async () => {
       computed(() => ({ installationName: mocks.installationName })),
   };
 });
+vi.mock('dashboard/composables/useCaptain', () => ({
+  useCaptain: () => ({ captainEnabled: { value: false } }),
+}));
 vi.mock('dashboard/api/integrations/stripe', () => ({
   default: { get: vi.fn(), connect: vi.fn(), disconnect: vi.fn() },
 }));

@@ -1,0 +1,86 @@
+require 'rails_helper'
+
+RSpec.describe 'Captain Stripe settings API', type: :request do
+  let(:account) { create(:account) }
+  let(:admin) { create(:user, account: account, role: :administrator) }
+  let(:agent) { create(:user, account: account, role: :agent) }
+  let!(:hook) { create(:integrations_hook, app_id: 'stripe', account: account, reference_id: 'acct_sandbox', settings: { 'livemode' => false }) }
+  let(:path) { "/api/v1/accounts/#{account.id}/captain/stripe_settings" }
+  let(:limits) { { max_amounts: { usd: 5000, jpy: 8000 }, max_payment_age_days: 30, max_refunds: 2, refund_period_days: 30 } }
+
+  def hook_audits
+    Enterprise::AuditLog.where(auditable_type: 'Integrations::Hook')
+  end
+
+  def save(params, user: admin)
+    put path, params: params, headers: user.create_new_auth_token, as: :json
+  end
+
+  it 'starts with Captain off and no refund limits' do
+    get path, headers: admin.create_new_auth_token
+
+    expect(response.parsed_body).to eq('enabled' => false, 'refund_limits' => nil)
+  end
+
+  it 'saves the limits next to the connection settings and records the change in the audit log' do
+    expect { save({ enabled: true, refund_limits: limits }) }.to change(hook_audits, :count).by(1)
+
+    expect(response).to have_http_status(:ok)
+    expect(hook.reload.settings).to include('livemode' => false)
+    expect(hook.settings['captain']).to eq('enabled' => true, 'refund_limits' => limits.deep_stringify_keys)
+    audit = hook_audits.last
+    expect(audit).to have_attributes(auditable_type: 'Integrations::Hook', auditable_id: hook.id, associated_id: account.id, user_id: admin.id)
+    expect(audit.audited_changes['captain_stripe_settings']).to eq([nil, hook.settings['captain']])
+  end
+
+  it 'turns refunds off when the limits are cleared' do
+    save({ enabled: true, refund_limits: limits })
+    save({ enabled: true, refund_limits: nil })
+
+    expect(Captain::Stripe::Settings.new(hook.reload).refund_limits).to be_nil
+  end
+
+  it 'does not let an agent read or change the settings' do
+    get path, headers: agent.create_new_auth_token
+    expect(response).to have_http_status(:unauthorized)
+
+    save({ enabled: true }, user: agent)
+    expect(response).to have_http_status(:unauthorized)
+    expect(hook.reload.settings).not_to have_key('captain')
+  end
+
+  it 'returns not found when Stripe is not connected' do
+    hook.destroy!
+    get path, headers: admin.create_new_auth_token
+
+    expect(response).to have_http_status(:not_found)
+  end
+
+  [
+    ['an array of limits', { enabled: true, refund_limits: [1] }],
+    ['a number for the limits', { enabled: true, refund_limits: 5 }],
+    ['an empty string for the limits', { enabled: true, refund_limits: '' }],
+    ['a string for enabled', { enabled: 'yes' }],
+    ['a missing limit', { enabled: true, refund_limits: { max_amounts: { usd: 5000 }, max_refunds: 2, refund_period_days: 30 } }],
+    ['an unknown limit', { enabled: true, refund_limits: { max_amounts: { usd: 5000 }, max_payment_age_days: 30, max_refunds: 2,
+                                                           refund_period_days: 30, max_everything: 1 } }],
+    ['an amount sent as text', { enabled: true, refund_limits: { max_amounts: { usd: '5000' }, max_payment_age_days: 30, max_refunds: 2,
+                                                                 refund_period_days: 30 } }],
+    ['a nested amount', { enabled: true, refund_limits: { max_amounts: { usd: { value: 1 } }, max_payment_age_days: 30, max_refunds: 2,
+                                                          refund_period_days: 30 } }],
+    ['no currency', { enabled: true, refund_limits: { max_amounts: {}, max_payment_age_days: 30, max_refunds: 2, refund_period_days: 30 } }],
+    ['a currency that is not a code', { enabled: true, refund_limits: { max_amounts: { dollars: 5000 }, max_payment_age_days: 30, max_refunds: 2,
+                                                                        refund_period_days: 30 } }],
+    ['a zero refund count', { enabled: true, refund_limits: { max_amounts: { usd: 5000 }, max_payment_age_days: 30, max_refunds: 0,
+                                                              refund_period_days: 30 } }],
+    ['a fractional number of days', { enabled: true, refund_limits: { max_amounts: { usd: 5000 }, max_payment_age_days: 1.5, max_refunds: 2,
+                                                                      refund_period_days: 30 } }]
+  ].each do |name, params|
+    it "rejects #{name} with a 422 and saves nothing" do
+      save(params)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(hook.reload.settings).not_to have_key('captain')
+    end
+  end
+end

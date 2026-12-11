@@ -28,15 +28,27 @@ export const STRIPE_STATUS_COLORS = {
   uncollectible: 'ruby',
 };
 
+const stripeCurrencyDigits = currency => {
+  const code = currency.toUpperCase();
+  if (ZERO_DECIMAL_CURRENCIES.includes(code)) return 0;
+  if (THREE_DECIMAL_CURRENCIES.includes(code)) return 3;
+  return 2;
+};
+
+// Stripe counts money in the smallest unit of a currency: 5000 is 50.00 USD and 5000 JPY.
+export const toStripeAmount = (amount, currency) =>
+  Math.round(Number(amount) * 10 ** stripeCurrencyDigits(currency));
+
+export const fromStripeAmount = (amount, currency) =>
+  Number(amount) / 10 ** stripeCurrencyDigits(currency);
+
 export const formatStripeAmount = (
   amount,
   currency,
   { preservePrecision = false } = {}
 ) => {
   const code = currency.toUpperCase();
-  let digits = 2;
-  if (ZERO_DECIMAL_CURRENCIES.includes(code)) digits = 0;
-  if (THREE_DECIMAL_CURRENCIES.includes(code)) digits = 3;
+  const digits = stripeCurrencyDigits(code);
   const fractionalDigits = preservePrecision
     ? (String(amount).split('.')[1] || '').replace(/0+$/, '').length
     : 0;

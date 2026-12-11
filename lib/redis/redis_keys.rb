@@ -129,6 +129,12 @@ module Redis::RedisKeys
   # Email address verified in the conversation
   CAPTAIN_EMAIL_VERIFICATION_VERIFIED = 'CAPTAIN::EMAIL_VERIFICATION::VERIFIED::%<conversation_id>d'.freeze
 
+  ## Captain Stripe tools
+  # One request Captain sent to Stripe for a conversation: pending while it may be running, then its result
+  CAPTAIN_STRIPE_REQUEST = 'CAPTAIN::STRIPE::REQUEST::%<conversation_id>d::%<action>s::%<object_id>s'.freeze
+  # Held while Captain checks the refund rules and refunds one verified customer, so two conversations cannot both pass the count
+  CAPTAIN_STRIPE_REFUND_LOCK = 'CAPTAIN::STRIPE::REFUND_LOCK::%<account_id>d::%<email_digest>s'.freeze
+
   ## Captain MCP servers
   # MCP server an OAuth sign-in started for, keyed by the OAuth state, so the callback finds the server
   CAPTAIN_MCP_OAUTH_STATE = 'CAPTAIN::MCP::OAUTH_STATE::%<state>s'.freeze

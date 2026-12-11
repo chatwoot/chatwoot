@@ -4,15 +4,18 @@ import { useEventListener } from '@vueuse/core';
 import { useRoute } from 'vue-router';
 import { useStore, useFunctionGetter } from 'dashboard/composables/store';
 import { useBranding } from 'shared/composables/useBranding';
+import { useCaptain } from 'dashboard/composables/useCaptain';
 import StripeAPI from 'dashboard/api/integrations/stripe';
 import IntegrationsAPI from 'dashboard/api/integrations';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
 import SettingsLayout from '../SettingsLayout.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
+import StripeCaptainSettings from './StripeCaptainSettings.vue';
 
 const store = useStore();
 const { replaceInstallationName } = useBranding();
+const { captainEnabled } = useCaptain();
 const route = useRoute();
 const integration = useFunctionGetter('integrations/getIntegration', 'stripe');
 const loading = ref(true);
@@ -199,6 +202,9 @@ onMounted(async () => {
               </a>
             </div>
           </div>
+          <StripeCaptainSettings
+            v-if="captainEnabled && !account.reauthorization_required"
+          />
           <div
             class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-n-weak p-6"
           >

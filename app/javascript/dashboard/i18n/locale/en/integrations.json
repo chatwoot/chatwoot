@@ -47,7 +47,48 @@
     "PRICE_NOTE": "Prices are per unit, before discounts and taxes. They are not an estimate of the next invoice.",
     "INVOICES": "Recent invoices",
     "NO_SUBSCRIPTIONS": "No subscriptions found.",
-    "NO_INVOICES": "No invoices found."
+    "NO_INVOICES": "No invoices found.",
+    "CAPTAIN": {
+      "TITLE": "Captain",
+      "NOTE": "Choose what Captain can do in Stripe for your customers. Captain uses Stripe only after a customer confirms their email with a one-time code, and only for Stripe customers with that email.",
+      "BILLING": {
+        "TITLE": "Answer billing questions",
+        "NOTE": "Captain can read a customer's payments, invoices and subscriptions to answer their questions."
+      },
+      "REFUNDS": {
+        "TITLE": "Make refunds",
+        "NOTE": "Captain refunds a payment in full when it meets every limit below. For any other refund request, Captain offers a support agent.",
+        "LOCKED": "Turn on billing questions first.",
+        "MAX_AMOUNT": {
+          "TITLE": "Largest refund",
+          "NOTE": "Set an amount for each currency you accept. Captain does not refund a payment in a currency that is not listed.",
+          "CURRENCY": "Currency",
+          "CURRENCY_PLACEHOLDER": "USD",
+          "AMOUNT": "Amount",
+          "ADD": "Add currency",
+          "REMOVE": "Remove currency"
+        },
+        "PAYMENT_AGE": {
+          "TITLE": "Refund window",
+          "NOTE": "Captain refunds a payment only if it was made within this many days.",
+          "SUFFIX": "days"
+        },
+        "COUNT": {
+          "TITLE": "Refunds per customer",
+          "NOTE": "Refunds made in Stripe by your team count toward this limit.",
+          "PREFIX": "At most",
+          "MIDDLE": "refunds every",
+          "SUFFIX": "days"
+        },
+        "INVALID": "Fill in every limit with a whole number above zero, and use a three-letter currency code with an amount for each currency."
+      },
+      "SAVE": "Save changes",
+      "API": {
+        "SUCCESS": "Captain settings for Stripe saved",
+        "ERROR": "Could not save the Captain settings for Stripe. Check the limits and try again.",
+        "LOAD_ERROR": "Could not load the Captain settings for Stripe."
+      }
+    }
   },
   "INTEGRATION_SETTINGS": {
     "SHOPIFY": {

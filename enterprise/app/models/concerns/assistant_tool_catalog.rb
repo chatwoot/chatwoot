@@ -4,12 +4,26 @@ module Concerns::AssistantToolCatalog
   extend ActiveSupport::Concern
 
   def available_agent_tools
-    tools = self.class.built_in_agent_tools.dup
+    tools = self.class.built_in_agent_tools.select { |tool| tool[:integration].nil? || integration_tools_enabled?(tool[:integration]) }
 
     tools.concat(custom_tools.enabled.map(&:to_tool_metadata))
     tools.concat(Captain::McpServer.enabled_for(self).flat_map(&:tool_metadata))
 
     tools
+  end
+
+  # The built-in tools that come from an integration the account connected and let Captain use
+  def integration_agent_tools
+    self.class.built_in_agent_tools.select { |tool| tool[:integration] && integration_tools_enabled?(tool[:integration]) }
+        .map { |tool| self.class.resolve_tool_class(tool[:id]).new(self) }
+  end
+
+  # Stripe is the only integration with Captain tools. Its tools work only for a customer with a verified email.
+  def integration_tools_enabled?(integration)
+    return false unless integration == 'stripe'
+    return @stripe_tools_enabled unless @stripe_tools_enabled.nil?
+
+    @stripe_tools_enabled = Captain::Stripe::Settings.for(account)&.enabled? || false
   end
 
   def available_tool_ids
