@@ -72,7 +72,8 @@ RSpec.describe 'Reports API', type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.media_type).to eq('text/csv')
       expect(response.headers['Content-Disposition']).to eq('attachment; filename=conversations_summary_report.csv')
-      rows = CSV.parse(response.body, skip_blanks: true)
+      expect(response.body).to start_with("\uFEFF")
+      rows = CSV.parse(response.body.delete_prefix("\uFEFF"), skip_blanks: true)
       expect(rows.first).to eq(["Reporting period #{Time.zone.today} to #{Time.zone.today}"])
       expect(rows.second).to eq(['Conversations', 'Messages received', 'Messages sent', 'Avg first response time',
                                  'Avg resolution time', 'Resolution count', 'Avg customer waiting time'])
