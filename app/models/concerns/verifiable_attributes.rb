@@ -15,9 +15,23 @@ module VerifiableAttributes
     mark['digest'] == verified_value_digest(self[attribute])
   end
 
+  # A trusted source vouched for the identifier, so the contact is token identified.
+  def identity_verified?
+    attribute_verified?(:identifier)
+  end
+
   # A mark stops counting once its value changes, so this checks every mark against the current value.
   def any_attribute_verified?
     VERIFIABLE_ATTRIBUTES.any? { |attribute| attribute_verified?(attribute) }
+  end
+
+  # A verified session can read the contact's conversations. Callers use this to remove the flag
+  # from sessions that did not prove the contact's identity. It clears every inbox except the kept session.
+  def clear_verified_sessions(keep: nil)
+    sessions = contact_inboxes.where(hmac_verified: true)
+    sessions = sessions.where.not(id: keep.id) if keep
+    # No callback, validation or event depends on this flag, so one query clears every session.
+    sessions.update_all(hmac_verified: false) # rubocop:disable Rails/SkipsModelValidations
   end
 
   # Writes the values a trusted source vouches for and marks each one.
