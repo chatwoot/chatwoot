@@ -1025,6 +1025,19 @@
       "UPGRADE_NOW": "Upgrade now",
       "CANCEL_ANYTIME": "You can change or cancel your plan anytime"
     },
+    "TRIAL_PAYWALL": {
+      "BADGE": "Included in your trial",
+      "TITLE": "Unlock Captain AI",
+      "DESCRIPTION": "Captain is included in your trial. Add a payment method to try it for free.",
+      "FEATURES": [
+        "Answers customer questions from your help center and documents",
+        "Hands conversations to your team when it needs help",
+        "Assists your agents as a copilot"
+      ],
+      "BUTTON": "Add a payment method",
+      "NOTE": "You won't be charged until your trial ends. Cancel anytime from the billing portal.",
+      "ASK_ADMIN": "Ask an administrator to add a payment method to unlock Captain during your trial."
+    },
     "ENTERPRISE_PAYWALL": {
       "AVAILABLE_ON": "Captain AI is only available in the Enterprise plans.",
       "UPGRADE_PROMPT": "Upgrade your plan to get access to our assistants, copilot and more.",
@@ -1698,6 +1711,19 @@
         "UPGRADE_PROMPT": "",
         "UPGRADE_NOW": "Open billing",
         "CANCEL_ANYTIME": ""
+      },
+      "TRIAL_PAYWALL": {
+        "BADGE": "Included in your trial",
+        "TITLE": "Unlock Captain tools",
+        "DESCRIPTION": "Captain tools are included in your trial. Add a payment method to try them for free.",
+        "FEATURES": [
+          "Look up orders and account details in your own systems",
+          "Take actions for customers while Captain helps them",
+          "Connect any HTTP API without writing code"
+        ],
+        "BUTTON": "Add a payment method",
+        "NOTE": "You won't be charged until your trial ends. Cancel anytime from the billing portal.",
+        "ASK_ADMIN": "Ask an administrator to add a payment method to unlock Captain tools during your trial."
       },
       "ENTERPRISE_PAYWALL": {
         "AVAILABLE_ON": "Captain Tools are only available in the paid plans.",
