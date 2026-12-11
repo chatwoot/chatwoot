@@ -64,6 +64,8 @@ import {
   getEffectiveChannelType,
   stripUnsupportedFormatting,
   createVariableInputRule,
+  parseClipboardText,
+  serializeClipboardText,
 } from 'dashboard/helper/editorHelper';
 import {
   hasPressedEnterAndNotCmdOrShift,
@@ -874,6 +876,8 @@ function createEditorView() {
     state: state,
     editable: () => !props.disabled,
     attributes: { class: 'resizable-editor-body' },
+    clipboardTextParser: parseClipboardText,
+    clipboardTextSerializer: serializeClipboardText,
     nodeViews: {
       image: imageResizeView,
     },
