@@ -24,7 +24,7 @@ RSpec.describe Captain::Documents::ScheduleSyncsJob, type: :job do
   end
 
   def sync_job_for(document)
-    have_enqueued_job(Captain::Documents::PerformSyncJob).with(document)
+    have_enqueued_job(Captain::Documents::PerformSyncJob).with(document, scheduled: true)
   end
 
   context 'when the account has not enabled auto-sync' do
@@ -35,6 +35,21 @@ RSpec.describe Captain::Documents::ScheduleSyncsJob, type: :job do
       clear_enqueued_jobs
 
       expect { described_class.new.perform }.not_to have_enqueued_job(Captain::Documents::PerformSyncJob)
+    end
+  end
+
+  context 'when an assistant has turned off document auto-sync' do
+    it 'skips that assistant and keeps syncing the others' do
+      paused_assistant = create(:captain_assistant, account: account, config: { feature_document_auto_sync: false })
+      paused_document = create(:captain_document, assistant: paused_assistant, account: account, status: :available)
+      active_document = create(:captain_document, assistant: assistant, account: account, status: :available)
+      [paused_document, active_document].each do |document|
+        document.update!(sync_status: :synced, last_synced_at: 8.days.ago, last_sync_attempted_at: 8.days.ago)
+      end
+      clear_enqueued_jobs
+
+      expect { described_class.new.perform }.to sync_job_for(active_document)
+      expect(Captain::Documents::PerformSyncJob).not_to have_been_enqueued.with(paused_document, scheduled: true)
     end
   end
 
@@ -63,8 +78,8 @@ RSpec.describe Captain::Documents::ScheduleSyncsJob, type: :job do
 
       described_class.new.perform('enterprise')
 
-      expect(Captain::Documents::PerformSyncJob).to have_been_enqueued.with(enterprise_document)
-      expect(Captain::Documents::PerformSyncJob).not_to have_been_enqueued.with(business_document)
+      expect(Captain::Documents::PerformSyncJob).to have_been_enqueued.with(enterprise_document, scheduled: true)
+      expect(Captain::Documents::PerformSyncJob).not_to have_been_enqueued.with(business_document, scheduled: true)
     end
   end
 
@@ -115,7 +130,7 @@ RSpec.describe Captain::Documents::ScheduleSyncsJob, type: :job do
         job.perform
 
         expect(Captain::Documents::PerformSyncJob)
-          .to have_been_enqueued.with(document).at(30.minutes.from_now)
+          .to have_been_enqueued.with(document, scheduled: true).at(30.minutes.from_now)
       end
     end
   end
@@ -160,7 +175,7 @@ RSpec.describe Captain::Documents::ScheduleSyncsJob, type: :job do
 
         expect { job.perform }
           .to have_enqueued_job(Captain::Documents::PerformSyncJob)
-          .with(document)
+          .with(document, scheduled: true)
           .on_queue('purgable')
           .at(2.hours.from_now)
       end
@@ -201,7 +216,7 @@ RSpec.describe Captain::Documents::ScheduleSyncsJob, type: :job do
       expect { described_class.new.perform }
         .to sync_job_for(backfilled_document)
         .and sync_job_for(oldest_document)
-      expect(Captain::Documents::PerformSyncJob).not_to have_been_enqueued.with(newest_document)
+      expect(Captain::Documents::PerformSyncJob).not_to have_been_enqueued.with(newest_document, scheduled: true)
     end
   end
 
