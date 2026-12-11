@@ -25,6 +25,47 @@ RSpec.describe Channel::Email do
     expect(channel.name).to eq('Email')
   end
 
+  describe '#sending_email_for' do
+    let(:channel) { create(:channel_email, email: 'support@example.com', aliases: ['sales@example.com', 'billing@example.com']) }
+    let(:conversation) { create(:conversation, inbox: channel.inbox, account: channel.account) }
+
+    def receive_email(to:, cc: [])
+      create(:message, conversation: conversation, account: channel.account, message_type: :incoming,
+                       content_attributes: { email: { to: to, cc: cc } })
+    end
+
+    it 'returns the alias the last incoming email was addressed to' do
+      receive_email(to: ['support@example.com'])
+      receive_email(to: ['Sales@Example.com'])
+
+      expect(channel.sending_email_for(conversation)).to eq('sales@example.com')
+    end
+
+    it 'returns an alias found in cc' do
+      receive_email(to: ['someone@else.com'], cc: ['billing@example.com'])
+
+      expect(channel.sending_email_for(conversation)).to eq('billing@example.com')
+    end
+
+    it 'returns the inbox email when the last incoming email was not sent to an alias' do
+      receive_email(to: ['sales@example.com'])
+      receive_email(to: ['support@example.com'])
+
+      expect(channel.sending_email_for(conversation)).to eq('support@example.com')
+    end
+
+    it 'returns the inbox email when the conversation has no incoming email' do
+      expect(channel.sending_email_for(conversation)).to eq('support@example.com')
+    end
+
+    it 'returns the inbox email when the channel has no aliases' do
+      channel.update!(aliases: [])
+      receive_email(to: ['sales@example.com'])
+
+      expect(channel.sending_email_for(conversation)).to eq('support@example.com')
+    end
+  end
+
   context 'when microsoft?' do
     it 'returns false' do
       expect(channel.microsoft?).to be(false)

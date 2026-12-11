@@ -32,6 +32,7 @@ RSpec.describe 'Google::CallbacksController', type: :request do
       expect(inbox.channel.reload.provider_config.keys).to include('access_token', 'refresh_token', 'expires_on')
       expect(inbox.channel.reload.provider_config['access_token']).to eq response_body_success[:access_token]
       expect(inbox.channel.imap_address).to eq 'imap.gmail.com'
+      expect(Inboxes::SyncEmailAliasesJob).to have_been_enqueued.with(inbox.channel)
     end
 
     it 'updates inbox channel config if inbox exists with imap_login and authentication is successful' do

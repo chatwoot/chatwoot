@@ -3,6 +3,8 @@
 # Table name: channel_email
 #
 #  id                        :bigint           not null, primary key
+#  aliases                   :jsonb            not null
+#  aliases_synced_at         :datetime
 #  email                     :string           not null
 #  forward_to_email          :string           not null
 #  imap_address              :string           default("")
@@ -73,7 +75,21 @@ class Channel::Email < ApplicationRecord
     imap_enabled && imap_address == 'imap.gmail.com'
   end
 
+  # Replies go out from the alias the customer last wrote to, so the thread stays on that address.
+  # Falls back to the inbox email when the conversation has no incoming email addressed to an alias.
+  def sending_email_for(conversation)
+    return email if aliases.blank?
+
+    last_incoming_recipients(conversation).find { |address| aliases.include?(address) } || email
+  end
+
   private
+
+  def last_incoming_recipients(conversation)
+    email_data = conversation.messages.incoming.last&.content_attributes&.dig('email') || {}
+    recipients = Array.wrap(email_data['to']) + Array.wrap(email_data['cc'])
+    recipients.map { |address| address.to_s.downcase }
+  end
 
   def ensure_forward_to_email
     self.forward_to_email ||= "#{SecureRandom.hex}@#{account.inbound_email_domain}"

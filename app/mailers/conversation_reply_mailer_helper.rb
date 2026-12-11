@@ -111,7 +111,7 @@ module ConversationReplyMailerHelper
   def email_reply_to
     return Email::ReplyToBuilder.new(inbox: @inbox, message: current_message).build if @account.feature_enabled?(:reply_mailer_migration)
 
-    return @channel.email if email_imap_enabled? || @message&.forwarded?
+    return @channel.sending_email_for(@conversation) if email_imap_enabled? || @message&.forwarded?
 
     reply_email
   end
