@@ -32,11 +32,20 @@ describe Whatsapp::CallService do
       allow(provider_service).to receive(:accept_call).and_return(true)
     end
 
+    # The decision snapshotted when the call rang, not the inbox's current setting
+    it 'does not ask Meta to record a call that started with recording off' do
+      call.update!(recording_enabled: false)
+
+      described_class.new(call: call, agent: agent, sdp_answer: sdp_answer).accept
+
+      expect(provider_service).to have_received(:accept_call).with('wacid_abc', sdp_answer, record: false)
+    end
+
     it 'forwards the SDP answer to Meta and transitions the call to in_progress' do
       described_class.new(call: call, agent: agent, sdp_answer: sdp_answer).accept
 
       expect(provider_service).to have_received(:pre_accept_call).with('wacid_abc', sdp_answer)
-      expect(provider_service).to have_received(:accept_call).with('wacid_abc', sdp_answer)
+      expect(provider_service).to have_received(:accept_call).with('wacid_abc', sdp_answer, record: true)
       expect(call.reload).to have_attributes(status: 'in_progress', accepted_by_agent_id: agent.id, started_at: be_present)
       expect(call.meta['sdp_answer']).to eq(sdp_answer)
       expect(ActionCable.server).to have_received(:broadcast).with(

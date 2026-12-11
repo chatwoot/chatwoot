@@ -344,7 +344,6 @@ Rails.application.routes.draw do
                 post :reject
                 post :dismiss
                 post :terminate
-                post :upload_recording
               end
               collection do
                 post :initiate
