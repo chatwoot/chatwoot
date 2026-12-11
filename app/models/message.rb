@@ -64,6 +64,66 @@ class Message < ApplicationRecord
     }
   }.to_json.freeze
 
+  # content_attributes.blocks: structured content a bot shows under its message text in the widget.
+  # Known block types are checked in full. Unknown types only need a `type`, so a bot can send newer
+  # blocks to an older server and the message text is shown in their place.
+  BLOCK_STRING = { 'type': 'string', 'maxLength': 2000 }.freeze
+  BLOCK_ITEMS = ->(item) { { 'type': 'array', 'maxItems': 12, 'items': item.merge({ 'type': 'object' }) } }
+  BLOCK_FIELD = { 'required': %w[label value], 'properties': { 'label': BLOCK_STRING, 'value': BLOCK_STRING } }.freeze
+  BLOCK_LIST_ITEM = {
+    'required': %w[title],
+    'properties': {
+      'title': BLOCK_STRING, 'subtitle': BLOCK_STRING, 'value': BLOCK_STRING, 'icon': BLOCK_STRING, 'tone': BLOCK_STRING,
+      'badge': { 'type': 'object', 'properties': { 'text': BLOCK_STRING, 'tone': BLOCK_STRING } }
+    }
+  }.freeze
+  BLOCK_ACTION = {
+    'required': %w[type text],
+    'properties': {
+      'type': { 'type': 'string', 'enum': %w[reply link postback] },
+      'text': BLOCK_STRING, 'value': BLOCK_STRING, 'url': BLOCK_STRING
+    },
+    'allOf': [
+      { 'if': { 'required': %w[type], 'properties': { 'type': { 'const': 'link' } } }, 'then': { 'required': %w[url] } },
+      { 'if': { 'required': %w[type], 'properties': { 'type': { 'const': 'postback' } } }, 'then': { 'required': %w[payload] } }
+    ]
+  }.freeze
+  BLOCK_SCHEMAS = {
+    header: { 'required': %w[text], 'properties': { 'text': BLOCK_STRING, 'subtext': BLOCK_STRING } },
+    text: { 'required': %w[text], 'properties': { 'text': BLOCK_STRING } },
+    stat: {
+      'required': %w[label value],
+      'properties': { 'label': BLOCK_STRING, 'value': BLOCK_STRING, 'caption': BLOCK_STRING, 'tone': BLOCK_STRING }
+    },
+    notice: { 'required': %w[text], 'properties': { 'text': BLOCK_STRING, 'icon': BLOCK_STRING, 'tone': BLOCK_STRING } },
+    image: { 'required': %w[url], 'properties': { 'url': BLOCK_STRING, 'alt': BLOCK_STRING } },
+    fields: { 'required': %w[items], 'properties': { 'items': BLOCK_ITEMS.call(BLOCK_FIELD) } },
+    list: { 'required': %w[items], 'properties': { 'title': BLOCK_STRING, 'items': BLOCK_ITEMS.call(BLOCK_LIST_ITEM) } },
+    actions: { 'required': %w[items], 'properties': { 'items': BLOCK_ITEMS.call(BLOCK_ACTION) } },
+    secure_input: {
+      'required': %w[label length payload],
+      'properties': { 'label': BLOCK_STRING, 'length': { 'type': 'integer', 'minimum': 4, 'maximum': 8 } }
+    }
+  }.freeze
+  BLOCK_RULES = BLOCK_SCHEMAS.map do |type, schema|
+    { 'if': { 'required': %w[type], 'properties': { 'type': { 'const': type } } }, 'then': schema }
+  end.freeze
+  CONTENT_BLOCKS_SCHEMA = {
+    'type': 'object',
+    'properties': {
+      'blocks': {
+        'type': 'array',
+        'maxItems': 20,
+        'items': {
+          'type': 'object',
+          'required': %w[type],
+          'properties': { 'type': { 'type': 'string' } },
+          'allOf': BLOCK_RULES
+        }
+      }
+    }
+  }.to_json.freeze
+
   before_validation :ensure_content_type
   before_validation :prevent_message_flooding
   before_save :ensure_processed_message_content
@@ -76,6 +136,10 @@ class Message < ApplicationRecord
   validates_with JsonSchemaValidator,
                  schema: TEMPLATE_PARAMS_SCHEMA,
                  attribute_resolver: ->(record) { record.additional_attributes }
+  validates_with JsonSchemaValidator,
+                 schema: CONTENT_BLOCKS_SCHEMA,
+                 attribute_resolver: ->(record) { (record.content_attributes || {}).slice('blocks') }
+  validate :blocks_have_fallback_content
 
   validates :content_type, presence: true
   validates :content, length: { maximum: 150_000 }
@@ -355,6 +419,13 @@ class Message < ApplicationRecord
   end
 
   private
+
+  # The message text is what agents, other channels and older widgets show in place of the blocks.
+  def blocks_have_fallback_content
+    return if content.present? || content_attributes.blank? || content_attributes['blocks'].blank?
+
+    errors.add(:content, 'is required when the message has blocks')
+  end
 
   def prevent_message_flooding
     # Added this to cover the validation specs in messages

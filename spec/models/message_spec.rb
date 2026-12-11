@@ -1012,4 +1012,105 @@ RSpec.describe Message do
       end
     end
   end
+
+  describe 'content blocks validation' do
+    let(:message) { build(:message, content_attributes: { blocks: blocks }) }
+    let(:error_keys) do
+      message.valid?
+      message.errors.attribute_names.map(&:to_s)
+    end
+
+    # Errors a message without blocks already has in this bare factory build (no inbox or conversation).
+    let(:baseline_keys) do
+      plain = build(:message)
+      plain.valid?
+      plain.errors.attribute_names.map(&:to_s)
+    end
+
+    context 'when the blocks match the schema' do
+      let(:blocks) do
+        [
+          { type: 'stat', label: 'Available balance', value: 'GBP 1,240.50' },
+          { type: 'actions', items: [{ type: 'reply', text: 'Yes', value: 'Yes please' }] },
+          { type: 'secure_input', label: 'PIN', length: 4, payload: { step: 'verify' } }
+        ]
+      end
+
+      it 'accepts them' do
+        expect(error_keys).to match_array(baseline_keys)
+      end
+    end
+
+    context 'when a block field has the wrong type' do
+      let(:blocks) { [{ type: 'text', text: {} }] }
+
+      it 'rejects the message' do
+        expect(error_keys).to include('blocks/0/text')
+      end
+    end
+
+    context 'when an action has an unknown type' do
+      let(:blocks) { [{ type: 'actions', items: [{ type: 'eval', text: 'Run' }] }] }
+
+      it 'rejects the message' do
+        expect(error_keys).to include('blocks/0/items/0/type')
+      end
+    end
+
+    context 'when blocks is not an array' do
+      let(:blocks) { { type: 'text', text: 'Hello' } }
+
+      it 'rejects the message' do
+        expect(error_keys).to include('blocks')
+      end
+    end
+
+    context 'when an action has no text' do
+      let(:blocks) { [{ type: 'actions', items: [{ type: 'reply', value: 'Yes' }] }] }
+
+      it 'rejects the message' do
+        expect(error_keys).to include('text')
+      end
+    end
+
+    context 'when an action has no type' do
+      let(:blocks) { [{ type: 'actions', items: [{ text: 'Continue' }] }] }
+
+      it 'rejects the message' do
+        expect(error_keys).to include('type')
+      end
+    end
+
+    context 'when a link or postback action lacks its target' do
+      let(:blocks) { [{ type: 'actions', items: [{ type: 'link', text: 'Terms' }, { type: 'postback', text: 'Go' }] }] }
+
+      it 'rejects the message' do
+        expect(error_keys).to include('url', 'payload')
+      end
+    end
+
+    context 'when a known block type lacks its required fields' do
+      let(:blocks) { [{ type: 'secure_input' }, { type: 'list', items: [{ value: 'GBP 5' }] }] }
+
+      it 'rejects the message' do
+        expect(error_keys).to include('label', 'length', 'payload', 'title')
+      end
+    end
+
+    context 'when the block type is unknown' do
+      let(:blocks) { [{ type: 'carousel', text: { rich: true }, items: [{ type: 'card' }] }] }
+
+      it 'accepts it so newer blocks degrade gracefully' do
+        expect(error_keys).to match_array(baseline_keys)
+      end
+    end
+
+    context 'when the message has blocks but no text' do
+      let(:message) { build(:message, content: nil, content_attributes: { blocks: [{ type: 'text', text: 'Hi' }] }) }
+
+      it 'rejects the message' do
+        expect(error_keys).to include('content')
+      end
+    end
+  end
 end
