@@ -8,6 +8,7 @@
 #  description       :text
 #  enabled           :boolean          default(TRUE), not null
 #  endpoint_url      :text             not null
+#  guards            :jsonb            not null
 #  headers           :jsonb            not null
 #  http_method       :string           default("GET"), not null
 #  param_schema      :jsonb
@@ -37,6 +38,7 @@ class Captain::CustomTool < ApplicationRecord
   include Concerns::SafeEndpointValidatable
   include Concerns::VerifiedCustomerRequirement
   include Concerns::ToolStorable
+  include Concerns::ToolGuardable
 
   self.table_name = 'captain_custom_tools'
 
@@ -94,8 +96,9 @@ class Captain::CustomTool < ApplicationRecord
     'additionalProperties': false
   }.to_json.freeze
 
-  # Only known settings with boolean values are accepted, so a typo or a string can never switch a safety setting off
+  # Switches every tool has. ToolGuardable validates them with the limits a guarded tool declares.
   SETTING_KEYS = %w[requires_email_verification].freeze
+  # MCP tools have the switches only
   SETTINGS_VALIDATION = {
     'type': 'object',
     'properties': SETTING_KEYS.index_with { { 'type': 'boolean' } },
@@ -122,9 +125,6 @@ class Captain::CustomTool < ApplicationRecord
   validates_with JsonSchemaValidator,
                  schema: SOURCE_METADATA_VALIDATION,
                  attribute_resolver: ->(record) { record.source_metadata }
-  validates_with JsonSchemaValidator,
-                 schema: SETTINGS_VALIDATION,
-                 attribute_resolver: ->(record) { record.settings }
   validate :validate_headers
   validate :validate_auth_config
 

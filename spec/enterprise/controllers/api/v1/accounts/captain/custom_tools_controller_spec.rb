@@ -225,7 +225,7 @@ RSpec.describe 'Api::V1::Accounts::Captain::CustomTools', type: :request do
           end.not_to change(Captain::CustomTool, :count)
 
           expect(response).to have_http_status(:unprocessable_entity)
-          expect(json_response[:error]).to eq('Settings values must be true or false')
+          expect(json_response[:error]).to eq('Settings values must be plain values, not lists or objects')
         end
       end
 
@@ -543,6 +543,41 @@ RSpec.describe 'Api::V1::Accounts::Captain::CustomTools', type: :request do
 
       expect(response).to have_http_status(:success)
       expect(installed_tool.reload.enabled).to be(false)
+    end
+
+    context 'with guards' do
+      before do
+        rule = { 'check' => 'at_most', 'value' => 'order.total', 'limit' => 'max_amount', 'reason' => 'Too much.' }
+        installed_tool.update!(param_schema: [{ 'name' => 'order', 'type' => 'string', 'description' => 'Order', 'source' => 'stored.order_id' }],
+                               guards: { 'settings' => %w[max_amount], 'rules' => [rule] })
+      end
+
+      it 'saves a declared limit as a whole number, and keeps the other settings' do
+        installed_tool.update!(settings: { 'requires_email_verification' => true })
+
+        patch tool_url, params: { custom_tool: { settings: { max_amount: 4900 } } }, headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(installed_tool.reload.settings).to eq('requires_email_verification' => true, 'max_amount' => 4900)
+      end
+
+      it 'rejects a limit of the wrong type with a 422 and keeps the saved one' do
+        installed_tool.update!(settings: { 'max_amount' => 4900 })
+
+        ['4900', -1, 49.5, true, [1], { value: 1 }].each do |value|
+          patch tool_url, params: { custom_tool: { settings: { max_amount: value } } }, headers: admin.create_new_auth_token, as: :json
+
+          expect(response).to have_http_status(:unprocessable_entity), "expected #{value.inspect} to be rejected"
+        end
+        expect(installed_tool.reload.settings).to eq('max_amount' => 4900)
+      end
+
+      it 'rejects a limit the tool does not declare' do
+        patch tool_url, params: { custom_tool: { settings: { max_refunds: 2 } } }, headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(json_response[:error]).to eq('Settings has unknown settings: max_refunds')
+      end
     end
 
     it 'allows deleting' do

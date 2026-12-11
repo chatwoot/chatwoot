@@ -15,6 +15,22 @@ class Captain::Tools::PublicHttpTool < Captain::Tools::HttpTool
     email_param ? params.merge(email_param.to_sym => verified_email) : params
   end
 
+  # Runs the tool's guards against the verified customer's stored values. A refusal raises, so the request is not sent.
+  def guard!(tool_context, arguments)
+    return {} unless @custom_tool.guarded?
+
+    conversation = find_conversation(tool_context.state)
+    guards = Captain::ToolGuards.new(
+      @custom_tool,
+      conversation: conversation, arguments: arguments,
+      store: tool_store(conversation, Captain::ParamSources.verified_email(conversation)),
+      fetch: ->(url) { execute_http_request(url, nil, tool_context, method: 'GET') }
+    )
+    guards.check!
+    Rails.logger.info("[Captain::ToolGuards] #{@custom_tool.slug} passed for conversation #{conversation.id}, sending the request")
+    guards.request_headers
+  end
+
   # A blank value is filled when exactly one is stored. Any other value must be one of the stored ones.
   def with_stored_values(params, store)
     @custom_tool.stored_params.reduce(params) do |filled, param_def|

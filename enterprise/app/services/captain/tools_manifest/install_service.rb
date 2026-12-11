@@ -24,10 +24,13 @@ class Captain::ToolsManifest::InstallService
       stores_applied?(tools, manifest)
   end
 
-  # A Chatwoot version without stores records the commit without them, so the commit alone does not prove the install is current
+  # A Chatwoot version without stores or guards records the commit without them, so the commit alone does not prove the install is current
   def self.stores_applied?(tools, manifest)
-    manifest_stores = manifest['tools'].to_h { |tool| [tool['id'], tool['stores']] }
-    tools.all? { |tool| tool.stores == manifest_stores[tool.source_metadata['tool_id']] }
+    manifest_tools = manifest['tools'].index_by { |tool| tool['id'] }
+    tools.all? do |tool|
+      manifest_tool = manifest_tools[tool.source_metadata['tool_id']]
+      tool.stores == manifest_tool['stores'] && tool.guards == manifest_tool['guards']
+    end
   end
 
   # Fields filled into auth_config must have a value even when optional, or the tool would send blank credentials
@@ -140,12 +143,20 @@ class Captain::ToolsManifest::InstallService
   end
 
   def save_tool!(existing_tool, tool, attributes)
-    return existing_tool.tap { |record| record.update!(attributes) } if existing_tool
+    # A limit the new manifest no longer declares would fail validation, so only the settings it still knows are kept
+    if existing_tool
+      kept_settings = existing_tool.settings.slice(*Captain::CustomTool::SETTING_KEYS, *guard_setting_names(tool))
+      return existing_tool.tap { |record| record.update!(attributes.merge(settings: kept_settings)) }
+    end
 
     @assistant.custom_tools.create!(
       attributes.merge(account: @assistant.account, enabled: tool['enabled'],
                        settings: { 'requires_email_verification' => tool['requires_email_verification'] })
     )
+  end
+
+  def guard_setting_names(tool)
+    tool['guards'].is_a?(Hash) ? Array(tool['guards']['settings']) : []
   end
 
   # Everything except enabled and settings comes from the manifest. Those belong to the user once a tool exists.
@@ -163,6 +174,7 @@ class Captain::ToolsManifest::InstallService
       response_template: tool['response_template'],
       headers: manifest['headers'],
       stores: tool['stores'],
+      guards: tool['guards'],
       source_metadata: metadata.merge('tool_id' => tool['id'])
     }
   end

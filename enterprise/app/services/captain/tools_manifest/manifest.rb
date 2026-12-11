@@ -2,7 +2,7 @@
 # parses the file and fills in the defaults the installer relies on. The model still validates every tool it saves.
 class Captain::ToolsManifest::Manifest
   TOOL_DEFAULTS = {
-    'auth_config' => {}, 'param_schema' => [], 'enabled' => true, 'requires_email_verification' => false, 'stores' => {}
+    'auth_config' => {}, 'param_schema' => [], 'enabled' => true, 'requires_email_verification' => false, 'stores' => {}, 'guards' => {}
   }.freeze
   FIELD_DEFAULTS = { 'type' => 'string', 'required' => false }.freeze
 

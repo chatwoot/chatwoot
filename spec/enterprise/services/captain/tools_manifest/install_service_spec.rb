@@ -114,6 +114,42 @@ RSpec.describe Captain::ToolsManifest::InstallService do
       end
     end
 
+    context 'when a tool in the manifest has guards' do
+      let(:guards) do
+        { 'settings' => %w[max_amount],
+          'rules' => [{ 'check' => 'at_most', 'value' => 'order.total', 'limit' => 'max_amount', 'reason' => 'Too much.' }] }
+      end
+
+      before do
+        manifest['tools'].first.merge!(
+          'param_schema' => [{ 'name' => 'order', 'type' => 'string', 'description' => 'Order', 'source' => 'stored.order_id' }],
+          'guards' => guards
+        )
+        stub_request(:get, manifest_url).to_return(status: 200, body: manifest.to_yaml)
+      end
+
+      it 'installs that tool with its guards and the limits unset' do
+        tool = install.first
+
+        expect(tool.guards).to eq(guards)
+        expect(tool.settings.keys).to eq(['requires_email_verification'])
+      end
+
+      it 'keeps a saved limit the updated manifest still declares, and drops one it no longer declares' do
+        tool = install.first
+        tool.update!(settings: tool.settings.merge('max_amount' => 4900))
+        updated_rule = guards['rules'].first.merge('limit' => 'max_total')
+
+        manifest['tools'].first['guards'] = guards.merge('settings' => %w[max_amount max_total], 'rules' => guards['rules'] + [updated_rule])
+        stub_request(:get, manifest_url).to_return(status: 200, body: manifest.to_yaml)
+        expect(install.first.settings).to eq('requires_email_verification' => false, 'max_amount' => 4900)
+
+        manifest['tools'].first['guards'] = guards.merge('settings' => %w[max_total], 'rules' => [updated_rule])
+        stub_request(:get, manifest_url).to_return(status: 200, body: manifest.to_yaml)
+        expect(install.first.settings).to eq('requires_email_verification' => false)
+      end
+    end
+
     it 'installs tools that call their endpoint with the install-time values and manifest headers' do
       allow(Resolv).to receive(:getaddresses).and_return(['23.227.38.33'])
       order_url = 'https://acme.myshopify.com/admin/api/orders/1001.json'

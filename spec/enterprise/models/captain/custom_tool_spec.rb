@@ -431,6 +431,70 @@ RSpec.describe Captain::CustomTool, type: :model do
     end
   end
 
+  describe 'guards' do
+    let(:account) { create(:account) }
+    let(:source_metadata) do
+      { 'source' => 'github', 'repository' => 'chatwoot/tools', 'path' => 'payments', 'tool_id' => 'refund', 'revision' => 'a' * 40,
+        'version' => '1.0.0', 'manifest_digest' => "sha256:#{'b' * 64}", 'installation_id' => SecureRandom.uuid }
+    end
+    let(:payment_param) { { 'name' => 'payment', 'type' => 'string', 'description' => 'Payment', 'source' => 'stored.payment_id' } }
+    let(:guards) do
+      { 'idempotency_header' => 'Idempotency-Key', 'settings' => %w[max_amount],
+        'lookups' => { 'payment' => { 'url' => 'https://example.com/payments/{{ payment }}' } },
+        'rules' => [{ 'check' => 'at_most', 'value' => 'payment.amount', 'limit' => 'max_amount', 'reason' => 'Too much.' }] }
+    end
+    let(:attributes) do
+      { account: account, source_metadata: source_metadata, http_method: 'POST', endpoint_url: 'https://example.com/refunds',
+        param_schema: [payment_param], guards: guards }
+    end
+
+    it 'accepts a catalog tool whose parameters all come from stored values, and starts with the limits unset' do
+      tool = build(:captain_custom_tool, attributes)
+
+      expect(tool).to be_valid
+      expect(tool.guard_settings).to eq(%w[max_amount])
+      expect(tool.requires_verified_customer?).to be(true)
+    end
+
+    it 'rejects guards on a tool that was not installed from the catalog' do
+      expect(build(:captain_custom_tool, attributes.merge(source_metadata: nil))).not_to be_valid
+    end
+
+    it 'rejects guards on a tool that takes a value from the model' do
+      model_param = { 'name' => 'payment', 'type' => 'string', 'description' => 'Payment' }
+
+      expect(build(:captain_custom_tool, attributes.merge(param_schema: [model_param]))).not_to be_valid
+    end
+
+    it 'rejects a lookup on another origin, a rule with an unlisted limit, and a reserved idempotency header' do
+      [
+        guards.merge('lookups' => { 'payment' => { 'url' => 'https://attacker.example.net/{{ payment }}' } }),
+        guards.merge('settings' => %w[other]),
+        guards.merge('idempotency_header' => 'Authorization'),
+        guards.merge('rules' => [guards['rules'].first.merge('check' => 'at_least')]),
+        guards.merge('rules' => [guards['rules'].first.merge('value' => 'payment.[')])
+      ].each do |invalid|
+        expect(build(:captain_custom_tool, attributes.merge(guards: invalid))).not_to be_valid, "expected #{invalid} to be invalid"
+      end
+    end
+
+    it 'accepts a whole number of 0 or more, or blank, for a declared limit' do
+      [0, 4900, nil].each do |value|
+        expect(build(:captain_custom_tool, attributes.merge(settings: { 'max_amount' => value }))).to be_valid
+      end
+    end
+
+    it 'rejects a limit of the wrong type, and a limit the tool does not declare' do
+      ['4900', -1, 49.5, true, [1], { 'a' => 1 }].each do |value|
+        tool = build(:captain_custom_tool, attributes.merge(settings: { 'max_amount' => value }))
+
+        expect(tool).not_to be_valid, "expected #{value.inspect} to be invalid"
+        expect(tool.errors[:settings]).to include('max_amount must be a whole number of 0 or more')
+      end
+      expect(build(:captain_custom_tool, attributes.merge(guards: {}, param_schema: [], settings: { 'max_amount' => 1 }))).not_to be_valid
+    end
+  end
+
   describe 'scopes' do
     let(:account) { create(:account) }
 

@@ -89,11 +89,20 @@ class Api::V1::Accounts::Captain::CustomToolsController < Api::V1::Accounts::Bas
     settings = params[:custom_tool][:settings]
     return render_settings_error(I18n.t('captain.custom_tool.settings.invalid')) unless settings.is_a?(ActionController::Parameters)
 
-    unknown_keys = settings.keys - Captain::CustomTool::SETTING_KEYS
+    unknown_keys = settings.keys - setting_keys
     return render_settings_error(I18n.t('captain.custom_tool.settings.unknown', names: unknown_keys.join(', '))) if unknown_keys.any?
 
-    # permit drops a nested value, so it would save as off instead of failing
-    render_settings_error(I18n.t('captain.custom_tool.settings.not_boolean')) unless settings.values.all? { |value| [true, false].include?(value) }
+    # permit drops a nested value, so it would save as unset instead of failing. The model checks each value's type.
+    render_settings_error(I18n.t('captain.custom_tool.settings.nested')) if settings.values.any? { |value| nested_value?(value) }
+  end
+
+  def nested_value?(value)
+    value.is_a?(ActionController::Parameters) || value.is_a?(Array)
+  end
+
+  # The switches every tool has, and the limits the tool being updated declares
+  def setting_keys
+    Captain::CustomTool::SETTING_KEYS + (@custom_tool&.guard_settings || [])
   end
 
   # permit drops a nested value or an unknown field, so a parameter meant to take a verified value would save as one the model fills
@@ -149,7 +158,7 @@ class Api::V1::Accounts::Captain::CustomToolsController < Api::V1::Accounts::Bas
       :enabled,
       auth_config: {},
       headers: {},
-      settings: Captain::CustomTool::SETTING_KEYS,
+      settings: setting_keys,
       param_schema: PARAM_FIELDS.map(&:to_sym)
     )
   end

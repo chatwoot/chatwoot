@@ -682,6 +682,13 @@ en:
         invalid: 'must be an object'
         unknown: 'has unknown settings: %{names}'
         not_boolean: 'values must be true or false'
+        not_limit: '%{name} must be a whole number of 0 or more'
+        nested: 'values must be plain values, not lists or objects'
+      guards:
+        manifest_only: 'can only be used by tools installed from the Captain tools catalog'
+        unbound: 'can only be set on a tool whose parameters all come from verified or stored values'
+        invalid: 'must have valid rules, lookups on the tool endpoint, and a valid header name'
+        unknown_limit: 'rules must use limits listed in settings'
     param_sources:
       invalid: '%{tool} parameter sources must be an object'
       unknown_param: '%{tool} has no parameters named %{names}'
