@@ -200,9 +200,13 @@ class MailPresenter < SimpleDelegator
     nil
   end
 
-  # Each forwarding hop can add its own copy of a header. The mail gem returns
-  # an Array of fields when a header repeats, so read the topmost copy, which
-  # comes from the last hop.
+  # The mail gem returns an Array of fields when a header appears more than once.
+  # Repeated headers seen in production:
+  # - Google Cloud Alerting sends two identical X-Original-From headers.
+  # - Some auto-replies carry Auto-Submitted twice, both with the same value.
+  # - Mail forwarded by Gmail and then by Cloudflare Email Routing carries one
+  #   X-Forwarded-For per hop, and the last hop adds its copy at the top.
+  # In each case the topmost copy is the one to use, so read only that one.
   def header_value(name)
     Array.wrap(@mail[name]).first&.value
   end

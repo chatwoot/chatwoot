@@ -136,7 +136,7 @@ RSpec.describe MailPresenter do
     end
 
     describe 'repeated headers' do
-      # Each forwarding hop can add its own copy of these headers. The topmost copy comes from the last hop.
+      # The mail gem returns an Array of fields for a repeated header. The presenter reads the topmost copy.
       let(:mail_with_repeated_headers) do
         Mail.new(<<~MAIL)
           From: Sender <sender@example.com>
