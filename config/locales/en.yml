@@ -115,6 +115,8 @@ en:
       cannot_revoke_current: You cannot revoke the current session.
 
   errors:
+    agents:
+      shared_name_update: 'This agent belongs to multiple accounts. Their name can only be changed from their profile.'
     installation_config:
       invalid_dpa_signing_url: 'DPA Signing URL must be an HTTPS link to %{host}.'
       invalid_billing_help: 'Billing Help must be a JSON object of markdown by locale, e.g. {"en": "..."}.'

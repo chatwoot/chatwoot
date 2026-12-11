@@ -140,6 +140,35 @@ RSpec.describe 'Agents API', type: :request do
         expect(response_data['auto_offline']).to be(false)
         expect(other_agent.account_users.first.role).to eq('administrator')
       end
+
+      context 'when the agent also belongs to another account' do
+        before { create(:account_user, account: create(:account), user: other_agent) }
+
+        it 'rejects a name change without updating anything' do
+          original_name = other_agent.name
+
+          put "/api/v1/accounts/#{account.id}/agents/#{other_agent.id}",
+              params: { name: 'TestUser', role: 'administrator', availability: 'busy' },
+              headers: admin.create_new_auth_token,
+              as: :json
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response.parsed_body['error']).to eq(I18n.t('errors.agents.shared_name_update'))
+          expect(other_agent.reload.name).to eq(original_name)
+          expect(other_agent.account_users.find_by(account: account).role).to eq('agent')
+        end
+
+        it 'updates account user attributes when the name is unchanged' do
+          put "/api/v1/accounts/#{account.id}/agents/#{other_agent.id}",
+              params: { name: other_agent.name, role: 'administrator', availability: 'busy', auto_offline: false },
+              headers: admin.create_new_auth_token,
+              as: :json
+
+          expect(response).to have_http_status(:success)
+          expect(response.parsed_body['role']).to eq('administrator')
+          expect(response.parsed_body['availability_status']).to eq('busy')
+        end
+      end
     end
   end
 
@@ -176,6 +205,19 @@ RSpec.describe 'Agents API', type: :request do
         expect(response).to conform_schema(200)
         expect(response.parsed_body['email']).to eq(params[:email])
         expect(account.users.last.name).to eq('NewUser')
+      end
+
+      it 'adds an existing user from another account without changing their name' do
+        existing_user = create(:user, account: create(:account), name: 'Existing Name')
+
+        post "/api/v1/accounts/#{account.id}/agents",
+             params: { name: 'NewUser', email: existing_user.email, role: :agent },
+             headers: admin.create_new_auth_token,
+             as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(account.reload.users).to include(existing_user)
+        expect(existing_user.reload.name).to eq('Existing Name')
       end
 
       context 'when the account email limit is exhausted' do
