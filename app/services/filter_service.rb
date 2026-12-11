@@ -191,12 +191,20 @@ class FilterService
 
   def validate_query_operator
     @params[:payload].each_with_index do |query_hash, index|
+      validate_attribute_key(query_hash)
       validate_single_condition(query_hash)
       validate_string_values(query_hash)
       next unless index == @params[:payload].length - 1
 
       raise CustomExceptions::CustomFilter::InvalidQueryOperator.new({}) if query_hash['query_operator'].present?
     end
+  end
+
+  def validate_attribute_key(query_hash)
+    return if query_hash['attribute_key'].is_a?(String)
+
+    raise CustomExceptions::CustomFilter::InvalidAttribute.new(key: query_hash['attribute_key'],
+                                                               allowed_keys: @filters[filter_config[:entity].downcase.pluralize].keys)
   end
 
   def validate_string_values(query_hash)
