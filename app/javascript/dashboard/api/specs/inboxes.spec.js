@@ -76,5 +76,28 @@ describe('#InboxesAPI', () => {
         { business_management_token: 'business-token' }
       );
     });
+
+    it('#getSigningKeys', () => {
+      const { signal } = new AbortController();
+      inboxesAPI.getSigningKeys(2, { signal });
+      expect(axiosMock.get).toHaveBeenCalledWith(
+        '/api/v1/inboxes/2/signing_keys',
+        { signal }
+      );
+    });
+
+    it('#createSigningKey', () => {
+      inboxesAPI.createSigningKey(2);
+      expect(axiosMock.post).toHaveBeenCalledWith(
+        '/api/v1/inboxes/2/signing_keys'
+      );
+    });
+
+    it('#deleteSigningKey', () => {
+      inboxesAPI.deleteSigningKey(2, 7);
+      expect(axiosMock.delete).toHaveBeenCalledWith(
+        '/api/v1/inboxes/2/signing_keys/7'
+      );
+    });
   });
 });

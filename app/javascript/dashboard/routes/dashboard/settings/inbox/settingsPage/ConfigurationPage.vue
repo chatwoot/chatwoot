@@ -2,6 +2,8 @@
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import { useWhatsappEmbeddedSignup } from 'dashboard/composables/useWhatsappEmbeddedSignup';
+import { useAccount } from 'dashboard/composables/useAccount';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import whatsappChannel from 'dashboard/api/channel/whatsappChannel';
 import inboxMixin from 'shared/mixins/inboxMixin';
 import SettingsFieldSection from 'dashboard/components-next/Settings/SettingsFieldSection.vue';
@@ -17,6 +19,8 @@ import TextArea from 'next/textarea/TextArea.vue';
 import { sanitizeAllowedDomains } from 'dashboard/helper/URLHelper';
 import WhatsappBusinessManagementToken from './WhatsappBusinessManagementToken.vue';
 import HmacSecretKey from './components/HmacSecretKey.vue';
+import IdentityValidationMethods from './components/IdentityValidationMethods.vue';
+import IdentityValidationDescription from './components/IdentityValidationDescription.vue';
 
 export default {
   components: {
@@ -30,6 +34,8 @@ export default {
     TextArea,
     WhatsappBusinessManagementToken,
     HmacSecretKey,
+    IdentityValidationMethods,
+    IdentityValidationDescription,
   },
   mixins: [inboxMixin],
   props: {
@@ -40,7 +46,8 @@ export default {
   },
   setup() {
     const { runEmbeddedSignup } = useWhatsappEmbeddedSignup();
-    return { v$: useVuelidate(), runEmbeddedSignup };
+    const { isCloudFeatureEnabled } = useAccount();
+    return { v$: useVuelidate(), runEmbeddedSignup, isCloudFeatureEnabled };
   },
   data() {
     return {
@@ -63,6 +70,9 @@ export default {
     ...mapGetters({
       isOnChatwootCloud: 'globalConfig/isOnChatwootCloud',
     }),
+    isSignedIdentityEnabled() {
+      return this.isCloudFeatureEnabled(FEATURE_FLAGS.SIGNED_IDENTITY);
+    },
     isEmbeddedSignupWhatsApp() {
       return this.inbox.provider_config?.source === 'embedded_signup';
     },
@@ -319,29 +329,11 @@ export default {
     >
       <SettingsToggleSection
         :header="$t('INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.TITLE')"
-        :description="
-          $t('INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.DESCRIPTION')
-        "
         hide-toggle
       >
+        <IdentityValidationDescription class="px-4" />
         <template #editor>
-          <p class="mb-1 text-sm font-medium text-n-slate-12">
-            {{ $t('INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.SECRET_KEY') }}
-          </p>
-          <HmacSecretKey :inbox="inbox" />
-          <p class="mt-1.5 text-label-small text-n-slate-11">
-            {{ $t('INBOX_MGMT.SETTINGS_POPUP.HMAC_DESCRIPTION') }}
-            <a
-              target="_blank"
-              rel="noopener noreferrer"
-              href="https://www.chatwoot.com/docs/product/channels/live-chat/sdk/identity-validation/"
-              class="text-n-blue-11 hover:underline text-label-small"
-            >
-              {{
-                $t('INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.VIEW_DOCS')
-              }}
-            </a>
-          </p>
+          <IdentityValidationMethods :inbox="inbox" />
         </template>
       </SettingsToggleSection>
 
@@ -367,6 +359,15 @@ export default {
     </SettingsFieldSection>
 
     <SettingsFieldSection
+      v-if="isSignedIdentityEnabled"
+      :label="$t('INBOX_MGMT.SETTINGS_POPUP.HMAC_VERIFICATION')"
+      align-top
+    >
+      <IdentityValidationDescription class="mb-3" />
+      <IdentityValidationMethods :inbox="inbox" />
+    </SettingsFieldSection>
+    <SettingsFieldSection
+      v-else
       :label="$t('INBOX_MGMT.SETTINGS_POPUP.HMAC_VERIFICATION')"
       :help-text="$t('INBOX_MGMT.SETTINGS_POPUP.HMAC_DESCRIPTION')"
     >
