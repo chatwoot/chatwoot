@@ -789,6 +789,10 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_172547) do
     t.boolean "hmac_mandatory", default: false
     t.boolean "continuity_via_email", default: true, null: false
     t.text "allowed_domains", default: ""
+    t.boolean "attachment_editor_enabled", default: true, null: false
+    t.boolean "screen_capture_enabled", default: false, null: false
+    t.boolean "screen_capture_editor_enabled", default: true, null: false
+    t.boolean "send_attachments_with_message", default: false, null: false
     t.index ["hmac_token"], name: "index_channel_web_widgets_on_hmac_token", unique: true
     t.index ["website_token"], name: "index_channel_web_widgets_on_website_token", unique: true
   end
