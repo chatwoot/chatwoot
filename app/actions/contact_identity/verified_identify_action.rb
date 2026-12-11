@@ -98,6 +98,11 @@ class ContactIdentity::VerifiedIdentifyAction
     end
   end
 
+  # A signed value beats an unsigned one. The checks run in this order:
+  # 1. The other contact holds the value as verified. See resolve_verified_clash.
+  # 2. The other contact has an identifier. The value moves to this contact, and the two stay separate.
+  # 3. The one exception: an unidentified contact with another email keeps an unsigned phone number. See holds_another_email?.
+  # 4. Otherwise the two contacts merge.
   def resolve_clash(attribute, other_contact)
     if other_contact.attribute_verified?(attribute)
       resolve_verified_clash(attribute, other_contact)
@@ -114,6 +119,8 @@ class ContactIdentity::VerifiedIdentifyAction
   # A contact with a verified identifier is another token identity, so it keeps the value.
   # Without a verified identifier, the verified value is what ties the contact to a token, so this token joins it.
   # A verified phone number came from a token, so the exception for channel phone numbers does not apply.
+  # Every mark comes from a token today. When a channel starts to mark its numbers, this join must apply
+  # only to marks that a token wrote. Otherwise a token would merge into a channel contact.
   def resolve_verified_clash(attribute, other_contact)
     if other_contact.identity_verified?
       drop_claim(attribute, "contact #{other_contact.id} holds it as verified with a verified identifier")
@@ -128,8 +135,13 @@ class ContactIdentity::VerifiedIdentifyAction
     account.contacts.find_by(phone_number: @claims['phone_number'])
   end
 
-  # The other contact may be a real WhatsApp or SMS contact. Channels do not mark the phone numbers
-  # they supply as verified yet, so the number stays with a contact that belongs to another email.
+  # This is the one case where a signed value does not win.
+  # A contact with a phone number and no identifier is what a WhatsApp or SMS contact looks like.
+  # The person wrote from that number, so it is real, but channels do not mark their numbers as verified yet.
+  # Another email is a sign that it is another person. So that contact keeps the number, and the two do not merge.
+  # If the number moved, that person's first message in a new inbox would land on this contact.
+  # A contact with an identifier does not get this exception. Few channel contacts have one, and the business signed the number.
+  # Remove this exception when channels mark the phone numbers they supply.
   def holds_another_email?(other_contact)
     own_email = @signed_email || @contact.email
     return false if other_contact.email.blank? || own_email.blank?
