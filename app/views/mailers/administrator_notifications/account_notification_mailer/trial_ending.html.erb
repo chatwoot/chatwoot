@@ -1,0 +1,26 @@
+<% scope = 'administrator_notifications.trial_ending' %>
+<p><%= I18n.t("#{scope}.greeting") %></p>
+
+<p>
+  <%= sanitize(
+        I18n.t(
+          "#{scope}.ends_html",
+          plan_name: @meta['plan_name'],
+          account_name: content_tag(:strong, @meta['account_name']),
+          date: content_tag(:strong, @meta['trial_ends_on'])
+        )
+      ) %>
+</p>
+
+<% if @meta['cancelled'] %>
+  <p><%= I18n.t("#{scope}.cancelled", free_plan_name: @meta['free_plan_name']) %></p>
+  <p><%= link_to I18n.t("#{scope}.cancelled_action"), @action_url %></p>
+<% elsif @meta['has_card'] %>
+  <p><%= sanitize(I18n.t("#{scope}.has_card_html", plan_name: content_tag(:strong, @meta['plan_name']))) %></p>
+  <p><%= link_to I18n.t("#{scope}.has_card_action"), @action_url %></p>
+<% else %>
+  <p><%= I18n.t("#{scope}.no_card", plan_name: @meta['plan_name'], free_plan_name: @meta['free_plan_name']) %></p>
+  <p><%= link_to I18n.t("#{scope}.no_card_action"), @action_url %></p>
+<% end %>
+
+<p><%= I18n.t("#{scope}.sign_off") %></p>

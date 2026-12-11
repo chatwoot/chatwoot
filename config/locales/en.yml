@@ -55,6 +55,17 @@ en:
         usage_html: '%{account_name} has used more than 80% of its AI response credits for the current billing period.'
         balance: '%{consumed} credits have been used, and %{remaining} credits remain.'
         action: 'View usage and add credits'
+    trial_ending:
+      subject: 'Your Chatwoot free trial ends on %{date}'
+      greeting: 'Hello there,'
+      ends_html: 'The free %{plan_name} trial for your Chatwoot account %{account_name} ends on %{date}.'
+      cancelled: "You cancelled this trial, so you won't be charged. Your account moves to the free %{free_plan_name} plan when it ends."
+      cancelled_action: 'Review your billing'
+      has_card_html: "Your %{plan_name} plan starts that day, and the first payment is charged to the card you added. If you don't want to continue, cancel before then and you won't be charged."
+      has_card_action: 'Review your plan or cancel'
+      no_card: "To keep %{plan_name}, add a card before then. You won't be charged until the trial ends. Without a card, your account moves to the free %{free_plan_name} plan and paid features switch off."
+      no_card_action: 'Add a card'
+      sign_off: '— The Chatwoot Team'
   inbox:
     reauthorization:
       success: 'Channel reauthorized successfully'
@@ -335,6 +346,8 @@ en:
       provider_action_unavailable: This billing action is not available for Shopify-billed accounts
       shopify_pricing_unavailable: Shopify App Pricing is not available right now
       shopify_verification_failed: Shopify billing could not be verified right now
+      trial:
+        not_eligible: A card can only be added here during a free trial
     topup:
       credits_required: Credits amount is required
       invalid_credits: Invalid credits amount

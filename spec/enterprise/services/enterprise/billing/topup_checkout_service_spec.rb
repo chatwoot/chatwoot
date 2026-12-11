@@ -69,6 +69,16 @@ describe Enterprise::Billing::TopupCheckoutService do
       end
     end
 
+    it 'raises error while the subscription is trialing' do
+      account.update!(custom_attributes: account.custom_attributes.merge('subscription_status' => 'trialing'))
+
+      expect { service.create_checkout_session(credits: 1000) }.to raise_error do |error|
+        expect(error.class.name).to eq('Enterprise::Billing::TopupCheckoutService::Error')
+        expect(error.message).to eq(I18n.t('errors.topup.plan_not_eligible'))
+      end
+      expect(Stripe::Invoice).not_to have_received(:create)
+    end
+
     it 'calls pay when invoice is open after finalization' do
       service.create_checkout_session(credits: 1000)
 

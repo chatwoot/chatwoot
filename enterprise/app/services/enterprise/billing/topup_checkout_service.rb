@@ -28,7 +28,7 @@ class Enterprise::Billing::TopupCheckoutService
 
   def validate_and_find_topup_option(credits)
     raise Error, I18n.t('errors.topup.invalid_credits') unless credits.to_i.positive?
-    raise Error, I18n.t('errors.topup.plan_not_eligible') if default_plan?(account)
+    raise Error, I18n.t('errors.topup.plan_not_eligible') if default_plan?(account) || account.custom_attributes['subscription_status'] == 'trialing'
     raise Error, I18n.t('errors.topup.stripe_customer_not_configured') if stripe_customer_id.blank?
 
     topup_option = find_topup_option(credits)
