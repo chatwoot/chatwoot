@@ -87,11 +87,11 @@ class Captain::Tools::PublicHttpTool < Captain::Tools::HttpTool
 
   # The request already happened, so a failure here is logged and the result still goes back to the model.
   # The values are then missing, and a later tool asks the model to run this one again.
-  def record_response(tool_context, response_body)
+  def record_response(tool_context, params, response_body)
     return unless @custom_tool.stores_values?
 
     conversation = find_conversation(tool_context.state)
-    verified_email = Captain::ParamSources.stored_verified_email(conversation)
+    verified_email = email_the_request_ran_for(conversation, params)
     return unless verified_email
 
     store = tool_store(conversation, verified_email)
@@ -99,6 +99,22 @@ class Captain::Tools::PublicHttpTool < Captain::Tools::HttpTool
     @custom_tool.stores.each { |name, expression| store.write(name, JMESPath.search(expression, data)) }
   rescue StandardError => e
     Rails.logger.error("Captain tool store write failed for #{@custom_tool.slug}: #{e.class} - #{e.message}")
+  end
+
+  # The customer can verify another email while the request is running. The response then belongs to the earlier
+  # email, so it is kept only when the email and the stored values the request used still hold for the current one.
+  def email_the_request_ran_for(conversation, params)
+    verified_email = Captain::ParamSources.stored_verified_email(conversation)
+    return unless verified_email
+
+    email_param = @custom_tool.verified_email_param
+    return if email_param && params[email_param.to_sym] != verified_email
+
+    store = tool_store(conversation, verified_email)
+    still_stored = @custom_tool.stored_params.all? do |param_def|
+      store.read(@custom_tool.stored_name(param_def)).include?(params[param_def['name'].to_sym])
+    end
+    verified_email if still_stored
   end
 
   def tool_store(conversation, verified_email)

@@ -64,7 +64,7 @@ class Captain::Tools::HttpTool < Captain::Tools::BasePublicTool
     url = @custom_tool.build_request_url(params)
     body = @custom_tool.build_request_body(params)
     response_body = execute_http_request(url, body, tool_context, extra_headers: extra_headers)
-    record_response(tool_context, response_body)
+    record_response(tool_context, params, response_body)
     result = @custom_tool.format_response(response_body)
     yield result if block_given?
     result
@@ -75,7 +75,7 @@ class Captain::Tools::HttpTool < Captain::Tools::BasePublicTool
 
   # Runs after a successful request, before the response template. PublicHttpTool keeps stored values here.
   # It must not raise, or a request that already happened would read as failed.
-  def record_response(_tool_context, _response_body); end
+  def record_response(_tool_context, _params, _response_body); end
 
   # Route through SafeFetch so custom tool requests share the app's centralized HTTP
   # fetching (resolution, timeouts, response size limits, and redirect handling).

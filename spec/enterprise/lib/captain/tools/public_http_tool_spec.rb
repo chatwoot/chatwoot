@@ -215,6 +215,20 @@ RSpec.describe Captain::Tools::PublicHttpTool, type: :model do
         end
       end
 
+      it 'does not keep values for an email the customer verified while the lookup was running' do
+        verification = instance_double(Captain::EmailVerification, verified_email: 'jane@example.com', verified_ttl: 1.hour)
+        allow(Captain::EmailVerification).to receive(:new).with(conversation).and_return(verification)
+        stub_request(:get, %r{\Ahttps://example.com/customers}).to_return do
+          allow(verification).to receive(:verified_email).and_return('bob@example.com')
+          { status: 200, body: { data: customers }.to_json }
+        end
+
+        described_class.new(assistant, find_tool).perform(tool_context)
+
+        expect(described_class.new(assistant, list_tool).perform(tool_context, customer: 'cus_jane')).to include('No customer_id has been found')
+        expect(WebMock).not_to have_requested(:get, %r{\Ahttps://example.com/invoices})
+      end
+
       it 'does not store values from a tool that takes a value from the model' do
         # Skips validation on purpose, to check the guard that runs when a response comes back
         find_tool.update_columns(param_schema: [email_param, { 'name' => 'query', 'type' => 'string', 'description' => 'Search' }]) # rubocop:disable Rails/SkipsModelValidations
