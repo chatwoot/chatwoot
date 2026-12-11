@@ -5,6 +5,8 @@ class Captain::Tools::PublicHttpTool < Captain::Tools::HttpTool
   REQUEST_PENDING = 'This request was already sent in this conversation and its result is not known yet. ' \
                     'Do not tell the customer it was done, and do not call this tool again for it. ' \
                     'Offer to hand the conversation to a support agent.'.freeze
+  # Well under the message content limit, so a long response still fits in the note
+  NOTE_RESULT_LIMIT = 20_000
 
   private
 
@@ -29,10 +31,13 @@ class Captain::Tools::PublicHttpTool < Captain::Tools::HttpTool
     return marker.earlier_result || failure_result(REQUEST_PENDING, tool_context.state) unless marker.take
 
     headers = check_guards!(guards, marker, conversation)
-    request(tool_context, arguments, headers) do |result|
-      marker.finish(result)
-      add_result_note(conversation, result)
+    succeeded = false
+    result = request(tool_context, arguments, headers) do |done|
+      marker.finish(done)
+      succeeded = true
     end
+    add_result_note(conversation, result) if succeeded
+    result
   end
 
   # Nothing was sent yet, so any error here releases the marker and a later call checks the rules again
@@ -54,13 +59,16 @@ class Captain::Tools::PublicHttpTool < Captain::Tools::HttpTool
     )
   end
 
-  # Agents see what a guarded request did, even when Captain's reply is discarded or an agent took the conversation
+  # Agents see what a guarded request did, even when Captain's reply is discarded or an agent took the conversation.
+  # The provider already acted, so a failure here is logged and the model still gets the result.
   def add_result_note(conversation, result)
     conversation.messages.create!(
       account: conversation.account, inbox: conversation.inbox, sender: @assistant,
       message_type: :outgoing, private: true,
-      content: I18n.t('captain.tool_request_note', tool: @custom_tool.title, result: result)
+      content: I18n.t('captain.tool_request_note', tool: @custom_tool.title, result: result.truncate(NOTE_RESULT_LIMIT))
     )
+  rescue StandardError => e
+    Rails.logger.error("[Captain::ToolGuards] #{@custom_tool.slug} note failed for conversation #{conversation.id}: #{e.class} - #{e.message}")
   end
 
   # A blank value is filled when exactly one is stored. Any other value must be one of the stored ones.

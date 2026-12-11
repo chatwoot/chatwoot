@@ -3,7 +3,8 @@
 # request may be running, and the formatted result once it succeeded.
 class Captain::ToolRequestMarker
   KEY = 'CAPTAIN::TOOL_REQUEST::%<request_key>s'.freeze
-  # Longer than the lookups and the request together at their HTTP timeouts, so a slow run keeps its marker
+  # Longer than a slow run of a few lookups and the request. A tool that makes many slow lookups can outlast it;
+  # a provider idempotency key still stops a second write then.
   PENDING_TTL = 10.minutes
   # As long as payment providers commonly keep an idempotency key
   DONE_TTL = 24.hours

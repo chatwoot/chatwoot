@@ -92,6 +92,15 @@ RSpec.describe Captain::Tools::PublicHttpTool, type: :model do
     expect(note.sender).to eq(assistant)
   end
 
+  it 'shortens a long result in the note for agents and still returns the result' do
+    stub_request(:post, 'https://example.com/refunds?payment=pi_jane').to_return(status: 200, body: { id: 're_1', amount: 'x' * 200_000 }.to_json)
+
+    result = refund
+
+    expect(result).to start_with('Refunded re_1 for xxx')
+    expect(conversation.messages.where(private: true).last.content.length).to be < 21_000
+  end
+
   describe 'a repeated call' do
     def request_key
       Captain::ToolGuards.new(refund_tool, conversation: conversation, arguments: { payment: 'pi_jane' }, store: nil, fetch: nil).request_key
