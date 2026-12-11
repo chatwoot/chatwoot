@@ -245,6 +245,30 @@ RSpec.describe 'Api::V1::Accounts::Captain::Documents', type: :request do
     end
   end
 
+  describe 'GET /api/v1/accounts/:account_id/captain/documents sync interval' do
+    before do
+      InstallationConfig.find_or_initialize_by(name: 'CAPTAIN_DOCUMENT_AUTO_SYNC_INTERVALS').update!(value: { startups: 168 }.to_json)
+    end
+
+    it 'returns the plan sync interval for an assistant that auto-syncs' do
+      get "/api/v1/accounts/#{account.id}/captain/documents",
+          params: { assistant_id: assistant.id },
+          headers: agent.create_new_auth_token, as: :json
+
+      expect(json_response[:meta][:sync_interval_hours]).to eq(168)
+    end
+
+    it 'leaves out the sync interval when the assistant has turned off auto-sync' do
+      assistant.update!(feature_document_auto_sync: false)
+
+      get "/api/v1/accounts/#{account.id}/captain/documents",
+          params: { assistant_id: assistant.id },
+          headers: agent.create_new_auth_token, as: :json
+
+      expect(json_response[:meta]).not_to have_key(:sync_interval_hours)
+    end
+  end
+
   describe 'GET /api/v1/accounts/:account_id/captain/documents/:id' do
     context 'when it is an un-authenticated user' do
       before do

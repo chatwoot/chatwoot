@@ -215,6 +215,19 @@ RSpec.describe 'Api::V1::Accounts::Captain::Assistants', type: :request do
         expect(json_response[:guardrails]).to eq(['Updated guardrail'])
       end
 
+      it 'lets the admin turn off document auto-sync' do
+        expect(assistant.feature_document_auto_sync).to be(true)
+
+        patch "/api/v1/accounts/#{account.id}/captain/assistants/#{assistant.id}",
+              params: { assistant: { config: { feature_document_auto_sync: false } } },
+              headers: admin.create_new_auth_token,
+              as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(json_response[:config][:feature_document_auto_sync]).to be(false)
+        expect(assistant.reload.feature_document_auto_sync).to be(false)
+      end
+
       it 'updates only response_guidelines when only that is provided' do
         assistant.update!(response_guidelines: ['Original guideline'], guardrails: ['Original guardrail'])
         original_name = assistant.name
