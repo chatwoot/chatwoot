@@ -13,19 +13,65 @@ RSpec.describe 'Api::V1::Accounts::Integrations::Slacks' do
       end
     end
 
-    context 'when it is an authenticated user' do
-      it 'creates hook' do
-        hook_builder = double
-        expect(hook_builder).to receive(:perform).and_return(hook)
-        expect(Integrations::Slack::HookBuilder).to receive(:new).and_return(hook_builder)
+    context 'when an administrator connects Slack' do
+      let(:path) { "/api/v1/accounts/#{account.id}/integrations/slack" }
+      let(:headers) { admin.create_new_auth_token }
 
-        post "/api/v1/accounts/#{account.id}/integrations/slack",
-             params: { code: SecureRandom.hex },
-             headers: admin.create_new_auth_token
+      before do
+        allow(GlobalConfigService).to receive(:load).and_call_original
+        allow(GlobalConfigService).to receive(:load).with('SLACK_CLIENT_ID', nil).and_return('slack-client')
+        allow(GlobalConfigService).to receive(:load).with('SLACK_CLIENT_SECRET', nil).and_return('slack-secret')
+      end
 
+      it 'exchanges the code once using the state issued by the authorization endpoint' do
+        with_modified_env FRONTEND_URL: 'https://local.example.com' do
+          post "#{path}/auth", headers: headers, as: :json
+        end
         expect(response).to have_http_status(:success)
-        json_response = response.parsed_body
-        expect(json_response['id']).to eql('slack')
+        uri = URI(response.parsed_body.fetch('url'))
+        query = URI.decode_www_form(uri.query).to_h
+        expect(uri.host).to eq('slack.com')
+        expect(query).to include('client_id' => 'slack-client', 'scope' => include('chat:write'),
+                                 'redirect_uri' => "https://local.example.com/app/accounts/#{account.id}/settings/integrations/slack")
+        state = query.fetch('state')
+
+        hook_builder = instance_double(Integrations::Slack::HookBuilder, perform: hook)
+        expect(Integrations::Slack::HookBuilder).to receive(:new).once.and_return(hook_builder)
+        post path, params: { code: 'slack-code', state: state }, headers: headers, as: :json
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['id']).to eq('slack')
+
+        post path, params: { code: 'slack-code', state: state }, headers: headers, as: :json
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
+      it 'rejects missing and unissued state before exchanging the code' do
+        expect(Integrations::Slack::HookBuilder).not_to receive(:new)
+        [nil, SecureRandom.hex(32)].each do |state|
+          post path, params: { code: 'slack-code', state: state }, headers: headers, as: :json
+          expect(response).to have_http_status(:unprocessable_entity)
+        end
+      end
+
+      it 'rejects state for a different administrator or account' do
+        other_admin = create(:user, account: account, role: :administrator)
+        other_account = create(:account)
+        create(:account_user, user: admin, account: other_account, role: :administrator)
+        post "#{path}/auth", headers: headers, as: :json
+        state = URI.decode_www_form(URI(response.parsed_body.fetch('url')).query).to_h.fetch('state')
+
+        expect(Integrations::Slack::HookBuilder).not_to receive(:new)
+        post path, params: { code: 'slack-code', state: state }, headers: other_admin.create_new_auth_token, as: :json
+        expect(response).to have_http_status(:unprocessable_entity)
+
+        post "/api/v1/accounts/#{other_account.id}/integrations/slack", params: { code: 'slack-code', state: state }, headers: headers, as: :json
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
+      it 'forbids an agent from starting authorization' do
+        agent = create(:user, account: account, role: :agent)
+        post "#{path}/auth", headers: agent.create_new_auth_token, as: :json
+        expect(response).to have_http_status(:unauthorized)
       end
     end
   end
