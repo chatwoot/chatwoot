@@ -1,9 +1,13 @@
 require 'rails_helper'
 
-# No widget or public API request accepts a signed token yet. A valid token changes nothing.
+# Only POST /api/v1/widget/contact/identify reads a signed token.
+# The legacy set_user endpoint and the public API ignore a valid token.
 RSpec.describe 'Requests that carry a signed identity token', type: :request do
   let(:account) { create(:account) }
   let(:claims) { { identifier: 'user-123', name: 'Priya', email: 'priya@example.com' } }
+
+  # The token would verify on the identify endpoint, so these requests show that the other endpoints ignore it.
+  before { account.enable_features!(ContactIdentity::SigningKey::FEATURE) }
 
   def token_for(inbox)
     JWT.encode(claims, inbox.contact_identity_signing_keys.create!.secret, 'HS256')

@@ -6,7 +6,8 @@ module VerifiableAttributes
 
   # The identifier is marked too, so a visitor cannot move a verified session to another contact.
   VERIFIABLE_ATTRIBUTES = %w[identifier name email phone_number].freeze
-  VERIFICATION_SOURCES = %w[jwt].freeze
+  SOURCE_JWT = 'jwt'.freeze
+  VERIFICATION_SOURCES = [SOURCE_JWT].freeze
 
   def attribute_verified?(attribute)
     mark = verified_attributes[attribute.to_s]

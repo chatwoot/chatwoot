@@ -7,6 +7,8 @@ RSpec.describe ContactIdentity::Verifier, '#perform' do
   let!(:signing_key) { inbox.contact_identity_signing_keys.create! }
   let(:claims) { { identifier: 'user-123', name: 'Priya', email: 'priya@example.com' } }
 
+  before { inbox.account.enable_features!(ContactIdentity::SigningKey::FEATURE) }
+
   def business_token(payload, secret, header: { alg: 'HS256', typ: 'JWT' })
     signing_input = [header, payload].map { |part| Base64.urlsafe_encode64(part.to_json, padding: false) }.join('.')
     signature = Base64.urlsafe_encode64(OpenSSL::HMAC.digest('SHA256', secret, signing_input), padding: false)
