@@ -59,6 +59,35 @@ describe('#PortalAPI', () => {
       window.axios = originalAxios;
     });
 
+    it('#getVersions', () => {
+      articlesAPI.getVersions({ portalSlug: 'room-rental', articleId: 1 });
+      expect(axiosMock.get).toHaveBeenCalledWith(
+        '/api/v1/portals/room-rental/articles/1/versions'
+      );
+    });
+
+    it('#getVersion', () => {
+      articlesAPI.getVersion({
+        portalSlug: 'room-rental',
+        articleId: 1,
+        versionId: 5,
+      });
+      expect(axiosMock.get).toHaveBeenCalledWith(
+        '/api/v1/portals/room-rental/articles/1/versions/5'
+      );
+    });
+
+    it('#restoreVersion', () => {
+      articlesAPI.restoreVersion({
+        portalSlug: 'room-rental',
+        articleId: 1,
+        versionId: 5,
+      });
+      expect(axiosMock.post).toHaveBeenCalledWith(
+        '/api/v1/portals/room-rental/articles/1/versions/5/restore'
+      );
+    });
+
     it('#getArticle', () => {
       articlesAPI.getArticle({
         id: 1,

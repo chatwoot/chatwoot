@@ -534,6 +534,9 @@ Rails.application.routes.draw do
             resources :articles do
               post :reorder, on: :collection
               get :preview_token, on: :member
+              resources :versions, only: [:index, :show], controller: 'articles/versions' do
+                post :restore, on: :member
+              end
             end
           end
 

@@ -203,4 +203,194 @@ describe('PortalsArticlesEditPage signed previews', () => {
       'https://app.example.com/hc/help/articles/article-1'
     );
   });
+
+  it('skips autosaves while a version restore is in flight', async () => {
+    let finishRestore;
+    dispatch.mockImplementation(action =>
+      action === 'articles/restoreVersion'
+        ? new Promise(resolve => {
+            finishRestore = resolve;
+          })
+        : Promise.resolve({})
+    );
+    wrapper = shallowMount(PortalsArticlesEditPage);
+    await flushPromises();
+    const editor = wrapper.findComponent({ name: 'ArticleEditor' });
+
+    editor.vm.$emit('restoreVersion', 7);
+    editor.vm.$emit('saveArticle', { title: 'Old', content: 'Old text' });
+    await flushPromises();
+    expect(dispatch).not.toHaveBeenCalledWith(
+      'articles/update',
+      expect.anything()
+    );
+
+    finishRestore(1);
+    await flushPromises();
+    editor.vm.$emit('saveArticle', { title: 'New', content: 'New text' });
+    await flushPromises();
+    expect(dispatch).toHaveBeenCalledWith(
+      'articles/update',
+      expect.objectContaining({ articleId: '1' })
+    );
+  });
+
+  it('saves edits held during a restore when the restore fails', async () => {
+    let failRestore;
+    dispatch.mockImplementation(action =>
+      action === 'articles/restoreVersion'
+        ? new Promise((_, reject) => {
+            failRestore = reject;
+          })
+        : Promise.resolve({})
+    );
+    wrapper = shallowMount(PortalsArticlesEditPage);
+    await flushPromises();
+    const editor = wrapper.findComponent({ name: 'ArticleEditor' });
+
+    editor.vm.$emit('restoreVersion', 7);
+    editor.vm.$emit('saveArticle', { title: 'Typed', content: 'Typed text' });
+    await flushPromises();
+    failRestore(new Error('Not found'));
+    await flushPromises();
+
+    expect(useAlert).toHaveBeenCalledWith('Not found');
+    expect(dispatch).toHaveBeenCalledWith(
+      'articles/update',
+      expect.objectContaining({ articleId: '1' })
+    );
+  });
+
+  it('saves metadata edits held during a successful restore without the text', async () => {
+    let finishRestore;
+    dispatch.mockImplementation(action =>
+      action === 'articles/restoreVersion'
+        ? new Promise(resolve => {
+            finishRestore = resolve;
+          })
+        : Promise.resolve({})
+    );
+    wrapper = shallowMount(PortalsArticlesEditPage);
+    await flushPromises();
+    const editor = wrapper.findComponent({ name: 'ArticleEditor' });
+
+    editor.vm.$emit('restoreVersion', 7);
+    editor.vm.$emit('saveArticle', { title: 'Typed', content: 'Typed text' });
+    editor.vm.$emit('saveArticle', { slug: 'refunds' });
+    await flushPromises();
+    finishRestore(1);
+    await flushPromises();
+
+    const updates = dispatch.mock.calls.filter(
+      ([action]) => action === 'articles/update'
+    );
+    expect(updates).toHaveLength(1);
+    expect(updates[0][1]).toMatchObject({ slug: 'refunds' });
+    expect(updates[0][1]).not.toHaveProperty('title');
+    expect(updates[0][1]).not.toHaveProperty('draft_content');
+  });
+
+  it('saves held edits to the restored article after switching articles', async () => {
+    let finishRestore;
+    dispatch.mockImplementation(action =>
+      action === 'articles/restoreVersion'
+        ? new Promise(resolve => {
+            finishRestore = resolve;
+          })
+        : Promise.resolve({})
+    );
+    wrapper = shallowMount(PortalsArticlesEditPage);
+    await flushPromises();
+    const editor = wrapper.findComponent({ name: 'ArticleEditor' });
+
+    editor.vm.$emit('restoreVersion', 7);
+    editor.vm.$emit('saveArticle', { slug: 'refunds' });
+    route.params.articleSlug = '2';
+    await flushPromises();
+    editor.vm.$emit('saveArticle', { title: 'Other article' });
+    await flushPromises();
+    finishRestore(1);
+    await flushPromises();
+
+    const updates = dispatch.mock.calls
+      .filter(([action]) => action === 'articles/update')
+      .map(([, payload]) => payload);
+    expect(updates).toEqual([
+      expect.objectContaining({ articleId: '2' }),
+      expect.objectContaining({ articleId: '1', slug: 'refunds' }),
+    ]);
+    expect(updates[1]).not.toHaveProperty('title');
+  });
+
+  it('keeps held edits separate for overlapping restores', async () => {
+    const pendingRestores = {};
+    dispatch.mockImplementation((action, payload) =>
+      action === 'articles/restoreVersion'
+        ? new Promise(resolve => {
+            pendingRestores[payload.articleId] = resolve;
+          })
+        : Promise.resolve({})
+    );
+    wrapper = shallowMount(PortalsArticlesEditPage);
+    await flushPromises();
+    const editor = wrapper.findComponent({ name: 'ArticleEditor' });
+
+    editor.vm.$emit('restoreVersion', 7);
+    route.params.articleSlug = '2';
+    await flushPromises();
+    editor.vm.$emit('restoreVersion', 8);
+    editor.vm.$emit('saveArticle', { slug: 'second' });
+    pendingRestores['1'](1);
+    await flushPromises();
+    editor.vm.$emit('saveArticle', { slug: 'still-second' });
+    pendingRestores['2'](2);
+    await flushPromises();
+
+    const updates = dispatch.mock.calls
+      .filter(([action]) => action === 'articles/update')
+      .map(([, payload]) => payload);
+    expect(updates).toEqual([
+      expect.objectContaining({ articleId: '2', slug: 'still-second' }),
+    ]);
+  });
+
+  it('stages held text edits as a draft when the restore fails after the article leaves the store', async () => {
+    const articleGetter = ref(id => ({
+      ...makeArticle(id),
+      status: 'published',
+      title: 'Live title',
+      content: 'Live text',
+    }));
+    useMapGetter.mockImplementation(key =>
+      key === 'articles/articleById' ? articleGetter : ref(() => ({}))
+    );
+    let failRestore;
+    dispatch.mockImplementation(action =>
+      action === 'articles/restoreVersion'
+        ? new Promise((_, reject) => {
+            failRestore = reject;
+          })
+        : Promise.resolve({})
+    );
+    wrapper = shallowMount(PortalsArticlesEditPage);
+    await flushPromises();
+    const editor = wrapper.findComponent({ name: 'ArticleEditor' });
+
+    editor.vm.$emit('restoreVersion', 7);
+    editor.vm.$emit('saveArticle', { title: 'Typed', content: 'Typed text' });
+    articleGetter.value = () => undefined;
+    failRestore(new Error('Not found'));
+    await flushPromises();
+
+    const update = dispatch.mock.calls.find(
+      ([action]) => action === 'articles/update'
+    )[1];
+    expect(update).toMatchObject({
+      articleId: '1',
+      draft_title: 'Typed',
+      draft_content: 'Typed text',
+    });
+    expect(update).not.toHaveProperty('title');
+    expect(update).not.toHaveProperty('content');
+  });
 });
