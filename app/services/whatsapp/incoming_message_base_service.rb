@@ -5,6 +5,7 @@ class Whatsapp::IncomingMessageBaseService
   include ::Whatsapp::IncomingMessageServiceHelpers
   include ::Whatsapp::IncomingMessageIdentifierHelper
   include ::Whatsapp::IncomingContactMessageHandler
+  include ::Whatsapp::IncomingReactionMessageHandler
 
   pattr_initialize [:inbox!, :params!, :outgoing_echo, { locked_sender_id: nil }]
 
@@ -14,7 +15,9 @@ class Whatsapp::IncomingMessageBaseService
     return process_statuses if processed_params.try(:[], :statuses).present?
 
     process_identity_change_messages
-    return process_messages if messages_data.present?
+    return if messages_data.blank?
+
+    message_type == 'reaction' ? process_reaction : process_messages
   end
 
   # Returns messages array for both regular messages and echo events
@@ -27,8 +30,8 @@ class Whatsapp::IncomingMessageBaseService
   private
 
   def process_messages
-    # We don't support reactions & ephemeral message now, we need to skip processing the message
-    # if the webhook event is a reaction or an ephermal message or an unsupported message.
+    # We don't support ephemeral messages now, we need to skip processing the message
+    # if the webhook event is an ephemeral message or an unsupported message.
     return if unprocessable_message_type?(message_type)
 
     # Multiple webhook events can be received for the same message due to

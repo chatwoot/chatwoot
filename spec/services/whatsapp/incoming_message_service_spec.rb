@@ -369,6 +369,70 @@ describe Whatsapp::IncomingMessageService do
       end
     end
 
+    context 'when reaction messages' do
+      let(:contact_inbox) { create(:contact_inbox, inbox: whatsapp_channel.inbox, source_id: wa_id) }
+      let(:conversation) do
+        create(:conversation, inbox: whatsapp_channel.inbox, contact_inbox: contact_inbox, contact: contact_inbox.contact)
+      end
+      let!(:reacted_message) do
+        create(:message, conversation: conversation, inbox: whatsapp_channel.inbox, message_type: :outgoing,
+                         source_id: 'wamid.reacted', content: 'Your appointment is confirmed')
+      end
+
+      def reaction_params(emoji:, message_id: 'wamid.reacted', id: 'wamid.reaction')
+        {
+          'contacts' => [{ 'profile' => { 'name' => 'Sojan Jose' }, 'wa_id' => wa_id }],
+          'messages' => [{ 'from' => wa_id, 'id' => id, 'timestamp' => '1633034394', 'type' => 'reaction',
+                           'reaction' => { 'message_id' => message_id, 'emoji' => emoji } }]
+        }.with_indifferent_access
+      end
+
+      it 'stores the reaction as an incoming reply to the reacted message' do
+        described_class.new(inbox: whatsapp_channel.inbox, params: reaction_params(emoji: '👍')).perform
+
+        reaction = conversation.messages.find_by(source_id: 'wamid.reaction')
+        expect(reaction).to be_present
+        expect(reaction.message_type).to eq('incoming')
+        expect(reaction.sender).to eq(contact_inbox.contact)
+        expect(reaction.content).to eq('👍')
+        expect(reaction.content_attributes['in_reply_to']).to eq(reacted_message.id)
+        expect(reaction.content_attributes['in_reply_to_external_id']).to eq('wamid.reacted')
+        expect(reaction.content_attributes['is_reaction']).to be(true)
+      end
+
+      it 'does not store the same reaction twice' do
+        2.times { described_class.new(inbox: whatsapp_channel.inbox, params: reaction_params(emoji: '👍')).perform }
+
+        expect(conversation.messages.where(source_id: 'wamid.reaction').count).to eq(1)
+      end
+
+      it 'ignores a removed reaction (empty emoji)' do
+        expect do
+          described_class.new(inbox: whatsapp_channel.inbox, params: reaction_params(emoji: '')).perform
+        end.not_to change(Message, :count)
+      end
+
+      it 'ignores a reaction to a message it does not know' do
+        expect do
+          described_class.new(inbox: whatsapp_channel.inbox, params: reaction_params(emoji: '👍', message_id: 'wamid.unknown')).perform
+        end.not_to change(Message, :count)
+      end
+
+      it 'ignores reactions echoed from the business app' do
+        expect do
+          described_class.new(inbox: whatsapp_channel.inbox, params: reaction_params(emoji: '👍'), outgoing_echo: true).perform
+        end.not_to change(Message, :count)
+      end
+
+      it 'ignores reactions from a blocked contact' do
+        contact_inbox.contact.update!(blocked: true)
+
+        expect do
+          described_class.new(inbox: whatsapp_channel.inbox, params: reaction_params(emoji: '👍')).perform
+        end.not_to change(Message, :count)
+      end
+    end
+
     context 'when valid status params' do
       let(:from) { '2423423243' }
       let(:contact_inbox) { create(:contact_inbox, inbox: whatsapp_channel.inbox, source_id: from) }
