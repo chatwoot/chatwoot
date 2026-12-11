@@ -7,9 +7,10 @@ class Captain::Tools::HttpTool < Captain::Tools::BasePublicTool
   # Customer details Chatwoot sends with every request. They are dropped on a redirect to another origin, like credentials.
   PERSONAL_HEADERS = %w[X-Chatwoot-Contact-Email X-Chatwoot-Contact-Phone X-Chatwoot-Verified-Email].freeze
   REQUEST_FAILED = 'An error occurred while executing the request'.freeze
-  # A guarded request can fail after the provider acted, for example on a timeout, so the result never says nothing changed
-  GUARDED_REQUEST_FAILED = 'The request did not succeed. Do not tell the customer it was done. ' \
-                           'Offer to hand the conversation to a support agent.'.freeze
+  # A guarded request can fail after the provider acted, for example on a timeout or while reading the response,
+  # so the result never says whether it was done
+  GUARDED_REQUEST_FAILED = 'It is not known whether this request was done. Do not tell the customer it was done, ' \
+                           'and do not call this tool again for it. Offer to hand the conversation to a support agent.'.freeze
   GUARDS_NEED_CUSTOMER = 'This tool runs only in a conversation with a customer. Do not call it again here.'.freeze
 
   def initialize(assistant, custom_tool)
@@ -27,8 +28,8 @@ class Captain::Tools::HttpTool < Captain::Tools::BasePublicTool
   # Each subclass decides the arguments for the user it serves, and can add to the result
   def perform(tool_context, **params)
     arguments = arguments_for(tool_context, params)
-    extra_headers = guard!(tool_context, arguments)
-    annotate(request(tool_context, arguments, extra_headers), tool_context, params)
+    result = @custom_tool.guarded? ? guarded_request(tool_context, arguments) : request(tool_context, arguments)
+    annotate(result, tool_context, params)
   rescue Captain::ParamSources::Unavailable => e
     failure_result(e.message, tool_context.state)
   end
@@ -51,21 +52,22 @@ class Captain::Tools::HttpTool < Captain::Tools::BasePublicTool
     result
   end
 
-  # Guards check data of the verified customer, so only PublicHttpTool runs a guarded tool. Returns headers for the request.
-  def guard!(_tool_context, _arguments)
-    raise Captain::ParamSources::Unavailable, GUARDS_NEED_CUSTOMER if @custom_tool.guarded?
-
-    {}
+  # Guards check data of the verified customer, so only PublicHttpTool runs a guarded tool
+  def guarded_request(_tool_context, _arguments)
+    raise Captain::ParamSources::Unavailable, GUARDS_NEED_CUSTOMER
   end
 
   # The request and its response formatting are rescued here. An error in the steps around them, such as reading the
   # verified email afterwards, must not read as a failed request, which the model could retry after a write happened.
+  # A block receives the formatted result of a successful request.
   def request(tool_context, params, extra_headers = {})
     url = @custom_tool.build_request_url(params)
     body = @custom_tool.build_request_body(params)
     response_body = execute_http_request(url, body, tool_context, extra_headers: extra_headers)
     record_response(tool_context, response_body)
-    @custom_tool.format_response(response_body)
+    result = @custom_tool.format_response(response_body)
+    yield result if block_given?
+    result
   rescue StandardError => e
     Rails.logger.error("HttpTool execution error for #{@custom_tool.slug}: #{e.class} - #{e.message}")
     failure_result(@custom_tool.guarded? ? GUARDED_REQUEST_FAILED : REQUEST_FAILED, tool_context.state)

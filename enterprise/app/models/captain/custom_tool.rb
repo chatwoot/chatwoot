@@ -42,6 +42,9 @@ class Captain::CustomTool < ApplicationRecord
 
   self.table_name = 'captain_custom_tools'
 
+  # A guarded tool's limits decide what Captain may do, so a change to them is recorded. Credentials are never audited.
+  audited only: %i[settings enabled], on: [:update], associated_with: :account
+
   NAME_PREFIX = 'custom'.freeze
   NAME_SEPARATOR = '_'.freeze
   # OpenAI enforces a 64-char limit on function names. The slug is used

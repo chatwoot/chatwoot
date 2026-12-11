@@ -64,11 +64,11 @@ RSpec.describe Captain::Tools::PublicHttpTool, type: :model do
     expect(refund_stub).to have_been_requested.once
   end
 
-  it 'sends the same idempotency key when the same refund is retried, and another for another conversation' do
+  it 'sends an idempotency key that differs for another conversation' do
     keys = []
     refund_stub.with { |request| keys << request.headers['Idempotency-Key'] }
 
-    2.times { refund }
+    refund
     other_conversation = create(:conversation, account: account, inbox: inbox, contact_inbox: contact_inbox, contact: contact_inbox.contact)
     allow(Captain::EmailVerification).to receive(:new).with(other_conversation)
                                                       .and_return(instance_double(Captain::EmailVerification, verified_email: 'jane@example.com',
@@ -79,10 +79,53 @@ RSpec.describe Captain::Tools::PublicHttpTool, type: :model do
     other_context = Struct.new(:state).new({ account_id: account.id, conversation: { id: other_conversation.id } })
     described_class.new(assistant, refund_tool).perform(other_context)
 
-    expect(keys.size).to eq(3)
+    expect(keys.size).to eq(2)
     expect(keys.first).to match(/\A\h{64}\z/)
-    expect(keys.first).to eq(keys.second)
-    expect(keys.third).not_to eq(keys.first)
+    expect(keys.second).not_to eq(keys.first)
+  end
+
+  it 'leaves a private note for agents when the request succeeds' do
+    refund
+
+    note = conversation.messages.where(private: true).last
+    expect(note.content).to include(refund_tool.title, 'Refunded re_1 for 2900')
+    expect(note.sender).to eq(assistant)
+  end
+
+  describe 'a repeated call' do
+    def request_key
+      Captain::ToolGuards.new(refund_tool, conversation: conversation, arguments: { payment: 'pi_jane' }, store: nil, fetch: nil).request_key
+    end
+
+    it 'returns the first result after the first call finished, without checking the rules or sending again' do
+      first = refund
+      # The first refund now counts against the limit, so checking the rules again would refuse
+      stub_request(:get, %r{\Ahttps://example.com/charges}).to_return(status: 200, body: { data: [{ refunded: true }] }.to_json)
+
+      expect(refund).to eq(first)
+      expect(refund_stub).to have_been_requested.once
+      expect(WebMock).to have_requested(:get, 'https://example.com/payments/pi_jane').once
+      expect(conversation.messages.where(private: true).count).to eq(1)
+    end
+
+    it 'says the result is not known while the first call may still be running' do
+      Captain::ToolRequestMarker.new(request_key).take
+
+      result = refund
+
+      expect(result).to include('already sent', 'Do not tell the customer it was done', 'hand the conversation to a support agent')
+      expect(result).not_to include('nothing changed')
+      expect(WebMock).not_to have_requested(:any, %r{\Ahttps://example.com})
+    end
+
+    it 'checks the rules again after a refusal, because nothing was sent' do
+      refund_tool.update!(settings: limits.merge('max_amount' => nil))
+      expect(refund).to include('Not done: This action is turned off')
+
+      refund_tool.update!(settings: limits)
+      expect(refund).to eq('Refunded re_1 for 2900')
+      expect(refund_stub).to have_been_requested.once
+    end
   end
 
   it 'refuses a payment that was not found for the verified customer, before any request' do
@@ -144,13 +187,20 @@ RSpec.describe Captain::Tools::PublicHttpTool, type: :model do
     it_behaves_like 'a refused refund', 'The rules for this action could not be checked.'
   end
 
-  it 'does not read a provider error as success' do
+  it 'does not read a provider error as success or as nothing changed' do
     stub_request(:post, 'https://example.com/refunds?payment=pi_jane').to_return(status: 402, body: '{"error": {"message": "declined"}}')
 
     result = refund
 
-    expect(result).to include('The request did not succeed', 'Do not tell the customer it was done')
-    expect(result).not_to include('Refunded')
+    expect(result).to include('It is not known whether this request was done', 'Do not tell the customer it was done')
+    expect(result).not_to include('Refunded', 'nothing changed')
+  end
+
+  it 'does not say the request failed when reading the response fails after the provider acted' do
+    allow(refund_tool).to receive(:format_response).and_raise(Liquid::Error)
+
+    expect(refund).to include('It is not known whether this request was done')
+    expect(refund_stub).to have_been_requested.once
   end
 
   it 'is refused where an admin or an agent is the user' do

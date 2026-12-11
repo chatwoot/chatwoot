@@ -1008,4 +1008,19 @@ RSpec.describe Captain::CustomTool, type: :model do
       end
     end
   end
+
+  describe 'audit logs' do
+    let(:account) { create(:account) }
+    let(:tool) { create(:captain_custom_tool, account: account) }
+
+    it 'records a change to the settings or the enabled state, and never the credentials' do
+      tool.update!(settings: { 'requires_email_verification' => true }, enabled: false)
+      tool.update!(auth_type: 'bearer', auth_config: { 'token' => 'secret' })
+
+      audits = Audited::Audit.where(auditable: tool)
+      expect(audits.count).to eq(1)
+      expect(audits.first.audited_changes.keys).to contain_exactly('settings', 'enabled')
+      expect(account.associated_audits.ids).to include(audits.first.id)
+    end
+  end
 end

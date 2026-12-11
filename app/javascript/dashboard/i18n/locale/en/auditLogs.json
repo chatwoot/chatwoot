@@ -91,6 +91,9 @@
       "EDIT": "{agentName} updated a macro (#{id})",
       "DELETE": "{agentName} deleted a macro (#{id})"
     },
+    "CAPTAIN_TOOL": {
+      "EDIT": "{agentName} updated the settings of a Captain tool (#{id})"
+    },
     "INBOX_MEMBER": {
       "ADD": "{agentName} added {user} to the inbox(#{inbox_id})",
       "REMOVE": "{agentName} removed {user} from the inbox(#{inbox_id})"

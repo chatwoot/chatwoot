@@ -2,6 +2,10 @@
 # for a customer who verified an email, and a verified email parameter always carries that email.
 # A stored value parameter only takes a value an earlier tool of the same toolset found for that customer.
 class Captain::Tools::PublicHttpTool < Captain::Tools::HttpTool
+  REQUEST_PENDING = 'This request was already sent in this conversation and its result is not known yet. ' \
+                    'Do not tell the customer it was done, and do not call this tool again for it. ' \
+                    'Offer to hand the conversation to a support agent.'.freeze
+
   private
 
   def arguments_for(tool_context, params)
@@ -15,20 +19,48 @@ class Captain::Tools::PublicHttpTool < Captain::Tools::HttpTool
     email_param ? params.merge(email_param.to_sym => verified_email) : params
   end
 
-  # Runs the tool's guards against the verified customer's stored values. A refusal raises, so the request is not sent.
-  def guard!(tool_context, arguments)
-    return {} unless @custom_tool.guarded?
-
+  # Runs a guarded request at most once per conversation, tool and arguments. The marker is taken before the guards,
+  # so a repeated call, for example from a second reply job, returns the first result instead of checking the rules
+  # again against data the first request already changed. A refusal raises, so the request is not sent.
+  def guarded_request(tool_context, arguments)
     conversation = find_conversation(tool_context.state)
-    guards = Captain::ToolGuards.new(
+    guards = tool_guards(tool_context, conversation, arguments)
+    marker = Captain::ToolRequestMarker.new(guards.request_key)
+    return marker.earlier_result || failure_result(REQUEST_PENDING, tool_context.state) unless marker.take
+
+    headers = check_guards!(guards, marker, conversation)
+    request(tool_context, arguments, headers) do |result|
+      marker.finish(result)
+      add_result_note(conversation, result)
+    end
+  end
+
+  # Nothing was sent yet, so any error here releases the marker and a later call checks the rules again
+  def check_guards!(guards, marker, conversation)
+    guards.check!
+    Rails.logger.info("[Captain::ToolGuards] #{@custom_tool.slug} passed for conversation #{conversation.id}, sending the request")
+    guards.request_headers
+  rescue StandardError
+    marker.release
+    raise
+  end
+
+  def tool_guards(tool_context, conversation, arguments)
+    Captain::ToolGuards.new(
       @custom_tool,
       conversation: conversation, arguments: arguments,
       store: tool_store(conversation, Captain::ParamSources.verified_email(conversation)),
       fetch: ->(url) { execute_http_request(url, nil, tool_context, method: 'GET') }
     )
-    guards.check!
-    Rails.logger.info("[Captain::ToolGuards] #{@custom_tool.slug} passed for conversation #{conversation.id}, sending the request")
-    guards.request_headers
+  end
+
+  # Agents see what a guarded request did, even when Captain's reply is discarded or an agent took the conversation
+  def add_result_note(conversation, result)
+    conversation.messages.create!(
+      account: conversation.account, inbox: conversation.inbox, sender: @assistant,
+      message_type: :outgoing, private: true,
+      content: I18n.t('captain.tool_request_note', tool: @custom_tool.title, result: result)
+    )
   end
 
   # A blank value is filled when exactly one is stored. Any other value must be one of the stored ones.

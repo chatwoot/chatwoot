@@ -27,6 +27,7 @@ const translationKeys = {
   'macro:create': `AUDIT_LOGS.MACRO.ADD`,
   'macro:update': `AUDIT_LOGS.MACRO.EDIT`,
   'macro:destroy': `AUDIT_LOGS.MACRO.DELETE`,
+  'captain::customtool:update': `AUDIT_LOGS.CAPTAIN_TOOL.EDIT`,
   'accountuser:create': `AUDIT_LOGS.ACCOUNT_USER.ADD`,
   'accountuser:update:self': `AUDIT_LOGS.ACCOUNT_USER.EDIT.SELF`,
   'accountuser:update:other': `AUDIT_LOGS.ACCOUNT_USER.EDIT.OTHER`,

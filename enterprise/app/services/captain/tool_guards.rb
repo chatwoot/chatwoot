@@ -21,12 +21,15 @@ class Captain::ToolGuards
     Array(@custom_tool.guards['rules']).each { |rule| check_rule!(rule, data) }
   end
 
-  # The same conversation and arguments give the same key, so the provider runs a repeated request only once
+  # The same conversation, tool and arguments give the same key
+  def request_key
+    Digest::SHA256.hexdigest([@conversation.id, @custom_tool.id, @arguments.sort.to_h].to_json)
+  end
+
+  # The provider runs a request with a repeated key only once
   def request_headers
     header = @custom_tool.guards['idempotency_header']
-    return {} if header.blank?
-
-    { header => Digest::SHA256.hexdigest([@conversation.id, @custom_tool.id, @arguments.sort.to_h].to_json) }
+    header.present? ? { header => request_key } : {}
   end
 
   private
