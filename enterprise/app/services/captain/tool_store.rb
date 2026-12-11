@@ -18,14 +18,23 @@ class Captain::ToolStore
   end
 
   def read(name)
-    stored = ::Redis::Alfred.get(key(name))
-    return [] if stored.blank?
+    entry(name)&.fetch('values') || []
+  end
 
-    data = JSON.parse(stored)
-    data['email'] == verified_email ? data['values'] : []
+  # True once a lookup has run for this email, even when it found nothing
+  def written?(name)
+    entry(name).present?
   end
 
   private
+
+  def entry(name)
+    stored = ::Redis::Alfred.get(key(name))
+    return if stored.blank?
+
+    data = JSON.parse(stored)
+    data if data['email'] == verified_email
+  end
 
   def key(name)
     format(::Redis::RedisKeys::CAPTAIN_TOOL_STORE, conversation_id: conversation.id, namespace: namespace, name: name)
