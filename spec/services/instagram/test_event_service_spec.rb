@@ -57,6 +57,10 @@ describe Instagram::TestEventService do
         expect(service.perform).to be(false)
       end
 
+      it 'returns false for a change without sender or recipient (#15494)' do
+        expect(described_class.new({ id: 'comment-1', text: 'hi' }.with_indifferent_access).perform).to be(false)
+      end
+
       it 'returns nil when no Instagram channel exists' do
         # Delete all inboxes and channels
         Inbox.destroy_all
