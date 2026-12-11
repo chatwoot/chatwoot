@@ -7,6 +7,7 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
 
   include Api::V1::Accounts::Concerns::InboxHealthManagement
   include Api::V1::Accounts::Concerns::InboxSecretManagement
+  include Api::V1::Accounts::Concerns::EmailChannelCreation
   include Api::V1::Accounts::Concerns::BandwidthConfiguration
   before_action :prepare_bandwidth_configuration, only: [:create, :update]
 
@@ -33,26 +34,22 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
   end
 
   def create
+    validate_new_email_channel
+    return if performed?
+
     ActiveRecord::Base.transaction do
       channel = create_channel
       @inbox = Current.account.inboxes.build(
-        {
-          name: inbox_name(channel),
-          channel: channel
-        }.merge(
-          permitted_params.except(:channel)
-        )
+        { name: inbox_name(channel), channel: channel }.merge(permitted_params.except(:channel))
       )
       @inbox.save!
     end
+    @inbox.channel.enqueue_imap_fetch if @inbox.email?
   end
 
   def update
-    continue_update = false
-
     ActiveRecord::Base.transaction do
-      continue_update = update_branded_email_layout
-      raise ActiveRecord::Rollback unless continue_update
+      raise ActiveRecord::Rollback unless update_branded_email_layout
 
       inbox_params = permitted_params.except(:channel, :csat_config)
       inbox_params[:csat_config] = format_csat_config(permitted_params[:csat_config]) if permitted_params[:csat_config].present?
@@ -60,8 +57,6 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
       update_channel if channel_update_required?
       update_inbox_working_hours
     end
-
-    return unless continue_update
   end
 
   def agent_bot
@@ -100,7 +95,8 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
   def create_channel
     return unless allowed_channel_types.include?(permitted_params[:channel][:type])
 
-    account_channels_method.create!(permitted_params(channel_type_from_params::EDITABLE_ATTRS)[:channel].except(:type))
+    attributes = permitted_params(channel_type_from_params::EDITABLE_ATTRS)[:channel].except(:type)
+    account_channels_method.create!(attributes) { |channel| defer_imap_fetch_for_setup(channel) }
   end
 
   def allowed_channel_types
@@ -128,7 +124,8 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
   def validate_and_update_email_channel(channel_attributes)
     validate_email_channel(channel_attributes)
   rescue StandardError => e
-    render json: { message: e }, status: :unprocessable_entity and return
+    render json: { message: e }, status: :unprocessable_entity
+    raise ActiveRecord::Rollback
   end
 
   def reauthorize_and_update_channel(channel_attributes)
