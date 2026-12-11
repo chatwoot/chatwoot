@@ -76,6 +76,20 @@ describe Enterprise::Billing::HandleStripeEventService do
   end
 
   describe 'when the first payment after the trial fails and is paid later' do
+    it 'keeps the trial credits until the payment succeeds, then grants the plan allowance' do
+      deliver_subscription_update(:business, status: 'past_due', period_end: next_period_end, previous: { status: 'trialing' })
+
+      account.reload
+      expect(account.limits['captain_responses']).to eq(300)
+      expect(account.custom_attributes['captain_responses_usage']).to eq(120)
+
+      deliver_subscription_update(:business, status: 'active', period_end: next_period_end, previous: { status: 'past_due' })
+
+      account.reload
+      expect(account.limits['captain_responses']).to eq(3000)
+      expect(account.custom_attributes['captain_responses_usage']).to eq(0)
+    end
+
     it 'tracks the conversion once the payment succeeds' do
       deliver_subscription_update(:business, status: 'past_due', period_end: next_period_end, previous: { status: 'trialing' })
 

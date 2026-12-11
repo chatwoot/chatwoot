@@ -89,11 +89,12 @@ class Enterprise::Billing::HandleStripeEventService
     sync_subscription_credits(plan, previous_usage)
   end
 
+  # A trial's credits are granted when a card is added. The plan's allowance starts when the trial converts, which after a
+  # failed first payment is when that payment succeeds, whether or not the billing period moves then.
   def sync_subscription_credits(plan, previous_usage)
-    # A trial's credits are granted when a card is added; the plan's allowance starts with the first paid period.
-    return if subscription['status'] == 'trialing'
+    return if subscription['status'] == 'trialing' || in_trial?
 
-    if billing_period_renewed?(previous_usage)
+    if previous_usage[:in_trial] || billing_period_renewed?(previous_usage)
       handle_subscription_credits(plan, previous_usage)
       account.reset_response_usage
     # Compare with the stored plan, not the event: whichever event first applies a new plan settles its credits.
@@ -107,18 +108,22 @@ class Enterprise::Billing::HandleStripeEventService
       responses: account.custom_attributes['captain_responses_usage'].to_i,
       monthly: current_plan_credits[:responses],
       plan_name: account.custom_attributes['plan_name'],
-      period_ends_on: account.custom_attributes['subscription_ends_on']
+      period_ends_on: account.custom_attributes['subscription_ends_on'],
+      in_trial: in_trial?
     }
   end
 
+  # Until a trial converts, the account holds only the trial's credits, even while its first payment is outstanding.
   def current_plan_credits
-    if account.custom_attributes['subscription_status'] == 'trialing'
-      return { responses: account.custom_attributes['trial_captain_responses'].to_i, documents: 0 }
-    end
+    return { responses: account.custom_attributes['trial_captain_responses'].to_i, documents: 0 } if in_trial?
 
     plan_name = account.custom_attributes['plan_name']
     plan_credits = get_plan_credits(plan_name) if plan_name.present?
     plan_credits || { responses: 0, documents: 0 }
+  end
+
+  def in_trial?
+    account.custom_attributes['trial_started_at'].present?
   end
 
   def update_account_attributes(subscription, plan)
