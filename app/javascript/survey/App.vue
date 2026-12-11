@@ -25,5 +25,6 @@ watch(
 </template>
 
 <style lang="scss">
+@config '../../../tailwind.widget.config.js';
 @import './assets/scss/woot.scss';
 </style>
