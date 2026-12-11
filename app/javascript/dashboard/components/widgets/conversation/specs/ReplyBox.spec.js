@@ -4,6 +4,7 @@ import { nextTick } from 'vue';
 import { createStore } from 'vuex';
 import ReplyBox from '../ReplyBox.vue';
 import WhatsappTemplates from '../WhatsappTemplates/Modal.vue';
+import ConfirmationModal from 'dashboard/components/widgets/modal/ConfirmationModal.vue';
 import { emitter } from 'shared/helpers/mitt';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import { appendSignature } from 'dashboard/helper/editorHelper';
@@ -46,6 +47,7 @@ const buildStore = ({
   uiSettings = {},
   signature = '',
   lastEmail = null,
+  actions = {},
 }) =>
   createStore({
     state: {
@@ -68,6 +70,7 @@ const buildStore = ({
       'draftMessages/setReplyEditorMode': ({ commit }, { mode }) =>
         commit('setReplyEditorMode', mode),
       'draftMessages/set': ({ commit }, payload) => commit('setDraft', payload),
+      ...actions,
     },
     getters: {
       getSelectedChat: s => s.chat,
@@ -104,6 +107,7 @@ const mountWith = ({
   uiSettings,
   signature,
   lastEmail,
+  actions,
 }) => {
   const store = buildStore({
     inbox,
@@ -115,6 +119,7 @@ const mountWith = ({
     uiSettings,
     signature,
     lastEmail,
+    actions,
   });
   const wrapper = shallowMount(ReplyBox, {
     global: {
@@ -122,7 +127,7 @@ const mountWith = ({
       mocks: { $t: key => key },
       // The bottom panel sits inside a <Transition>, which shallowMount stubs
       // without rendering its children.
-      stubs: { transition: false },
+      stubs: { transition: false, 'woot-confirm-modal': ConfirmationModal },
     },
   });
   return { wrapper, store };
@@ -483,6 +488,55 @@ describe('ReplyBox', () => {
       pressEnter({});
       expect(onSendReply).toHaveBeenCalledTimes(1);
 
+      wrapper.unmount();
+    });
+  });
+
+  describe('sending a reply', () => {
+    it('reports one reply when the channel splits it into several messages', async () => {
+      const sent = vi.fn();
+      emitter.on(BUS_EVENTS.MESSAGE_SENT, sent);
+      const createPendingMessageAndSend = vi
+        .fn()
+        .mockResolvedValueOnce()
+        .mockRejectedValueOnce(new Error('Network Error'));
+      const { wrapper } = mountWith({
+        inbox: { channel_type: 'Channel::Instagram' },
+        actions: {
+          createPendingMessageAndSend,
+          'draftMessages/delete': () => {},
+        },
+      });
+      await flushPromises();
+      wrapper.vm.message = 'Here is the invoice';
+      wrapper.vm.attachedFiles = [{ resource: { file: {} } }];
+
+      const reply = bottomPanel(wrapper).onSend();
+      await expect(reply).rejects.toThrow('Network Error');
+
+      expect(createPendingMessageAndSend).toHaveBeenCalledTimes(2);
+      expect(sent).toHaveBeenCalledTimes(1);
+      await expect(sent.mock.calls[0][0]).rejects.toThrow('Network Error');
+      emitter.off(BUS_EVENTS.MESSAGE_SENT, sent);
+      wrapper.unmount();
+    });
+
+    it('sends nothing when the agent switches conversation while confirming undefined variables', async () => {
+      const createPendingMessageAndSend = vi.fn();
+      const { wrapper, store } = mountWith({
+        inbox: { channel_type: 'Channel::WebWidget' },
+        drafts: { 'draft-2-REPLY': 'Reply for the second customer' },
+        actions: { createPendingMessageAndSend },
+      });
+      await flushPromises();
+      wrapper.vm.message = 'Hi {{contact.nickname}}';
+
+      const sending = bottomPanel(wrapper).onSend();
+      await nextTick();
+      store.commit('selectChat', { ...REPLIABLE, id: 2 });
+
+      expect(await sending).toBeNull();
+      expect(createPendingMessageAndSend).not.toHaveBeenCalled();
       wrapper.unmount();
     });
   });
