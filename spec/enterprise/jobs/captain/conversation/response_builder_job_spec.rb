@@ -418,7 +418,7 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
         it 'hands off instead of sending a reply that promises a person' do
           allow(Captain::Conversation::TransferPromiseCheck).to receive(:mode).and_return('handoff')
           expect(Captain::ConversationEvents).to receive(:handed_off)
-            .with(conversation: conversation, assistant: assistant, source: 'transfer_promise', reason_category: :tool_failure, at: kind_of(Time))
+            .with(conversation: conversation, assistant: assistant, source: 'transfer_promise', reason_category: nil, at: kind_of(Time))
 
           described_class.perform_now(conversation, assistant)
 

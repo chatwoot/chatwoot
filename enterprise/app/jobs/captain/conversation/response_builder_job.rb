@@ -109,7 +109,8 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob
     return if newer_customer_message_arrived?
 
     process_failure_handoff
-    record_v2_failure_handoff(source: Captain::ConversationEvents::Sources::TRANSFER_PROMISE)
+    # No reason category: the check knows a person was promised, not why, and this is not a tool failure.
+    record_v2_failure_handoff(source: Captain::ConversationEvents::Sources::TRANSFER_PROMISE, reason_category: nil)
     capture_assistant_session(result_message: @handoff_message, credits_consumed: 0.0)
   end
 

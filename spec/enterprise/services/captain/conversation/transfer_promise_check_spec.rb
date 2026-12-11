@@ -49,6 +49,15 @@ RSpec.describe Captain::Conversation::TransferPromiseCheck do
     expect(exception_tracker).to have_received(:capture_exception)
   end
 
+  it 'returns false and reports the error when Jev returns a body that is not JSON' do
+    stub_request(:post, 'https://openrouter.ai/api/v1/systemone').to_return(status: 200, body: '<html></html>')
+    exception_tracker = instance_double(ChatwootExceptionTracker, capture_exception: true)
+    allow(ChatwootExceptionTracker).to receive(:new).and_return(exception_tracker)
+
+    expect(check.promised?).to be(false)
+    expect(exception_tracker).to have_received(:capture_exception)
+  end
+
   it 'returns false when the account has used its Jev quota' do
     allow(ConversationMonitors::Usage).to receive(:new).and_raise(CustomExceptions::JevQuotaError.new('budget_limit', retry_after: 60))
 

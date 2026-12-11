@@ -42,8 +42,8 @@ class Captain::Conversation::TransferPromiseCheck
   rescue CustomExceptions::JevQuotaError => e
     Rails.logger.warn("[CAPTAIN][TransferPromiseCheck] Skipped for account=#{conversation.account_id}: #{e.message}")
     false
-  rescue Captain::JevClient::HTTPError, Faraday::Error, ArgumentError, TypeError => e
-    # ArgumentError and TypeError mean Jev returned no number.
+  rescue Captain::JevClient::HTTPError, Faraday::Error, JSON::ParserError, ArgumentError, TypeError => e
+    # JSON::ParserError means Jev returned a body that is not JSON; ArgumentError and TypeError mean it returned no number.
     ChatwootExceptionTracker.new(e, account: conversation.account).capture_exception
     false
   end
