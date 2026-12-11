@@ -117,6 +117,7 @@
   "CSAT": {
     "TITLE": "Αξιολογήστε τη συνομιλία σας",
     "SUBMITTED_TITLE": "Ευχαριστούμε για την υποβολή της αξιολόγησης",
+    "EXPIRED_TITLE": "This survey has expired and is no longer accepting ratings",
     "PLACEHOLDER": "Πείτε μας περισσότερα..."
   },
   "EMAIL_TRANSCRIPT": {

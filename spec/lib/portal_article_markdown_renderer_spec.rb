@@ -63,6 +63,29 @@ describe PortalArticleMarkdownRenderer do
       renderer.render(doc)
     end
 
+    context 'with a regular link' do
+      it 'renders a followed link by default' do
+        expect(render_markdown_link('https://example.com/page')).to include('<a href="https://example.com/page">link</a>')
+      end
+
+      it 'adds nofollow ugc to links outside followed_hosts' do
+        renderer = described_class.new(followed_hosts: ['help.example.com'])
+        markdown = '[a](/hc/portal/articles/1) [b](https://help.example.com/x) [c](https://other.test/z "Other")'
+        html = renderer.render(CommonMarker.render_doc(markdown, :DEFAULT))
+
+        expect(html).to include('<a href="/hc/portal/articles/1">a</a>')
+        expect(html).to include('<a href="https://help.example.com/x">b</a>')
+        expect(html).to include('<a href="https://other.test/z" rel="nofollow ugc" title="Other">c</a>')
+      end
+
+      it 'still sanitizes dangerous URLs when followed_hosts is given' do
+        renderer = described_class.new(followed_hosts: ['help.example.com'])
+        doc = CommonMarker.render_doc('[link](javascript:alert(1))', :DEFAULT)
+
+        expect(renderer.render(doc)).to include('<a href="">link</a>')
+      end
+    end
+
     context 'when link is a YouTube URL' do
       let(:youtube_url) { 'https://www.youtube.com/watch?v=VIDEO_ID' }
 
@@ -218,6 +241,20 @@ describe PortalArticleMarkdownRenderer do
       end
     end
 
+    context 'when link is a GitHub gist URL' do
+      it 'substitutes captured values literally' do
+        output = render_markdown_link('https://gist.github.com/user\0name/abc123')
+        expect(output).to include('<script src="https://gist.github.com/user\0name/abc123.js"></script>')
+        expect(output).not_to include('%{')
+      end
+
+      it 'does not expand placeholders found in captured values' do
+        placeholder = ['%{', 'gist_id', '}'].join
+        output = render_markdown_link("https://gist.github.com/#{placeholder}/abc123")
+        expect(output).to include("<script src=\"https://gist.github.com/#{placeholder}/abc123.js\"></script>")
+      end
+    end
+
     context 'when multiple links including Arcade are present' do
       it 'renders Arcade embed along with other content types' do
         markdown = "\n[arcade](https://app.arcade.software/share/ARCADE_ID)\n\n[youtube](https://www.youtube.com/watch?v=VIDEO_ID)\n"
@@ -351,6 +388,26 @@ describe PortalArticleMarkdownRenderer do
 
     it 'does not emit the marker comment into the rendered html' do
       expect(render_table("<!--cw-colwidths:120,200-->\n#{plain_table}")).not_to include('cw-colwidths')
+    end
+
+    context 'when a cell holds a list' do
+      it 'renders the list with its nesting and formatting' do
+        output = render_table("| Header |\n| --- |\n| List: <ul><li>Test 1</li><li>**Test 2** <ol><li>tt</li></ol></li></ul> |\n")
+        expect(output).to include('<td>List: <ul><li>Test 1</li><li><strong>Test 2</strong> <ol><li>tt</li></ol></li></ul></td>')
+      end
+
+      it 'omits any other tag and any attribute' do
+        output = render_table("| Header |\n| --- |\n| <script>alert(1)</script><ul onclick=\"x()\"><li class=\"y\">a</li></ul> |\n")
+        expect(output).not_to include('<script')
+        expect(output).not_to include('onclick')
+        expect(output).not_to include('class="y"')
+      end
+
+      it 'omits list tags outside a table cell' do
+        output = render_table('Text <ul><li>a</li></ul>')
+        expect(output).not_to include('<ul>')
+        expect(output).not_to include('<li>')
+      end
     end
   end
 

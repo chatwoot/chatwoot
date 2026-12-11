@@ -18,7 +18,7 @@ class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseServi
       messaging_product: 'whatsapp',
       recipient_type: 'individual', # Only individual messages supported (not group messages)
       # BSUID -> `recipient`; phone number -> `to` (see recipient_params in the base provider).
-      **recipient_params(phone_number),
+      **recipient_params(phone_number), **messaging_account_params,
       type: 'template',
       template: template_body
     }
@@ -33,32 +33,7 @@ class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseServi
   end
 
   def sync_templates
-    # ensuring that channels with wrong provider config wouldn't keep trying to sync templates
-    whatsapp_channel.mark_message_templates_updated
-    return if (templates = fetch_whatsapp_templates).blank?
-
-    # update_columns skips touch, so bump the cache key ourselves; only if templates changed
-    whatsapp_channel.account.update_cache_key('inbox') if templates != whatsapp_channel.message_templates
-    # rubocop:disable Rails/SkipsModelValidations
-    whatsapp_channel.update_columns(message_templates: templates, message_templates_last_updated: Time.current)
-    # rubocop:enable Rails/SkipsModelValidations
-  end
-
-  def fetch_whatsapp_templates(after: nil)
-    options = { headers: { 'Authorization' => "Bearer #{whatsapp_channel.template_access_token}" } }
-    options[:query] = { after: after } if after.present?
-    response = HTTParty.get("#{business_account_path}/message_templates", options)
-    unless response.success?
-      Rails.logger.warn "[WHATSAPP] Template sync failed for account #{whatsapp_channel.account_id} " \
-                        "inbox #{whatsapp_channel.inbox&.id}: #{response.code} #{error_message(response)}"
-      return []
-    end
-
-    next_cursor = response.dig('paging', 'cursors', 'after')
-
-    return response['data'] + fetch_whatsapp_templates(after: next_cursor) if next_cursor.present?
-
-    response['data']
+    Whatsapp::CloudTemplateSyncService.new(whatsapp_channel).perform
   end
 
   def validate_provider_config?
@@ -132,7 +107,7 @@ class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseServi
       body: {
         messaging_product: 'whatsapp',
         context: whatsapp_reply_context(message),
-        **recipient_params(phone_number),
+        **recipient_params(phone_number), **messaging_account_params,
         text: { body: message.outgoing_content },
         type: 'text'
       }.to_json
@@ -152,7 +127,7 @@ class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseServi
       body: {
         :messaging_product => 'whatsapp',
         :context => whatsapp_reply_context(message),
-        **recipient_params(phone_number),
+        **recipient_params(phone_number), **messaging_account_params,
         'type' => type,
         type.to_s => type_content
       }.to_json
@@ -248,7 +223,7 @@ class Whatsapp::Providers::WhatsappCloudService < Whatsapp::Providers::BaseServi
       headers: api_headers,
       body: {
         messaging_product: 'whatsapp',
-        **recipient_params(phone_number),
+        **recipient_params(phone_number), **messaging_account_params,
         interactive: payload,
         type: 'interactive'
       }.to_json

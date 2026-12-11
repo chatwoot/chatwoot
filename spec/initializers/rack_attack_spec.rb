@@ -47,6 +47,27 @@ describe 'Rack::Attack auth throttles' do
     it 'skips JSON verification submissions carrying mfa_token' do
       expect(throttle_key('login/ip', json_env({ mfa_token: 'tok', otp_code: '123456' }))).to be_nil
     end
+
+    it 'keys on the client ip behind a proxy, not a client-supplied Forwarded header' do
+      env = form_env({ 'email' => 'a@example.com', 'password' => 'x' })
+      env.merge!('REMOTE_ADDR' => '10.0.0.1', 'HTTP_X_FORWARDED_FOR' => ip, 'HTTP_FORWARDED' => 'for=198.51.100.9')
+      expect(throttle_key('login/ip', env)).to eq(ip)
+    end
+
+    it 'keys on a public peer address, not a client-supplied X-Forwarded-For' do
+      env = form_env({ 'email' => 'a@example.com', 'password' => 'x' })
+      env['HTTP_X_FORWARDED_FOR'] = '198.51.100.9'
+      env['action_dispatch.remote_ip'] = '198.51.100.9'
+      expect(throttle_key('login/ip', env)).to eq(ip)
+    end
+  end
+
+  describe 'api/v1/widget/conversations' do
+    it 'keys on the client ip behind a proxy, not a client-supplied Forwarded header' do
+      env = form_env({ 'website_token' => 'widget-token' }, '/api/v1/widget/conversations')
+      env.merge!('REMOTE_ADDR' => '10.0.0.1', 'HTTP_X_FORWARDED_FOR' => ip, 'HTTP_FORWARDED' => 'for=198.51.100.9')
+      expect(throttle_key('api/v1/widget/conversations', env)).to eq("#{ip}:widget-token")
+    end
   end
 
   describe 'login/email' do
@@ -69,8 +90,20 @@ describe 'Rack::Attack auth throttles' do
       expect(throttle_key('login/email', json_env({ otp_code: '123456' }))).to be_nil
     end
 
-    it 'skips a non-string email instead of raising a 500' do
-      expect(throttle_key('login/email', json_env({ email: ['a@b.com'], password: 'x' }))).to be_nil
+    it 'counts a non-string email under one shared key' do
+      expect(throttle_key('login/email', json_env({ email: ['a@b.com'], password: 'x' }))).to eq('non-string-email')
+    end
+
+    it 'keys by the email header when the body email is false, matching the controller' do
+      env = json_env({ email: false, password: 'x' })
+      env['HTTP_EMAIL'] = 'User@Example.com'
+      expect(throttle_key('login/email', env)).to eq('user@example.com')
+    end
+
+    it 'keys by the query string email when the body also sends one, matching the controller params' do
+      env = form_env({ 'email' => ['other@example.com'], 'password' => 'x' })
+      env['QUERY_STRING'] = 'email=User@Example.com'
+      expect(throttle_key('login/email', env)).to eq('user@example.com')
     end
 
     it 'skips malformed JSON bodies without raising' do
@@ -132,6 +165,11 @@ describe 'Rack::Attack auth throttles' do
       expect(throttle_key('super_admin_login/email', super_admin_env({ 'super_admin' => { 'otp_code' => '123456' } }))).to be_nil
     end
 
+    it 'counts a non-string super admin email under one shared key' do
+      env = super_admin_env({ 'super_admin' => { 'email' => ['admin@example.com'], 'password' => 'x' } })
+      expect(throttle_key('super_admin_login/email', env)).to eq('non-string-email')
+    end
+
     it 'skips a non-hash super_admin param' do
       expect(throttle_key('super_admin_login/email', super_admin_env({ 'super_admin' => 'email' }))).to be_nil
     end
@@ -151,9 +189,61 @@ describe 'Rack::Attack auth throttles' do
     end
   end
 
+  describe 'mfa_login/user' do
+    let(:user) { create(:user) }
+    let(:mfa_token) { Mfa::TokenService.new(user: user).generate_token }
+
+    it 'keys verification submissions by the user the token was issued to' do
+      expect(throttle_key('mfa_login/user', json_env({ mfa_token: mfa_token, otp_code: '123456' }))).to eq(user.id)
+    end
+
+    it 'shares one key across alternate encodings of the same token' do
+      padded_token = "#{mfa_token}=="
+      expect(Mfa::TokenService.new(token: padded_token).verify_token).to eq(user)
+
+      expect(throttle_key('mfa_login/user', form_env({ 'mfa_token' => padded_token, 'otp_code' => '123456' }))).to eq(user.id)
+    end
+
+    it 'skips tokens that do not verify' do
+      expect(throttle_key('mfa_login/user', json_env({ mfa_token: 'tok', otp_code: '123456' }))).to be_nil
+    end
+
+    it 'skips expired tokens' do
+      token = mfa_token
+      travel_to(Mfa::TokenService::MFA_TOKEN_EXPIRY.from_now + 1.minute) do
+        expect(throttle_key('mfa_login/user', json_env({ mfa_token: token, otp_code: '123456' }))).to be_nil
+      end
+    end
+
+    it 'keys by the query string token when the body also sends one, matching the controller params' do
+      env = form_env({ 'mfa_token' => 'body-token', 'otp_code' => '123456' })
+      env['QUERY_STRING'] = "mfa_token=#{mfa_token}"
+      expect(throttle_key('mfa_login/user', env)).to eq(user.id)
+    end
+
+    it 'keys by the query string token when the body sends an array' do
+      env = form_env({ 'mfa_token' => ['other-token'], 'otp_code' => '123456' })
+      env['QUERY_STRING'] = "mfa_token=#{mfa_token}"
+      expect(throttle_key('mfa_login/user', env)).to eq(user.id)
+    end
+
+    it 'skips tokens issued for a different purpose' do
+      setup_token = Mfa::SetupTokenService.new(user: user).generate_token
+      expect(throttle_key('mfa_login/user', json_env({ mfa_token: setup_token, otp_code: '123456' }))).to be_nil
+    end
+  end
+
   describe 'mfa_login/token' do
-    it 'keys JSON verification submissions by token' do
-      expect(throttle_key('mfa_login/token', json_env({ mfa_token: 'tok', otp_code: '123456' }))).to eq('tok')
+    let(:user) { create(:user) }
+
+    it 'keys other sign-in tokens by the raw token' do
+      setup_token = Mfa::SetupTokenService.new(user: user).generate_token
+      expect(throttle_key('mfa_login/token', json_env({ mfa_token: setup_token, otp_code: '123456' }))).to eq(setup_token)
+    end
+
+    it 'leaves MFA login tokens to the per-user throttle' do
+      mfa_token = Mfa::TokenService.new(user: user).generate_token
+      expect(throttle_key('mfa_login/token', json_env({ mfa_token: mfa_token, otp_code: '123456' }))).to be_nil
     end
   end
 

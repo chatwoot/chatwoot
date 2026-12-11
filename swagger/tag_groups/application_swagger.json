@@ -857,6 +857,53 @@
               }
             }
           },
+          "422": {
+            "description": "The request was not saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "description": "A file id that matches no upload, or a missing canned response field",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "example": "Invalid attachment"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "description": "A validation error, such as more than 15 files",
+                      "required": [
+                        "message",
+                        "attributes"
+                      ],
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "example": "Files cannot be more than 15"
+                        },
+                        "attributes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "example": [
+                            "files"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "403": {
             "description": "Access denied",
             "content": {
@@ -929,6 +976,53 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request was not saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "description": "A file id that matches no upload, or a missing canned response field",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "example": "Invalid attachment"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "description": "A validation error, such as more than 15 files",
+                      "required": [
+                        "message",
+                        "attributes"
+                      ],
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "example": "Files cannot be more than 15"
+                        },
+                        "attributes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "example": [
+                            "files"
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -1851,6 +1945,71 @@
         }
       }
     },
+    "/api/v1/accounts/{account_id}/contacts/export": {
+      "post": {
+        "tags": [
+          "Contacts"
+        ],
+        "operationId": "contactExport",
+        "summary": "Queue a contact export from Contacts",
+        "description": "The existing Contacts endpoint returns an empty success response. The export appears in the account export history.",
+        "security": [
+          {
+            "userBearerAuth": []
+          },
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/account_id"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/contact_export_options"
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "data_type"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The contact export was queued."
+          },
+          "401": {
+            "description": "Authentication or export permission required."
+          },
+          "422": {
+            "description": "Invalid contact export options."
+          },
+          "409": {
+            "description": "Both account export slots are occupied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_export_capacity_conflict"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/accounts/{account_id}/contacts/filter": {
       "post": {
         "tags": [
@@ -2135,11 +2294,12 @@
       ],
       "post": {
         "tags": [
-          "Contacts"
+          "Contacts",
+          "Conversations"
         ],
         "operationId": "contactExportCreate",
-        "summary": "Create Contact Export",
-        "description": "Create a tracked CSV export of contacts and queue it for background processing.\nRequires an administrator or a user with the `contact_manage` permission.\n\nSend export options only in the JSON request body. Query-string parameters are\nignored: they neither supply options nor override body values. An empty body\nuses the default columns and exports all resolved contacts in the account.\nUnknown body options and invalid option values return 422 without creating\nan export or queuing a job.\n",
+        "summary": "Create a data export",
+        "description": "Queue a private file. Contacts accept the existing flat body or defaults. Conversation exports require an administrator with Reports enabled.",
         "security": [
           {
             "userBearerAuth": []
@@ -2153,220 +2313,159 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "column_names": {
-                    "type": "array",
-                    "description": "Contact column names to export. Omitted or empty uses the default columns.",
-                    "items": {
-                      "type": "string"
-                    },
-                    "default": [
-                      "id",
-                      "name",
-                      "email",
-                      "phone_number",
-                      "labels"
-                    ]
-                  },
-                  "payload": {
-                    "type": "array",
-                    "description": "Contact filters, using the same format as POST /contacts/filter. A non-empty payload takes precedence over label.",
-                    "items": {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "required": [
-                        "attribute_key",
-                        "filter_operator",
-                        "values"
-                      ],
-                      "properties": {
-                        "attribute_key": {
-                          "type": "string"
-                        },
-                        "attribute_model": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "filter_operator": {
-                          "type": "string"
-                        },
-                        "query_operator": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "custom_attribute_type": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "values": {
-                          "type": "array",
-                          "description": "Values must match the selected attribute and operator; text attributes require strings.",
-                          "items": {
-                            "type": [
-                              "string",
-                              "number",
-                              "boolean"
-                            ]
-                          }
-                        },
-                        "timezone": {
-                          "type": "string",
-                          "description": "IANA timezone for date filters. Omit to use UTC."
-                        }
-                      }
-                    }
-                  },
-                  "label": {
-                    "type": "string",
-                    "description": "An existing account label to select contacts when payload is absent or empty. Empty selects all resolved contacts."
-                  },
-                  "scope_name": {
-                    "type": "string",
-                    "description": "Display name for the selection. Does not filter contacts."
-                  }
-                }
-              },
-              "example": {
-                "column_names": [
-                  "name",
-                  "email",
-                  "phone_number"
-                ],
-                "payload": [
+                "oneOf": [
                   {
-                    "attribute_key": "email",
-                    "filter_operator": "contains",
-                    "values": [
-                      "example.com"
-                    ],
-                    "query_operator": null
+                    "$ref": "#/components/schemas/contact_export_options"
+                  },
+                  {
+                    "$ref": "#/components/schemas/conversation_export_options"
                   }
-                ],
-                "scope_name": "Example customers"
+                ]
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Export created and queued. The CSV becomes downloadable after processing completes.",
+            "description": "Export entry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_export"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication or export permission required."
+          },
+          "422": {
+            "description": "Invalid export options."
+          },
+          "409": {
+            "description": "Both account export slots are occupied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_export_capacity_conflict"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Contacts",
+          "Conversations"
+        ],
+        "operationId": "dataExportList",
+        "summary": "List data exports",
+        "description": "List authorized entries. The active filter also reports account-wide capacity across both types.",
+        "security": [
+          {
+            "userBearerAuth": []
+          },
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active"
+              ]
+            }
+          },
+          {
+            "name": "before_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of export entries, newest ID first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_export_page"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication or export permission required."
+          },
+          "422": {
+            "description": "Invalid export options."
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/data_exports/preview": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Contacts",
+          "Conversations"
+        ],
+        "operationId": "conversationExportPreview",
+        "summary": "Preview conversation export",
+        "description": "Read up to five matching conversations with the chosen columns. Full message history affects the file format.",
+        "security": [
+          {
+            "userBearerAuth": []
+          },
+          {
+            "userApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/conversation_export_options"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Up to five matches in descending conversation ID order, as in the export file.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "required": [
-                    "id",
-                    "name",
-                    "data_type",
-                    "status",
-                    "export_options",
-                    "processed_records",
-                    "downloadable"
+                    "rows",
+                    "file_format"
                   ],
                   "properties": {
-                    "id": {
-                      "type": "integer"
-                    },
-                    "name": {
-                      "type": "string",
-                      "example": "Contacts - 2026-11-09"
-                    },
-                    "data_type": {
-                      "type": "string",
+                    "file_format": {
                       "enum": [
-                        "contacts"
+                        "csv",
+                        "zip"
                       ]
                     },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "pending",
-                        "processing",
-                        "completed",
-                        "failed"
-                      ]
-                    },
-                    "export_options": {
-                      "type": "object",
-                      "description": "Validated body options with default columns filled in and duplicate columns removed."
-                    },
-                    "processed_records": {
-                      "type": "integer"
-                    },
-                    "total_records": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    },
-                    "error_message": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "initiated_by": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "properties": {
-                        "id": {
-                          "type": "integer"
-                        },
-                        "name": {
-                          "type": "string"
-                        },
-                        "email": {
-                          "type": "string"
-                        }
+                    "rows": {
+                      "type": "array",
+                      "maxItems": 5,
+                      "items": {
+                        "type": "object"
                       }
-                    },
-                    "created_at": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "updated_at": {
-                      "type": "string",
-                      "format": "date-time"
-                    },
-                    "started_at": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "format": "date-time"
-                    },
-                    "completed_at": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "format": "date-time"
-                    },
-                    "artifacts_expired_at": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "format": "date-time"
-                    },
-                    "stalled": {
-                      "type": "boolean"
-                    },
-                    "downloadable": {
-                      "type": "boolean"
-                    },
-                    "can_rerun": {
-                      "type": "boolean"
                     }
                   }
                 }
@@ -2374,26 +2473,260 @@
             }
           },
           "401": {
-            "description": "Authentication required or insufficient permission to export contacts."
+            "description": "Authentication or export permission required."
           },
           "422": {
-            "description": "Invalid export options. No export is created or queued.",
+            "description": "Invalid export options."
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/data_exports/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Contacts",
+          "Conversations"
+        ],
+        "operationId": "dataExportShow",
+        "summary": "View a data export",
+        "description": "Retrieve status, record counts, download availability and expiry.",
+        "security": [
+          {
+            "userBearerAuth": []
+          },
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Export entry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_export"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication or export permission required."
+          },
+          "404": {
+            "description": "Export unavailable in this account."
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/data_exports/{id}/retry": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Contacts",
+          "Conversations"
+        ],
+        "operationId": "dataExportRetry",
+        "summary": "Retry a failed or stalled export",
+        "description": "Re-evaluate the saved criteria on a new attempt of the same entry.",
+        "security": [
+          {
+            "userBearerAuth": []
+          },
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Export entry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_export"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication or export permission required."
+          },
+          "404": {
+            "description": "Export unavailable in this account."
+          },
+          "409": {
+            "description": "The account is at capacity or this export cannot be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/data_export_capacity_conflict"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "code"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "export_retry_unavailable"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/data_exports/{id}/rerun": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Contacts"
+        ],
+        "operationId": "dataExportRerun",
+        "summary": "Run a previous contact export again",
+        "deprecated": true,
+        "description": "Creates a new contact export using the saved selection. Migrate to POST /api/v1/accounts/{account_id}/data_exports with the previous entry's export_options.",
+        "security": [
+          {
+            "userBearerAuth": []
+          },
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Newly created export.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_export"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Contact export permission required."
+          },
+          "404": {
+            "description": "Export unavailable in this account."
+          },
+          "409": {
+            "description": "Both account export slots are occupied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/data_export_capacity_conflict"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The export is still running or its selection is invalid."
+          }
+        }
+      }
+    },
+    "/api/v1/accounts/{account_id}/data_exports/{id}/download": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Contacts",
+          "Conversations"
+        ],
+        "operationId": "dataExportDownload",
+        "summary": "Download an export",
+        "description": "Get a private attachment URL valid for at most five minutes and capped at file expiry.",
+        "security": [
+          {
+            "userBearerAuth": []
+          },
+          {
+            "userApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authorized download.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "required": [
-                    "message"
+                    "download_url"
                   ],
                   "properties": {
-                    "message": {
+                    "download_url": {
                       "type": "string",
-                      "example": "Unsupported export options: unexpected."
+                      "format": "uri"
                     }
                   }
                 }
               }
             }
+          },
+          "401": {
+            "description": "Authentication or export permission required."
+          },
+          "404": {
+            "description": "Export unavailable in this account."
           }
         }
       }
@@ -8384,6 +8717,72 @@
         }
       }
     },
+    "/api/v2/accounts/{account_id}/reports/conversations_summary": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/account_id"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "operationId": "downloadConversationSummary",
+        "summary": "Download aggregate conversation metrics as CSV",
+        "deprecated": true,
+        "description": "Use GET /api/v2/accounts/{account_id}/reports/summary with type=account for the aggregate metrics in JSON.",
+        "security": [
+          {
+            "userBearerAuth": []
+          },
+          {
+            "userApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "since",
+            "required": true,
+            "description": "Start of the reporting period in Unix seconds.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "until",
+            "required": true,
+            "description": "End of the reporting period in Unix seconds.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "business_hours",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV attachment with one account summary row for the period.",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication or reports permission required."
+          }
+        }
+      }
+    },
     "/api/v2/accounts/{account_id}/reports/conversations": {
       "parameters": [
         {
@@ -9359,6 +9758,15 @@
       },
       "canned_response": {
         "type": "object",
+        "required": [
+          "id",
+          "account_id",
+          "short_code",
+          "content",
+          "created_at",
+          "updated_at",
+          "files"
+        ],
         "properties": {
           "id": {
             "type": "integer",
@@ -9383,6 +9791,42 @@
           "updated_at": {
             "type": "string",
             "description": "The date and time when the canned response was updated"
+          },
+          "files": {
+            "type": "array",
+            "description": "Files attached to the canned response",
+            "items": {
+              "type": "object",
+              "required": [
+                "signed_id",
+                "filename",
+                "content_type",
+                "byte_size",
+                "file_url"
+              ],
+              "properties": {
+                "signed_id": {
+                  "type": "string",
+                  "description": "Signed id of the file"
+                },
+                "filename": {
+                  "type": "string",
+                  "description": "Name of the file"
+                },
+                "content_type": {
+                  "type": "string",
+                  "description": "MIME type of the file"
+                },
+                "byte_size": {
+                  "type": "integer",
+                  "description": "Size of the file in bytes"
+                },
+                "file_url": {
+                  "type": "string",
+                  "description": "URL to access the file"
+                }
+              }
+            }
           }
         }
       },
@@ -12115,6 +12559,14 @@
             "type": "string",
             "description": "Short Code for quick access of the canned response",
             "example": "welcome"
+          },
+          "files": {
+            "type": "array",
+            "description": "Signed ids of the uploaded files to attach, up to 15. The list replaces the files already attached; send an empty list to remove them all, or leave it out to keep them.",
+            "maxItems": 15,
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -14463,6 +14915,13 @@
                     "hmac_verified": {
                       "type": "boolean",
                       "description": "Whether the hmac is verified"
+                    },
+                    "participant_ids": {
+                      "type": "array",
+                      "description": "IDs of the users participating in the conversation",
+                      "items": {
+                        "type": "number"
+                      }
                     }
                   }
                 }
@@ -14606,6 +15065,13 @@
                             "hmac_verified": {
                               "type": "boolean",
                               "description": "Whether the hmac is verified"
+                            },
+                            "participant_ids": {
+                              "type": "array",
+                              "description": "IDs of the users participating in the conversation",
+                              "items": {
+                                "type": "number"
+                              }
                             }
                           }
                         }
@@ -14705,6 +15171,13 @@
                   "hmac_verified": {
                     "type": "boolean",
                     "description": "Whether the hmac is verified"
+                  },
+                  "participant_ids": {
+                    "type": "array",
+                    "description": "IDs of the users participating in the conversation",
+                    "items": {
+                      "type": "number"
+                    }
                   }
                 }
               }
@@ -15973,6 +16446,13 @@
                         "hmac_verified": {
                           "type": "boolean",
                           "description": "Whether the hmac is verified"
+                        },
+                        "participant_ids": {
+                          "type": "array",
+                          "description": "IDs of the users participating in the conversation",
+                          "items": {
+                            "type": "number"
+                          }
                         }
                       }
                     }
@@ -16430,6 +16910,445 @@
             }
           }
         }
+      },
+      "data_export": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "data_type",
+          "status",
+          "export_options",
+          "processed_records",
+          "downloadable"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "example": "Conversations - 2026-11-09"
+          },
+          "data_type": {
+            "type": "string",
+            "enum": [
+              "contacts",
+              "conversations"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "processing",
+              "completed",
+              "failed"
+            ]
+          },
+          "export_options": {
+            "type": "object",
+            "description": "Validated body options with default columns filled in and duplicate columns removed."
+          },
+          "processed_records": {
+            "type": "integer"
+          },
+          "total_records": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "error_message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "initiated_by": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "artifacts_expired_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "stalled": {
+            "type": "boolean"
+          },
+          "downloadable": {
+            "type": "boolean"
+          },
+          "can_rerun": {
+            "type": "boolean",
+            "deprecated": true,
+            "description": "Whether the legacy contact rerun endpoint can start a new export from this entry."
+          },
+          "file_format": {
+            "type": "string",
+            "enum": [
+              "csv",
+              "zip"
+            ]
+          },
+          "can_retry": {
+            "type": "boolean"
+          },
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "contact_export_options": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data_type": {
+            "type": "string",
+            "enum": [
+              "contacts"
+            ]
+          },
+          "column_names": {
+            "type": "array",
+            "description": "Contact column names to export. Omitted or empty uses the default columns.",
+            "items": {
+              "type": "string"
+            },
+            "default": [
+              "id",
+              "name",
+              "email",
+              "phone_number",
+              "labels"
+            ]
+          },
+          "payload": {
+            "type": "array",
+            "description": "Contact filters, using the same format as POST /contacts/filter. A non-empty payload takes precedence over label.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "attribute_key",
+                "filter_operator",
+                "values"
+              ],
+              "properties": {
+                "attribute_key": {
+                  "type": "string"
+                },
+                "attribute_model": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "filter_operator": {
+                  "type": "string"
+                },
+                "query_operator": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "custom_attribute_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "values": {
+                  "type": "array",
+                  "description": "Values must match the selected attribute and operator; text attributes require strings.",
+                  "items": {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean"
+                    ]
+                  }
+                },
+                "timezone": {
+                  "type": "string",
+                  "description": "IANA timezone for date filters. Omit to use UTC."
+                }
+              }
+            }
+          },
+          "label": {
+            "type": "string",
+            "description": "An existing account label to select contacts when payload is absent or empty. Empty selects all resolved contacts."
+          },
+          "scope_name": {
+            "type": "string",
+            "description": "Display name for the selection. Does not filter contacts."
+          }
+        }
+      },
+      "conversation_export_options": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "data_type"
+        ],
+        "properties": {
+          "data_type": {
+            "type": "string",
+            "enum": [
+              "conversations"
+            ]
+          },
+          "columns": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "Ordered columns. The first must be conversation_display_id. Captain and SLA fields require the corresponding account feature.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "conversation_display_id",
+                "created_at",
+                "last_activity_at",
+                "last_resolved_at",
+                "inbox_name",
+                "team_name",
+                "assignee_name",
+                "contact_name",
+                "status",
+                "priority",
+                "labels",
+                "contact_id",
+                "channel",
+                "contact_phone_number",
+                "contact_email",
+                "contact_country",
+                "first_reply_at",
+                "first_response_time_seconds",
+                "resolution_time_seconds",
+                "avg_next_response_time_seconds",
+                "last_captain_handoff_at",
+                "sla_policy_name",
+                "sla_status"
+              ]
+            }
+          },
+          "include_message_history": {
+            "type": "boolean",
+            "default": false
+          },
+          "filters": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Combine fields with AND, choices inside a field with OR. Use none for an unset optional choice. Creation date bounds are UTC.",
+            "properties": {
+              "created_at": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": false,
+                "properties": {
+                  "gte": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  },
+                  "lt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  }
+                }
+              },
+              "inbox_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "assignee_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "none"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "team_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "none"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "label_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "none"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "statuses": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "resolved",
+                    "pending",
+                    "snoozed"
+                  ]
+                }
+              },
+              "priorities": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "urgent",
+                    "high",
+                    "medium",
+                    "low",
+                    "none"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "data_export_page": {
+        "type": "object",
+        "required": [
+          "payload",
+          "has_more"
+        ],
+        "properties": {
+          "payload": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/data_export"
+            }
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "capacity": {
+            "type": "object",
+            "required": [
+              "limit",
+              "in_use"
+            ],
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "in_use": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "data_export_capacity_conflict": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/data_export_page"
+          },
+          {
+            "type": "object",
+            "required": [
+              "code",
+              "capacity"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "export_limit_reached"
+                ]
+              }
+            }
+          }
+        ]
       }
     },
     "parameters": {
