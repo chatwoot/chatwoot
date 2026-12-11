@@ -1,0 +1,10 @@
+type: object
+properties:
+  error:
+    type: string
+    description: A message for people. It can change or be translated.
+  error_code:
+    type: string
+    enum:
+      - invalid_identity_token
+    description: A stable code for clients to match on. `invalid_identity_token` means the token is missing, is not valid, or has expired. Sign a fresh token and retry.

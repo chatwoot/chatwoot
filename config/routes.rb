@@ -713,6 +713,10 @@ Rails.application.routes.draw do
         resources :inboxes do
           scope module: :inboxes do
             resources :contacts, only: [:create, :show, :update] do
+              collection do
+                post :identify, to: 'contacts/identities#create'
+              end
+
               resources :conversations, only: [:index, :create, :show] do
                 member do
                   post :toggle_status
