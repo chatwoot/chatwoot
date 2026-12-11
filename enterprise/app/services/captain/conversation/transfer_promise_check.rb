@@ -1,4 +1,4 @@
-# Asks Jev whether a Captain reply that has not been sent yet tells the customer that a human agent is taking over now.
+# Asks Jev whether a Captain reply that has not been sent yet tells the customer that a human agent is taking over or will reply.
 # The question and its criteria were validated on production replies, so change them only with a new evaluation.
 class Captain::Conversation::TransferPromiseCheck
   FEATURE = 'captain_transfer_promise_check'.freeze
@@ -11,11 +11,13 @@ class Captain::Conversation::TransferPromiseCheck
   CHARACTER_LIMIT = 2000
   QUESTION = {
     type: 'noul',
-    instructions: 'Does `reply` tell the customer that this conversation is being handed to a human agent now? ' \
+    instructions: 'Does `reply` tell the customer that a human agent is taking over or will reply in this conversation? ' \
                   '`conversation.messages` is the conversation before the reply, ending with the customer\'s latest message.',
     criteria: {
       'true' => 'The reply states, without any condition, that the customer is being transferred, connected, or handed over, ' \
-                'or is about to be, to a human agent or team who will continue this conversation.',
+                'or is about to be, to a human agent or team who will continue this conversation; or that a person or teammate ' \
+                'will join, reply, or confirm something in this conversation, now or later. A reply that is only such a statement ' \
+                'counts, even when it does not name a person.',
       'false' => 'The reply only offers a human agent or asks whether the customer wants one; says it will hand over only if ' \
                  'something happens later or after the customer sends more information; tells the customer to contact a person or ' \
                  'team somewhere else; describes what another team, provider, or process will do; says it forwarded or will forward ' \
