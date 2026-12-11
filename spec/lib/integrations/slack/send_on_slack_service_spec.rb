@@ -34,12 +34,13 @@ describe Integrations::Slack::SendOnSlackService do
 
   describe '#perform' do
     context 'without identifier' do
-      it 'updates slack thread id in conversation' do
+      it 'warns about customer replies and saves the new Slack thread id' do
         inbox = conversation.inbox
+        warning = '*With Two-way sync, replies in this thread go to the customer.* Start your reply with `note:` to save a private note in Chatwoot.'
 
         expect(slack_client).to receive(:chat_postMessage).with(
           channel: hook.reference_id,
-          text: "\n*Inbox:* #{inbox.name} (#{inbox.inbox_type})\n#{conversation_link}\n\n#{message.content}",
+          text: "\n*Inbox:* #{inbox.name} (#{inbox.inbox_type})\n#{conversation_link}\n\n#{warning}\n\n#{message.content}",
           username: "#{message.sender.name} (Contact)",
           thread_ts: nil,
           icon_url: anything,
@@ -49,6 +50,15 @@ describe Integrations::Slack::SendOnSlackService do
         builder.perform
 
         expect(conversation.reload.identifier).to eq '12345.6789'
+      end
+
+      it 'omits the customer reply warning in Alerts only mode' do
+        hook.update!(settings: hook.settings.merge('message_mode' => 'alert'))
+        inbox = conversation.inbox
+        expected_text = "\n*Inbox:* #{inbox.name} (#{inbox.inbox_type})\n#{conversation_link}\n\n#{message.content}"
+        expect(slack_client).to receive(:chat_postMessage).with(hash_including(text: expected_text, thread_ts: nil)).and_return(slack_message)
+
+        builder.perform
       end
 
       context 'with subject line in email' do
@@ -62,11 +72,12 @@ describe Integrations::Slack::SendOnSlackService do
 
         it 'creates slack message with subject line' do
           inbox = conversation.inbox
+          warning = I18n.t('integration_apps.slack.thread_reply_warning')
 
           expect(slack_client).to receive(:chat_postMessage).with(
             channel: hook.reference_id,
             text: "\n*Inbox:* #{inbox.name} (#{inbox.inbox_type})\n#{conversation_link}\n" \
-                  "*Subject:* Sample subject line\n\n\n#{message.content}",
+                  "\n#{warning}\n*Subject:* Sample subject line\n\n\n#{message.content}",
             username: "#{message.sender.name} (Contact)",
             thread_ts: nil,
             icon_url: anything,
@@ -446,12 +457,13 @@ describe Integrations::Slack::SendOnSlackService do
     context 'when message contains mentions' do
       it 'sends formatted message to slack along with inbox name when identifier not present' do
         inbox = conversation.inbox
+        warning = I18n.t('integration_apps.slack.thread_reply_warning')
         message.update!(content: "Hi [@#{contact.name}](mention://user/#{contact.id}/#{contact.name}), welcome to Chatwoot!")
         formatted_message_text = message.content.gsub(RegexHelper::MENTION_REGEX, '\1')
 
         expect(slack_client).to receive(:chat_postMessage).with(
           channel: hook.reference_id,
-          text: "\n*Inbox:* #{inbox.name} (#{inbox.inbox_type})\n#{conversation_link}\n\n#{formatted_message_text}",
+          text: "\n*Inbox:* #{inbox.name} (#{inbox.inbox_type})\n#{conversation_link}\n\n#{warning}\n\n#{formatted_message_text}",
           username: "#{message.sender.name} (Contact)",
           thread_ts: nil,
           icon_url: anything,

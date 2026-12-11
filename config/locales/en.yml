@@ -545,6 +545,7 @@ en:
     slack:
       name: 'Slack'
       short_description: 'Receive notifications and respond to conversations directly in Slack.'
+      thread_reply_warning: '*With Two-way sync, replies in this thread go to the customer.* Start your reply with `note:` to save a private note in Chatwoot.'
       description: "Integrate Chatwoot with Slack to keep your team in sync. This integration allows you to receive notifications for new conversations and respond to them directly within Slack's interface."
     webhooks:
       name: 'Webhooks'
