@@ -161,6 +161,25 @@ class Captain::Assistant < ApplicationRecord
     customer_visible_citation_urls(citation_document_ids)
   end
 
+  # Also read by Voice::Captain::AssistantConfig, so calls get the same prompt as chat
+  def prompt_context
+    {
+      name: name,
+      description: description,
+      product_name: config['product_name'] || 'this product',
+      citation_enabled: citations_enabled?,
+      scenarios: scenarios.enabled.map do |scenario|
+        {
+          title: scenario.title,
+          key: scenario.handoff_key,
+          description: scenario.description
+        }
+      end,
+      response_guidelines: response_guidelines || [],
+      guardrails: guardrails || []
+    }
+  end
+
   private
 
   def assistant_event_data
@@ -206,24 +225,6 @@ class Captain::Assistant < ApplicationRecord
       *custom_tools.enabled.map { |custom_tool| custom_tool.tool(self) },
       *mcp_agent_tools.tools
     ]
-  end
-
-  def prompt_context
-    {
-      name: name,
-      description: description,
-      product_name: config['product_name'] || 'this product',
-      citation_enabled: citations_enabled?,
-      scenarios: scenarios.enabled.map do |scenario|
-        {
-          title: scenario.title,
-          key: scenario.handoff_key,
-          description: scenario.description
-        }
-      end,
-      response_guidelines: response_guidelines || [],
-      guardrails: guardrails || []
-    }
   end
 
   def default_avatar_url
