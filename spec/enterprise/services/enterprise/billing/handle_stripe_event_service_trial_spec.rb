@@ -91,20 +91,25 @@ describe Enterprise::Billing::HandleStripeEventService do
   end
 
   describe 'when a trial event arrives after the subscription turned active' do
+    let(:trial_end) { 13.days.from_now.to_i }
+
     it 'tracks the conversion from the subscription as it is now' do
       allow(Stripe::Subscription).to receive(:retrieve)
         .with('sub_123', { stripe_version: '2024-06-20' })
         .and_return(Stripe::Subscription.construct_from(subscription_on(:business, status: 'active', period_end: next_period_end)))
+      trial_seats = subscription_on(:startups, status: 'trialing', period_end: trial_end).merge(quantity: 2)
       late_event = Stripe::Event.construct_from(
         type: 'customer.subscription.updated', api_version: '2024-06-20', created: account.created_at.to_i + 2.days.to_i,
-        data: { object: subscription_on(:business, status: 'trialing', period_end: trial_end), previous_attributes: { quantity: 2 } }
+        data: { object: trial_seats, previous_attributes: { quantity: 1 } }
       )
 
       described_class.new.perform(event: late_event)
 
       expect(account.reload.custom_attributes).not_to have_key('trial_started_at')
-      expect(Internal::Accounts::CloudPlanActivationConversionService).to have_received(:new)
-        .with(hash_including(previous_plan_name: 'Hacker', current_plan_name: 'Business')).once
+      expect(Internal::Accounts::CloudPlanActivationConversionService).to have_received(:new).with(
+        account: account, previous_plan_name: 'Hacker', current_plan_name: 'Business', activated_at: Time.zone.at(trial_end),
+        conversion_value: 195.0, currency_code: 'USD'
+      ).once
     end
   end
 

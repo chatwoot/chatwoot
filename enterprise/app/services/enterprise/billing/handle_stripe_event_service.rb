@@ -59,7 +59,9 @@ class Enterprise::Billing::HandleStripeEventService
       in_trial = account.custom_attributes['trial_started_at'].present?
       apply_subscription(plan)
       trial_converted = in_trial && account.custom_attributes['trial_started_at'].blank?
-      Enterprise::Billing::PlanActivationTrackingService.new(event: @event, account: account, trial_converted: trial_converted).perform
+      Enterprise::Billing::PlanActivationTrackingService.new(
+        event: @event, account: account, trial_converted: trial_converted, subscription: subscription
+      ).perform
     end
   end
 

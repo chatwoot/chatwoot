@@ -195,6 +195,17 @@ RSpec.describe 'Enterprise Billing APIs', type: :request do
         expect(response).to have_http_status(:unprocessable_entity)
       end
     end
+
+    it 'sets up billing with the trial that was waiting for the currency' do
+      account.update!(custom_attributes: { 'trial_pending' => true })
+
+      expect do
+        post "/enterprise/api/v1/accounts/#{account.id}/select_billing_currency",
+             headers: admin.create_new_auth_token, params: { currency: 'usd' }, as: :json
+      end.to have_enqueued_job(Enterprise::CreateStripeCustomerJob).with(account)
+
+      expect(account.reload.custom_attributes).to include('billing_currency' => 'usd', 'trial_pending' => true, 'is_creating_customer' => true)
+    end
   end
 
   describe 'POST /enterprise/api/v1/accounts/{account.id}/checkout' do
