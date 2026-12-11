@@ -17,9 +17,12 @@ on:
 
 env:
   DOCKER_REPO: chatwoot/chatwoot
+  # Layer cache that the PR test build and the CE publish build read
+  BUILD_CACHE_REF: ghcr.io/chatwoot/chatwoot-build-cache
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
   build:
@@ -69,6 +72,14 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      - name: Login to GitHub Container Registry
+        if: github.ref == 'refs/heads/develop'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Build and push by digest
         id: build
         uses: docker/build-push-action@v6
@@ -78,6 +89,10 @@ jobs:
           platforms: ${{ matrix.platform }}
           push: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
           outputs: type=image,name=${{ env.DOCKER_REPO }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=registry,ref=${{ env.BUILD_CACHE_REF }}:${{ env.PLATFORM_PAIR }}
+          # Only develop writes the cache. PRs target develop, and a master or
+          # tag build would replace layers that PR builds need.
+          cache-to: ${{ github.ref == 'refs/heads/develop' && format('type=registry,ref={0}:{1},mode=max,ignore-error=true', env.BUILD_CACHE_REF, env.PLATFORM_PAIR) || '' }}
 
       - name: Export digest
         run: |
