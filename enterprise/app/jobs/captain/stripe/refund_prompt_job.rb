@@ -62,7 +62,7 @@ class Captain::Stripe::RefundPromptJob < ApplicationJob
 
     charge = session.billing.owned_payment(choice.payment_id)
     Captain::Stripe::RefundRules.new(limits: limits, charge: charge, billing: session.billing).check!
-    @prompt.confirm(charge)
+    @prompt.confirm(charge, label: Captain::Stripe::RefundPrompt.answer(@message))
   end
 
   def refund(session, choice)

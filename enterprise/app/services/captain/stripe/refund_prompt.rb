@@ -8,7 +8,6 @@ class Captain::Stripe::RefundPrompt
   PICK = 'pick'.freeze
   CONFIRM = 'confirm'.freeze
   TTL = 15.minutes
-  MAX_DESCRIPTION_LENGTH = 80
 
   Choice = Struct.new(:kind, :payment_id)
 
@@ -20,8 +19,10 @@ class Captain::Stripe::RefundPrompt
     message.input_select? && message.additional_attributes.to_h.key?(MARKER)
   end
 
+  # A refund question, with buttons or in text, that the customer has not answered with a tap
   def self.open?(message)
-    prompt?(message) && message.submitted_values.blank? && !message.additional_attributes[ANSWERED]
+    attributes = message.additional_attributes.to_h
+    attributes.key?(MARKER) && message.submitted_values.blank? && !attributes[ANSWERED]
   end
 
   def initialize(conversation:, assistant:)
@@ -34,17 +35,18 @@ class Captain::Stripe::RefundPrompt
     return confirm(charges.first) if charges.one?
 
     choices = charges.to_h { |charge| [SecureRandom.hex(16), charge.id] }
-    items = charges.zip(choices.keys).map { |charge, token| { title: payment_title(charge), value: token } }
+    items = labels.for(charges).zip(choices.keys).map { |label, token| { title: label, value: token } }
     none = SecureRandom.hex(16)
     post(PICK, t('pick', count: charges.size), items + [{ title: t('none'), value: none }], choices.merge(none => nil))
   end
 
-  def confirm(charge)
+  # The label is the one the customer tapped, so a payment that got a time of day on the list keeps it here
+  def confirm(charge, label: nil)
     amount = Captain::Stripe::Money.format(charge.amount - charge.amount_refunded, charge.currency)
     accept = SecureRandom.hex(16)
     decline = SecureRandom.hex(16)
     items = [{ title: t('accept', amount: amount), value: accept }, { title: t('decline'), value: decline }]
-    post(CONFIRM, t('confirm', payment: payment_title(charge)), items, { accept => charge.id, decline => nil })
+    post(CONFIRM, t('confirm', payment: label || labels.for([charge]).first), items, { accept => charge.id, decline => nil })
   end
 
   # The choice behind the button the visitor tapped, or nil when the prompt expired or the value is not one of its
@@ -92,13 +94,8 @@ class Captain::Stripe::RefundPrompt
                                    message_type: :outgoing, **attributes)
   end
 
-  def payment_title(charge)
-    amount = Captain::Stripe::Money.format(charge.amount - charge.amount_refunded, charge.currency)
-    date = I18n.l(Time.zone.at(charge.created).to_date, format: :long)
-    description = charge.description.to_s.squish.truncate(MAX_DESCRIPTION_LENGTH)
-    return t('payment', amount: amount, date: date) if description.blank?
-
-    t('payment_with_description', amount: amount, date: date, description: description)
+  def labels
+    Captain::Stripe::PaymentLabels.new(@conversation.account.locale)
   end
 
   def t(key, **)
