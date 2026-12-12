@@ -51,6 +51,7 @@ const hasUniqueCurrencies = computed(() => {
 
 const areLimitsValid = computed(
   () =>
+    maxAmounts.value.length <= MAX_CURRENCIES &&
     maxAmounts.value.every(isAmountValid) &&
     hasUniqueCurrencies.value &&
     isWholeNumber(maxPaymentAgeDays.value, MAX_DAYS) &&
