@@ -16,6 +16,11 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
   end
   let(:refund) { Stripe::Refund.construct_from(id: 're_1', amount: 2900, currency: 'usd', charge: 'ch_owned', status: 'succeeded') }
   let(:customer_charges) { [charge] }
+  let!(:hook) do
+    create(:integrations_hook, app_id: 'stripe', account: account, reference_id: 'acct_sandbox',
+                               access_token: { access_token: 'token', refresh_token: 'refresh', expires_at: 1.hour.from_now.to_i }.to_json,
+                               settings: { 'captain' => { 'enabled' => true, 'refund_limits' => limits } })
+  end
 
   def stripe_list(records)
     list = Stripe::ListObject.construct_from(data: records, has_more: false)
@@ -24,9 +29,6 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
   end
 
   before do
-    create(:integrations_hook, app_id: 'stripe', account: account, reference_id: 'acct_sandbox',
-                               access_token: { access_token: 'token', refresh_token: 'refresh', expires_at: 1.hour.from_now.to_i }.to_json,
-                               settings: { 'captain' => { 'enabled' => true, 'refund_limits' => limits } })
     allow(Integrations::Stripe::Oauth).to receive(:livemode?).and_return(false)
     allow(Captain::ParamSources).to receive(:stored_verified_email).and_return(verified_email)
     customer = Stripe::Customer.construct_from(id: 'cus_jane', email: 'jane@example.com')
@@ -36,7 +38,10 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
     allow(Stripe::Refund).to receive(:create).and_return(refund)
   end
 
-  after { Redis::Alfred.scan_each(match: 'CAPTAIN::STRIPE::*') { |key| Redis::Alfred.delete(key) } }
+  after do
+    hook.reauthorized!
+    Redis::Alfred.scan_each(match: 'CAPTAIN::STRIPE::*') { |key| Redis::Alfred.delete(key) }
+  end
 
   def refund_payment(payment_id = 'ch_owned')
     tool.perform(tool_context, payment_id: payment_id)
@@ -163,5 +168,58 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
     allow(Stripe::Charge).to receive(:list).and_return(stripe_list([charge, other]))
 
     expect(refund_payment).to include('Refunded 29.00 USD')
+  end
+
+  it 'refuses an uncaptured charge' do
+    uncaptured = Stripe::Charge.construct_from(charge.to_hash.merge(captured: false))
+    allow(Stripe::Charge).to receive(:retrieve).with('ch_owned', anything).and_return(uncaptured)
+
+    expect(refund_payment).to include(Captain::Stripe::RefundRules::REASONS.fetch(:not_paid))
+    expect(Stripe::Refund).not_to have_received(:create)
+  end
+
+  it 'bounds total charges counted across all matching Stripe customers' do
+    stub_const('Captain::Stripe::Billing::MAX_PAYMENTS', 2)
+    customers = [
+      Stripe::Customer.construct_from(id: 'cus_jane', email: 'jane@example.com'),
+      Stripe::Customer.construct_from(id: 'cus_jane_2', email: 'jane@example.com')
+    ]
+    allow(Stripe::Customer).to receive_messages(list: stripe_list(customers), search: stripe_list([]))
+    extra = Stripe::Charge.construct_from(charge.to_hash.merge(id: 'ch_extra'))
+    allow(Stripe::Charge).to receive(:list) { stripe_list([charge, extra]) }
+
+    expect(refund_payment).to eq(Captain::Stripe::Billing::TOO_MANY_PAYMENTS)
+    expect(Stripe::Refund).not_to have_received(:create)
+  end
+
+  it 'prompts reauthorization on OAuth2 invalid_grant during token refresh' do
+    allow(GlobalConfig).to receive(:get_value).and_call_original
+    allow(GlobalConfig).to receive(:get_value).with('STRIPE_APP_SECRET_KEY').and_return('sk_test_app')
+    hook.update!(access_token: { access_token: 'token', refresh_token: 'refresh', expires_at: 1.minute.ago.to_i }.to_json)
+    stub_request(:post, 'https://api.stripe.com/v1/oauth/token')
+      .to_return(status: 400, headers: { 'Content-Type' => 'application/json' }, body: '{"error":"invalid_grant"}')
+
+    expect(refund_payment).to eq(Captain::Tools::StripeBaseTool::UNAVAILABLE)
+    expect(hook).to be_reauthorization_required
+  end
+
+  it 'prompts reauthorization and releases the marker on Stripe::AuthenticationError during refund creation' do
+    allow(Stripe::Refund).to receive(:create).and_raise(Stripe::AuthenticationError.new('expired'))
+
+    expect(refund_payment).to eq(Captain::Tools::StripeBaseTool::UNAVAILABLE)
+    expect(hook).to be_reauthorization_required
+
+    hook.reauthorized!
+    allow(Stripe::Refund).to receive(:create).and_return(refund)
+    expect(refund_payment).to include('Refunded 29.00 USD')
+  end
+
+  it 'still returns the refund confirmation and writes the note if finishing the marker fails' do
+    marker = Captain::Stripe::RequestMarker.new(conversation_id: conversation.id, action: 'refund', object_id: 'ch_owned')
+    allow(Captain::Stripe::RequestMarker).to receive(:new).and_return(marker)
+    allow(marker).to receive(:finish).and_raise(Redis::CannotConnectError)
+
+    expect(refund_payment).to include('Refunded 29.00 USD for payment ch_owned', 're_1')
+    expect(conversation.messages.last.content).to include('29.00 USD', 'ch_owned', 're_1')
   end
 end

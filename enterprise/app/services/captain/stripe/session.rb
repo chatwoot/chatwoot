@@ -21,8 +21,12 @@ class Captain::Stripe::Session
     settings.hook
   end
 
+  def connection
+    @connection ||= Integrations::Stripe::Connection.new(hook)
+  end
+
   def options
-    @options ||= { api_key: Integrations::Stripe::Connection.new(hook).api_token }
+    @options ||= { api_key: connection.api_token }
   end
 
   # Read from stored data on every call. Raises with a message that asks the model to verify the customer first.

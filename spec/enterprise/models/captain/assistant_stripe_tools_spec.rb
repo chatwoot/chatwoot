@@ -31,7 +31,15 @@ RSpec.describe Captain::Assistant do
                                                 stripe_refund_payment].map { |id| "captain--tools--#{id}" })
     expect(stripe_tool_ids.size).to eq(5)
 
+    hook.prompt_reauthorization!
+    expect(stripe_tool_names).to be_empty
+
+    hook.reauthorized!
+    expect(stripe_tool_ids.size).to eq(5)
+
     hook.disable
     expect(stripe_tool_names).to be_empty
+  ensure
+    hook&.reauthorized!
   end
 end

@@ -13,7 +13,7 @@ class Captain::Tools::StripeRefundPaymentTool < Captain::Tools::StripeBaseTool
   REJECTED = 'Stripe did not accept the refund, so nothing changed. Do not try this payment again. ' \
              'Offer to connect the customer with a support agent.'.freeze
   # Stripe answers these before it changes anything
-  REJECTIONS = [::Stripe::InvalidRequestError, ::Stripe::CardError, ::Stripe::PermissionError, ::Stripe::AuthenticationError,
+  REJECTIONS = [::Stripe::InvalidRequestError, ::Stripe::CardError, ::Stripe::PermissionError,
                 ::Stripe::IdempotencyError, ::Stripe::RateLimitError].freeze
 
   description 'Refund one Stripe payment of the customer in full. Call it only after the customer asked for a refund of ' \
@@ -31,21 +31,24 @@ class Captain::Tools::StripeRefundPaymentTool < Captain::Tools::StripeBaseTool
     marker = Captain::Stripe::RequestMarker.new(conversation_id: session.conversation.id, action: ACTION, object_id: payment_id)
     return marker.earlier_result || REQUEST_PENDING unless marker.take
 
-    refund_once(session, limits, payment_id, marker)
+    refund = refund_once(session, limits, payment_id, marker)
+    return refund if refund.is_a?(String)
+
+    record_refund(session, marker, refund)
   end
 
   # Nothing is sent until the rules pass, so any error before that releases the marker and a later call checks again.
   # Once the request is sent, only an answer from Stripe that it changed nothing releases the marker.
   def refund_once(session, limits, payment_id, marker)
     sent = false
-    refund = with_customer_lock(session) do
-      charge = session.billing.owned_payment(payment_id)
-      amount = Captain::Stripe::RefundRules.new(limits: limits, charge: charge, billing: session.billing).check!
-      Rails.logger.info("[Captain::Stripe] refund rules passed for #{charge.id} in conversation #{session.conversation.id}, sending the refund")
+    with_customer_lock(session) do
+      charge, amount = verify_refund!(session, limits, payment_id)
       sent = true
       create_refund(session, charge, amount)
     end
-    record_refund(session, marker, refund)
+  rescue ::Stripe::AuthenticationError
+    marker.release
+    raise
   rescue *REJECTIONS => e
     marker.release
     raise unless sent
@@ -58,6 +61,13 @@ class Captain::Tools::StripeRefundPaymentTool < Captain::Tools::StripeBaseTool
 
     marker.release
     raise
+  end
+
+  def verify_refund!(session, limits, payment_id)
+    charge = session.billing.owned_payment(payment_id)
+    amount = Captain::Stripe::RefundRules.new(limits: limits, charge: charge, billing: session.billing).check!
+    Rails.logger.info("[Captain::Stripe] refund rules passed for #{charge.id} in conversation #{session.conversation.id}, sending the refund")
+    [charge, amount]
   end
 
   def create_refund(session, charge, amount)
@@ -75,8 +85,9 @@ class Captain::Tools::StripeRefundPaymentTool < Captain::Tools::StripeBaseTool
 
   # Two conversations of one customer could both pass the refund count before either refund exists in Stripe
   def with_customer_lock(session)
+    email = session.verified_email.strip.downcase
     key = format(::Redis::RedisKeys::CAPTAIN_STRIPE_REFUND_LOCK, account_id: session.conversation.account_id,
-                                                                 email_digest: Digest::SHA256.hexdigest(session.verified_email))
+                                                                 email_digest: Digest::SHA256.hexdigest(email))
     token = SecureRandom.hex(8)
     unless ::Redis::Alfred.set(key, token, nx: true, ex: Captain::Stripe::RequestMarker::PENDING_TTL.to_i)
       raise Captain::Stripe::Refused, REFUND_IN_PROGRESS
@@ -93,9 +104,15 @@ class Captain::Tools::StripeRefundPaymentTool < Captain::Tools::StripeBaseTool
     amount = Captain::Stripe::Money.format(refund.amount, refund.currency)
     result = "Refunded #{amount} for payment #{refund.charge}. Stripe refund ID: #{refund.id}, status: #{refund.status}. " \
              'The money usually reaches the customer in 5 to 10 business days.'
-    marker.finish(result)
+    finish_marker(session, marker, result)
     add_refund_note(session.conversation, refund, amount)
     result
+  end
+
+  def finish_marker(session, marker, result)
+    marker.finish(result)
+  rescue StandardError => e
+    Rails.logger.error("[Captain::Stripe] refund marker update failed for conversation #{session.conversation.id}: #{e.class} - #{e.message}")
   end
 
   # Agents see the refund even when Captain's reply is discarded or an agent took the conversation.

@@ -38,6 +38,26 @@ class Integrations::Stripe::Connection
     @hook.settings.fetch('livemode', false)
   end
 
+  def usable?
+    return false unless @hook.enabled? && !@hook.reauthorization_required?
+    return true unless Integrations::Stripe::Oauth.configured?
+
+    livemode? == Integrations::Stripe::Oauth.livemode?
+  end
+
+  def reauthorization_error?(error)
+    error.is_a?(ReauthorizationRequired) ||
+      error.is_a?(::Stripe::AuthenticationError) ||
+      (error.is_a?(OAuth2::Error) && error.code == 'invalid_grant')
+  end
+
+  def prompt_reauthorization_if_needed(error)
+    return false unless reauthorization_error?(error)
+
+    @hook.prompt_reauthorization!
+    true
+  end
+
   private
 
   def expiring?(credentials)

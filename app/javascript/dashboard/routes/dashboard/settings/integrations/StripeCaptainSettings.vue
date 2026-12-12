@@ -12,6 +12,8 @@ import Input from 'dashboard/components-next/input/Input.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 
 const CURRENCY_CODE = /^[A-Za-z]{3}$/;
+const MAX_CURRENCIES = 30;
+const MAX_AMOUNT = 99999999;
 const MAX_DAYS = 365;
 const MAX_REFUNDS = 100;
 const DEFAULT_CURRENCY = { currency: '', amount: '' };
@@ -30,10 +32,16 @@ const refundPeriodDays = ref('');
 const isWholeNumber = (value, max) =>
   Number.isInteger(value) && value >= 1 && value <= max;
 
-const isAmountValid = ({ currency, amount }) =>
-  CURRENCY_CODE.test(currency) &&
-  amount !== '' &&
-  toStripeAmount(amount, currency) >= 1;
+const isAmountValid = ({ currency, amount }) => {
+  if (!CURRENCY_CODE.test(currency) || amount === '') return false;
+
+  const smallestUnit = toStripeAmount(amount, currency);
+  return (
+    Number.isFinite(smallestUnit) &&
+    smallestUnit >= 1 &&
+    smallestUnit <= MAX_AMOUNT
+  );
+};
 
 const hasUniqueCurrencies = computed(() => {
   const codes = maxAmounts.value.map(row => row.currency.toLowerCase());
@@ -42,6 +50,7 @@ const hasUniqueCurrencies = computed(() => {
 
 const areLimitsValid = computed(
   () =>
+    maxAmounts.value.length <= MAX_CURRENCIES &&
     maxAmounts.value.every(isAmountValid) &&
     hasUniqueCurrencies.value &&
     isWholeNumber(maxPaymentAgeDays.value, MAX_DAYS) &&
@@ -225,6 +234,7 @@ onMounted(async () => {
               />
             </div>
             <Button
+              v-if="maxAmounts.length < MAX_CURRENCIES"
               icon="i-lucide-plus"
               sm
               link

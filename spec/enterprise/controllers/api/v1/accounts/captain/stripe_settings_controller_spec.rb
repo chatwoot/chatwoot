@@ -40,6 +40,20 @@ RSpec.describe 'Captain Stripe settings API', type: :request do
     expect(Captain::Stripe::Settings.new(hook.reload).refund_limits).to be_nil
   end
 
+  it 'clears and audits Captain settings when reconnecting to a different Stripe account, but keeps them for the same account' do
+    save({ enabled: true, refund_limits: limits })
+    saved_captain_settings = hook.reload.settings['captain']
+
+    expect { hook.update!(settings: hook.settings.merge('connected_at' => Time.current.iso8601)) }
+      .not_to change(hook_audits, :count)
+    expect(hook.reload.settings['captain']).to eq(saved_captain_settings)
+
+    expect { hook.update!(reference_id: 'acct_other', settings: hook.settings.merge('connected_at' => Time.current.iso8601)) }
+      .to change(hook_audits, :count).by(1)
+    expect(hook.reload.settings).not_to have_key('captain')
+    expect(hook_audits.last.audited_changes['captain_stripe_settings']).to eq([saved_captain_settings, nil])
+  end
+
   it 'does not let an agent read or change the settings' do
     get path, headers: agent.create_new_auth_token
     expect(response).to have_http_status(:unauthorized)

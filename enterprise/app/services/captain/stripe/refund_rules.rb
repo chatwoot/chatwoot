@@ -37,7 +37,7 @@ class Captain::Stripe::RefundRules
   end
 
   def check_payment_state!
-    refuse(:not_paid) unless @charge.status == 'succeeded' && @charge.paid
+    refuse(:not_paid) unless @charge.status == 'succeeded' && @charge.paid && @charge.try(:captured) != false
     refuse(:already_refunded) if @charge.refunded || refundable_amount <= 0
     refuse(:disputed) if @charge.disputed
   end

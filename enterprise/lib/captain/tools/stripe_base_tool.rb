@@ -18,11 +18,8 @@ class Captain::Tools::StripeBaseTool < Captain::Tools::BasePublicTool
     stripe_result(@session, **params)
   rescue Captain::ParamSources::Unavailable, Captain::Stripe::Refused => e
     e.message
-  rescue Integrations::Stripe::Connection::ReauthorizationRequired, ::Stripe::AuthenticationError
-    @session.hook.prompt_reauthorization!
-    UNAVAILABLE
-  rescue ::Stripe::StripeError, OAuth2::Error, Faraday::Error => e
-    log_stripe_failure(e)
+  rescue Integrations::Stripe::Connection::ReauthorizationRequired, ::Stripe::StripeError, OAuth2::Error, Faraday::Error => e
+    log_stripe_failure(e) unless @session.connection.prompt_reauthorization_if_needed(e)
     UNAVAILABLE
   end
 

@@ -3,7 +3,8 @@
 class Captain::Stripe::Billing
   RECENT_LIMIT = 10
   PAGE_SIZE = 100
-  # The refund count reads every payment of the customer. Past this many, the count cannot be trusted in one call.
+  # The refund count reads every payment across matching customers. Past these caps, it cannot be trusted in one call.
+  MAX_CUSTOMERS = 20
   MAX_PAYMENTS = 1000
   NOT_OWNED = 'No payment with that ID belongs to the customer who verified their email. Use only a payment ID that the ' \
               'payment list returned in this conversation. Nothing was sent to Stripe.'.freeze
@@ -25,8 +26,9 @@ class Captain::Stripe::Billing
   end
 
   def subscriptions
-    each_customer { |customer_id| ::Stripe::Subscription.list({ customer: customer_id, status: 'all', limit: RECENT_LIMIT }, options).data }
-      .map { |subscription| subscription_details(subscription) }
+    records = each_customer { |customer_id| ::Stripe::Subscription.list({ customer: customer_id, status: 'all', limit: RECENT_LIMIT }, options).data }
+    products = product_names_for(records)
+    records.map { |subscription| subscription_details(subscription, products) }
   end
 
   # The payment, only when Stripe says it belongs to one of the verified customers. An ID the model invented, or one
@@ -44,10 +46,20 @@ class Captain::Stripe::Billing
   end
 
   # Refunds made to the verified customer since the given time, counted by the date of the refund. A refund can be
-  # made on an old payment, so every payment is read, a page at a time.
+  # made on an old payment, so every payment is read, a page at a time, bounded across all matching customers.
   def refunds_since(time)
+    raise Captain::Stripe::Refused, TOO_MANY_PAYMENTS if @session.customer_ids.size > MAX_CUSTOMERS
+
+    seen = 0
     @session.customer_ids.sum do |customer_id|
-      refunded_payments(customer_id).sum { |charge| recent_refunds(charge, time) }
+      count = 0
+      ::Stripe::Charge.list({ customer: customer_id, limit: PAGE_SIZE, expand: ['data.refunds'] }, options).auto_paging_each do |charge|
+        seen += 1
+        raise Captain::Stripe::Refused, TOO_MANY_PAYMENTS if seen > MAX_PAYMENTS
+
+        count += recent_refunds(charge, time) if charge.amount_refunded.positive?
+      end
+      count
     end
   end
 
@@ -61,13 +73,9 @@ class Captain::Stripe::Billing
     @session.customer_ids.flat_map(&)
   end
 
-  def refunded_payments(customer_id)
-    charges = []
-    ::Stripe::Charge.list({ customer: customer_id, limit: PAGE_SIZE, expand: ['data.refunds'] }, options).auto_paging_each do |charge|
-      charges << charge
-      raise Captain::Stripe::Refused, TOO_MANY_PAYMENTS if charges.size > MAX_PAYMENTS
-    end
-    charges.select { |charge| charge.amount_refunded.positive? }
+  def product_names_for(subscriptions)
+    product_ids = subscriptions.flat_map { |subscription| subscription.items&.data || [] }.map { |item| item.price&.product }
+    Integrations::Stripe::CustomerSummary.fetch_product_names(product_ids, options)
   end
 
   def recent_refunds(charge, time)
@@ -94,20 +102,24 @@ class Captain::Stripe::Billing
     }.compact
   end
 
-  def subscription_details(subscription)
+  def subscription_details(subscription, products)
     {
       subscription_id: subscription.id, status: subscription.status, cancel_at_period_end: subscription.cancel_at_period_end,
       cancels_on: date(subscription.cancel_at), canceled_on: date(subscription.canceled_at), trial_ends_on: date(subscription.trial_end),
-      items: subscription.items.data.map { |item| subscription_item(item) }
+      items: subscription.items.data.map { |item| subscription_item(item, subscription, products) }
     }.compact
   end
 
-  def subscription_item(item)
+  def subscription_item(item, subscription, products)
     price = item.price
+    unit_amount = price.try(:unit_amount_decimal) || price.unit_amount
+    period_end = item.try(:current_period_end) || subscription.try(:current_period_end)
     {
-      plan: price.nickname, quantity: item.quantity, unit_price: price.unit_amount && money(price.unit_amount, price.currency),
+      plan: products[price.product] || price.nickname,
+      quantity: item.quantity,
+      unit_price: unit_amount && money(unit_amount, price.currency),
       billed_every: price.recurring && "#{price.recurring.interval_count} #{price.recurring.interval}",
-      current_period_ends_on: date(item.try(:current_period_end))
+      current_period_ends_on: date(period_end)
     }.compact
   end
 

@@ -20,7 +20,7 @@ class Captain::Stripe::Settings
 
   def self.for(account)
     hook = account.hooks.find_by(app_id: 'stripe', status: :enabled)
-    new(hook) if hook
+    new(hook) if hook && Integrations::Stripe::Connection.new(hook).usable?
   end
 
   # Errors for a value an admin sent. Every value is checked for its exact type, so a string or a nested value is

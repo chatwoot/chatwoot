@@ -6,7 +6,10 @@ module Captain::Stripe::Money
   def self.format(amount, currency)
     code = currency.to_s.downcase
     digits = decimal_digits(code)
-    number = digits.zero? ? amount.to_s : Kernel.format("%.#{digits}f", amount.to_d / (10**digits))
+    fractional_digits = amount.to_s.split('.')[1].to_s.sub(/0+\z/, '').length
+    precision = digits + fractional_digits
+    scaled = amount.to_d / (10**digits)
+    number = precision.zero? ? scaled.to_i.to_s : Kernel.format("%.#{precision}f", scaled)
     "#{number} #{code.upcase}"
   end
 
