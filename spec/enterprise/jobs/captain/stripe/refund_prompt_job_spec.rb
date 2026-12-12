@@ -1,0 +1,228 @@
+require 'rails_helper'
+
+RSpec.describe Captain::Stripe::RefundPromptJob, type: :job do
+  let(:account) { create(:account) }
+  let(:assistant) { create(:captain_assistant, account: account) }
+  let(:inbox) { create(:inbox, account: account) }
+  let(:conversation) { create(:conversation, account: account, inbox: inbox, status: :pending) }
+  let(:tool) { Captain::Tools::StripeRefundPaymentTool.new(assistant) }
+  let(:tool_context) { Struct.new(:state).new({ conversation: { id: conversation.id } }) }
+  let(:limits) { { 'max_amounts' => { 'usd' => 5000 }, 'max_payment_age_days' => 30, 'max_refunds' => 2, 'refund_period_days' => 30 } }
+  let(:charges) { [charge('ch_first', 2900), charge('ch_second', 1200)] }
+  let!(:hook) do
+    create(:integrations_hook, app_id: 'stripe', account: account, reference_id: 'acct_sandbox',
+                               access_token: { access_token: 'token', refresh_token: 'refresh', expires_at: 1.hour.from_now.to_i }.to_json,
+                               settings: { 'captain' => { 'enabled' => true, 'refund_limits' => limits } })
+  end
+
+  def charge(id, amount, attributes = {})
+    Stripe::Charge.construct_from({ id: id, customer: 'cus_jane', amount: amount, amount_refunded: 0, currency: 'usd', status: 'succeeded',
+                                    paid: true, refunded: false, disputed: false, created: 2.days.ago.to_i, description: 'Extra seat',
+                                    refunds: { data: [], has_more: false } }.merge(attributes))
+  end
+
+  def stripe_list(records)
+    list = Stripe::ListObject.construct_from(data: records, has_more: false)
+    allow(list).to receive(:auto_paging_each) { |&block| records.each(&block) }
+    list
+  end
+
+  def prompt
+    conversation.messages.where(content_type: :input_select).last
+  end
+
+  def tap_button(message, title: nil, value: nil)
+    value ||= message.items.find { |item| item['title'].include?(title) }['value']
+    message.update!(submitted_values: [{ title: 'anything', value: value }])
+    described_class.perform_now(message)
+  end
+
+  before do
+    create(:captain_inbox, captain_assistant: assistant, inbox: inbox)
+    account.enable_features!('captain_integration')
+    allow(Integrations::Stripe::Oauth).to receive(:livemode?).and_return(false)
+    allow(Captain::ParamSources).to receive(:stored_verified_email).and_return('jane@example.com')
+    customer = Stripe::Customer.construct_from(id: 'cus_jane', email: 'jane@example.com')
+    allow(Stripe::Customer).to receive_messages(list: stripe_list([customer]), search: stripe_list([]))
+    allow(Stripe::Charge).to receive(:retrieve) { |id, _| charges.find { |record| record.id == id } }
+    allow(Stripe::Charge).to receive(:list) { stripe_list(charges) }
+    allow(Stripe::Refund).to receive(:create) do |params, _|
+      Stripe::Refund.construct_from(id: 're_1', amount: params[:amount], currency: 'usd', charge: params[:charge], status: 'succeeded')
+    end
+    allow(Captain::Conversation::ResponseBuilderJob).to receive(:perform_later)
+  end
+
+  after do
+    hook.reauthorized!
+    Redis::Alfred.scan_each(match: 'CAPTAIN::STRIPE::*') { |key| Redis::Alfred.delete(key) }
+  end
+
+  it 'never sends a refund from the tool in the widget, with or without a payment ID' do
+    expect(tool.perform(tool_context)).to eq(Captain::Tools::StripeRefundPaymentTool::BUTTONS_SHOWN)
+    expect(tool.perform(tool_context, payment_id: 'ch_first')).to eq(Captain::Tools::StripeRefundPaymentTool::BUTTONS_SHOWN)
+
+    expect(Stripe::Refund).not_to have_received(:create)
+  end
+
+  it 'asks which payment, then asks to confirm, and refunds only on the confirm tap' do
+    tool.perform(tool_context)
+    pick = prompt
+    expect(pick.items.pluck('title')).to match([include('29.00 USD', 'Extra seat'), include('12.00 USD'), 'Neither of these'])
+    expect(pick.to_json).not_to include('ch_first', 'ch_second')
+
+    tap_button(pick, title: '12.00 USD')
+    confirm = prompt
+    expect(confirm.content).to include('12.00 USD', 'cannot be undone')
+    expect(Stripe::Refund).not_to have_received(:create)
+
+    tap_button(confirm, title: 'Yes, refund 12.00 USD')
+    expect(Stripe::Refund).to have_received(:create).once.with(hash_including(charge: 'ch_second', amount: 1200), anything)
+    expect(conversation.messages.where(private: false).last.content).to include('Your refund of 12.00 USD is on its way')
+    expect(conversation.messages.where(private: true).last.content).to include('ch_second', 're_1')
+  end
+
+  it 'adds the time of day to buttons that would read the same, and keeps it on the confirmation' do
+    paid_at = 2.days.ago.beginning_of_hour.to_i
+    charges.replace([charge('ch_first', 1200, created: paid_at), charge('ch_second', 1200, created: paid_at + 300),
+                     charge('ch_third', 2900, created: paid_at)])
+    tool.perform(tool_context)
+
+    titles = prompt.items.pluck('title')
+    expect(titles.uniq.size).to eq(4)
+    expect(titles[1]).to include(Time.at(paid_at + 300).utc.strftime('at %H:%M UTC'))
+    expect(titles[2]).not_to include('UTC')
+    tap_button(prompt, value: prompt.items[1]['value'])
+    expect(prompt.content).to include(titles[1])
+  end
+
+  it 'skips the question when only one payment can be refunded' do
+    charges.pop
+    tool.perform(tool_context)
+
+    expect(prompt.items.pluck('title')).to eq(['Yes, refund 29.00 USD', 'No, pick another payment'])
+  end
+
+  it 'offers only payments that pass the refund rules' do
+    charges.push(charge('ch_large', 9900), charge('ch_old', 1000, created: 60.days.ago.to_i))
+    tool.perform(tool_context)
+
+    expect(prompt.items.size).to eq(3)
+  end
+
+  it 'refunds nothing for a value that is not a button of the prompt' do
+    tool.perform(tool_context, payment_id: 'ch_first')
+
+    tap_button(prompt, value: 'ch_first')
+
+    expect(Stripe::Refund).not_to have_received(:create)
+    expect(conversation.messages.last.content).to include('expired')
+  end
+
+  it 'refunds nothing for malformed submitted values' do
+    tool.perform(tool_context, payment_id: 'ch_first')
+    message = prompt
+
+    [[{ value: { nested: true } }], [{ value: 12 }], [[]], [{}]].each do |submitted|
+      message.update!(submitted_values: submitted)
+      expect { described_class.perform_now(message) }.not_to raise_error
+    end
+    expect(Stripe::Refund).not_to have_received(:create)
+  end
+
+  it 'refunds once when the confirm button is tapped twice' do
+    tool.perform(tool_context, payment_id: 'ch_first')
+    confirm = prompt
+
+    2.times { tap_button(confirm, title: 'Yes') }
+
+    expect(Stripe::Refund).to have_received(:create).once
+  end
+
+  it 'refunds nothing and asks which payment again when the customer declines the confirmation' do
+    tool.perform(tool_context, payment_id: 'ch_first')
+
+    tap_button(prompt, title: 'No, pick another payment')
+
+    expect(Stripe::Refund).not_to have_received(:create)
+    expect(prompt.items.pluck('title')).to match([include('29.00 USD'), include('12.00 USD'), 'Neither of these'])
+  end
+
+  it 'lets Captain reply when the customer wants none of the payments' do
+    tool.perform(tool_context)
+
+    tap_button(prompt, title: 'Neither of these')
+
+    expect(Stripe::Refund).not_to have_received(:create)
+    expect(Captain::Conversation::ResponseBuilderJob).to have_received(:perform_later).with(conversation, assistant)
+    history = Captain::Conversation::MessageHistoryBuilderService.new(conversation: conversation).perform
+    expect(history.last).to eq(content: 'Neither of these', role: 'user')
+  end
+
+  it 'refunds nothing after the prompt expired' do
+    tool.perform(tool_context, payment_id: 'ch_first')
+    confirm = prompt
+    Redis::Alfred.delete(Captain::Stripe::RefundPrompt.key(confirm))
+
+    tap_button(confirm, title: 'Yes')
+
+    expect(Stripe::Refund).not_to have_received(:create)
+    expect(conversation.messages.last.content).to include('expired')
+  end
+
+  it 'checks the refund rules again when the customer confirms' do
+    tool.perform(tool_context, payment_id: 'ch_first')
+    charges[0] = charge('ch_first', 2900, disputed: true)
+
+    tap_button(prompt, title: 'Yes')
+
+    expect(Stripe::Refund).not_to have_received(:create)
+    expect(conversation.messages.last.content).to include('I cannot make that refund here')
+    expect(Captain::Conversation::ResponseBuilderJob).not_to have_received(:perform_later)
+  end
+
+  it 'refuses from code, naming no payment, when the refund count is reached after the list was shown' do
+    tool.perform(tool_context)
+    hook.update!(settings: { 'captain' => { 'enabled' => true, 'refund_limits' => limits.merge('max_refunds' => 1) } })
+    charges.push(charge('ch_refunded', 500, amount_refunded: 500, refunded: true,
+                                            refunds: { data: [{ status: 'succeeded', created: 1.day.ago.to_i }], has_more: false }))
+
+    tap_button(prompt, title: '12.00 USD')
+
+    reply = conversation.messages.last
+    expect(reply.content).to include('I cannot make that refund here')
+    expect(reply.content).not_to include('USD')
+    expect(reply).not_to be_input_select
+    expect(Captain::Conversation::ResponseBuilderJob).not_to have_received(:perform_later)
+  end
+
+  it 'shows no list when the customer already reached the refund count' do
+    hook.update!(settings: { 'captain' => { 'enabled' => true, 'refund_limits' => limits.merge('max_refunds' => 1) } })
+    charges.push(charge('ch_refunded', 500, amount_refunded: 500, refunded: true,
+                                            refunds: { data: [{ status: 'succeeded', created: 1.day.ago.to_i }], has_more: false }))
+
+    expect(tool.perform(tool_context)).to include('This customer has reached the number of refunds allowed')
+    expect(prompt).to be_nil
+  end
+
+  it 'refunds nothing once an agent has taken the conversation' do
+    tool.perform(tool_context, payment_id: 'ch_first')
+    confirm = prompt
+    conversation.open!
+
+    tap_button(confirm, title: 'Yes')
+
+    expect(Stripe::Refund).not_to have_received(:create)
+  end
+
+  it 'queues the job when the visitor answers a prompt, and not for other message updates' do
+    tool.perform(tool_context, payment_id: 'ch_first')
+    confirm = prompt
+
+    listener = CaptainListener.instance
+    event = Events::Base.new('message.updated', Time.zone.now, message: confirm)
+
+    expect { listener.message_updated(event) }.not_to have_enqueued_job(described_class)
+    confirm.update!(submitted_values: [{ value: 'x' }])
+    expect { listener.message_updated(event) }.to have_enqueued_job(described_class).with(confirm)
+  end
+end

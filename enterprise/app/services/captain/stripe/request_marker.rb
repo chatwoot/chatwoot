@@ -23,6 +23,12 @@ class Captain::Stripe::RequestMarker
     false
   end
 
+  # True when a request for this object is running or finished, without taking the marker
+  def taken?
+    @earlier = ::Redis::Alfred.get(@key)
+    @earlier.present?
+  end
+
   # The result of the earlier call, or nil while it may still be running
   def earlier_result
     JSON.parse(@earlier)['result'] if @earlier

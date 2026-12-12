@@ -1,128 +1,104 @@
-# Refunds one payment of the verified customer, in full. The order matters: the marker is taken before the rules are
-# checked, the rules are checked in code against Stripe's own data, and only then is the refund sent.
+# Refunds one payment of the verified customer, in full. The tool never refunds on its first call. In the website
+# widget it shows buttons, and the customer's tap on the confirm button sends the refund (Captain::Stripe::RefundPromptJob).
+# On other channels it posts a numbered list and then a confirmation in text (Captain::Stripe::RefundTextPrompt), and it
+# refunds only on a later call, after the customer answered that confirmation.
 class Captain::Tools::StripeRefundPaymentTool < Captain::Tools::StripeBaseTool
-  ACTION = 'refund'.freeze
-  PAYMENT_ID = /\A(ch|py)_[A-Za-z0-9]{1,250}\z/
-  REFUNDS_OFF = 'Refunds are turned off here. Nothing was sent to Stripe. Tell the customer you cannot make ' \
-                'refunds here, and offer to connect them with a support agent.'.freeze
-  REQUEST_PENDING = 'A refund for this payment was already requested in this conversation, and its result is not known yet. ' \
-                    'It may not have completed. Do not tell the customer it was refunded, and do not call this tool again ' \
-                    'for it. Offer to connect the customer with a support agent.'.freeze
-  REFUND_IN_PROGRESS = 'Another refund for this customer is being processed right now. Nothing was sent to Stripe for this ' \
-                       'payment. Offer to connect the customer with a support agent.'.freeze
-  REJECTED = 'Stripe did not accept the refund, so nothing changed. Do not try this payment again. ' \
-             'Offer to connect the customer with a support agent.'.freeze
-  # Stripe answers these before it changes anything
-  REJECTIONS = [::Stripe::InvalidRequestError, ::Stripe::CardError, ::Stripe::PermissionError,
-                ::Stripe::IdempotencyError, ::Stripe::RateLimitError].freeze
+  NOTHING_TO_REFUND = 'None of the recent payments of this customer can be refunded here under the refund rules. Nothing ' \
+                      'was sent to Stripe. Tell the customer, and offer to connect them with a support agent.'.freeze
+  BUTTONS_SHOWN = 'The customer now sees buttons to choose and confirm the refund, and that is the reply for this turn. No ' \
+                  'refund has been made yet. The refund is made only when the customer taps the confirm button, and they are ' \
+                  'told the result there. Do not say that a refund was made.'.freeze
+  LIST_SHOWN = 'The customer now sees a numbered list of the payments that can be refunded, and that is the reply for this ' \
+               'turn. No refund has been made. When the customer answers, call this tool again with choice set to the ' \
+               'number of the line they mean.'.freeze
+  CONFIRMATION_SHOWN = 'The customer was asked to confirm the refund of one payment, and that is the reply for this turn. No ' \
+                       'refund has been made. When the customer answers with a clear yes, call this tool again with ' \
+                       'confirmed set to true. If they say it is the wrong payment, call it again without confirmed. For ' \
+                       'any other answer, do not call it.'.freeze
+  AWAITING_ANSWER = 'The customer has not answered the confirmation yet, so no refund has been made. Wait for their ' \
+                    'answer.'.freeze
+  NONE_CHOSEN = 'The customer chose none of the listed payments. No refund has been made. Ask how you can help, or offer ' \
+                'to connect them with a support agent.'.freeze
 
-  description 'Refund one Stripe payment of the customer in full. Call it only after the customer asked for a refund of ' \
-              'that payment and confirmed it by its amount and date. Do not ask the customer for a payment ID. ' \
-              'The refund rules are checked for you. A refusal means no refund was made.'
-  parameter :payment_id, type: 'string', description: 'The payment_id of the payment, exactly as the payment list returned it'
+  description 'Refund one Stripe payment of the customer in full. Call it as soon as the customer asks for a refund, ' \
+              'before you list payments or ask which one. The tool asks the customer which payment they mean and asks ' \
+              'them to confirm, and its result tells you what to do next. Do not ask the customer for a payment ID. The ' \
+              'refund rules are checked for you. A refusal means no refund was made.'
+  parameter :payment_id, type: 'string', required: false,
+                         description: 'The payment_id of the payment, exactly as the payment list returned it. Pass it only ' \
+                                      'when the customer already said which payment they mean.'
+  parameter :choice, type: 'integer', required: false,
+                     description: 'The number of the line the customer chose from the numbered list this tool showed them'
+  parameter :confirmed, type: 'boolean', required: false,
+                        description: 'True only when the customer clearly said yes to the confirmation this tool asked'
 
   private
 
-  def stripe_result(session, payment_id:)
+  def stripe_result(session, payment_id: nil, choice: nil, confirmed: nil)
     limits = session.settings.refund_limits
-    return REFUNDS_OFF unless limits
-    return Captain::Stripe::Billing::NOT_OWNED unless PAYMENT_ID.match?(payment_id.to_s)
+    return Captain::Stripe::Refund::REFUNDS_OFF unless limits
+    return show_buttons(session, limits, payment_id.presence) if Captain::Stripe::RefundPrompt.supported?(session.conversation)
 
-    marker = Captain::Stripe::RequestMarker.new(conversation_id: session.conversation.id, action: ACTION, object_id: payment_id)
-    return marker.earlier_result || REQUEST_PENDING unless marker.take
-
-    refund = refund_once(session, limits, payment_id, marker)
-    return refund if refund.is_a?(String)
-
-    record_refund(session, marker, refund)
+    ask_in_text(session, limits, payment_id: payment_id.presence, choice: choice, confirmed: confirmed == true)
   end
 
-  # Nothing is sent until the rules pass, so any error before that releases the marker and a later call checks again.
-  # Once the request is sent, only an answer from Stripe that it changed nothing releases the marker.
-  def refund_once(session, limits, payment_id, marker)
-    sent = false
-    with_customer_lock(session) do
-      charge, amount = verify_refund!(session, limits, payment_id)
-      sent = true
-      create_refund(session, charge, amount)
-    end
-  rescue ::Stripe::AuthenticationError
-    marker.release
-    raise
-  rescue *REJECTIONS => e
-    marker.release
-    raise unless sent
+  def show_buttons(session, limits, payment_id)
+    charges = payment_id ? [refundable_payment(session, limits, payment_id)] : session.billing.refundable_payments(limits)
+    return charges.first if charges.first.is_a?(String)
+    return NOTHING_TO_REFUND if charges.empty?
 
-    log_stripe_failure(e)
-    REJECTED
-  rescue StandardError
-    # After the request went out, a timeout or a server error leaves the result unknown, so the marker stays
-    return REQUEST_PENDING if sent
-
-    marker.release
-    raise
+    Captain::Stripe::RefundPrompt.new(conversation: session.conversation, assistant: @assistant).ask(charges)
+    BUTTONS_SHOWN
   end
 
-  def verify_refund!(session, limits, payment_id)
+  def ask_in_text(session, limits, payment_id:, choice:, confirmed:)
+    prompt = Captain::Stripe::RefundTextPrompt.new(conversation: session.conversation, assistant: @assistant)
+    payment_id ||= prompt.chosen(choice)
+    return NONE_CHOSEN if payment_id == Captain::Stripe::RefundTextPrompt::NONE
+
+    payment_id ||= prompt.pending_payment_id if confirmed
+    return list_in_text(session, limits, prompt) unless payment_id
+
+    confirm_or_refund(session, limits, prompt, payment_id, confirmed)
+  end
+
+  # The refund goes out only when a confirmation was asked for this payment, the customer wrote after it, and the model
+  # read that answer as a yes. Anything else asks for the confirmation.
+  def confirm_or_refund(session, limits, prompt, payment_id, confirmed)
+    answer = prompt.confirmation(payment_id)
+    return AWAITING_ANSWER if answer == Captain::Stripe::RefundTextPrompt::WAITING
+    return ask_to_confirm(session, limits, prompt, payment_id) unless confirmed && answer
+
+    Rails.logger.info("[Captain::Stripe] refund confirmed in text for conversation #{session.conversation.id}")
+    Captain::Stripe::Refund.new(session: session, assistant: @assistant).perform(payment_id).message
+  end
+
+  def list_in_text(session, limits, prompt)
+    charges = session.billing.refundable_payments(limits)
+    return NOTHING_TO_REFUND if charges.empty?
+    return ask_to_confirm(session, limits, prompt, charges.first.id) if charges.one?
+
+    prompt.list(charges)
+    LIST_SHOWN
+  end
+
+  def ask_to_confirm(session, limits, prompt, payment_id)
+    charge = refundable_payment(session, limits, payment_id)
+    return charge if charge.is_a?(String)
+
+    prompt.confirm(charge)
+    CONFIRMATION_SHOWN
+  end
+
+  # The payment when the rules allow a refund, or the result of a refund that was already requested for it
+  def refundable_payment(session, limits, payment_id)
+    return Captain::Stripe::Billing::NOT_OWNED unless Captain::Stripe::Refund::PAYMENT_ID.match?(payment_id)
+
+    marker = Captain::Stripe::Refund.marker(session.conversation, payment_id)
+    return marker.earlier_result || Captain::Stripe::Refund::REQUEST_PENDING if marker.taken?
+
     charge = session.billing.owned_payment(payment_id)
-    amount = Captain::Stripe::RefundRules.new(limits: limits, charge: charge, billing: session.billing).check!
-    Rails.logger.info("[Captain::Stripe] refund rules passed for #{charge.id} in conversation #{session.conversation.id}, sending the refund")
-    [charge, amount]
-  end
-
-  def create_refund(session, charge, amount)
-    ::Stripe::Refund.create(
-      { charge: charge.id, amount: amount, reason: 'requested_by_customer',
-        metadata: { chatwoot_account_id: session.conversation.account_id, chatwoot_conversation_id: session.conversation.display_id } },
-      session.options.merge(idempotency_key: idempotency_key(session, charge))
-    )
-  end
-
-  # The same conversation asking again for the same payment in the same state gets Stripe's first answer back
-  def idempotency_key(session, charge)
-    Digest::SHA256.hexdigest("chatwoot-captain-refund:#{session.conversation.id}:#{charge.id}:#{charge.amount_refunded}")
-  end
-
-  # Two conversations of one customer could both pass the refund count before either refund exists in Stripe
-  def with_customer_lock(session)
-    email = session.verified_email.strip.downcase
-    key = format(::Redis::RedisKeys::CAPTAIN_STRIPE_REFUND_LOCK, account_id: session.conversation.account_id,
-                                                                 email_digest: Digest::SHA256.hexdigest(email))
-    token = SecureRandom.hex(8)
-    unless ::Redis::Alfred.set(key, token, nx: true, ex: Captain::Stripe::RequestMarker::PENDING_TTL.to_i)
-      raise Captain::Stripe::Refused, REFUND_IN_PROGRESS
-    end
-
-    begin
-      yield
-    ensure
-      ::Redis::Alfred.delete_if_equals(key, token)
-    end
-  end
-
-  def record_refund(session, marker, refund)
-    amount = Captain::Stripe::Money.format(refund.amount, refund.currency)
-    result = "Refunded #{amount} for payment #{refund.charge}. Stripe refund ID: #{refund.id}, status: #{refund.status}. " \
-             'The money usually reaches the customer in 5 to 10 business days.'
-    finish_marker(session, marker, result)
-    add_refund_note(session.conversation, refund, amount)
-    result
-  end
-
-  def finish_marker(session, marker, result)
-    marker.finish(result)
-  rescue StandardError => e
-    Rails.logger.error("[Captain::Stripe] refund marker update failed for conversation #{session.conversation.id}: #{e.class} - #{e.message}")
-  end
-
-  # Agents see the refund even when Captain's reply is discarded or an agent took the conversation.
-  # Stripe already made the refund, so a failure here is logged and the model still gets the result.
-  def add_refund_note(conversation, refund, amount)
-    conversation.messages.create!(
-      account: conversation.account, inbox: conversation.inbox, sender: @assistant, message_type: :outgoing, private: true,
-      content: I18n.t('captain.stripe.refund_note', amount: amount, payment_id: refund.charge, refund_id: refund.id, status: refund.status)
-    )
-  rescue StandardError => e
-    Rails.logger.error("[Captain::Stripe] refund note failed for conversation #{conversation.id}: #{e.class} - #{e.message}")
+    Captain::Stripe::RefundRules.new(limits: limits, charge: charge, billing: session.billing).check!
+    charge
   end
 end

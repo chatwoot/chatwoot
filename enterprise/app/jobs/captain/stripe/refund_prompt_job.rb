@@ -1,0 +1,80 @@
+# Runs when a visitor taps a button of a refund prompt in the widget. The tap of the confirm button is the only thing
+# that sends a refund from the widget. A choice the code cannot act on gives the turn back to Captain, which reads the
+# customer's choice from the conversation and replies.
+class Captain::Stripe::RefundPromptJob < ApplicationJob
+  queue_as :default
+
+  def perform(message)
+    @message = message
+    @conversation = message.conversation
+    @assistant = @conversation.inbox.captain_assistant
+    return unless @assistant && claim_answer
+
+    @prompt = Captain::Stripe::RefundPrompt.new(conversation: @conversation, assistant: @assistant)
+    choice = @prompt.take_choice(message)
+    return unless captain_handling?
+    return @prompt.say('expired') unless choice
+
+    act_on(choice)
+  end
+
+  private
+
+  # A prompt is answered once. Later taps, and updates replayed by the visitor, stop here.
+  def claim_answer
+    @message.with_lock do
+      attributes = @message.additional_attributes.to_h
+      next false if attributes[Captain::Stripe::RefundPrompt::ANSWERED]
+
+      @message.update!(additional_attributes: attributes.merge(Captain::Stripe::RefundPrompt::ANSWERED => true))
+    end
+  end
+
+  def captain_handling?
+    @conversation.reload.pending? && @conversation.inbox.captain_active?
+  end
+
+  def act_on(choice)
+    session = Captain::Stripe::Session.new(account: @conversation.account, conversation: @conversation)
+    return decline(session, choice) if choice.payment_id.nil?
+
+    choice.kind == Captain::Stripe::RefundPrompt::CONFIRM ? refund(session, choice) : confirm(session, choice)
+  rescue Captain::ParamSources::Unavailable, Captain::Stripe::Refused, Integrations::Stripe::Connection::ReauthorizationRequired,
+         ::Stripe::StripeError, OAuth2::Error, Faraday::Error => e
+    Rails.logger.error("[Captain::Stripe] refund prompt failed for conversation #{@conversation.id}: #{e.class} - #{e.message.truncate(120)}")
+    # The refusal comes from code and names no payment, so the customer is never told about a payment they did not tap
+    choice.payment_id ? @prompt.say('refused') : reply_with_captain
+  end
+
+  # After "no" on a confirmation the customer picks again from the payments the rules allow. With nothing to pick
+  # from, or after "neither" on the list, Captain replies.
+  def decline(session, choice)
+    limits = session.settings.refund_limits
+    charges = limits && choice.kind == Captain::Stripe::RefundPrompt::CONFIRM ? session.billing.refundable_payments(limits) : []
+    return reply_with_captain unless charges.many?
+
+    @prompt.ask(charges)
+  end
+
+  def confirm(session, choice)
+    limits = session.settings.refund_limits
+    raise Captain::Stripe::Refused, Captain::Stripe::Refund::REFUNDS_OFF unless limits
+
+    charge = session.billing.owned_payment(choice.payment_id)
+    Captain::Stripe::RefundRules.new(limits: limits, charge: charge, billing: session.billing).check!
+    @prompt.confirm(charge, label: Captain::Stripe::RefundPrompt.answer(@message))
+  end
+
+  def refund(session, choice)
+    result = Captain::Stripe::Refund.new(session: session, assistant: @assistant).perform(choice.payment_id)
+    return @prompt.say('refused') if result.message == Captain::Stripe::Refund::REJECTED
+    return reply_with_captain unless result.refunded?
+
+    @prompt.say('done', amount: Captain::Stripe::Money.format(result.refund.amount, result.refund.currency))
+  end
+
+  # The customer's choice is part of the message history, so Captain answers it like a typed message
+  def reply_with_captain
+    Captain::Conversation::ResponseBuilderJob.perform_later(@conversation, @assistant)
+  end
+end

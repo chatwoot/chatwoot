@@ -3,7 +3,10 @@ require 'rails_helper'
 RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
   let(:account) { create(:account) }
   let(:assistant) { create(:captain_assistant, account: account) }
-  let(:conversation) { create(:conversation, account: account) }
+  # Not the website widget, so the tool asks in text and refunds after the customer answered the confirmation. The
+  # widget path is covered in refund_prompt_job_spec.
+  let(:inbox) { create(:inbox, account: account, channel: build(:channel_api, account: account)) }
+  let(:conversation) { create(:conversation, account: account, inbox: inbox) }
   let(:tool) { described_class.new(assistant) }
   let(:tool_context) { Struct.new(:state).new({ conversation: { id: conversation.id } }) }
   let(:limits) { { 'max_amounts' => { 'usd' => 5000 }, 'max_payment_age_days' => 30, 'max_refunds' => 2, 'refund_period_days' => 30 } }
@@ -43,8 +46,15 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
     Redis::Alfred.scan_each(match: 'CAPTAIN::STRIPE::*') { |key| Redis::Alfred.delete(key) }
   end
 
+  def customer_replies
+    create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :incoming, content: 'ok')
+  end
+
+  # The confirmation in text, the customer's answer, and the call that follows a yes
   def refund_payment(payment_id = 'ch_owned')
     tool.perform(tool_context, payment_id: payment_id)
+    customer_replies
+    tool.perform(tool_context, payment_id: payment_id, confirmed: true)
   end
 
   it 'refunds the remaining amount once, with an idempotency key, and leaves a private note' do
@@ -69,15 +79,15 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
   it 'says the result is unknown while an earlier call for the same payment may still be running' do
     Captain::Stripe::RequestMarker.new(conversation_id: conversation.id, action: 'refund', object_id: 'ch_owned').take
 
-    expect(refund_payment).to eq(described_class::REQUEST_PENDING)
+    expect(refund_payment).to eq(Captain::Stripe::Refund::REQUEST_PENDING)
     expect(Stripe::Refund).not_to have_received(:create)
   end
 
   it 'keeps the marker when the request was sent and Stripe did not answer' do
     allow(Stripe::Refund).to receive(:create).and_raise(Stripe::APIConnectionError.new('timeout'))
 
-    expect(refund_payment).to eq(described_class::REQUEST_PENDING)
-    expect(refund_payment).to eq(described_class::REQUEST_PENDING)
+    expect(refund_payment).to eq(Captain::Stripe::Refund::REQUEST_PENDING)
+    expect(refund_payment).to eq(Captain::Stripe::Refund::REQUEST_PENDING)
     expect(Stripe::Refund).to have_received(:create).once
   end
 
@@ -112,7 +122,7 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
     let(:limits) { nil }
 
     it 'makes no refund' do
-      expect(refund_payment).to eq(described_class::REFUNDS_OFF)
+      expect(refund_payment).to eq(Captain::Stripe::Refund::REFUNDS_OFF)
       expect(Stripe::Refund).not_to have_received(:create)
     end
   end
@@ -199,7 +209,7 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
     stub_request(:post, 'https://api.stripe.com/v1/oauth/token')
       .to_return(status: 400, headers: { 'Content-Type' => 'application/json' }, body: '{"error":"invalid_grant"}')
 
-    expect(refund_payment).to eq(Captain::Tools::StripeBaseTool::UNAVAILABLE)
+    expect(tool.perform(tool_context, payment_id: 'ch_owned')).to eq(Captain::Tools::StripeBaseTool::UNAVAILABLE)
     expect(hook).to be_reauthorization_required
   end
 
@@ -221,5 +231,112 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
 
     expect(refund_payment).to include('Refunded 29.00 USD for payment ch_owned', 're_1')
     expect(conversation.messages.last.content).to include('29.00 USD', 'ch_owned', 're_1')
+  end
+
+  describe 'asking in text before a refund' do
+    let(:other_charge) do
+      Stripe::Charge.construct_from(charge.to_hash.merge(id: 'ch_other', amount: 1200, description: 'Extra seat', created: paid_at.to_i))
+    end
+    let(:customer_charges) { [charge, other_charge] }
+
+    def paid_at
+      2.days.ago.beginning_of_hour
+    end
+
+    def texts
+      conversation.messages.where(private: false, message_type: :outgoing).order(:id).pluck(:content)
+    end
+
+    before do
+      allow(Stripe::Charge).to receive(:retrieve).with('ch_other', anything).and_return(other_charge)
+    end
+
+    it 'asks the customer to confirm on the first call and refunds nothing' do
+      result = tool.perform(tool_context, payment_id: 'ch_owned', confirmed: true)
+
+      expect(result).to eq(described_class::CONFIRMATION_SHOWN)
+      expect(texts.last).to include('29.00 USD', 'Reply yes to confirm')
+      expect(Stripe::Refund).not_to have_received(:create)
+    end
+
+    it 'refunds nothing on a second call while the customer has not answered' do
+      tool.perform(tool_context, payment_id: 'ch_owned')
+
+      expect(tool.perform(tool_context, payment_id: 'ch_owned', confirmed: true)).to eq(described_class::AWAITING_ANSWER)
+      expect(tool.perform(tool_context, confirmed: true)).to eq(described_class::AWAITING_ANSWER)
+      expect(texts.size).to eq(1)
+      expect(Stripe::Refund).not_to have_received(:create)
+    end
+
+    it 'refunds once after the customer answered, with or without the payment ID on the second call' do
+      tool.perform(tool_context, payment_id: 'ch_owned')
+      customer_replies
+
+      expect(tool.perform(tool_context, confirmed: true)).to include('Refunded 29.00 USD for payment ch_owned')
+      tool.perform(tool_context, confirmed: true)
+      expect(Stripe::Refund).to have_received(:create).once.with(hash_including(charge: 'ch_owned'), anything)
+    end
+
+    it 'does not refund after an answer when the model does not pass confirmed' do
+      tool.perform(tool_context, payment_id: 'ch_owned')
+      customer_replies
+
+      expect(tool.perform(tool_context, payment_id: 'ch_owned')).to eq(described_class::CONFIRMATION_SHOWN)
+      expect(Stripe::Refund).not_to have_received(:create)
+    end
+
+    it 'starts a new confirmation for a different payment' do
+      tool.perform(tool_context, payment_id: 'ch_owned')
+      customer_replies
+
+      expect(tool.perform(tool_context, payment_id: 'ch_other', confirmed: true)).to eq(described_class::CONFIRMATION_SHOWN)
+      expect(texts.last).to include('12.00 USD')
+      expect(Stripe::Refund).not_to have_received(:create)
+    end
+
+    it 'refunds nothing when the confirmation expired' do
+      tool.perform(tool_context, payment_id: 'ch_owned')
+      Redis::Alfred.delete(format(Redis::RedisKeys::CAPTAIN_STRIPE_REFUND_CONFIRMATION, conversation_id: conversation.id))
+      customer_replies
+
+      expect(tool.perform(tool_context, payment_id: 'ch_owned', confirmed: true)).to eq(described_class::CONFIRMATION_SHOWN)
+      expect(Stripe::Refund).not_to have_received(:create)
+    end
+
+    it 'shows a numbered list from code and resolves the number the customer chose' do
+      expect(tool.perform(tool_context)).to eq(described_class::LIST_SHOWN)
+      expect(texts.last.lines.map(&:strip)).to match(
+        [a_string_including('2 payments'), a_string_starting_with('1. 29.00 USD'), a_string_starting_with('2. 12.00 USD'), '3. None of these']
+      )
+
+      expect(tool.perform(tool_context, choice: 3)).to eq(described_class::NONE_CHOSEN)
+      expect(tool.perform(tool_context, choice: 2, confirmed: true)).to eq(described_class::CONFIRMATION_SHOWN)
+      expect(texts.last).to include('12.00 USD')
+      customer_replies
+      tool.perform(tool_context, confirmed: true)
+      expect(Stripe::Refund).to have_received(:create).once.with(hash_including(charge: 'ch_other', amount: 1200), anything)
+    end
+
+    it 'shows the list again for a number that is not on it' do
+      tool.perform(tool_context)
+
+      expect(tool.perform(tool_context, choice: 9)).to eq(described_class::LIST_SHOWN)
+      expect(tool.perform(tool_context, choice: { 'a' => 1 })).to eq(described_class::LIST_SHOWN)
+      expect(Stripe::Refund).not_to have_received(:create)
+    end
+
+    context 'when two payments read the same' do
+      let(:charge_attributes) { { amount: 1200, description: 'Extra seat', created: paid_at.to_i + 1 } }
+
+      it 'adds the time of day, down to the second, so the lines differ and the confirmation keeps it' do
+        tool.perform(tool_context)
+
+        first, second = texts.last.lines[1, 2].map(&:strip)
+        expect(first).not_to eq(second.sub('2.', '1.'))
+        expect(first).to include(Time.at(paid_at.to_i + 1).utc.strftime('at %H:%M:%S UTC'))
+        tool.perform(tool_context, choice: 1)
+        expect(texts.last).to include(Time.at(paid_at.to_i + 1).utc.strftime('at %H:%M:%S UTC'))
+      end
+    end
   end
 end

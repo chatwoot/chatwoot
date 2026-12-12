@@ -41,7 +41,7 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob
 
     @v2_handoff_tool_completed = runner_service.handoff_completed?
     return process_response if v2_handoff_tool_completed?
-    return if runner_service.response_discarded? || newer_customer_message_arrived?
+    return if runner_service.response_discarded? || newer_customer_message_arrived? || refund_prompt_shown?
 
     process_response
   end
@@ -162,6 +162,13 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob
 
   def error_action_reason(error)
     error.class.name.underscore.tr('/', '_')
+  end
+
+  # A refund prompt the tool posted in this turn is the reply. The customer answers it with a button, so the model's
+  # text after it is not posted.
+  def refund_prompt_shown?
+    last_message = Conversation.uncached { @conversation.messages.where(private: false).reorder(id: :desc).first }
+    last_message.present? && Captain::Stripe::RefundPrompt.open?(last_message)
   end
 
   def newer_customer_message_arrived?
