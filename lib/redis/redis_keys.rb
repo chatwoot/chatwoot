@@ -132,6 +132,9 @@ module Redis::RedisKeys
   ## Captain Stripe tools
   # One request Captain sent to Stripe for a conversation: pending while it may be running, then its result
   CAPTAIN_STRIPE_REQUEST = 'CAPTAIN::STRIPE::REQUEST::%<conversation_id>d::%<action>s::%<object_id>s'.freeze
+  # The choices behind the buttons of one refund prompt in the widget. Each button value is a random token, and the
+  # payment it stands for is kept here, so the visitor never sends a payment ID
+  CAPTAIN_STRIPE_REFUND_PROMPT = 'CAPTAIN::STRIPE::REFUND_PROMPT::%<message_id>d'.freeze
   # Held while Captain checks the refund rules and refunds one verified customer, so two conversations cannot both pass the count
   CAPTAIN_STRIPE_REFUND_LOCK = 'CAPTAIN::STRIPE::REFUND_LOCK::%<account_id>d::%<email_digest>s'.freeze
 

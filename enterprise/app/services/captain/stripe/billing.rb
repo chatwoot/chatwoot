@@ -16,8 +16,18 @@ class Captain::Stripe::Billing
   end
 
   def payments
-    each_customer { |customer_id| ::Stripe::Charge.list({ customer: customer_id, limit: RECENT_LIMIT }, options).data }
-      .map { |charge| payment_details(charge) }
+    recent_charges.map { |charge| payment_details(charge) }
+  end
+
+  # The recent payments Captain may refund under the limits. Raises when the customer reached the refund count.
+  def refundable_payments(limits)
+    Captain::Stripe::RefundRules.new(limits: limits, charge: nil, billing: self).check_count!
+    recent_charges.select do |charge|
+      Captain::Stripe::RefundRules.new(limits: limits, charge: charge, billing: self).check_payment!
+      true
+    rescue Captain::Stripe::Refused
+      false
+    end
   end
 
   def invoices
@@ -67,6 +77,10 @@ class Captain::Stripe::Billing
 
   def options
     @session.options
+  end
+
+  def recent_charges
+    each_customer { |customer_id| ::Stripe::Charge.list({ customer: customer_id, limit: RECENT_LIMIT }, options).data }
   end
 
   def each_customer(&)

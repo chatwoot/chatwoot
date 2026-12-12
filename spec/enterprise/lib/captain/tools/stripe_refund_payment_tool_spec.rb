@@ -3,7 +3,9 @@ require 'rails_helper'
 RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
   let(:account) { create(:account) }
   let(:assistant) { create(:captain_assistant, account: account) }
-  let(:conversation) { create(:conversation, account: account) }
+  # Not the website widget, so the tool sends the refund itself. The widget path is covered in refund_prompt_job_spec.
+  let(:inbox) { create(:inbox, account: account, channel: build(:channel_api, account: account)) }
+  let(:conversation) { create(:conversation, account: account, inbox: inbox) }
   let(:tool) { described_class.new(assistant) }
   let(:tool_context) { Struct.new(:state).new({ conversation: { id: conversation.id } }) }
   let(:limits) { { 'max_amounts' => { 'usd' => 5000 }, 'max_payment_age_days' => 30, 'max_refunds' => 2, 'refund_period_days' => 30 } }
@@ -69,15 +71,15 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
   it 'says the result is unknown while an earlier call for the same payment may still be running' do
     Captain::Stripe::RequestMarker.new(conversation_id: conversation.id, action: 'refund', object_id: 'ch_owned').take
 
-    expect(refund_payment).to eq(described_class::REQUEST_PENDING)
+    expect(refund_payment).to eq(Captain::Stripe::Refund::REQUEST_PENDING)
     expect(Stripe::Refund).not_to have_received(:create)
   end
 
   it 'keeps the marker when the request was sent and Stripe did not answer' do
     allow(Stripe::Refund).to receive(:create).and_raise(Stripe::APIConnectionError.new('timeout'))
 
-    expect(refund_payment).to eq(described_class::REQUEST_PENDING)
-    expect(refund_payment).to eq(described_class::REQUEST_PENDING)
+    expect(refund_payment).to eq(Captain::Stripe::Refund::REQUEST_PENDING)
+    expect(refund_payment).to eq(Captain::Stripe::Refund::REQUEST_PENDING)
     expect(Stripe::Refund).to have_received(:create).once
   end
 
@@ -112,7 +114,7 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
     let(:limits) { nil }
 
     it 'makes no refund' do
-      expect(refund_payment).to eq(described_class::REFUNDS_OFF)
+      expect(refund_payment).to eq(Captain::Stripe::Refund::REFUNDS_OFF)
       expect(Stripe::Refund).not_to have_received(:create)
     end
   end
