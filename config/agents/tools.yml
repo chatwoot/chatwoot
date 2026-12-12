@@ -3,6 +3,7 @@
 # title: Human-readable tool name for frontend display
 # description: Brief description of what the tool does
 # icon: Icon name for frontend display (frontend icon system)
+# integration: Optional. The tool exists only for an account that connected this integration and let Captain use it
 #######################################################
 
 - id: add_contact_note
@@ -39,3 +40,33 @@
   title: 'Handoff to Human'
   description: 'Hand off the conversation to a human agent'
   icon: 'user-switch'
+
+- id: stripe_find_customer
+  title: 'Find Stripe Customer'
+  description: 'Find the Stripe billing profile of the customer who verified their email'
+  icon: 'person'
+  integration: stripe
+
+- id: stripe_payment_list
+  title: 'List Stripe Payments'
+  description: 'List the recent Stripe payments of the customer who verified their email'
+  icon: 'credit-card'
+  integration: stripe
+
+- id: stripe_invoice_list
+  title: 'List Stripe Invoices'
+  description: 'List the recent Stripe invoices of the customer who verified their email'
+  icon: 'document'
+  integration: stripe
+
+- id: stripe_subscription_list
+  title: 'List Stripe Subscriptions'
+  description: 'List the Stripe subscriptions of the customer who verified their email'
+  icon: 'repeat'
+  integration: stripe
+
+- id: stripe_refund_payment
+  title: 'Refund Stripe Payment'
+  description: 'Refund one Stripe payment in full, within the refund limits set on the Stripe integration'
+  icon: 'arrow-undo'
+  integration: stripe

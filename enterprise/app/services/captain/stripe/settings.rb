@@ -1,0 +1,96 @@
+# What an admin allows Captain to do with the account's Stripe connection. It is saved on the Stripe integration hook
+# under settings['captain'], next to the connection it applies to:
+#
+#   { 'enabled' => true,
+#     'refund_limits' => { 'max_amounts' => { 'usd' => 5000 }, 'max_payment_age_days' => 30,
+#                          'max_refunds' => 2, 'refund_period_days' => 30 } }
+#
+# Amounts are in the currency's smallest unit, as Stripe sends them, so one limit is never applied to another currency.
+# Captain makes no refund until refund_limits is saved.
+class Captain::Stripe::Settings
+  KEY = 'captain'.freeze
+  KEYS = %w[enabled refund_limits].freeze
+  LIMIT_KEYS = %w[max_amounts max_payment_age_days max_refunds refund_period_days].freeze
+  CURRENCY = /\A[a-z]{3}\z/
+  MAX_CURRENCIES = 30
+  # Stripe accepts amounts of up to eight digits
+  AMOUNT_RANGE = (1..99_999_999)
+  DAYS_RANGE = (1..365)
+  REFUNDS_RANGE = (1..100)
+
+  def self.for(account)
+    hook = account.hooks.find_by(app_id: 'stripe', status: :enabled)
+    new(hook) if hook && Integrations::Stripe::Connection.new(hook).usable?
+  end
+
+  # Errors for a value an admin sent. Every value is checked for its exact type, so a string or a nested value is
+  # refused instead of being saved as something else.
+  def self.errors_for(value)
+    return [] if value.nil?
+    return ['must be an object'] unless value.is_a?(Hash)
+    return ["has unknown keys: #{(value.keys - KEYS).join(', ')}"] if (value.keys - KEYS).any?
+
+    errors = []
+    errors << 'enabled must be true or false' unless [true, false, nil].include?(value['enabled'])
+    errors.concat(limit_errors(value['refund_limits']))
+  end
+
+  def self.limit_errors(limits)
+    return [] if limits.nil?
+    return ['refund_limits must be an object'] unless limits.is_a?(Hash)
+    return ["refund_limits must have exactly these keys: #{LIMIT_KEYS.join(', ')}"] unless limits.keys.sort == LIMIT_KEYS
+
+    errors = amount_errors(limits['max_amounts'])
+    errors << 'max_payment_age_days must be a whole number from 1 to 365' unless whole_number_in?(limits['max_payment_age_days'], DAYS_RANGE)
+    errors << 'max_refunds must be a whole number from 1 to 100' unless whole_number_in?(limits['max_refunds'], REFUNDS_RANGE)
+    errors << 'refund_period_days must be a whole number from 1 to 365' unless whole_number_in?(limits['refund_period_days'], DAYS_RANGE)
+    errors
+  end
+  private_class_method :limit_errors
+
+  def self.amount_errors(amounts)
+    return ['max_amounts must be an object with at least one currency'] unless amounts.is_a?(Hash) && amounts.any?
+    return ["max_amounts can hold at most #{MAX_CURRENCIES} currencies"] if amounts.size > MAX_CURRENCIES
+
+    amount_entry_errors(amounts)
+  end
+  private_class_method :amount_errors
+
+  def self.amount_entry_errors(amounts)
+    return ['max_amounts keys must be three-letter lowercase currency codes'] unless amounts.keys.all? { |code| CURRENCY.match?(code) }
+    return [] if amounts.values.all? { |amount| whole_number_in?(amount, AMOUNT_RANGE) }
+
+    ['max_amounts values must be whole numbers from 1 to 99999999, in the smallest unit of the currency']
+  end
+  private_class_method :amount_entry_errors
+
+  def self.whole_number_in?(value, range)
+    value.is_a?(Integer) && range.cover?(value)
+  end
+  private_class_method :whole_number_in?
+
+  attr_reader :hook
+
+  def initialize(hook)
+    @hook = hook
+  end
+
+  def enabled?
+    stored['enabled'] == true
+  end
+
+  # nil until an admin saves the limits, which keeps refunds off
+  def refund_limits
+    stored['refund_limits']
+  end
+
+  def as_json(*)
+    { enabled: enabled?, refund_limits: refund_limits }
+  end
+
+  private
+
+  def stored
+    @hook.settings[KEY] || {}
+  end
+end
