@@ -41,8 +41,9 @@ class Captain::Stripe::RefundPromptJob < ApplicationJob
     choice.kind == Captain::Stripe::RefundPrompt::CONFIRM ? refund(session, choice) : confirm(session, choice)
   rescue Captain::ParamSources::Unavailable, Captain::Stripe::Refused, Integrations::Stripe::Connection::ReauthorizationRequired,
          ::Stripe::StripeError, OAuth2::Error, Faraday::Error => e
-    Rails.logger.error("[Captain::Stripe] refund prompt failed for conversation #{@conversation.id}: #{e.class}")
-    reply_with_captain
+    Rails.logger.error("[Captain::Stripe] refund prompt failed for conversation #{@conversation.id}: #{e.class} - #{e.message.truncate(120)}")
+    # The refusal comes from code and names no payment, so the customer is never told about a payment they did not tap
+    choice.payment_id ? @prompt.say('refused') : reply_with_captain
   end
 
   # After "no" on a confirmation the customer picks again from the payments the rules allow. With nothing to pick
@@ -66,6 +67,7 @@ class Captain::Stripe::RefundPromptJob < ApplicationJob
 
   def refund(session, choice)
     result = Captain::Stripe::Refund.new(session: session, assistant: @assistant).perform(choice.payment_id)
+    return @prompt.say('refused') if result.message == Captain::Stripe::Refund::REJECTED
     return reply_with_captain unless result.refunded?
 
     @prompt.say('done', amount: Captain::Stripe::Money.format(result.refund.amount, result.refund.currency))

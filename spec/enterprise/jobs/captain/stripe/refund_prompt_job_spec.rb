@@ -162,7 +162,32 @@ RSpec.describe Captain::Stripe::RefundPromptJob, type: :job do
     tap_button(prompt, title: 'Yes')
 
     expect(Stripe::Refund).not_to have_received(:create)
-    expect(Captain::Conversation::ResponseBuilderJob).to have_received(:perform_later)
+    expect(conversation.messages.last.content).to include('I cannot make that refund here')
+    expect(Captain::Conversation::ResponseBuilderJob).not_to have_received(:perform_later)
+  end
+
+  it 'refuses from code, naming no payment, when the refund count is reached after the list was shown' do
+    tool.perform(tool_context)
+    hook.update!(settings: { 'captain' => { 'enabled' => true, 'refund_limits' => limits.merge('max_refunds' => 1) } })
+    charges.push(charge('ch_refunded', 500, amount_refunded: 500, refunded: true,
+                                            refunds: { data: [{ status: 'succeeded', created: 1.day.ago.to_i }], has_more: false }))
+
+    tap_button(prompt, title: '12.00 USD')
+
+    reply = conversation.messages.last
+    expect(reply.content).to include('I cannot make that refund here')
+    expect(reply.content).not_to include('USD')
+    expect(reply).not_to be_input_select
+    expect(Captain::Conversation::ResponseBuilderJob).not_to have_received(:perform_later)
+  end
+
+  it 'shows no list when the customer already reached the refund count' do
+    hook.update!(settings: { 'captain' => { 'enabled' => true, 'refund_limits' => limits.merge('max_refunds' => 1) } })
+    charges.push(charge('ch_refunded', 500, amount_refunded: 500, refunded: true,
+                                            refunds: { data: [{ status: 'succeeded', created: 1.day.ago.to_i }], has_more: false }))
+
+    expect(tool.perform(tool_context)).to include('This customer has reached the number of refunds allowed')
+    expect(prompt).to be_nil
   end
 
   it 'refunds nothing once an agent has taken the conversation' do

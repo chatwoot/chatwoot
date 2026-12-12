@@ -20,6 +20,10 @@ class Captain::Stripe::RefundPrompt
     message.input_select? && message.additional_attributes.to_h.key?(MARKER)
   end
 
+  def self.open?(message)
+    prompt?(message) && message.submitted_values.blank? && !message.additional_attributes[ANSWERED]
+  end
+
   def initialize(conversation:, assistant:)
     @conversation = conversation
     @assistant = assistant

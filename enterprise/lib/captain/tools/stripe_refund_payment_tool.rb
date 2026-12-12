@@ -6,9 +6,9 @@ class Captain::Tools::StripeRefundPaymentTool < Captain::Tools::StripeBaseTool
                    'Nothing was sent to Stripe.'.freeze
   NOTHING_TO_REFUND = 'None of the recent payments of this customer can be refunded here under the refund rules. Nothing ' \
                       'was sent to Stripe. Tell the customer, and offer to connect them with a support agent.'.freeze
-  BUTTONS_SHOWN = 'The customer now sees buttons to choose and confirm the refund. No refund has been made yet. The refund ' \
-                  'is made only when the customer taps the confirm button, and they are told the result there. Reply with ' \
-                  'one short sentence that asks them to use the buttons. Do not say that a refund was made.'.freeze
+  BUTTONS_SHOWN = 'The customer now sees buttons to choose and confirm the refund, and that is the reply for this turn. No ' \
+                  'refund has been made yet. The refund is made only when the customer taps the confirm button, and they are ' \
+                  'told the result there. Do not say that a refund was made.'.freeze
 
   description 'Refund one Stripe payment of the customer in full. Call it as soon as the customer asks for a refund, ' \
               'before you list payments or ask which one. Pass the payment_id only when the customer already said which ' \
