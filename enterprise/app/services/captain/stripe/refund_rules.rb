@@ -22,12 +22,22 @@ class Captain::Stripe::RefundRules
 
   # The amount to refund, in the smallest unit of the payment's currency
   def check!
+    check_payment!
+    # Read last, because it is the only rule that needs more requests to Stripe
+    check_count!
+    refundable_amount
+  end
+
+  # The rules that need only the payment itself
+  def check_payment!
     check_payment_state!
     check_amount!
     refuse(:age) if @charge.created < (@now - @limits['max_payment_age_days'].days).to_i
-    # Read last, because it is the only rule that needs more requests to Stripe
+  end
+
+  # The same answer for every payment of the customer, so a list of payments checks it once
+  def check_count!
     refuse(:count) if @billing.refunds_since(@now - @limits['refund_period_days'].days) >= @limits['max_refunds']
-    refundable_amount
   end
 
   private
