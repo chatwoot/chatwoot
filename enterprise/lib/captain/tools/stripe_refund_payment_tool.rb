@@ -1,31 +1,45 @@
-# Refunds one payment of the verified customer, in full. In the website widget the tool only shows buttons, and the
-# customer's tap on the confirm button sends the refund (Captain::Stripe::RefundPromptJob). Other channels cannot show
-# buttons, so there the tool sends the refund itself after the customer confirmed in text.
+# Refunds one payment of the verified customer, in full. The tool never refunds on its first call. In the website
+# widget it shows buttons, and the customer's tap on the confirm button sends the refund (Captain::Stripe::RefundPromptJob).
+# On other channels it posts a numbered list and then a confirmation in text (Captain::Stripe::RefundTextPrompt), and it
+# refunds only on a later call, after the customer answered that confirmation.
 class Captain::Tools::StripeRefundPaymentTool < Captain::Tools::StripeBaseTool
-  PAYMENT_NEEDED = 'Ask the customer which payment they want refunded, then call this tool with its payment_id. ' \
-                   'Nothing was sent to Stripe.'.freeze
   NOTHING_TO_REFUND = 'None of the recent payments of this customer can be refunded here under the refund rules. Nothing ' \
                       'was sent to Stripe. Tell the customer, and offer to connect them with a support agent.'.freeze
   BUTTONS_SHOWN = 'The customer now sees buttons to choose and confirm the refund, and that is the reply for this turn. No ' \
                   'refund has been made yet. The refund is made only when the customer taps the confirm button, and they are ' \
                   'told the result there. Do not say that a refund was made.'.freeze
+  LIST_SHOWN = 'The customer now sees a numbered list of the payments that can be refunded, and that is the reply for this ' \
+               'turn. No refund has been made. When the customer answers, call this tool again with choice set to the ' \
+               'number of the line they mean.'.freeze
+  CONFIRMATION_SHOWN = 'The customer was asked to confirm the refund of one payment, and that is the reply for this turn. No ' \
+                       'refund has been made. When the customer answers with a clear yes, call this tool again with ' \
+                       'confirmed set to true. If they say it is the wrong payment, call it again without confirmed. For ' \
+                       'any other answer, do not call it.'.freeze
+  AWAITING_ANSWER = 'The customer has not answered the confirmation yet, so no refund has been made. Wait for their ' \
+                    'answer.'.freeze
+  NONE_CHOSEN = 'The customer chose none of the listed payments. No refund has been made. Ask how you can help, or offer ' \
+                'to connect them with a support agent.'.freeze
 
   description 'Refund one Stripe payment of the customer in full. Call it as soon as the customer asks for a refund, ' \
-              'before you list payments or ask which one. Pass the payment_id only when the customer already said which ' \
-              'payment they mean, and leave it out otherwise. The result tells you what to do next. Do not ask the ' \
-              'customer for a payment ID. The refund rules are checked for you. A refusal means no refund was made.'
+              'before you list payments or ask which one. The tool asks the customer which payment they mean and asks ' \
+              'them to confirm, and its result tells you what to do next. Do not ask the customer for a payment ID. The ' \
+              'refund rules are checked for you. A refusal means no refund was made.'
   parameter :payment_id, type: 'string', required: false,
-                         description: 'The payment_id of the payment, exactly as the payment list returned it'
+                         description: 'The payment_id of the payment, exactly as the payment list returned it. Pass it only ' \
+                                      'when the customer already said which payment they mean.'
+  parameter :choice, type: 'integer', required: false,
+                     description: 'The number of the line the customer chose from the numbered list this tool showed them'
+  parameter :confirmed, type: 'boolean', required: false,
+                        description: 'True only when the customer clearly said yes to the confirmation this tool asked'
 
   private
 
-  def stripe_result(session, payment_id: nil)
+  def stripe_result(session, payment_id: nil, choice: nil, confirmed: nil)
     limits = session.settings.refund_limits
     return Captain::Stripe::Refund::REFUNDS_OFF unless limits
     return show_buttons(session, limits, payment_id.presence) if Captain::Stripe::RefundPrompt.supported?(session.conversation)
-    return PAYMENT_NEEDED if payment_id.blank?
 
-    Captain::Stripe::Refund.new(session: session, assistant: @assistant).perform(payment_id).message
+    ask_in_text(session, limits, payment_id: payment_id.presence, choice: choice, confirmed: confirmed == true)
   end
 
   def show_buttons(session, limits, payment_id)
@@ -35,6 +49,45 @@ class Captain::Tools::StripeRefundPaymentTool < Captain::Tools::StripeBaseTool
 
     Captain::Stripe::RefundPrompt.new(conversation: session.conversation, assistant: @assistant).ask(charges)
     BUTTONS_SHOWN
+  end
+
+  def ask_in_text(session, limits, payment_id:, choice:, confirmed:)
+    prompt = Captain::Stripe::RefundTextPrompt.new(conversation: session.conversation, assistant: @assistant)
+    payment_id ||= prompt.chosen(choice)
+    return NONE_CHOSEN if payment_id == Captain::Stripe::RefundTextPrompt::NONE
+
+    payment_id ||= prompt.pending_payment_id if confirmed
+    return list_in_text(session, limits, prompt) unless payment_id
+
+    confirm_or_refund(session, limits, prompt, payment_id, confirmed)
+  end
+
+  # The refund goes out only when a confirmation was asked for this payment, the customer wrote after it, and the model
+  # read that answer as a yes. Anything else asks for the confirmation.
+  def confirm_or_refund(session, limits, prompt, payment_id, confirmed)
+    answer = prompt.confirmation(payment_id)
+    return AWAITING_ANSWER if answer == Captain::Stripe::RefundTextPrompt::WAITING
+    return ask_to_confirm(session, limits, prompt, payment_id) unless confirmed && answer
+
+    Rails.logger.info("[Captain::Stripe] refund confirmed in text for conversation #{session.conversation.id}")
+    Captain::Stripe::Refund.new(session: session, assistant: @assistant).perform(payment_id).message
+  end
+
+  def list_in_text(session, limits, prompt)
+    charges = session.billing.refundable_payments(limits)
+    return NOTHING_TO_REFUND if charges.empty?
+    return ask_to_confirm(session, limits, prompt, charges.first.id) if charges.one?
+
+    prompt.list(charges)
+    LIST_SHOWN
+  end
+
+  def ask_to_confirm(session, limits, prompt, payment_id)
+    charge = refundable_payment(session, limits, payment_id)
+    return charge if charge.is_a?(String)
+
+    prompt.confirm(charge)
+    CONFIRMATION_SHOWN
   end
 
   # The payment when the rules allow a refund, or the result of a refund that was already requested for it

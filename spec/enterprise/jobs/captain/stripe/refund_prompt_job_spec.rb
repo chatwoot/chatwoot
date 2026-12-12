@@ -81,6 +81,20 @@ RSpec.describe Captain::Stripe::RefundPromptJob, type: :job do
     expect(conversation.messages.where(private: true).last.content).to include('ch_second', 're_1')
   end
 
+  it 'adds the time of day to buttons that would read the same, and keeps it on the confirmation' do
+    paid_at = 2.days.ago.beginning_of_hour.to_i
+    charges.replace([charge('ch_first', 1200, created: paid_at), charge('ch_second', 1200, created: paid_at + 300),
+                     charge('ch_third', 2900, created: paid_at)])
+    tool.perform(tool_context)
+
+    titles = prompt.items.pluck('title')
+    expect(titles.uniq.size).to eq(4)
+    expect(titles[1]).to include(Time.at(paid_at + 300).utc.strftime('at %H:%M UTC'))
+    expect(titles[2]).not_to include('UTC')
+    tap_button(prompt, value: prompt.items[1]['value'])
+    expect(prompt.content).to include(titles[1])
+  end
+
   it 'skips the question when only one payment can be refunded' do
     charges.pop
     tool.perform(tool_context)
