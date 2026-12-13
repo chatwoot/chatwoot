@@ -10,19 +10,44 @@ class Captain::ReplySuggestionJob < ApplicationJob
     log_context = "account=#{account.id} conversation=#{conversation_display_id} request=#{request_id}"
     Rails.logger.info("[CAPTAIN][ReplySuggestionJob] Started #{log_context}")
 
-    result = draft(account, user, conversation_display_id)
+    result = generate_authorized_draft(account, user, conversation_display_id)
     broadcast(account, user, conversation_display_id, request_id, result)
 
-    outcome = if result[:error] then 'error'
-              elsif result.key?(:no_reply_reason) then 'no_reply_needed'
-              else
-                'draft'
-              end
-    Rails.logger.info("[CAPTAIN][ReplySuggestionJob] Finished #{log_context} outcome=#{outcome} " \
+    Rails.logger.info("[CAPTAIN][ReplySuggestionJob] Finished #{log_context} outcome=#{outcome_for(result)} " \
                       "seconds=#{(Time.current - started_at).round(1)}")
   end
 
   private
+
+  def generate_authorized_draft(account, user, conversation_display_id)
+    return unauthorized_result unless authorized?(account, user, conversation_display_id)
+
+    result = draft(account, user, conversation_display_id)
+    return unauthorized_result unless authorized?(account, user, conversation_display_id)
+
+    result
+  end
+
+  def authorized?(account, user, conversation_display_id)
+    account_user = account.account_users.find_by(user_id: user.id)
+    return false unless account_user
+
+    conversation = account.conversations.find_by(display_id: conversation_display_id)
+    return false unless conversation
+
+    ConversationPolicy.new({ user: user, account: account, account_user: account_user }, conversation).show?
+  end
+
+  def unauthorized_result
+    { error: I18n.t('captain.reply_suggestion.failed') }
+  end
+
+  def outcome_for(result)
+    return 'error' if result[:error]
+    return 'no_reply_needed' if result.key?(:no_reply_reason)
+
+    'draft'
+  end
 
   def draft(account, user, conversation_display_id)
     Captain::ReplySuggestionService.new(account: account, conversation_display_id: conversation_display_id, user: user).perform

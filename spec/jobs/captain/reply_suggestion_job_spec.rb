@@ -7,6 +7,7 @@ RSpec.describe Captain::ReplySuggestionJob do
   let(:service) { instance_double(Captain::ReplySuggestionService) }
 
   before do
+    create(:inbox_member, user: user, inbox: conversation.inbox)
     allow(Captain::ReplySuggestionService).to receive(:new)
       .with(account: account, conversation_display_id: conversation.display_id, user: user).and_return(service)
     allow(ActionCable.server).to receive(:broadcast)
@@ -71,5 +72,47 @@ RSpec.describe Captain::ReplySuggestionJob do
       }
     )
     expect(tracker).to have_received(:capture_exception)
+  end
+
+  it 'does not generate or disclose a draft if the agent lost access while queued' do
+    user.inbox_members.destroy_all
+
+    perform
+
+    expect(Captain::ReplySuggestionService).not_to have_received(:new)
+    expect(ActionCable.server).to have_received(:broadcast).with(
+      user.pubsub_token,
+      {
+        event: described_class::EVENT_NAME,
+        data: {
+          account_id: account.id,
+          conversation_id: conversation.display_id,
+          request_id: 'req-1',
+          error: I18n.t('captain.reply_suggestion.failed')
+        }
+      }
+    )
+  end
+
+  it 'does not broadcast a draft if the agent lost access during generation' do
+    allow(service).to receive(:perform) do
+      user.inbox_members.destroy_all
+      { message: 'Private reply', follow_up_context: { 'original_context' => 'Secret transcript' } }
+    end
+
+    perform
+
+    expect(ActionCable.server).to have_received(:broadcast).with(
+      user.pubsub_token,
+      {
+        event: described_class::EVENT_NAME,
+        data: {
+          account_id: account.id,
+          conversation_id: conversation.display_id,
+          request_id: 'req-1',
+          error: I18n.t('captain.reply_suggestion.failed')
+        }
+      }
+    )
   end
 end
