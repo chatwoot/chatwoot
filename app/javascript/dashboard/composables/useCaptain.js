@@ -13,7 +13,7 @@ import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import TasksAPI from 'dashboard/api/captain/tasks';
 import { CAPTAIN_ERROR_TYPES } from 'dashboard/composables/captain/constants';
 import {
-  waitForReplySuggestion,
+  createReplySuggestionWaiter,
   REPLY_SUGGESTION_TIMEOUT_ERROR,
   REPLY_SUGGESTION_DISCONNECTED_ERROR,
 } from 'dashboard/composables/captain/waitForReplySuggestion';
@@ -121,6 +121,7 @@ export function useCaptain() {
           content: content || draftMessage.value,
           operation,
           conversationId: conversationId.value,
+          isPrivateNote: options.isPrivateNote,
         },
         options.signal
       );
@@ -164,18 +165,19 @@ export function useCaptain() {
    */
   const getReplySuggestion = async (options = {}) => {
     const requestedConversationId = conversationId.value;
+    const waiter = createReplySuggestionWaiter({
+      conversationId: requestedConversationId,
+      signal: options.signal,
+    });
     try {
       const { data: initialData } = await TasksAPI.replySuggestion(
         requestedConversationId,
-        options.signal
+        options.signal,
+        { async: true }
       );
       // With the agent-draft flag the server answers with a request ID and sends the draft over the live connection.
       const data = initialData.request_id
-        ? await waitForReplySuggestion({
-            requestId: initialData.request_id,
-            conversationId: requestedConversationId,
-            signal: options.signal,
-          })
+        ? await waiter.waitFor(initialData.request_id)
         : initialData;
       if (data.error) {
         useAlert(data.error);
@@ -185,6 +187,7 @@ export function useCaptain() {
         message: generatedMessage,
         follow_up_context: followUpContext,
         no_reply_reason: noReplyReason,
+        note_for_agent: agentNote,
       } = data;
       if (noReplyReason !== undefined) {
         useAlert(
@@ -193,7 +196,12 @@ export function useCaptain() {
           }).trim()
         );
       }
-      return { message: generatedMessage, followUpContext, noReplyReason };
+      return {
+        message: generatedMessage,
+        followUpContext,
+        noReplyReason,
+        agentNote,
+      };
     } catch (error) {
       if (error.name === REPLY_SUGGESTION_TIMEOUT_ERROR) {
         useAlert(t('INTEGRATION_SETTINGS.OPEN_AI.REPLY_SUGGESTION_TIMEOUT'));
@@ -207,6 +215,8 @@ export function useCaptain() {
       }
       handleAPIError(error);
       return { message: '', errorType: getErrorType(error) };
+    } finally {
+      waiter.dispose();
     }
   };
 
@@ -218,10 +228,20 @@ export function useCaptain() {
    * @param {AbortSignal} [options.signal] - AbortSignal to cancel the request.
    * @returns {Promise<{message: string, followUpContext: Object}>} The follow-up response and updated context.
    */
-  const followUp = async ({ followUpContext, message, signal }) => {
+  const followUp = async ({
+    followUpContext,
+    message,
+    isPrivateNote,
+    signal,
+  }) => {
     try {
       const result = await TasksAPI.followUp(
-        { followUpContext, message, conversationId: conversationId.value },
+        {
+          followUpContext,
+          message,
+          conversationId: conversationId.value,
+          isPrivateNote,
+        },
         signal
       );
       const {

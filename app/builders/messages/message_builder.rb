@@ -11,7 +11,7 @@ class Messages::MessageBuilder
     @conversation = conversation
     @user = user
     @account = conversation.account
-    @message_type = params[:message_type] || 'outgoing'
+    @message_type = (params[:message_type] || 'outgoing').to_s
     @attachments = params[:attachments]
     @is_voice_message = ActiveModel::Type::Boolean.new.cast(params[:is_voice_message])
     @automation_rule = content_attributes&.dig(:automation_rule_id)
@@ -125,6 +125,8 @@ class Messages::MessageBuilder
   end
 
   def message_type
+    raise StandardError, 'Message type is not supported' unless Message.message_types.key?(@message_type)
+
     if @conversation.inbox.channel_type != 'Channel::Api' && @message_type == 'incoming'
       raise StandardError, 'Incoming messages are only allowed in Api inboxes'
     end

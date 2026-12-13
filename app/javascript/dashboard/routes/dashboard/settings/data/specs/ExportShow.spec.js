@@ -3,14 +3,12 @@ import { KeepAlive } from 'vue';
 import DataExportsAPI from 'dashboard/api/dataExports';
 import ExportShow from '../ExportShow.vue';
 
-const replace = vi.hoisted(() => vi.fn());
 vi.mock('vue-router', async importOriginal => ({
   ...(await importOriginal()),
   useRoute: () => ({ params: { accountId: 1, dataExportId: 7 } }),
-  useRouter: () => ({ replace }),
 }));
 vi.mock('dashboard/api/dataExports', () => ({
-  default: { show: vi.fn(), rerun: vi.fn() },
+  default: { show: vi.fn(), retry: vi.fn(), download: vi.fn() },
 }));
 vi.mock('dashboard/composables', () => ({ useAlert: vi.fn() }));
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: key => key }) }));
@@ -42,21 +40,21 @@ const mountDetail = () => {
   );
 };
 
-describe('export reruns', () => {
-  it('pauses refreshes on the stalled run until the new detail page opens', async () => {
+describe('export retries', () => {
+  it('pauses refreshes during retry and resumes on the same entry', async () => {
     vi.useFakeTimers();
     const record = {
       id: 7,
       status: 'processing',
-      can_rerun: true,
+      can_retry: true,
       processed_records: 0,
       export_options: {},
     };
     DataExportsAPI.show.mockResolvedValue({ data: record });
-    let finishRerun;
-    DataExportsAPI.rerun.mockReturnValue(
+    let finishRetry;
+    DataExportsAPI.retry.mockReturnValue(
       new Promise(resolve => {
-        finishRerun = resolve;
+        finishRetry = resolve;
       })
     );
     const wrapper = mountDetail();
@@ -64,16 +62,20 @@ describe('export reruns', () => {
       await flushPromises();
       await wrapper
         .findAll('button')
-        .find(button => button.text() === 'DATA_EXPORTS.RERUN')
+        .find(button => button.text() === 'DATA_EXPORTS.RETRY')
         .trigger('click');
       await vi.advanceTimersByTimeAsync(5000);
       expect(DataExportsAPI.show).toHaveBeenCalledTimes(1);
-      finishRerun({ data: { ...record, id: 8 } });
+      finishRetry({ data: { ...record, status: 'pending', can_retry: false } });
       await flushPromises();
-      expect(replace).toHaveBeenCalledWith({
-        name: 'settings_data_export_show',
-        params: { accountId: 1, dataExportId: 8 },
-      });
+      expect(DataExportsAPI.retry).toHaveBeenCalledWith(7);
+      expect(
+        wrapper
+          .findAll('button')
+          .some(button => button.text() === 'DATA_EXPORTS.RETRY')
+      ).toBe(false);
+      await vi.advanceTimersByTimeAsync(5000);
+      expect(DataExportsAPI.show).toHaveBeenCalledTimes(2);
     } finally {
       wrapper.unmount();
       vi.useRealTimers();
@@ -109,7 +111,7 @@ describe('export detail loading', () => {
       DataExportsAPI.show
         .mockResolvedValueOnce({ data: activeRecord })
         .mockResolvedValue({
-          data: { ...activeRecord, stalled: true, can_rerun: true },
+          data: { ...activeRecord, stalled: true, can_retry: true },
         });
       wrapper = mountDetail();
       await flushPromises();
@@ -117,7 +119,7 @@ describe('export detail loading', () => {
       expect(DataExportsAPI.show).toHaveBeenCalledTimes(2);
       await vi.advanceTimersByTimeAsync(60_000);
       expect(DataExportsAPI.show).toHaveBeenCalledTimes(2);
-      expect(wrapper.text()).toContain('DATA_EXPORTS.RERUN');
+      expect(wrapper.text()).toContain('DATA_EXPORTS.RETRY');
 
       DataExportsAPI.show.mockResolvedValueOnce({ data: activeRecord });
       await wrapper
@@ -131,6 +133,50 @@ describe('export detail loading', () => {
       expect(DataExportsAPI.show).toHaveBeenCalledTimes(4);
     }
   );
+
+  it('ignores a download response after leaving the detail', async () => {
+    DataExportsAPI.show.mockResolvedValue({
+      data: { ...record, downloadable: true, status: 'completed' },
+    });
+    let finish;
+    DataExportsAPI.download.mockReturnValue(
+      new Promise(resolve => {
+        finish = resolve;
+      })
+    );
+    wrapper = mountDetail();
+    await flushPromises();
+    await wrapper
+      .findAll('button')
+      .find(button => button.text() === 'DATA_EXPORTS.DOWNLOAD')
+      .trigger('click');
+    wrapper.unmount();
+    wrapper = null;
+    finish({ data: { download_url: '#stale-export' } });
+    await flushPromises();
+    expect(window.location.hash).not.toBe('#stale-export');
+  });
+
+  it('removes a revoked entry after its download is rejected', async () => {
+    DataExportsAPI.show
+      .mockResolvedValueOnce({
+        data: { ...record, downloadable: true, status: 'completed' },
+      })
+      .mockRejectedValueOnce({ response: { status: 403 } });
+    DataExportsAPI.download.mockRejectedValueOnce({
+      response: { status: 403 },
+    });
+    wrapper = mountDetail();
+    await flushPromises();
+    await wrapper
+      .findAll('button')
+      .find(button => button.text() === 'DATA_EXPORTS.DOWNLOAD')
+      .trigger('click');
+    await flushPromises();
+    expect(wrapper.text()).not.toContain('Contacts export');
+    expect(wrapper.text()).not.toContain('DATA_EXPORTS.DOWNLOAD');
+    expect(wrapper.text()).toContain('DATA_EXPORTS.LOAD_ERROR');
+  });
 
   it('shows a persistent error with Retry after an initial failure and recovers on success', async () => {
     DataExportsAPI.show.mockRejectedValueOnce(new Error('Unavailable'));

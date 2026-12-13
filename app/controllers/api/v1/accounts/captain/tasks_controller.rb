@@ -7,7 +7,8 @@ class Api::V1::Accounts::Captain::TasksController < Api::V1::Accounts::BaseContr
       account: Current.account,
       content: params[:content],
       operation: params[:operation],
-      conversation_display_id: params[:conversation_display_id]
+      conversation_display_id: params[:conversation_display_id],
+      private_note: params[:private_note] == true
     ).perform
 
     render_result(result)
@@ -23,7 +24,7 @@ class Api::V1::Accounts::Captain::TasksController < Api::V1::Accounts::BaseContr
   end
 
   def reply_suggestion
-    return enqueue_reply_suggestion if Current.account.feature_enabled?(Captain::ReplySuggestionService::AGENT_REPLY_FEATURE)
+    return enqueue_reply_suggestion if async_reply_suggestion?
 
     result = Captain::ReplySuggestionService.new(
       account: Current.account,
@@ -39,7 +40,8 @@ class Api::V1::Accounts::Captain::TasksController < Api::V1::Accounts::BaseContr
       account: Current.account,
       follow_up_context: params[:follow_up_context]&.to_unsafe_h,
       user_message: params[:message],
-      conversation_display_id: params[:conversation_display_id]
+      conversation_display_id: params[:conversation_display_id],
+      private_note: params[:private_note] == true
     ).perform
 
     render_result(result)
@@ -52,6 +54,13 @@ class Api::V1::Accounts::Captain::TasksController < Api::V1::Accounts::BaseContr
 
     @conversation = Current.account.conversations.find_by!(display_id: params[:conversation_display_id])
     authorize @conversation, :show?
+  end
+
+  # Only clients that explicitly opt into async delivery receive 202 + request_id, so older clients
+  # (such as released mobile versions) keep getting a synchronous response on flagged accounts.
+  def async_reply_suggestion?
+    ActiveModel::Type::Boolean.new.cast(params[:async]) &&
+      Current.account.feature_enabled?(Captain::ReplySuggestionService::AGENT_REPLY_FEATURE)
   end
 
   # With the agent-draft flag the draft is written in a background job, which sends it to this agent over the live
@@ -76,6 +85,7 @@ class Api::V1::Accounts::Captain::TasksController < Api::V1::Accounts::BaseContr
       response_data = { message: result[:message] }
       response_data[:follow_up_context] = result[:follow_up_context] if result[:follow_up_context]
       response_data[:no_reply_reason] = result[:no_reply_reason] if result.key?(:no_reply_reason)
+      response_data[:note_for_agent] = result[:note_for_agent] if result[:note_for_agent].present?
       render json: response_data
     end
   end

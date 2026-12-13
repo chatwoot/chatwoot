@@ -92,6 +92,25 @@ describe('#mutations', () => {
       ]);
     });
   });
+  describe('#SET_CONVERSATION_PARTICIPANT_IDS', () => {
+    it('replaces the participant ids of the conversation', () => {
+      const state = {
+        allConversations: [
+          { id: 1, meta: { assignee: { id: 2 }, participant_ids: [1, 3] } },
+          { id: 2, meta: { participant_ids: [1] } },
+        ],
+      };
+      mutations[types.SET_CONVERSATION_PARTICIPANT_IDS](state, {
+        conversationId: 1,
+        participantIds: [3],
+      });
+      expect(state.allConversations).toEqual([
+        { id: 1, meta: { assignee: { id: 2 }, participant_ids: [3] } },
+        { id: 2, meta: { participant_ids: [1] } },
+      ]);
+    });
+  });
+
   describe('#UPDATE_CONVERSATION_LAST_ACTIVITY', () => {
     it('update conversation last activity', () => {
       const state = { allConversations: [{ id: 1, meta: {} }] };

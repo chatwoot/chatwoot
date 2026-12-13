@@ -272,6 +272,103 @@ RSpec.describe Webhooks::WhatsappEventsJob do
     end
   end
 
+  context 'when a Cloud API messages webhook names its Messaging account' do
+    let(:status_webhook) do
+      {
+        object: 'whatsapp_business_account',
+        entry: [{
+          id: entry_id,
+          changes: [{
+            field: field,
+            value: {
+              metadata: { phone_number_id: channel.provider_config['phone_number_id'], display_phone_number: channel.phone_number.delete('+') },
+              statuses: [{ id: 'wamid.status', status: 'delivered' }]
+            }
+          }]
+        }]
+      }
+    end
+    let(:entry_id) { channel.provider_config['business_account_id'] }
+    let(:field) { 'messages' }
+
+    before do
+      allow(Whatsapp::IncomingMessageWhatsappCloudService).to receive(:new).and_return(process_service)
+      stub_request(:get, %r{https://graph\.facebook\.com/v\d+\.\d+/debug_token})
+        .to_return(status: 200, headers: { 'Content-Type' => 'application/json' },
+                   body: { data: { granular_scopes: [{ scope: 'whatsapp_business_messaging', target_ids: ['123456789'] }] } }.to_json)
+    end
+
+    it 'confirms the stored WABA id as the Messaging account to send from' do
+      job.perform_now(status_webhook)
+
+      expect(channel.reload.provider_config['messaging_account_id']).to eq(entry_id)
+    end
+
+    context 'when entry.id is a different Messaging account' do
+      let(:entry_id) { '987654321' }
+
+      it 'does not confirm the stored WABA id' do
+        job.perform_now(status_webhook)
+
+        expect(channel.reload.provider_config).not_to have_key('messaging_account_id')
+      end
+    end
+
+    context 'when the webhook is a calls event' do
+      let(:field) { 'calls' }
+
+      it 'confirms the stored WABA id before the call is handled' do
+        job.perform_now(status_webhook)
+
+        expect(channel.reload.provider_config['messaging_account_id']).to eq(entry_id)
+      end
+    end
+
+    context 'when the webhook is a WhatsApp Business app echo' do
+      let(:field) { 'smb_message_echoes' }
+
+      it 'confirms the stored WABA id' do
+        job.perform_now(status_webhook)
+
+        expect(channel.reload.provider_config['messaging_account_id']).to eq(entry_id)
+      end
+    end
+
+    context 'when the webhook is not a messages, calls or echo event' do
+      let(:field) { 'account_update' }
+
+      it 'does not confirm the stored WABA id' do
+        job.perform_now(status_webhook)
+
+        expect(channel.reload.provider_config).not_to have_key('messaging_account_id')
+      end
+    end
+  end
+
+  describe 'webhook account' do
+    before do
+      allow(Whatsapp::IncomingMessageWhatsappCloudService).to receive(:new).and_return(process_service)
+    end
+
+    def webhook_params(entry_id, field)
+      params.deep_merge(entry: [params[:entry].first.merge(id: entry_id, changes: [params.dig(:entry, 0, :changes, 0).merge(field: field)])])
+    end
+
+    %w[messages calls smb_message_echoes].each do |field|
+      it "records the account a #{field} webhook arrives through" do
+        job.perform_now(webhook_params('987654321', field))
+
+        expect(channel.reload.provider_config['webhook_messaging_account_id']).to eq('987654321')
+      end
+    end
+
+    it 'ignores accounts named by other webhook fields' do
+      job.perform_now(webhook_params('987654321', 'account_update'))
+
+      expect(channel.reload.provider_config).not_to have_key('webhook_messaging_account_id')
+    end
+  end
+
   context 'when default provider' do
     it 'enqueue Whatsapp::IncomingMessageService' do
       stub_request(:post, 'https://waba.360dialog.io/v1/configs/webhook')

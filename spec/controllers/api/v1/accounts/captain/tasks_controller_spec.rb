@@ -71,6 +71,16 @@ RSpec.describe 'Captain task conversation access', type: :request do
 
       expect(response).to have_http_status(:ok)
     end
+
+    it "tells #{action} when the draft is a private note" do
+      create(:inbox_member, inbox: conversation.inbox, user: agent)
+      service = instance_double(service_class, perform: { message: 'Allowed result' })
+      expect(service_class).to receive(:new).with(hash_including(private_note: true)).and_return(service)
+      post "/api/v1/accounts/#{account.id}/captain/tasks/#{action}",
+           params: params.merge(private_note: true), headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:ok)
+    end
   end
 
   it 'returns a reply suggestion that needs no reply as a success with its reason' do
@@ -83,15 +93,29 @@ RSpec.describe 'Captain task conversation access', type: :request do
     expect(response.parsed_body).to eq('message' => nil, 'no_reply_reason' => 'You already answered.')
   end
 
+  it 'returns note_for_agent separately when present on a reply suggestion' do
+    create(:inbox_member, inbox: conversation.inbox, user: agent)
+    service = instance_double(
+      Captain::ReplySuggestionService,
+      perform: { message: 'Happy to help!', note_for_agent: 'Verify the refund status first.' }
+    )
+    allow(Captain::ReplySuggestionService).to receive(:new).and_return(service)
+    post "/api/v1/accounts/#{account.id}/captain/tasks/reply_suggestion", params: params, headers: agent.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to eq('message' => 'Happy to help!', 'note_for_agent' => 'Verify the refund status first.')
+  end
+
   describe 'reply_suggestion with the agent-draft flag' do
     before { create(:inbox_member, inbox: conversation.inbox, user: agent) }
 
-    it 'queues the draft and answers with a request ID' do
+    it 'queues the draft and answers with a request ID when the client opts into async' do
       account.enable_features!(Captain::ReplySuggestionService::AGENT_REPLY_FEATURE)
       expect(Captain::ReplySuggestionService).not_to receive(:new)
 
       expect do
-        post "/api/v1/accounts/#{account.id}/captain/tasks/reply_suggestion", params: params, headers: agent.create_new_auth_token, as: :json
+        post "/api/v1/accounts/#{account.id}/captain/tasks/reply_suggestion",
+             params: params.merge(async: true), headers: agent.create_new_auth_token, as: :json
       end.to have_enqueued_job(Captain::ReplySuggestionJob).with(
         account: account, user: agent, conversation_display_id: conversation.display_id, request_id: kind_of(String)
       )
@@ -99,12 +123,25 @@ RSpec.describe 'Captain task conversation access', type: :request do
       expect(response.parsed_body['request_id']).to be_present
     end
 
-    it 'drafts in the request when the flag is off' do
-      service = instance_double(Captain::ReplySuggestionService, perform: { message: 'Draft' })
+    it 'drafts in the request when the client does not opt into async even with the flag on' do
+      account.enable_features!(Captain::ReplySuggestionService::AGENT_REPLY_FEATURE)
+      service = instance_double(Captain::ReplySuggestionService, perform: { message: 'Sync draft' })
       allow(Captain::ReplySuggestionService).to receive(:new).and_return(service)
 
       expect do
         post "/api/v1/accounts/#{account.id}/captain/tasks/reply_suggestion", params: params, headers: agent.create_new_auth_token, as: :json
+      end.not_to have_enqueued_job(Captain::ReplySuggestionJob)
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body['message']).to eq('Sync draft')
+    end
+
+    it 'drafts in the request when the flag is off even if async is requested' do
+      service = instance_double(Captain::ReplySuggestionService, perform: { message: 'Draft' })
+      allow(Captain::ReplySuggestionService).to receive(:new).and_return(service)
+
+      expect do
+        post "/api/v1/accounts/#{account.id}/captain/tasks/reply_suggestion",
+             params: params.merge(async: true), headers: agent.create_new_auth_token, as: :json
       end.not_to have_enqueued_job(Captain::ReplySuggestionJob)
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body['message']).to eq('Draft')

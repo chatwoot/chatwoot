@@ -57,6 +57,29 @@ RSpec.describe LlmFormatter::ConversationLlmFormatter do
 
         expect(formatter.format).to eq(expected_output)
       end
+
+      it 'labels outgoing external echoes as Support Agent in the transcript and timing summary' do
+        create(:message, conversation: conversation, message_type: :incoming, content: 'Can you check?', created_at: 20.minutes.ago)
+        create(:message, conversation: conversation, message_type: :outgoing, sender: nil,
+                         content: 'Replied from native app', content_attributes: { external_echo: true }, created_at: 5.minutes.ago)
+
+        output = formatter.format(include_timestamps: true)
+
+        expect(output).to include('Latest Message: from Support Agent, 5 minutes ago')
+        expect(output).to include('Support Agent: Replied from native app')
+        expect(output).not_to include('Bot: Replied from native app')
+      end
+
+      it 'ignores failed outgoing messages in both the transcript and timing summary' do
+        create(:message, conversation: conversation, message_type: :incoming, content: 'Still waiting', created_at: 20.minutes.ago)
+        create(:message, conversation: conversation, message_type: :outgoing, status: :failed,
+                         content: 'Unsent reply', created_at: 5.minutes.ago)
+
+        output = formatter.format(include_timestamps: true)
+
+        expect(output).to include('Latest Message: from User, 20 minutes ago')
+        expect(output).not_to include('Unsent reply')
+      end
     end
 
     context 'when include_contact_details is true' do

@@ -6,17 +6,19 @@
 {% if conversation.label_list.size > 0 -%}
 - Labels: {{ conversation.label_list | join: ", " }}
 {% endif -%}
-{% if conversation.custom_attributes -%}
-{% for attribute in conversation.custom_attributes -%}
-- {{ attribute[0] }}: {{ attribute[1] }}
-{% endfor -%}
-{% endif -%}
 {% comment %}Leave out language hints: the model replies in them even when the customer writes in another language.{% endcomment -%}
 {% assign language_hints = 'browser_language,widget_language,initiated_at' | split: ',' -%}
-{% if conversation.additional_attributes -%}
-{% for attribute in conversation.additional_attributes -%}
+{% assign custom_attribute_count = conversation.custom_attributes | size -%}
+{% assign additional_attribute_count = conversation.additional_attributes | size -%}
+{% if custom_attribute_count > 0 or additional_attribute_count > 0 -%}
+--- BEGIN ATTRIBUTE DATA ---
+{% for attribute in conversation.custom_attributes limit: 30 -%}
+- {{ attribute[0] | attribute_text: 64 }}: {{ attribute[1] | attribute_text: 300 }}
+{% endfor -%}
+{% for attribute in conversation.additional_attributes limit: 30 -%}
 {% unless language_hints contains attribute[0] -%}
-- {{ attribute[0] }}: {{ attribute[1] }}
+- {{ attribute[0] | attribute_text: 64 }}: {{ attribute[1] | attribute_text: 300 }}
 {% endunless -%}
 {% endfor -%}
+--- END ATTRIBUTE DATA ---
 {% endif -%}

@@ -1,0 +1,44 @@
+type: object
+additionalProperties: false
+properties:
+  data_type:
+    type: string
+    enum: [contacts]
+  column_names:
+    type: array
+    description: Contact column names to export. Omitted or empty uses the default columns.
+    items:
+      type: string
+    default: [id, name, email, phone_number, labels]
+  payload:
+    type: array
+    description: Contact filters, using the same format as POST /contacts/filter. A non-empty payload takes precedence over label.
+    items:
+      type: object
+      additionalProperties: false
+      required: [attribute_key, filter_operator, values]
+      properties:
+        attribute_key:
+          type: string
+        attribute_model:
+          type: [string, 'null']
+        filter_operator:
+          type: string
+        query_operator:
+          type: [string, 'null']
+        custom_attribute_type:
+          type: [string, 'null']
+        values:
+          type: array
+          description: Values must match the selected attribute and operator; text attributes require strings.
+          items:
+            type: [string, number, boolean]
+        timezone:
+          type: string
+          description: IANA timezone for date filters. Omit to use UTC.
+  label:
+    type: string
+    description: An existing account label to select contacts when payload is absent or empty. Empty selects all resolved contacts.
+  scope_name:
+    type: string
+    description: Display name for the selection. Does not filter contacts.

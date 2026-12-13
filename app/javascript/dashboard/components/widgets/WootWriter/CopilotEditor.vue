@@ -20,6 +20,7 @@ import {
   Selection,
 } from '@chatwoot/prosemirror-schema';
 
+import { useI18n } from 'vue-i18n';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
 import { isComposing } from 'shared/helpers/KeyboardHelpers';
 
@@ -33,6 +34,7 @@ const props = defineProps({
     default: 'Give copilot additional prompts, or ask anything else...',
   },
   generatedContent: { type: String, default: '' },
+  agentNote: { type: String, default: '' },
   autofocus: {
     type: Boolean,
     default: true,
@@ -55,6 +57,7 @@ const MAX_HEIGHT = 350;
 // Not provided in the compose modal, which sizes itself
 const requestEditorHeight = inject('requestEditorHeight', () => {});
 
+const { t } = useI18n();
 const { formatMessage } = useMessageFormatter();
 
 // Minimal schema with no marks or nodes for copilot input
@@ -90,6 +93,7 @@ const isTextSelected = ref(false); // Tracks text selection and prevents unneces
 
 // element refs
 const editor = useTemplateRef('editor');
+const note = useTemplateRef('note');
 const suggestion = useTemplateRef('suggestion');
 const followUp = useTemplateRef('followUp');
 
@@ -97,7 +101,9 @@ const followUp = useTemplateRef('followUp');
 // measuring any earlier reads an empty pane and the suggestion stays clipped
 async function requestRoomForSuggestion() {
   await nextTick();
+  const noteHeight = note.value ? note.value.offsetHeight + SUGGESTION_GAP : 0;
   const height =
+    noteHeight +
     suggestion.value.scrollHeight +
     SUGGESTION_GAP +
     followUp.value.offsetHeight;
@@ -239,6 +245,20 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="resizable-editor-body flex flex-col gap-2 mb-3">
+    <div
+      v-if="agentNote"
+      ref="note"
+      class="shrink-0 flex items-start gap-2 rounded-lg bg-n-amber-3 px-2.5 py-2 text-xs text-n-amber-11"
+      data-testid="copilot-agent-note"
+    >
+      <span class="i-lucide-info size-3.5 shrink-0 mt-0.5" />
+      <span>
+        <span class="font-medium">
+          {{ t('INTEGRATION_SETTINGS.OPEN_AI.AGENT_NOTE_LABEL') }}
+        </span>
+        {{ agentNote }}
+      </span>
+    </div>
     <div
       ref="suggestion"
       class="copilot-suggestion flex-1 min-h-0 overflow-y-auto"
