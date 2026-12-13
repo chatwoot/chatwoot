@@ -124,17 +124,18 @@ export const applyRoleFilter = (
   const isUnassigned = !conversationAssignee;
   const isAssignedToUser = conversationAssignee?.id === currentUserId;
 
-  // Check unassigned management permission
-  if (permissions.includes('conversation_unassigned_manage')) {
-    return isUnassigned || isAssignedToUser;
-  }
+  const participantIds = conversation.meta.participant_ids || [];
+  const isParticipant = participantIds.includes(currentUserId);
 
-  // Check participating conversation management permission
-  if (permissions.includes('conversation_participating_manage')) {
-    return isAssignedToUser;
-  }
+  // Each permission grants its own access, like ConversationPolicy on the server
+  const canManageUnassigned =
+    permissions.includes('conversation_unassigned_manage') &&
+    (isUnassigned || isAssignedToUser);
+  const canManageParticipating =
+    permissions.includes('conversation_participating_manage') &&
+    (isAssignedToUser || isParticipant);
 
-  return false;
+  return canManageUnassigned || canManageParticipating;
 };
 
 export const isLastMessageSort = key =>

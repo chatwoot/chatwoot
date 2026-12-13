@@ -93,6 +93,8 @@ ne:
     sessions:
       cannot_revoke_current: You cannot revoke the current session.
   errors:
+    installation_config:
+      invalid_dpa_signing_url: 'DPA Signing URL must be an HTTPS link to %{host}.'
     bandwidth:
       token_request_failed: "Unable to reach Bandwidth authentication. Please try again later."
       invalid_configuration: 'Provide a valid Bandwidth account ID, application ID, client ID, and client secret.'
@@ -156,6 +158,12 @@ ne:
       feature_not_enabled: यस खाताको लागि SAML सुविधा सक्षम गरिएको छैन
       sso_not_enabled: SAML SSO is not enabled for this installation
       multi_account_invitation_not_allowed: Users associated with another account cannot be added while SAML is enabled
+      saml_user_invitation_not_allowed: This user signs in with SAML through another account and cannot be added to this account
+    csat_survey:
+      expired:
+        one: 'You cannot update the CSAT survey after %{count} day'
+        other: 'You cannot update the CSAT survey after %{count} days'
+      invalid_response_window: 'Response window must be a positive whole number of days'
     conversations:
       anonymous_caller_reply: 'Messages cannot be sent because this caller’s phone number is unavailable.'
       resolved: Conversation is resolved and does not accept new messages
@@ -233,12 +241,17 @@ ne:
         already_accepted: 'Call already accepted by another agent'
         no_recording: 'No recording file provided'
         recording_disabled: 'Call recording is disabled for this inbox'
-        no_message: 'Call has no associated message'
         sdp_offer_required: 'sdp_offer is required'
         contact_phone_required: 'Contact phone number is required'
         permission_request_failed: 'Failed to send call permission request'
+        permission_window_closed: "This contact hasn't allowed calls and hasn't messaged you in the last 24 hours, so a call permission request can't be sent. Send them a message template first."
+    dialogflow:
+      invalid_credentials: 'Enter a JSON key from a Google Cloud service account for Dialogflow.'
+      invalid_region: 'Select a supported Dialogflow region.'
     google_translate:
       invalid_credentials: 'This Google Cloud key is not working. Check the project ID and key file and try again.'
+    leadsquared:
+      invalid_endpoint_url: 'Endpoint URL must be a LeadSquared API URL.'
     openai:
       invalid_api_key: 'OpenAI API key is invalid or revoked. Please check your key in your OpenAI dashboard.'
     inboxes:
@@ -249,6 +262,8 @@ ne:
         host_unreachable_error: सर्भर पहुँचमा छैन, कृपया IMAP ठेगाना, IMAP पोर्ट जाँच गर्नुहोस् र फेरि प्रयास गर्नुहोस्।.
         connection_timed_out_error: '%{address}:%{port} को लागि जडान समय समाप्त भयो'
         connection_closed_error: जडान बन्द भयो।.
+        connection_error: Could not connect to IMAP server. Please check the IMAP address and port.
+        ssl_error: SSL/TLS त्रुटि। कृपया आफ्नो इन्क्रिप्सन सेटिङ जाँच गर्नुहोस्।.
       smtp:
         authentication_error: SMTP प्रमाणीकरण असफल भयो। कृपया आफ्नो लगइन प्रमाण जाँच गर्नुहोस्।.
         connection_error: SMTP सर्भरमा जडान गर्न सकिएन। कृपया सर्भर ठेगाना तथा पोर्ट जाँच गर्नुहोस्।.
@@ -382,15 +397,6 @@ ne:
   conversations:
     captain:
       handoff: 'थप सहायता लागि अर्को एजेन्टमा पठाउँदैछौं।.'
-    unverified_contact_match:
-      note: |-
-        This visitor entered contact details that belong to an existing contact. We couldn't verify the visitor's identity, so we didn't link this conversation to that contact or save these details.
-
-        %{matches}
-
-        If you confirm this visitor is the same person, merge the contacts from the contact panel.
-      email: '- Email: `%{value}`, matches [`%{contact_name}`](%{contact_url})'
-      phone_number: '- Phone: `%{value}`, matches [`%{contact_name}`](%{contact_url})'
     messages:
       instagram_story_content: '%{story_sender} ले कथामा तपाईंलाई उल्लेख गरेका छन्: '
       instagram_deleted_story_content: यो कथा अब उपलब्ध छैन.
@@ -594,6 +600,7 @@ ne:
         display: 'Preparing the results'
         get_report: 'Reading the reports'
         get_account_directory: 'Looking up agents, inboxes and teams'
+        search_chatwoot_docs: 'Searching the Chatwoot docs'
     documents:
       limit_exceeded: 'कागजात सीमा पार गरियो'
       pdf_format_error: 'must be a PDF file'
@@ -679,7 +686,7 @@ ne:
       results_for: "Search Results for '%{query}'"
       no_results: "No results found for '%{query}'"
       found_results:
-        one: Found 1 result
+        one: 'Found %{count} result'
         other: 'Found %{count} results'
       submit: खोज्नुहोस्
     toc_header: 'यस पृष्ठमा'
@@ -894,6 +901,7 @@ ne:
         editor: 'Editor'
         assistant: 'सहायक'
         copilot_workflows: 'Copilot'
+        scenario_tool_suggestion: 'Scenario tool suggestions'
         document_faq_generation: 'Document FAQ generation'
         conversation_faq_generation: 'Conversation FAQ generation'
         conversation_faq_matching: 'Conversation FAQ matching'

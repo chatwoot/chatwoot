@@ -31,6 +31,6 @@ module Enterprise::Shopify::UninstallationService
   end
 
   def revoke_credentials
-    hook.update!(status: :disabled, access_token: nil, settings: {})
+    hook.update!(status: :disabled, access_token: nil, shopify_refresh_token: nil, settings: {})
   end
 end

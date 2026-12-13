@@ -18,9 +18,9 @@ import CopilotAgentMessage from './CopilotAgentMessage.vue';
 import CopilotAssistantMessage from './CopilotAssistantMessage.vue';
 import CopilotApprovalMessage from './CopilotApprovalMessage.vue';
 import { APPROVAL_STATUS } from './constants';
+import { supportsCaptainAvatar } from './avatarSupport';
 import CopilotReviewProgress from './CopilotReviewProgress.vue';
 import CopilotThinkingGroup from './CopilotThinkingGroup.vue';
-import ToggleCopilotAssistant from './ToggleCopilotAssistant.vue';
 import CopilotEmptyState from './CopilotEmptyState.vue';
 import SidebarActionsHeader from 'dashboard/components-next/SidebarActionsHeader.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
@@ -34,10 +34,6 @@ const props = defineProps({
   assistants: {
     type: Array,
     default: () => [],
-  },
-  activeAssistant: {
-    type: Object,
-    default: () => ({}),
   },
   threads: {
     type: Array,
@@ -83,10 +79,10 @@ const props = defineProps({
 
 const emit = defineEmits([
   'reset',
-  'setAssistant',
   'selectThread',
   'loadMoreThreads',
   'toggleExpand',
+  'close',
 ]);
 
 const { t } = useI18n();
@@ -100,25 +96,12 @@ const ERROR_DURATION = 2400;
 const SLEEP_AFTER = 2 * 60 * 1000;
 const SEARCH_STEP_PREFIXES = ['search_', 'get_'];
 
-// The avatar needs WebGL2 on real graphics hardware. Checking first avoids downloading it where it can't render.
-const supportsCaptainAvatar = () => {
-  try {
-    const gl = document.createElement('canvas').getContext('webgl2', {
-      failIfMajorPerformanceCaveat: true,
-    });
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    return !!gl;
-  } catch {
-    return false;
-  }
-};
-
 const CopilotAvatar = defineAsyncComponent(() => import('./CopilotAvatar.vue'));
 // The avatar emits unsupported when its graphics context is lost for good, so the logo comes back.
 const isAvatarSupported = ref(supportsCaptainAvatar());
 const showAvatar = computed(() => isAvatarSupported.value);
 
-const draft = ref('');
+const draft = defineModel('draft', { type: String, default: '' });
 const chatContainer = ref(null);
 const copilotInput = ref(null);
 // A paste only lands in a focused field, so actions that move focus off the input hand it back.
@@ -246,6 +229,7 @@ const closeCopilotPanel = () => {
     is_copilot_panel_open: false,
     is_contact_sidebar_open: false,
   });
+  emit('close');
 };
 
 const showHistory = ref(false);
@@ -564,17 +548,6 @@ watch(
         <span role="status" class="min-w-0 truncate text-sm text-n-slate-11">
           {{ avatarStatus }}
         </span>
-      </div>
-      <div
-        class="flex items-center gap-2 justify-between w-full max-w-3xl mx-auto mb-1"
-      >
-        <ToggleCopilotAssistant
-          v-if="assistants.length > 1 && !selectedThreadId"
-          :assistants="assistants"
-          :active-assistant="activeAssistant"
-          @set-assistant="$event => emit('setAssistant', $event)"
-        />
-        <div v-else />
       </div>
       <CopilotInput
         v-if="hasAssistants"

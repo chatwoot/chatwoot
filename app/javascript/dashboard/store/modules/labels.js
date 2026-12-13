@@ -52,8 +52,9 @@ export const actions = {
         a.title.localeCompare(b.title)
       );
       commit(types.SET_LABELS, sortedLabels);
-    } catch (error) {
-      // Ignore error
+      return true;
+    } catch {
+      return false;
     } finally {
       commit(types.SET_LABEL_UI_FLAG, { isFetching: false });
     }

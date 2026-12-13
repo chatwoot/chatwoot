@@ -433,7 +433,8 @@
     "DOCS": "Read docs",
     "SECURITY": "Security",
     "CAPTAIN_AI": "Captain",
-    "CONVERSATION_WORKFLOW": "Conversation Workflow"
+    "CONVERSATION_WORKFLOW": "Conversation Workflow",
+    "COPILOT": "Copilot"
   },
   "DATA_IMPORTS": {
     "HEADER": "Data",
@@ -661,6 +662,89 @@
       "ERROR": "Failed to update Captain settings. Please try again."
     }
   },
+  "COPILOT_SETTINGS": {
+    "TITLE": "Copilot",
+    "DESCRIPTION": "Copilot helps your agents inside Chatwoot. Customers never see it.",
+    "LINK_TEXT": "Learn more about Copilot",
+    "LOADING": "Loading Copilot settings...",
+    "HOME_SCREEN": {
+      "TITLE": "Show Copilot on the conversations home screen",
+      "DESCRIPTION": "Agents see the Copilot ask bar and starter questions when no conversation is open. When this is off, they can still open Copilot from its button."
+    },
+    "TABS": {
+      "GENERAL": "General",
+      "TOOLS": "Tools"
+    },
+    "TOOLS": {
+      "BUILT_IN": {
+        "TITLE": "Built-in tools",
+        "DESCRIPTION": "Copilot can always use these tools. Each agent sees only what their role allows."
+      },
+      "GROUPS": {
+        "CONVERSATIONS": {
+          "TITLE": "Conversations, contacts and reports",
+          "DESCRIPTION": "Reads conversations, contacts, reports and your team list. Makes bulk changes only after the agent approves them."
+        },
+        "ARTICLES": {
+          "TITLE": "Help center articles",
+          "DESCRIPTION": "Searches and reads your help center articles."
+        },
+        "FAQS": {
+          "TITLE": "Assistant FAQs",
+          "DESCRIPTION": "Searches the approved FAQs of {name}.",
+          "NO_ASSISTANTS": "Searches assistant FAQs once you create an assistant in Captain.",
+          "CHOOSE": "Choose assistant"
+        },
+        "LINEAR": {
+          "TITLE": "Linear issues",
+          "DESCRIPTION": "Searches issues through your Linear integration.",
+          "NOT_CONNECTED_DESCRIPTION": "Connect Linear in Integrations to let Copilot search your issues."
+        }
+      },
+      "STATUS": {
+        "CONNECTED": "Connected"
+      },
+      "CONNECT_LINEAR": "Connect",
+      "ADD_MORE": {
+        "TITLE": "Add more",
+        "DESCRIPTION": "Give Copilot tools from the apps your team already uses.",
+        "CATALOG": {
+          "TITLE": "From the catalog",
+          "DESCRIPTION": "Add ready-made tools for popular apps in a few clicks."
+        },
+        "MCP": {
+          "TITLE": "MCP server",
+          "DESCRIPTION": "Connect a server and choose which of its tools Copilot may use."
+        },
+        "CUSTOM": {
+          "TITLE": "Custom tool",
+          "DESCRIPTION": "Call your own API and choose what Copilot sends back."
+        },
+        "COMING_SOON": "Coming soon"
+      }
+    },
+    "KNOWLEDGE": {
+      "TITLE": "Assistant knowledge",
+      "DESCRIPTION": "When an agent asks about your product, Copilot searches the approved FAQs of the assistant you choose here.",
+      "TABLE": {
+        "ASSISTANT": "Assistant",
+        "FAQS": "Approved FAQs",
+        "INBOXES": "Inboxes"
+      },
+      "FAQS_COUNT": "No approved FAQs | {count} approved FAQ | {count} approved FAQs",
+      "NO_INBOXES": "None",
+      "EMPTY": {
+        "TITLE": "No assistants yet",
+        "DESCRIPTION": "Create an assistant in Captain, and Copilot can search its approved FAQs.",
+        "CREATE": "Create an assistant"
+      },
+      "SUGGEST_NOTE": "Suggested replies come from the assistant connected to the conversation's inbox, with that assistant's guidelines and FAQs."
+    },
+    "API": {
+      "SUCCESS": "Copilot settings updated successfully.",
+      "ERROR": "Could not update Copilot settings. Please try again."
+    }
+  },
   "BILLING_SETTINGS": {
     "PAYMENT_RECOVERY": {
       "DESCRIPTION": "Your payment is past due. Update your payment method or pay the outstanding invoice in the billing portal to keep your subscription active.",
@@ -691,6 +775,19 @@
       "TITLE": "Manage your subscription",
       "DESCRIPTION": "View your previous invoices, edit your billing details, or cancel your subscription.",
       "BUTTON_TXT": "Go to the billing portal"
+    },
+    "LEGAL_COMPLIANCE": {
+      "TITLE": "Legal & Compliance",
+      "DPA": {
+        "TITLE": "Data Processing Agreement (DPA)",
+        "DESCRIPTION": "Sign a Data Processing Agreement between your organization and Chatwoot.",
+        "BUTTON_TXT": "Sign DPA"
+      },
+      "TRUST_CENTER": {
+        "TITLE": "Security & Compliance",
+        "DESCRIPTION": "Review our security practices and compliance documentation.",
+        "BUTTON_TXT": "Trust Center"
+      }
     },
     "CAPTAIN": {
       "TITLE": "Captain",

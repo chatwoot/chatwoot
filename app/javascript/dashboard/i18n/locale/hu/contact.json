@@ -386,8 +386,8 @@
       },
       "TITLE": "Kontaktok szűrése",
       "EDIT_SEGMENT": "Szegmens szerkesztése",
-      "INVALID_SEGMENT": "This segment has an invalid filter. Edit the segment to fix it.",
-      "LOAD_ERROR": "Could not load filtered contacts. Try again.",
+      "INVALID_SEGMENT": "A szegmens érvénytelen szűrőt tartalmaz. Szerkessze a szegmenst a javításhoz.",
+      "LOAD_ERROR": "Nem sikerült betölteni a szűrt kontaktokat. Próbálja újra.",
       "SEGMENT": {
         "LABEL": "Segment name",
         "INPUT_PLACEHOLDER": "Enter the name of the segment"

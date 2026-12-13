@@ -122,6 +122,9 @@ class Message < ApplicationRecord
   scope :created_since, ->(datetime) { where('created_at > ?', datetime) }
   scope :chat, -> { where.not(message_type: :activity).where(private: false) }
   scope :non_activity_messages, -> { where.not(message_type: :activity).reorder('created_at desc') }
+  # Messages can share a created_at. Without the id, such a group could come back in any order,
+  # and a caller that pages backward by id from one of them would never load those with a higher id.
+  scope :latest_first, -> { reorder(created_at: :desc, id: :desc) }
   scope :today, -> { where("date_trunc('day', created_at) = ?", Date.current) }
   scope :not_forwarded, -> { where("(messages.content_attributes #>> '{}')::jsonb -> 'forwarded_message_id' IS NULL") }
   scope :voice_calls, -> { where(content_type: :voice_call) }
@@ -150,6 +153,18 @@ class Message < ApplicationRecord
   after_update_commit :dispatch_update_event
   after_commit :reindex_for_search, if: :should_index?, on: [:create, :update]
 
+  def self.preload_payload(messages, available_records: [])
+    ActiveRecord::Associations::Preloader.new(records: messages, associations: payload_preloads, available_records: available_records).call
+  end
+
+  # What push_event_data reads from each message, except the conversation, which the caller supplies.
+  # A user sender reads its account user only for the current account.
+  def self.payload_preloads
+    sender_preloads = [:account, (:account_users if Current.account), { avatar_attachment: :blob }].compact
+    [:inbox, { attachments: { file_attachment: :blob }, sender: sender_preloads }]
+  end
+  private_class_method :payload_preloads
+
   def channel_token
     @token ||= inbox.channel.try(:page_access_token)
   end
@@ -173,7 +188,7 @@ class Message < ApplicationRecord
   def conversation_push_event_data
     {
       assignee_id: conversation.assignee_id,
-      unread_count: conversation.unread_incoming_messages.count,
+      unread_count: conversation.message_summary.unread_count,
       last_activity_at: conversation.last_activity_at.to_i,
       last_message_at: conversation.last_message_at&.to_f,
       contact_inbox: { source_id: conversation.contact_inbox.source_id }
@@ -243,6 +258,11 @@ class Message < ApplicationRecord
     return false if template? && %w[input_csat text].exclude?(content_type)
 
     true
+  end
+
+  # Use elapsed seconds so each configured day is 24 hours, including across daylight saving changes.
+  def csat_survey_expired?
+    input_csat? && Time.current >= created_at + inbox.csat_response_window_days.days.in_seconds
   end
 
   def forwarded?
