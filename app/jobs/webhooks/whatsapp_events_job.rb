@@ -2,11 +2,9 @@ class Webhooks::WhatsappEventsJob < MutexApplicationJob
   MESSAGING_ACCOUNT_FIELDS = %w[messages calls smb_message_echoes].freeze
 
   queue_as :low
-  # Retry budget (19 × 2s = 38s) must exceed the 30s lock TTL set in `perform`, so a webhook that
-  # arrives just after the lock is acquired outlasts the holder. That covers an album, not a burst:
-  # each holder keeps the lock for its attachment download, so a contact sending faster than one
-  # message per download queues up past any fixed budget. Once retries run out, process anyway
-  # instead of dropping the message (see #process_without_lock).
+  # Retry budget (19 × 2s = 38s) must exceed the 30s lock TTL set in `perform`, otherwise
+  # a webhook that arrives just after the lock is acquired can exhaust retries before the
+  # holder finishes. Once retries run out, process without the lock instead of dropping the webhook.
   retry_on_lock_conflict wait: 2.seconds, attempts: 20, on_exhaustion: :process_without_lock
 
   def perform(params = {})
@@ -31,18 +29,11 @@ class Webhooks::WhatsappEventsJob < MutexApplicationJob
     end
   end
 
-  # Runs after the per-contact lock retries are exhausted. The lock only guards the first messages of
-  # a contact against creating duplicate conversations; a job that waited out the whole retry budget
-  # finds the conversation already created, and message-level dedup (source id) still applies.
-  # No locked_sender_id is passed, so identity rotation acquires all of its own locks. Per-call locks
-  # (enterprise) are still taken and raise as before if contended.
+  # No locked_sender_id: the job holds no lock here, so identity rotation takes its own.
   def process_without_lock(params = {})
+    Rails.logger.warn("[#{self.class.name}] Processing without lock after lock retry exhaustion")
     channel = find_channel_from_whatsapp_business_payload(params)
-    return if channel_is_inactive?(channel)
-
-    Rails.logger.warn("[#{self.class.name}] Processing without lock after lock retry exhaustion: " \
-                      "inbox #{channel.inbox.id}, sender #{contact_sender_id(params)}")
-    process_events(channel, params)
+    process_events(channel, params) unless channel_is_inactive?(channel)
   end
 
   def process_events(channel, params, locked_sender_id = nil)
