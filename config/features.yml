@@ -333,3 +333,8 @@
   display_name: Sort conversations by last message
   enabled: true
   column: feature_flags_ext_1
+
+- name: channel_mobile_app
+  display_name: Mobile App Channel
+  enabled: false
+  column: feature_flags_ext_1

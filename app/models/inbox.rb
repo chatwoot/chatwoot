@@ -74,6 +74,7 @@ class Inbox < ApplicationRecord
   has_many :messages, dependent: :destroy_async
   has_many :email_templates, dependent: :destroy_async
 
+  include MobileAppInbox
   has_one :inbox_assignment_policy, dependent: :destroy
   has_one :assignment_policy, through: :inbox_assignment_policy
   has_one :agent_bot_inbox, dependent: :destroy_async
@@ -277,7 +278,7 @@ class Inbox < ApplicationRecord
   end
 
   def check_channel_type?
-    ['Channel::Email', 'Channel::Api', 'Channel::WebWidget'].include?(channel_type)
+    ['Channel::Email', 'Channel::Api', 'Channel::WebWidget', 'Channel::MobileApp'].include?(channel_type)
   end
 end
 

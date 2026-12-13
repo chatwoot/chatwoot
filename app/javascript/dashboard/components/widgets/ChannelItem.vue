@@ -36,6 +36,9 @@ const isActive = computed(() => {
   if (Object.keys(props.enabledFeatures).length === 0) {
     return false;
   }
+  if (key === 'mobile_app') {
+    return props.enabledFeatures.channel_mobile_app;
+  }
   if (key === 'website') {
     return props.enabledFeatures.channel_website;
   }
