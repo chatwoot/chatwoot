@@ -71,6 +71,7 @@ class ActionCableConnector extends BaseActionCableConnector {
       'captain.playground.response': this.onCaptainPlaygroundResponse,
       'captain.reply_suggestion.ready': data =>
         emitter.emit(BUS_EVENTS.CAPTAIN_REPLY_SUGGESTION_READY, data),
+      'article.bulk_action_completed': this.onArticleBulkActionCompleted,
       'voice_call.incoming': this.onVoiceCallIncoming,
       'voice_call.accepted': this.onVoiceCallAccepted,
       'voice_call.outbound_connected': this.onVoiceCallOutboundConnected,
@@ -87,6 +88,11 @@ class ActionCableConnector extends BaseActionCableConnector {
   // eslint-disable-next-line class-methods-use-this
   onMonitorUpdated = data => {
     emitter.emit(BUS_EVENTS.MONITOR_UPDATED, data);
+  };
+
+  // eslint-disable-next-line class-methods-use-this
+  onArticleBulkActionCompleted = () => {
+    emitter.emit(BUS_EVENTS.ARTICLE_BULK_ACTION_COMPLETED);
   };
 
   // eslint-disable-next-line class-methods-use-this

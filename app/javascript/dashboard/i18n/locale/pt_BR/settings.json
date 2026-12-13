@@ -433,7 +433,8 @@
     "DOCS": "Ler documentos",
     "SECURITY": "Segurança",
     "CAPTAIN_AI": "Captain",
-    "CONVERSATION_WORKFLOW": "Fluxo de Conversa"
+    "CONVERSATION_WORKFLOW": "Fluxo de Conversa",
+    "COPILOT": "Copilot"
   },
   "DATA_IMPORTS": {
     "HEADER": "Dados",
@@ -661,6 +662,89 @@
       "ERROR": "Falha ao atualizar as configurações do Captain. Por favor, tente novamente."
     }
   },
+  "COPILOT_SETTINGS": {
+    "TITLE": "Copilot",
+    "DESCRIPTION": "O Copilot ajuda seus agentes dentro do Chatwoot. Ele é visível apenas para o time.",
+    "LINK_TEXT": "Saiba mais sobre o Copilot",
+    "LOADING": "Carregando configurações do Copilot...",
+    "HOME_SCREEN": {
+      "TITLE": "Mostrar o Copilot na tela inicial de conversas",
+      "DESCRIPTION": "Quando nenhuma conversa está aberta, os agentes veem o campo para perguntar ao Copilot e algumas perguntas para começar. Com esta opção desativada, ainda é possível abrir o Copilot pelo botão."
+    },
+    "TABS": {
+      "GENERAL": "Geral",
+      "TOOLS": "Ferramentas"
+    },
+    "TOOLS": {
+      "BUILT_IN": {
+        "TITLE": "Ferramentas integradas",
+        "DESCRIPTION": "O Copilot sempre pode usar estas ferramentas. Cada agente vê apenas o que sua função permite."
+      },
+      "GROUPS": {
+        "CONVERSATIONS": {
+          "TITLE": "Conversas, contatos e relatórios",
+          "DESCRIPTION": "Consulta conversas, contatos, relatórios e a lista de membros do seu time. Só faz alterações em massa após a aprovação do agente."
+        },
+        "ARTICLES": {
+          "TITLE": "Artigos da Central de Ajuda",
+          "DESCRIPTION": "Pesquisa e lê artigos da sua Central de Ajuda."
+        },
+        "FAQS": {
+          "TITLE": "FAQs do assistente",
+          "DESCRIPTION": "Pesquisa nas FAQs aprovadas de {name}.",
+          "NO_ASSISTANTS": "Pesquisa nas FAQs do assistente após você criar um no Captain.",
+          "CHOOSE": "Escolher assistente"
+        },
+        "LINEAR": {
+          "TITLE": "Tarefas do Linear",
+          "DESCRIPTION": "Pesquisa tarefas pela sua integração com o Linear.",
+          "NOT_CONNECTED_DESCRIPTION": "Conecte o Linear em Integrações para que o Copilot possa pesquisar suas tarefas."
+        }
+      },
+      "STATUS": {
+        "CONNECTED": "Conectado"
+      },
+      "CONNECT_LINEAR": "Conectar",
+      "ADD_MORE": {
+        "TITLE": "Adicionar mais",
+        "DESCRIPTION": "Adicione ao Copilot ferramentas dos aplicativos que seu time já usa.",
+        "CATALOG": {
+          "TITLE": "Do catálogo",
+          "DESCRIPTION": "Adicione ferramentas prontas para aplicativos populares em poucos cliques."
+        },
+        "MCP": {
+          "TITLE": "Servidor MCP",
+          "DESCRIPTION": "Conecte um servidor e escolha quais ferramentas dele o Copilot pode usar."
+        },
+        "CUSTOM": {
+          "TITLE": "Ferramenta personalizada",
+          "DESCRIPTION": "Chame sua própria API e escolha o que o Copilot retorna."
+        },
+        "COMING_SOON": "Em breve"
+      }
+    },
+    "KNOWLEDGE": {
+      "TITLE": "Base de conhecimento do assistente",
+      "DESCRIPTION": "Quando um agente faz uma pergunta sobre seu produto, o Copilot pesquisa nas FAQs aprovadas do assistente que você escolher aqui.",
+      "TABLE": {
+        "ASSISTANT": "Assistente",
+        "FAQS": "FAQs aprovadas",
+        "INBOXES": "Caixas de Entrada"
+      },
+      "FAQS_COUNT": "Nenhuma FAQ aprovada | {count} FAQ aprovada | {count} FAQs aprovadas",
+      "NO_INBOXES": "Nenhuma",
+      "EMPTY": {
+        "TITLE": "Nenhum assistente criado",
+        "DESCRIPTION": "Crie um assistente no Captain para que o Copilot possa pesquisar nas FAQs aprovadas dele.",
+        "CREATE": "Criar um assistente"
+      },
+      "SUGGEST_NOTE": "As respostas sugeridas vêm do assistente vinculado à caixa de entrada da conversa e seguem as orientações e as FAQs desse assistente."
+    },
+    "API": {
+      "SUCCESS": "Configurações do Copilot atualizadas com sucesso.",
+      "ERROR": "Não foi possível atualizar as configurações do Copilot. Por favor, tente novamente."
+    }
+  },
   "BILLING_SETTINGS": {
     "PAYMENT_RECOVERY": {
       "DESCRIPTION": "Seu pagamento está em atraso. Atualize sua forma de pagamento ou pague a fatura pendente no portal de cobrança para manter sua assinatura ativa.",
@@ -691,6 +775,19 @@
       "TITLE": "Gerencie sua assinatura",
       "DESCRIPTION": "Veja suas faturas anteriores, edite seus detalhes de cobrança, ou cancele sua assinatura.",
       "BUTTON_TXT": "Ir para o portal de cobrança"
+    },
+    "LEGAL_COMPLIANCE": {
+      "TITLE": "Jurídico e Conformidade",
+      "DPA": {
+        "TITLE": "Acordo de Tratamento de Dados (DPA)",
+        "DESCRIPTION": "Assine um Acordo de Tratamento de Dados entre sua organização e o Chatwoot.",
+        "BUTTON_TXT": "Assinar DPA"
+      },
+      "TRUST_CENTER": {
+        "TITLE": "Segurança e Conformidade",
+        "DESCRIPTION": "Consulte nossas práticas de segurança e a documentação de conformidade.",
+        "BUTTON_TXT": "Central de Confiança"
+      }
     },
     "CAPTAIN": {
       "TITLE": "Captain",

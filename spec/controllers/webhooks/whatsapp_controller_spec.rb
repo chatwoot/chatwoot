@@ -129,6 +129,39 @@ RSpec.describe 'Webhooks::WhatsappController', type: :request do
         expect(Webhooks::WhatsappEventsJob).to have_received(:perform_later).with(hash_including(payload.deep_stringify_keys))
       end
 
+      context 'when the query string has fields that conflict with the body' do
+        let(:entries) { [{ changes: [{ field: 'messages', value: { statuses: [{ id: 'wamid.body', status: 'sent' }] } }] }] }
+        let(:query_entries) { [{ changes: [{ field: 'messages', value: { messages: [{ id: 'wamid.query', type: 'text' }] } }] }] }
+        let(:query) { Rack::Utils.build_nested_query(entry: query_entries, phone_number: '999') }
+        let(:expected_payload) { payload.deep_stringify_keys.merge('phone_number' => '123221321') }
+
+        it 'enqueues the request body' do
+          post_whatsapp_webhook("/webhooks/whatsapp/123221321?#{query}", body)
+
+          expect(response).to have_http_status(:ok)
+          expect(Webhooks::WhatsappEventsJob).to have_received(:perform_later).with(expected_payload)
+        end
+
+        it 'enqueues the request body when it is not sent as JSON' do
+          with_modified_env WHATSAPP_APP_SECRET: client_secret do
+            post "/webhooks/whatsapp/123221321?#{query}",
+                 params: body,
+                 headers: { 'CONTENT_TYPE' => 'text/plain', 'X-Hub-Signature-256' => signature_for(body) }
+          end
+
+          expect(response).to have_http_status(:ok)
+          expect(Webhooks::WhatsappEventsJob).to have_received(:perform_later).with(expected_payload)
+        end
+
+        it 'does not skip the body when the query string has only tracking events' do
+          tracking_query = Rack::Utils.build_nested_query(entry: [{ changes: [tracking_change] }])
+          post_whatsapp_webhook("/webhooks/whatsapp/123221321?#{tracking_query}", body)
+
+          expect(response).to have_http_status(:ok)
+          expect(Webhooks::WhatsappEventsJob).to have_received(:perform_later).with(expected_payload)
+        end
+      end
+
       context 'with no entries' do
         let(:entries) { [] }
 
@@ -225,6 +258,18 @@ RSpec.describe 'Webhooks::WhatsappController', type: :request do
 
         expect(response).to have_http_status(:success)
         expect(Webhooks::WhatsappEventsJob).to have_received(:perform_later)
+      end
+
+      it 'does not resolve the channel from the query string' do
+        dialog_channel.update_column(:provider_config, dialog_channel.provider_config.except('webhook_token')) # rubocop:disable Rails/SkipsModelValidations
+        metadata = { display_phone_number: dialog_channel.phone_number.delete_prefix('+'),
+                     phone_number_id: dialog_channel.provider_config['phone_number_id'] }
+        query = Rack::Utils.build_nested_query(entry: [{ changes: [{ value: { metadata: metadata } }] }])
+
+        post_unsigned_whatsapp_webhook("/webhooks/whatsapp/123221321?#{query}", { object: 'whatsapp_business_account' }.to_json)
+
+        expect(response).to have_http_status(:unauthorized)
+        expect(Webhooks::WhatsappEventsJob).not_to have_received(:perform_later)
       end
     end
 

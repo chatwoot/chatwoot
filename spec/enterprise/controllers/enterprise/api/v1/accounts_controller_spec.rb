@@ -576,4 +576,108 @@ RSpec.describe 'Enterprise Billing APIs', type: :request do
       end
     end
   end
+
+  describe 'GET /enterprise/api/v1/accounts/{account.id}/legal_compliance' do
+    let(:path) { "/enterprise/api/v1/accounts/#{account.id}/legal_compliance" }
+    let(:dpa_signing_url) { 'https://app.hellosign.com/s/example' }
+
+    before do
+      InstallationConfig.where(name: 'CHATWOOT_DPA_SIGNING_URL').delete_all
+      InstallationConfig.create!(name: 'CHATWOOT_DPA_SIGNING_URL', value: dpa_signing_url)
+    end
+
+    it 'returns unauthorized for unauthenticated users' do
+      get path, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    context 'when on Chatwoot Cloud' do
+      before { allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true) }
+
+      it 'returns the DPA signing URL to administrators' do
+        get path, headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body).to eq('dpa_signing_url' => dpa_signing_url, 'billing_help' => nil)
+      end
+
+      it 'returns unauthorized for agents' do
+        get path, headers: agent.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+
+      it 'returns a nil DPA signing URL when none is configured' do
+        InstallationConfig.where(name: 'CHATWOOT_DPA_SIGNING_URL').delete_all
+
+        get path, headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['dpa_signing_url']).to be_nil
+      end
+
+      context 'with billing help configured' do
+        let(:content) { { 'en' => '**Jane Doe** is your point of contact.', 'pt_BR' => '**Jane Doe** é seu ponto de contato.' } }
+
+        before do
+          InstallationConfig.where(name: 'BILLING_HELP').delete_all
+          InstallationConfig.create!(name: 'BILLING_HELP', value: content.to_json)
+        end
+
+        it 'returns the content in the user locale' do
+          account.update!(locale: 'en', custom_attributes: { 'billing_help_enabled' => true })
+          admin.update!(ui_settings: { 'locale' => 'pt_BR' })
+
+          get path, headers: admin.create_new_auth_token, as: :json
+
+          expect(response.parsed_body['billing_help']).to eq(content['pt_BR'])
+        end
+
+        it 'uses English when the user has no locale, even when the account locale has content' do
+          account.update!(locale: 'pt_BR', custom_attributes: { 'billing_help_enabled' => true })
+
+          get path, headers: admin.create_new_auth_token, as: :json
+
+          expect(response.parsed_body['billing_help']).to eq(content['en'])
+        end
+
+        { 'missing' => nil, 'empty' => '', 'whitespace-only' => " \t\n" }.each do |state, translation|
+          it "falls back to English when the user locale content is #{state}" do
+            account.update!(locale: 'pt_BR', custom_attributes: { 'billing_help_enabled' => true })
+            admin.update!(ui_settings: { 'locale' => 'fr' })
+            InstallationConfig.find_by!(name: 'BILLING_HELP').update!(value: content.merge('fr' => translation).compact.to_json)
+
+            get path, headers: admin.create_new_auth_token, as: :json
+
+            expect(response.parsed_body['billing_help']).to eq(content['en'])
+          end
+
+          it "returns no help when the user locale has no content and the English content is #{state}" do
+            account.update!(locale: 'pt_BR', custom_attributes: { 'billing_help_enabled' => true })
+            admin.update!(ui_settings: { 'locale' => 'fr' })
+            InstallationConfig.find_by!(name: 'BILLING_HELP').update!(value: content.merge('en' => translation).compact.to_json)
+
+            get path, headers: admin.create_new_auth_token, as: :json
+
+            expect(response.parsed_body).to eq('billing_help' => nil, 'dpa_signing_url' => dpa_signing_url)
+          end
+        end
+
+        it 'does not return billing help when the account does not have one enabled' do
+          get path, headers: admin.create_new_auth_token, as: :json
+
+          expect(response.parsed_body['billing_help']).to be_nil
+        end
+      end
+    end
+
+    it 'returns not found on self-hosted installations' do
+      allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(false)
+
+      get path, headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 end

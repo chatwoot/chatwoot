@@ -170,4 +170,24 @@ RSpec.describe Imap::FetchEmailService do
       end
     end
   end
+
+  describe 'connection destination' do
+    let(:private_channel) { create(:channel_email, :imap_email, account: account, imap_address: '127.0.0.1', imap_port: 143) }
+
+    before { allow(Socket).to receive(:tcp).and_raise(Errno::ECONNREFUSED) }
+
+    it 'does not connect to a private host on cloud' do
+      allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+
+      expect { described_class.new(channel: private_channel).perform }.to raise_error(SafeMailServer::DisallowedAddressError)
+      expect(Socket).not_to have_received(:tcp)
+    end
+
+    it 'connects to a private host when self-hosted' do
+      allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(false)
+
+      expect { described_class.new(channel: private_channel).perform }.to raise_error(Errno::ECONNREFUSED)
+      expect(Socket).to have_received(:tcp).with('127.0.0.1', 143, connect_timeout: anything)
+    end
+  end
 end

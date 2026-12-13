@@ -2,17 +2,17 @@
   "MONITORS": {
     "TITLE": "Figyelők",
     "SLACK_ALERT": {
-      "TITLE": "Slack alerts",
-      "DESCRIPTION": "Post to a Slack channel when this monitor first matches a conversation from new live activity.",
-      "NONE": "Don't send alerts",
+      "TITLE": "Slack értesítések",
+      "DESCRIPTION": "Küldjön üzenetet egy Slack csatornára, amikor a monitor új élő tevékenység alapján először talál egyező beszélgetést.",
+      "NONE": "Ne küldjön értesítéseket",
       "PLACEHOLDER": "Csatorna kiválasztása",
-      "LOADING": "Loading channels…",
-      "CONNECT": "Connect Slack",
+      "LOADING": "Csatornák betöltése…",
+      "CONNECT": "Slack csatlakoztatása",
       "ON": "Be",
       "OFF": "Ki",
-      "SAVED": "Slack alerts updated.",
-      "FETCH_FAILED": "Could not load channels. Open to retry.",
-      "SAVE_FAILED": "Could not update Slack alerts. Try again."
+      "SAVED": "Slack értesítések frissítve.",
+      "FETCH_FAILED": "Nem sikerült betölteni a csatornákat. Nyissa meg az újbóli próbálkozáshoz.",
+      "SAVE_FAILED": "Nem sikerült frissíteni a Slack értesítéseket. Próbálja újra."
     },
     "AUTOMATIONS": {
       "TITLE": "Automatizációk",
@@ -144,8 +144,8 @@
     "COVERAGE_HELP": "Ez az időszak olyan szakaszokat is tartalmaz, amelyeket a rendszer nem ellenőrzött teljesen. A számok hiányosak lehetnek.",
     "REFRESHED": "Utolsó frissítés: {time}. Az adatok automatikusan frissülnek.",
     "USAGE": {
-      "LIMIT_REACHED": "This account has used its {limit} AI classification calls for this month. Monitors, automation Captain conditions, and label and priority suggestions share this allowance.",
-      "RESETS": "Monitor evaluations and previews, automation Captain conditions, and label and priority suggestions are unavailable until {time}. Existing results remain available.",
+      "LIMIT_REACHED": "Ez a fiók felhasználta a havi {limit} AI osztályozási hívását. A monitorok, az automatizálások Captain feltételei, valamint a címke- és prioritásjavaslatok közösen használják ezt a keretet.",
+      "RESETS": "A monitorok kiértékelése és előnézete, az automatizálások Captain feltételei, valamint a címke- és prioritásjavaslatok eddig nem érhetők el: {time}. A meglévő eredmények továbbra is elérhetők.",
       "REACHED_AT": "Korlát elérve: {time}."
     },
     "STATES": {
@@ -169,7 +169,7 @@
       "PROVIDER_BUSY": "A kiértékelési szolgáltató foglalt. A függőben lévő beszélgetéseket újra kell értékelni.",
       "PROVIDER_UNAVAILABLE": "A kiértékelési szolgáltató átmenetileg nem érhető el. A frissítések késhetnek.",
       "BUDGET_LIMIT": "Elérte a napi kiértékelési keretet. A függőben lévő feladatok a keret visszaállítása után folytatódnak.",
-      "MONTHLY_LIMIT": "This account has reached its shared monthly AI classification allowance. Pending evaluations will resume next month.",
+      "MONTHLY_LIMIT": "Ez a fiók elérte a közös havi AI osztályozási keretét. A függőben lévő kiértékelések a következő hónapban folytatódnak.",
       "CONTEXT_LIMIT": "Néhány beszélgetés túl hosszú a teljes kiértékeléshez, ezért ezek kimaradnak az eredményekből.",
       "INVALID_PARAMETERS": "Ellenőrizze a nevet, a feltételt, a dátumtartományt és az időközt.",
       "TOO_MANY_BUCKETS": "Válasszon rövidebb dátumtartományt vagy hosszabb időközt. A diagram legfeljebb 744 oszlopot jeleníthet meg.",

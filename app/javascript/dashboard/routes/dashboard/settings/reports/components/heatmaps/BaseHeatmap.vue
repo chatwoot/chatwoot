@@ -35,6 +35,7 @@ const props = defineProps({
     required: true,
   },
 });
+const emit = defineEmits(['cellClick']);
 const { t } = useI18n();
 
 function formatDate(dateString) {
@@ -152,5 +153,6 @@ const colorSchemeClass = computed(() => {
     zero-color="rgb(var(--solid-2))"
     class="[--cw-viz-heatmap-level-0-color:rgb(var(--slate-2))] [--cw-viz-heatmap-cell-border-color:rgb(var(--border-strong))] [--cw-viz-heatmap-label-color:rgb(var(--slate-11))] [--cw-viz-heatmap-label-background:rgb(var(--solid-2))] [--cw-viz-heatmap-row-title-color:rgb(var(--slate-12))] [--cw-viz-heatmap-column-label-color:rgb(var(--slate-12))] [--cw-viz-heatmap-tooltip-border-color:rgb(var(--border-strong))] [--cw-viz-heatmap-tooltip-color:rgb(var(--slate-12))] [--cw-viz-heatmap-tooltip-background:rgb(var(--solid-2))] [--cw-viz-heatmap-tooltip-label-color:rgb(var(--slate-11))]"
     :class="colorSchemeClass"
+    @item-click="({ item }) => emit('cellClick', item)"
   />
 </template>

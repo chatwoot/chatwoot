@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Shopify::CallbacksController, type: :request do
+  include_context 'with Shopify credential encryption'
+
   let(:account) { create(:account) }
   let(:code) { SecureRandom.hex(10) }
   let(:state) { 'header.payload.signature' }
@@ -34,6 +36,9 @@ RSpec.describe Shopify::CallbacksController, type: :request do
     let(:response_body) do
       {
         'access_token' => access_token,
+        'refresh_token' => 'test-refresh-token',
+        'expires_in' => 3600,
+        'refresh_token_expires_in' => 7_776_000,
         'scope' => 'read_products,write_products'
       }
     end
@@ -81,10 +86,9 @@ RSpec.describe Shopify::CallbacksController, type: :request do
         end.to change(Integrations::Hook, :count).by(1)
 
         hook = Integrations::Hook.last
-        expect(hook.access_token).to eq(access_token)
-        expect(hook.app_id).to eq('shopify')
-        expect(hook.status).to eq('enabled')
-        expect(hook.reference_id).to eq(shop)
+        expect(auth_code_strategy).to have_received(:get_token).with(code, redirect_uri: "#{frontend_url}/shopify/callback", expiring: 1)
+        expect(hook).to have_attributes(access_token: access_token, shopify_refresh_token: 'test-refresh-token',
+                                        app_id: 'shopify', status: 'enabled', reference_id: shop)
         expect(hook.settings).to include(
           'scope' => 'read_products,write_products',
           'connected_at' => be_present,
@@ -262,6 +266,11 @@ RSpec.describe Shopify::CallbacksController, type: :request do
           access_token: access_token,
           shop: shop,
           scope: 'read_products,write_products',
+          token_metadata: {
+            'refresh_token' => 'test-refresh-token',
+            'access_token_expires_at' => be_within(2).of(1.hour.from_now.to_i),
+            'refresh_token_expires_at' => be_within(2).of(90.days.from_now.to_i)
+          },
           shop_generation: 0
         ).and_return(pending_install_token)
 

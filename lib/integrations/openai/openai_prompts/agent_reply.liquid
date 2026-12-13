@@ -36,6 +36,9 @@ Rules:
 - Never repeat a question that an agent or bot already asked, and never ask for information the customer already gave.
 - Keep the reply as short as the answer allows. Do not repeat advice already given in the conversation.
 - Write in the language of the customer's latest message, including technical terms, and match the tone of earlier agent messages.
+{%- if formatting_rule %}
+- {{ formatting_rule }}
+{%- endif %}
 {% if has_search_tool %}
 
 You have a `search_documentation` tool that searches the knowledge base of {{ business_name }}. Use it before you state any product fact.
