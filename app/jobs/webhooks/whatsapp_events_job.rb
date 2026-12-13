@@ -30,10 +30,14 @@ class Webhooks::WhatsappEventsJob < MutexApplicationJob
   end
 
   # No locked_sender_id: the job holds no lock here, so identity rotation takes its own.
+  # Appends to an existing conversation only; creating one raises and is retried under the lock.
   def process_without_lock(params = {})
     Rails.logger.warn("[#{self.class.name}] Processing without lock after lock retry exhaustion")
     channel = find_channel_from_whatsapp_business_payload(params)
-    process_events(channel, params) unless channel_is_inactive?(channel)
+    return if channel_is_inactive?(channel)
+
+    @without_lock = true
+    process_events(channel, params)
   end
 
   def process_events(channel, params, locked_sender_id = nil)
@@ -92,21 +96,26 @@ class Webhooks::WhatsappEventsJob < MutexApplicationJob
   end
 
   def handle_message_echo(channel, params)
-    Whatsapp::IncomingMessageWhatsappCloudService.new(inbox: channel.inbox, params: params, outgoing_echo: true).perform
+    Whatsapp::IncomingMessageWhatsappCloudService.new(inbox: channel.inbox, params: params, outgoing_echo: true,
+                                                      **without_lock_options).perform
   end
 
   def handle_message_events(channel, params, locked_sender_id = nil)
     case channel.provider
     when 'whatsapp_cloud'
-      service_params = { inbox: channel.inbox, params: params }
+      service_params = { inbox: channel.inbox, params: params, **without_lock_options }
       service_params[:locked_sender_id] = locked_sender_id if locked_sender_id.present?
       Whatsapp::IncomingMessageWhatsappCloudService.new(**service_params).perform
     else
-      Whatsapp::IncomingMessageService.new(inbox: channel.inbox, params: params).perform
+      Whatsapp::IncomingMessageService.new(inbox: channel.inbox, params: params, **without_lock_options).perform
     end
   end
 
   private
+
+  def without_lock_options
+    @without_lock ? { existing_conversation_only: true } : {}
+  end
 
   # Cloud API messages, statuses, calls and Business app echoes arrive through the Messaging account our app subscribed to,
   # named in entry.id. Other fields such as account_update can name a different business.

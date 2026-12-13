@@ -303,7 +303,7 @@ RSpec.describe Webhooks::WhatsappEventsJob do
       expect(lock_manager).to have_received(:lock).with(mutex_key, 30.seconds).exactly(20).times
       expect(Whatsapp::IncomingMessageWhatsappCloudService).to have_received(:new).once
       expect(Whatsapp::IncomingMessageWhatsappCloudService).to have_received(:new)
-        .with(inbox: channel.inbox, params: hash_including(entry: anything))
+        .with(inbox: channel.inbox, params: hash_including(entry: anything), existing_conversation_only: true)
       expect(process_service).to have_received(:perform).once
     end
   end
