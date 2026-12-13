@@ -9,6 +9,7 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
   MAX_SEARCHES = 3
   MAX_RESULTS = 5
   CANDIDATE_LIMIT = 25
+  MAX_INDEX_PAGES = 4
   QUERY_LENGTH = (3..200)
   TEXT_LIMIT = 1_000
   SOURCES = %i[index database].freeze
@@ -21,8 +22,9 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
 
   # The only call to the search index, kept apart so specs can run without OpenSearch. Any word may match, ranked by
   # relevance, because the model writes whole-sentence queries that rarely share every word with one reply.
-  def self.candidate_message_ids(query, where:)
-    Message.search(query, fields: %w[content], where: where, operator: 'or', limit: CANDIDATE_LIMIT, load: false).map { |hit| hit.id.to_i }
+  def self.candidate_message_ids(query, where:, offset: 0)
+    Message.search(query, fields: %w[content], where: where, operator: 'or',
+                          limit: CANDIDATE_LIMIT, offset: offset, load: false).map { |hit| hit.id.to_i }
   end
 
   def initialize(account:, user:, conversation:, source: :index)
@@ -58,11 +60,41 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
   private
 
   def past_replies(query)
-    candidate_ids = @source == :index ? self.class.candidate_message_ids(query, where: index_filters) : database_candidate_ids(query)
+    return index_past_replies(query) if @source == :index
+
+    candidate_ids = database_candidate_ids(query)
     return [] if candidate_ids.empty?
 
+    ordered_verified_replies(candidate_ids).first(MAX_RESULTS)
+  end
+
+  # Fetch bounded pages from OpenSearch until we have enough verified replies, so custom-role restrictions
+  # or forwarded messages in the top page cannot crowd out accessible matches below them.
+  def index_past_replies(query)
+    filters = index_filters
+    collected = []
+    seen_ids = Set.new
+
+    MAX_INDEX_PAGES.times do |page|
+      candidate_ids = self.class.candidate_message_ids(query, where: filters, offset: page * CANDIDATE_LIMIT)
+      break if candidate_ids.empty?
+
+      ordered_verified_replies(candidate_ids).each do |reply|
+        next unless seen_ids.add?(reply.id)
+
+        collected << reply
+        return collected if collected.size >= MAX_RESULTS
+      end
+
+      break if candidate_ids.size < CANDIDATE_LIMIT
+    end
+
+    collected
+  end
+
+  def ordered_verified_replies(candidate_ids)
     replies = verified_replies(candidate_ids).index_by(&:id)
-    candidate_ids.filter_map { |id| replies[id] }.first(MAX_RESULTS)
+    candidate_ids.filter_map { |id| replies[id] }
   end
 
   # The same search window as the database path. Like the dashboard search, an agent who is not an administrator is
@@ -98,6 +130,7 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
 
   def recent_agent_replies
     @account.messages.where(message_type: :outgoing, private: false, sender_type: 'User')
+            .not_forwarded
             .where(Message.arel_table[:created_at].gteq(Limits.search_time_range_limit_days.days.ago))
             .where.not(conversation_id: @conversation.id)
   end
@@ -109,6 +142,7 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
   # The index can lag behind the database, so each hit is checked against the same rules plus the agent's access.
   def verified_replies(candidate_ids)
     Message.where(id: candidate_ids, account_id: @account.id, private: false, message_type: :outgoing, sender_type: 'User')
+           .not_forwarded
            .where(conversation_id: allowed_conversations.select(:id))
            .includes(:conversation)
   end

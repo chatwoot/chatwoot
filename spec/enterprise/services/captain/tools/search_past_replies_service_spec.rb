@@ -43,7 +43,8 @@ RSpec.describe Captain::Tools::SearchPastRepliesService do
         'export contacts',
         where: { account_id: account.id, message_type: 'outgoing', private: false, sender_type: 'User',
                  conversation_id: { not: current_conversation.id },
-                 created_at: { gte: Limits.search_time_range_limit_days.days.ago }, inbox_id: [inbox.id] }
+                 created_at: { gte: Limits.search_time_range_limit_days.days.ago }, inbox_id: [inbox.id] },
+        offset: 0
       )
     end
   end
@@ -54,7 +55,7 @@ RSpec.describe Captain::Tools::SearchPastRepliesService do
 
     described_class.new(account: account, user: admin, conversation: current_conversation).execute(query: 'export contacts')
 
-    expect(described_class).to have_received(:candidate_message_ids).with('export contacts', where: hash_excluding(:inbox_id))
+    expect(described_class).to have_received(:candidate_message_ids).with('export contacts', where: hash_excluding(:inbox_id), offset: 0)
   end
 
   it 'ignores scope arguments the model adds' do
@@ -62,7 +63,7 @@ RSpec.describe Captain::Tools::SearchPastRepliesService do
 
     tool.execute(query: 'export contacts', account_id: create(:account).id, conversation_id: 1)
 
-    expect(described_class).to have_received(:candidate_message_ids).with('export contacts', where: hash_including(account_id: account.id))
+    expect(described_class).to have_received(:candidate_message_ids).with('export contacts', where: hash_including(account_id: account.id), offset: 0)
   end
 
   it 'drops a message from another account even if the index returns it' do
@@ -95,6 +96,37 @@ RSpec.describe Captain::Tools::SearchPastRepliesService do
     stub_index(note, bot_reply, current_reply)
 
     expect(tool.execute(query: 'export contacts')).to eq('No past replies found for the given query')
+  end
+
+  it 'drops forwarded emails from past replies' do
+    forwarded_reply = create(:message, account: account, conversation: past_conversation, message_type: :outgoing, sender: agent,
+                                       content: 'Forwarding supplier note for export.',
+                                       content_attributes: { forwarded_message_id: 123 })
+    stub_index(forwarded_reply)
+
+    expect(tool.execute(query: 'export contacts')).to eq('No past replies found for the given query')
+  end
+
+  it 'fetches subsequent index pages when custom-role visibility filters out the first page' do
+    custom_role = create(:custom_role, account: account, permissions: ['conversation_participating_manage'])
+    account.account_users.find_by!(user: agent).update!(custom_role: custom_role)
+    other_agent = create(:user, account: account, role: :agent)
+    other_conversation = create(:conversation, account: account, inbox: inbox, assignee: other_agent)
+    past_conversation.update!(assignee: agent)
+
+    first_page_ids = Array.new(described_class::CANDIDATE_LIMIT) do
+      create(:message, account: account, conversation: other_conversation, message_type: :outgoing, sender: other_agent,
+                       content: 'Other agent reply about export.').id
+    end
+    allow(described_class).to receive(:candidate_message_ids).with('export contacts', where: anything, offset: 0).and_return(first_page_ids)
+    allow(described_class).to receive(:candidate_message_ids)
+      .with('export contacts', where: anything, offset: described_class::CANDIDATE_LIMIT)
+      .and_return([reply.id])
+
+    result = tool.execute(query: 'export contacts')
+
+    expect(result).to include('Agent reply: Open Contacts and click Export.')
+    expect(result).not_to include('Other agent reply')
   end
 
   it 'rejects malformed queries without searching' do
@@ -163,6 +195,19 @@ RSpec.describe Captain::Tools::SearchPastRepliesService do
       end
 
       expect(tool.execute(query: 'click export')).to include('Agent reply: Open Contacts and click Export.')
+    end
+
+    it 'excludes forwarded emails before limiting database candidates' do
+      (described_class::CANDIDATE_LIMIT + 1).times do
+        create(:message, account: account, conversation: past_conversation, message_type: :outgoing, sender: agent,
+                         content: 'Forwarded supplier note: click export here.',
+                         content_attributes: { forwarded_message_id: 123 })
+      end
+
+      result = tool.execute(query: 'click export')
+
+      expect(result).to include('Agent reply: Open Contacts and click Export.')
+      expect(result).not_to include('Forwarded supplier note')
     end
 
     it 'skips replies older than the search window' do
