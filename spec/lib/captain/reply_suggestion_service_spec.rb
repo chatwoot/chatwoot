@@ -87,6 +87,12 @@ RSpec.describe Captain::ReplySuggestionService do
         expect(transcript).to match(/\[\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC\] User: I need help/)
       end
 
+      it 'includes the channel formatting rule in the agent prompt' do
+        service.perform
+
+        expect(system_prompt).to include('- Format with only bold, italic, inline code, links, strikethrough,')
+      end
+
       it 'asks for a structured answer and keeps the agent note separate from the reply' do
         result = service.perform
 
