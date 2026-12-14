@@ -7,6 +7,31 @@ RSpec.describe 'Inboxes API', type: :request do
   let(:agent) { create(:user, account: account, role: :agent) }
   let(:admin) { create(:user, account: account, role: :administrator) }
 
+  describe 'Mobile app channel rollout' do
+    let(:params) { { name: 'Mobile support', channel: { type: 'mobile_app' } } }
+
+    it 'rejects creation when the feature is disabled' do
+      account.disable_features!(:channel_mobile_app)
+      headers = admin.create_new_auth_token
+
+      expect do
+        post api_v1_account_inboxes_url(account), params: params, headers: headers, as: :json
+      end.not_to change(Inbox, :count)
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'creates a Mobile app inbox and SDK configuration when enabled' do
+      account.enable_features!(:channel_mobile_app)
+      post api_v1_account_inboxes_url(account), params: params, headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      inbox = account.inboxes.find(response.parsed_body['id'])
+      expect(inbox).to be_mobile_app
+      expect(inbox.sdk_app.app_id).to be_present
+    end
+  end
+
   describe 'POST /api/v1/accounts/{account.id}/inboxes/{inbox.id}/rotate_hmac_token' do
     let(:channel) { create(:channel_widget, account: account) }
     let(:inbox) { channel.inbox }

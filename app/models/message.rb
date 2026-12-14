@@ -145,6 +145,7 @@ class Message < ApplicationRecord
   has_many :attachments, dependent: :destroy, autosave: true, before_add: :validate_attachments_limit
   has_one :csat_survey_response, dependent: :destroy_async
   has_many :notifications, as: :primary_actor, dependent: :destroy_async
+  has_many :sdk_push_deliveries, dependent: :destroy
 
   # Channel builders can download attachments after inserting the message. Lock the conversation only when ready to commit.
   before_commit :set_conversation_activity, on: :create
