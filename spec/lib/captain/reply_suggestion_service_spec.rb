@@ -142,6 +142,20 @@ RSpec.describe Captain::ReplySuggestionService do
         expect(system_prompt).to include("- trial: Your trial code is X.\n- refund: Refunds take 5 days.")
       end
 
+      it 'includes the requesting agent personal canned responses and excludes other agents personal ones' do
+        other_agent = create(:user, account: account)
+        create(:canned_response, account: account, short_code: 'shared_reply', content: 'Shared reply', visibility: :shared)
+        create(:canned_response, account: account, short_code: 'my_reply', content: 'My personal reply', visibility: :personal, created_by: agent)
+        create(:canned_response, account: account, short_code: 'secret_reply', content: 'Other personal reply', visibility: :personal,
+                                 created_by: other_agent)
+
+        service.perform
+
+        expect(system_prompt).to include('- shared_reply: Shared reply')
+        expect(system_prompt).to include('- my_reply: My personal reply')
+        expect(system_prompt).not_to include('secret_reply', 'Other personal reply')
+      end
+
       it 'leaves out canned responses past the size limit and logs it' do
         stub_const("#{described_class}::CANNED_RESPONSES_CHARACTER_LIMIT", 30)
         create(:canned_response, account: account, short_code: 'old', content: 'Older reply', updated_at: 2.days.ago)
