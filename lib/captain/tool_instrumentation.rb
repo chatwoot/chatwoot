@@ -25,7 +25,6 @@ module Captain::ToolInstrumentation
     executed ? response : yield
   end
 
-  # A structured answer comes back as a Hash, which a span attribute cannot hold.
   def tool_session_output(response)
     message = response[:message]
     return message if message.is_a?(String)
