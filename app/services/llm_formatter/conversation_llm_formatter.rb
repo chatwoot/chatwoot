@@ -28,7 +28,8 @@ class LlmFormatter::ConversationLlmFormatter < LlmFormatter::DefaultLlmFormatter
   def build_messages(config = {})
     return "No messages in this conversation\n" if @record.messages.empty?
 
-    messages = delivered_messages.where.not(message_type: [:activity, :template])
+    scope = config[:exclude_failed_messages] ? delivered_messages : @record.messages.not_forwarded
+    messages = scope.where.not(message_type: [:activity, :template])
 
     if config[:token_limit]
       build_limited_messages(messages, config)
@@ -71,10 +72,18 @@ class LlmFormatter::ConversationLlmFormatter < LlmFormatter::DefaultLlmFormatter
   end
 
   def format_message(message, config = {})
-    sender = sender_label(message)
+    sender = config[:include_timestamps] ? sender_label(message) : default_sender_label(message)
     sender = "[Private Note] #{sender}" if message.private?
     sender = "[#{format_time(message.created_at)}] #{sender}" if config[:include_timestamps]
     "#{sender}: #{message.content_for_llm}\n"
+  end
+
+  def default_sender_label(message)
+    case message.sender_type
+    when 'User' then 'Support Agent'
+    when 'Contact' then 'User'
+    else 'Bot'
+    end
   end
 
   def sender_label(message)
@@ -85,10 +94,10 @@ class LlmFormatter::ConversationLlmFormatter < LlmFormatter::DefaultLlmFormatter
   end
 
   def support_agent_message?(message)
-    return true if message.sender_type == 'User'
-    return false unless message.outgoing?
     return false if message.content_attributes['automation_rule_id'].present?
     return false if message.additional_attributes['campaign_id'].present?
+    return true if message.sender_type == 'User'
+    return false unless message.outgoing?
 
     message.content_attributes['external_echo'].present?
   end

@@ -58,7 +58,11 @@ class Captain::ReplySuggestionService < Captain::BaseTaskService
   end
 
   def formatted_conversation
-    transcript = LlmFormatter::ConversationLlmFormatter.new(conversation).format(token_limit: TOKEN_LIMIT, include_timestamps: agent_reply_draft?)
+    transcript = LlmFormatter::ConversationLlmFormatter.new(conversation).format(
+      token_limit: TOKEN_LIMIT,
+      include_timestamps: agent_reply_draft?,
+      exclude_failed_messages: agent_reply_draft?
+    )
     agent_reply_draft? ? "<conversation>\n#{transcript}\n</conversation>" : transcript
   end
 
@@ -113,7 +117,7 @@ class Captain::ReplySuggestionService < Captain::BaseTaskService
     answer = response[:message]
     reply = answer['reply'].to_s.strip
     note = answer['note_for_agent'].to_s.strip
-    return { message: nil, no_reply_reason: note } if answer['reply_needed'] == false || reply.blank?
+    return { message: '', no_reply_reason: note } if answer['reply_needed'] == false || reply.blank?
 
     response[:follow_up_context][:last_response] = reply if response[:follow_up_context]
     result = response.merge(message: reply)
