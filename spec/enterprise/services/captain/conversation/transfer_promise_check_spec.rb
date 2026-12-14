@@ -49,19 +49,34 @@ RSpec.describe Captain::Conversation::TransferPromiseCheck do
     expect(exception_tracker).to have_received(:capture_exception)
   end
 
-  it 'returns false and reports the error when Jev returns a body that is not JSON' do
-    stub_request(:post, 'https://openrouter.ai/api/v1/systemone').to_return(status: 200, body: '<html></html>')
-    exception_tracker = instance_double(ChatwootExceptionTracker, capture_exception: true)
-    allow(ChatwootExceptionTracker).to receive(:new).and_return(exception_tracker)
+  [['a body that is not JSON', '<html></html>'], ['null', 'null'], ['no answer', '{}'],
+   ['a probability above 1', { answers: { transfer: { noul: 7 } } }.to_json]].each do |description, body|
+    it "returns false and reports the error when Jev returns #{description}" do
+      stub_request(:post, 'https://openrouter.ai/api/v1/systemone').to_return(status: 200, body: body)
+      exception_tracker = instance_double(ChatwootExceptionTracker, capture_exception: true)
+      allow(ChatwootExceptionTracker).to receive(:new).and_return(exception_tracker)
 
-    expect(check.promised?).to be(false)
-    expect(exception_tracker).to have_received(:capture_exception)
+      expect(check.promised?).to be(false)
+      expect(exception_tracker).to have_received(:capture_exception)
+    end
   end
 
-  it 'returns false when the account has used its Jev quota' do
-    allow(ConversationMonitors::Usage).to receive(:new).and_raise(CustomExceptions::JevQuotaError.new('budget_limit', retry_after: 60))
+  it 'does not use the shared Jev quota' do
+    stub_jev(0.93)
+    allow(ConversationMonitors::Usage).to receive(:new)
 
-    expect(check.promised?).to be(false)
+    check.promised?
+
+    expect(ConversationMonitors::Usage).not_to have_received(:new)
+  end
+
+  it 'logs the agent that wrote the reply when it finds a promise' do
+    stub_jev(0.93)
+    allow(Rails.logger).to receive(:info)
+
+    described_class.new(conversation: conversation, reply: 'I am connecting you with our team now.', agent_name: 'billing_agent').promised?
+
+    expect(Rails.logger).to have_received(:info).with(a_string_including('"agent_name":"billing_agent"'))
   end
 
   describe '.mode' do

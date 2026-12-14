@@ -415,7 +415,7 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
           allow(Captain::Conversation::TransferPromiseCheck).to receive(:new).and_return(transfer_promise_check)
         end
 
-        it 'hands off instead of sending a reply that promises a person' do
+        it 'sends the reply that promises a person, then hands off' do
           allow(Captain::Conversation::TransferPromiseCheck).to receive(:mode).and_return('handoff')
           expect(Captain::ConversationEvents).to receive(:handed_off)
             .with(conversation: conversation, assistant: assistant, source: 'transfer_promise', reason_category: nil, at: kind_of(Time))
@@ -423,10 +423,23 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
           described_class.perform_now(conversation, assistant)
 
           expect(Captain::Conversation::TransferPromiseCheck).to have_received(:new)
-            .with(conversation: conversation, reply: 'Hey, welcome to Captain V2')
+            .with(hash_including(conversation: conversation, reply: 'Hey, welcome to Captain V2'))
           expect(conversation.reload.status).to eq('open')
-          expect(conversation.messages.outgoing.pluck(:content)).to eq([I18n.t('conversations.captain.handoff')])
-          expect(account.reload.usage_limits[:captain][:responses][:consumed]).to eq(0)
+          expect(conversation.messages.outgoing.order(:id).pluck(:content))
+            .to eq(['Hey, welcome to Captain V2', I18n.t('conversations.captain.handoff')])
+        end
+
+        it 'neither replies nor hands off when an agent takes over while Jev is checking' do
+          allow(Captain::Conversation::TransferPromiseCheck).to receive(:mode).and_return('handoff')
+          allow(transfer_promise_check).to receive(:promised?) do
+            conversation.update!(status: :open)
+            true
+          end
+          expect(Captain::ConversationEvents).not_to receive(:handed_off)
+
+          described_class.perform_now(conversation, assistant)
+
+          expect(conversation.messages.outgoing).to be_empty
         end
 
         it 'sends the reply when the check only logs' do

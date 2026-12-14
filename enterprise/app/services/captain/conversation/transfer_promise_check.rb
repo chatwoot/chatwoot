@@ -1,5 +1,3 @@
-# Asks Jev whether a Captain reply that has not been sent yet tells the customer that a human agent is taking over or will reply.
-# The question and its criteria were validated on production replies, so change them only with a new evaluation.
 class Captain::Conversation::TransferPromiseCheck
   FEATURE = 'captain_transfer_promise_check'.freeze
   MODE_CONFIG = 'CAPTAIN_TRANSFER_PROMISE_CHECK_MODE'.freeze
@@ -9,6 +7,7 @@ class Captain::Conversation::TransferPromiseCheck
   THRESHOLD = 0.5
   CONTEXT_MESSAGES = 6
   CHARACTER_LIMIT = 2000
+  TIMEOUT = 2
   QUESTION = {
     type: 'noul',
     instructions: 'Does `reply` tell the customer that a human agent is taking over or will reply in this conversation? ' \
@@ -25,7 +24,7 @@ class Captain::Conversation::TransferPromiseCheck
     }
   }.freeze
 
-  pattr_initialize [:conversation!, :reply!]
+  pattr_initialize [:conversation!, :reply!, :agent_name]
 
   def self.mode
     return OFF if Captain::JevClient.api_key.blank?
@@ -33,17 +32,12 @@ class Captain::Conversation::TransferPromiseCheck
     GlobalConfigService.load(MODE_CONFIG, OFF)
   end
 
-  # Returns false when Jev cannot answer, so a Jev outage or a spent Jev quota never blocks a reply.
   def promised?
     probability = ask
     promised = probability >= THRESHOLD
     log_promise(probability) if promised
     promised
-  rescue CustomExceptions::JevQuotaError => e
-    Rails.logger.warn("[CAPTAIN][TransferPromiseCheck] Skipped for account=#{conversation.account_id}: #{e.message}")
-    false
   rescue Captain::JevClient::HTTPError, Faraday::Error, JSON::ParserError, ArgumentError, TypeError => e
-    # JSON::ParserError means Jev returned a body that is not JSON; ArgumentError and TypeError mean it returned no number.
     ChatwootExceptionTracker.new(e, account: conversation.account).capture_exception
     false
   end
@@ -52,9 +46,13 @@ class Captain::Conversation::TransferPromiseCheck
 
   def ask
     body = Captain::JevClient.request_body(model: Captain::JevClient::DEFAULT_MODEL, state: state, questions: { transfer: QUESTION })
-    response = Captain::JevClient.new(account_id: conversation.account_id, conversation_id: conversation.display_id, feature: FEATURE)
-                                 .call(body: body)
-    Float(response.dig('answers', 'transfer', 'noul'))
+    response = Captain::JevClient.new(account_id: conversation.account_id, conversation_id: conversation.display_id, feature: FEATURE,
+                                      timeout: TIMEOUT, shared_quota: false).call(body: body)
+    answer = response.dig('answers', 'transfer', 'noul') if response.is_a?(Hash)
+    probability = Float(answer, exception: false)
+    raise ArgumentError, "Jev returned no probability between 0 and 1: #{answer.inspect}" unless probability&.between?(0, 1)
+
+    probability
   end
 
   def state
@@ -73,7 +71,8 @@ class Captain::Conversation::TransferPromiseCheck
   def log_promise(probability)
     Rails.logger.info({
       event: 'captain_transfer_promise_detected', mode: self.class.mode, account_id: conversation.account_id,
-      conversation_id: conversation.id, conversation_display_id: conversation.display_id, probability: probability
+      conversation_id: conversation.id, conversation_display_id: conversation.display_id, probability: probability,
+      agent_name: agent_name
     }.to_json)
   end
 end
