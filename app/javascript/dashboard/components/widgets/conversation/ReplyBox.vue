@@ -12,6 +12,7 @@ import { useTrack } from 'dashboard/composables';
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
 
 import ReplyToMessage from './ReplyToMessage.vue';
+import NextButton from 'dashboard/components-next/button/Button.vue';
 import AttachmentPreview from 'dashboard/components/widgets/AttachmentsPreview.vue';
 import ReplyTopPanel from 'dashboard/components/widgets/WootWriter/ReplyTopPanel.vue';
 import ReplyEmailHead from './ReplyEmailHead.vue';
@@ -80,6 +81,7 @@ export default {
     ReplyBoxBanner,
     EmojiIconPicker,
     MessageSignatureMissingAlert,
+    NextButton,
     ReplyBottomPanel,
     ReplyEmailHead,
     ReplyToMessage,
@@ -1543,14 +1545,15 @@ export default {
               }).trim()
             }}
           </span>
-          <button
-            type="button"
-            class="flex size-5 shrink-0 items-center justify-center rounded text-n-amber-11 transition-colors hover:bg-n-amber-4 hover:text-n-amber-12"
+          <NextButton
+            ghost
+            xs
+            amber
+            icon="i-lucide-x"
+            class="shrink-0 -my-0.5 text-n-amber-11"
             :aria-label="$t('GENERAL.CLOSE')"
             @click="copilot.dismissNoReplyReason()"
-          >
-            <span class="i-lucide-x size-3.5" />
-          </button>
+          />
         </div>
         <CopilotEditorSection
           v-if="copilot.isActive.value && !showAudioRecorderEditor"
