@@ -13,15 +13,6 @@ const namedError = name => {
   return error;
 };
 
-/**
- * Subscribes to reply suggestion live events before the HTTP request starts so a result
- * broadcast before the HTTP 202 response arrives is buffered instead of lost.
- * @param {Object} options
- * @param {number} options.conversationId - The conversation the draft was asked for.
- * @param {AbortSignal} [options.signal] - Aborted when the agent cancels or leaves the conversation.
- * @param {number} [options.timeoutMs] - How long to wait once waiting for a request ID.
- * @returns {{ waitFor: (requestId: string) => Promise<Object>, dispose: () => void }}
- */
 export function createReplySuggestionWaiter({
   conversationId,
   signal,
@@ -121,17 +112,6 @@ export function createReplySuggestionWaiter({
   return { waitFor, dispose };
 }
 
-/**
- * Waits for the reply suggestion a background job sends over the live connection.
- * Only the result for this request and conversation counts. A cancelled request, a lost connection
- * or a timeout ends the wait, so the reply box never waits forever.
- * @param {Object} options
- * @param {string} options.requestId - The ID the server returned for this request.
- * @param {number} options.conversationId - The conversation the draft was asked for.
- * @param {AbortSignal} [options.signal] - Aborted when the agent cancels or leaves the conversation.
- * @param {number} [options.timeoutMs] - How long to wait.
- * @returns {Promise<Object>} The event data.
- */
 export function waitForReplySuggestion({
   requestId,
   conversationId,

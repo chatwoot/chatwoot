@@ -1,6 +1,5 @@
 class Captain::ReplySuggestionService < Captain::BaseTaskService
   AGENT_REPLY_FEATURE = 'captain_agent_reply_draft'.freeze
-  # About 12,500 tokens, a few times the size of an average transcript, so a typical saved reply library fits whole.
   CANNED_RESPONSES_CHARACTER_LIMIT = 50_000
   CANNED_RESPONSES_BATCH_SIZE = 50
 
@@ -66,8 +65,6 @@ class Captain::ReplySuggestionService < Captain::BaseTaskService
     agent_reply_draft? ? "<conversation>\n#{transcript}\n</conversation>" : transcript
   end
 
-  # Newest edits first, whole responses only, until the character limit. Read in batches so a large library is not
-  # loaded whole when only the newest responses fit.
   def saved_replies
     entries = []
     character_count = 0
@@ -112,7 +109,6 @@ class Captain::ReplySuggestionService < Captain::BaseTaskService
     )
   end
 
-  # Keep the agent note separate from the sendable reply so it is shown beside the draft, never inside it.
   def finalize_agent_draft(response)
     answer = response[:message]
     reply = answer['reply'].to_s.strip
