@@ -8,6 +8,7 @@
       "REPLIED_BELOW": "Az ügyfél alább válaszolt"
     },
     "SELECT_A_CONVERSATION": "Kérjük válassz egy beszélgetést a bal sávból",
+    "SELECT_OR_ASK_COPILOT": "Select a conversation, or ask Copilot",
     "CSAT_REPLY_MESSAGE": "Kérlek értékeld a beszélgetést",
     "404": "Elnézést, a beszélgetés nem található. Kérlek, próbáld újra",
     "SWITCH_VIEW_LAYOUT": "Elrendezés megváltoztatása",
@@ -52,6 +53,7 @@
     "CLICK_HERE": "Kattints ide",
     "LOADING_INBOXES": "Postaládák betöltése",
     "LOADING_CONVERSATIONS": "Beszélgetések betöltése",
+    "ANONYMOUS_CALLER_CANNOT_REPLY": "Nem küldhetők üzenetek, mert a hívó telefonszáma nem érhető el.",
     "CANNOT_REPLY": "Nem tudunk válaszolni, mivel",
     "24_HOURS_WINDOW": "24 órás üzeneti ablak megkötés",
     "48_HOURS_WINDOW": "48 órás üzeneti ablak megkötés",
@@ -87,10 +89,10 @@
     "UNSUPPORTED_MESSAGE_FACEBOOK": "Ez az üzenet nem támogatott. Ezt az üzenetet a Facebook Messenger alkalmazásban tekintheti meg.",
     "UNSUPPORTED_MESSAGE_INSTAGRAM": "Ez az üzenet nem támogatott. Ezt az üzenetet az Instagram alkalmazásban tekintheti meg.",
     "UNSUPPORTED_MESSAGE_TIKTOK": "This message is unsupported. You can view this message on the TikTok app.",
-    "UNSUPPORTED_MESSAGE_WHATSAPP_TITLE": "Message content unavailable",
-    "UNSUPPORTED_MESSAGE_WHATSAPP": "We’re unable to display this message because Meta hasn’t provided its content. This can happen with WhatsApp Coexistence setups. To view the message, please check it in your WhatsApp Business app.",
-    "UNSUPPORTED_MESSAGE_WHATSAPP_DETAILS": "For more details, refer to {documentation}.",
-    "UNSUPPORTED_MESSAGE_WHATSAPP_LEARN_MORE": "Meta’s documentation",
+    "UNSUPPORTED_MESSAGE_WHATSAPP_TITLE": "Az üzenet tartalma nem érhető el",
+    "UNSUPPORTED_MESSAGE_WHATSAPP": "Nem tudjuk megjeleníteni ezt az üzenetet, mert a Meta nem biztosította a tartalmát. Ez WhatsApp Coexistence beállítások esetén fordulhat elő. Az üzenet megtekintéséhez ellenőrizze a WhatsApp Business alkalmazásban.",
+    "UNSUPPORTED_MESSAGE_WHATSAPP_DETAILS": "További részletekért tekintse meg a következőt: {documentation}.",
+    "UNSUPPORTED_MESSAGE_WHATSAPP_LEARN_MORE": "A Meta dokumentációja",
     "WHATSAPP_FLOW_RESPONSE": "Űrlapválasz beküldve",
     "WHATSAPP_REFERRAL": {
       "AD": "Hirdetés"
@@ -140,6 +142,8 @@
       "MISSED_CALL": "Missed call",
       "MISSED_CALL_INBOUND_SUBTEXT": "Egyik ügynök sem vette fel",
       "MISSED_CALL_DECLINED_BY": "Elutasította: {agentName}",
+      "MISSED_CALL_OUTSIDE_HOURS": "Nyitvatartási időn kívül",
+      "MISSED_CALL_NOBODY_ONLINE": "Senki sem volt elérhető",
       "CALL_ENDED": "Call ended",
       "HANDLED_BY": "Kezelte: {agentName}",
       "NOT_ANSWERED_YET": "Not answered yet",
@@ -150,7 +154,8 @@
       "JOIN_CALL": "Join call",
       "CALL_BACK": "Visszahívás",
       "TRANSCRIPT_SHOW_MORE": "Továbbiak megjelenítése",
-      "TRANSCRIPT_SHOW_LESS": "Kevesebb mutatása"
+      "TRANSCRIPT_SHOW_LESS": "Kevesebb mutatása",
+      "DISMISS_FAILED": "Nem sikerült elutasítani a hívást. Előfordulhat, hogy a többi lapján továbbra is csörög."
     },
     "HEADER": {
       "RESOLVE_ACTION": "Megoldva",
@@ -166,11 +171,20 @@
       "SNOOZED_UNTIL_NEXT_WEEK": "Halasztás jövő hétig",
       "SNOOZED_UNTIL_NEXT_REPLY": "Halasztás következő válaszig",
       "WHATSAPP_CALL": "WhatsApp hívás indítása",
+      "WHATSAPP_CALL_CAN_CALL_BACK": "Visszahívható",
+      "WHATSAPP_CALL_CAN_CALL_BACK_UNTIL": "{date} időpontig visszahívható",
       "WHATSAPP_CALL_FAILED": "Nem sikerült elindítani a WhatsApp hívást.",
       "VOICE_CALL": "Hívás indítása",
       "VOICE_CALL_FAILED": "Nem sikerült elindítani a hívást.",
       "WHATSAPP_CALL_PERMISSION_REQUESTED": "Hívási engedélykérést küldtünk a kontaktnak. Próbálja újra, miután elfogadta.",
       "WHATSAPP_CALL_PERMISSION_PENDING": "Nemrég már küldtünk hívási engedélykérést. Próbálja újra, miután a kontakt elfogadta.",
+      "AUTO_TRANSLATE": {
+        "TURN_OFF": "Automatikus fordítás kikapcsolása",
+        "TURN_ON": "Automatikus fordítás bekapcsolása",
+        "TURNED_OFF": "Az automatikus fordítás ki van kapcsolva ennél a beszélgetésnél",
+        "TURNED_ON": "Az automatikus fordítás be van kapcsolva ennél a beszélgetésnél",
+        "UPDATE_FAILED": "Nem sikerült módosítani az automatikus fordítást ennél a beszélgetésnél. Próbálja újra."
+      },
       "SLA_STATUS": {
         "FRT": "FRT {status}",
         "NRT": "NRT {status}",
@@ -209,16 +223,7 @@
         "ACTION_COUNT": "1 művelet | {count} művelet"
       },
       "MENTION": {
-        "SEARCH_PLACEHOLDER": "Ügynökök és csapatok keresése",
-        "FILTER": {
-          "ALL": "Mind"
-        },
-        "AVAILABILITY": "Elérhetőség",
-        "ROLE": "Agent Type",
-        "AUTO_ASSIGN": "Automatikus hozzárendelés",
-        "ENABLED": "Engedélyezve",
-        "DISABLED": "Letiltva",
-        "YOU_ARE_A_MEMBER": "Ön ennek a csapatnak a tagja"
+        "SEARCH_PLACEHOLDER": "Ügynökök és csapatok keresése"
       }
     },
     "CUSTOM_SNOOZE": {
@@ -438,6 +443,14 @@
       "END_CALL": "End call",
       "MUTE": "Mikrofon némítása",
       "UNMUTE": "Mikrofon bekapcsolása",
+      "SHOW_KEYPAD": "Billentyűzet megjelenítése",
+      "HIDE_KEYPAD": "Billentyűzet elrejtése",
+      "KEYPAD": "Hívásbillentyűzet",
+      "STAR": "Csillag",
+      "POUND": "Kettős kereszt",
+      "KEYPAD_SEND_FAILED": "Nem sikerült elküldeni a billentyűhangot",
+      "ON_HOLD": "Tartásban",
+      "HOLD_FAILED": "Nem sikerült módosítani a tartást. Próbálja újra.",
       "VIEW_CHAT_HISTORY": "Beszélgetési előzmények megtekintése",
       "GO_TO_CONVERSATION": "Ugrás a beszélgetésre"
     }
@@ -531,11 +544,13 @@
         "PAID": "Paid",
         "PARTIALLY_REFUNDED": "Partially Refunded",
         "REFUNDED": "Refunded",
-        "VOIDED": "Voided"
+        "VOIDED": "Voided",
+        "EXPIRED": "Lejárt"
       },
       "FULFILLMENT_STATUS": {
         "FULFILLED": "Fulfilled",
         "PARTIALLY_FULFILLED": "Partially Fulfilled",
+        "RESTOCKED": "Restocked",
         "UNFULFILLED": "Unfulfilled"
       }
     }

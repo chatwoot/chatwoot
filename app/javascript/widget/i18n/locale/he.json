@@ -117,6 +117,7 @@
   "CSAT": {
     "TITLE": "דרג את השיחה שלך",
     "SUBMITTED_TITLE": "תודה על שליחת הדירוג",
+    "EXPIRED_TITLE": "This survey has expired and is no longer accepting ratings",
     "PLACEHOLDER": "ספר לנו עוד..."
   },
   "EMAIL_TRANSCRIPT": {
@@ -133,6 +134,7 @@
   "PORTAL": {
     "POPULAR_ARTICLES": "מאמרים פופולריים",
     "VIEW_ALL_ARTICLES": "הצג את כל המאמרים",
+    "IFRAME_ERROR": "כתובת ה-URL ריקה או לא חוקית. לא ניתן להציג תוכן.",
     "IFRAME_LOAD_ERROR": "אירעה שגיאה בטעינת המאמר, אנא רענן את הדף ונסה שוב."
   },
   "ATTACHMENTS": {

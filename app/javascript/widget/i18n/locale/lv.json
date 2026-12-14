@@ -117,6 +117,7 @@
   "CSAT": {
     "TITLE": "Novērtējiet Jūsu sarunu",
     "SUBMITTED_TITLE": "Paldies, ka iesniedzāt novērtējumu",
+    "EXPIRED_TITLE": "This survey has expired and is no longer accepting ratings",
     "PLACEHOLDER": "Pastāsti mums vairāk..."
   },
   "EMAIL_TRANSCRIPT": {
@@ -133,6 +134,7 @@
   "PORTAL": {
     "POPULAR_ARTICLES": "Populāri Raksti",
     "VIEW_ALL_ARTICLES": "Skatīt visus rakstus",
+    "IFRAME_ERROR": "URL ir tukšs vai nederīgs. Nevar parādīt saturu.",
     "IFRAME_LOAD_ERROR": "Ielādējot rakstu radās kļūda. Lūdzu, atsvaidziniet lapu un mēģiniet vēlreiz."
   },
   "ATTACHMENTS": {

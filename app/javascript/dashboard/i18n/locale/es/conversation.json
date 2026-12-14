@@ -8,6 +8,7 @@
       "REPLIED_BELOW": "El cliente respondió a continuación"
     },
     "SELECT_A_CONVERSATION": "Por favor, selecciona una conversación del panel izquierdo",
+    "SELECT_OR_ASK_COPILOT": "Select a conversation, or ask Copilot",
     "CSAT_REPLY_MESSAGE": "Por favor, valora la conversación",
     "404": "Lo sentimos, no podemos encontrar la conversación. Por favor, inténtalo de nuevo",
     "SWITCH_VIEW_LAYOUT": "Cambiar el diseño",
@@ -21,8 +22,8 @@
     "SEARCH_MESSAGES": "Buscar mensajes en conversaciones",
     "VIEW_ORIGINAL": "View original",
     "VIEW_TRANSLATED": "View translated",
-    "TRANSLATING": "Translating…",
-    "TRANSLATING_TO": "Translating to {language}…",
+    "TRANSLATING": "Traduciendo…",
+    "TRANSLATING_TO": "Traduciendo a {language}…",
     "VIEW_ORIGINAL_IN": "View original ({language})",
     "VIEW_TRANSLATED_IN": "View translated ({language})",
     "TRANSLATION_FAILED": "Could not translate, sent as typed",
@@ -42,16 +43,17 @@
     "UNREAD_MESSAGE": "Mensaje sin leer",
     "CONTACT_HISTORY": {
       "OLDER": "Previous conversation",
-      "NEWER": "Next conversation",
-      "OLDER_WITH": "Previous conversation with {name} · {time}",
-      "NEWER_WITH": "Next conversation with {name} · {time}",
-      "CUSTOMER": "this customer",
-      "REPLY_TO_OLDER": "Reply to this older conversation",
-      "GO_TO_LATEST": "Go to latest conversation"
+      "NEWER": "Siguiente conversación",
+      "OLDER_WITH": "Conversación anterior con {name} · {time}",
+      "NEWER_WITH": "Próxima conversación con {name} · {time}",
+      "CUSTOMER": "este cliente",
+      "REPLY_TO_OLDER": "Responder a esta conversación anterior",
+      "GO_TO_LATEST": "Ir a la última conversación"
     },
     "CLICK_HERE": "Haz clic aquí",
     "LOADING_INBOXES": "Cargando bandeja de entrada",
     "LOADING_CONVERSATIONS": "Cargando conversaciones",
+    "ANONYMOUS_CALLER_CANNOT_REPLY": "Messages cannot be sent because this caller’s phone number is unavailable.",
     "CANNOT_REPLY": "No puede responder debido a",
     "24_HOURS_WINDOW": "Restricción de la ventana de mensajes de 24 horas",
     "48_HOURS_WINDOW": "Restricción de la ventana de mensajes de 48 horas",
@@ -87,7 +89,7 @@
     "UNSUPPORTED_MESSAGE_FACEBOOK": "Este mensaje no es compatible. Puedes ver este mensaje en la aplicación de Facebook Messenger.",
     "UNSUPPORTED_MESSAGE_INSTAGRAM": "Este mensaje no es compatible. Puedes ver este mensaje en la aplicación de Instagram.",
     "UNSUPPORTED_MESSAGE_TIKTOK": "This message is unsupported. You can view this message on the TikTok app.",
-    "UNSUPPORTED_MESSAGE_WHATSAPP_TITLE": "Message content unavailable",
+    "UNSUPPORTED_MESSAGE_WHATSAPP_TITLE": "Contenido del mensaje no disponible",
     "UNSUPPORTED_MESSAGE_WHATSAPP": "We’re unable to display this message because Meta hasn’t provided its content. This can happen with WhatsApp Coexistence setups. To view the message, please check it in your WhatsApp Business app.",
     "UNSUPPORTED_MESSAGE_WHATSAPP_DETAILS": "For more details, refer to {documentation}.",
     "UNSUPPORTED_MESSAGE_WHATSAPP_LEARN_MORE": "Meta’s documentation",
@@ -140,6 +142,8 @@
       "MISSED_CALL": "Missed call",
       "MISSED_CALL_INBOUND_SUBTEXT": "Ningún agente escogido",
       "MISSED_CALL_DECLINED_BY": "Denegado por {agentName}",
+      "MISSED_CALL_OUTSIDE_HOURS": "Fuera del horario comercial",
+      "MISSED_CALL_NOBODY_ONLINE": "Nobody was online",
       "CALL_ENDED": "Call ended",
       "HANDLED_BY": "Manejado por {agentName}",
       "NOT_ANSWERED_YET": "Not answered yet",
@@ -150,7 +154,8 @@
       "JOIN_CALL": "Unirse a la llamada",
       "CALL_BACK": "Llamar de vuelta",
       "TRANSCRIPT_SHOW_MORE": "Mostrar más",
-      "TRANSCRIPT_SHOW_LESS": "Mostrar menos"
+      "TRANSCRIPT_SHOW_LESS": "Mostrar menos",
+      "DISMISS_FAILED": "Couldn't dismiss the call. It may keep ringing in your other tabs."
     },
     "HEADER": {
       "RESOLVE_ACTION": "Resolver",
@@ -166,11 +171,20 @@
       "SNOOZED_UNTIL_NEXT_WEEK": "Pospuesto hasta la próxima semana",
       "SNOOZED_UNTIL_NEXT_REPLY": "Posponer hasta la siguiente respuesta",
       "WHATSAPP_CALL": "Iniciar llamada de WhatsApp",
+      "WHATSAPP_CALL_CAN_CALL_BACK": "Can call back",
+      "WHATSAPP_CALL_CAN_CALL_BACK_UNTIL": "Can call back until {date}",
       "WHATSAPP_CALL_FAILED": "No se pudo iniciar la llamada de WhatsApp.",
       "VOICE_CALL": "Iniciar llamada",
       "VOICE_CALL_FAILED": "No se pudo iniciar la llamada.",
       "WHATSAPP_CALL_PERMISSION_REQUESTED": "Solicitud de permiso de llamada al contacto enviada. Inténtalo de nuevo una vez que acepten.",
       "WHATSAPP_CALL_PERMISSION_PENDING": "Solicitud de permiso de llamada ya enviada recientemente. Inténtelo de nuevo una vez que el contacto acepte.",
+      "AUTO_TRANSLATE": {
+        "TURN_OFF": "Turn off auto-translate",
+        "TURN_ON": "Turn on auto-translate",
+        "TURNED_OFF": "Auto-translate is off for this conversation",
+        "TURNED_ON": "Auto-translate is on for this conversation",
+        "UPDATE_FAILED": "Could not change auto-translate for this conversation. Please try again."
+      },
       "SLA_STATUS": {
         "FRT": "FRT {status}",
         "NRT": "NRT {status}",
@@ -209,16 +223,7 @@
         "ACTION_COUNT": "1 acción | {count} acciones"
       },
       "MENTION": {
-        "SEARCH_PLACEHOLDER": "Buscar agentes y equipos",
-        "FILTER": {
-          "ALL": "Todos"
-        },
-        "AVAILABILITY": "Disponibilidad",
-        "ROLE": "Tipo de agente",
-        "AUTO_ASSIGN": "Auto asignar",
-        "ENABLED": "Activado",
-        "DISABLED": "Deshabilitado",
-        "YOU_ARE_A_MEMBER": "Eres un miembro de este equipo"
+        "SEARCH_PLACEHOLDER": "Buscar agentes y equipos"
       }
     },
     "CUSTOM_SNOOZE": {
@@ -232,9 +237,9 @@
       "ACCEPT": "Accept",
       "APPLY_HINT": "Click to apply",
       "REJECT": "Descartar",
-      "ACCEPT_ALL": "Accept all",
-      "ERROR": "Could not load suggestions. Please try again.",
-      "APPLY_ERROR": "Could not apply the suggested labels. Please try again."
+      "ACCEPT_ALL": "Aceptar todo",
+      "ERROR": "No se pudo cargar las sugerencias. Por favor, inténtelo de nuevo.",
+      "APPLY_ERROR": "No se pudo aplicar las etiquetas sugeridas. Por favor, inténtelo de nuevo."
     },
     "PRIORITY": {
       "TITLE": "Prioridad",
@@ -346,7 +351,7 @@
         },
         "SUBJECT": {
           "LABEL": "Asunto",
-          "PLACEHOLDER": "Enter a subject"
+          "PLACEHOLDER": "Introduzca un asunto"
         }
       },
       "UNDEFINED_VARIABLES": {
@@ -358,9 +363,9 @@
         }
       },
       "QUOTED_REPLY": {
-        "SHOW_TOOLTIP": "Show trimmed content",
-        "HIDE_TOOLTIP": "Hide trimmed content",
-        "REMOVE": "Remove quoted text"
+        "SHOW_TOOLTIP": "Mostrar contenido recortado",
+        "HIDE_TOOLTIP": "Ocultar contenido recortado",
+        "REMOVE": "Eliminar texto citado"
       }
     },
     "VISIBLE_TO_AGENTS": "Nota privada: solo visible para ti y tu equipo",
@@ -390,7 +395,7 @@
     "CONTEXT_MENU": {
       "COPY": "Copiar",
       "REPLY_TO": "Responder a este mensaje",
-      "FORWARD_EMAIL": "Forward email",
+      "FORWARD_EMAIL": "Reenviar correo",
       "DELETE": "Eliminar",
       "CREATE_A_CANNED_RESPONSE": "Añadir a respuestas predefinidas",
       "TRANSLATE": "Traducir",
@@ -438,6 +443,14 @@
       "END_CALL": "Terminar llamada",
       "MUTE": "Silenciar micrófono",
       "UNMUTE": "Reactivar micrófono",
+      "SHOW_KEYPAD": "Show keypad",
+      "HIDE_KEYPAD": "Hide keypad",
+      "KEYPAD": "Call keypad",
+      "STAR": "Asterisco",
+      "POUND": "Almohadilla",
+      "KEYPAD_SEND_FAILED": "Could not send keypad tone",
+      "ON_HOLD": "On hold",
+      "HOLD_FAILED": "Couldn't update the hold. Please try again.",
       "VIEW_CHAT_HISTORY": "Ver historial de chat",
       "GO_TO_CONVERSATION": "Ir al hilo de conversación"
     }
@@ -531,11 +544,13 @@
         "PAID": "Paid",
         "PARTIALLY_REFUNDED": "Partially Refunded",
         "REFUNDED": "Refunded",
-        "VOIDED": "Voided"
+        "VOIDED": "Voided",
+        "EXPIRED": "Caducado"
       },
       "FULFILLMENT_STATUS": {
         "FULFILLED": "Fulfilled",
         "PARTIALLY_FULFILLED": "Partially Fulfilled",
+        "RESTOCKED": "Restocked",
         "UNFULFILLED": "Unfulfilled"
       }
     }

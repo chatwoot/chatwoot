@@ -54,7 +54,7 @@
       "HEADER": "Shopify",
       "DELETE": {
         "TITLE": "Delete Shopify Integration",
-        "MESSAGE": "Are you sure you want to delete the Shopify integration?"
+        "MESSAGE": "Biztosan törli a Shopify integrációt? A munkaterülethez mentett minden egyéni alkalmazásbeállítás és hitelesítő adat is törlődik."
       },
       "STORE_URL": {
         "TITLE": "Connect Shopify Store",
@@ -65,10 +65,7 @@
         "CANCEL": "Mégse",
         "SUBMIT": "Connect Store"
       },
-      "HELP_TEXT": {
-        "TITLE": "A Shopify-integráció használata?",
-        "BODY": "Ez az integráció összekapcsolja a Chatwoot-munkaterületet a ***{storeDomain}*** Shopify-áruházzal. Az alábbiakra lesz lehetősége:\n\n**Rendelések követése a beszélgetésekben:** Beszélgetés megnyitásakor a Shopify oldalsávja automatikusan megjeleníti az ügyfél legutóbbi rendeléseit az e-mail-címe alapján. Így az ügyfélszolgálati csapat azonnal hozzájut a szükséges információkhoz, és nem kell lapok között váltania.\n\n**Rendelési adatok megtekintése:** A beszélgetési panelen közvetlenül megtekintheti a rendelés állapotát, teljesítési állapotát és végösszegét."
-      },
+      "CONNECTED_DESCRIPTION": "View Shopify order details in the conversation sidebar.",
       "ERROR": "There was an error connecting to Shopify. Please try again or contact support if the issue persists.",
       "PENDING_INSTALL": {
         "SUCCESS": "A Shopify-áruház csatlakoztatása sikerült.",
@@ -78,6 +75,60 @@
         "TITLE": "Válasszon munkaterületet",
         "DESCRIPTION": "Válassza ki a Shopify-áruházhoz csatlakoztatandó munkaterületet. Korábbi kapcsolat visszaállításához válassza az eredeti munkaterületet.",
         "UNAVAILABLE": "Nem található megfelelő munkaterület vagy érvényes telepítés. Indítsa újra a telepítést, vagy jelentkezzen be munkaterület-rendszergazdaként."
+      },
+      "STOREFRONT_WIDGET": {
+        "TITLE": "Storefront chat",
+        "DESCRIPTION": "Choose the inbox that will receive shopper messages.",
+        "INBOX_LABEL": "Website inbox",
+        "SELECT_INBOX": "Válassz egy fiókot",
+        "NO_INBOXES": "Add a Website inbox in Settings → Inboxes to set up storefront chat.",
+        "SAVE": "Save inbox",
+        "CHANGE_INBOX": "Change inbox",
+        "STOREFRONT_LABEL": "Shopify theme",
+        "OPEN_THEME_EDITOR": "Open theme editor",
+        "ENABLE_IN_SHOPIFY": "If you previously pasted the Chatwoot snippet into your Shopify theme, remove it before enabling the app embed. In App embeds, turn on Chatwoot chat and save. Send a test message from your storefront and check that it arrives in the selected inbox.",
+        "RECONNECT": "Reconnect Shopify",
+        "RECONNECT_HELP": "Shopify rejected the saved connection. Reconnect your store to continue setting up storefront chat.",
+        "LOAD_ERROR": "Could not load your storefront chat settings.",
+        "SAVE_ERROR": "Could not save the inbox for storefront chat.",
+        "RETRY": "Újrapróbálás"
+      },
+      "CUSTOM_APP": {
+        "TITLE": "Csatlakozás saját Shopify alkalmazással",
+        "ADVANCED": "Speciális beállítás",
+        "DESCRIPTION": "Csatlakoztassa áruházát, hogy a Shopifyban létrehozott alkalmazással a beszélgetések mellett is megtekinthesse az ügyfelek rendeléseit.",
+        "BEFORE_START": "Rendszergazdai hozzáférésre van szüksége ehhez a munkaterülethez, továbbá jogosultságra alkalmazások létrehozásához és telepítéséhez a Shopify áruházában. Ez a rendelési adatokat kapcsolja össze; nem telepít élő csevegési widgetet, és nem módosítja az előfizetését.",
+        "CREATE_TITLE": "1. Hozza létre alkalmazását a Shopifyban",
+        "CREATE_HELP": "Nyissa meg a Shopify Dev Dashboard → Apps → Create app → Start from Dev Dashboard útvonalat. Nevezze el az alkalmazást, majd nyissa meg a Settings → Credentials részt. Tartsa nyitva a Shopifyt a beállítás befejezése közben.",
+        "OPEN_SHOPIFY": "Shopify Dev Dashboard megnyitása ↗",
+        "DISTRIBUTION_HELP": "Hozzon létre és adjon ki egy kezdeti alkalmazásverziót kikapcsolt beágyazással. Ha a Shopify App URL-t kér, ideiglenesen használja a https://shopify.dev/apps/default-app-home címet. Válassza a Custom distribution lehetőséget, korlátozza az áruházára, majd másolja ki a létrehozott telepítési hivatkozást. Az App URL-t a 3. lépésben fogja lecserélni.",
+        "DETAILS_TITLE": "2. Másolja ide az alkalmazás adatait",
+        "STORE": "Shopify áruház domainje",
+        "STORE_HELP": "Használja az állandó .myshopify.com címét https:// és elérési út nélkül. Ezt a Shopify áruház beállításaiban találja.",
+        "CLIENT_ID": "Kliensazonosító",
+        "CREDENTIALS_HELP": "Másolja ki a Client ID értéket az alkalmazás Settings → Credentials részéből a Shopifyban.",
+        "SECRET": "Klienstitok",
+        "SECRET_HELP": "Másolja ki a Client secret értéket ugyanebből a Credentials részből. Titkosítva tároljuk, és többé nem jelenik meg.",
+        "SECRET_SAVED": "Már van mentett titkos kód. A megtartásához hagyja üresen, vagy illesszen be helyette egy újat a Shopifyból.",
+        "INSTALL_URL": "Shopify telepítési hivatkozás",
+        "INSTALL_HELP": "Illessze be a teljes telepítési hivatkozást az alkalmazás Custom distribution oldaláról. Ennek ehhez az alkalmazáshoz és áruházhoz kell tartoznia. A mentett adatok frissítéséhez illessze be újra a telepítési hivatkozást.",
+        "SAVE": "Mentés és beállítási URL-ek lekérése",
+        "UPDATE": "Alkalmazásadatok frissítése",
+        "CONFIGURE_TITLE": "3. Fejezze be a beállítást a Shopifyban",
+        "URL_HELP": "A Shopify alkalmazásverziójában állítsa az App URL és az Allowed redirect URL értékét is az alábbi URL-re. Kapcsolja ki az alkalmazás beágyazását a Shopify adminisztrációs felületén.",
+        "SCOPES_HELP": "Adja hozzá ezeket az Admin API hozzáférési hatóköröket az alkalmazásverzióhoz:",
+        "WEBHOOK_HELP": "Állítsa be az app/uninstalled és a vonatkozó adatvédelmi webhook feliratkozásokat úgy, hogy az eseményeket erre a webhook URL-re küldjék:",
+        "RELEASE_HELP": "Mentse és adja ki az alkalmazásverziót a Shopifyban. Ellenőrizze, hogy aktív-e, és tartalmazza-e a fenti URL-eket és jogosultságokat. Ezután csatlakoztassa az áruházát, és hagyja jóvá a hozzáférést a Shopifyban.",
+        "CONNECT": "Áruház csatlakoztatása a Shopifyban",
+        "VERIFY_HELP": "A jóváhagyás után térjen vissza ide, és nyisson meg egy beszélgetést egy egyező Shopify ügyfél e-mail-címével a rendelései ellenőrzéséhez.",
+        "DOCUMENTATION": "A Shopify alkalmazáslétrehozási útmutatójának elolvasása ↗",
+        "LOAD_ERROR": "Nem sikerült betölteni az alkalmazás beállításait. A folytatás előtt frissítse az oldalt.",
+        "SAVE_ERROR": "Nem sikerült menteni az alkalmazás adatait. Ellenőrizze az áruház domainjét, a hitelesítő adatokat és a Shopify által létrehozott telepítési hivatkozást. A munkaterületnek nem Shopify alapú számlázást kell használnia.",
+        "CONNECT_ERROR": "Nem sikerült csatlakoztatni az alkalmazást. Ellenőrizze, hogy a verziója aktív-e, és a telepítési hivatkozása naprakész-e, majd próbálja újra.",
+        "EDIT": "Alkalmazásadatok szerkesztése",
+        "RESET": "Beállítás visszaállítása",
+        "RESET_ERROR": "Nem sikerült visszaállítani az alkalmazás adatait. Próbálja újra.",
+        "DETAILS_SAVED": "Alkalmazásadatok mentve. A csatlakozáshoz végezze el az alábbi Shopify beállításokat."
       }
     },
     "HEADER": "Integrációk",
@@ -129,7 +180,10 @@
             "CONTACT_UPDATED": "Kontakt frissítve",
             "CONVERSATION_TYPING_ON": "Conversation Typing On",
             "CONVERSATION_TYPING_OFF": "Conversation Typing Off",
-            "INBOX_UPDATED": "Postafiók frissítve"
+            "INBOX_UPDATED": "Postafiók frissítve",
+            "ARTICLE_CREATED": "Help center article created",
+            "ARTICLE_UPDATED": "Help center article updated",
+            "ARTICLE_DELETED": "Help center article deleted"
           }
         },
         "NAME": {
@@ -314,7 +368,8 @@
     "DELETE": {
       "BUTTON_TEXT": "Törlés",
       "API": {
-        "SUCCESS_MESSAGE": "Integráció sikeresen törölve"
+        "SUCCESS_MESSAGE": "Integráció sikeresen törölve",
+        "ERROR_MESSAGE": "Could not disconnect the integration. Please try again."
       }
     },
     "CONNECT": {
@@ -508,7 +563,6 @@
     }
   },
   "CAPTAIN": {
-    "NAME": "Captain",
     "HEADER_KNOW_MORE": "Tudjon meg többet",
     "OVERVIEW": {
       "HEADER": "Áttekintés",
@@ -658,7 +712,7 @@
           "UNSUPPORTED_REQUEST": "Nem támogatott kérés",
           "POLICY_RESTRICTION": "Szabályzati korlátozás",
           "TOOL_FAILURE": "Eszközhiba",
-          "PENDING_CLARIFICATION": "Ügyfél pontosítására vár",
+          "PENDING_CLARIFICATION": "Inaktivitás után megoldatlan",
           "PERCENTAGE": "({value}%)",
           "USAGE_LIMIT": "Használati korlát",
           "UNCLASSIFIED": "Besorolatlan"
@@ -708,17 +762,24 @@
     },
     "COPILOT": {
       "TITLE": "Copilot",
+      "AVATAR_LABEL": "Captain",
       "TRY_THESE_PROMPTS": "Try these prompts",
+      "ASK_PLACEHOLDER": "Ask about your conversations...",
+      "OPEN": "Open Copilot",
+      "DISCLAIMER": "A Copilot hibázhat. Ellenőrizze a fontos információkat.",
       "PANEL_TITLE": "Kezdje el a Copilottal",
       "KICK_OFF_MESSAGE": "Gyors összefoglalóra van szüksége, szeretné áttekinteni a korábbi beszélgetéseket, vagy jobb választ megfogalmazni? A Copilot gyorsítja a folyamatot.",
       "SEND_MESSAGE": "Üzenet elküldése...",
+      "STOP": "Copilot leállítása",
       "EMPTY_MESSAGE": "Hiba történt a válasz elkészítésekor. Kérjük, próbálja újra.",
-      "LOADER": "Captain gondolkodik",
+      "LOADER": "Copilot gondolkodik",
       "YOU": "Ön",
       "USE": "Használja ezt",
       "RESET": "Alaphelyzetbe állítás",
       "NEW_CHAT": "Új csevegés",
       "HISTORY": "Korábbi csevegések",
+      "EXPAND": "Kiegészítés",
+      "SHRINK": "Kicsinyítés",
       "NO_HISTORY": "Itt jelennek meg a korábbi Copilot-csevegései.",
       "LOAD_MORE": "További csevegések betöltése",
       "LOADING_CHAT": "Csevegés betöltése...",
@@ -734,18 +795,130 @@
           "LABEL": "Javasoljon választ",
           "CONTENT": "Elemezze az ügyfél kérdését, és készítsen egy választ, amely hatékonyan kezeli az aggályokat vagy kérdéseket. Biztosítsa, hogy a válasz világos, tömör és hasznos információkat tartalmazzon."
         },
-        "RATE": {
-          "LABEL": "Értékelje ezt a beszélgetést",
-          "CONTENT": "Vizsgálja felül a beszélgetést, hogy mennyire felel meg az ügyfél igényeinek. Osszon meg egy értékelést 5 pontból a hangnem, világosság és hatékonyság alapján."
+        "WAITING_ON_ME": {
+          "LABEL": "Mely beszélgetéseim várnak a válaszomra?",
+          "CONTENT": "Mely nyitott beszélgetéseim igénylik a figyelmemet? Mindegyiknél írja le, mire van szüksége az ügyfélnek, és hogy az én válaszomra vár-e, a legrégebbivel kezdve. Ha nincs hozzám rendelt beszélgetés, közölje, és sorolja fel azokat a nyitott beszélgetéseket, amelyekhez nincs senki hozzárendelve."
         },
-        "HIGH_PRIORITY": {
-          "LABEL": "Nagy prioritású beszélgetések",
-          "CONTENT": "Adjon egy összefoglalót az összes nagy prioritású nyitott beszélgetésről. Tartalmazza a beszélgetés azonosítóját, az ügyfél nevét (ha elérhető), az utolsó üzenet tartalmát és a kijelölt ügynököt. Ha releváns, csoportosítsa státusz szerint."
+        "RECENT_CONVERSATIONS": {
+          "LABEL": "Mi történt a 10 legutóbbi beszélgetésben?",
+          "CONTENT": "Foglalja össze a 10 legutóbbi beszélgetést: mit kérdezett az egyes ügyfél, és hol tart az ügy."
         },
-        "LIST_CONTACTS": {
-          "LABEL": "Kapcsolatok listázása",
-          "CONTENT": "Mutassa meg a 10 legfontosabb kapcsolat listáját. Tartalmazza a nevet, e-mailt vagy telefonszámot (ha elérhető), az utolsó megtekintés idejét, címkéket (ha vannak)."
+        "TEAM_WORKLOAD": {
+          "LABEL": "Hány nyitott beszélgetése van jelenleg az egyes ügynököknek?",
+          "CONTENT": "Hány nyitott beszélgetése van az egyes ügynököknek? A senkihez sem rendelt nyitott beszélgetések számát is adja meg."
+        },
+        "CUSTOMER_HISTORY": {
+          "LABEL": "Mivel kapcsolatban keresett meg minket korábban ez az ügyfél?",
+          "CONTENT": "Keresse meg ennek az ügyfélnek a velünk folytatott korábbi beszélgetéseit, és foglalja össze, hogy egyenként mivel kapcsolatban keresett meg minket, illetve hogyan zárultak."
+        },
+        "CAN_CLOSE": {
+          "LABEL": "Mely nyitott beszélgetéseim fejeződtek be, és állnak készen a lezárásra?",
+          "CONTENT": "Tekintse át a nyitott beszélgetéseimet, és keresse meg azokat, amelyekben megválaszolták az ügyfél kérdését, és nincs további teendő. Mindegyikhez adjon egysoros indoklást, és kérje a jóváhagyásomat, mielőtt bármelyiket lezárná."
+        },
+        "FOLLOW_UPS": {
+          "LABEL": "Ígértem valamelyik ügyfélnek olyan tájékoztatást, amelyet még nem küldtem el?",
+          "CONTENT": "Tekintse át az elmúlt 14 nap beszélgetéseit, és keresse meg azokat, amelyekben tájékoztatást vagy utánkövetést ígértem az ügyfélnek, de még nem küldtem el. Mindegyiket hivatkozza be, és írja le, mit ígértem."
+        },
+        "UPSET_CUSTOMERS": {
+          "LABEL": "Mely ügyfeleim tűnnek elégedetlennek, és miért?",
+          "CONTENT": "Tekintse át a 20 legutóbbi beszélgetésemet, és keresse meg a frusztráltnak vagy elégedetlennek tűnő ügyfeleket. Mindegyiknél hivatkozza be a beszélgetést, és írja le, mi volt a probléma."
+        },
+        "COMPARE_PERIODS": {
+          "LABEL": "Hogyan viszonyul ez a hónap az előzőhöz?",
+          "CONTENT": "Hasonlítsa össze az elmúlt 30 napot az azt megelőző 30 nappal a beszélgetések, lezárások, átlagos első válaszidő és átlagos lezárási idő alapján. Emelje ki a legnagyobb változásokat."
+        },
+        "SLOWEST_REPLIES": {
+          "LABEL": "Mely ügynökök és bejövők válaszolnak a leglassabban?",
+          "CONTENT": "Az elmúlt 30 napban mely ügynököknek és bejövőknek volt a leglassabb az átlagos első válaszideje? Mutassa meg mindkét csoport öt leglassabb tagját és az általuk kezelt beszélgetések számát."
+        },
+        "LOW_RATINGS": {
+          "LABEL": "Miért adtak az ügyfelek alacsony értékelést ebben a hónapban?",
+          "CONTENT": "Keresse meg az elmúlt 30 nap 1-es vagy 2-es ügyfél-elégedettségi értékeléseit, olvassa el az érintett beszélgetéseket, és csoportosítsa néhány jól elkülöníthető ok szerint, hogy miért voltak elégedetlenek az ügyfelek. Minden okhoz hivatkozzon be egy példát."
+        },
+        "MONTHLY_VOLUME": {
+          "LABEL": "Hány beszélgetés érkezett az elmúlt hat hónap egyes hónapjaiban?",
+          "CONTENT": "Mutassa meg diagramon az elmúlt hat hónap mindegyikére a beszélgetések és lezárások számát."
+        },
+        "COMPARE_INBOXES": {
+          "LABEL": "Mennyire volt leterhelt az egyes bejövők ebben a hónapban, és milyen gyorsan válaszoltunk?",
+          "CONTENT": "Minden bejövőnél mutassa meg az elmúlt 30 nap beszélgetéseinek, lezárásainak és átlagos első válaszidejének adatait."
+        },
+        "LOW_RATINGS_BY_AGENT": {
+          "LABEL": "Mely ügynökök kaptak alacsony értékelést ebben a hónapban, és mi volt a probléma?",
+          "CONTENT": "Számolja meg az elmúlt 30 nap 1-es vagy 2-es ügyfél-elégedettségi értékeléseit a hozzárendelt ügynök szerint. Ezután olvassa el az érintett beszélgetéseket, és minden ügynöknél írja le, mi volt a leggyakoribb probléma."
+        },
+        "LABEL_RESOLVED": {
+          "LABEL": "Adjon címkéket az e heti, címke nélküli lezárt beszélgetésekhez",
+          "CONTENT": "Keresse meg az elmúlt 7 napban lezárt, címke nélküli beszélgetéseket, és mindegyikhez javasoljon egy meglévő címkét. Kérje a jóváhagyásomat, mielőtt bármilyen címkét hozzáadna."
+        },
+        "CAPTAIN_HANDOFFS": {
+          "LABEL": "Hány beszélgetést adott át a Captain ezen a héten, és miért?",
+          "CONTENT": "Mely beszélgetéseket adta át a Captain egy embernek az elmúlt 7 napban? Olvassa el őket, és csoportosítsa az okokat, amelyek miatt nem tudta önállóan befejezni őket, mindegyikhez egy példával."
         }
+      },
+      "APPROVAL": {
+        "APPROVE": "Approve",
+        "CONFIRM": {
+          "SEND_REPLY": "Válasz küldése",
+          "ADD_NOTE": "Jegyzet hozzáadása"
+        },
+        "EXPIRES_IN": "{time} múlva lejár",
+        "REJECT": "Reject",
+        "STOPPED": "Leállítva",
+        "ERROR": "Nem sikerült menteni a döntését. Próbálja újra.",
+        "MORE_TARGETS": "és további {count}",
+        "PARTIAL_REVIEW": "{total} beszélgetésből csak {reviewed} lett felülvizsgálva. A többi {remaining} nem része ennek a módosításnak.",
+        "ACTIONS": {
+          "ADD_LABELS": "{labels} hozzáadása {count} beszélgetéshez | {labels} hozzáadása {count} beszélgetéshez",
+          "ASSIGN_AGENT": "{count} beszélgetés hozzárendelése ehhez: {agents} | {count} beszélgetés hozzárendelése ehhez: {agents}",
+          "UNASSIGN_AGENT": "Hozzárendelt ügynök eltávolítása {count} beszélgetésből | Hozzárendelt ügynök eltávolítása {count} beszélgetésből",
+          "ASSIGN_TEAM": "{count} beszélgetés hozzárendelése ehhez a csapathoz: {team} | {count} beszélgetés hozzárendelése ehhez a csapathoz: {team}",
+          "REMOVE_TEAM": "Csapat eltávolítása {count} beszélgetésből | Csapat eltávolítása {count} beszélgetésből",
+          "SET_STATUS_OPEN": "{count} beszélgetés újranyitása | {count} beszélgetés újranyitása",
+          "SET_STATUS_RESOLVED": "{count} beszélgetés lezárása | {count} beszélgetés lezárása",
+          "SET_STATUS_PENDING": "{count} beszélgetés függőben lévőként megjelölése | {count} beszélgetés függőben lévőként megjelölése",
+          "SET_STATUS_SNOOZED": "{count} beszélgetés elhalasztása a következő válaszig | {count} beszélgetés elhalasztása a következő válaszig",
+          "SET_STATUS_SNOOZED_UNTIL": "{count} beszélgetés elhalasztása eddig: {time} | {count} beszélgetés elhalasztása eddig: {time}",
+          "SET_PRIORITY_URGENT": "{count} beszélgetés prioritásának sürgősre állítása | {count} beszélgetés prioritásának sürgősre állítása",
+          "SET_PRIORITY_HIGH": "{count} beszélgetés prioritásának magasra állítása | {count} beszélgetés prioritásának magasra állítása",
+          "SET_PRIORITY_MEDIUM": "{count} beszélgetés prioritásának közepesre állítása | {count} beszélgetés prioritásának közepesre állítása",
+          "SET_PRIORITY_LOW": "{count} beszélgetés prioritásának alacsonyra állítása | {count} beszélgetés prioritásának alacsonyra állítása",
+          "REMOVE_PRIORITY": "Prioritás eltávolítása {count} beszélgetésből | Prioritás eltávolítása {count} beszélgetésből",
+          "ADD_PRIVATE_NOTE": "A következő privát jegyzet hozzáadása {count} beszélgetéshez: | A következő privát jegyzet hozzáadása {count} beszélgetéshez:",
+          "SEND_REPLY": "A következő válasz elküldése {count} beszélgetéshez: | A következő válasz elküldése {count} beszélgetéshez:",
+          "SET_CUSTOM_ATTRIBUTES": "{attributes} beállítása {count} beszélgetésen | {attributes} beállítása {count} beszélgetésen",
+          "ADD_PARTICIPANTS": "{agents} hozzáadása {count} beszélgetés résztvevőihez | {agents} hozzáadása {count} beszélgetés résztvevőihez",
+          "APPLY_SLA": "{sla} SLA alkalmazása {count} beszélgetésre | {sla} SLA alkalmazása {count} beszélgetésre",
+          "MUTE": "{count} beszélgetés némítása | {count} beszélgetés némítása",
+          "UNMUTE": "{count} beszélgetés némításának feloldása | {count} beszélgetés némításának feloldása",
+          "ADD_CONTACT_LABELS": "{labels} hozzáadása {count} kontakthoz | {labels} hozzáadása {count} kontakthoz",
+          "SET_CONTACT_ATTRIBUTES": "{attributes} beállítása {count} kontakton | {attributes} beállítása {count} kontakton",
+          "BLOCK_CONTACTS": "{count} kontakt letiltása | {count} kontakt letiltása",
+          "UNBLOCK_CONTACTS": "{count} kontakt letiltásának feloldása | {count} kontakt letiltásának feloldása",
+          "ADD_CONTACT_NOTE": "A következő jegyzet hozzáadása {count} kontakthoz: | A következő jegyzet hozzáadása {count} kontakthoz:"
+        },
+        "WARNINGS": {
+          "SEND_REPLY": "Az ügyfél megkapja ezt a választ, és a küldés nem vonható vissza. | {count} ügyfél megkapja ezt a választ, és a küldés nem vonható vissza.",
+          "CSAT_SURVEY": "Azok az ügyfelek, akiknél a bejövőben be van kapcsolva a CSAT felmérés, felmérést kaphatnak.",
+          "MUTE": "A némítás lezárja ezeket a beszélgetéseket, és letiltja az egyes kontaktokat. A letiltott kontakt új üzenetei nem értesítik a csapatot, és nem nyitják újra a beszélgetéseit.",
+          "BLOCK_CONTACTS": "A letiltott kontakt új üzenetei nem értesítik a csapatot, és nem nyitják újra a beszélgetéseit."
+        },
+        "STATUS": {
+          "REJECTED": "Rejected",
+          "EXPIRED": "Lejárt"
+        },
+        "EXPIRED_HINT": "Kérje meg a Copilotot, hogy javasolja újra.",
+        "PROGRESS": "{done} alkalmazása, összesen: {total}",
+        "APPLIED": "Alkalmazva ennyire: {count}",
+        "APPLIED_OF": "{applied} elemre alkalmazva, összesen: {total}",
+        "NOT_CHANGED": "{count} nem módosult"
+      },
+      "REVIEW": {
+        "RUNNING": "Beszélgetések felülvizsgálata",
+        "FINISHED": "{count} beszélgetés felülvizsgálva | {count} beszélgetés felülvizsgálva",
+        "PROGRESS": "{done}/{total}",
+        "MATCHED": "{count} egyezés",
+        "FAILED": "{count} nem volt felülvizsgálható"
       }
     },
     "PLAYGROUND": {
@@ -880,6 +1053,14 @@
       },
       "FORM": {
         "UPDATE": "Frissítés",
+        "AVATAR": {
+          "LABEL": "Avatár",
+          "HELP_TEXT": "Az asszisztens válaszai mellett jelenik meg. Használjon négyzet alakú JPEG, PNG, GIF vagy WebP képet.",
+          "UPLOAD_SUCCESS": "Avatár frissítve",
+          "UPLOAD_ERROR": "Nem sikerült frissíteni az avatárt. Próbálja újra.",
+          "DELETE_SUCCESS": "Avatár eltávolítva",
+          "DELETE_ERROR": "Nem sikerült eltávolítani az avatárt. Próbálja újra."
+        },
         "SECTIONS": {
           "BASIC_INFO": "Basic Information",
           "SYSTEM_MESSAGES": "System Messages",
@@ -1191,6 +1372,13 @@
           "CANCEL": "Mégse",
           "UPDATE": "Update changes"
         },
+        "TOOL_SUGGESTIONS": {
+          "TITLE": "Linked a tool this scenario describes | Linked {count} tools this scenario describes",
+          "DESCRIPTION": "Captain only uses tools linked with {'@'}. Review them, then save.",
+          "KEEP_ALL": "Keep all",
+          "KEEP": "Keep",
+          "REMOVE": "Eltávolítás"
+        },
         "STATUS": {
           "ENABLED": "Engedélyezve",
           "DISABLED": "Letiltva",
@@ -1365,12 +1553,39 @@
         }
       }
     },
+    "TOOLS_NAV": {
+      "INSTALLED": "Telepítve",
+      "CUSTOM": "Egyéni eszközök",
+      "MCP_SERVERS": "MCP szerverek",
+      "CATALOG": "Eszközkatalógus"
+    },
+    "TOOLS_PAGES": {
+      "INSTALLED": {
+        "HEADING": "Telepítve",
+        "DESCRIPTION": "Az eszközkatalógusból telepített eszközkészletek. Eszközeik csak olvashatók, de mindegyik eszköz külön be- és kikapcsolható.",
+        "EMPTY": "Erre az asszisztensre még nincs telepítve eszközkészlet.",
+        "REMOVE": {
+          "BUTTON": "Eltávolítás",
+          "TITLE": "{name} eltávolítása?",
+          "DESCRIPTION": "Ezzel az összes eszközét eltávolítja az asszisztensből. Az ezeket használó forgatókönyvek többé nem hívják meg őket. Az eszközkatalógusból később újra telepítheti.",
+          "CONFIRM": "Eltávolítás",
+          "SUCCESS": "{name} eltávolítva.",
+          "ERROR": "Nem sikerült eltávolítani az eszközkészletet."
+        }
+      },
+      "CUSTOM": {
+        "HEADING": "Egyéni eszközök",
+        "DESCRIPTION": "Saját maga által meghatározott eszközök. Mindegyik egy Ön által beállított API végpontot hív meg."
+      },
+      "MCP_SERVERS": {
+        "DESCRIPTION": "Az asszisztenshez csatlakoztatott MCP szerverek és az egyes szerverekről a Captain által használható eszközök."
+      }
+    },
     "CUSTOM_TOOLS": {
       "HEADER": "Tools",
       "ADD_NEW": "Create a new tool",
       "CATALOG": {
         "BUTTON": "Eszközkatalógus",
-        "HEADER": "Eszközkatalógus",
         "DESCRIPTION": "Böngésszen a Captain eszközkatalógusában található eszközkészletek között, és telepítse őket ehhez az asszisztenshez.",
         "ALL": "Mind",
         "EMPTY": "Ebben a kategóriában még nincsenek eszközkészletek.",
@@ -1598,6 +1813,162 @@
           "PARAM_NAME_REQUIRED": "Parameter name is required"
         }
       }
+    },
+    "MCP_SERVERS": {
+      "HEADER": "MCP szerverek",
+      "CONNECT": "Szerver csatlakoztatása",
+      "EMPTY_STATE": {
+        "TITLE": "Még nincsenek MCP szerverek",
+        "SUBTITLE": "Csatlakoztasson egy MCP szervert, és válassza ki, mely eszközeit használhatja a Captain a beszélgetésekben."
+      },
+      "LOAD_ERROR": "Nem sikerült betölteni az MCP szervereket.",
+      "STATUS": {
+        "ACTIVE": "Aktív",
+        "NEEDS_SIGN_IN": "Bejelentkezés szükséges",
+        "TOKEN_REJECTED": "Token elutasítva",
+        "NEEDS_TOKEN": "Token szükséges, csatlakoztassa újra",
+        "LAST_REQUEST_FAILED": "A legutóbbi kérés sikertelen",
+        "TOGGLE": "{name} be- vagy kikapcsolása"
+      },
+      "AUTH_TYPES": {
+        "NONE": "Nincs bejelentkezés",
+        "OAUTH": "OAuth",
+        "TOKEN": "Hozzáférési token"
+      },
+      "TOOL_COUNT": "{n} eszköz | {n} eszköz",
+      "NO_TOOLS": "Még nincs kiválasztva eszköz.",
+      "ACTIONS": {
+        "MANAGE_TOOLS": "Eszközök kezelése",
+        "SIGN_IN": "Bejelentkezés",
+        "RECONNECT": "Újracsatlakozás",
+        "UPDATE_TOKEN": "Token frissítése",
+        "DELETE": "Szerver eltávolítása"
+      },
+      "UPDATE_TOKEN": {
+        "TITLE": "{name} tokenjének frissítése",
+        "DESCRIPTION": "A Chatwoot mentés előtt ellenőrzi az új tokent a szerverrel.",
+        "CONFIRM": "Token mentése",
+        "SUCCESS": "Token frissítve.",
+        "ERROR": "Nem sikerült frissíteni a tokent."
+      },
+      "SIGN_IN": {
+        "SUCCESS": "Bejelentkezett a szerverre. Válassza ki a Captain által használható eszközöket.",
+        "FAILED": "Nem sikerült bejelentkezni a szerverre. Próbálja újra.",
+        "ERROR": "Nem sikerült elindítani a bejelentkezést.",
+        "OPENING_TITLE": "{name} bejelentkezésének megnyitása",
+        "OPENING_DESCRIPTION": "A Chatwoot beállítja a szerveres bejelentkezést. A bejelentkezési oldal hamarosan megnyílik."
+      },
+      "DELETE": {
+        "TITLE": "{name} eltávolítása?",
+        "DESCRIPTION": "A Captain nem használja tovább ennek a szervernek az eszközeit. Később újra csatlakoztathatja.",
+        "CONFIRM": "Eltávolítás",
+        "SUCCESS": "Szerver eltávolítva.",
+        "ERROR": "Nem sikerült eltávolítani a szervert."
+      },
+      "TOGGLE": {
+        "ENABLED": "Szerver bekapcsolva.",
+        "DISABLED": "Szerver kikapcsolva.",
+        "ERROR": "Nem sikerült frissíteni a szervert."
+      },
+      "WHO": {
+        "VERIFIED": "Ellenőrzött ügyfelek",
+        "ANYONE": "Bármely ügyfél"
+      },
+      "SUGGESTIONS": {
+        "TITLE": "Népszerű szerverek"
+      },
+      "DIALOG": {
+        "CONNECT_TITLE": "MCP szerver csatlakoztatása",
+        "MANAGE_TITLE": "{name} eszközeinek kezelése",
+        "STEPS": {
+          "TOOLS": "Tools",
+          "PARAMETERS": "Parameters",
+          "REVIEW": "Ellenőrzés"
+        },
+        "TOKEN_LABEL": "Hozzáférési token",
+        "CHANGED": "A szerver módosította",
+        "NO_LIVE_TOOLS": "A szerver nem sorol fel eszközöket.",
+        "PARAMS_TITLE": "Határozza meg, ki tölti ki az egyes paramétereket",
+        "PARAMS_DESCRIPTION": "A Captain a beszélgetésből tölti ki a paramétereket. A Chatwoot által kitöltött paramétert a Captain nem látja, így az ügyfél nem módosíthatja.",
+        "NO_PARAMS": "Nincsenek paraméterek. A Captain változtatás nélkül hívja meg ezt az eszközt.",
+        "PARAM_COUNT": "{n} paraméter | {n} paraméter",
+        "REQUIRED": "kötelező",
+        "SOURCES": {
+          "MODEL": "A Captain tölti ki",
+          "VERIFIED_EMAIL": "Ellenőrzött e-mail-cím",
+          "FIXED": "Rögzített érték"
+        },
+        "FIXED_PLACEHOLDER": "Érték",
+        "HINTS": {
+          "MODEL": "A Captain a beszélgetésből tölti ki.",
+          "VERIFIED_EMAIL": "A Chatwoot azzal az e-mail-címmel tölti ki, amelyet az ügyfél egyszer használatos kóddal ellenőrzött.",
+          "FIXED": "A Chatwoot mindig ezt az értéket küldi.",
+          "EMAIL": "Ez az e-mail-cím nincs ellenőrizve. Az ügyfél más e-mail-címét is megadhatja.",
+          "ID": "Ezt az azonosítót a Captain tölti ki. Az ügyfél bármilyen általa ismert azonosítót megadhat. Semmi sem ellenőrzi, hogy a rekord hozzá tartozik-e."
+        },
+        "USE_VERIFIED_EMAIL": "Ellenőrzött e-mail-cím használata",
+        "REQUIRE_VERIFICATION": "Az eszköz futtatása előtt ellenőrzött e-mail-cím megkövetelése",
+        "REQUIRE_VERIFICATION_LOCKED": "Bekapcsolva, mert az egyik paraméter az ellenőrzött e-mail-címet használja.",
+        "REVIEW_COLUMNS": {
+          "FINGERPRINT": "Fingerprint"
+        },
+        "SOURCE_SUMMARY": {
+          "MODEL": "Captain",
+          "VERIFIED_EMAIL": "ellenőrzött e-mail-cím"
+        },
+        "BACK": "Vissza",
+        "CONTINUE": "Continue",
+        "SAVE": "Mentés",
+        "SAVED": "Eszközök mentve.",
+        "SAVE_ERROR": "Nem sikerült menteni az eszközöket.",
+        "CHECK_ERROR": "Nem sikerült ellenőrizni a szervert.",
+        "TOOLS_ERROR": "Nem sikerült betölteni a szerver eszközeit.",
+        "FIXED_VALUE_MISSING": "Adjon meg rögzített értéket ehhez a paraméterhez: {param} ({tool}).",
+        "REVIEW_CHANGE": "Módosítás ellenőrzése",
+        "APPROVED_VERSION": "Approved",
+        "LIVE_VERSION": "Jelenleg a szerveren",
+        "APPROVED_PARAMETERS": "Jóváhagyott paraméterek",
+        "LIVE_PARAMETERS": "A szerveren jelenleg elérhető paraméterek",
+        "NOW_READ_ONLY": "A szerver most csak olvashatóként jelöli ezt az eszközt. A Captain a válaszjavaslatokban és egy újabb ügyfélüzenet után is használni fogja.",
+        "NOW_WRITES": "A szerver most adatmódosítóként jelöli ezt az eszközt. A Captain többé nem használja a válaszjavaslatokban.",
+        "CHANGE_WARNING": "A Captain nem használja ezt az eszközt, amíg Ön jóvá nem hagyja a módosítást. A szerver leírással befolyásolhatja a Captaint. Csak olyan szöveget hagyjon jóvá, amelyet Ön is leírna.",
+        "APPROVE_CHANGE": "Módosítás jóváhagyása",
+        "KEEP_OFF": "Kikapcsolva tartás",
+        "CHANGE_APPROVED": "Módosítás jóváhagyva.",
+        "APPROVE_ERROR": "Nem sikerült jóváhagyni a módosítást.",
+        "MISSING_TOOLS": "A szerver már nem sorolja fel ezeket a jóváhagyott eszközöket. Mentéskor eltávolítja őket: {names}",
+        "SERVER": {
+          "DESCRIPTION": "Illessze be egy távoli MCP szerver URL-jét, vagy válasszon a népszerűek közül.",
+          "URL_LABEL": "Szerver URL-je",
+          "HEADER_PLACEHOLDER": "Fejléc neve, például X-API-Key",
+          "URL_PLACEHOLDER": "mcp.example.com/mcp",
+          "NEEDS_TOKEN": "Ehhez a szerverhez hozzáférési token szükséges.",
+          "TOKEN_HELP": "A Chatwoot titkosítva tárolja. Minden ügyfélbeszélgetés ezt az egyetlen bejelentkezést használja, így a szerver a vállalkozásától érkezőként látja a hívásokat.",
+          "CUSTOM_HEADER": "Küldés egyéni fejlécben",
+          "CONNECT": "Kapcsolódás",
+          "CONTINUE_TO": "Tovább ide: {name}",
+          "REDIRECT_HINT": "{name} oldalán jelentkezik be, majd visszatér ide."
+        },
+        "TOOLS": {
+          "TITLE": "Eszközök kiválasztása",
+          "DESCRIPTION": "A Captain csak az Ön által kiválasztott eszközöket használja. Mindegyik az itt látható definícióhoz van rögzítve. A leírások a szervertől származnak.",
+          "SELECTED": "{selected} / {total} kijelölve",
+          "SELECT_ALL": "Összes eszköz kiválasztása",
+          "CLEAR": "Clear selection",
+          "SEARCH": "Eszközök keresése"
+        },
+        "REVIEW": {
+          "TITLE": "Ellenőrzés",
+          "DESCRIPTION": "Mentés után a Captain azonnal használni kezdi ezeket az eszközöket a beszélgetésekben.",
+          "NO_TOOLS": "Nincs kiválasztott eszköz. Mentéskor minden eszközt eltávolít erről a szerverről."
+        },
+        "ACTIONS": {
+          "REVIEW": "Ellenőrzés",
+          "SAVE": "{n} eszköz mentése | {n} eszköz mentése"
+        },
+        "PARAMS_NONE_SELECTED": "Lépjen vissza, és válasszon ki legalább egy eszközt."
+      },
+      "NEEDS_REVIEW": "Ellenőrzést igényel"
     },
     "RESPONSES": {
       "HEADER": "FAQs",

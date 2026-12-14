@@ -117,6 +117,7 @@
   "CSAT": {
     "TITLE": "Bedøm din samtale",
     "SUBMITTED_TITLE": "Tak for din bedømmelse",
+    "EXPIRED_TITLE": "This survey has expired and is no longer accepting ratings",
     "PLACEHOLDER": "Fortæl os mere..."
   },
   "EMAIL_TRANSCRIPT": {
@@ -133,6 +134,7 @@
   "PORTAL": {
     "POPULAR_ARTICLES": "Populære Artikler",
     "VIEW_ALL_ARTICLES": "Se alle artikler",
+    "IFRAME_ERROR": "URL er tom eller ugyldig. Kan ikke vise indholdet.",
     "IFRAME_LOAD_ERROR": "Der opstod en fejl under indlæsning af artiklen. Genindlæs venligst siden og prøv igen."
   },
   "ATTACHMENTS": {

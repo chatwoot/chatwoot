@@ -37,6 +37,7 @@ class Captain::Conversation::AgentMessageTranslationService
   end
 
   def translate_reply
+    return unless reply_detection[:translatable]
     return if Captain::Llm::MessageTranslationService.same_language?(reply_language, conversation.language)
 
     translated = translate
@@ -64,13 +65,11 @@ class Captain::Conversation::AgentMessageTranslationService
   end
 
   def reply_language
-    return @reply_language if defined?(@reply_language)
-
-    @reply_language = detect(reply)
+    reply_detection[:language]
   end
 
-  def detect(text)
-    translator.language(text)
+  def reply_detection
+    @reply_detection ||= translator.detect(reply, context: translator.recent_context(conversation, before_message: message))
   end
 
   def translator
@@ -81,14 +80,14 @@ class Captain::Conversation::AgentMessageTranslationService
     message.sender.ui_settings['locale'].presence if message.sender.is_a?(User)
   end
 
-  # Email: the reply box appends the earlier thread as "> " lines. Only the text above them is translated.
+  # Email: only the text above the quoted thread is translated.
 
   def reply
-    @reply ||= quoted_history.blank? ? message.content : message.content.delete_suffix(quoted_history).strip
+    @reply ||= message.content_without_email_quoted_thread
   end
 
   def quoted_history
-    @quoted_history ||= inbox.email? ? message.content[/^>.*\z/m].to_s : ''
+    @quoted_history ||= message.email_quoted_thread
   end
 
   def with_quoted_history(translated)

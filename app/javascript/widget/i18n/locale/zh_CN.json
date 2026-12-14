@@ -117,6 +117,7 @@
   "CSAT": {
     "TITLE": "评价您的对话",
     "SUBMITTED_TITLE": "感谢您提交评分",
+    "EXPIRED_TITLE": "This survey has expired and is no longer accepting ratings",
     "PLACEHOLDER": "请告诉我们更多..."
   },
   "EMAIL_TRANSCRIPT": {
@@ -133,6 +134,7 @@
   "PORTAL": {
     "POPULAR_ARTICLES": "最受欢迎文章",
     "VIEW_ALL_ARTICLES": "查看所有文章",
+    "IFRAME_ERROR": "URL为空或无效，无法显示内容。",
     "IFRAME_LOAD_ERROR": "加载文章时出错，请刷新页面后重试。"
   },
   "ATTACHMENTS": {

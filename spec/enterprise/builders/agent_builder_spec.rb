@@ -72,6 +72,55 @@ RSpec.describe AgentBuilder do
       end
     end
 
+    context 'when user already belongs to another account' do
+      let(:other_account) { create(:account) }
+      let!(:existing_user) { create(:user, email: email, account: other_account) }
+
+      before do
+        account.enable_features!('saml')
+        other_account.enable_features!('saml')
+        create(:account_user, account: other_account, user: inviter, role: :administrator)
+      end
+
+      it 'adds the user when the other account trusts the same identity provider' do
+        create(:account_saml_settings, account: other_account, certificate: saml_settings.certificate)
+
+        builder.perform
+
+        expect(existing_user.reload.accounts).to include(account)
+        expect(existing_user.provider).to eq('saml')
+      end
+
+      it 'refuses the user when SAML is disabled for this account' do
+        create(:account_saml_settings, account: other_account, certificate: saml_settings.certificate)
+        account.disable_features!('saml')
+
+        expect { builder.perform }.to raise_error(ActiveRecord::RecordInvalid)
+        expect(existing_user.reload.provider).to eq('email')
+      end
+
+      it 'refuses the user when the other account does not trust the same identity provider' do
+        expect { builder.perform }.to raise_error(ActiveRecord::RecordInvalid)
+        expect(existing_user.reload.accounts).not_to include(account)
+      end
+
+      it 'refuses the user when the inviter does not administer the other account' do
+        create(:account_saml_settings, account: other_account, certificate: saml_settings.certificate)
+        inviter.account_users.find_by(account: other_account).destroy!
+
+        expect { builder.perform }.to raise_error(ActiveRecord::RecordInvalid)
+        expect(existing_user.reload.accounts).not_to include(account)
+      end
+
+      it 'refuses the user when the inviter is only an agent in the other account' do
+        create(:account_saml_settings, account: other_account, certificate: saml_settings.certificate)
+        inviter.account_users.find_by(account: other_account).update!(role: :agent)
+
+        expect { builder.perform }.to raise_error(ActiveRecord::RecordInvalid)
+        expect(existing_user.reload.accounts).not_to include(account)
+      end
+    end
+
     context 'when user already exists with SAML provider' do
       let!(:existing_user) { create(:user, email: email, provider: 'saml') }
 
@@ -103,6 +152,38 @@ RSpec.describe AgentBuilder do
 
       it 'does not change the existing user provider' do
         expect { builder.perform }.not_to(change { existing_user.reload.provider })
+      end
+    end
+
+    context 'when user already belongs to another account' do
+      let(:other_account) { create(:account) }
+      let!(:existing_user) { create(:user, email: email, account: other_account) }
+
+      before do
+        other_account.enable_features!('saml')
+        create(:account_saml_settings, account: other_account)
+      end
+
+      it 'refuses the user when they sign in through the other account identity provider' do
+        existing_user.update!(provider: 'saml')
+
+        expect { builder.perform }.to raise_error(ActiveRecord::RecordInvalid, /signs in with SAML through another account/)
+        expect(existing_user.reload.accounts).not_to include(account)
+      end
+
+      it 'refuses the user even when the inviter administers the other account' do
+        existing_user.update!(provider: 'saml')
+        create(:account_user, account: other_account, user: inviter, role: :administrator)
+
+        expect { builder.perform }.to raise_error(ActiveRecord::RecordInvalid)
+        expect(existing_user.reload.accounts).not_to include(account)
+      end
+
+      it 'adds the user when they sign in with email' do
+        builder.perform
+
+        expect(existing_user.reload.accounts).to include(account)
+        expect(existing_user.provider).to eq('email')
       end
     end
   end

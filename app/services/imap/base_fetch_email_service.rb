@@ -137,7 +137,7 @@ class Imap::BaseFetchEmailService
   end
 
   def build_imap_client
-    imap = Net::IMAP.new(channel.imap_address, port: channel.imap_port, ssl: channel.imap_enable_ssl)
+    imap = SafeMailServer::ImapClient.new(channel.imap_address, port: channel.imap_port, ssl: channel.imap_enable_ssl)
     Imap::Authentication.authenticate!(imap, authentication_type, channel.imap_login, imap_password)
 
     imap.select('INBOX')

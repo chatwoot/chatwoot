@@ -117,6 +117,7 @@
   "CSAT": {
     "TITLE": "Ohodnoťte svou konverzaci",
     "SUBMITTED_TITLE": "Děkujeme Vám za odeslání hodnocení",
+    "EXPIRED_TITLE": "This survey has expired and is no longer accepting ratings",
     "PLACEHOLDER": "Řekněte nám více..."
   },
   "EMAIL_TRANSCRIPT": {
@@ -133,6 +134,7 @@
   "PORTAL": {
     "POPULAR_ARTICLES": "Populární články",
     "VIEW_ALL_ARTICLES": "Zobrazit všechny články",
+    "IFRAME_ERROR": "URL is empty or invalid. Unable to display content.",
     "IFRAME_LOAD_ERROR": "Při načítání článku došlo k chybě, obnovte stránku a zkuste to znovu."
   },
   "ATTACHMENTS": {

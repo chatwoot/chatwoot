@@ -595,6 +595,52 @@ describe Whatsapp::IncomingMessageWhatsappCloudService do
       end
     end
 
+    context 'when processing without the sender lock (existing_conversation_only)' do
+      let(:text_params) do
+        lambda do |id|
+          {
+            phone_number: whatsapp_channel.phone_number,
+            object: 'whatsapp_business_account',
+            entry: [{ changes: [{ value: {
+              contacts: [{ profile: { name: 'Sojan Jose' }, wa_id: sender_number }],
+              messages: [{ from: sender_number, id: id, text: { body: id }, timestamp: '1664799904', type: 'text' }]
+            } }] }]
+          }.with_indifferent_access
+        end
+      end
+      let(:inbox) { whatsapp_channel.inbox }
+
+      it 'appends to the open conversation' do
+        described_class.new(inbox: inbox, params: text_params.call('wamid.first')).perform
+
+        expect do
+          described_class.new(inbox: inbox, params: text_params.call('wamid.second'), existing_conversation_only: true).perform
+        end.not_to change(inbox.conversations, :count)
+        expect(inbox.conversations.last.messages.pluck(:content)).to contain_exactly('wamid.first', 'wamid.second')
+      end
+
+      it 'refuses to create the first conversation and releases the message for a locked retry' do
+        expect do
+          described_class.new(inbox: inbox, params: text_params.call('wamid.first'), existing_conversation_only: true).perform
+        end.to raise_error(Whatsapp::IncomingMessageBaseService::ConversationRequiresLockError)
+        expect(inbox.conversations.count).to eq(0)
+        expect(inbox.messages.count).to eq(0)
+
+        described_class.new(inbox: inbox, params: text_params.call('wamid.first')).perform
+        expect(inbox.messages.pluck(:content)).to contain_exactly('wamid.first')
+      end
+
+      it 'refuses to open a new conversation after the previous one was resolved' do
+        described_class.new(inbox: inbox, params: text_params.call('wamid.first')).perform
+        inbox.conversations.last.resolved!
+
+        expect do
+          described_class.new(inbox: inbox, params: text_params.call('wamid.second'), existing_conversation_only: true).perform
+        end.to raise_error(Whatsapp::IncomingMessageBaseService::ConversationRequiresLockError)
+        expect(inbox.conversations.count).to eq(1)
+      end
+    end
+
     context 'when invalid params' do
       it 'will not throw error' do
         described_class.new(inbox: whatsapp_channel.inbox, params: { phone_number: whatsapp_channel.phone_number,
@@ -735,13 +781,32 @@ describe Whatsapp::IncomingMessageWhatsappCloudService do
       end
 
       context 'when the original message does not exist in Chatwoot' do
-        it 'does not set in_reply_to (discards the reply reference)' do
+        it 'keeps in_reply_to_external_id without setting in_reply_to' do
           described_class.new(inbox: whatsapp_channel.inbox, params: reply_params).perform
 
           reply_message = whatsapp_channel.inbox.messages.last
           expect(reply_message.content).to eq('This is a reply')
           expect(reply_message.content_attributes['in_reply_to']).to be_nil
-          expect(reply_message.content_attributes['in_reply_to_external_id']).to be_nil
+          expect(reply_message.content_attributes['in_reply_to_external_id']).to eq('wamid.ORIGINAL_MESSAGE_ID')
+        end
+      end
+
+      context 'when the original message is in a resolved conversation and the reply opens a new one' do
+        it 'keeps in_reply_to_external_id without setting in_reply_to' do
+          whatsapp_channel.inbox.update!(lock_to_single_conversation: false)
+          contact = create(:contact, phone_number: '+16503071063', account: whatsapp_channel.account)
+          contact_inbox = create(:contact_inbox, contact: contact, inbox: whatsapp_channel.inbox, source_id: '16503071063')
+          resolved_conversation = create(:conversation, contact: contact, inbox: whatsapp_channel.inbox,
+                                                        contact_inbox: contact_inbox, status: :resolved)
+          create(:message, conversation: resolved_conversation, message_type: :outgoing,
+                           source_id: 'wamid.ORIGINAL_MESSAGE_ID', content: 'Original message')
+
+          described_class.new(inbox: whatsapp_channel.inbox, params: reply_params).perform
+
+          reply_message = whatsapp_channel.inbox.messages.find_by!(source_id: 'wamid.REPLY_MESSAGE_ID')
+          expect(reply_message.conversation_id).not_to eq(resolved_conversation.id)
+          expect(reply_message.content_attributes['in_reply_to']).to be_nil
+          expect(reply_message.content_attributes['in_reply_to_external_id']).to eq('wamid.ORIGINAL_MESSAGE_ID')
         end
       end
     end

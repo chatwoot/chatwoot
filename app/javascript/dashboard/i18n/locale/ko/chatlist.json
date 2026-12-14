@@ -58,6 +58,12 @@
       "last_activity_at_desc": {
         "TEXT": "최근 활동: 최신 순"
       },
+      "last_message_at_desc": {
+        "TEXT": "Last message: Newest first"
+      },
+      "last_message_at_asc": {
+        "TEXT": "Last message: Oldest first"
+      },
       "created_at_desc": {
         "TEXT": "생성 일시: 최신 순"
       },

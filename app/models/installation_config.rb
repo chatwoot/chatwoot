@@ -43,13 +43,15 @@ class InstallationConfig < ApplicationRecord
   validates :name, presence: true
   validate :saml_sso_users_check, if: -> { name == 'ENABLE_SAML_SSO_LOGIN' }
   validate :mobile_app_version_format, if: -> { name.in?(MOBILE_APP_VERSION_CONFIG_KEYS) }
+  validate :instagram_login_method, if: -> { name == 'INSTAGRAM_LOGIN_METHOD' }
 
   # TODO: Get rid of default scope
   # https://stackoverflow.com/a/1834250/939299
   default_scope { order(created_at: :desc) }
   scope :editable, -> { where(locked: false) }
 
-  after_commit :clear_cache
+  after_destroy :invalidate_cache_after_commit
+  after_save :invalidate_cache_after_commit, if: -> { saved_change_to_name? || saved_change_to_serialized_value? }
 
   def value
     serialized_value[:value]
@@ -63,12 +65,22 @@ class InstallationConfig < ApplicationRecord
 
   private
 
+  def instagram_login_method
+    return if value.blank? || %w[instagram_login unified_login].include?(value)
+
+    errors.add(:value, :inclusion)
+  end
+
   def set_lock
     self.locked = true if locked.nil?
   end
 
-  def clear_cache
-    GlobalConfig.clear_cache
+  def invalidate_cache_after_commit
+    config_names = destroyed? ? [name_in_database] : (saved_change_to_name || [name])
+    config_names = config_names.compact
+    return if config_names.empty?
+
+    self.class.current_transaction.after_commit { GlobalConfig.invalidate_cache(*config_names) }
   end
 
   def saml_sso_users_check
@@ -84,3 +96,5 @@ class InstallationConfig < ApplicationRecord
     errors.add(:base, "#{value} is not a valid app version. Use a version like 4.10.0.")
   end
 end
+
+InstallationConfig.prepend_mod_with('InstallationConfig')

@@ -117,6 +117,7 @@
   "CSAT": {
     "TITLE": "Оцініть вашу бесіду",
     "SUBMITTED_TITLE": "Дякуємо за оцінку",
+    "EXPIRED_TITLE": "This survey has expired and is no longer accepting ratings",
     "PLACEHOLDER": "Розкажіть докладніше..."
   },
   "EMAIL_TRANSCRIPT": {
@@ -133,6 +134,7 @@
   "PORTAL": {
     "POPULAR_ARTICLES": "Популярні статті",
     "VIEW_ALL_ARTICLES": "Переглянути всі статті",
+    "IFRAME_ERROR": "URL-адреса є пустою або недійсною. Неможливо показати вміст.",
     "IFRAME_LOAD_ERROR": "Помилка при завантаженні статті, будь ласка, оновіть сторінку та повторіть спробу."
   },
   "ATTACHMENTS": {
