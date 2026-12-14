@@ -950,6 +950,7 @@ export default {
 
         this.clearMessage();
         this.hideEmojiPicker();
+        this.copilot.dismissNoReplyReason();
       }
     },
     sendMessageAsMultipleMessages(message, copilotAcceptedMessage = null) {
@@ -1520,6 +1521,37 @@ export default {
           @play="recordingAudioState = 'playing'"
           @pause="recordingAudioState = 'paused'"
         />
+        <div
+          v-if="
+            copilot.noReplyReason.value !== null &&
+            !copilot.isActive.value &&
+            !showAudioRecorderEditor
+          "
+          class="mb-2 flex items-start justify-between gap-2 rounded-lg bg-n-amber-3 px-2.5 py-2 text-xs text-n-amber-11"
+          data-testid="copilot-no-reply-note"
+        >
+          <div class="flex items-start gap-2">
+            <span class="i-lucide-info size-3.5 shrink-0 mt-0.5" />
+            <span>
+              <span class="font-medium">
+                {{ $t('INTEGRATION_SETTINGS.OPEN_AI.AGENT_NOTE_LABEL') }}
+              </span>
+              {{
+                $t('INTEGRATION_SETTINGS.OPEN_AI.NO_REPLY_NEEDED', {
+                  reason: copilot.noReplyReason.value,
+                }).trim()
+              }}
+            </span>
+          </div>
+          <button
+            type="button"
+            class="shrink-0 text-n-amber-11 hover:text-n-amber-12"
+            :aria-label="$t('GENERAL.CLOSE')"
+            @click="copilot.dismissNoReplyReason()"
+          >
+            <span class="i-lucide-x size-3.5 block" />
+          </button>
+        </div>
         <CopilotEditorSection
           v-if="copilot.isActive.value && !showAudioRecorderEditor"
           :show-copilot-editor="copilot.showEditor.value"

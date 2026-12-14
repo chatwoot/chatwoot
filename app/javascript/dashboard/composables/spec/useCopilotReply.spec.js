@@ -59,4 +59,22 @@ describe('useCopilotReply', () => {
 
     expect(copilot.agentNote.value).toBe('');
   });
+
+  it('stores noReplyReason for inline display and clears it on dismiss or reset', async () => {
+    processEvent.mockResolvedValue({
+      message: '',
+      noReplyReason: 'You already confirmed the refund.',
+    });
+
+    const copilot = useCopilotReply();
+    await copilot.execute('reply_suggestion', '');
+
+    expect(copilot.showEditor.value).toBe(false);
+    expect(copilot.noReplyReason.value).toBe(
+      'You already confirmed the refund.'
+    );
+
+    copilot.dismissNoReplyReason();
+    expect(copilot.noReplyReason.value).toBeNull();
+  });
 });

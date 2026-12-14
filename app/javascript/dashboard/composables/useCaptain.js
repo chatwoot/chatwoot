@@ -189,13 +189,6 @@ export function useCaptain() {
         no_reply_reason: noReplyReason,
         note_for_agent: agentNote,
       } = data;
-      if (noReplyReason !== undefined) {
-        useAlert(
-          t('INTEGRATION_SETTINGS.OPEN_AI.NO_REPLY_NEEDED', {
-            reason: noReplyReason,
-          }).trim()
-        );
-      }
       return {
         message: generatedMessage,
         followUpContext,
