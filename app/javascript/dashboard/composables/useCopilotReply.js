@@ -88,6 +88,7 @@ export function useCopilotReply() {
   const isContentReady = ref(false);
   const generatedContent = ref('');
   const agentNote = ref('');
+  const noReplyReason = ref(null);
   const followUpContext = ref(null);
   const abortController = ref(null);
   // The action whose text was last accepted into the editor, for send analytics.
@@ -135,10 +136,15 @@ export function useCopilotReply() {
     isContentReady.value = false;
     generatedContent.value = '';
     agentNote.value = '';
+    noReplyReason.value = null;
     followUpContext.value = null;
     currentAction.value = null;
     followUpCount.value = 0;
     trackedConversationId.value = null;
+  }
+
+  function dismissNoReplyReason() {
+    noReplyReason.value = null;
   }
 
   /**
@@ -193,7 +199,7 @@ export function useCopilotReply() {
         message: content,
         followUpContext: newContext,
         errorType,
-        noReplyReason,
+        noReplyReason: reason,
         agentNote: note,
       } = await processEvent(action, data, {
         signal: requestController.signal,
@@ -219,7 +225,8 @@ export function useCopilotReply() {
           CAPTAIN_EVENTS[eventKey],
           buildPayload(action, trackedConversationId.value)
         );
-      } else if (noReplyReason !== undefined) {
+      } else if (reason !== undefined) {
+        noReplyReason.value = reason;
         useTrack(
           CAPTAIN_EVENTS.REPLY_SUGGESTION_NOT_NEEDED,
           buildPayload(action, trackedConversationId.value)
@@ -372,6 +379,7 @@ export function useCopilotReply() {
     showEditor.value = false;
     generatedContent.value = '';
     agentNote.value = '';
+    noReplyReason.value = null;
     followUpContext.value = null;
     currentAction.value = null;
     followUpCount.value = 0;
@@ -386,6 +394,7 @@ export function useCopilotReply() {
     isContentReady,
     generatedContent,
     agentNote,
+    noReplyReason,
     followUpContext,
     acceptedAction,
 
@@ -395,6 +404,7 @@ export function useCopilotReply() {
 
     reset,
     cancelGeneration,
+    dismissNoReplyReason,
     toggleEditor,
     setContentReady,
     execute,
