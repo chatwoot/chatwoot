@@ -1,9 +1,10 @@
 require 'rails_helper'
 
 RSpec.describe Captain::Tools::GetCannedResponsesService do
-  subject(:tool) { described_class.new(account: account) }
+  subject(:tool) { described_class.new(account: account, user: agent) }
 
   let(:account) { create(:account) }
+  let(:agent) { create(:user, account: account) }
 
   before do
     create(:canned_response, account: account, short_code: 'DPA', content: 'Email legal@example.com to request the data processing agreement.')
@@ -12,10 +13,22 @@ RSpec.describe Captain::Tools::GetCannedResponsesService do
 
   describe '.index_for' do
     it 'lists each canned response by name with the start of its text' do
-      index = described_class.index_for(account)
+      index = described_class.index_for(account, user: agent)
 
       expect(index).to include('- DPA: Email legal@example.com to request the data processing agreement.')
       expect(index).to include('- trial-code: Use the trial code to extend your trial.')
+    end
+
+    it 'includes the agent personal canned responses and omits other agents personal ones' do
+      other_agent = create(:user, account: account)
+      create(:canned_response, account: account, short_code: 'my-note', content: 'My personal shortcut', visibility: :personal, created_by: agent)
+      create(:canned_response, account: account, short_code: 'other-note', content: 'Other personal shortcut', visibility: :personal,
+                               created_by: other_agent)
+
+      index = described_class.index_for(account, user: agent)
+
+      expect(index).to include('- my-note: My personal shortcut')
+      expect(index).not_to include('other-note', 'Other personal shortcut')
     end
   end
 
@@ -34,6 +47,19 @@ RSpec.describe Captain::Tools::GetCannedResponsesService do
     create(:canned_response, account: create(:account), short_code: 'refund-policy', content: 'Another account refund policy.')
 
     expect(tool.execute(names: ['refund-policy'])).not_to include('Another account')
+  end
+
+  it 'returns the agent personal canned responses and blocks another agent personal ones' do
+    other_agent = create(:user, account: account)
+    create(:canned_response, account: account, short_code: 'my-note', content: 'My personal shortcut', visibility: :personal, created_by: agent)
+    create(:canned_response, account: account, short_code: 'other-note', content: 'Other personal shortcut', visibility: :personal,
+                             created_by: other_agent)
+
+    result = tool.execute(names: %w[my-note other-note])
+
+    expect(result).to include("<saved_reply name=\"my-note\">\nMy personal shortcut\n</saved_reply>")
+    expect(result).to include('No saved reply named other-note.')
+    expect(result).not_to include('Other personal shortcut')
   end
 
   it 'returns the exact name when another name differs only by case' do

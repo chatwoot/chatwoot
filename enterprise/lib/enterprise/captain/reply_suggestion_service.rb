@@ -29,7 +29,7 @@ module Enterprise::Captain::ReplySuggestionService
   def offer_canned_responses_tool?
     return @offer_canned_responses_tool if defined?(@offer_canned_responses_tool)
 
-    @offer_canned_responses_tool = agent_reply_draft? && use_search_tool? && account.canned_responses.exists?
+    @offer_canned_responses_tool = agent_reply_draft? && use_search_tool? && visible_canned_responses.exists?
   end
 
   def saved_replies
@@ -75,7 +75,7 @@ module Enterprise::Captain::ReplySuggestionService
     variables = variables.merge('has_search_tool' => true) if offer_search_tool?
     if offer_canned_responses_tool?
       variables = variables.merge('has_canned_responses_tool' => true,
-                                  'saved_reply_index' => Captain::Tools::GetCannedResponsesService.index_for(account))
+                                  'saved_reply_index' => Captain::Tools::GetCannedResponsesService.index_for(account, user: user))
     end
     variables = variables.merge('has_past_replies_tool' => true) if offer_past_replies_tool?
     variables
@@ -86,7 +86,7 @@ module Enterprise::Captain::ReplySuggestionService
   end
 
   def build_canned_responses_tool
-    Captain::Tools::GetCannedResponsesService.new(account: account)
+    Captain::Tools::GetCannedResponsesService.new(account: account, user: user)
   end
 
   def build_past_replies_tool

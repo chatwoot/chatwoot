@@ -14,8 +14,8 @@ class Captain::Tools::GetCannedResponsesService < RubyLLM::Tool
                         description: 'Names of the saved replies to read, exactly as listed' }
              }
 
-  def self.index_for(account)
-    canned_responses = account.canned_responses.order(updated_at: :desc).limit(INDEX_ENTRY_LIMIT + 1).to_a
+  def self.index_for(account, user:)
+    canned_responses = account.canned_responses.visible_to(user).order(updated_at: :desc).limit(INDEX_ENTRY_LIMIT + 1).to_a
     if canned_responses.size > INDEX_ENTRY_LIMIT
       Rails.logger.info("[CAPTAIN][GetCannedResponses] account=#{account.id} more than #{INDEX_ENTRY_LIMIT} canned responses, newest listed")
     end
@@ -27,8 +27,9 @@ class Captain::Tools::GetCannedResponsesService < RubyLLM::Tool
     "- #{canned_response.short_code}: #{preview}"
   end
 
-  def initialize(account:)
+  def initialize(account:, user:)
     @account = account
+    @user = user
     @calls = 0
     super()
   end
@@ -44,7 +45,7 @@ class Captain::Tools::GetCannedResponsesService < RubyLLM::Tool
 
     @calls += 1
     lookups = requested.flat_map { |name| [name, name.delete_prefix('/')] }.map(&:downcase).uniq
-    found = @account.canned_responses.where(CannedResponse.arel_table[:short_code].lower.in(lookups)).to_a
+    found = @account.canned_responses.visible_to(@user).where(CannedResponse.arel_table[:short_code].lower.in(lookups)).to_a
     log_call(requested.size, found.size)
     requested.map { |name| format_entry(name, best_match(found, name)) }.join
   end
