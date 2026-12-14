@@ -99,7 +99,8 @@ RSpec.describe Captain::ReplySuggestionService do
 
         service.perform
 
-        expect(system_prompt).to include('note_for_agent: one short line for the agent, written in Español (es),')
+        expect(system_prompt).to include('Always write note_for_agent in Spanish.')
+        expect(system_prompt).to include('always written in Spanish even when the customer wrote in another language')
       end
 
       it 'falls back to the account locale for note_for_agent when user locale is unset' do
@@ -108,7 +109,8 @@ RSpec.describe Captain::ReplySuggestionService do
 
         service.perform
 
-        expect(system_prompt).to include('note_for_agent: one short line for the agent, written in Français (fr),')
+        expect(system_prompt).to include('Always write note_for_agent in French.')
+        expect(system_prompt).to include('always written in French even when the customer wrote in another language')
       end
 
       it 'asks for a structured answer and keeps the agent note separate from the reply' do
