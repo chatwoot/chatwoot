@@ -33,6 +33,28 @@ describe('useTrialStatus', () => {
     expect(status.isTrialEndingSoon.value).toBe(true);
   });
 
+  it('keeps a trial awaiting payment while its first payment is past due', () => {
+    const status = withAttributes({
+      subscription_status: 'past_due',
+      trial_started_at: '2026-10-03T12:00:00Z',
+    });
+
+    expect(status.isTrialing.value).toBe(false);
+    expect(status.isTrialAwaitingPayment.value).toBe(true);
+  });
+
+  it('does not treat a trial that ended on the free plan or converted as awaiting payment', () => {
+    const ended = withAttributes({
+      subscription_status: 'active',
+      trial_started_at: '2026-10-03T12:00:00Z',
+      trial_state: 'ended',
+    });
+    const converted = withAttributes({ subscription_status: 'active' });
+
+    expect(ended.isTrialAwaitingPayment.value).toBe(false);
+    expect(converted.isTrialAwaitingPayment.value).toBe(false);
+  });
+
   it('reports a cancelled trial, which Stripe keeps as trialing until it ends', () => {
     const status = withAttributes({
       subscription_status: 'trialing',

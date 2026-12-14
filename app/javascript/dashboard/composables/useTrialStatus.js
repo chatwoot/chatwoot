@@ -31,6 +31,12 @@ export function useTrialStatus() {
     () => customAttributes.value.trial_state === 'ended'
   );
 
+  // A trial lasts until its first payment succeeds, so this includes a first payment that is past due.
+  const isTrialAwaitingPayment = computed(
+    () =>
+      Boolean(customAttributes.value.trial_started_at) && !hasTrialEnded.value
+  );
+
   const trialProgress = computed(() => {
     const startedAt = customAttributes.value.trial_started_at;
     if (!trialEndsAt.value || !startedAt) return 0;
@@ -62,6 +68,7 @@ export function useTrialStatus() {
     isTrialing,
     isTrialWithoutCard,
     hasTrialEnded,
+    isTrialAwaitingPayment,
     trialProgress,
     trialEndsAt,
     trialCancelsAt,

@@ -29,8 +29,13 @@ const router = useRouter();
 const { currentAccount, isOnChatwootCloud } = useAccount();
 const { isPastDue } = usePaymentStatus();
 const { dpaSigningUrl, billingHelp } = useLegalCompliance();
-const { isTrialing, isTrialWithoutCard, hasTrialEnded, trialEndsAt } =
-  useTrialStatus();
+const {
+  isTrialing,
+  isTrialWithoutCard,
+  hasTrialEnded,
+  isTrialAwaitingPayment,
+  trialEndsAt,
+} = useTrialStatus();
 const {
   captainEnabled,
   captainLimits,
@@ -68,8 +73,13 @@ const planName = computed(() => {
 
 const canPurchaseCredits = computed(() => {
   const plan = planName.value?.toLowerCase();
-  // Trial credits come with the card; top-ups open once the trial converts.
-  return plan && plan !== 'hacker' && !isTrialing.value;
+  // Trial credits come with the card; top-ups open once the first payment succeeds.
+  return (
+    plan &&
+    plan !== 'hacker' &&
+    !isTrialing.value &&
+    !isTrialAwaitingPayment.value
+  );
 });
 
 /**
