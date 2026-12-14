@@ -37,7 +37,7 @@ class Captain::Document < ApplicationRecord
   before_validation :set_external_link_for_pdf
   before_validation :normalize_external_link
   before_create :ensure_within_plan_limit
-  before_destroy :wait_for_faq_generation_to_save
+  before_destroy :wait_for_faq_generation_to_save, prepend: true
   has_many :responses, class_name: 'Captain::AssistantResponse', dependent: :destroy, as: :documentable
   belongs_to :account
   has_one_attached :pdf_file
