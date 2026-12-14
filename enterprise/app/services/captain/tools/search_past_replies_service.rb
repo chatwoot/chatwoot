@@ -1,7 +1,3 @@
-# Searches replies that human agents sent in this account's other conversations. It uses the OpenSearch message index,
-# or on self-hosted installations without one, the same bounded Postgres text match the dashboard search falls back to.
-# The model controls only the search text. The account, the agent's access and the message filters come from the
-# server, and every hit is checked again in Postgres before the model sees it.
 class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
   prepend Captain::Tools::Instrumentation
   include Captain::Copilot::ConversationAccess
@@ -13,15 +9,12 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
   QUERY_LENGTH = (3..200)
   TEXT_LIMIT = 1_000
   SOURCES = %i[index database].freeze
-  # Words of at least this length, at most this many, each matched against the trigram index on messages.content.
   MIN_WORD_LENGTH = 3
   MAX_DATABASE_WORDS = 4
 
   description 'Search replies that agents of this business sent to customers in other conversations'
   parameter :query, description: 'Words describing the customer question to look for in past agent replies', required: true
 
-  # The only call to the search index, kept apart so specs can run without OpenSearch. Any word may match, ranked by
-  # relevance, because the model writes whole-sentence queries that rarely share every word with one reply.
   def self.candidate_message_ids(query, where:, offset: 0)
     Message.search(query, fields: %w[content], where: where, operator: 'or',
                           limit: CANDIDATE_LIMIT, offset: offset, load: false).map { |hit| hit.id.to_i }
@@ -68,8 +61,6 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
     ordered_verified_replies(candidate_ids).first(MAX_RESULTS)
   end
 
-  # Fetch bounded pages from OpenSearch until we have enough verified replies, so custom-role restrictions
-  # or forwarded messages in the top page cannot crowd out accessible matches below them.
   def index_past_replies(query)
     filters = index_filters
     collected = []
@@ -99,8 +90,6 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
     candidate_ids.filter_map { |id| replies[id] }
   end
 
-  # The same search window as the database path. Like the dashboard search, an agent who is not an administrator is
-  # limited to their own inboxes before the top candidates are taken, so other inboxes cannot crowd out their results.
   def index_filters
     filters = {
       account_id: @account.id,
@@ -110,7 +99,7 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
       conversation_id: { not: @conversation.id },
       created_at: { gte: Limits.search_time_range_limit_days.days.ago }
     }
-    return filters if administrator?
+    return filters if administrator? || member_of_any_team?
 
     filters.merge(inbox_id: @user.inboxes.where(account_id: @account.id).pluck(:id))
   end
@@ -119,8 +108,10 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
     @account.account_users.find_by(user_id: @user.id)&.administrator?
   end
 
-  # Like the dashboard's SQL message search: this account, the search window, newest first, every word present. Only
-  # conversations the agent can open are searched, so replies they cannot read do not take the candidate places.
+  def member_of_any_team?
+    @user.teams.exists?(account_id: @account.id)
+  end
+
   def database_candidate_ids(query)
     words = query.scan(/[[:alnum:]]+/).select { |word| word.length >= MIN_WORD_LENGTH }.uniq.first(MAX_DATABASE_WORDS)
     return [] if words.empty?
@@ -140,7 +131,6 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
     accessible_conversations(account: @account, user: @user).where.not(id: @conversation.id)
   end
 
-  # The index can lag behind the database, so each hit is checked against the same rules plus the agent's access.
   def verified_replies(candidate_ids)
     human_agent_replies(Message.where(id: candidate_ids, account_id: @account.id))
       .where(conversation_id: allowed_conversations.select(:id))

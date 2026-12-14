@@ -58,6 +58,25 @@ RSpec.describe Captain::Tools::SearchPastRepliesService do
     expect(described_class).to have_received(:candidate_message_ids).with('export contacts', where: hash_excluding(:inbox_id), offset: 0)
   end
 
+  it 'includes team-accessible conversations outside the agent inboxes while still verifying permissions' do
+    team = create(:team, account: account)
+    create(:team_member, team: team, user: agent)
+    other_inbox = create(:inbox, account: account)
+    team_conversation = create(:conversation, account: account, inbox: other_inbox, team: team)
+    team_reply = create(:message, account: account, conversation: team_conversation, message_type: :outgoing, sender: agent,
+                                  content: 'Team answer for export.')
+    hidden_conversation = create(:conversation, account: account, inbox: other_inbox)
+    hidden_reply = create(:message, account: account, conversation: hidden_conversation, message_type: :outgoing, sender: agent,
+                                    content: 'Hidden answer in another inbox.')
+    stub_index(hidden_reply, team_reply)
+
+    result = tool.execute(query: 'export contacts')
+
+    expect(described_class).to have_received(:candidate_message_ids).with('export contacts', where: hash_excluding(:inbox_id), offset: 0)
+    expect(result).to include('Agent reply: Team answer for export.')
+    expect(result).not_to include('Hidden answer')
+  end
+
   it 'ignores scope arguments the model adds' do
     stub_index
 

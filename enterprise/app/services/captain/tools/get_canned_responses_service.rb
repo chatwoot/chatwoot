@@ -1,5 +1,3 @@
-# Returns the full text of the account's canned responses the model picks by name from the index in its prompt.
-# The model chooses by meaning; this tool only looks names up within the account, so the trace shows which were read.
 class Captain::Tools::GetCannedResponsesService < RubyLLM::Tool
   prepend Captain::Tools::Instrumentation
 
@@ -10,14 +8,12 @@ class Captain::Tools::GetCannedResponsesService < RubyLLM::Tool
   INDEX_PREVIEW_LENGTH = 80
 
   description 'Read the full text of saved replies, by their names from the saved reply list'
-  # A list, not comma-separated text, because saved reply names can contain commas.
   parameters type: 'object', required: %w[names], additionalProperties: false,
              properties: {
                names: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: MAX_NAMES,
                         description: 'Names of the saved replies to read, exactly as listed' }
              }
 
-  # One line per canned response, its name and the start of its text, for the prompt.
   def self.index_for(account)
     canned_responses = account.canned_responses.order(updated_at: :desc).limit(INDEX_ENTRY_LIMIT + 1).to_a
     if canned_responses.size > INDEX_ENTRY_LIMIT
@@ -55,7 +51,6 @@ class Captain::Tools::GetCannedResponsesService < RubyLLM::Tool
 
   private
 
-  # The model sometimes asks for more names than the schema allows, so it gets the first ones instead of a retry.
   def requested_names(names)
     return unless names.is_a?(Array) && names.any? && names.all?(String)
 
@@ -63,8 +58,6 @@ class Captain::Tools::GetCannedResponsesService < RubyLLM::Tool
     cleaned if cleaned.all? { |name| NAME_LENGTH.cover?(name.length) }
   end
 
-  # Names are unique only with their case, so the exact name wins over one that differs in case. The model sometimes
-  # adds the "/" agents type before a saved reply, so the name without it is tried too.
   def best_match(found, name)
     candidates = [name, name.delete_prefix('/')].uniq
     candidates.each do |candidate|

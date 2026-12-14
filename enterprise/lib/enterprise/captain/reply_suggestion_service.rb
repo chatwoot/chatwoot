@@ -26,8 +26,6 @@ module Enterprise::Captain::ReplySuggestionService
     @offer_search_tool = use_search_tool? && Captain::AssistantResponse.for_reply_search(account: account, assistant: search_assistant).exists?
   end
 
-  # With the tool, the prompt lists canned responses by name and the model reads only the ones it needs, so the trace
-  # shows which it used, instead of every canned response being pasted into the prompt.
   def offer_canned_responses_tool?
     return @offer_canned_responses_tool if defined?(@offer_canned_responses_tool)
 
@@ -42,8 +40,6 @@ module Enterprise::Captain::ReplySuggestionService
     agent_reply_draft? && past_replies_source.present?
   end
 
-  # The OpenSearch index when the account's messages are in it. Self-hosted installations without it fall back to a
-  # bounded Postgres search; Cloud does not, because a text match over Cloud's message table is too heavy.
   def past_replies_source
     return @past_replies_source if defined?(@past_replies_source)
 
@@ -58,7 +54,6 @@ module Enterprise::Captain::ReplySuggestionService
     use_past_replies_source(:database)
   end
 
-  # Mirrors Message#should_index?: without these the account's messages are not in the search index.
   def messages_indexed?
     return false unless ChatwootApp.advanced_search_allowed? && account.feature_enabled?('advanced_search')
 
