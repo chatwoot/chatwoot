@@ -5,6 +5,7 @@ import { useVuelidate } from '@vuelidate/core';
 import { required, minLength } from '@vuelidate/validators';
 import { useAlert } from 'dashboard/composables';
 import { useMapGetter, useStore } from 'dashboard/composables/store';
+import { VISIBILITY } from 'dashboard/helper/cannedResponseHelper';
 import { INBOX_TYPES } from 'dashboard/helper/inbox';
 
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -13,6 +14,7 @@ import Input from 'dashboard/components-next/input/Input.vue';
 import Modal from 'dashboard/components/Modal.vue';
 import CannedResponseFiles from './CannedResponseFiles.vue';
 import CannedResponsePreview from './CannedResponsePreview.vue';
+import CannedResponseVisibility from './CannedResponseVisibility.vue';
 
 const props = defineProps({
   cannedResponse: { type: Object, default: () => ({}) },
@@ -27,6 +29,10 @@ const inboxes = useMapGetter('inboxes/getInboxes');
 const shortCode = ref(props.cannedResponse.short_code ?? '');
 const content = ref(props.cannedResponse.content ?? '');
 const files = ref(props.cannedResponse.files ?? []);
+const visibility = ref(
+  props.cannedResponse.visibility ??
+    (props.cannedResponse.id ? VISIBILITY.SHARED : VISIBILITY.PERSONAL)
+);
 const isSaving = ref(false);
 const pendingImageUploads = ref(0);
 
@@ -69,6 +75,7 @@ const save = async () => {
   const payload = {
     short_code: shortCode.value,
     content: content.value,
+    visibility: visibility.value,
     files: files.value.map(file => file.signed_id),
   };
 
@@ -132,6 +139,7 @@ const save = async () => {
           <p class="mb-0 text-label-small text-n-slate-11">
             {{ t('CANNED_MGMT.FILES.NOTE') }}
           </p>
+          <CannedResponseVisibility v-model="visibility" />
         </div>
         <CannedResponsePreview
           v-if="previewInboxes.length"
