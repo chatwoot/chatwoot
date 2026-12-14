@@ -8,6 +8,7 @@
       "REPLIED_BELOW": "Customer replied below"
     },
     "SELECT_A_CONVERSATION": "左のリストから会話を選択してください",
+    "SELECT_OR_ASK_COPILOT": "Select a conversation, or ask Copilot",
     "CSAT_REPLY_MESSAGE": "会話の評価にご協力をお願いいたします。",
     "404": "会話が見つかりませんでした。もう一度お試しください。",
     "SWITCH_VIEW_LAYOUT": "レイアウトを変更",
@@ -170,6 +171,8 @@
       "SNOOZED_UNTIL_NEXT_WEEK": "来週までスヌーズ",
       "SNOOZED_UNTIL_NEXT_REPLY": "次の返信までうたた寝。",
       "WHATSAPP_CALL": "Start WhatsApp call",
+      "WHATSAPP_CALL_CAN_CALL_BACK": "Can call back",
+      "WHATSAPP_CALL_CAN_CALL_BACK_UNTIL": "Can call back until {date}",
       "WHATSAPP_CALL_FAILED": "Could not start the WhatsApp call.",
       "VOICE_CALL": "Start call",
       "VOICE_CALL_FAILED": "Could not start the call.",
@@ -220,16 +223,7 @@
         "ACTION_COUNT": "1 action | {count} actions"
       },
       "MENTION": {
-        "SEARCH_PLACEHOLDER": "Search agents and teams",
-        "FILTER": {
-          "ALL": "すべて"
-        },
-        "AVAILABILITY": "利用可能期間",
-        "ROLE": "ロール",
-        "AUTO_ASSIGN": "Auto assign",
-        "ENABLED": "有効です",
-        "DISABLED": "無効です",
-        "YOU_ARE_A_MEMBER": "You are a member of this team"
+        "SEARCH_PLACEHOLDER": "Search agents and teams"
       }
     },
     "CUSTOM_SNOOZE": {
@@ -550,11 +544,13 @@
         "PAID": "Paid",
         "PARTIALLY_REFUNDED": "Partially Refunded",
         "REFUNDED": "Refunded",
-        "VOIDED": "Voided"
+        "VOIDED": "Voided",
+        "EXPIRED": "Expired"
       },
       "FULFILLMENT_STATUS": {
         "FULFILLED": "Fulfilled",
         "PARTIALLY_FULFILLED": "Partially Fulfilled",
+        "RESTOCKED": "Restocked",
         "UNFULFILLED": "Unfulfilled"
       }
     }

@@ -1,11 +1,23 @@
 module Enterprise::Message
+  # push_event_data adds the call of a voice call message
+  CALL_PAYLOAD_PRELOADS = { call: [:contact, :accepted_by_agent, { inbox: :channel, recording_attachment: :blob }] }.freeze
+
+  module ClassMethods
+    def preload_payload(messages, available_records: [])
+      super
+      ActiveRecord::Associations::Preloader.new(
+        records: messages.select(&:voice_call?), associations: CALL_PAYLOAD_PRELOADS, available_records: available_records
+      ).call
+    end
+  end
+
   def self.prepended(base)
+    base.singleton_class.prepend(ClassMethods)
     base.class_eval do
       has_one :call, class_name: 'Call', foreign_key: :message_id, dependent: :nullify, inverse_of: :message
 
       validate :validate_anonymous_caller_reply, on: :create
 
-      scope :with_call, -> { includes(call: [:contact, { inbox: :channel }]) }
       # Scheduling and freshness checks must share this scope so an email auto reply cannot cancel a pending response.
       scope :captain_response_triggering, lambda {
         incoming.joins(:inbox).where(

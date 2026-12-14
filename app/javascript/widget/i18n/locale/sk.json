@@ -117,6 +117,7 @@
   "CSAT": {
     "TITLE": "Ohodnoťte konverzáciu",
     "SUBMITTED_TITLE": "Thank you for submitting the rating",
+    "EXPIRED_TITLE": "This survey has expired and is no longer accepting ratings",
     "PLACEHOLDER": "Povedzte nám viac..."
   },
   "EMAIL_TRANSCRIPT": {

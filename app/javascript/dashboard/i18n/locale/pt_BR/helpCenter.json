@@ -1012,6 +1012,24 @@
           "ADD": "Adicionar link social",
           "REMOVE": "Excluir"
         },
+        "FOOTER": {
+          "HEADER": "Rodapé",
+          "DESCRIPTION": "Adicione uma breve observação e links para páginas como sua política de privacidade ou seus termos de uso. Exibidos na parte inferior de todas as páginas da central de ajuda.",
+          "TEXT_PLACEHOLDER": "© Acme Inc. Todos os direitos reservados.",
+          "COLUMNS": {
+            "NAME_PLACEHOLDER": "Nome da coluna (opcional)",
+            "ADD": "Adicionar coluna",
+            "REMOVE": "Remover coluna"
+          },
+          "LINKS": {
+            "LABEL_PLACEHOLDER": "Nome do campo",
+            "LABEL_ERROR": "Insira um rótulo",
+            "URL_PLACEHOLDER": "https://exemplo.com/privacidade",
+            "URL_ERROR": "Insira uma URL válida que comece com http:// ou https://",
+            "ADD": "Adicionar link",
+            "REMOVE": "Excluir"
+          }
+        },
         "SAVE": "Salvar Alterações"
       },
       "SEO": {

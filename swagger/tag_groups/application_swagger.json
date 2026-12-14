@@ -857,6 +857,53 @@
               }
             }
           },
+          "422": {
+            "description": "The request was not saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "description": "A file id that matches no upload, or a missing canned response field",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "example": "Invalid attachment"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "description": "A validation error, such as more than 15 files",
+                      "required": [
+                        "message",
+                        "attributes"
+                      ],
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "example": "Files cannot be more than 15"
+                        },
+                        "attributes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "example": [
+                            "files"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "403": {
             "description": "Access denied",
             "content": {
@@ -929,6 +976,53 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/bad_request_error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request was not saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "description": "A file id that matches no upload, or a missing canned response field",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "example": "Invalid attachment"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "description": "A validation error, such as more than 15 files",
+                      "required": [
+                        "message",
+                        "attributes"
+                      ],
+                      "properties": {
+                        "message": {
+                          "type": "string",
+                          "example": "Files cannot be more than 15"
+                        },
+                        "attributes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "example": [
+                            "files"
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -9359,6 +9453,15 @@
       },
       "canned_response": {
         "type": "object",
+        "required": [
+          "id",
+          "account_id",
+          "short_code",
+          "content",
+          "created_at",
+          "updated_at",
+          "files"
+        ],
         "properties": {
           "id": {
             "type": "integer",
@@ -9383,6 +9486,42 @@
           "updated_at": {
             "type": "string",
             "description": "The date and time when the canned response was updated"
+          },
+          "files": {
+            "type": "array",
+            "description": "Files attached to the canned response",
+            "items": {
+              "type": "object",
+              "required": [
+                "signed_id",
+                "filename",
+                "content_type",
+                "byte_size",
+                "file_url"
+              ],
+              "properties": {
+                "signed_id": {
+                  "type": "string",
+                  "description": "Signed id of the file"
+                },
+                "filename": {
+                  "type": "string",
+                  "description": "Name of the file"
+                },
+                "content_type": {
+                  "type": "string",
+                  "description": "MIME type of the file"
+                },
+                "byte_size": {
+                  "type": "integer",
+                  "description": "Size of the file in bytes"
+                },
+                "file_url": {
+                  "type": "string",
+                  "description": "URL to access the file"
+                }
+              }
+            }
           }
         }
       },
@@ -12115,6 +12254,14 @@
             "type": "string",
             "description": "Short Code for quick access of the canned response",
             "example": "welcome"
+          },
+          "files": {
+            "type": "array",
+            "description": "Signed ids of the uploaded files to attach, up to 15. The list replaces the files already attached; send an empty list to remove them all, or leave it out to keep them.",
+            "maxItems": 15,
+            "items": {
+              "type": "string"
+            }
           }
         }
       },

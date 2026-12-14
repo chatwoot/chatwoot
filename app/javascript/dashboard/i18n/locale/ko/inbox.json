@@ -8,6 +8,7 @@
       "NO_NOTIFICATIONS": "알림 없음",
       "NOTE": "구독한 모든 받은 메시지함의 알림",
       "NO_MESSAGES_AVAILABLE": "메시지를 가져올 수 없습니다",
+      "CONVERSATION_UNAVAILABLE": "Conversation no longer available",
       "SNOOZED_UNTIL": "일시 중지 기한",
       "SNOOZED_UNTIL_TOMORROW": "내일까지 일시 중지",
       "SNOOZED_UNTIL_NEXT_WEEK": "다음 주까지 일시 중지"

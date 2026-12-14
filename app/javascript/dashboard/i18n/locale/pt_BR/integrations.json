@@ -65,10 +65,7 @@
         "CANCEL": "Cancelar",
         "SUBMIT": "Conectar Loja"
       },
-      "HELP_TEXT": {
-        "TITLE": "Como usar a integração com a Shopify?",
-        "BODY": "Com esta integração, sua loja Shopify ***{storeDomain}*** está conectada ao seu espaço de trabalho no Chatwoot. Veja o que você pode fazer:\n\n**Acompanhar pedidos nas conversas:** Ao abrir uma conversa, a barra lateral da Shopify exibirá automaticamente os pedidos recentes do cliente com base no endereço de e-mail. Assim, sua equipe de atendimento terá contexto imediato sem precisar trocar de aba.\n\n**Acessar detalhes dos pedidos:** Veja o status do pedido, o status de processamento e o valor total diretamente no painel da conversa."
-      },
+      "CONNECTED_DESCRIPTION": "Veja os detalhes dos pedidos da Shopify na barra lateral da conversa.",
       "ERROR": "Ocorreu um erro ao tentar conectar com o Shopify. Por favor, tente novamente ou entre em contato com o suporte se o problema persistir.",
       "PENDING_INSTALL": {
         "SUCCESS": "Loja da Shopify conectada com sucesso.",
@@ -78,6 +75,23 @@
         "TITLE": "Escolha um espaço de trabalho",
         "DESCRIPTION": "Selecione o espaço de trabalho para conectar à sua loja da Shopify. Para restaurar uma conexão anterior, escolha o espaço de trabalho original.",
         "UNAVAILABLE": "Nenhum espaço de trabalho elegível ou instalação válida foi encontrado. Reinicie a instalação ou entre como administrador do espaço de trabalho."
+      },
+      "STOREFRONT_WIDGET": {
+        "TITLE": "Chat da loja",
+        "DESCRIPTION": "Escolha a caixa de entrada que receberá as mensagens dos clientes da loja.",
+        "INBOX_LABEL": "Caixa de entrada do site",
+        "SELECT_INBOX": "Selecione uma caixa de entrada",
+        "NO_INBOXES": "Adicione uma caixa de entrada do tipo Site em Configurações → Caixas de entrada para configurar o chat da loja.",
+        "SAVE": "Salvar caixa de entrada",
+        "CHANGE_INBOX": "Alterar caixa de entrada",
+        "STOREFRONT_LABEL": "Tema da Shopify",
+        "OPEN_THEME_EDITOR": "Abrir editor de temas",
+        "ENABLE_IN_SHOPIFY": "Se você já colou o trecho de código do Chatwoot no tema da Shopify, remova-o antes de ativar a incorporação do aplicativo. Em Incorporações de app, ative o chat do Chatwoot e salve. Envie uma mensagem de teste pela loja e confira se ela chega à caixa de entrada selecionada.",
+        "RECONNECT": "Reconectar à Shopify",
+        "RECONNECT_HELP": "A Shopify rejeitou a conexão salva. Reconecte sua loja para continuar configurando o chat da loja.",
+        "LOAD_ERROR": "Não foi possível carregar as configurações do chat da loja.",
+        "SAVE_ERROR": "Não foi possível salvar a caixa de entrada do chat da loja.",
+        "RETRY": "Tentar novamente"
       },
       "CUSTOM_APP": {
         "TITLE": "Conectar usando seu próprio aplicativo da Shopify",
@@ -166,7 +180,10 @@
             "CONTACT_UPDATED": "Contato atualizado",
             "CONVERSATION_TYPING_ON": "Status de Digitação ativado",
             "CONVERSATION_TYPING_OFF": "Status de Digitação desativado",
-            "INBOX_UPDATED": "Caixa de entrada atualizada"
+            "INBOX_UPDATED": "Caixa de entrada atualizada",
+            "ARTICLE_CREATED": "Artigo da Central de Ajuda criado",
+            "ARTICLE_UPDATED": "Artigo da Central de Ajuda atualizado",
+            "ARTICLE_DELETED": "Artigo da Central de Ajuda excluído"
           }
         },
         "NAME": {
@@ -351,7 +368,8 @@
     "DELETE": {
       "BUTTON_TEXT": "Excluir",
       "API": {
-        "SUCCESS_MESSAGE": "Integração excluída com sucesso"
+        "SUCCESS_MESSAGE": "Integração excluída com sucesso",
+        "ERROR_MESSAGE": "Não foi possível desconectar a integração. Por favor, tente novamente."
       }
     },
     "CONNECT": {
@@ -746,7 +764,8 @@
       "TITLE": "Copilot",
       "AVATAR_LABEL": "Captain",
       "TRY_THESE_PROMPTS": "Experimente estes comandos",
-      "MORE_PROMPTS": "Mais perguntas",
+      "ASK_PLACEHOLDER": "Pergunte sobre suas conversas...",
+      "OPEN": "Abrir Copilot",
       "DISCLAIMER": "O Copilot pode cometer erros. Confira as informações importantes.",
       "PANEL_TITLE": "Comece a usar o Copilot",
       "KICK_OFF_MESSAGE": "Precisa de um resumo rápido, quer verificar conversas passadas ou redigir uma resposta melhor? O Copilot está aqui para acelerar as coisas.",
@@ -1352,6 +1371,13 @@
         "UPDATE": {
           "CANCEL": "Cancelar",
           "UPDATE": "Atualizar alterações"
+        },
+        "TOOL_SUGGESTIONS": {
+          "TITLE": "Uma ferramenta descrita neste cenário foi vinculada | {count} ferramentas descritas neste cenário foram vinculadas",
+          "DESCRIPTION": "O Captain só usa ferramentas vinculadas com {'@'}. Revise as ferramentas e salve.",
+          "KEEP_ALL": "Manter todas",
+          "KEEP": "Manter",
+          "REMOVE": "Excluir"
         },
         "STATUS": {
           "ENABLED": "Ativado",

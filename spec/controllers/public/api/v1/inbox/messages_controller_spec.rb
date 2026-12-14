@@ -17,6 +17,22 @@ RSpec.describe 'Public Inbox Contact Conversation Messages API', type: :request 
       expect(data.length).to eq 2
     end
 
+    it 'renders an agent message and an attachment message in the documented shape' do
+      agent = create(:user, account: conversation.account)
+      agent.avatar.attach(io: Rails.root.join('spec/assets/avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+      agent_message = create(:message, account: conversation.account, inbox: conversation.inbox, conversation: conversation,
+                                       message_type: :outgoing, sender: agent)
+      create(:message, :with_attachment, account: conversation.account, inbox: conversation.inbox, conversation: conversation)
+
+      get "/public/api/v1/inboxes/#{api_channel.identifier}/contacts/#{contact_inbox.source_id}/conversations/#{conversation.display_id}/messages"
+
+      expect(response).to conform_schema(200)
+      sender = response.parsed_body.find { |message| message['id'] == agent_message.id }['sender']
+      expect(sender).to include('id' => agent.id, 'name' => agent.name, 'type' => 'user', 'availability_status' => nil)
+      expect(sender['thumbnail']).to be_present
+      expect(sender['thumbnail']).to eq(agent.avatar_url)
+    end
+
     it 'does not return messages from a conversation in another inbox even when both share the same contact' do
       other_channel = create(:channel_api, account: conversation.account)
       other_contact_inbox = create(:contact_inbox, contact: contact, inbox: other_channel.inbox)

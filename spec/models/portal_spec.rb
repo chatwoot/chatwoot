@@ -85,6 +85,50 @@ RSpec.describe Portal do
           expect(portal.config['locale_translations']).to eq({ 'es' => { 'name' => 'Centro' } })
         end
       end
+
+      context 'with footer settings' do
+        let(:footer_columns) { [{ name: 'Legal', links: [{ label: 'Imprint', url: 'https://example.com/imprint' }] }] }
+
+        it 'allows footer text and columns of http(s) links' do
+          portal.update(config: { footer_text: '© Acme GmbH', footer_columns: footer_columns })
+
+          expect(portal).to be_valid
+          expect(portal.config['footer_text']).to eq('© Acme GmbH')
+          expect(portal.config['footer_columns']).to eq(
+            [{ 'name' => 'Legal', 'links' => [{ 'label' => 'Imprint', 'url' => 'https://example.com/imprint' }] }]
+          )
+        end
+
+        it 'rejects a footer link whose url is not http(s)' do
+          portal.update(config: { footer_columns: [{ name: 'Legal', links: [{ label: 'Imprint', url: 'javascript:alert(1)' }] }] })
+          expect(portal).not_to be_valid
+
+          multiline_url = "javascript:alert(1)\nhttps://example.com"
+          portal.reload.update(config: { footer_columns: [{ name: 'Legal', links: [{ label: 'Imprint', url: multiline_url }] }] })
+          expect(portal).not_to be_valid
+        end
+
+        it 'rejects a footer link whose url has no host' do
+          portal.update(config: { footer_columns: [{ name: 'Legal', links: [{ label: 'Imprint', url: 'https://?' }] }] })
+
+          expect(portal).not_to be_valid
+        end
+
+        it 'rejects a footer link with a blank label' do
+          portal.update(config: { footer_columns: [{ name: 'Legal', links: [{ label: ' ', url: 'https://example.com/imprint' }] }] })
+
+          expect(portal).not_to be_valid
+        end
+
+        it 'rejects more columns or links than the limits' do
+          links = Array.new(PortalConfigSchema::FOOTER_LINK_LIMIT + 1) { |index| { label: "Link #{index}", url: "https://example.com/#{index}" } }
+          portal.update(config: { footer_columns: [{ name: 'Legal', links: links }] })
+          expect(portal).not_to be_valid
+
+          portal.reload.update(config: { footer_columns: Array.new(PortalConfigSchema::FOOTER_COLUMN_LIMIT + 1) { footer_columns.first } })
+          expect(portal).not_to be_valid
+        end
+      end
     end
   end
 
