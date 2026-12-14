@@ -152,7 +152,7 @@ class Captain::Document < ApplicationRecord
   private
 
   def wait_for_faq_generation_to_save
-    lock!
+    self.class.where(id: id).lock.pick(:id)
   end
 
   def customer_visible_source?
