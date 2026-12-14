@@ -2,14 +2,15 @@
 
 <p><%= I18n.t('conversations.reply.new_messages') %></p>
 
-<% @messages.each do |message| %>
+<% @messages.each_with_index do |message, index| %>
   <tr>
-    <td>
+    <td style="padding-top: <%= index.zero? ? 0 : 8 %>px;">
       <b><%= message.incoming? ? I18n.t('conversations.reply.contact_label') : message.sender&.available_name || message.sender&.name || I18n.t('conversations.reply.bot_label') %></b>
+      <time datetime="<%= message.created_at.iso8601 %>" title="<%= @timestamp_formatter.timezone.name %>" style="color: #707785; font-size: 10px; padding: 0 6px; white-space: nowrap;"><%= @timestamp_formatter.format(message.created_at) %></time>
     </td>
   </tr>
   <tr>
-    <td style="padding: 0px 16px; margin: 4px 0 8px 0; background: #F5FAFF; border-radius: 5px; display: inline-block; font-family: 'Helvetica Neue',Tahoma,Arial,sans-serif; text-align: start; unicode-bidi: plaintext;">
+    <td style="padding: 0px 16px; margin: 4px 0 8px 0; background: #F5F5F5; border-radius: 5px; display: inline-block; font-family: 'Helvetica Neue',Tahoma,Arial,sans-serif; text-align: start; unicode-bidi: plaintext;">
       <% if (message.content_type == 'input_csat' && message.message_type == 'template') %>
         <p><%= t('conversations.reply.rate_conversation_html', link: link_to(t('conversations.reply.rate_conversation_link'), message.conversation.csat_survey_link, target: '_blank')) %></p>
       <% elsif message.content.present? %>
@@ -30,3 +31,6 @@
     </td>
   </tr>
 <% end %>
+<tr>
+  <td style="padding-top: 12px; color: #595959;"><%= I18n.t('conversations.reply.reply_to_continue') %></td>
+</tr>

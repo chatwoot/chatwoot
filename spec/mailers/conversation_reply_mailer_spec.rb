@@ -80,14 +80,35 @@ RSpec.describe ConversationReplyMailer do
         expect(cc_mail.bcc.first).to eq(cc_message.content_attributes[:bcc_emails])
       end
 
-      it 'renders the greeting and sender labels' do
+      it 'renders the Coliving logo, greeting and sender labels without the brand footer' do
         create(:message, message_type: 'outgoing', account: account, conversation: conversation, sender: agent)
 
         body = mail.body.decoded
+        expect(body).to include('src="https://coliving.com/images/logo-big-black.png"')
         expect(body).to include("Hi #{conversation.contact.name},")
         expect(body).to include('You have new messages on your conversation.')
         expect(body).to include('<b>You</b>')
         expect(body).to include("<b>#{agent.available_name}</b>")
+        expect(body).not_to include('This email was sent by')
+      end
+
+      it 'renders the four latest eligible messages in chronological order followed by reply instructions' do
+        queued_message = message
+        timestamp = queued_message.created_at
+        6.times do |index|
+          message_type = index.even? ? :incoming : :outgoing
+          create(:message, message_type: message_type, account: account, conversation: conversation,
+                           content: "Visible message #{index + 1}", created_at: timestamp)
+        end
+        create(:message, account: account, conversation: conversation, private: true, content: 'Internal note')
+        create(:message, account: account, conversation: conversation, message_type: :template, content: 'Hidden template')
+
+        body = mail.body.decoded
+        expect(body.scan(/Visible message \d+/)).to eq(['Visible message 3', 'Visible message 4', 'Visible message 5', 'Visible message 6'])
+        expect(body).to match(/Visible message 6.*To continue the conversation, just reply to this email\./m)
+        expect(body).not_to include(queued_message.content)
+        expect(body).not_to include('Internal note')
+        expect(body).not_to include('Hidden template')
       end
 
       it 'renders the csat survey prompt as a link' do
@@ -95,6 +116,41 @@ RSpec.describe ConversationReplyMailer do
 
         body = mail.body.decoded
         expect(body).to include(%(Click <a target="_blank" href="#{conversation.csat_survey_link}">here</a> to rate the conversation.))
+      end
+
+      context 'with message timestamps' do
+        around do |example|
+          travel_to(Time.utc(2026, 7, 15, 0, 30)) { example.run }
+        end
+
+        before do
+          message.update!(created_at: Time.utc(2026, 7, 14, 22, 23))
+          create(:message, message_type: :outgoing, account: account, conversation: conversation,
+                           sender: agent, created_at: Time.utc(2026, 7, 14, 23, 34))
+        end
+
+        it 'uses the inbox timezone and 24-hour time when the recipient location is unknown' do
+          conversation.inbox.update!(timezone: 'Europe/Oslo')
+          create(:message, account: account, conversation: conversation, created_at: Time.utc(2026, 7, 13, 20, 23))
+          create(:message, account: account, conversation: conversation, created_at: Time.utc(2026, 7, 14, 21, 34))
+
+          timestamps = Nokogiri::HTML(mail.body.decoded).css('time')
+          expect(timestamps.map(&:text)).to eq(['13 Jul · 22:23', '14 Jul · 23:34', '00:23', '01:34'])
+        end
+
+        it 'uses 12-hour time and the recipient timezone for a US contact' do
+          conversation.contact.update!(additional_attributes: { 'country_code' => 'us' }, custom_attributes: { 'timezone' => 'America/Los_Angeles' })
+
+          timestamps = Nokogiri::HTML(mail.body.decoded).css('time')
+          expect(timestamps.map(&:text)).to eq(['3:23 PM', '4:34 PM'])
+        end
+
+        it 'uses 12-hour time and dates from the UK timezone without an explicit timezone' do
+          conversation.contact.update!(additional_attributes: { 'country' => 'United Kingdom' })
+
+          timestamps = Nokogiri::HTML(mail.body.decoded).css('time')
+          expect(timestamps.map(&:text)).to eq(['14 Jul · 11:23 PM', '12:34 AM'])
+        end
       end
     end
 

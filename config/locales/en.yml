@@ -507,6 +507,7 @@ en:
       transcript_subject: 'Conversation Transcript'
       greeting: 'Hi %{name},'
       new_messages: 'You have new messages on your conversation.'
+      reply_to_continue: 'To continue the conversation, just reply to this email.'
       contact_label: 'You'
       bot_label: 'Bot'
       attachments: 'Attachments:'

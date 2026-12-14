@@ -1,4 +1,6 @@
 class ConversationReplyMailer < ApplicationMailer
+  SUMMARY_MESSAGE_LIMIT = 4
+
   # We needs to expose large attachments to the view as links
   # Small attachments are linked as mail attachments directly
   attr_reader :large_attachments
@@ -9,16 +11,15 @@ class ConversationReplyMailer < ApplicationMailer
   default from: ENV.fetch('MAILER_SENDER_EMAIL', 'Chatwoot <accounts@chatwoot.com>')
   layout :choose_layout
 
-  def reply_with_summary(conversation, last_queued_id)
+  def reply_with_summary(conversation, _last_queued_id)
     return unless smtp_config_set_or_development?
 
     init_conversation_attributes(conversation)
     return if conversation_already_viewed?
 
-    recap_messages = @conversation.messages.chat.where('id < ?', last_queued_id).last(10)
-    new_messages = @conversation.messages.chat.where('id >= ?', last_queued_id)
-    @messages = recap_messages + new_messages
-    @messages = @messages.select(&:email_reply_summarizable?)
+    messages = @conversation.messages.where(account_id: @account.id)
+    @messages = messages.chat.email_reply_summarizable.order(:id).last(SUMMARY_MESSAGE_LIMIT)
+    @timestamp_formatter = Messages::EmailTimestampFormatter.new(contact: @contact, inbox_timezone: @inbox.timezone)
     prepare_mail(true)
   end
 
@@ -222,6 +223,10 @@ class ConversationReplyMailer < ApplicationMailer
     return @inbox.branded_email_layout_available? if @inbox&.email?
 
     @account&.feature_enabled?(:branded_email_templates) && EmailTemplate.account_branded_layout_template_for(@account).present?
+  end
+
+  def liquid_locals
+    super.merge(conversation_summary: action_name == 'reply_with_summary')
   end
 
   def liquid_droppables
