@@ -44,7 +44,7 @@ RSpec.describe Captain::ReplySuggestionJob do
   end
 
   it 'broadcasts the reason when no reply is needed' do
-    allow(service).to receive(:perform).and_return({ message: nil, no_reply_reason: 'You already answered.' })
+    allow(service).to receive(:perform).and_return({ message: '', no_reply_reason: 'You already answered.' })
 
     perform
 
@@ -52,7 +52,7 @@ RSpec.describe Captain::ReplySuggestionJob do
       user.pubsub_token,
       {
         event: described_class::EVENT_NAME,
-        data: hash_including(no_reply_reason: 'You already answered.', request_id: 'req-1')
+        data: hash_including(message: '', no_reply_reason: 'You already answered.', request_id: 'req-1')
       }
     )
   end

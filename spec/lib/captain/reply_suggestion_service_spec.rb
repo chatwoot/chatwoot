@@ -183,7 +183,7 @@ RSpec.describe Captain::ReplySuggestionService do
           result = service.perform
 
           expect(transcript).to include('Latest Message: from Support Agent, 10 minutes ago')
-          expect(result).to eq(message: nil, no_reply_reason: 'You already answered the customer.')
+          expect(result).to eq(message: '', no_reply_reason: 'You already answered the customer.')
         end
       end
     end

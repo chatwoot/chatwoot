@@ -83,14 +83,14 @@ RSpec.describe 'Captain task conversation access', type: :request do
     end
   end
 
-  it 'returns a reply suggestion that needs no reply as a success with its reason' do
+  it 'returns a reply suggestion that needs no reply as a success with an empty string message and its reason' do
     create(:inbox_member, inbox: conversation.inbox, user: agent)
-    service = instance_double(Captain::ReplySuggestionService, perform: { message: nil, no_reply_reason: 'You already answered.' })
+    service = instance_double(Captain::ReplySuggestionService, perform: { message: '', no_reply_reason: 'You already answered.' })
     allow(Captain::ReplySuggestionService).to receive(:new).and_return(service)
     post "/api/v1/accounts/#{account.id}/captain/tasks/reply_suggestion", params: params, headers: agent.create_new_auth_token, as: :json
 
     expect(response).to have_http_status(:ok)
-    expect(response.parsed_body).to eq('message' => nil, 'no_reply_reason' => 'You already answered.')
+    expect(response.parsed_body).to eq('message' => '', 'no_reply_reason' => 'You already answered.')
   end
 
   it 'returns note_for_agent separately when present on a reply suggestion' do
