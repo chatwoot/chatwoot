@@ -424,6 +424,19 @@ describe Whatsapp::IncomingMessageService do
           .with(Events::Types::MESSAGE_CREATED, anything, hash_including(message: message))
       end
 
+      it 'points replies that quoted the placeholder at the real message' do
+        process(unsupported_params)
+        placeholder = whatsapp_channel.inbox.messages.last
+        reply = create(:message, conversation: placeholder.conversation, message_type: :outgoing,
+                                 content_attributes: { in_reply_to: placeholder.id })
+
+        process(text_params)
+
+        message = Message.find_by!(source_id: wamid)
+        expect(reply.reload.content_attributes['in_reply_to']).to eq(message.id)
+        expect(reply.content_attributes['in_reply_to_external_id']).to eq(wamid)
+      end
+
       it 'ignores further deliveries of the same wamid after the replacement' do
         process(unsupported_params)
         process(text_params)

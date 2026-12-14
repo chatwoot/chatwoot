@@ -5,6 +5,7 @@ class Whatsapp::IncomingMessageBaseService
   include ::Whatsapp::IncomingMessageServiceHelpers
   include ::Whatsapp::IncomingMessageIdentifierHelper
   include ::Whatsapp::IncomingContactMessageHandler
+  include ::Whatsapp::UnavailableMessageReplacement
 
   class ConversationRequiresLockError < StandardError; end
 
@@ -52,24 +53,6 @@ class Whatsapp::IncomingMessageBaseService
     end
   end
 
-  def already_processed_message?
-    existing_message = find_message_by_source_id(messages_data.first[:id])
-    return false if existing_message.blank?
-
-    @unavailable_placeholder = existing_message if replaces_unavailable_placeholder?(existing_message)
-    @unavailable_placeholder.blank?
-  end
-
-  # On coexistence inboxes Meta can first deliver a message as `unsupported` (error 131060) and then
-  # re-deliver the same wamid with its real content. The real message replaces the placeholder so its
-  # content reaches the conversation and `message_created` consumers such as agent bots and webhooks.
-  def replaces_unavailable_placeholder?(existing_message)
-    return false unless existing_message.content_attributes['is_unsupported']
-    return false if message_type == 'unsupported'
-
-    !error_webhook_event?(messages_data.first)
-  end
-
   def process_statuses
     status = @processed_params[:statuses].first
     return unless find_message_by_source_id(status[:id])
@@ -98,7 +81,7 @@ class Whatsapp::IncomingMessageBaseService
     process_in_reply_to(message)
 
     message_type == 'contacts' ? create_contact_messages(message) : create_regular_message(message)
-    @unavailable_placeholder&.destroy!
+    replace_unavailable_placeholder if @unavailable_placeholder
   end
 
   # WhatsApp delivers messages it cannot render (e.g. coexistence companion-device syncs that
