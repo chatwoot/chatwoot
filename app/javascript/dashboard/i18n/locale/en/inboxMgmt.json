@@ -1310,7 +1310,7 @@
       "INBOX_IDENTIFIER_SUB_TEXT": "Use the `inbox_identifier` token shown here to authentication your API clients.",
       "SEND_AS_ADDRESSES": {
         "TITLE": "Send-as addresses",
-        "DESCRIPTION": "When a customer emails one of these addresses, replies go out from that same address. Add more under \"Send mail as\" in Gmail, then refresh.",
+        "DESCRIPTION": "When a customer emails one of these addresses, replies go out from that same address. Add more under \"Send mail as\" in Gmail with \"Treat as an alias\" turned on, then refresh.",
         "MAIN_ADDRESS": "Main address",
         "READY": "Ready",
         "EMPTY": "No other send-as addresses found in Gmail yet.",

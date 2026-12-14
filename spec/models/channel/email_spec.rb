@@ -47,6 +47,12 @@ RSpec.describe Channel::Email do
       expect(channel.sending_email_for(conversation)).to eq('billing@example.com')
     end
 
+    it 'returns the inbox email when the last incoming email was sent to it and an alias' do
+      receive_email(to: ['Support@Example.com'], cc: ['sales@example.com'])
+
+      expect(channel.sending_email_for(conversation)).to eq('support@example.com')
+    end
+
     it 'returns the inbox email when the last incoming email was not sent to an alias' do
       receive_email(to: ['sales@example.com'])
       receive_email(to: ['support@example.com'])

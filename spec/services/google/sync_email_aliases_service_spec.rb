@@ -7,13 +7,14 @@ RSpec.describe Google::SyncEmailAliasesService do
   end
   let(:send_as) do
     [
-      { sendAsEmail: 'support@example.com', isPrimary: true, verificationStatus: 'accepted' },
-      { sendAsEmail: 'Sales@Example.com', isPrimary: false, verificationStatus: 'accepted' },
-      { sendAsEmail: 'pending@example.com', isPrimary: false, verificationStatus: 'pending' }
+      { sendAsEmail: 'support@example.com', isPrimary: true, treatAsAlias: false, verificationStatus: 'accepted' },
+      { sendAsEmail: 'Sales@Example.com', isPrimary: false, treatAsAlias: true, verificationStatus: 'accepted' },
+      { sendAsEmail: 'external@example.com', isPrimary: false, treatAsAlias: false, verificationStatus: 'accepted' },
+      { sendAsEmail: 'pending@example.com', isPrimary: false, treatAsAlias: true, verificationStatus: 'pending' }
     ]
   end
 
-  it 'stores the accepted aliases other than the inbox email' do
+  it 'stores the accepted addresses treated as aliases, other than the inbox email' do
     stub_request(:get, described_class::SEND_AS_URL)
       .with(headers: { 'Authorization' => 'Bearer token' })
       .to_return(status: 200, body: { sendAs: send_as }.to_json, headers: { 'Content-Type' => 'application/json' })

@@ -76,11 +76,14 @@ class Channel::Email < ApplicationRecord
   end
 
   # Replies go out from the alias the customer last wrote to, so the thread stays on that address.
-  # Falls back to the inbox email when the conversation has no incoming email addressed to an alias.
+  # The inbox email wins when the customer also wrote to it, and is the fallback when no alias was addressed.
   def sending_email_for(conversation)
     return email if aliases.blank?
 
-    last_incoming_recipients(conversation).find { |address| aliases.include?(address) } || email
+    recipients = last_incoming_recipients(conversation)
+    return email if recipients.include?(email.downcase)
+
+    recipients.find { |address| aliases.include?(address) } || email
   end
 
   private
