@@ -186,6 +186,22 @@ RSpec.describe Captain::ReplySuggestionService do
           expect(result).to eq(message: '', no_reply_reason: 'You already answered the customer.')
         end
       end
+
+      context 'when the caller opts out of agent_reply drafts' do
+        subject(:service) do
+          described_class.new(account: account, conversation_display_id: conversation.display_id, user: agent, agent_reply: false)
+        end
+
+        let(:model_reply) { 'Legacy reply' }
+
+        it 'uses the legacy prompt and schema-less response' do
+          result = service.perform
+
+          expect(mock_chat).not_to have_received(:with_schema)
+          expect(result[:message]).to eq('Legacy reply')
+          expect(result).not_to have_key(:no_reply_reason)
+        end
+      end
     end
 
     context 'with chat channel' do

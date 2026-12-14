@@ -3,7 +3,7 @@ class Captain::ReplySuggestionService < Captain::BaseTaskService
   CANNED_RESPONSES_CHARACTER_LIMIT = 50_000
   CANNED_RESPONSES_BATCH_SIZE = 50
 
-  pattr_initialize [:account!, :conversation_display_id!, :user!]
+  pattr_initialize [:account!, :conversation_display_id!, :user!, { agent_reply: true }]
 
   def perform
     response = make_api_call(
@@ -22,7 +22,7 @@ class Captain::ReplySuggestionService < Captain::BaseTaskService
   private
 
   def agent_reply_draft?
-    account.feature_enabled?(AGENT_REPLY_FEATURE)
+    agent_reply && account.feature_enabled?(AGENT_REPLY_FEATURE)
   end
 
   def system_prompt
