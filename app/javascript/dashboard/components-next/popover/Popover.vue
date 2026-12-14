@@ -33,6 +33,11 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // For content that grows while open, so it stays on the side of the trigger it opened on.
+  lockPlacement: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const emit = defineEmits(['show', 'hide']);
@@ -48,6 +53,10 @@ const TRANSFORM_ORIGIN_CLASSES = {
 defineOptions({ inheritAttrs: false });
 
 const isActive = ref(false);
+// A popover opened by click stays open when the pointer leaves. Hover opens it unpinned.
+const isPinned = ref(false);
+// Set once the pointer rests on the content, so it can show more without a click.
+const hasPointerRested = ref(false);
 const triggerRef = ref(null);
 const popoverRef = ref(null);
 const mobileContentRef = ref(null);
@@ -61,7 +70,7 @@ const { fixedPosition, updatePosition } = useDropdownPosition(
   triggerRef,
   popoverRef,
   showPopover,
-  { align: props.align }
+  { align: props.align, lockPlacement: props.lockPlacement }
 );
 
 const transformOriginClass = computed(() => {
@@ -74,9 +83,14 @@ const transformOriginClass = computed(() => {
 const SCROLL_CLOSE_THRESHOLD = 24;
 // Gives the pointer time to cross the gap between the trigger and the popover.
 const HOVER_CLOSE_DELAY = 150;
+// The pointer counts as resting on the content once it stays within this distance for this long.
+// A pointer that only crosses the content on its way elsewhere never rests.
+const REST_DELAY = 160;
+const REST_TOLERANCE = 6;
 const triggerTopAtOpen = ref(0);
 
-const show = async () => {
+const show = async ({ pinned = true } = {}) => {
+  isPinned.value = pinned;
   isActive.value = true;
   triggerTopAtOpen.value = triggerRef.value?.getBoundingClientRect().top ?? 0;
   if (!isMobile.value) {
@@ -89,6 +103,8 @@ const show = async () => {
 const hide = () => {
   if (!isActive.value) return;
   isActive.value = false;
+  isPinned.value = false;
+  hasPointerRested.value = false;
   emit('hide');
 };
 
@@ -113,12 +129,8 @@ const toggle = async () => {
   else await show();
 };
 
-const isHovering = ref(false);
 const { start: scheduleHoverHide, stop: cancelHoverHide } = useTimeoutFn(
-  () => {
-    isHovering.value = false;
-    hide();
-  },
+  hide,
   HOVER_CLOSE_DELAY,
   { immediate: false }
 );
@@ -131,19 +143,57 @@ const isMouseHover = event =>
 const onPointerEnter = async event => {
   if (!isMouseHover(event)) return;
   cancelHoverHide();
-  isHovering.value = true;
-  if (!isActive.value) await show();
+  if (!isActive.value) await show({ pinned: false });
 };
 
 const onPointerLeave = event => {
-  if (!isMouseHover(event)) return;
+  if (!isMouseHover(event) || isPinned.value) return;
   scheduleHoverHide();
 };
 
-// A click while the pointer already opened the popover would close it under the cursor.
+const restAnchor = { x: 0, y: 0 };
+const { start: startRestTimer, stop: stopRestTimer } = useTimeoutFn(
+  () => {
+    hasPointerRested.value = true;
+  },
+  REST_DELAY,
+  { immediate: false }
+);
+
+const restartRestTimer = event => {
+  restAnchor.x = event.clientX;
+  restAnchor.y = event.clientY;
+  startRestTimer();
+};
+
+const onContentPointerEnter = async event => {
+  await onPointerEnter(event);
+  if (isMouseHover(event)) restartRestTimer(event);
+};
+
+const onContentPointerMove = event => {
+  if (!isMouseHover(event) || hasPointerRested.value) return;
+  const distance = Math.hypot(
+    event.clientX - restAnchor.x,
+    event.clientY - restAnchor.y
+  );
+  if (distance > REST_TOLERANCE) restartRestTimer(event);
+};
+
+const onContentPointerLeave = event => {
+  stopRestTimer();
+  onPointerLeave(event);
+};
+
+const pin = () => {
+  cancelHoverHide();
+  isPinned.value = true;
+};
+
+// A click on a popover that hover opened pins it, so it does not close under the cursor.
 const onTriggerClick = async () => {
-  if (isHovering.value && isActive.value) return;
-  await toggle();
+  if (isActive.value && !isPinned.value) pin();
+  else await toggle();
 };
 
 // Recalculate position when switching from mobile to desktop while open
@@ -185,7 +235,7 @@ useKeyboardEvents({
   },
 });
 
-defineExpose({ show, hide, toggle });
+defineExpose({ show, hide, toggle, pin });
 </script>
 
 <template>
@@ -197,7 +247,7 @@ defineExpose({ show, hide, toggle });
     @pointerenter="onPointerEnter"
     @pointerleave="onPointerLeave"
   >
-    <slot :is-open="isActive" />
+    <slot :is-open="isActive" :is-pinned="isPinned" />
   </span>
 
   <TeleportWithDirection to="body">
@@ -219,7 +269,13 @@ defineExpose({ show, hide, toggle });
         <div
           class="flex-1 min-h-0 overflow-y-auto overscroll-contain rounded-xl"
         >
-          <slot name="content" :hide="hide" />
+          <slot
+            name="content"
+            :hide="hide"
+            :pin="pin"
+            :is-pinned="isPinned"
+            :has-pointer-rested="hasPointerRested"
+          />
         </div>
       </div>
     </div>
@@ -242,14 +298,21 @@ defineExpose({ show, hide, toggle });
         :class="[fixedPosition.class, transformOriginClass]"
         :style="fixedPosition.style"
         class="flex flex-col bg-n-alpha-3 backdrop-blur-[100px] shadow-xl rounded-xl"
-        @pointerenter="onPointerEnter"
-        @pointerleave="onPointerLeave"
+        @pointerenter="onContentPointerEnter"
+        @pointermove="onContentPointerMove"
+        @pointerleave="onContentPointerLeave"
       >
         <div
           class="flex-1 min-h-0 overflow-y-auto overscroll-contain rounded-xl"
           :class="{ 'border border-n-strong': showContentBorder }"
         >
-          <slot name="content" :hide="hide" />
+          <slot
+            name="content"
+            :hide="hide"
+            :pin="pin"
+            :is-pinned="isPinned"
+            :has-pointer-rested="hasPointerRested"
+          />
         </div>
       </div>
     </Transition>
