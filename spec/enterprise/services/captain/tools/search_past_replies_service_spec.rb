@@ -98,10 +98,13 @@ RSpec.describe Captain::Tools::SearchPastRepliesService do
     expect(tool.execute(query: 'export contacts')).to eq('No past replies found for the given query')
   end
 
-  it 'drops forwarded emails, campaign broadcasts, automation messages and failed sends from past replies' do
+  it 'drops forwarded emails, deleted replies, campaign broadcasts, automation messages and failed sends from past replies' do
     forwarded_reply = create(:message, account: account, conversation: past_conversation, message_type: :outgoing, sender: agent,
                                        content: 'Forwarding supplier note for export.',
                                        content_attributes: { forwarded_message_id: 123 })
+    deleted_reply = create(:message, account: account, conversation: past_conversation, message_type: :outgoing, sender: agent,
+                                     content: 'This message was deleted',
+                                     content_attributes: { deleted: true })
     campaign_reply = create(:message, account: account, conversation: past_conversation, message_type: :outgoing, sender: agent,
                                       content: 'Hi Jane, check out our export promo!',
                                       additional_attributes: { campaign_id: 42 })
@@ -110,9 +113,20 @@ RSpec.describe Captain::Tools::SearchPastRepliesService do
                                         content_attributes: { automation_rule_id: 7 })
     failed_reply = create(:message, account: account, conversation: past_conversation, message_type: :outgoing, sender: agent,
                                     status: :failed, content: 'Unsent export reply.')
-    stub_index(forwarded_reply, campaign_reply, automation_reply, failed_reply)
+    stub_index(forwarded_reply, deleted_reply, campaign_reply, automation_reply, failed_reply)
 
     expect(tool.execute(query: 'export contacts')).to eq('No past replies found for the given query')
+  end
+
+  it 'skips deleted customer messages when picking the question for a past reply' do
+    create(:message, account: account, conversation: past_conversation, message_type: :incoming,
+                     content: 'This message was deleted', content_attributes: { deleted: true }, created_at: 3.minutes.ago)
+    stub_index(reply)
+
+    result = tool.execute(query: 'export contacts')
+
+    expect(result).to include('Customer: How do I export contacts?')
+    expect(result).not_to include('This message was deleted')
   end
 
   it 'fetches subsequent index pages when custom-role visibility filters out the first page' do

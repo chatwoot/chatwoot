@@ -155,6 +155,7 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
     relation.where(message_type: :outgoing, private: false, sender_type: 'User')
             .where.not(status: :failed)
             .not_forwarded
+            .not_deleted
             .where(no_campaign)
   end
 
@@ -167,6 +168,7 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
 
   def answered_message(reply)
     reply.conversation.messages.where(message_type: :incoming, private: false)
+         .not_forwarded.not_deleted
          .where(created_at: ...reply.created_at).reorder(created_at: :desc).first
   end
 
