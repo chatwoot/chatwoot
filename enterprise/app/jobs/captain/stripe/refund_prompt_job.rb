@@ -39,7 +39,10 @@ class Captain::Stripe::RefundPromptJob < ApplicationJob
     return decline(session, choice) if choice.payment_id.nil?
 
     choice.kind == Captain::Stripe::RefundPrompt::CONFIRM ? refund(session, choice) : confirm(session, choice)
-  rescue Captain::ParamSources::Unavailable, Captain::Stripe::Refused, Integrations::Stripe::Connection::ReauthorizationRequired,
+  rescue Captain::ParamSources::Unavailable
+    Rails.logger.info("[Captain::Stripe] email verification expired before refund prompt tap for conversation #{@conversation.id}")
+    choice.payment_id ? @prompt.say('verification_expired') : reply_with_captain
+  rescue Captain::Stripe::Refused, Integrations::Stripe::Connection::ReauthorizationRequired,
          ::Stripe::StripeError, OAuth2::Error, Faraday::Error => e
     Rails.logger.error("[Captain::Stripe] refund prompt failed for conversation #{@conversation.id}: #{e.class} - #{e.message.truncate(120)}")
     # The refusal comes from code and names no payment, so the customer is never told about a payment they did not tap

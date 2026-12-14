@@ -678,6 +678,7 @@ en:
         done: 'Your refund of %{amount} is on its way. It usually reaches you in 5 to 10 business days.'
         refused: 'I cannot make that refund here, so nothing was refunded. Tell me if you want to talk to a support agent.'
         expired: 'That request has expired, so nothing was refunded. Ask again if you still want a refund.'
+        verification_expired: 'Your email verification has expired, so nothing was refunded. Ask again and I will send a new verification code.'
     custom_tool:
       slug_generation_failed: 'Unable to generate unique slug after 5 attempts'
       limit_exceeded: 'You can create a maximum of %{limit} custom tools per assistant'

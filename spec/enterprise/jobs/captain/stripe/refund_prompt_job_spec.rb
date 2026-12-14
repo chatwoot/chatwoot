@@ -169,6 +169,41 @@ RSpec.describe Captain::Stripe::RefundPromptJob, type: :job do
     expect(conversation.messages.last.content).to include('expired')
   end
 
+  it 'tells the customer their email verification expired when it lapses before they confirm' do
+    tool.perform(tool_context, payment_id: 'ch_first')
+    confirm = prompt
+    allow(Captain::ParamSources).to receive(:stored_verified_email).and_return(nil)
+
+    tap_button(confirm, title: 'Yes')
+
+    expect(Stripe::Refund).not_to have_received(:create)
+    expect(conversation.messages.last.content).to include('email verification has expired')
+    expect(Captain::Conversation::ResponseBuilderJob).not_to have_received(:perform_later)
+  end
+
+  it 'tells the customer their email verification expired when it lapses before they pick a payment' do
+    tool.perform(tool_context)
+    pick = prompt
+    allow(Captain::ParamSources).to receive(:stored_verified_email).and_return(nil)
+
+    tap_button(pick, title: '12.00 USD')
+
+    expect(Stripe::Refund).not_to have_received(:create)
+    expect(conversation.messages.last.content).to include('email verification has expired')
+    expect(conversation.messages.last).not_to be_input_select
+  end
+
+  it 'lets Captain reply when email verification lapsed before declining a confirmation' do
+    tool.perform(tool_context, payment_id: 'ch_first')
+    confirm = prompt
+    allow(Captain::ParamSources).to receive(:stored_verified_email).and_return(nil)
+
+    tap_button(confirm, title: 'No, pick another payment')
+
+    expect(Stripe::Refund).not_to have_received(:create)
+    expect(Captain::Conversation::ResponseBuilderJob).to have_received(:perform_later).with(conversation, assistant)
+  end
+
   it 'checks the refund rules again when the customer confirms' do
     tool.perform(tool_context, payment_id: 'ch_first')
     charges[0] = charge('ch_first', 2900, disputed: true)
