@@ -2,7 +2,6 @@ class Captain::ReplySuggestionJob < ApplicationJob
   EVENT_NAME = 'captain.reply_suggestion.ready'.freeze
 
   queue_as :default
-  # The agent is waiting in the reply box, so a retry minutes later would only deliver a stale draft.
   sidekiq_options retry: false
 
   def perform(account:, user:, conversation_display_id:, request_id:)
@@ -69,8 +68,6 @@ class Captain::ReplySuggestionJob < ApplicationJob
       note_for_agent: result[:note_for_agent],
       error: result[:error]
     }.compact
-    # Broadcast directly instead of enqueuing ActionCableBroadcastJob so customer history and the
-    # draft are never written to Active Job INFO logs as serialized job arguments.
     ActionCable.server.broadcast(user.pubsub_token, { event: EVENT_NAME, data: payload })
   end
 end
