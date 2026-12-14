@@ -643,6 +643,49 @@ describe('ReplyBox', () => {
       expect(wrapper.vm.copilot.generatedContent.value).toBe('Ready draft');
       wrapper.unmount();
     });
+
+    it('cancels an in-flight follow-up without discarding the finished draft', async () => {
+      const { wrapper } = mountWith({ chat: REPLIABLE });
+      await flushPromises();
+      wrapper.vm.copilot.showEditor.value = true;
+      wrapper.vm.copilot.generatedContent.value = 'Ready draft';
+      wrapper.vm.copilot.isGenerating.value = true;
+      wrapper.vm.copilot.isContentReady.value = false;
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await nextTick();
+
+      expect(wrapper.vm.copilot.isGenerating.value).toBe(false);
+      expect(wrapper.vm.copilot.showEditor.value).toBe(true);
+      expect(wrapper.vm.copilot.generatedContent.value).toBe('Ready draft');
+      expect(wrapper.vm.copilot.isContentReady.value).toBe(true);
+      wrapper.unmount();
+    });
+
+    it('does not cancel generation when Escape closes the emoji picker or a modal', async () => {
+      const { wrapper } = mountWith({ chat: REPLIABLE });
+      await flushPromises();
+      wrapper.vm.copilot.isGenerating.value = true;
+      wrapper.vm.showEmojiPicker = true;
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await nextTick();
+
+      expect(wrapper.vm.showEmojiPicker).toBe(false);
+      expect(wrapper.vm.copilot.isGenerating.value).toBe(true);
+
+      const modal = document.createElement('div');
+      modal.className = 'modal-mask';
+      document.body.appendChild(modal);
+      try {
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        await nextTick();
+        expect(wrapper.vm.copilot.isGenerating.value).toBe(true);
+      } finally {
+        modal.remove();
+      }
+      wrapper.unmount();
+    });
   });
 
   describe('canned response files', () => {
