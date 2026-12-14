@@ -431,6 +431,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_08_064609) do
     t.text "content"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.integer "visibility", default: 0, null: false
+    t.bigint "created_by_id"
   end
 
   create_table "captain_assistant_responses", force: :cascade do |t|
