@@ -94,6 +94,18 @@ RSpec.describe 'Enterprise Billing Provider APIs', type: :request do
       expect(response.parsed_body['allowed_actions']['purchase_credits']).to be(false)
     end
 
+    it 'withholds credit purchases while the first payment after a trial is past due' do
+      stripe_account.update!(
+        custom_attributes: stripe_account.custom_attributes.merge('subscription_status' => 'past_due', 'trial_started_at' => '2026-07-31T10:00:00Z')
+      )
+
+      get "/enterprise/api/v1/accounts/#{stripe_account.id}/billing_summary",
+          headers: stripe_admin.create_new_auth_token,
+          as: :json
+
+      expect(response.parsed_body['allowed_actions']['purchase_credits']).to be(false)
+    end
+
     it 'returns the resolved Stripe currency when no currency attribute is stored' do
       stripe_account.update!(
         custom_attributes: stripe_account.custom_attributes.except('billing_currency')

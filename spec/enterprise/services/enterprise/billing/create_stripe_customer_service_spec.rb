@@ -247,5 +247,42 @@ describe Enterprise::Billing::CreateStripeCustomerService do
       expect(account.reload.enabled_features.keys).to include('sla', 'help_center', 'campaigns')
       expect(account.enabled_features.keys).not_to include('channel_email', 'inbound_emails', 'captain_integration', 'custom_tools')
     end
+
+    it 'keeps a deletion requested while setup waited on Stripe and cancels the trial it set up' do
+      cancel_service = instance_double(Enterprise::Billing::CancelCloudSubscriptionsService, perform: nil)
+      allow(Enterprise::Billing::CancelCloudSubscriptionsService).to receive(:new).and_return(cancel_service)
+      allow(Stripe::Subscription).to receive(:create) do
+        Account.find(account.id).mark_for_deletion
+        trial_subscription
+      end
+
+      create_stripe_customer_service.new(account: account).perform
+
+      expect(account.reload.custom_attributes).to include('marked_for_deletion_reason' => 'manual_deletion', 'stripe_customer_id' => 'cus_trial')
+      expect(account.custom_attributes['marked_for_deletion_at']).to be_present
+      expect(cancel_service).to have_received(:perform)
+    end
+
+    it 'does not cancel the trial of an account that is not being deleted' do
+      allow(Enterprise::Billing::CancelCloudSubscriptionsService).to receive(:new)
+
+      create_stripe_customer_service.new(account: account).perform
+
+      expect(Enterprise::Billing::CancelCloudSubscriptionsService).not_to have_received(:new)
+    end
+
+    it 'applies the trial features on a retry after they failed to apply' do
+      account.update!(custom_attributes: {
+                        'stripe_customer_id' => 'cus_trial', 'plan_name' => 'Business', 'subscription_status' => 'trialing',
+                        'trial_started_at' => Time.current, 'card_on_file' => false
+                      })
+      allow(Stripe::Subscription).to receive(:list).and_return(Stripe::ListObject.construct_from(data: [trial_subscription]))
+
+      expect(create_stripe_customer_service.new(account: account).perform).to be(false)
+
+      expect(Stripe::Subscription).not_to have_received(:create)
+      expect(account.reload.enabled_features.keys).to include('sla')
+      expect(account.enabled_features.keys).not_to include('channel_email', 'captain_integration')
+    end
   end
 end

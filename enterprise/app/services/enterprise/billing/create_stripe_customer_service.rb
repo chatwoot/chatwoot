@@ -9,23 +9,47 @@ class Enterprise::Billing::CreateStripeCustomerService
 
   def perform
     active_sub = active_subscription
-    return false if active_sub && !default_plan_subscription?(active_sub)
+    if active_sub && !default_plan_subscription?(active_sub)
+      # A paid or trial plan is already set up; a retry after its features failed to apply still applies them.
+      reconcile_features
+      return false
+    end
 
     customer_id = prepare_customer_id
+    starts_trial = start_trial? && active_sub.nil?
     subscription = active_sub || create_subscription(customer_id)
-    custom_attributes = build_custom_attributes(customer_id, subscription)
-    if start_trial? && active_sub.nil?
-      custom_attributes['trial_started_at'] = Time.current
-      custom_attributes['card_on_file'] = false
-    end
-    custom_attributes.except!('is_creating_customer', 'trial_pending')
-
-    account.update!(custom_attributes: custom_attributes, limits: limits_for(subscription))
-    Enterprise::Billing::ReconcilePlanFeaturesService.new(account: account).perform
+    save_subscription(customer_id, subscription, starts_trial: starts_trial)
+    reconcile_features
+    cancel_if_marked_for_deletion
     true
   end
 
   private
+
+  # Stripe is called before taking the lock, so the row is read again here: a write made meanwhile, such as a deletion
+  # request, is kept.
+  def save_subscription(customer_id, subscription, starts_trial:)
+    account.with_lock do
+      custom_attributes = build_custom_attributes(customer_id, subscription)
+      if starts_trial
+        custom_attributes['trial_started_at'] = Time.current
+        custom_attributes['card_on_file'] = false
+      end
+      custom_attributes.except!('is_creating_customer', 'trial_pending')
+      account.update!(custom_attributes: custom_attributes, limits: limits_for(subscription))
+    end
+  end
+
+  def reconcile_features
+    Enterprise::Billing::ReconcilePlanFeaturesService.new(account: account).perform
+  end
+
+  # A deletion requested while setup waited on Stripe found no subscription to cancel, so the one just set up is cancelled here.
+  def cancel_if_marked_for_deletion
+    return if account.custom_attributes['marked_for_deletion_at'].blank?
+
+    Enterprise::Billing::CancelCloudSubscriptionsService.new(account: account).perform
+  end
 
   # A trial has no Captain credits until a card is added; without an explicit limit the plan's allowance would apply.
   def limits_for(subscription)

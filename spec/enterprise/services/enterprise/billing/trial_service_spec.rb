@@ -74,6 +74,39 @@ describe Enterprise::Billing::TrialService do
     end
   end
 
+  describe '.subscription_params' do
+    let(:hacker_plan) do
+      { 'name' => 'Hacker', 'product_id' => ['prod_hacker'], 'price_ids' => { 'usd' => ['price_hacker'], 'brl' => ['price_hacker_brl'] } }
+    end
+
+    before do
+      InstallationConfig.find_by(name: 'CHATWOOT_CLOUD_PLANS').update!(value: [
+                                                                         hacker_plan,
+                                                                         { 'name' => 'Business', 'product_id' => ['prod_business'],
+                                                                           'price_ids' => { 'usd' => ['price_business'] } }
+                                                                       ])
+      account.update!(custom_attributes: { 'billing_currency' => 'brl' })
+      allow(GlobalConfigService).to receive(:load).and_call_original
+      allow(GlobalConfigService).to receive(:load).with(Enterprise::Billing::Currencies::FEATURE_CONFIG, 'false').and_return('true')
+    end
+
+    it 'fails instead of billing the trial in another currency when the plan has no price in the chosen one' do
+      expect { described_class.subscription_params(account) }.to raise_error do |error|
+        expect(error.class.name).to eq('Enterprise::Billing::PlanConfiguration::UnknownPlan')
+      end
+    end
+
+    it 'uses the price in the chosen currency' do
+      InstallationConfig.find_by(name: 'CHATWOOT_CLOUD_PLANS').update!(value: [
+                                                                         { 'name' => 'Business', 'product_id' => ['prod_business'],
+                                                                           'price_ids' => { 'usd' => ['price_business'],
+                                                                                            'brl' => ['price_business_brl'] } }
+                                                                       ])
+
+      expect(described_class.subscription_params(account)[:items]).to eq([{ price: 'price_business_brl', quantity: 2 }])
+    end
+  end
+
   describe '.enabled?' do
     it 'is off outside Chatwoot Cloud even when the config is on' do
       allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(false)
