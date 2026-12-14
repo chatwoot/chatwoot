@@ -252,7 +252,7 @@ onBeforeUnmount(() => {
       data-testid="copilot-agent-note"
     >
       <span class="i-lucide-info size-3.5 shrink-0 mt-0.5" />
-      <span>
+      <span dir="auto">
         <span class="font-medium">
           {{ t('INTEGRATION_SETTINGS.OPEN_AI.AGENT_NOTE_LABEL') }}
         </span>

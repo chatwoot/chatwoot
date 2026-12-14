@@ -123,10 +123,12 @@ RSpec.describe 'Captain task conversation access', type: :request do
       expect(response.parsed_body['request_id']).to be_present
     end
 
-    it 'drafts in the request when the client does not opt into async even with the flag on' do
+    it 'drafts in the request with the legacy prompt when the client does not opt into async even with the flag on' do
       account.enable_features!(Captain::ReplySuggestionService::AGENT_REPLY_FEATURE)
       service = instance_double(Captain::ReplySuggestionService, perform: { message: 'Sync draft' })
-      allow(Captain::ReplySuggestionService).to receive(:new).and_return(service)
+      expect(Captain::ReplySuggestionService).to receive(:new).with(
+        account: account, conversation_display_id: conversation.display_id, user: agent, agent_reply: false
+      ).and_return(service)
 
       expect do
         post "/api/v1/accounts/#{account.id}/captain/tasks/reply_suggestion", params: params, headers: agent.create_new_auth_token, as: :json
