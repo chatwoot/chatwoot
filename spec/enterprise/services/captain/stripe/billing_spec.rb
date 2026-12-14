@@ -53,5 +53,32 @@ RSpec.describe Captain::Stripe::Billing do
       item = billing.subscriptions.first[:items].first
       expect(item[:plan]).to eq('Legacy Nickname')
     end
+
+    it 'omits raw Stripe subscription IDs from the returned subscription payload' do
+      allow(Stripe::Product).to receive(:list).and_return(Stripe::ListObject.construct_from(data: []))
+
+      expect(billing.subscriptions.first).not_to have_key(:subscription_id)
+    end
+  end
+
+  describe '#payments and #invoices' do
+    let(:charge) do
+      Stripe::Charge.construct_from(id: 'ch_123', status: 'succeeded', amount: 1200, amount_refunded: 0, currency: 'usd',
+                                    refunded: false, disputed: false, created: 1_790_000_000, description: 'Extra seat')
+    end
+    let(:invoice) do
+      Stripe::Invoice.construct_from(id: 'in_123', number: 'INV-001', status: 'paid', total: 1200, amount_due: 0,
+                                     currency: 'usd', created: 1_790_000_000, hosted_invoice_url: 'https://invoice.stripe.com/i/123')
+    end
+
+    it 'omits payment_id when include_id is false and omits raw invoice IDs' do
+      allow(Stripe::Charge).to receive(:list).and_return(Stripe::ListObject.construct_from(data: [charge]))
+      allow(Stripe::Invoice).to receive(:list).and_return(Stripe::ListObject.construct_from(data: [invoice]))
+
+      expect(billing.payments(include_id: false).first).not_to have_key(:payment_id)
+      expect(billing.payments(include_id: true).first[:payment_id]).to eq('ch_123')
+      expect(billing.invoices.first).not_to have_key(:invoice_id)
+      expect(billing.invoices.first[:number]).to eq('INV-001')
+    end
   end
 end

@@ -15,9 +15,9 @@ class Captain::Stripe::Billing
     @session = session
   end
 
-  def payments
+  def payments(include_id: true)
     each_customer { |customer_id| ::Stripe::Charge.list({ customer: customer_id, limit: RECENT_LIMIT }, options).data }
-      .map { |charge| payment_details(charge) }
+      .map { |charge| payment_details(charge, include_id: include_id) }
   end
 
   def invoices
@@ -85,9 +85,9 @@ class Captain::Stripe::Billing
     charge.refunds.data.count { |refund| %w[failed canceled].exclude?(refund.status) && refund.created >= time.to_i }
   end
 
-  def payment_details(charge)
+  def payment_details(charge, include_id:)
     {
-      payment_id: charge.id, status: charge.status, amount: money(charge.amount, charge.currency),
+      payment_id: (charge.id if include_id), status: charge.status, amount: money(charge.amount, charge.currency),
       refunded_amount: money(charge.amount_refunded, charge.currency), fully_refunded: charge.refunded,
       disputed: charge.disputed, paid_on: date(charge.created), description: charge.description,
       failure_message: charge.failure_message
@@ -96,7 +96,7 @@ class Captain::Stripe::Billing
 
   def invoice_details(invoice)
     {
-      invoice_id: invoice.id, number: invoice.number, status: invoice.status, total: money(invoice.total, invoice.currency),
+      number: invoice.number, status: invoice.status, total: money(invoice.total, invoice.currency),
       amount_due: money(invoice.amount_due, invoice.currency), created_on: date(invoice.created),
       due_on: date(invoice.due_date), invoice_url: invoice.hosted_invoice_url
     }.compact
@@ -104,7 +104,7 @@ class Captain::Stripe::Billing
 
   def subscription_details(subscription, products)
     {
-      subscription_id: subscription.id, status: subscription.status, cancel_at_period_end: subscription.cancel_at_period_end,
+      status: subscription.status, cancel_at_period_end: subscription.cancel_at_period_end,
       cancels_on: date(subscription.cancel_at), canceled_on: date(subscription.canceled_at), trial_ends_on: date(subscription.trial_end),
       items: subscription.items.data.map { |item| subscription_item(item, subscription, products) }
     }.compact
