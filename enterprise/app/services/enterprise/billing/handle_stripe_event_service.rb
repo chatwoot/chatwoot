@@ -93,7 +93,7 @@ class Enterprise::Billing::HandleStripeEventService
   # A trial's credits are granted when a card is added. The plan's allowance starts when the trial converts, which after a
   # failed first payment is when that payment succeeds, whether or not the billing period moves then.
   def sync_subscription_credits(plan, previous_usage)
-    return if subscription['status'] == 'trialing' || in_trial?
+    return if subscription['status'] == 'trialing' || account.in_cloud_trial?
 
     if previous_usage[:in_trial] || billing_period_renewed?(previous_usage)
       handle_subscription_credits(plan, previous_usage)
@@ -110,22 +110,17 @@ class Enterprise::Billing::HandleStripeEventService
       monthly: current_plan_credits[:responses],
       plan_name: account.custom_attributes['plan_name'],
       period_ends_on: account.custom_attributes['subscription_ends_on'],
-      in_trial: in_trial?
+      in_trial: account.in_cloud_trial?
     }
   end
 
   # Until a trial converts, the account holds only the trial's credits, even while its first payment is outstanding.
   def current_plan_credits
-    return { responses: account.custom_attributes['trial_captain_responses'].to_i, documents: 0 } if in_trial?
+    return { responses: account.custom_attributes['trial_captain_responses'].to_i, documents: 0 } if account.in_cloud_trial?
 
     plan_name = account.custom_attributes['plan_name']
     plan_credits = get_plan_credits(plan_name) if plan_name.present?
     plan_credits || { responses: 0, documents: 0 }
-  end
-
-  # A trial that ended without paying keeps trial_started_at to show it ended, but it is on the free plan and no longer a trial.
-  def in_trial?
-    account.custom_attributes['trial_started_at'].present? && account.cloud_trial_state != 'ended'
   end
 
   def update_account_attributes(subscription, plan)
