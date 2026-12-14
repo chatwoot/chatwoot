@@ -5,6 +5,7 @@ class Whatsapp::IncomingMessageBaseService
   include ::Whatsapp::IncomingMessageServiceHelpers
   include ::Whatsapp::IncomingMessageIdentifierHelper
   include ::Whatsapp::IncomingContactMessageHandler
+  include ::Whatsapp::IncomingCatalogMessageHelper
 
   class ConversationRequiresLockError < StandardError; end
 
@@ -140,7 +141,7 @@ class Whatsapp::IncomingMessageBaseService
   end
 
   def attach_files
-    return if %w[text button interactive location contacts].include?(message_type)
+    return if %w[text button interactive location contacts order].include?(message_type)
 
     attachment_payload = messages_data.first[message_type.to_sym]
     @message.content ||= attachment_payload[:caption]
@@ -202,7 +203,7 @@ class Whatsapp::IncomingMessageBaseService
       }.compact
     end
 
-    content_attrs
+    content_attrs.merge(catalog_content_attributes(message))
   end
 
   def update_contact_with_profile_name(contact_params)
