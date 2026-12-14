@@ -249,6 +249,14 @@ RSpec.describe Captain::Stripe::RefundPromptJob, type: :job do
     expect(Stripe::Refund).not_to have_received(:create)
   end
 
+  it 'never includes raw Stripe payment IDs in StripePaymentListTool output' do
+    result = JSON.parse(Captain::Tools::StripePaymentListTool.new(assistant).perform(tool_context))
+
+    expect(result['payments'].size).to eq(2)
+    expect(result['payments']).to all(satisfy { |payment| !payment.key?('payment_id') })
+    expect(result.to_json).not_to include('ch_first', 'ch_second')
+  end
+
   it 'queues the job when the visitor answers a prompt, and not for other message updates' do
     tool.perform(tool_context, payment_id: 'ch_first')
     confirm = prompt
