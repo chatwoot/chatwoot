@@ -135,6 +135,45 @@ RSpec.describe 'Conversation Messages API', type: :request do
         expect(conversation.messages.last.attachments.first.file_type).to eq('image')
       end
 
+      context 'when attachments are passed as signed blob ids' do
+        let(:blob) { get_blob_for('spec/assets/avatar.png', 'image/png') }
+
+        def create_message_with_blob
+          post api_v1_account_conversation_messages_url(account_id: account.id, conversation_id: conversation.display_id),
+               params: { content: 'test-message', attachments: [blob.signed_id] },
+               headers: agent.create_new_auth_token,
+               as: :json
+        end
+
+        def attach_blob_to_message_in(target_account)
+          message = create(:message, account: target_account)
+          message.attachments.create!(account: target_account, file_type: :image, file: blob)
+        end
+
+        it 'attaches an unattached blob' do
+          create_message_with_blob
+
+          expect(response).to have_http_status(:success)
+          expect(conversation.messages.last.attachments.first.file.blob).to eq(blob)
+        end
+
+        it 'attaches a blob already used in the same account' do
+          attach_blob_to_message_in(account)
+
+          create_message_with_blob
+
+          expect(response).to have_http_status(:success)
+          expect(conversation.messages.last.attachments.first.file.blob).to eq(blob)
+        end
+
+        it 'rejects a blob attached in another account' do
+          attach_blob_to_message_in(create(:account))
+
+          expect { create_message_with_blob }.not_to change(Attachment, :count)
+          expect(response).to have_http_status(:unprocessable_entity)
+        end
+      end
+
       context 'when forwarding an email' do
         let(:inbox) { create(:channel_email, account: account).inbox }
         let(:forwarded_message) { create(:message, conversation: conversation, account: account, message_type: :incoming) }
@@ -339,6 +378,68 @@ RSpec.describe 'Conversation Messages API', type: :request do
         expect(response).to have_http_status(:success)
         expect(response).to conform_schema(200)
         expect(JSON.parse(response.body, symbolize_names: true)[:meta][:contact][:id]).to eq(conversation.contact_id)
+      end
+
+      it 'renders the sender of each message' do
+        agent_bot = create(:agent_bot, account: account)
+        contact_message = create(:message, account: account, conversation: conversation, sender: conversation.contact)
+        agent_message = create(:message, account: account, conversation: conversation, message_type: :outgoing, sender: agent)
+        bot_message = create(:message, account: account, conversation: conversation, message_type: :outgoing, sender: agent_bot)
+        create(:message, :with_attachment, account: account, inbox: conversation.inbox, conversation: conversation)
+
+        get "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/messages", headers: agent.create_new_auth_token, as: :json
+
+        expect(response).to conform_schema(200)
+        senders = response.parsed_body['payload'].to_h { |message| [message['id'], message['sender'].values_at('type', 'id')] }
+        expect(senders).to include(contact_message.id => ['contact', conversation.contact_id], agent_message.id => ['user', agent.id],
+                                   bot_message.id => ['agent_bot', agent_bot.id])
+      end
+
+      it 'renders the availability of an agent sender from the account user' do
+        agent.account_users.find_by!(account: account).update!(availability: :busy, auto_offline: false)
+        agent_message = create(:message, account: account, conversation: conversation, message_type: :outgoing, sender: agent)
+
+        get "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/messages", headers: agent.create_new_auth_token, as: :json
+
+        sender = response.parsed_body['payload'].find { |message| message['id'] == agent_message.id }['sender']
+        expect(sender['availability_status']).to eq('busy')
+      end
+
+      it 'renders the conversation contact in the header when the contact sent a message on the page' do
+        create(:message, account: account, conversation: conversation, sender: conversation.contact)
+
+        get "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/messages", headers: agent.create_new_auth_token, as: :json
+
+        expect(response.parsed_body['meta']['contact']).to eq(conversation.contact.reload.push_event_data.as_json)
+      end
+
+      it 'renders the conversation contact in the header when only an agent sent a message on the page' do
+        create(:message, account: account, conversation: conversation, message_type: :outgoing, sender: agent)
+
+        get "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/messages", headers: agent.create_new_auth_token, as: :json
+
+        expect(response.parsed_body['meta']['contact']).to eq(conversation.contact.reload.push_event_data.as_json)
+      end
+
+      it 'runs the same number of statements for a page with 2 and with 5 attachments' do
+        headers = agent.create_new_auth_token
+        2.times { create(:message, :with_attachment, account: account, inbox: conversation.inbox, conversation: conversation) }
+        for_two = statement_count(headers, 2)
+
+        3.times { create(:message, :with_attachment, account: account, inbox: conversation.inbox, conversation: conversation) }
+        for_five = statement_count(headers, 5)
+
+        expect(for_five).to eq(for_two)
+      end
+
+      def statement_count(headers, attachment_count)
+        statements = []
+        callback = ->(_name, _start, _finish, _id, payload) { statements << payload[:sql] unless payload[:name].in?(%w[SCHEMA TRANSACTION]) }
+        ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') do
+          get "/api/v1/accounts/#{account.id}/conversations/#{conversation.display_id}/messages", headers: headers, as: :json
+        end
+        expect(response.parsed_body['payload'].sum { |message| message['attachments'].to_a.size }).to eq(attachment_count)
+        statements.size
       end
     end
   end

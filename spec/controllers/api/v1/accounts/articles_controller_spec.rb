@@ -510,4 +510,83 @@ RSpec.describe 'Api::V1::Accounts::Articles', type: :request do
       expect(article.reload.meta['noindex']).to be_nil
     end
   end
+
+  describe 'requests sent to the custom domain of a portal in another account' do
+    let(:other_account) { create(:account) }
+    let(:other_admin) { create(:user, account: other_account, role: :administrator) }
+    let!(:other_portal) { create(:portal, account_id: other_account.id, custom_domain: 'help.other-account.test') }
+    let!(:other_category) { create(:category, portal: other_portal, account_id: other_account.id, locale: 'en', slug: 'other-category') }
+    let!(:other_article) do
+      create(:article, category: other_category, portal: other_portal, account_id: other_account.id, author_id: other_admin.id, status: :draft)
+    end
+    let(:articles_url) { "/api/v1/accounts/#{account.id}/portals/#{portal.slug}/articles" }
+
+    context 'when the host is the other portal custom domain' do
+      before { host! other_portal.custom_domain }
+
+      it 'lists only the articles of the portal in the account' do
+        get articles_url, headers: admin.create_new_auth_token
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['payload'].pluck('id')).to contain_exactly(article.id)
+      end
+
+      it 'does not return an article of the other portal' do
+        get "#{articles_url}/#{other_article.id}", headers: admin.create_new_auth_token
+
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it 'creates the article in the portal of the account' do
+        post articles_url,
+             params: { article: { title: 'New article', content: 'Content', category_id: category.id, author_id: admin.id } },
+             headers: admin.create_new_auth_token,
+             as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(other_portal.articles.count).to eq(1)
+        expect(Article.find(response.parsed_body['payload']['id']).portal_id).to eq(portal.id)
+      end
+
+      it 'does not update an article of the other portal' do
+        put "#{articles_url}/#{other_article.id}",
+            params: { article: { title: 'Changed' } },
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:not_found)
+        expect(other_article.reload.title).not_to eq('Changed')
+      end
+
+      it 'does not delete an article of the other portal' do
+        delete "#{articles_url}/#{other_article.id}", headers: admin.create_new_auth_token
+
+        expect(response).to have_http_status(:not_found)
+        expect(Article.exists?(other_article.id)).to be(true)
+      end
+    end
+
+    context 'when the forwarded host is the other portal custom domain' do
+      it 'does not return an article of the other portal' do
+        get "#{articles_url}/#{other_article.id}",
+            headers: admin.create_new_auth_token.merge('X-Forwarded-Host' => other_portal.custom_domain)
+
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    context 'when the host is the custom domain of the portal in the account' do
+      before do
+        portal.update!(custom_domain: 'help.account.test')
+        host! portal.custom_domain
+      end
+
+      it 'returns the article' do
+        get "#{articles_url}/#{article.id}", headers: admin.create_new_auth_token
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['payload']['id']).to eq(article.id)
+      end
+    end
+  end
 end

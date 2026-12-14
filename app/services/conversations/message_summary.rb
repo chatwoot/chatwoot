@@ -5,12 +5,11 @@ class Conversations::MessageSummary
   end
 
   # The dashboard seeds the message thread from this message and then paginates BACKWARD
-  # by id (before: messages[0].id). Keep the seed as the chronologically latest message,
-  # but add an id tiebreaker: without it, same-second siblings (e.g. the input_csat survey
-  # created alongside activity messages during an auto-resolve burst) could resolve to a
-  # lower-id activity, and backward pagination would then never load the higher-id survey.
+  # by id (before: messages[0].id), so the seed has to be the latest message. An auto-resolve
+  # can create the input_csat survey and activity messages in the same second. With an activity
+  # as the seed, the thread would never load a survey with a higher id.
   def last_message
-    messages.includes([{ attachments: [{ file_attachment: [:blob] }] }]).reorder(created_at: :desc, id: :desc).first
+    messages.includes([{ attachments: [{ file_attachment: [:blob] }] }]).latest_first.first
   end
 
   def last_non_activity_message

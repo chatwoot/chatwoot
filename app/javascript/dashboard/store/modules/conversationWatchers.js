@@ -108,6 +108,15 @@ export const actions = {
         conversationId,
         data: response.data,
       });
+      // The dashboard role check reads participant ids from the conversation
+      commit(
+        types.SET_CONVERSATION_PARTICIPANT_IDS,
+        {
+          conversationId,
+          participantIds: response.data.map(participant => participant.id),
+        },
+        { root: true }
+      );
       if (shouldRefreshUnreadCounts) {
         refreshConversationUnreadCounts(dispatch);
       }

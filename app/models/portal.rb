@@ -68,7 +68,7 @@ class Portal < ApplicationRecord
 
   # TODO: 'website_token' is an unused reserved key; remove with a migration that scrubs it from existing portals' config
   CONFIG_JSON_KEYS = %w[allowed_locales default_locale draft_locales website_token social_profiles layout
-                        locale_translations popular_content analytics disable_search_indexing].freeze
+                        locale_translations popular_content analytics disable_search_indexing footer_text footer_columns].freeze
 
   def analytics
     value = config_value('analytics')
@@ -183,6 +183,10 @@ class Portal < ApplicationRecord
 
   def social_profiles
     config_value('social_profiles') || {}
+  end
+
+  def widget_data
+    { slug: slug, config: { allowed_locales: config&.dig('allowed_locales') } }
   end
 
   def remove_locale!(locale)

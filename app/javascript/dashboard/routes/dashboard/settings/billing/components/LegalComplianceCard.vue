@@ -1,48 +1,18 @@
 <script setup>
-import { onActivated, onDeactivated, onMounted, ref } from 'vue';
-import EnterpriseAccountAPI from 'dashboard/api/enterprise/account';
-import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
 import { useBranding } from 'shared/composables/useBranding';
 import { LEGAL_COMPLIANCE_LINKS } from 'dashboard/constants/billing';
 
 import BillingHeader from './BillingHeader.vue';
 import ButtonV4 from 'next/button/Button.vue';
 
+defineProps({
+  dpaSigningUrl: {
+    type: String,
+    default: '',
+  },
+});
+
 const { replaceInstallationName } = useBranding();
-const { run, abort } = useAbortableRequest();
-
-// Configured in Super Admin and served only to cloud administrators.
-const dpaSigningUrl = ref('');
-let needsRefresh = false;
-
-const fetchLegalCompliance = async () => {
-  try {
-    await run(async signal => {
-      const { data } = await EnterpriseAccountAPI.getLegalCompliance({
-        signal,
-      });
-      if (!signal.aborted) dpaSigningUrl.value = data.dpa_signing_url || '';
-    });
-  } catch {
-    // Keep the DPA row hidden when the link is unavailable.
-    dpaSigningUrl.value = '';
-  }
-};
-
-onMounted(fetchLegalCompliance);
-
-onDeactivated(() => {
-  needsRefresh = true;
-  abort();
-  dpaSigningUrl.value = '';
-});
-
-onActivated(() => {
-  if (!needsRefresh) return;
-
-  needsRefresh = false;
-  fetchLegalCompliance();
-});
 
 const openExternalLink = url => {
   window.open(url, '_blank', 'noopener,noreferrer');

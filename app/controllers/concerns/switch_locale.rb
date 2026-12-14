@@ -37,10 +37,7 @@ module SwitchLocale
     domain = request.host
     return if DomainHelper.chatwoot_domain?(domain)
 
-    @portal = Portal.find_by(custom_domain: domain)
-    return unless @portal
-
-    @portal.default_locale
+    Portal.find_by(custom_domain: domain)&.default_locale
   end
 
   def locale_from_user

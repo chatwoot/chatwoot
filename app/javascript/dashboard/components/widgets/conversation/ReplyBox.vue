@@ -1,5 +1,10 @@
 <script>
-import { defineAsyncComponent, getCurrentInstance, useTemplateRef } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  getCurrentInstance,
+  useTemplateRef,
+} from 'vue';
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import { useUISettings } from 'dashboard/composables/useUISettings';
@@ -48,6 +53,7 @@ import {
   getReplyVariables,
   stripUnsupportedMarkdown,
 } from 'dashboard/helper/editorHelper';
+import { adaptCannedResponse } from 'dashboard/helper/cannedResponseHelper';
 import { useCopilotReply } from 'dashboard/composables/useCopilotReply';
 import { useMacroExecution } from 'dashboard/composables/useMacroExecution';
 import ConversationResolveAttributesModal from 'dashboard/components-next/ConversationWorkflow/ConversationResolveAttributesModal.vue';
@@ -87,6 +93,9 @@ export default {
     ConversationResolveAttributesModal,
   },
   mixins: [inboxMixin, fileUploadMixin],
+  provide() {
+    return { attachmentChannel: computed(() => this.attachmentChannel) };
+  },
   emits: ['toggleEditorSize'],
   setup() {
     const {
@@ -105,14 +114,6 @@ export default {
     useKeyboardEvents({
       Escape: {
         action: () => proxy.hideEmojiPicker(),
-        allowOnFocusedInput: true,
-      },
-      '$mod+KeyK': {
-        action: e => {
-          e.preventDefault();
-          // ninja-keys skips its own hotkey inside the editor; the v2 bar binds its own.
-          document.querySelector('ninja-keys')?.open();
-        },
         allowOnFocusedInput: true,
       },
       Enter: {
@@ -406,6 +407,19 @@ export default {
         (this.isATiktokChannel && tiktokAttachmentSupported)
       );
     },
+    attachmentChannel() {
+      if (!this.showFileUpload && !this.isOnPrivateNote) return null;
+
+      return {
+        channelType: this.isOnPrivateNote
+          ? 'Context::PrivateNote'
+          : this.channelType,
+        medium: this.inbox?.medium,
+        conversationType: this.conversationType,
+        isInstagramChannel: this.isAnInstagramChannel,
+        isOnPrivateNote: this.isOnPrivateNote,
+      };
+    },
     replyButtonLabel() {
       let sendMessageText = this.$t('CONVERSATION.REPLYBOX.SEND');
       if (this.isPrivate) {
@@ -649,6 +663,7 @@ export default {
       BUS_EVENTS.INSERT_INTO_RICH_EDITOR,
       this.onInsertWhileCopilotActive
     );
+    emitter.on(BUS_EVENTS.ATTACH_CANNED_FILES, this.attachCannedFiles);
   },
   unmounted() {
     document.removeEventListener('paste', this.onPaste);
@@ -662,6 +677,7 @@ export default {
       BUS_EVENTS.INSERT_INTO_RICH_EDITOR,
       this.onInsertWhileCopilotActive
     );
+    emitter.off(BUS_EVENTS.ATTACH_CANNED_FILES, this.attachCannedFiles);
   },
   methods: {
     openContactInfoTemplateModal() {
@@ -1057,7 +1073,14 @@ export default {
       this.onFocus();
     },
     executeCopilotAction(action, data) {
-      this.copilot.execute(action, data);
+      this.copilot.execute(action, data, {
+        isPrivateNote: this.isOnPrivateNote,
+      });
+    },
+    sendCopilotFollowUp(message) {
+      this.copilot.sendFollowUp(message, {
+        isPrivateNote: this.isOnPrivateNote,
+      });
     },
     clearMessage() {
       this.message = '';
@@ -1168,6 +1191,24 @@ export default {
         });
       };
     },
+    // Canned response files are already uploaded, so they attach by signed id
+    attachCannedFiles(response) {
+      if (!this.attachmentChannel) return;
+
+      const { attachments } = adaptCannedResponse(
+        response,
+        this.attachmentChannel
+      );
+      attachments.forEach(file => {
+        this.attachedFiles.push({
+          currentChatId: this.currentChat.id,
+          resource: file,
+          isPrivate: this.isPrivate,
+          thumb: file.file_url,
+          blobSignedId: file.signed_id,
+        });
+      });
+    },
     removeAttachment(attachments) {
       this.attachedFiles = attachments;
     },
@@ -1191,9 +1232,8 @@ export default {
         let caption =
           this.isAnInstagramChannel || this.isATiktokChannel ? '' : message;
         this.attachedFiles.forEach(attachment => {
-          const attachedFile = this.globalConfig.directUploadsEnabled
-            ? attachment.blobSignedId
-            : attachment.resource.file;
+          const attachedFile =
+            attachment.blobSignedId || attachment.resource.file;
           let attachmentPayload = {
             conversationId: this.currentChat.id,
             files: [attachedFile],
@@ -1261,7 +1301,9 @@ export default {
               messagePayload.isVoiceMessage = true;
             }
           } else {
-            messagePayload.files.push(attachment.resource.file);
+            messagePayload.files.push(
+              attachment.blobSignedId || attachment.resource.file
+            );
           }
         });
       }
@@ -1473,7 +1515,7 @@ export default {
           @clear-selection="clearEditorSelection"
           @close="copilot.showEditor.value = false"
           @content-ready="copilot.setContentReady"
-          @send="copilot.sendFollowUp"
+          @send="sendCopilotFollowUp"
         />
         <WootMessageEditor
           v-else-if="!showAudioRecorderEditor"
@@ -1504,6 +1546,7 @@ export default {
           @toggle-variables-menu="toggleVariablesMenu"
           @toggle-macros-menu="toggleMacrosMenu"
           @execute-macro="onExecuteMacro"
+          @attach-canned-files="attachCannedFiles"
           @clear-selection="clearEditorSelection"
           @execute-copilot-action="executeCopilotAction"
         >

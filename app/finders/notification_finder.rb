@@ -28,6 +28,16 @@ class NotificationFinder
     @notifications.count
   end
 
+  def accessible_conversation_ids(conversation_ids)
+    return conversation_ids if conversation_ids.blank? || all_conversations_accessible?
+
+    accessible_conversations.where(id: conversation_ids).pluck(:id)
+  end
+
+  def conversation_accessible?(conversation_id)
+    accessible_conversation_ids([conversation_id]).include?(conversation_id)
+  end
+
   private
 
   def set_up
@@ -38,6 +48,22 @@ class NotificationFinder
 
   def find_all_notifications
     @notifications = current_user.notifications.where(account_id: @current_account.id)
+  end
+
+  def all_conversations_accessible?
+    account_user&.administrator?
+  end
+
+  def accessible_conversations
+    conversations = @current_account.conversations
+    return conversations if account_user&.administrator?
+
+    conversations.where(inbox_id: current_user.inboxes.where(account_id: @current_account.id).select(:id))
+                 .or(conversations.where(team_id: current_user.teams.where(account_id: @current_account.id).select(:id)))
+  end
+
+  def account_user
+    @account_user ||= @current_account.account_users.find_by(user_id: current_user.id)
   end
 
   def filter_snoozed_notifications
@@ -60,3 +86,5 @@ class NotificationFinder
     params[:sort_order] || :desc
   end
 end
+
+NotificationFinder.prepend_mod_with('NotificationFinder')

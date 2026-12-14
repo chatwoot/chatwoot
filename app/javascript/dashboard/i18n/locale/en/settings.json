@@ -433,11 +433,12 @@
     "DOCS": "Read docs",
     "SECURITY": "Security",
     "CAPTAIN_AI": "Captain",
-    "CONVERSATION_WORKFLOW": "Conversation Workflow"
+    "CONVERSATION_WORKFLOW": "Conversation Workflow",
+    "COPILOT": "Copilot"
   },
   "DATA_IMPORTS": {
     "HEADER": "Data",
-    "DESCRIPTION": "Bring in your customer data and manage contact exports.",
+    "DESCRIPTION": "Import customer data and manage exports of your contacts and conversations.",
     "LOADING": "Fetching imports and exports",
     "DEFAULT_IMPORT_NAME": "Intercom import",
     "DEFAULT_IMPORT_NAMES": {
@@ -583,7 +584,7 @@
   },
   "DATA_EXPORTS": {
     "INITIATOR": "Started by {name} on {date}",
-    "TITLE": "Contact export",
+    "TITLE": "Data export",
     "NEW": "Export contacts",
     "START": "Start export",
     "EMPTY": "No exports yet",
@@ -591,31 +592,36 @@
     "FILTERED_CONTACTS": "Contacts matching the current filters",
     "SCOPE": "Contacts to export: {scope}",
     "DESCRIPTION": "Export the selected contacts to CSV. Data is captured when the export runs.",
-    "PROCESSED": "{count} contacts exported",
-    "ESTIMATE": "Estimated total: {count}. This can change while contacts are updated.",
-    "DOWNLOAD": "Download CSV",
-    "RERUN": "Run again",
-    "STALLED": "This export has stopped reporting progress. Run it again to create a new export.",
-    "EXPIRED": "This download has expired. Run the export again to create a new file.",
+    "DOWNLOAD": "Download file",
+    "STALLED": "This export has stopped reporting progress. Retry to restart it.",
+    "EXPIRED": "This file has expired. Start a new export to download fresh data.",
     "RETENTION": "Export files are available for 30 days after completion.",
     "ERROR": "Could not load or start this export. Please try again.",
     "LOAD_ERROR": "Could not load this export. Please try again.",
     "RETRY": "Retry",
+    "SLOT_AVAILABLE": "Your export did not start because both slots were in use. A slot is now available. Please try again.",
+    "RETRY_UNAVAILABLE": "This export is no longer eligible for retry.",
     "LOAD_OLDER": "Load older exports",
     "LOAD_OLDER_ERROR": "Could not load older exports. Try again.",
     "DOWNLOAD_ERROR": "This file is no longer available. Refresh the page to see its current status.",
     "DRAFT_UNAVAILABLE": "The export selection is unavailable or expired. Return to Contacts and choose Export again. No export has been started.",
-    "EMPTY_DESCRIPTION": "Export your contacts to a CSV file. Your export history and downloads will appear here.",
+    "EMPTY_DESCRIPTION": "Your exports will appear here when you request one.",
     "NOTIFICATION": "We’ll email you when your CSV is ready. You can also track progress and download it here.",
     "FILE_FORMAT": "CSV file (.csv)",
-    "SELECTION": "Contacts",
+    "SELECTION": "Selection",
     "PROGRESS": "Export progress",
     "FILE_READY": "Your export is ready",
-    "IN_PROGRESS": "Preparing your CSV. You can leave this page while the export runs.",
+    "IN_PROGRESS": "Preparing your export. We’ll email you when the file is ready.",
     "TABLE": {
       "EXPORTED": "Exported",
       "COUNT": "Showing {count} export | Showing {count} exports"
-    }
+    },
+    "EXPIRES": "Available until {date}.",
+    "CONTACT_COUNT": "{done} of {total} contacts",
+    "CONVERSATION_COUNT": "{done} of {total} conversations",
+    "CANCEL": "Cancel",
+    "MOVE_UP": "Move {column} up",
+    "MOVE_DOWN": "Move {column} down"
   },
   "CAPTAIN_SETTINGS": {
     "TITLE": "Captain Settings",
@@ -661,6 +667,89 @@
       "ERROR": "Failed to update Captain settings. Please try again."
     }
   },
+  "COPILOT_SETTINGS": {
+    "TITLE": "Copilot",
+    "DESCRIPTION": "Copilot helps your agents inside Chatwoot. Customers never see it.",
+    "LINK_TEXT": "Learn more about Copilot",
+    "LOADING": "Loading Copilot settings...",
+    "HOME_SCREEN": {
+      "TITLE": "Show Copilot on the conversations home screen",
+      "DESCRIPTION": "Agents see the Copilot ask bar and starter questions when no conversation is open. When this is off, they can still open Copilot from its button."
+    },
+    "TABS": {
+      "GENERAL": "General",
+      "TOOLS": "Tools"
+    },
+    "TOOLS": {
+      "BUILT_IN": {
+        "TITLE": "Built-in tools",
+        "DESCRIPTION": "Copilot can always use these tools. Each agent sees only what their role allows."
+      },
+      "GROUPS": {
+        "CONVERSATIONS": {
+          "TITLE": "Conversations, contacts and reports",
+          "DESCRIPTION": "Reads conversations, contacts, reports and your team list. Makes bulk changes only after the agent approves them."
+        },
+        "ARTICLES": {
+          "TITLE": "Help center articles",
+          "DESCRIPTION": "Searches and reads your help center articles."
+        },
+        "FAQS": {
+          "TITLE": "Assistant FAQs",
+          "DESCRIPTION": "Searches the approved FAQs of {name}.",
+          "NO_ASSISTANTS": "Searches assistant FAQs once you create an assistant in Captain.",
+          "CHOOSE": "Choose assistant"
+        },
+        "LINEAR": {
+          "TITLE": "Linear issues",
+          "DESCRIPTION": "Searches issues through your Linear integration.",
+          "NOT_CONNECTED_DESCRIPTION": "Connect Linear in Integrations to let Copilot search your issues."
+        }
+      },
+      "STATUS": {
+        "CONNECTED": "Connected"
+      },
+      "CONNECT_LINEAR": "Connect",
+      "ADD_MORE": {
+        "TITLE": "Add more",
+        "DESCRIPTION": "Give Copilot tools from the apps your team already uses.",
+        "CATALOG": {
+          "TITLE": "From the catalog",
+          "DESCRIPTION": "Add ready-made tools for popular apps in a few clicks."
+        },
+        "MCP": {
+          "TITLE": "MCP server",
+          "DESCRIPTION": "Connect a server and choose which of its tools Copilot may use."
+        },
+        "CUSTOM": {
+          "TITLE": "Custom tool",
+          "DESCRIPTION": "Call your own API and choose what Copilot sends back."
+        },
+        "COMING_SOON": "Coming soon"
+      }
+    },
+    "KNOWLEDGE": {
+      "TITLE": "Assistant knowledge",
+      "DESCRIPTION": "When an agent asks about your product, Copilot searches the approved FAQs of the assistant you choose here.",
+      "TABLE": {
+        "ASSISTANT": "Assistant",
+        "FAQS": "Approved FAQs",
+        "INBOXES": "Inboxes"
+      },
+      "FAQS_COUNT": "No approved FAQs | {count} approved FAQ | {count} approved FAQs",
+      "NO_INBOXES": "None",
+      "EMPTY": {
+        "TITLE": "No assistants yet",
+        "DESCRIPTION": "Create an assistant in Captain, and Copilot can search its approved FAQs.",
+        "CREATE": "Create an assistant"
+      },
+      "SUGGEST_NOTE": "Suggested replies come from the assistant connected to the conversation's inbox, with that assistant's guidelines and FAQs."
+    },
+    "API": {
+      "SUCCESS": "Copilot settings updated successfully.",
+      "ERROR": "Could not update Copilot settings. Please try again."
+    }
+  },
   "BILLING_SETTINGS": {
     "PAYMENT_RECOVERY": {
       "DESCRIPTION": "Your payment is past due. Update your payment method or pay the outstanding invoice in the billing portal to keep your subscription active.",
@@ -691,6 +780,9 @@
       "TITLE": "Manage your subscription",
       "DESCRIPTION": "View your previous invoices, edit your billing details, or cancel your subscription.",
       "BUTTON_TXT": "Go to the billing portal"
+    },
+    "HELP": {
+      "TITLE": "Dedicated Support"
     },
     "LEGAL_COMPLIANCE": {
       "TITLE": "Legal & Compliance",

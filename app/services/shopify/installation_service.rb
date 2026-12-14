@@ -42,15 +42,7 @@ class Shopify::InstallationService
       end
 
       @account.hooks.create!(
-        app_id: 'shopify',
-        access_token: data['access_token'],
-        status: 'enabled',
-        reference_id: data['shop'],
-        settings: {
-          scope: data['scope'],
-          connected_at: data.fetch('connected_at'),
-          installation_id: SecureRandom.uuid
-        }
+        Shopify::OfflineToken.installation_attributes(data, shop: data['shop'], connected_at: data.fetch('connected_at'))
       )
     end
   end

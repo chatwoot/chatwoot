@@ -28,8 +28,11 @@ class Captain::Conversation::ContactMessageTranslationService
   delegate :conversation, to: :message
 
   def text_in_agent_language
-    language = Captain::Conversation::MessageLanguageService.new(conversation: conversation, message: message).perform
-    return message.content if Captain::Llm::MessageTranslationService.same_language?(language, target_language)
+    language_service = Captain::Conversation::MessageLanguageService.new(
+      conversation: conversation, message: message, translator: translator
+    )
+    language = language_service.perform
+    return message.content if !language_service.translatable? || Captain::Llm::MessageTranslationService.same_language?(language, target_language)
 
     translator.translate(message.content, target_language)
   end

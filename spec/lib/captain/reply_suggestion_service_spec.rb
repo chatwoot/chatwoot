@@ -61,6 +61,13 @@ RSpec.describe Captain::ReplySuggestionService do
         expect(system_prompt).to include('brief, conversational')
         expect(system_prompt).not_to include('EMAIL conversation')
       end
+
+      it 'tells the model which formatting the channel can send' do
+        service.perform
+
+        system_prompt = captured_messages.find { |m| m[:role] == 'system' }[:content]
+        expect(system_prompt).to include('- Format with only bold, italic, inline code, links, strikethrough,')
+      end
     end
 
     context 'with email channel' do

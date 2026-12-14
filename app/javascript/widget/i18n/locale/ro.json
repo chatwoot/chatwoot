@@ -117,6 +117,7 @@
   "CSAT": {
     "TITLE": "Evaluează conversația ta",
     "SUBMITTED_TITLE": "Vă mulțumim pentru trimiterea de rating",
+    "EXPIRED_TITLE": "This survey has expired and is no longer accepting ratings",
     "PLACEHOLDER": "Spune-ne mai mult..."
   },
   "EMAIL_TRANSCRIPT": {

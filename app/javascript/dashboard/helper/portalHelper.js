@@ -53,6 +53,25 @@ export const buildPortalArticleURL = (
   return `${portalURL}/articles/${articleSlug}`;
 };
 
+const buildFooterLinks = links =>
+  links
+    .map(({ label, url }) => ({ label: label.trim(), url: url.trim() }))
+    .filter(({ label, url }) => label || url);
+
+export const buildFooterColumns = columns =>
+  columns
+    .map(({ name, links }) => ({
+      name: (name || '').trim(),
+      links: buildFooterLinks(links),
+    }))
+    .filter(({ name, links }) => name || links.length);
+
+// Same rule as the server (PortalConfigSchema), so the form accepts what the API accepts.
+export const isFooterLinkUrlValid = url => /^https?:\/\/[^\s/?#]\S*$/.test(url);
+
+export const isFooterLinkValid = ({ label, url }) =>
+  Boolean(label) && isFooterLinkUrlValid(url);
+
 export const getArticleStatus = status => {
   switch (status) {
     case 'draft':

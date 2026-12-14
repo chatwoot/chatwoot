@@ -24,19 +24,25 @@ class Api::V1::Accounts::Integrations::ShopifyStorefrontWidgetsController < Api:
     inbox = website_inboxes.find_by(id: inbox_id)
     return head :unprocessable_entity unless inbox
 
-    theme_editor_url = @hook.with_lock do
-      next unless @hook.enabled? && public_app_hook?
-
-      editor_url = widget.theme_editor_url
-      widget.save!(website_token: inbox.channel.website_token)
-      editor_url
-    end
+    theme_editor_url = save_widget(inbox)
     return head :not_found unless theme_editor_url
 
     render json: { inbox_id: inbox.id, theme_editor_url: theme_editor_url }
   end
 
   private
+
+  def save_widget(inbox)
+    storefront_widget = Shopify::StorefrontWidget.new(hook: @hook, refresh: false)
+    storefront_widget.refresh_access_token!
+    @hook.with_lock do
+      next unless @hook.enabled? && public_app_hook?
+
+      editor_url = storefront_widget.theme_editor_url
+      storefront_widget.save!(website_token: inbox.channel.website_token)
+      editor_url
+    end
+  end
 
   def authorize_widget
     authorize(:hook, :update?)
