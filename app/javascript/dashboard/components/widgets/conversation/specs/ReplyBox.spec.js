@@ -697,4 +697,25 @@ describe('ReplyBox', () => {
       wrapper.unmount();
     });
   });
+
+  describe('inline no-reply note', () => {
+    it('shows the no-reply reason inside the reply box and dismisses it on close', async () => {
+      const { wrapper } = mountWith({ chat: REPLIABLE });
+      await flushPromises();
+
+      wrapper.vm.copilot.noReplyReason.value = 'You already answered.';
+      await nextTick();
+
+      const note = wrapper.find('[data-testid="copilot-no-reply-note"]');
+      expect(note.exists()).toBe(true);
+
+      await note.find('button').trigger('click');
+      await nextTick();
+
+      expect(
+        wrapper.find('[data-testid="copilot-no-reply-note"]').exists()
+      ).toBe(false);
+      wrapper.unmount();
+    });
+  });
 });

@@ -123,6 +123,23 @@ describe('useCaptain', () => {
     });
   });
 
+  it('returns noReplyReason without firing a toast alert', async () => {
+    TasksAPI.replySuggestion.mockResolvedValue({
+      data: {
+        message: '',
+        no_reply_reason: 'You already answered.',
+      },
+    });
+
+    const { getReplySuggestion } = useCaptain();
+    const result = await getReplySuggestion({});
+
+    expect(result).toEqual({
+      message: '',
+      noReplyReason: 'You already answered.',
+    });
+  });
+
   it('sends follow-up message', async () => {
     TasksAPI.followUp.mockResolvedValue({
       data: {
