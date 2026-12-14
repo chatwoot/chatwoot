@@ -115,7 +115,7 @@ export default {
       Escape: {
         action: () => {
           proxy.hideEmojiPicker();
-          if (copilot.isActive.value) {
+          if (copilot.isGenerating.value) {
             copilot.reset();
           }
         },

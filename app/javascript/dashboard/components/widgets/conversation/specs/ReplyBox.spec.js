@@ -629,6 +629,20 @@ describe('ReplyBox', () => {
       expect(wrapper.vm.copilot.isActive.value).toBe(false);
       wrapper.unmount();
     });
+
+    it('keeps a finished Copilot draft when Escape is pressed', async () => {
+      const { wrapper } = mountWith({ chat: REPLIABLE });
+      await flushPromises();
+      wrapper.vm.copilot.showEditor.value = true;
+      wrapper.vm.copilot.generatedContent.value = 'Ready draft';
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await nextTick();
+
+      expect(wrapper.vm.copilot.showEditor.value).toBe(true);
+      expect(wrapper.vm.copilot.generatedContent.value).toBe('Ready draft');
+      wrapper.unmount();
+    });
   });
 
   describe('canned response files', () => {
