@@ -248,11 +248,13 @@ onBeforeUnmount(() => {
     <div
       v-if="agentNote"
       ref="note"
-      class="shrink-0 flex items-start gap-2 rounded-lg bg-n-amber-3 px-2.5 py-2 text-xs text-n-amber-11"
+      class="shrink-0 flex items-start gap-2 rounded-lg bg-n-amber-3 px-2.5 py-2 text-xs leading-5 text-n-amber-11"
       data-testid="copilot-agent-note"
     >
-      <span class="i-lucide-info size-3.5 shrink-0 mt-0.5" />
-      <span dir="auto">
+      <span class="flex h-5 shrink-0 items-center">
+        <span class="i-lucide-info size-3.5" />
+      </span>
+      <span dir="auto" class="flex-1 leading-5">
         <span class="font-medium">
           {{ t('INTEGRATION_SETTINGS.OPEN_AI.AGENT_NOTE_LABEL') }}
         </span>

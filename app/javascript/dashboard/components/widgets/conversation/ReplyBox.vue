@@ -1511,29 +1511,29 @@ export default {
             !copilot.isActive.value &&
             !showAudioRecorderEditor
           "
-          class="mb-2 flex items-start justify-between gap-2 rounded-lg bg-n-amber-3 px-2.5 py-2 text-xs text-n-amber-11"
+          class="mt-2 mb-1 flex items-start gap-2 rounded-lg bg-n-amber-3 ps-2.5 pe-1.5 py-2 text-xs leading-5 text-n-amber-11"
           data-testid="copilot-no-reply-note"
         >
-          <div class="flex items-start gap-2">
-            <span class="i-lucide-info size-3.5 shrink-0 mt-0.5" />
-            <span dir="auto">
-              <span class="font-medium">
-                {{ $t('INTEGRATION_SETTINGS.OPEN_AI.AGENT_NOTE_LABEL') }}
-              </span>
-              {{
-                $t('INTEGRATION_SETTINGS.OPEN_AI.NO_REPLY_NEEDED', {
-                  reason: copilot.noReplyReason.value,
-                }).trim()
-              }}
+          <span class="flex h-5 shrink-0 items-center">
+            <span class="i-lucide-info size-3.5" />
+          </span>
+          <span dir="auto" class="flex-1 leading-5">
+            <span class="font-medium">
+              {{ $t('INTEGRATION_SETTINGS.OPEN_AI.AGENT_NOTE_LABEL') }}
             </span>
-          </div>
+            {{
+              $t('INTEGRATION_SETTINGS.OPEN_AI.NO_REPLY_NEEDED', {
+                reason: copilot.noReplyReason.value,
+              }).trim()
+            }}
+          </span>
           <button
             type="button"
-            class="shrink-0 text-n-amber-11 hover:text-n-amber-12"
+            class="flex size-5 shrink-0 items-center justify-center rounded text-n-amber-11 transition-colors hover:bg-n-amber-4 hover:text-n-amber-12"
             :aria-label="$t('GENERAL.CLOSE')"
             @click="copilot.dismissNoReplyReason()"
           >
-            <span class="i-lucide-x size-3.5 block" />
+            <span class="i-lucide-x size-3.5" />
           </button>
         </div>
         <CopilotEditorSection
