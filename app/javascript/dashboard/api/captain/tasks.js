@@ -78,6 +78,13 @@ class TasksAPI extends ApiClient {
     );
   }
 
+  dismissReplyDraft(conversationId, customerMessageId) {
+    return axios.post(`${this.url}/dismiss_reply_draft`, {
+      conversation_display_id: conversationId,
+      customer_message_id: customerMessageId,
+    });
+  }
+
   /**
    * Sends a follow-up message to continue refining a previous task result.
    * @param {Object} options - The follow-up options.

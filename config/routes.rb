@@ -150,6 +150,7 @@ Rails.application.routes.draw do
               post :summarize
               post :reply_suggestion
               post :reply_draft
+              post :dismiss_reply_draft
               post :follow_up
             end
           end

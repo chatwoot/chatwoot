@@ -1472,10 +1472,25 @@ export default {
     },
     onSubmitCopilotReply() {
       const acceptedMessage = this.copilot.accept();
-      this.message = acceptedMessage;
-      this.setCopilotAcceptedMessage(
-        acceptedMessage,
-        this.copilot.acceptedAction.value
+      const acceptedAction = this.copilot.acceptedAction.value;
+      this.message =
+        acceptedAction === REPLY_DRAFT_ACTION
+          ? this.appendToReply(acceptedMessage)
+          : acceptedMessage;
+      this.setCopilotAcceptedMessage(acceptedMessage, acceptedAction);
+    },
+    appendToReply(content) {
+      const channelType = getEffectiveChannelType(
+        this.channelType,
+        this.inbox?.medium || ''
+      );
+      const body = removeSignature(
+        this.message,
+        this.messageSignature,
+        channelType
+      );
+      return this.toggleSignatureForDraft(
+        body.trim() ? `${body.trimEnd()}\n${content}` : content
       );
     },
     onInsertWhileCopilotActive(content) {
@@ -1490,14 +1505,7 @@ export default {
         this.isPrivate ? 'Context::PrivateNote' : channelType,
         false
       );
-      const body = removeSignature(
-        this.message,
-        this.messageSignature,
-        channelType
-      );
-      this.message = this.toggleSignatureForDraft(
-        body.trim() ? `${body.trimEnd()}\n${insert}` : insert
-      );
+      this.message = this.appendToReply(insert);
     },
   },
 };

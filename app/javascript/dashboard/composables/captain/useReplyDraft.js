@@ -19,7 +19,7 @@ export function useReplyDraft() {
 
   const draft = ref(null);
   let abortController = null;
-  let shownAnchorMessageId = null;
+  let shownCustomerMessageId = null;
 
   const conversationId = computed(() => currentChat.value?.id);
 
@@ -97,11 +97,11 @@ export function useReplyDraft() {
   const trackShown = surface => {
     if (
       !draft.value ||
-      shownAnchorMessageId === draft.value.customerMessageId
+      shownCustomerMessageId === draft.value.customerMessageId
     ) {
       return;
     }
-    shownAnchorMessageId = draft.value.customerMessageId;
+    shownCustomerMessageId = draft.value.customerMessageId;
     useTrack(CAPTAIN_EVENTS.REPLY_DRAFT_SHOWN, {
       conversationId: conversationId.value,
       surface,
@@ -112,6 +112,10 @@ export function useReplyDraft() {
     const current = draft.value;
     handledCustomerMessageIds.add(current.customerMessageId);
     draft.value = null;
+    TasksAPI.dismissReplyDraft(
+      conversationId.value,
+      current.customerMessageId
+    ).catch(() => {});
     return current;
   };
 

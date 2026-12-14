@@ -42,6 +42,7 @@ describe('useReplyDraft', () => {
     currentChat = ref({});
     useMapGetter.mockReturnValue(currentChat);
     useAccount.mockReturnValue({ isCloudFeatureEnabled: () => true });
+    TasksAPI.dismissReplyDraft.mockResolvedValue({});
     TasksAPI.replyDraft.mockResolvedValue({
       data: { message: 'Stored draft' },
     });
@@ -124,6 +125,7 @@ describe('useReplyDraft', () => {
     await flushPromises();
 
     replyDraft.dismiss();
+    expect(TasksAPI.dismissReplyDraft).toHaveBeenCalledWith(7, 10);
     expect(useTrack).toHaveBeenCalledWith(
       CAPTAIN_EVENTS.REPLY_DRAFT_DISMISSED,
       { conversationId: 7 }

@@ -31,14 +31,31 @@ RSpec.describe Captain::ReplyDraftStore do
     end
   end
 
-  describe '#read' do
+  describe 'the draft for one customer message' do
     let(:result) { { message: 'Draft', note_for_agent: 'Check first.', follow_up_context: { event_name: 'reply_suggestion' }, usage: { total: 10 } } }
 
-    it 'returns only the draft fields for the message it was written for' do
+    it 'lets only the first request start the draft' do
+      expect(store.start(42, 'req-1')).to be_truthy
+      expect(store.start(42, 'req-2')).to be_falsey
+      expect(store.read(42)).to eq(status: 'pending', request_id: 'req-1')
+    end
+
+    it 'keeps only the draft fields, for the message it was written for' do
+      store.start(42, 'req-1')
       store.write(42, result)
 
-      expect(store.read(42)).to eq(message: 'Draft', note_for_agent: 'Check first.', follow_up_context: { event_name: 'reply_suggestion' })
+      expect(store.read(42)).to eq(
+        status: 'ready', draft: { message: 'Draft', note_for_agent: 'Check first.', follow_up_context: { event_name: 'reply_suggestion' } }
+      )
       expect(store.read(43)).to be_nil
+    end
+
+    it 'does not start again once the agent used or dismissed the draft' do
+      store.write(42, result)
+      store.mark_handled(42)
+
+      expect(store.start(42, 'req-2')).to be_falsey
+      expect(store.read(42)).to eq(status: 'handled')
     end
 
     it 'keeps each agent to their own draft' do

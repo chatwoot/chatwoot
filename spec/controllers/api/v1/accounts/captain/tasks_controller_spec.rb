@@ -174,6 +174,37 @@ RSpec.describe 'Captain task conversation access', type: :request do
         expect(response.parsed_body['request_id']).to be_present
       end
 
+      it 'answers with the same request ID while that draft is still being written' do
+        create(:message, conversation: conversation, account: account, message_type: :incoming)
+        request_draft
+        first_request_id = response.parsed_body['request_id']
+
+        expect { request_draft }.not_to have_enqueued_job(Captain::ReplySuggestionJob)
+        expect(response).to have_http_status(:accepted)
+        expect(response.parsed_body['request_id']).to eq(first_request_id)
+      end
+
+      it 'does not offer a draft the agent already used or dismissed' do
+        customer_message = create(:message, conversation: conversation, account: account, message_type: :incoming)
+        store.write(customer_message.id, { message: 'Stored draft' })
+
+        post "/api/v1/accounts/#{account.id}/captain/tasks/dismiss_reply_draft",
+             params: params.merge(customer_message_id: customer_message.id), headers: agent.create_new_auth_token, as: :json
+        expect(response).to have_http_status(:ok)
+
+        expect { request_draft }.not_to have_enqueued_job(Captain::ReplySuggestionJob)
+        expect(response.parsed_body['message']).to be_nil
+      end
+
+      it 'rejects a dismissal for a message outside the conversation' do
+        other_message = create(:message, account: account, message_type: :incoming)
+
+        post "/api/v1/accounts/#{account.id}/captain/tasks/dismiss_reply_draft",
+             params: params.merge(customer_message_id: other_message.id), headers: agent.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:not_found)
+      end
+
       it 'returns the stored draft without writing it again' do
         customer_message = create(:message, conversation: conversation, account: account, message_type: :incoming)
         store.write(customer_message.id, { message: 'Stored draft', note_for_agent: 'Check the plan first.' })

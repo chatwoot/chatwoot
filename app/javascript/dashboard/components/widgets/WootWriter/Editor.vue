@@ -543,7 +543,7 @@ function handleClickOutside(event) {
   showSelectionMenu.value = false;
 }
 
-function reloadState(content = props.modelValue) {
+function reloadState(content = props.modelValue, { focus = true } = {}) {
   range.value = null;
   showUserMentions.value = false;
   showCannedMenu.value = false;
@@ -563,7 +563,7 @@ function reloadState(content = props.modelValue) {
   );
 
   editorView.updateState(state);
-  focusEditor(unrefContent);
+  if (focus) focusEditor(unrefContent);
 }
 
 function addSignature() {
@@ -954,7 +954,9 @@ watch(
   () => [props.placeholder, props.modelValue],
   () => {
     if (statePlaceholder === props.placeholder) return;
-    if (isBodyEmpty(props.modelValue)) reloadState(props.modelValue);
+    if (isBodyEmpty(props.modelValue)) {
+      reloadState(props.modelValue, { focus: false });
+    }
   }
 );
 

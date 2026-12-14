@@ -57,10 +57,13 @@ class Captain::ReplySuggestionJob < ApplicationJob
   end
 
   def store_draft(account, user, conversation_display_id, customer_message_id, result)
-    return if customer_message_id.blank? || result[:error]
+    return if customer_message_id.blank?
 
     conversation = account.conversations.find_by!(display_id: conversation_display_id)
-    Captain::ReplyDraftStore.new(conversation: conversation, user: user).write(customer_message_id, result)
+    store = Captain::ReplyDraftStore.new(conversation: conversation, user: user)
+    return store.clear_pending(customer_message_id) if result[:error]
+
+    store.write(customer_message_id, result)
   end
 
   def broadcast(account, user, conversation_display_id, request_id, result)

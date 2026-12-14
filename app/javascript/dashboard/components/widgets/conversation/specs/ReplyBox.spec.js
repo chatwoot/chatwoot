@@ -7,6 +7,7 @@ import WhatsappTemplates from '../WhatsappTemplates/Modal.vue';
 import { emitter } from 'shared/helpers/mitt';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import { appendSignature } from 'dashboard/helper/editorHelper';
+import TasksAPI from 'dashboard/api/captain/tasks';
 
 const CHANNELS = [
   { name: 'WhatsApp Cloud', inbox: { channel_type: 'Channel::Whatsapp' } },
@@ -623,6 +624,10 @@ describe('ReplyBox', () => {
       followUpContext: null,
       customerMessageId: 5,
     };
+    beforeEach(() => {
+      vi.spyOn(TasksAPI, 'dismissReplyDraft').mockResolvedValue({});
+    });
+
     const pressTab = () =>
       document.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'Tab', code: 'Tab' })
@@ -657,6 +662,20 @@ describe('ReplyBox', () => {
 
       expect(wrapper.vm.message).toBe('My own reply');
       expect(wrapper.vm.replyDraft.draft.value).toEqual(DRAFT);
+      wrapper.unmount();
+    });
+
+    it('adds a draft accepted from the review panel after the typed text', async () => {
+      const { wrapper } = mountWith({ chat: REPLIABLE });
+      await flushPromises();
+      wrapper.vm.message = 'My own reply';
+      wrapper.vm.replyDraft.draft.value = { ...DRAFT };
+      await nextTick();
+
+      wrapper.vm.viewReplyDraft();
+      wrapper.vm.onSubmitCopilotReply();
+
+      expect(wrapper.vm.message).toBe(`My own reply\n${DRAFT.content}`);
       wrapper.unmount();
     });
 
