@@ -146,6 +146,34 @@ describe('useCaptain', () => {
     });
   });
 
+  it('tells a rewrite when the draft is a private note', async () => {
+    TasksAPI.rewrite.mockResolvedValue({ data: { message: 'Rewritten' } });
+
+    const { processEvent } = useCaptain();
+    await processEvent('improve', 'Call summary', { isPrivateNote: true });
+
+    expect(TasksAPI.rewrite).toHaveBeenCalledWith(
+      expect.objectContaining({ isPrivateNote: true }),
+      undefined
+    );
+  });
+
+  it('tells a follow-up when the draft is a private note', async () => {
+    TasksAPI.followUp.mockResolvedValue({ data: { message: 'Refined' } });
+
+    const { followUp } = useCaptain();
+    await followUp({
+      followUpContext: { id: 'ctx3' },
+      message: 'Make it shorter',
+      isPrivateNote: true,
+    });
+
+    expect(TasksAPI.followUp).toHaveBeenCalledWith(
+      expect.objectContaining({ isPrivateNote: true }),
+      undefined
+    );
+  });
+
   it('processes event and routes to correct method', async () => {
     TasksAPI.summarize.mockResolvedValue({
       data: { message: 'Summary' },
