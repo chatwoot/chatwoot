@@ -7,7 +7,8 @@ class Captain::Copilot::Resources::Table < Captain::Copilot::Resources::BaseReso
   JSON_EXCERPT_LENGTH = 4000
   # Rows the dashboard shows only to some administrators, as on the macros page.
   VISIBLE = {
-    'macros' => ->(macros, user) { macros.global.or(macros.personal.where(created_by_id: user.id)) }
+    'macros' => ->(macros, user) { macros.global.or(macros.personal.where(created_by_id: user.id)) },
+    'canned_responses' => ->(canned_responses, user) { canned_responses.visible_to(user) }
   }.freeze
 
   def self.generated(written)

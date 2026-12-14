@@ -84,7 +84,7 @@ class Captain::ReplySuggestionService < Captain::BaseTaskService
 
   def canned_response_batches
     Enumerator.new do |batches|
-      scope = account.canned_responses.order(updated_at: :desc, id: :desc).limit(CANNED_RESPONSES_BATCH_SIZE)
+      scope = visible_canned_responses.order(updated_at: :desc, id: :desc).limit(CANNED_RESPONSES_BATCH_SIZE)
       offset = 0
       loop do
         batch = scope.offset(offset).pluck(:short_code, :content)
@@ -96,13 +96,17 @@ class Captain::ReplySuggestionService < Captain::BaseTaskService
     end
   end
 
+  def visible_canned_responses
+    account.canned_responses.visible_to(user)
+  end
+
   def finish_saved_replies(entries, cut:)
     log_saved_replies_cut(entries.size) if cut
     entries.join("\n").presence
   end
 
   def log_saved_replies_cut(included_count)
-    total_count = account.canned_responses.count
+    total_count = visible_canned_responses.count
     Rails.logger.info(
       "[CAPTAIN][ReplySuggestion] Account #{account.id}: #{included_count} of #{total_count} canned responses fit in " \
       "#{CANNED_RESPONSES_CHARACTER_LIMIT} characters, the rest were left out"
