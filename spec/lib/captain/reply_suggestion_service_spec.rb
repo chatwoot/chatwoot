@@ -93,6 +93,24 @@ RSpec.describe Captain::ReplySuggestionService do
         expect(system_prompt).to include('- Format with only bold, italic, inline code, links, strikethrough,')
       end
 
+      it 'asks for note_for_agent in the agent locale when set in ui_settings' do
+        account.update!(locale: 'en')
+        agent.update!(ui_settings: { 'locale' => 'es' })
+
+        service.perform
+
+        expect(system_prompt).to include('note_for_agent: one short line for the agent, written in Español (es),')
+      end
+
+      it 'falls back to the account locale for note_for_agent when user locale is unset' do
+        account.update!(locale: 'fr')
+        agent.update!(ui_settings: {})
+
+        service.perform
+
+        expect(system_prompt).to include('note_for_agent: one short line for the agent, written in Français (fr),')
+      end
+
       it 'asks for a structured answer and keeps the agent note separate from the reply' do
         result = service.perform
 
