@@ -35,7 +35,7 @@ class Whatsapp::IncomingMessageBaseService
     # misconfigurations in the Meta business manager account.
     # We use an atomic Redis SET NX to prevent concurrent workers from both
     # processing the same message simultaneously.
-    return if find_message_by_source_id(messages_data.first[:id])
+    return if already_processed_message?
     return unless lock_message_source_id!
 
     set_contact
@@ -46,6 +46,24 @@ class Whatsapp::IncomingMessageBaseService
       set_conversation
       create_messages
     end
+  end
+
+  def already_processed_message?
+    existing_message = find_message_by_source_id(messages_data.first[:id])
+    return false if existing_message.blank?
+
+    @unavailable_placeholder = existing_message if replaces_unavailable_placeholder?(existing_message)
+    @unavailable_placeholder.blank?
+  end
+
+  # On coexistence inboxes Meta can first deliver a message as `unsupported` (error 131060) and then
+  # re-deliver the same wamid with its real content. The real message replaces the placeholder so its
+  # content reaches the conversation and `message_created` consumers such as agent bots and webhooks.
+  def replaces_unavailable_placeholder?(existing_message)
+    return false unless existing_message.content_attributes['is_unsupported']
+    return false if message_type == 'unsupported'
+
+    !error_webhook_event?(messages_data.first)
   end
 
   def process_statuses
@@ -76,6 +94,7 @@ class Whatsapp::IncomingMessageBaseService
     process_in_reply_to(message)
 
     message_type == 'contacts' ? create_contact_messages(message) : create_regular_message(message)
+    @unavailable_placeholder&.destroy!
   end
 
   # WhatsApp delivers messages it cannot render (e.g. coexistence companion-device syncs that
@@ -106,6 +125,11 @@ class Whatsapp::IncomingMessageBaseService
   end
 
   def set_conversation
+    if @unavailable_placeholder
+      @conversation = @unavailable_placeholder.conversation
+      return
+    end
+
     # Reuse is scoped to the contact inbox that resolved this message, never to the contact. A contact
     # can hold unrelated WhatsApp identities in the same inbox, either from coexistence or from a
     # dashboard merge, and a contact wide lookup cannot tell them apart: it would answer one identity
