@@ -33,6 +33,8 @@ describe Messages::Instagram::MessageBuilder do
         account.inboxes.destroy_all
         account.destroy!
       end
+      InstallationConfig.where(name: 'INSTAGRAM_API_VERSION').delete_all
+      GlobalConfig.clear_cache
     end
 
     it 'allows another writer to lock the conversation during the download' do
