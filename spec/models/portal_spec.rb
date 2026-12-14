@@ -281,6 +281,13 @@ RSpec.describe Portal do
       expect(portal.search_indexable_articles).to be_empty
     end
 
+    it 'hides the portal from search when a super admin blocks help center indexing on the account' do
+      account.enable_features!('block_help_center_indexing')
+
+      expect(portal.reload.search_indexing_disabled?).to be(true)
+      expect(portal.search_indexable_articles).to be_empty
+    end
+
     it 'rejects a non-boolean disable_search_indexing value' do
       portal.config = portal.config.merge('disable_search_indexing' => 'true')
 

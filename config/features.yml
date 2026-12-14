@@ -333,3 +333,8 @@
   display_name: Sort conversations by last message
   enabled: true
   column: feature_flags_ext_1
+- name: block_help_center_indexing
+  display_name: Block Help Center Indexing
+  enabled: false
+  chatwoot_internal: true
+  column: feature_flags_ext_1
