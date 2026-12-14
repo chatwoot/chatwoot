@@ -16,6 +16,26 @@ describe ConfigLoader do
         expect(InstallationConfig.find_by(name: 'ACCOUNT_LEVEL_FEATURE_DEFAULTS')).to be_truthy
       end
 
+      it 'keeps conversation search disabled for new accounts on a fresh installation' do
+        trigger
+
+        expect(create(:account)).not_to be_feature_enabled('advanced_search_conversations')
+      end
+
+      it 'adds the disabled conversation search default without changing existing account opt-ins' do
+        old_defaults = Featurable::FEATURE_LIST.reject { |feature| feature['name'] == 'advanced_search_conversations' }
+        InstallationConfig.create!(name: 'ACCOUNT_LEVEL_FEATURE_DEFAULTS', value: old_defaults)
+        existing_account = create(:account)
+        opted_in_account = create(:account)
+        opted_in_account.enable_features!('advanced_search_conversations')
+
+        trigger
+
+        expect(existing_account.reload).not_to be_feature_enabled('advanced_search_conversations')
+        expect(opted_in_account.reload).to be_feature_enabled('advanced_search_conversations')
+        expect(create(:account)).not_to be_feature_enabled('advanced_search_conversations')
+      end
+
       it 'creates a locked Shopify plan catalog' do
         trigger
 
