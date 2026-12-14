@@ -36,6 +36,19 @@ class Api::V1::Accounts::Captain::TasksController < Api::V1::Accounts::BaseContr
     render_result(result)
   end
 
+  def reply_draft
+    return render json: { message: nil } unless Current.account.feature_enabled?(Captain::ReplySuggestionService::AGENT_REPLY_FEATURE)
+
+    store = Captain::ReplyDraftStore.new(conversation: @conversation, user: Current.user)
+    customer_message = store.waiting_customer_message
+    return render json: { message: nil } if customer_message.blank?
+
+    draft = store.read(customer_message.id)
+    return render_result(draft) if draft
+
+    enqueue_reply_suggestion(draft_customer_message_id: customer_message.id)
+  end
+
   def follow_up
     result = Captain::FollowUpService.new(
       account: Current.account,
@@ -62,13 +75,14 @@ class Api::V1::Accounts::Captain::TasksController < Api::V1::Accounts::BaseContr
       Current.account.feature_enabled?(Captain::ReplySuggestionService::AGENT_REPLY_FEATURE)
   end
 
-  def enqueue_reply_suggestion
+  def enqueue_reply_suggestion(draft_customer_message_id: nil)
     request_id = SecureRandom.uuid
     Captain::ReplySuggestionJob.perform_later(
       account: Current.account,
       user: Current.user,
       conversation_display_id: @conversation.display_id,
-      request_id: request_id
+      request_id: request_id,
+      draft_customer_message_id: draft_customer_message_id
     )
     render json: { request_id: request_id }, status: :accepted
   end

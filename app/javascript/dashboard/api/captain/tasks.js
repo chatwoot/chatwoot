@@ -70,6 +70,14 @@ class TasksAPI extends ApiClient {
     );
   }
 
+  replyDraft(conversationId, signal) {
+    return axios.post(
+      `${this.url}/reply_draft`,
+      { conversation_display_id: conversationId },
+      { signal }
+    );
+  }
+
   /**
    * Sends a follow-up message to continue refining a previous task result.
    * @param {Object} options - The follow-up options.

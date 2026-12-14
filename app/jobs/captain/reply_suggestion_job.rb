@@ -4,12 +4,13 @@ class Captain::ReplySuggestionJob < ApplicationJob
   queue_as :default
   sidekiq_options retry: false
 
-  def perform(account:, user:, conversation_display_id:, request_id:)
+  def perform(account:, user:, conversation_display_id:, request_id:, draft_customer_message_id: nil)
     started_at = Time.current
     log_context = "account=#{account.id} conversation=#{conversation_display_id} request=#{request_id}"
     Rails.logger.info("[CAPTAIN][ReplySuggestionJob] Started #{log_context}")
 
     result = generate_authorized_draft(account, user, conversation_display_id)
+    store_draft(account, user, conversation_display_id, draft_customer_message_id, result)
     broadcast(account, user, conversation_display_id, request_id, result)
 
     Rails.logger.info("[CAPTAIN][ReplySuggestionJob] Finished #{log_context} outcome=#{outcome_for(result)} " \
@@ -53,6 +54,13 @@ class Captain::ReplySuggestionJob < ApplicationJob
   rescue StandardError => e
     ChatwootExceptionTracker.new(e, account: account).capture_exception
     { error: I18n.t('captain.reply_suggestion.failed') }
+  end
+
+  def store_draft(account, user, conversation_display_id, customer_message_id, result)
+    return if customer_message_id.blank? || result[:error]
+
+    conversation = account.conversations.find_by!(display_id: conversation_display_id)
+    Captain::ReplyDraftStore.new(conversation: conversation, user: user).write(customer_message_id, result)
   end
 
   def broadcast(account, user, conversation_display_id, request_id, result)

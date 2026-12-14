@@ -17,6 +17,32 @@ RSpec.describe Captain::ReplySuggestionJob do
     described_class.perform_now(account: account, user: user, conversation_display_id: conversation.display_id, request_id: 'req-1')
   end
 
+  describe 'storing the draft' do
+    let(:store) { Captain::ReplyDraftStore.new(conversation: conversation, user: user) }
+
+    def perform_for_message(message_id)
+      described_class.perform_now(
+        account: account, user: user, conversation_display_id: conversation.display_id, request_id: 'req-1', draft_customer_message_id: message_id
+      )
+    end
+
+    it 'keeps the draft for the customer message it answers' do
+      allow(service).to receive(:perform).and_return({ message: 'Here is how.', note_for_agent: 'Verify first.' })
+
+      perform_for_message(42)
+
+      expect(store.read(42)).to eq(message: 'Here is how.', note_for_agent: 'Verify first.')
+    end
+
+    it 'does not keep a failed draft' do
+      allow(service).to receive(:perform).and_return({ error: 'Something went wrong' })
+
+      perform_for_message(42)
+
+      expect(store.read(42)).to be_nil
+    end
+  end
+
   it 'broadcasts the draft directly to the requesting agent without enqueuing ActionCableBroadcastJob' do
     allow(service).to receive(:perform).and_return(
       {

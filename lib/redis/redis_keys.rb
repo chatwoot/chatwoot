@@ -129,6 +129,10 @@ module Redis::RedisKeys
   # Email address verified in the conversation
   CAPTAIN_EMAIL_VERIFICATION_VERIFIED = 'CAPTAIN::EMAIL_VERIFICATION::VERIFIED::%<conversation_id>d'.freeze
 
+  ## Captain reply drafts
+  # Draft Captain wrote for an agent on a conversation, with the customer message it answers
+  CAPTAIN_REPLY_DRAFT = 'CAPTAIN::REPLY_DRAFT::%<conversation_id>d::%<user_id>d'.freeze
+
   ## Captain MCP servers
   # MCP server an OAuth sign-in started for, keyed by the OAuth state, so the callback finds the server
   CAPTAIN_MCP_OAUTH_STATE = 'CAPTAIN::MCP::OAUTH_STATE::%<state>s'.freeze

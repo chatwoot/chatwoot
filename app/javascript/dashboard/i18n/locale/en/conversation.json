@@ -351,6 +351,12 @@
       "START_AUDIO_RECORDING": "Start audio recording",
       "STOP_AUDIO_RECORDING": "Stop audio recording",
       "COPILOT_THINKING": "Copilot is thinking",
+      "REPLY_DRAFT": {
+        "READY": "Captain drafted a reply",
+        "USE": "Use draft (Tab)",
+        "VIEW": "View draft",
+        "DISMISS": "Dismiss draft"
+      },
       "EMAIL_HEAD": {
         "TO": "To",
         "CC": {

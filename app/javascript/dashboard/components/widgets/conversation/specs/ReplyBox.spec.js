@@ -616,6 +616,65 @@ describe('ReplyBox', () => {
     });
   });
 
+  describe('draft written when the conversation opens', () => {
+    const DRAFT = {
+      content: 'Here is how to reset it.',
+      agentNote: '',
+      followUpContext: null,
+      customerMessageId: 5,
+    };
+    const pressTab = () =>
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Tab', code: 'Tab' })
+      );
+
+    it('shows the draft as the placeholder and puts it in the reply on Tab', async () => {
+      const { wrapper } = mountWith({ chat: REPLIABLE });
+      await flushPromises();
+      wrapper.vm.replyDraft.draft.value = { ...DRAFT };
+      wrapper.vm.isFocused = true;
+      await nextTick();
+      expect(wrapper.vm.messagePlaceHolder).toBe(DRAFT.content);
+
+      pressTab();
+      await nextTick();
+
+      expect(wrapper.vm.message).toBe(DRAFT.content);
+      expect(wrapper.vm.replyDraft.draft.value).toBeNull();
+      wrapper.unmount();
+    });
+
+    it('never replaces what the agent typed', async () => {
+      const { wrapper } = mountWith({ chat: REPLIABLE });
+      await flushPromises();
+      wrapper.vm.message = 'My own reply';
+      wrapper.vm.replyDraft.draft.value = { ...DRAFT };
+      wrapper.vm.isFocused = true;
+      await nextTick();
+
+      pressTab();
+      await nextTick();
+
+      expect(wrapper.vm.message).toBe('My own reply');
+      expect(wrapper.vm.replyDraft.draft.value).toEqual(DRAFT);
+      wrapper.unmount();
+    });
+
+    it('hides the draft on a private note', async () => {
+      const { wrapper } = mountWith({ chat: REPLIABLE });
+      await flushPromises();
+      wrapper.vm.replyDraft.draft.value = { ...DRAFT };
+      wrapper
+        .findComponent({ name: 'ReplyTopPanel' })
+        .vm.$emit('setReplyMode', REPLY_EDITOR_MODES.NOTE);
+      await nextTick();
+
+      expect(wrapper.vm.visibleReplyDraft).toBeNull();
+      expect(wrapper.vm.messagePlaceHolder).not.toBe(DRAFT.content);
+      wrapper.unmount();
+    });
+  });
+
   describe('cancelling a pending Copilot suggestion', () => {
     it('cancels generation when Escape is pressed', async () => {
       const { wrapper } = mountWith({ chat: REPLIABLE });

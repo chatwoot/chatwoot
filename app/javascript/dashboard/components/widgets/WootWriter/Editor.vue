@@ -201,6 +201,7 @@ const typingIndicator = createTypingIndicator(
 // We have to wrap them in closures or use toRaw to get the actual values
 let editorView = null;
 let state = null;
+let statePlaceholder = null;
 
 const showUserMentions = ref(false);
 const showCannedMenu = ref(false);
@@ -552,6 +553,7 @@ function reloadState(content = props.modelValue) {
   showMacroMenu.value = false;
 
   const unrefContent = unref(content);
+  statePlaceholder = props.placeholder;
   state = createState(
     unrefContent,
     props.placeholder,
@@ -946,6 +948,16 @@ watch(
   }
 );
 
+// The placeholder is part of the editor state. It is swapped only while the
+// editor is empty, so a new placeholder never resets what the agent typed.
+watch(
+  () => [props.placeholder, props.modelValue],
+  () => {
+    if (statePlaceholder === props.placeholder) return;
+    if (isBodyEmpty(props.modelValue)) reloadState(props.modelValue);
+  }
+);
+
 watch(
   computed(() => props.isPrivate),
   () => {
@@ -991,6 +1003,7 @@ watch(sendWithSignature, newValue => {
 
 onMounted(() => {
   // [VITE] state assignment was done in created before
+  statePlaceholder = props.placeholder;
   state = createState(
     props.modelValue,
     props.placeholder,

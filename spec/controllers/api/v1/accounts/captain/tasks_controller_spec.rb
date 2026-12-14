@@ -117,7 +117,8 @@ RSpec.describe 'Captain task conversation access', type: :request do
         post "/api/v1/accounts/#{account.id}/captain/tasks/reply_suggestion",
              params: params.merge(async: true), headers: agent.create_new_auth_token, as: :json
       end.to have_enqueued_job(Captain::ReplySuggestionJob).with(
-        account: account, user: agent, conversation_display_id: conversation.display_id, request_id: kind_of(String)
+        account: account, user: agent, conversation_display_id: conversation.display_id, request_id: kind_of(String),
+        draft_customer_message_id: nil
       )
       expect(response).to have_http_status(:accepted)
       expect(response.parsed_body['request_id']).to be_present
@@ -147,6 +148,74 @@ RSpec.describe 'Captain task conversation access', type: :request do
       end.not_to have_enqueued_job(Captain::ReplySuggestionJob)
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body['message']).to eq('Draft')
+    end
+  end
+
+  describe 'reply_draft' do
+    let(:store) { Captain::ReplyDraftStore.new(conversation: conversation, user: agent) }
+
+    before { create(:inbox_member, inbox: conversation.inbox, user: agent) }
+
+    def request_draft
+      post "/api/v1/accounts/#{account.id}/captain/tasks/reply_draft", params: params, headers: agent.create_new_auth_token, as: :json
+    end
+
+    context 'when the agent-draft flag is on' do
+      before { account.enable_features!(Captain::ReplySuggestionService::AGENT_REPLY_FEATURE) }
+
+      it 'starts a draft for the latest customer message and answers with a request ID' do
+        customer_message = create(:message, conversation: conversation, account: account, message_type: :incoming)
+
+        expect { request_draft }.to have_enqueued_job(Captain::ReplySuggestionJob).with(
+          account: account, user: agent, conversation_display_id: conversation.display_id, request_id: kind_of(String),
+          draft_customer_message_id: customer_message.id
+        )
+        expect(response).to have_http_status(:accepted)
+        expect(response.parsed_body['request_id']).to be_present
+      end
+
+      it 'returns the stored draft without writing it again' do
+        customer_message = create(:message, conversation: conversation, account: account, message_type: :incoming)
+        store.write(customer_message.id, { message: 'Stored draft', note_for_agent: 'Check the plan first.' })
+
+        expect { request_draft }.not_to have_enqueued_job(Captain::ReplySuggestionJob)
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body).to include('message' => 'Stored draft', 'note_for_agent' => 'Check the plan first.')
+      end
+
+      it 'starts a new draft when the customer has written since the stored one' do
+        earlier_message = create(:message, conversation: conversation, account: account, message_type: :incoming)
+        store.write(earlier_message.id, { message: 'Stale draft' })
+        create(:message, conversation: conversation, account: account, message_type: :incoming)
+
+        expect { request_draft }.to have_enqueued_job(Captain::ReplySuggestionJob)
+        expect(response).to have_http_status(:accepted)
+      end
+
+      it 'does not draft when an agent wrote the latest message' do
+        create(:message, conversation: conversation, account: account, message_type: :incoming)
+        create(:message, conversation: conversation, account: account, message_type: :outgoing)
+
+        expect { request_draft }.not_to have_enqueued_job(Captain::ReplySuggestionJob)
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body['message']).to be_nil
+      end
+
+      it 'does not draft for a conversation that is not open' do
+        create(:message, conversation: conversation, account: account, message_type: :incoming)
+        conversation.update!(status: :resolved)
+
+        expect { request_draft }.not_to have_enqueued_job(Captain::ReplySuggestionJob)
+        expect(response.parsed_body['message']).to be_nil
+      end
+    end
+
+    it 'does not draft when the agent-draft flag is off' do
+      create(:message, conversation: conversation, account: account, message_type: :incoming)
+
+      expect { request_draft }.not_to have_enqueued_job(Captain::ReplySuggestionJob)
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body['message']).to be_nil
     end
   end
 end

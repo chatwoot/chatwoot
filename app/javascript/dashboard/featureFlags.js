@@ -53,6 +53,7 @@ export const FEATURE_FLAGS = {
   CONTACT_CHATWOOT_SUPPORT_TEAM: 'contact_chatwoot_support_team',
   CAPTAIN_CUSTOM_TOOLS: 'custom_tools',
   CAPTAIN_TASKS: 'captain_tasks',
+  CAPTAIN_AGENT_REPLY_DRAFT: 'captain_agent_reply_draft',
   CAPTAIN_CLASSIFIER: 'captain_classifier',
   CAPTAIN_DOCUMENT_AUTO_SYNC: 'captain_document_auto_sync',
   CAPTAIN_MCP_SERVERS: 'captain_mcp_servers',

@@ -149,6 +149,7 @@ Rails.application.routes.draw do
               post :rewrite
               post :summarize
               post :reply_suggestion
+              post :reply_draft
               post :follow_up
             end
           end
