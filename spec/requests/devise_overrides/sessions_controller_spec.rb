@@ -33,6 +33,27 @@ RSpec.describe 'Session authentication responses', type: :request do
     expect(Current.user).to be_nil
   end
 
+  it 'returns unauthorized when the email is an array' do
+    post '/auth/sign_in', params: { email: [user.email], password: 'Test@123456' }, as: :json
+
+    expect(response).to have_http_status(:unauthorized)
+    expect(response.parsed_body).not_to have_key('data')
+  end
+
+  it 'returns unauthorized when the email is a hash' do
+    post '/auth/sign_in', params: { email: { address: user.email }, password: 'Test@123456' }, as: :json
+
+    expect(response).to have_http_status(:unauthorized)
+    expect(response.parsed_body).not_to have_key('data')
+  end
+
+  it 'returns unauthorized when the email is null' do
+    post '/auth/sign_in', params: { email: nil, password: 'Test@123456' }, as: :json
+
+    expect(response).to have_http_status(:unauthorized)
+    expect(response.parsed_body).not_to have_key('data')
+  end
+
   context 'with MFA' do
     before do
       skip('Skipping since MFA is not configured in this environment') unless Chatwoot.encryption_configured?

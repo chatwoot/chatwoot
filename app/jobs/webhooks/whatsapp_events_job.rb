@@ -15,7 +15,7 @@ class Webhooks::WhatsappEventsJob < MutexApplicationJob
       return
     end
 
-    record_webhook_messaging_account(channel, params)
+    track_messaging_account(channel, params)
     sender_id = contact_sender_id(params)
     return process_events(channel, params) if sender_id.blank?
 
@@ -103,11 +103,14 @@ class Webhooks::WhatsappEventsJob < MutexApplicationJob
 
   # Cloud API messages, statuses, calls and Business app echoes arrive through the Messaging account our app subscribed to,
   # named in entry.id. Other fields such as account_update can name a different business.
-  def record_webhook_messaging_account(channel, params)
+  # The stored account is confirmed for sends; any other one is noted so template sync can switch to it.
+  def track_messaging_account(channel, params)
     return unless channel.provider == 'whatsapp_cloud' && params[:object] == 'whatsapp_business_account'
     return unless MESSAGING_ACCOUNT_FIELDS.include?(params.dig(:entry, 0, :changes, 0, :field))
 
-    channel.record_webhook_messaging_account(params.dig(:entry, 0, :id))
+    messaging_account_id = params.dig(:entry, 0, :id)
+    channel.confirm_messaging_account(messaging_account_id)
+    channel.record_webhook_messaging_account(messaging_account_id)
   end
 
   # Echo payloads reverse the fields — `from` is the business number and `to` is the contact.
