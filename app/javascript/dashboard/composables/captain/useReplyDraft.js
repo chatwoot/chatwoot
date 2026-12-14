@@ -110,6 +110,7 @@ export function useReplyDraft() {
 
   const take = () => {
     const current = draft.value;
+    if (!current) return null;
     handledCustomerMessageIds.add(current.customerMessageId);
     draft.value = null;
     TasksAPI.dismissReplyDraft(

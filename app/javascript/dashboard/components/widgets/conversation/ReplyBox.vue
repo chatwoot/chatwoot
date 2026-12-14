@@ -1468,15 +1468,17 @@ export default {
       this.$nextTick(() => this.messageEditor?.focusEditorInputField());
     },
     viewReplyDraft() {
-      this.copilot.showDraft(this.replyDraft.take());
+      this.copilot.showDraft(this.replyDraft.draft.value);
     },
     onSubmitCopilotReply() {
       const acceptedMessage = this.copilot.accept();
       const acceptedAction = this.copilot.acceptedAction.value;
-      this.message =
-        acceptedAction === REPLY_DRAFT_ACTION
-          ? this.appendToReply(acceptedMessage)
-          : acceptedMessage;
+      if (acceptedAction === REPLY_DRAFT_ACTION) {
+        this.replyDraft.take();
+        this.message = this.appendToReply(acceptedMessage);
+      } else {
+        this.message = acceptedMessage;
+      }
       this.setCopilotAcceptedMessage(acceptedMessage, acceptedAction);
     },
     appendToReply(content) {

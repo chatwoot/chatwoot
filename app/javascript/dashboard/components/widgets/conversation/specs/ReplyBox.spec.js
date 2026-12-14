@@ -673,8 +673,10 @@ describe('ReplyBox', () => {
       await nextTick();
 
       wrapper.vm.viewReplyDraft();
+      expect(wrapper.vm.replyDraft.draft.value).toEqual(DRAFT);
       wrapper.vm.onSubmitCopilotReply();
 
+      expect(wrapper.vm.replyDraft.draft.value).toBeNull();
       expect(wrapper.vm.message).toBe(`My own reply\n${DRAFT.content}`);
       wrapper.unmount();
     });
