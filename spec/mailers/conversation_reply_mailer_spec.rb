@@ -229,11 +229,12 @@ RSpec.describe ConversationReplyMailer do
         expect(mail.decoded).to include(outgoing_message.content)
       end
 
-      it 'does not apply an installation layout without an account override' do
+      it 'uses the Coliving layout instead of the installation layout without an account override' do
         account.enable_features!(:branded_email_templates)
         create(:email_template, :layout, body: '<html><body>Installation Brand {{ content_for_layout }}</body></html>')
 
         expect(mail.decoded).not_to include('Installation Brand')
+        expect(mail.decoded).to include('src="https://coliving.com/images/logo-big-black.png"')
         expect(mail.decoded).to include(outgoing_message.content)
       end
     end
@@ -340,8 +341,11 @@ RSpec.describe ConversationReplyMailer do
         expect(mail.subject).to eq("[##{message.conversation.display_id}] New messages on this conversation")
       end
 
-      it 'renders the body' do
-        expect(mail.decoded).to include message.content
+      it 'renders the direct email body and reply instructions in the Coliving layout' do
+        body = mail.body.decoded
+        expect(body).to include('src="https://coliving.com/images/logo-big-black.png"')
+        expect(body).to include(message.content, 'To continue the conversation, just reply to this email.')
+        expect(body).not_to include('This email was sent by')
       end
 
       it 'does not apply branded email layout when feature is disabled' do

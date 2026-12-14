@@ -212,21 +212,21 @@ class ConversationReplyMailer < ApplicationMailer
   end
 
   def choose_layout
-    return 'mailer/base' if branded_email_layout_action?
-    return false if action_name == 'reply_without_summary' || action_name == 'email_reply'
+    return 'mailer/base' if %w[reply_with_summary reply_without_summary email_reply].exclude?(action_name) || branded_email_layout_available?
 
-    'mailer/base'
+    'mailer/coliving_conversation'
   end
 
-  def branded_email_layout_action?
-    return false unless action_name.in?(%w[email_reply reply_without_summary])
+  def branded_email_layout_available?
     return @inbox.branded_email_layout_available? if @inbox&.email?
 
     @account&.feature_enabled?(:branded_email_templates) && EmailTemplate.account_branded_layout_template_for(@account).present?
   end
 
   def liquid_locals
-    super.merge(conversation_summary: action_name == 'reply_with_summary')
+    show_reply_instructions = action_name.in?(%w[email_reply reply_without_summary]) && !@message&.forwarded?
+    super.merge(email_locale: I18n.locale.to_s.tr('_', '-'),
+                reply_instructions: show_reply_instructions ? I18n.t('conversations.reply.reply_to_continue') : nil)
   end
 
   def liquid_droppables

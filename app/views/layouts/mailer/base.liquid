@@ -95,39 +95,18 @@
     {% assign brand_name = 'Chatwoot' %}
   {% endif %}
   {% assign brand_url = global_config['BRAND_URL'] %}
-  {% assign page_background = '#F4F7FB' %}
-  {% assign card_border = '#DCE7F5' %}
-  {% assign card_shadow = '0 12px 32px rgba(15, 23, 42, 0.06)' %}
-  {% assign container_width = '640px' %}
-  {% if conversation_summary %}
-    {% assign page_background = '#F5F5F5' %}
-    {% assign card_border = '#E5E5E5' %}
-    {% assign card_shadow = '0 1px 2px rgba(0, 0, 0, 0.04)' %}
-    {% assign container_width = '600px' %}
-  {% endif %}
 
-  <body itemscope itemtype="http://schema.org/EmailMessage" style="font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,Helvetica,Arial,sans-serif; box-sizing: border-box; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: none; width: 100% !important; line-height: 21px; background-color: {{ page_background }}; margin: 0; padding: 0;" bgcolor="{{ page_background }}">
-    <table class="body-wrap" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width: 100%; background-color: {{ page_background }}; margin: 0;" bgcolor="{{ page_background }}">
+  <body itemscope itemtype="http://schema.org/EmailMessage" style="font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,Helvetica,Arial,sans-serif; box-sizing: border-box; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: none; width: 100% !important; line-height: 21px; background-color: #F4F7FB; margin: 0; padding: 0;" bgcolor="#F4F7FB">
+    <table class="body-wrap" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width: 100%; background-color: #F4F7FB; margin: 0;" bgcolor="#F4F7FB">
       <tr style="margin: 0;">
         <td align="center" class="page-wrap" style="padding: 32px 16px 40px;" valign="top">
-          <table class="email-container" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width: 100%; max-width: {{ container_width }}; margin: 0 auto;">
-            {% if conversation_summary %}
-              <tr>
-                <td style="padding: 0 36px 20px;">
-                  <a href="https://coliving.com" style="display: inline-block;">
-                    <img src="https://coliving.com/images/logo-big-black.png" width="140" height="35" alt="Coliving.com" style="display: block; border: 0;">
-                  </a>
-                </td>
-              </tr>
-            {% endif %}
+          <table class="email-container" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width: 100%; max-width: 640px; margin: 0 auto;">
             <tr style="margin: 0;">
               <td style="margin: 0;">
-                <table class="main-card" role="presentation" width="100%" cellpadding="0" cellspacing="0" itemprop="action" itemscope itemtype="http://schema.org/ConfirmAction" style="width: 100%; border: 1px solid {{ card_border }}; border-radius: 24px; background-color: #FFFFFF; box-shadow: {{ card_shadow }}; overflow: hidden;" bgcolor="#FFFFFF">
-                  {% unless conversation_summary %}
-                    <tr style="margin: 0;">
-                      <td class="accent-bar" style="height: 6px; background-color: #2781F6; font-size: 0; line-height: 0;">&nbsp;</td>
-                    </tr>
-                  {% endunless %}
+                <table class="main-card" role="presentation" width="100%" cellpadding="0" cellspacing="0" itemprop="action" itemscope itemtype="http://schema.org/ConfirmAction" style="width: 100%; border: 1px solid #DCE7F5; border-radius: 24px; background-color: #FFFFFF; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06); overflow: hidden;" bgcolor="#FFFFFF">
+                  <tr style="margin: 0;">
+                    <td class="accent-bar" style="height: 6px; background-color: #2781F6; font-size: 0; line-height: 0;">&nbsp;</td>
+                  </tr>
                   <tr style="margin: 0;">
                     <td class="content-wrap" style="vertical-align: top; margin: 0; padding: 40px 36px 20px; font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;" valign="top">
                       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width: 100%; margin: 0;">
@@ -138,7 +117,7 @@
                 </table>
               </td>
             </tr>
-            {% if brand_name != '' and conversation_summary != true %}
+            {% if brand_name != '' %}
               <tr style="margin: 0;">
                 <td class="footer" style="padding: 20px 8px 0; text-align: center; color: #64748B; font-size: 13px; line-height: 21px;">
                   This email was sent by

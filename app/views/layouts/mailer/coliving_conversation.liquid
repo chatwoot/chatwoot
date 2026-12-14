@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="{{ email_locale | escape }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style type="text/css">
+      @media only screen and (max-width: 640px) {
+        .page-wrap { padding: 24px 12px 32px !important; }
+        .email-header { padding: 0 24px 16px !important; }
+        .email-body { padding: 32px 24px 18px !important; }
+      }
+    </style>
+  </head>
+  <body style="margin: 0; padding: 0; background-color: #F5F5F5;" bgcolor="#F5F5F5">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width: 100%; background-color: #F5F5F5;" bgcolor="#F5F5F5">
+      <tr>
+        <td align="center" class="page-wrap" style="padding: 32px 16px 40px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width: 100%; max-width: 600px; margin: 0 auto;">
+            <tr>
+              <td class="email-header" style="padding: 0 36px 20px;">
+                <a href="https://coliving.com" style="display: inline-block;">
+                  <img src="https://coliving.com/images/logo-big-black.png" width="140" height="35" alt="Coliving.com" style="display: block; border: 0;">
+                </a>
+              </td>
+            </tr>
+            <tr>
+              <td align="left" class="email-body" style="padding: 40px 36px 20px; border: 1px solid #E5E5E5; border-radius: 24px; background-color: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); color: #0A0A0A; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 14px; line-height: 21px;" bgcolor="#FFFFFF">
+                {{ content_for_layout }}
+                {% if reply_instructions %}
+                  <p style="margin: 20px 0 4px; color: #595959;">{{ reply_instructions | escape }}</p>
+                {% endif %}
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
