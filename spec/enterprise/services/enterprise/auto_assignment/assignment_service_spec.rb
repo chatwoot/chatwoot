@@ -201,4 +201,62 @@ RSpec.describe Enterprise::AutoAssignment::AssignmentService, type: :service do
       end
     end
   end
+
+  describe 'capacity filtering' do
+    let(:capacity_policy) { create(:agent_capacity_policy, account: account) }
+    let!(:inbox_capacity_limit) do
+      create(:inbox_capacity_limit, inbox: inbox, agent_capacity_policy: capacity_policy, conversation_limit: 1)
+    end
+    let(:team) { create(:team, account: account) }
+    let!(:team_conversation) do
+      create(:conversation, inbox: inbox, team: team, assignee: nil, created_at: 2.hours.ago, last_activity_at: 2.hours.ago)
+    end
+    let!(:teamless_conversation) do
+      create(:conversation, inbox: inbox, assignee: nil, created_at: 1.hour.ago, last_activity_at: 1.hour.ago)
+    end
+
+    before do
+      account.enable_features('advanced_assignment')
+      account.save!
+      inbox.update!(enable_auto_assignment: true)
+      agent1.account_users.find_by(account: account).update!(agent_capacity_policy: capacity_policy)
+      create(:team_member, team: team, user: agent1)
+      create(:conversation, inbox: inbox, assignee: agent1, status: :open)
+    end
+
+    it 'assigns a conversation without a team queued behind a team whose members are at capacity' do
+      expect(assignment_service.perform_bulk_assignment(limit: 1)).to eq(1)
+
+      expect(teamless_conversation.reload.assignee).to eq(agent2)
+      expect(team_conversation.reload.assignee).to be_nil
+    end
+
+    it 'assigns a team conversation once a team member has capacity' do
+      inbox_capacity_limit.update!(conversation_limit: 2)
+
+      expect(assignment_service.perform_bulk_assignment(limit: 1)).to eq(1)
+
+      expect(team_conversation.reload.assignee).to eq(agent1)
+    end
+
+    context 'when a team member has one free slot' do
+      let!(:older_team_conversations) do
+        Array.new(3) do |index|
+          create(:conversation, inbox: inbox, team: team, assignee: nil,
+                                created_at: (5 - index).hours.ago, last_activity_at: (5 - index).hours.ago)
+        end
+      end
+
+      before do
+        inbox_capacity_limit.update!(conversation_limit: 2)
+      end
+
+      it 'assigns a conversation of another team queued behind the backlog of the first team' do
+        expect(assignment_service.perform_bulk_assignment(limit: 2)).to eq(2)
+
+        expect(older_team_conversations.count { |conversation| conversation.reload.assignee == agent1 }).to eq(1)
+        expect(teamless_conversation.reload.assignee).to eq(agent2)
+      end
+    end
+  end
 end

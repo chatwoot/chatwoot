@@ -9,20 +9,60 @@ class AutoAssignment::AssignmentService
     return 0 if conversations.empty?
     return 0 if inbox.available_agents.empty?
 
-    assigned_count = 0
-    conversations.each do |conversation|
-      assigned_count += 1 if perform_for_conversation(conversation)
-    end
-    assigned_count
+    assign_in_batches(conversations, limit)
   end
 
   private
 
-  def perform_for_conversation(conversation)
+  # A run looks up an agent at most once for each team with no agent that has room, plus once for a conversation
+  # without a team, which ends the run. It reads another batch only after a full batch that assigned a conversation
+  # or exhausted a team, and a run that fits in one batch reads and looks up no more than a single pass does.
+  def assign_in_batches(conversations, limit)
+    assigned_count = 0
+    batch_size = limit
+    exhausted_team_ids = Set.new
+    loop do
+      exhausted_before = exhausted_team_ids.size
+      assigned_in_batch = assign_batch(conversations, exhausted_team_ids)
+      assigned_count += assigned_in_batch
+      progressed = assigned_in_batch.positive? || exhausted_team_ids.size > exhausted_before
+      # A short batch already held every conversation the run could still reach
+      break unless progressed && conversations.size == batch_size && assigned_count < limit && exhausted_team_ids.exclude?(nil)
+
+      batch_size = limit - assigned_count
+      conversations = unassigned_conversations(batch_size).where(outside_teams(exhausted_team_ids)).to_a
+    end
+    assigned_count
+  end
+
+  def assign_batch(conversations, exhausted_team_ids)
+    assigned_count = 0
+    conversations.each do |conversation|
+      next if exhausted_team_ids.include?(conversation.team_id)
+
+      assigned_count += 1 if perform_for_conversation(conversation, exhausted_team_ids)
+      # nil stands for conversations without a team: no agent in the inbox has room
+      break if exhausted_team_ids.include?(nil)
+    end
+    assigned_count
+  end
+
+  # Conversations without a team stay in; NOT IN alone would drop their NULL team_id
+  def outside_teams(team_ids)
+    team_id = Conversation.arel_table[:team_id]
+    team_id.eq(nil).or(team_id.not_in(team_ids.to_a))
+  end
+
+  # Whether an agent has room depends on the conversation only through its team, so a conversation
+  # that finds no agent adds its team to exhausted_team_ids for the rest of the run
+  def perform_for_conversation(conversation, exhausted_team_ids = Set.new)
     return false unless assignable?(conversation)
 
     agent = find_available_agent(conversation)
-    return false unless agent
+    unless agent
+      exhausted_team_ids << conversation.team_id
+      return false
+    end
 
     assign_conversation(conversation, agent)
   end
