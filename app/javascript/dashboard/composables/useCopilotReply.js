@@ -117,7 +117,13 @@ export function useCopilotReply() {
    */
   function reset(trackDismiss = true) {
     // Track dismiss event if there was content and we're not accepting
-    if (trackDismiss && generatedContent.value && currentAction.value) {
+    const isViewedDraft = currentAction.value === REPLY_DRAFT_ACTION;
+    if (
+      trackDismiss &&
+      generatedContent.value &&
+      currentAction.value &&
+      !isViewedDraft
+    ) {
       const eventKey = `${getEventPrefix(currentAction.value)}_DISMISSED`;
       useTrack(
         CAPTAIN_EVENTS[eventKey],

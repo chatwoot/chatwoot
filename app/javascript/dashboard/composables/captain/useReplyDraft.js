@@ -108,15 +108,19 @@ export function useReplyDraft() {
     });
   };
 
+  const markHandled = customerMessageId => {
+    handledCustomerMessageIds.add(customerMessageId);
+    if (draft.value?.customerMessageId === customerMessageId) {
+      draft.value = null;
+    }
+    TasksAPI.dismissReplyDraft(conversationId.value, customerMessageId).catch(
+      () => {}
+    );
+  };
+
   const take = () => {
     const current = draft.value;
-    if (!current) return null;
-    handledCustomerMessageIds.add(current.customerMessageId);
-    draft.value = null;
-    TasksAPI.dismissReplyDraft(
-      conversationId.value,
-      current.customerMessageId
-    ).catch(() => {});
+    markHandled(current.customerMessageId);
     return current;
   };
 
@@ -135,5 +139,5 @@ export function useReplyDraft() {
     take();
   };
 
-  return { draft, trackShown, take, apply, dismiss };
+  return { draft, trackShown, markHandled, apply, dismiss };
 }

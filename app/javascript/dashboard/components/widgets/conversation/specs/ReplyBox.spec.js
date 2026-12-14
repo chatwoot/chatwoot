@@ -677,6 +677,7 @@ describe('ReplyBox', () => {
       wrapper.vm.onSubmitCopilotReply();
 
       expect(wrapper.vm.replyDraft.draft.value).toBeNull();
+      expect(TasksAPI.dismissReplyDraft).toHaveBeenCalledWith(1, 5);
       expect(wrapper.vm.message).toBe(`My own reply\n${DRAFT.content}`);
       wrapper.unmount();
     });
