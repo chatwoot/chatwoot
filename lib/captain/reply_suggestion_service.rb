@@ -49,13 +49,8 @@ class Captain::ReplySuggestionService < Captain::BaseTaskService
 
   def agent_language
     code = user.ui_settings&.dig('locale').presence || account.locale
-    configured_language_name(code) || ISO_639.find(code.to_s.split('_').first)&.english_name || 'English'
-  end
-
-  def configured_language_name(code)
-    return if code.blank?
-
-    LANGUAGES_CONFIG.values.find { |lang| lang[:iso_639_1_code] == code }&.dig(:name)&.strip
+    language = ISO_639.find(code.to_s.split('_').first)&.english_name
+    language ? language.split(';').first : 'English'
   end
 
   def render_liquid_template(template_content, variables = {})
