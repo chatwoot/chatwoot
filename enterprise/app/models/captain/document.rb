@@ -33,11 +33,6 @@ class Captain::Document < ApplicationRecord
   self.table_name = 'captain_documents'
 
   belongs_to :assistant, class_name: 'Captain::Assistant'
-  before_validation :ensure_account_id
-  before_validation :set_external_link_for_pdf
-  before_validation :normalize_external_link
-  before_create :ensure_within_plan_limit
-  before_destroy :wait_for_faq_generation_to_save, prepend: true
   has_many :responses, class_name: 'Captain::AssistantResponse', dependent: :destroy, as: :documentable
   belongs_to :account
   has_one_attached :pdf_file
@@ -51,6 +46,9 @@ class Captain::Document < ApplicationRecord
   validate :validate_pdf_format, if: :pdf_document?
   validate :validate_pdf_file_size, if: -> { pdf_file.attached? }
   validate :validate_single_file_attachment
+  before_validation :ensure_account_id
+  before_validation :set_external_link_for_pdf
+  before_validation :normalize_external_link
 
   enum :status, {
     in_progress: 0,
@@ -59,6 +57,8 @@ class Captain::Document < ApplicationRecord
 
   enum :sync_status, { syncing: 0, synced: 1, failed: 2 }, prefix: :sync
 
+  before_create :ensure_within_plan_limit
+  before_destroy :wait_for_faq_generation_to_save, prepend: true
   after_create_commit :enqueue_crawl_job
   after_create_commit :update_document_usage
   after_destroy :update_document_usage
