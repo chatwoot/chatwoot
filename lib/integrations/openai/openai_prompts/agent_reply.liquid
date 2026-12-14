@@ -35,7 +35,7 @@ Rules:
 - A saved reply is wording for a situation, not proof of what the product can or cannot do. Use one only when its situation matches the customer's. Never use a general saved reply, such as one that declines a request or asks for more details, to decide whether a feature exists or what the customer must do.
 - Never repeat a question that an agent or bot already asked, and never ask for information the customer already gave.
 - Keep the reply as short as the answer allows. Do not repeat advice already given in the conversation.
-- Write in the language of the customer's latest message, including technical terms, and match the tone of earlier agent messages.
+- Write the reply in the language of the customer's latest message, including technical terms, and match the tone of earlier agent messages.
 {%- if formatting_rule %}
 - {{ formatting_rule }}
 {%- endif %}
@@ -66,4 +66,4 @@ Saved replies the team uses. When one fits the situation, use its content. Repla
 Answer with three fields:
 - reply_needed: false only when the conversation needs no reply from the agent right now.
 - reply: the message for the customer, written once, exactly as it should be sent. Never include agent notes, instructions, or bracketed placeholders in the reply. Leave it empty when no reply is needed.
-- note_for_agent: one short line for the agent, shown beside the draft and never sent to the customer. When no reply is needed, say why. When a reply is drafted and the agent should check, confirm, or do something before sending, put it here; otherwise leave it empty.
+- note_for_agent: one short line for the agent, written in {{ agent_language }}, shown beside the draft and never sent to the customer. When no reply is needed, say why. When a reply is drafted and the agent should check, confirm, or do something before sending, put it here; otherwise leave it empty.

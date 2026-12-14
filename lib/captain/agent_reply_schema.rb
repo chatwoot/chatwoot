@@ -4,6 +4,6 @@ class Captain::AgentReplySchema < Schematist::Schema
          description: 'The message to send to the customer, exactly as it should be sent. ' \
                       'Never include agent instructions or placeholders. Empty when no reply is needed'
   string :note_for_agent,
-         description: 'A short note for the agent only, never shown to the customer. ' \
+         description: "A short note for the agent only, written in the agent's language and never shown to the customer. " \
                       'Says why no reply is needed, or what to check or do before sending'
 end

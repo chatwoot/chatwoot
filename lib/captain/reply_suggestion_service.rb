@@ -40,7 +40,22 @@ class Captain::ReplySuggestionService < Captain::BaseTaskService
     }
     return variables unless agent_reply_draft?
 
-    variables.merge('business_name' => account.name, 'saved_replies' => saved_replies)
+    variables.merge(
+      'business_name' => account.name,
+      'agent_language' => agent_language,
+      'saved_replies' => saved_replies
+    )
+  end
+
+  def agent_language
+    code = user.ui_settings&.dig('locale').presence || account.locale
+    configured_language_name(code) || ISO_639.find(code.to_s.split('_').first)&.english_name || 'English'
+  end
+
+  def configured_language_name(code)
+    return if code.blank?
+
+    LANGUAGES_CONFIG.values.find { |lang| lang[:iso_639_1_code] == code }&.dig(:name)&.strip
   end
 
   def render_liquid_template(template_content, variables = {})
