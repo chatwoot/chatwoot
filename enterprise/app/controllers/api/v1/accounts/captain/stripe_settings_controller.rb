@@ -24,10 +24,16 @@ class Api::V1::Accounts::Captain::StripeSettingsController < Api::V1::Accounts::
   # The values are passed on as they were sent, without a permit list. permit drops a value of the wrong shape, which
   # would save limits as off instead of failing. The hook checks every key and type.
   def submitted_settings
-    { 'enabled' => plain(params[:enabled]), 'refund_limits' => plain(params[:refund_limits]) }
+    settings = { 'enabled' => plain(params[:enabled]), 'refund_limits' => plain(params[:refund_limits]) }
+    settings['disabled_tools'] = plain(params[:disabled_tools]) if params.key?(:disabled_tools)
+    settings
   end
 
   def plain(value)
-    value.is_a?(ActionController::Parameters) ? value.to_unsafe_h.transform_values { |nested| plain(nested) } : value
+    case value
+    when ActionController::Parameters then value.to_unsafe_h.transform_values { |nested| plain(nested) }
+    when Array then value.map { |item| plain(item) }
+    else value
+    end
   end
 end

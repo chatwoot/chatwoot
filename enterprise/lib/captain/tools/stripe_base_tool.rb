@@ -2,6 +2,7 @@
 # one-time code in this conversation, and only on Stripe customers whose email is that one.
 class Captain::Tools::StripeBaseTool < Captain::Tools::BasePublicTool
   NO_CONVERSATION = 'Stripe is not available outside a customer conversation.'.freeze
+  TOOL_DISABLED = 'This Stripe tool is turned off here. Do not call it again. Offer to connect the customer with a support agent.'.freeze
   NO_CUSTOMER = 'No Stripe customer has the email this customer verified. Do not look it up again. Tell the customer no ' \
                 'billing record was found for that email, and ask whether they want to talk to a support agent.'.freeze
   UNAVAILABLE = 'Stripe could not be reached just now, so nothing was read or changed. Do not guess the answer. ' \
@@ -12,6 +13,7 @@ class Captain::Tools::StripeBaseTool < Captain::Tools::BasePublicTool
     return failure_result(NO_CONVERSATION, tool_context.state) unless conversation
 
     @session = Captain::Stripe::Session.new(account: @assistant.account, conversation: conversation)
+    return disabled_message unless @session.settings.tool_enabled?(tool_id)
     return NO_CUSTOMER if @session.customers.empty?
 
     log_tool_usage(self.class.name.demodulize.underscore, { conversation_id: conversation.id })
@@ -24,6 +26,14 @@ class Captain::Tools::StripeBaseTool < Captain::Tools::BasePublicTool
   end
 
   private
+
+  def tool_id
+    self.class.name.demodulize.delete_suffix('Tool').underscore
+  end
+
+  def disabled_message
+    TOOL_DISABLED
+  end
 
   def stripe_result(_session, **_params)
     raise NotImplementedError

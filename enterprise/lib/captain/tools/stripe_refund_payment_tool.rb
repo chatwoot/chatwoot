@@ -23,6 +23,10 @@ class Captain::Tools::StripeRefundPaymentTool < Captain::Tools::StripeBaseTool
 
   private
 
+  def disabled_message
+    REFUNDS_OFF
+  end
+
   def stripe_result(session, payment_id:)
     limits = session.settings.refund_limits
     return REFUNDS_OFF unless limits

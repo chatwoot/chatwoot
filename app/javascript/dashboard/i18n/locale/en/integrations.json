@@ -59,6 +59,24 @@
         "TITLE": "Billing questions",
         "NOTE": "Captain can read a customer's payments, invoices and subscriptions to answer their questions."
       },
+      "TOOLS": {
+        "FIND_CUSTOMER": {
+          "TITLE": "Find Stripe customer",
+          "NOTE": "Look up the customer's billing profile by their verified email."
+        },
+        "PAYMENT_LIST": {
+          "TITLE": "List Stripe payments",
+          "NOTE": "Read recent payments, amounts, dates and refund status."
+        },
+        "INVOICE_LIST": {
+          "TITLE": "List Stripe invoices",
+          "NOTE": "Read recent invoices, totals, amounts due and invoice links."
+        },
+        "SUBSCRIPTION_LIST": {
+          "TITLE": "List Stripe subscriptions",
+          "NOTE": "Read subscriptions, plans, prices and renewal dates."
+        }
+      },
       "REFUNDS": {
         "TITLE": "Refunds",
         "NOTE": "Captain refunds a payment in full when it meets every limit. For any other refund request, Captain offers a support agent.",

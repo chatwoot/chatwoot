@@ -2,14 +2,18 @@
 # under settings['captain'], next to the connection it applies to:
 #
 #   { 'enabled' => true,
+#     'disabled_tools' => ['stripe_invoice_list'],
 #     'refund_limits' => { 'max_amounts' => { 'usd' => 5000 }, 'max_payment_age_days' => 30,
 #                          'max_refunds' => 2, 'refund_period_days' => 30 } }
 #
 # Amounts are in the currency's smallest unit, as Stripe sends them, so one limit is never applied to another currency.
+# Read tools are enabled by default once Captain is turned on, and an admin can disable individual ones.
 # Captain makes no refund until refund_limits is saved.
 class Captain::Stripe::Settings
   KEY = 'captain'.freeze
-  KEYS = %w[enabled refund_limits].freeze
+  KEYS = %w[enabled disabled_tools refund_limits].freeze
+  READ_TOOL_IDS = %w[stripe_find_customer stripe_payment_list stripe_invoice_list stripe_subscription_list].freeze
+  REFUND_TOOL_ID = 'stripe_refund_payment'.freeze
   LIMIT_KEYS = %w[max_amounts max_payment_age_days max_refunds refund_period_days].freeze
   CURRENCY = /\A[a-z]{3}\z/
   MAX_CURRENCIES = 30
@@ -32,8 +36,20 @@ class Captain::Stripe::Settings
 
     errors = []
     errors << 'enabled must be true or false' unless [true, false, nil].include?(value['enabled'])
+    errors.concat(disabled_tool_errors(value['disabled_tools']))
     errors.concat(limit_errors(value['refund_limits']))
   end
+
+  def self.disabled_tool_errors(tools)
+    return [] if tools.nil?
+    return ['disabled_tools must be a list of Stripe tool IDs'] unless tools.is_a?(Array) && tools.all?(String)
+
+    unknown = tools - READ_TOOL_IDS
+    return ["disabled_tools has unknown tools: #{unknown.join(', ')}"] if unknown.any?
+
+    []
+  end
+  private_class_method :disabled_tool_errors
 
   def self.limit_errors(limits)
     return [] if limits.nil?
@@ -79,13 +95,28 @@ class Captain::Stripe::Settings
     stored['enabled'] == true
   end
 
+  def disabled_tools
+    Array(stored['disabled_tools']).uniq
+  end
+
+  def tool_enabled?(tool_id)
+    return false unless enabled?
+    return refund_limits.present? if tool_id == REFUND_TOOL_ID
+
+    READ_TOOL_IDS.include?(tool_id) && disabled_tools.exclude?(tool_id)
+  end
+
+  def any_tool_enabled?
+    enabled? && ((READ_TOOL_IDS - disabled_tools).any? || refund_limits.present?)
+  end
+
   # nil until an admin saves the limits, which keeps refunds off
   def refund_limits
     stored['refund_limits']
   end
 
   def as_json(*)
-    { enabled: enabled?, refund_limits: refund_limits }
+    { enabled: enabled?, disabled_tools: disabled_tools, refund_limits: refund_limits }
   end
 
   private

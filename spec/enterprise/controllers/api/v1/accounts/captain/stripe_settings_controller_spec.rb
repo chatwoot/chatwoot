@@ -16,10 +16,20 @@ RSpec.describe 'Captain Stripe settings API', type: :request do
     put path, params: params, headers: user.create_new_auth_token, as: :json
   end
 
-  it 'starts with Captain off and no refund limits' do
+  it 'starts with Captain off, no disabled tools and no refund limits' do
     get path, headers: admin.create_new_auth_token
 
-    expect(response.parsed_body).to eq('enabled' => false, 'refund_limits' => nil)
+    expect(response.parsed_body).to eq('enabled' => false, 'disabled_tools' => [], 'refund_limits' => nil)
+  end
+
+  it 'saves disabled tools alongside the other Captain settings' do
+    save({ enabled: true, disabled_tools: %w[stripe_invoice_list stripe_subscription_list], refund_limits: nil })
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to eq(
+      'enabled' => true, 'disabled_tools' => %w[stripe_invoice_list stripe_subscription_list], 'refund_limits' => nil
+    )
+    expect(hook.reload.settings['captain']['disabled_tools']).to eq(%w[stripe_invoice_list stripe_subscription_list])
   end
 
   it 'saves the limits next to the connection settings and records the change in the audit log' do
@@ -75,6 +85,10 @@ RSpec.describe 'Captain Stripe settings API', type: :request do
     ['a number for the limits', { enabled: true, refund_limits: 5 }],
     ['an empty string for the limits', { enabled: true, refund_limits: '' }],
     ['a string for enabled', { enabled: 'yes' }],
+    ['a string for disabled_tools', { enabled: true, disabled_tools: 'stripe_invoice_list' }],
+    ['a non-string inside disabled_tools', { enabled: true, disabled_tools: [123] }],
+    ['an unknown tool in disabled_tools', { enabled: true, disabled_tools: ['stripe_unknown_tool'] }],
+    ['the refund tool in disabled_tools', { enabled: true, disabled_tools: ['stripe_refund_payment'] }],
     ['a missing limit', { enabled: true, refund_limits: { max_amounts: { usd: 5000 }, max_refunds: 2, refund_period_days: 30 } }],
     ['an unknown limit', { enabled: true, refund_limits: { max_amounts: { usd: 5000 }, max_payment_age_days: 30, max_refunds: 2,
                                                            refund_period_days: 30, max_everything: 1 } }],

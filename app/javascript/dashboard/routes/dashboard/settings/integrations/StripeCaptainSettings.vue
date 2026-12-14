@@ -12,16 +12,44 @@ const VISIBLE_CURRENCIES = 3;
 
 const { t } = useI18n();
 
+const billingTools = computed(() => [
+  {
+    id: 'stripe_find_customer',
+    title: t('STRIPE_INTEGRATION.CAPTAIN.TOOLS.FIND_CUSTOMER.TITLE'),
+    note: t('STRIPE_INTEGRATION.CAPTAIN.TOOLS.FIND_CUSTOMER.NOTE'),
+  },
+  {
+    id: 'stripe_payment_list',
+    title: t('STRIPE_INTEGRATION.CAPTAIN.TOOLS.PAYMENT_LIST.TITLE'),
+    note: t('STRIPE_INTEGRATION.CAPTAIN.TOOLS.PAYMENT_LIST.NOTE'),
+  },
+  {
+    id: 'stripe_invoice_list',
+    title: t('STRIPE_INTEGRATION.CAPTAIN.TOOLS.INVOICE_LIST.TITLE'),
+    note: t('STRIPE_INTEGRATION.CAPTAIN.TOOLS.INVOICE_LIST.NOTE'),
+  },
+  {
+    id: 'stripe_subscription_list',
+    title: t('STRIPE_INTEGRATION.CAPTAIN.TOOLS.SUBSCRIPTION_LIST.TITLE'),
+    note: t('STRIPE_INTEGRATION.CAPTAIN.TOOLS.SUBSCRIPTION_LIST.NOTE'),
+  },
+]);
+
 const limitsDialogRef = ref(null);
 const isLoaded = ref(false);
 const isSaving = ref(false);
 const isBillingOn = ref(false);
 const isRefundsOn = ref(false);
+const disabledTools = ref([]);
 const refundLimits = ref(null);
 // Limits from the last save, kept so that turning refunds off and on again
 // opens the dialog with the earlier values.
 const lastLimits = ref(null);
-const savedSettings = ref({ enabled: false, refund_limits: null });
+const savedSettings = ref({
+  enabled: false,
+  disabled_tools: [],
+  refund_limits: null,
+});
 
 const largestRefunds = computed(() =>
   Object.entries(refundLimits.value.max_amounts).map(
@@ -43,19 +71,25 @@ const largestRefundSummary = computed(() => {
 });
 
 const applySettings = settings => {
-  const { enabled, refund_limits: limits } = settings;
+  const {
+    enabled,
+    disabled_tools: disabled = [],
+    refund_limits: limits,
+  } = settings;
   savedSettings.value = settings;
   isBillingOn.value = enabled;
+  disabledTools.value = [...disabled];
   isRefundsOn.value = enabled && !!limits;
   refundLimits.value = limits;
   if (limits) lastLimits.value = limits;
 };
 
-const save = async ({ enabled, limits }) => {
+const save = async ({ enabled, limits, disabled = disabledTools.value }) => {
   isSaving.value = true;
   try {
     const { data } = await CaptainStripeSettingsAPI.update({
       enabled,
+      disabled_tools: disabled,
       refund_limits: enabled ? limits : null,
     });
     applySettings(data);
@@ -72,6 +106,18 @@ const save = async ({ enabled, limits }) => {
 
 const toggleBilling = () =>
   save({ enabled: isBillingOn.value, limits: refundLimits.value });
+
+const toggleTool = (toolId, isEnabled) => {
+  const nextDisabled = isEnabled
+    ? disabledTools.value.filter(id => id !== toolId)
+    : [...new Set([...disabledTools.value, toolId])];
+  disabledTools.value = nextDisabled;
+  save({
+    enabled: true,
+    limits: refundLimits.value,
+    disabled: nextDisabled,
+  });
+};
 
 const toggleRefunds = () => {
   if (!isRefundsOn.value) {
@@ -116,20 +162,47 @@ onMounted(async () => {
     </div>
 
     <template v-if="isLoaded">
-      <div class="flex gap-4 justify-between items-center px-5 py-4">
-        <div class="flex flex-col gap-0.5 min-w-0">
-          <span class="text-body-main text-n-slate-12">
-            {{ t('STRIPE_INTEGRATION.CAPTAIN.BILLING.TITLE') }}
-          </span>
-          <span class="text-body-main text-n-slate-11">
-            {{ t('STRIPE_INTEGRATION.CAPTAIN.BILLING.NOTE') }}
-          </span>
+      <div class="flex flex-col gap-3 px-5 py-4">
+        <div class="flex gap-4 justify-between items-center">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <span class="text-body-main text-n-slate-12">
+              {{ t('STRIPE_INTEGRATION.CAPTAIN.BILLING.TITLE') }}
+            </span>
+            <span class="text-body-main text-n-slate-11">
+              {{ t('STRIPE_INTEGRATION.CAPTAIN.BILLING.NOTE') }}
+            </span>
+          </div>
+          <Switch
+            v-model="isBillingOn"
+            :disabled="isSaving"
+            @change="toggleBilling"
+          />
         </div>
-        <Switch
-          v-model="isBillingOn"
-          :disabled="isSaving"
-          @change="toggleBilling"
-        />
+
+        <div
+          v-if="isBillingOn"
+          class="flex flex-col divide-y divide-n-weak rounded-lg bg-n-alpha-1"
+        >
+          <div
+            v-for="tool in billingTools"
+            :key="tool.id"
+            class="flex gap-4 justify-between items-center px-3.5 py-2.5"
+          >
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="text-body-main text-n-slate-12">
+                {{ tool.title }}
+              </span>
+              <span class="text-xs text-n-slate-11">
+                {{ tool.note }}
+              </span>
+            </div>
+            <Switch
+              :model-value="!disabledTools.includes(tool.id)"
+              :disabled="isSaving"
+              @update:model-value="toggleTool(tool.id, $event)"
+            />
+          </div>
+        </div>
       </div>
 
       <div class="flex flex-col gap-3 px-5 py-4">
