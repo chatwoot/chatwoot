@@ -93,7 +93,9 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
   end
 
   def ordered_verified_replies(candidate_ids)
-    replies = verified_replies(candidate_ids).index_by(&:id)
+    replies = verified_replies(candidate_ids)
+              .reject { |reply| reply.content_attributes['automation_rule_id'].present? }
+              .index_by(&:id)
     candidate_ids.filter_map { |id| replies[id] }
   end
 
@@ -129,10 +131,9 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
   end
 
   def recent_agent_replies
-    @account.messages.where(message_type: :outgoing, private: false, sender_type: 'User')
-            .not_forwarded
-            .where(Message.arel_table[:created_at].gteq(Limits.search_time_range_limit_days.days.ago))
-            .where.not(conversation_id: @conversation.id)
+    human_agent_replies(@account.messages)
+      .where(Message.arel_table[:created_at].gteq(Limits.search_time_range_limit_days.days.ago))
+      .where.not(conversation_id: @conversation.id)
   end
 
   def allowed_conversations
@@ -141,10 +142,20 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
 
   # The index can lag behind the database, so each hit is checked against the same rules plus the agent's access.
   def verified_replies(candidate_ids)
-    Message.where(id: candidate_ids, account_id: @account.id, private: false, message_type: :outgoing, sender_type: 'User')
-           .not_forwarded
-           .where(conversation_id: allowed_conversations.select(:id))
-           .includes(:conversation)
+    human_agent_replies(Message.where(id: candidate_ids, account_id: @account.id))
+      .where(conversation_id: allowed_conversations.select(:id))
+      .includes(:conversation)
+  end
+
+  def human_agent_replies(relation)
+    no_campaign = Arel::Nodes::InfixOperation.new(
+      '->>', Message.arel_table[:additional_attributes], Arel::Nodes.build_quoted('campaign_id')
+    ).eq(nil)
+
+    relation.where(message_type: :outgoing, private: false, sender_type: 'User')
+            .where.not(status: :failed)
+            .not_forwarded
+            .where(no_campaign)
   end
 
   def format_reply(reply)

@@ -98,11 +98,19 @@ RSpec.describe Captain::Tools::SearchPastRepliesService do
     expect(tool.execute(query: 'export contacts')).to eq('No past replies found for the given query')
   end
 
-  it 'drops forwarded emails from past replies' do
+  it 'drops forwarded emails, campaign broadcasts, automation messages and failed sends from past replies' do
     forwarded_reply = create(:message, account: account, conversation: past_conversation, message_type: :outgoing, sender: agent,
                                        content: 'Forwarding supplier note for export.',
                                        content_attributes: { forwarded_message_id: 123 })
-    stub_index(forwarded_reply)
+    campaign_reply = create(:message, account: account, conversation: past_conversation, message_type: :outgoing, sender: agent,
+                                      content: 'Hi Jane, check out our export promo!',
+                                      additional_attributes: { campaign_id: 42 })
+    automation_reply = create(:message, account: account, conversation: past_conversation, message_type: :outgoing, sender: agent,
+                                        content: 'Automated export notice.',
+                                        content_attributes: { automation_rule_id: 7 })
+    failed_reply = create(:message, account: account, conversation: past_conversation, message_type: :outgoing, sender: agent,
+                                    status: :failed, content: 'Unsent export reply.')
+    stub_index(forwarded_reply, campaign_reply, automation_reply, failed_reply)
 
     expect(tool.execute(query: 'export contacts')).to eq('No past replies found for the given query')
   end
@@ -197,17 +205,20 @@ RSpec.describe Captain::Tools::SearchPastRepliesService do
       expect(tool.execute(query: 'click export')).to include('Agent reply: Open Contacts and click Export.')
     end
 
-    it 'excludes forwarded emails before limiting database candidates' do
-      (described_class::CANDIDATE_LIMIT + 1).times do
-        create(:message, account: account, conversation: past_conversation, message_type: :outgoing, sender: agent,
-                         content: 'Forwarded supplier note: click export here.',
-                         content_attributes: { forwarded_message_id: 123 })
+    it 'excludes forwarded emails and campaign broadcasts before limiting database candidates' do
+      (described_class::CANDIDATE_LIMIT + 1).times do |i|
+        attrs = if i.even?
+                  { content: 'Forwarded supplier note: click export here.', content_attributes: { forwarded_message_id: 123 } }
+                else
+                  { content: 'Hi Jane, campaign broadcast: click export here.', additional_attributes: { campaign_id: 42 } }
+                end
+        create(:message, account: account, conversation: past_conversation, message_type: :outgoing, sender: agent, **attrs)
       end
 
       result = tool.execute(query: 'click export')
 
       expect(result).to include('Agent reply: Open Contacts and click Export.')
-      expect(result).not_to include('Forwarded supplier note')
+      expect(result).not_to include('Forwarded supplier note', 'campaign broadcast')
     end
 
     it 'skips replies older than the search window' do
