@@ -28,14 +28,9 @@
 class Portal < ApplicationRecord
   include Rails.application.routes.url_helpers
   include PortalConfigSchema
+  include PortalPasswordProtection
 
   DEFAULT_COLOR = '#1f93ff'.freeze
-
-  ACCESS_DURATION = 7.days
-
-  has_secure_password validations: false
-  # Signs visitors in to a password protected portal; changing the password invalidates issued tokens.
-  generates_token_for(:access, expires_in: ACCESS_DURATION) { password_salt }
 
   belongs_to :account
   has_many :categories, dependent: :destroy_async
@@ -55,9 +50,6 @@ class Portal < ApplicationRecord
   before_validation :normalize_config
   validate :validate_config
   validate :validate_analytics
-  validates :password, presence: true, if: -> { password_protected? && password_digest.blank? }
-  validate :ensure_not_linked_to_inboxes, if: :password_protected?
-  before_save -> { self.password_digest = nil }, unless: :password_protected?
   validates_with JsonSchemaValidator,
                  schema: PortalConfigSchema::CONFIG_PARAMS_SCHEMA,
                  attribute_resolver: ->(record) { record.config }
@@ -211,19 +203,7 @@ class Portal < ApplicationRecord
     end
   end
 
-  def visibility
-    config_value('visibility').presence || 'public'
-  end
-
-  def password_protected?
-    visibility == 'private_with_password'
-  end
-
   private
-
-  def ensure_not_linked_to_inboxes
-    errors.add(:base, I18n.t('portals.password_protected.linked_to_inboxes')) if inboxes.exists?
-  end
 
   def normalize_config
     self.config = persisted_config.merge((config || {}).deep_stringify_keys)
