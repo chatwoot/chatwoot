@@ -49,12 +49,28 @@ RSpec.describe Captain::ReplySuggestionService do
       allow(ChatwootApp).to receive_messages(chatwoot_cloud?: false, self_hosted_paid?: true, advanced_search_allowed?: false)
       tool = instance_double(Captain::Tools::SearchPastRepliesService)
       allow(Captain::Tools::SearchPastRepliesService).to receive(:new)
-        .with(account: account, user: agent, conversation: conversation, source: :database).and_return(tool)
+        .with(account: account, user: agent, conversation: conversation, source: :database, fallback_to_database: true).and_return(tool)
 
       service.perform
 
       expect(mock_chat).to have_received(:with_tools).with(tool)
       expect(system_prompts.first).to include('search_past_replies')
+    end
+
+    it 'enables database fallback for self-hosted OpenSearch and keeps it off on Cloud' do
+      tool = instance_double(Captain::Tools::SearchPastRepliesService)
+      allow(Captain::Tools::SearchPastRepliesService).to receive(:new).and_return(tool)
+
+      service.perform
+
+      expect(Captain::Tools::SearchPastRepliesService).to have_received(:new)
+        .with(account: account, user: agent, conversation: conversation, source: :index, fallback_to_database: false)
+
+      allow(ChatwootApp).to receive_messages(chatwoot_cloud?: false, self_hosted_paid?: true, advanced_search_allowed?: true)
+      described_class.new(account: account, conversation_display_id: conversation.display_id, user: agent).perform
+
+      expect(Captain::Tools::SearchPastRepliesService).to have_received(:new)
+        .with(account: account, user: agent, conversation: conversation, source: :index, fallback_to_database: true)
     end
 
     it 'drafts without the past reply search when the account does not index messages' do

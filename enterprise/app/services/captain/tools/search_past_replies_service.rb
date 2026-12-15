@@ -9,6 +9,7 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
   QUERY_LENGTH = (3..200)
   TEXT_LIMIT = 1_000
   SOURCES = %i[index database].freeze
+  INDEX_FALLBACK_ERRORS = [Faraday::Error, Searchkick::Error, OpenSearch::Transport::Transport::Error].freeze
   MIN_WORD_LENGTH = 3
   MAX_DATABASE_WORDS = 4
 
@@ -20,13 +21,15 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
                           limit: CANDIDATE_LIMIT, offset: offset, load: false).map { |hit| hit.id.to_i }
   end
 
-  def initialize(account:, user:, conversation:, source: :index)
+  def initialize(account:, user:, conversation:, source: :index, fallback_to_database: false)
     raise ArgumentError, "Unknown past reply source: #{source}" unless SOURCES.include?(source)
 
     @account = account
     @user = user
     @conversation = conversation
     @source = source
+    @fallback_to_database = fallback_to_database
+    @last_source = source
     @searches = 0
     super()
   end
@@ -53,8 +56,24 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
   private
 
   def past_replies(query)
-    return index_past_replies(query) if @source == :index
+    @last_source = @source
+    return index_past_replies_with_fallback(query) if @source == :index
 
+    database_past_replies(query)
+  end
+
+  def index_past_replies_with_fallback(query)
+    index_past_replies(query)
+  rescue *INDEX_FALLBACK_ERRORS => e
+    raise unless @fallback_to_database
+
+    Rails.logger.warn("[CAPTAIN][SearchPastReplies] account=#{@account.id} index unavailable, falling back to database: #{e.message}")
+    ChatwootExceptionTracker.new(e, account: @account).capture_exception
+    @last_source = :database
+    database_past_replies(query)
+  end
+
+  def database_past_replies(query)
     candidate_ids = database_candidate_ids(query)
     return [] if candidate_ids.empty?
 
@@ -84,9 +103,7 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
   end
 
   def ordered_verified_replies(candidate_ids)
-    replies = verified_replies(candidate_ids)
-              .reject { |reply| reply.content_attributes['automation_rule_id'].present? }
-              .index_by(&:id)
+    replies = verified_replies(candidate_ids).index_by(&:id)
     candidate_ids.filter_map { |id| replies[id] }
   end
 
@@ -118,7 +135,7 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
 
     content = Message.arel_table[:content]
     relation = words.reduce(recent_agent_replies) { |scope, word| scope.where(content.matches("%#{Message.sanitize_sql_like(word)}%")) }
-    relation.where(conversation_id: allowed_conversations.select(:id)).reorder(created_at: :desc).limit(CANDIDATE_LIMIT).pluck(:id)
+    relation.where(conversation_id: allowed_conversations.select(:id)).reorder(created_at: :desc, id: :desc).limit(CANDIDATE_LIMIT).pluck(:id)
   end
 
   def recent_agent_replies
@@ -146,6 +163,7 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
             .where.not(status: :failed)
             .not_forwarded
             .not_deleted
+            .not_automated
             .where(no_campaign)
   end
 
@@ -157,15 +175,26 @@ class Captain::Tools::SearchPastRepliesService < RubyLLM::Tool
   end
 
   def answered_message(reply)
-    reply.conversation.messages.where(message_type: :incoming, private: false)
-         .not_forwarded.not_deleted
-         .where(created_at: ...reply.created_at).reorder(created_at: :desc).first
+    incoming = eligible_incoming_messages(reply.conversation)
+    explicit_answered_message(incoming, reply) ||
+      incoming.where(created_at: ...reply.created_at).reorder(created_at: :desc, id: :desc).first
+  end
+
+  def eligible_incoming_messages(conversation)
+    conversation.messages.where(message_type: :incoming, private: false).not_forwarded.not_deleted
+  end
+
+  def explicit_answered_message(incoming, reply)
+    target_id = reply.content_attributes['in_reply_to'].to_i
+    return unless target_id.positive?
+
+    incoming.find_by(id: target_id)
   end
 
   def log_search(result_count)
     Rails.logger.info(
       "[CAPTAIN][SearchPastReplies] account=#{@account.id} conversation=#{@conversation.display_id} " \
-      "source=#{@source} search=#{@searches} results=#{result_count}"
+      "source=#{@last_source} search=#{@searches} results=#{result_count}"
     )
   end
 end

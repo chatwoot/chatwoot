@@ -90,7 +90,13 @@ module Enterprise::Captain::ReplySuggestionService
   end
 
   def build_past_replies_tool
-    Captain::Tools::SearchPastRepliesService.new(account: account, user: user, conversation: conversation, source: past_replies_source)
+    Captain::Tools::SearchPastRepliesService.new(
+      account: account,
+      user: user,
+      conversation: conversation,
+      source: past_replies_source,
+      fallback_to_database: !ChatwootApp.chatwoot_cloud?
+    )
   end
 
   def search_assistant

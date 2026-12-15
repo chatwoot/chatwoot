@@ -44,8 +44,7 @@ class Captain::Tools::GetCannedResponsesService < RubyLLM::Tool
     return 'The limit for reading saved replies in this draft has been reached.' if @calls >= MAX_CALLS
 
     @calls += 1
-    lookups = requested.flat_map { |name| [name, name.delete_prefix('/')] }.map(&:downcase).uniq
-    found = @account.canned_responses.visible_to(@user).where(CannedResponse.arel_table[:short_code].lower.in(lookups)).to_a
+    found = matching_canned_responses(requested)
     log_call(requested.size, found.size)
     requested.map { |name| format_entry(name, best_match(found, name)) }.join
   end
@@ -55,17 +54,37 @@ class Captain::Tools::GetCannedResponsesService < RubyLLM::Tool
   def requested_names(names)
     return unless names.is_a?(Array) && names.any? && names.all?(String)
 
-    cleaned = names.map(&:strip).uniq.first(MAX_NAMES)
-    cleaned if cleaned.all? { |name| NAME_LENGTH.cover?(name.length) }
+    cleaned = names.uniq.first(MAX_NAMES)
+    cleaned if cleaned.all? { |name| name.strip.present? && NAME_LENGTH.cover?(name.length) }
+  end
+
+  def matching_canned_responses(requested)
+    lookups = requested.flat_map { |name| trimmed_candidates(name) }.map(&:downcase).uniq
+    trimmed_short_code = Arel::Nodes::NamedFunction.new('btrim', [CannedResponse.arel_table[:short_code].lower])
+    @account.canned_responses.visible_to(@user).where(trimmed_short_code.in(lookups)).to_a
   end
 
   def best_match(found, name)
-    candidates = [name, name.delete_prefix('/')].uniq
+    raw = [name, name.delete_prefix('/')].uniq
+    trimmed = trimmed_candidates(name)
+
+    find_by_candidate(found, raw) { |cr, candidate| cr.short_code == candidate } ||
+      find_by_candidate(found, trimmed) { |cr, candidate| cr.short_code.strip == candidate } ||
+      find_by_candidate(found, raw) { |cr, candidate| cr.short_code.casecmp?(candidate) } ||
+      find_by_candidate(found, trimmed) { |cr, candidate| cr.short_code.strip.casecmp?(candidate) }
+  end
+
+  def trimmed_candidates(name)
+    stripped = name.strip
+    [stripped, stripped.delete_prefix('/').strip].uniq
+  end
+
+  def find_by_candidate(found, candidates)
     candidates.each do |candidate|
-      exact = found.find { |canned_response| canned_response.short_code == candidate }
-      return exact if exact
+      match = found.find { |canned_response| yield(canned_response, candidate) }
+      return match if match
     end
-    found.find { |canned_response| candidates.any? { |candidate| canned_response.short_code.casecmp?(candidate) } }
+    nil
   end
 
   def format_entry(name, canned_response)

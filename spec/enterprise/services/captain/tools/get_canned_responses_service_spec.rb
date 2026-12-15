@@ -78,6 +78,22 @@ RSpec.describe Captain::Tools::GetCannedResponsesService do
     expect(tool.execute(names: ['refund, EU'])).to include("<saved_reply name=\"refund, EU\">\nEU refunds take 14 days.\n</saved_reply>")
   end
 
+  it 'reads a saved reply with leading or trailing whitespace whether requested verbatim or trimmed' do
+    create(:canned_response, account: account, short_code: 'shipment ETA ', content: 'Shipments arrive in 3-5 business days.')
+    expected = "<saved_reply name=\"shipment ETA \">\nShipments arrive in 3-5 business days.\n</saved_reply>"
+
+    expect(tool.execute(names: ['shipment ETA '])).to include(expected)
+    expect(tool.execute(names: ['shipment ETA'])).to include(expected)
+  end
+
+  it 'prefers the exact name when another saved reply differs only by outer whitespace' do
+    create(:canned_response, account: account, short_code: 'shipment ETA', content: 'Exact ETA reply.')
+    create(:canned_response, account: account, short_code: 'shipment ETA ', content: 'Trailing space ETA reply.')
+
+    expect(tool.execute(names: ['shipment ETA '])).to include('Trailing space ETA reply.')
+    expect(tool.execute(names: ['shipment ETA'])).to include('Exact ETA reply.')
+  end
+
   it 'reads the first three names when given more' do
     create(:canned_response, account: account, short_code: 'refund', content: 'Refunds take 5 days.')
     create(:canned_response, account: account, short_code: 'extra', content: 'Not read.')

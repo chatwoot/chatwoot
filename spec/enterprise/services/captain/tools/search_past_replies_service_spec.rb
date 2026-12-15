@@ -148,6 +148,40 @@ RSpec.describe Captain::Tools::SearchPastRepliesService do
     expect(result).not_to include('This message was deleted')
   end
 
+  it 'pairs a past reply with the explicitly referenced customer message via in_reply_to' do
+    first_question = create(:message, account: account, conversation: past_conversation, message_type: :incoming,
+                                      content: 'Can I export my contacts to CSV?', created_at: 2.days.ago)
+    create(:message, account: account, conversation: past_conversation, message_type: :incoming,
+                     content: 'Also, what are your support hours?', created_at: 36.hours.ago)
+    targeted_reply = create(:message, account: account, conversation: past_conversation, message_type: :outgoing, sender: agent,
+                                      content: 'Open Contacts and click Export CSV.',
+                                      content_attributes: { in_reply_to: first_question.id }, created_at: 1.day.ago)
+    stub_index(targeted_reply)
+
+    result = tool.execute(query: 'export contacts')
+
+    expect(result).to include('Customer: Can I export my contacts to CSV?')
+    expect(result).not_to include('what are your support hours')
+  end
+
+  it 'falls back to timestamp and id order when in_reply_to points to an ineligible message' do
+    other_conversation = create(:conversation, account: account, inbox: inbox)
+    foreign_question = create(:message, account: account, conversation: other_conversation, message_type: :incoming,
+                                        content: 'Foreign conversation question', created_at: 2.days.ago)
+    shared_time = 30.hours.ago
+    create(:message, account: account, conversation: past_conversation, message_type: :incoming,
+                     content: 'Earlier question at same timestamp', created_at: shared_time)
+    later_same_time = create(:message, account: account, conversation: past_conversation, message_type: :incoming,
+                                       content: 'Later question at same timestamp', created_at: shared_time)
+    reply.update!(content_attributes: { in_reply_to: foreign_question.id })
+    stub_index(reply)
+
+    result = tool.execute(query: 'export contacts')
+
+    expect(result).to include("Customer: #{later_same_time.content}")
+    expect(result).not_to include('Foreign conversation question', 'Earlier question at same timestamp')
+  end
+
   it 'fetches subsequent index pages when custom-role visibility filters out the first page' do
     custom_role = create(:custom_role, account: account, permissions: ['conversation_participating_manage'])
     account.account_users.find_by!(user: agent).update!(custom_role: custom_role)
@@ -197,6 +231,28 @@ RSpec.describe Captain::Tools::SearchPastRepliesService do
     expect(tracker).to have_received(:capture_exception)
   end
 
+  it 'does not fall back to the database when fallback_to_database is false' do
+    allow(described_class).to receive(:candidate_message_ids).and_raise(Faraday::ConnectionFailed, 'opensearch down')
+    tracker = instance_double(ChatwootExceptionTracker, capture_exception: true)
+    allow(ChatwootExceptionTracker).to receive(:new).and_return(tracker)
+
+    expect(tool.execute(query: 'click export')).to eq('Past replies are unavailable right now.')
+    expect(tracker).to have_received(:capture_exception)
+  end
+
+  it 'falls back to the database on index transport errors when fallback_to_database is true' do
+    fallback_tool = described_class.new(account: account, user: agent, conversation: current_conversation,
+                                        source: :index, fallback_to_database: true)
+    allow(described_class).to receive(:candidate_message_ids).and_raise(Faraday::ConnectionFailed, 'opensearch down')
+    tracker = instance_double(ChatwootExceptionTracker, capture_exception: true)
+    allow(ChatwootExceptionTracker).to receive(:new).and_return(tracker)
+
+    result = fallback_tool.execute(query: 'click export')
+
+    expect(result).to include('Agent reply: Open Contacts and click Export.')
+    expect(tracker).to have_received(:capture_exception)
+  end
+
   describe 'with the database source' do
     subject(:tool) { described_class.new(account: account, user: agent, conversation: current_conversation, source: :database) }
 
@@ -238,12 +294,15 @@ RSpec.describe Captain::Tools::SearchPastRepliesService do
       expect(tool.execute(query: 'click export')).to include('Agent reply: Open Contacts and click Export.')
     end
 
-    it 'excludes forwarded emails and campaign broadcasts before limiting database candidates' do
+    it 'excludes forwarded emails, campaign broadcasts and automation replies before limiting database candidates' do
       (described_class::CANDIDATE_LIMIT + 1).times do |i|
-        attrs = if i.even?
+        attrs = case i % 3
+                when 0
                   { content: 'Forwarded supplier note: click export here.', content_attributes: { forwarded_message_id: 123 } }
-                else
+                when 1
                   { content: 'Hi Jane, campaign broadcast: click export here.', additional_attributes: { campaign_id: 42 } }
+                else
+                  { content: 'Automated notice: click export here.', content_attributes: { automation_rule_id: 7 } }
                 end
         create(:message, account: account, conversation: past_conversation, message_type: :outgoing, sender: agent, **attrs)
       end
@@ -251,7 +310,7 @@ RSpec.describe Captain::Tools::SearchPastRepliesService do
       result = tool.execute(query: 'click export')
 
       expect(result).to include('Agent reply: Open Contacts and click Export.')
-      expect(result).not_to include('Forwarded supplier note', 'campaign broadcast')
+      expect(result).not_to include('Forwarded supplier note', 'campaign broadcast', 'Automated notice')
     end
 
     it 'skips replies older than the search window' do
