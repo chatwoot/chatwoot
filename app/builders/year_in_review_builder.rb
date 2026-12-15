@@ -13,17 +13,23 @@ class YearInReviewBuilder
     {
       year: year,
       total_conversations: assigned_conversations.count,
-      replies_sent: replies.count,
-      private_notes_sent: private_notes.count,
-      resolved_conversations: resolved_events.count,
+      replies_sent: skip_on_timeout { replies.count },
+      private_notes_sent: skip_on_timeout { private_notes.count },
+      resolved_conversations: skip_on_timeout { resolved_events.count },
       busiest_day: busiest_day,
-      busiest_hour: busiest_hour,
-      avg_first_response_seconds: average_first_response_seconds,
+      busiest_hour: skip_on_timeout { busiest_hour },
+      avg_first_response_seconds: skip_on_timeout { average_first_response_seconds },
       csat: csat_summary
     }
   end
 
   private
+
+  def skip_on_timeout
+    yield
+  rescue ActiveRecord::QueryCanceled
+    nil
+  end
 
   def year_range
     @year_range ||= Time.utc(year).all_year
