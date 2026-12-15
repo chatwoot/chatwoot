@@ -66,6 +66,7 @@ RSpec.describe 'Onboarding API', type: :request do
 
         expect(response).to have_http_status(:success)
         expect(account.reload.custom_attributes).to include('referral_source' => 'other', 'referral_source_details' => 'A Ruby meetup')
+        expect(response.parsed_body['custom_attributes']).to include('referral_source_details' => 'A Ruby meetup')
       end
 
       it 'saves AI assistant referrals and clears unselected Other details' do
@@ -202,6 +203,7 @@ RSpec.describe 'Onboarding API', type: :request do
 
         expect(response).to have_http_status(:success)
         expect(account.reload.custom_attributes).to eq(answers.stringify_keys.merge('company_size' => '11-50'))
+        expect(response.parsed_body['custom_attributes']).to include(answers.stringify_keys)
       end
 
       it 'allows either question to be omitted' do

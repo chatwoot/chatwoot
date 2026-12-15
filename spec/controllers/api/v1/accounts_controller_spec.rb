@@ -599,6 +599,7 @@ RSpec.describe 'Accounts API', type: :request do
 
         expect(response).to have_http_status(:success)
         expect(account.reload.custom_attributes).to include('referral_source' => 'other', 'referral_source_details' => 'A Ruby meetup')
+        expect(response.parsed_body['custom_attributes']).to include('referral_source_details' => 'A Ruby meetup')
 
         patch "/api/v1/accounts/#{account.id}",
               params: { referral_source: 'ai_assistant', referral_source_details: nil },
