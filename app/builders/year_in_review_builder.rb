@@ -1,12 +1,5 @@
 class YearInReviewBuilder
-  CURRENT_YEAR = 2026
-  # Reviews are built ahead of time for everyone, so days and hours are in UTC.
   TIME_ZONE = 'UTC'.freeze
-
-  # The dashboard reads a member's review from this ui_settings key and offers Wrapped once it exists.
-  def self.ui_settings_key(account_id, year)
-    "year_in_review_#{account_id}_#{year}"
-  end
 
   attr_reader :account, :user, :year
 
@@ -61,7 +54,6 @@ class YearInReviewBuilder
 
   def busiest_hour
     hour, count = replies.reorder(nil).group_by_hour_of_day(:created_at, time_zone: TIME_ZONE).count.max_by { |_hour, total| total }
-    # Groupdate fills every hour of the day, so an agent with no replies still gets 24 zero buckets.
     hour if count.positive?
   end
 
