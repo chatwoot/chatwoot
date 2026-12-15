@@ -694,7 +694,7 @@
           },
           "MEDIAN_RESOLUTION": {
             "LABEL": "Tempo mediano de resolução",
-            "HINT": "Tempo médio para resolver uma conversa atendida pelo Captain. Quanto menor, melhor.",
+            "HINT": "Tempo mediano para resolver uma conversa atendida pelo Captain. Quanto menor, melhor.",
             "NOTE": "Este é o tempo mediano entre o momento em que uma conversa chegou ao Captain e sua resolução. Inclui conversas que sua equipe resolveu após uma transferência de atendimento. Não inclui conversas que ainda estão abertas."
           },
           "DEPTH": {
@@ -1024,20 +1024,20 @@
       }
     },
     "PAYWALL": {
-      "TITLE": "Atualize para usar o Captain IA",
+      "TITLE": "Atualize para usar o Captain AI",
       "AVAILABLE_ON": "O Captain não está disponível no plano gratuito.",
       "UPGRADE_PROMPT": "Atualize seu plano para ter acesso aos nossos assistentes, Copilot e muito mais.",
       "UPGRADE_NOW": "Atualizar agora",
       "CANCEL_ANYTIME": "Você pode alterar ou cancelar seu plano a qualquer momento"
     },
     "ENTERPRISE_PAYWALL": {
-      "AVAILABLE_ON": "O Captain IA está disponível apenas nos planos Enterprise.",
+      "AVAILABLE_ON": "O Captain AI está disponível apenas nos planos Enterprise.",
       "UPGRADE_PROMPT": "Atualize seu plano para ter acesso aos nossos assistentes, Copilot e muito mais.",
       "ASK_ADMIN": "Entre em contato com seu administrador para fazer a atualização."
     },
     "BANNER": {
-      "RESPONSES": "Você usou mais de 80% do seu limite de respostas. Para continuar usando o Captain IA, faça o upgrade.",
-      "DOCUMENTS": "Limite de documentos atingido. Atualize para continuar usando o Captain IA."
+      "RESPONSES": "Você usou mais de 80% do seu limite de respostas. Para continuar usando o Captain AI, faça o upgrade.",
+      "DOCUMENTS": "Limite de documentos atingido. Atualize para continuar usando o Captain AI."
     },
     "FORM": {
       "CANCEL": "Cancelar",
