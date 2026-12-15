@@ -70,6 +70,28 @@ const largestRefundSummary = computed(() => {
   );
 });
 
+const limitSummary = computed(() => [
+  {
+    label: t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.MAX_AMOUNT.TITLE'),
+    value: largestRefundSummary.value,
+  },
+  {
+    label: t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.PAYMENT_AGE.TITLE'),
+    value: t(
+      'STRIPE_INTEGRATION.CAPTAIN.REFUNDS.SUMMARY.PAYMENT_AGE',
+      { count: refundLimits.value.max_payment_age_days },
+      refundLimits.value.max_payment_age_days
+    ),
+  },
+  {
+    label: t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.SUMMARY.PER_CUSTOMER'),
+    value: t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.SUMMARY.COUNT', {
+      refunds: refundLimits.value.max_refunds,
+      days: refundLimits.value.refund_period_days,
+    }),
+  },
+]);
+
 const applySettings = settings => {
   const {
     enabled,
@@ -186,13 +208,13 @@ onMounted(async () => {
           <div
             v-for="tool in billingTools"
             :key="tool.id"
-            class="flex gap-4 justify-between items-center px-3.5 py-2.5"
+            class="flex gap-4 justify-between items-center px-4 py-3"
           >
             <div class="flex flex-col gap-0.5 min-w-0">
               <span class="text-body-main text-n-slate-12">
                 {{ tool.title }}
               </span>
-              <span class="text-xs text-n-slate-11">
+              <span class="text-label-small text-n-slate-11">
                 {{ tool.note }}
               </span>
             </div>
@@ -229,47 +251,32 @@ onMounted(async () => {
           />
         </div>
 
-        <template v-if="isRefundsOn">
-          <dl
-            class="grid grid-cols-1 sm:grid-cols-[10rem_1fr] gap-x-6 gap-y-2 p-3 m-0 rounded-lg bg-n-alpha-1 text-body-main"
-          >
-            <dt class="text-n-slate-11">
-              {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.MAX_AMOUNT.TITLE') }}
-            </dt>
-            <dd class="m-0 text-n-slate-12">{{ largestRefundSummary }}</dd>
-            <dt class="text-n-slate-11">
-              {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.PAYMENT_AGE.TITLE') }}
-            </dt>
-            <dd class="m-0 text-n-slate-12">
-              {{
-                t(
-                  'STRIPE_INTEGRATION.CAPTAIN.REFUNDS.SUMMARY.PAYMENT_AGE',
-                  { count: refundLimits.max_payment_age_days },
-                  refundLimits.max_payment_age_days
-                )
-              }}
-            </dd>
-            <dt class="text-n-slate-11">
-              {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.SUMMARY.PER_CUSTOMER') }}
-            </dt>
-            <dd class="m-0 text-n-slate-12">
-              {{
-                t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.SUMMARY.COUNT', {
-                  refunds: refundLimits.max_refunds,
-                  days: refundLimits.refund_period_days,
-                })
-              }}
-            </dd>
+        <div
+          v-if="isRefundsOn"
+          class="flex flex-col gap-3 justify-between items-start px-4 py-3 rounded-lg sm:flex-row bg-n-alpha-1"
+        >
+          <dl class="flex flex-col gap-3 m-0 min-w-0 sm:gap-2 text-body-main">
+            <div
+              v-for="limit in limitSummary"
+              :key="limit.label"
+              class="flex flex-col gap-0.5 sm:flex-row sm:gap-6"
+            >
+              <dt class="flex-shrink-0 sm:w-40 text-n-slate-11">
+                {{ limit.label }}
+              </dt>
+              <dd class="m-0 text-n-slate-12">{{ limit.value }}</dd>
+            </div>
           </dl>
           <Button
             sm
-            outline
+            faded
             slate
-            class="self-start"
+            icon="i-lucide-pencil"
+            class="flex-shrink-0"
             :label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.EDIT_LIMITS')"
             @click="limitsDialogRef.open(refundLimits)"
           />
-        </template>
+        </div>
       </div>
     </template>
 

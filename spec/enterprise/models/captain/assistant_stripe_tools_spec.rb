@@ -12,6 +12,17 @@ RSpec.describe Captain::Assistant do
     described_class.find(assistant.id).available_tool_ids.grep(/stripe/)
   end
 
+  before { account.enable_features!('captain_stripe') }
+
+  it 'has no Stripe tools for an account without the captain_stripe feature, even with saved Captain settings' do
+    account.disable_features!('captain_stripe')
+    create(:integrations_hook, app_id: 'stripe', account: account, reference_id: 'acct_sandbox',
+                               settings: { 'captain' => { 'enabled' => true } })
+
+    expect(stripe_tool_names).to be_empty
+    expect(stripe_tool_ids).to be_empty
+  end
+
   it 'has no Stripe tools without a Stripe connection' do
     expect(stripe_tool_names).to be_empty
     expect(stripe_tool_ids).to be_empty
