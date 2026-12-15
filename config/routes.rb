@@ -477,6 +477,7 @@ Rails.application.routes.draw do
             resource :slack, only: [:create, :update, :destroy], controller: 'slack' do
               member do
                 get :list_all_channels
+                post :auth
               end
             end
             resource :dyte, controller: 'dyte', only: [] do
@@ -534,6 +535,9 @@ Rails.application.routes.draw do
             resources :articles do
               post :reorder, on: :collection
               get :preview_token, on: :member
+              resources :versions, only: [:index, :show], controller: 'articles/versions' do
+                post :restore, on: :member
+              end
             end
           end
 
@@ -638,7 +642,6 @@ Rails.application.routes.draw do
               get :outgoing_messages_count
             end
           end
-          resource :year_in_review, only: [:show]
           resources :live_reports, only: [] do
             collection do
               get :conversation_metrics
