@@ -244,6 +244,7 @@
       }
     },
     "SLACK": {
+      "CONNECTION_ERROR": "Could not connect Slack. Please try again.",
       "HEADER": "Slack",
       "DELETE": "Izbriši",
       "DELETE_CONFIRMATION": {
@@ -363,7 +364,11 @@
         "GENERATING": "Generiranje...",
         "CANCEL": "Odustani"
       },
-      "GENERATE_ERROR": "Došlo je do greške tijekom procesiranja sadržaja, molim pokušajte ponovno"
+      "GENERATE_ERROR": "Došlo je do greške tijekom procesiranja sadržaja, molim pokušajte ponovno",
+      "NO_REPLY_NEEDED": "No reply needed. {reason}",
+      "AGENT_NOTE_LABEL": "Note for you:",
+      "REPLY_SUGGESTION_TIMEOUT": "The reply suggestion is taking too long. Please try again.",
+      "REPLY_SUGGESTION_DISCONNECTED": "The connection was lost while writing the reply suggestion. Please try again."
     },
     "DELETE": {
       "BUTTON_TEXT": "Izbriši",
@@ -588,33 +593,37 @@
         "THIS_MONTH": "Ovaj mjesec",
         "LAST_MONTH": "Prošli mjesec"
       },
+      "HINT_DETAILS_LABEL": "How it's counted",
       "METRICS": {
         "HANDLED": {
           "LABEL": "Obrađeni razgovori",
-          "HINT": "Razgovori u kojima je Captain odgovorio kupcu ili predao razgovor vašem timu."
+          "HINT": "Razgovori u kojima je Captain odgovorio ili koje je proslijedio vašem timu.",
+          "NOTE": "Each conversation counts if Captain replied or handed it off to your team. A handoff caused by the usage limit counts only if Captain replied first. A conversation that reopens counts again. Each conversation counts in the period it started."
         },
         "AUTO_RESOLUTION": {
           "LABEL": "Postotak automatski riješenih razgovora",
-          "HINT": "Udio obrađenih razgovora koje je Captain riješio bez pomoći vašeg tima. Veći postotak znači da je Captain samostalno riješio više razgovora."
+          "HINT": "Udio obrađenih razgovora koje je Captain samostalno riješio. Što je udio veći, to bolje.",
+          "NOTE": "This rate divides the conversations Captain resolved on its own by the conversations Captain handled. A conversation counts only if Captain replied, nobody handed it off, and no agent replied before it was resolved. Each conversation counts in the period it started."
         },
         "HANDOFF": {
           "LABEL": "Postotak predanih razgovora",
-          "HINT": "Udio obrađenih razgovora koje je Captain predao vašem timu. Manji postotak znači da je manje razgovora zahtijevalo djelatnika."
+          "HINT": "Udio obrađenih razgovora koje je Captain proslijedio vašem timu. Što je udio manji, to bolje.",
+          "NOTE": "This rate divides the conversations handed off to your team by the conversations Captain handled. A handoff caused by the usage limit counts only if Captain replied first. Each conversation counts in the period it started."
         },
         "HOURS_SAVED": {
           "LABEL": "Ušteđeno vrijeme",
-          "HINT": "Procjena vremena koje je Captain uštedio djelatnicima pri odgovaranju.",
-          "NOTE": "Na temelju dvije minute uštede za svaki Captainov javni odgovor."
+          "HINT": "Procjena vremena koje je Captain uštedio agentima. Što je ušteda veća, to bolje.",
+          "NOTE": "Svaki javni odgovor koji Captain pošalje računa se kao dvije minute uštede. Odgovor se broji u razdoblju u kojem ga je Captain poslao."
         },
         "REOPEN": {
           "LABEL": "Postotak ponovno otvorenih razgovora",
-          "HINT": "Udio razgovora koje je Captain riješio, a kojima su se kupci naknadno vratili.",
-          "NOTE": "Manji postotak znači da je više razgovora ostalo riješeno."
+          "HINT": "Udio razgovora koje je Captain samostalno riješio, a poslije su ponovno otvoreni. Što je udio manji, to bolje.",
+          "NOTE": "Stopa se računa dijeljenjem broja ponovno otvorenih razgovora koje je Captain samostalno riješio s ukupnim brojem razgovora koje je samostalno riješio. Svaki se razgovor broji u razdoblju u kojem je započeo."
         },
         "DEPTH": {
           "LABEL": "Poruke / razgovor",
-          "HINT": "Prosječan broj odgovora koje je Captain poslao u svakom obrađenom razgovoru.",
-          "NOTE": "Manji broj može značiti brže odgovore, ali složena pitanja mogu zahtijevati više odgovora."
+          "HINT": "Prosječan broj odgovora koje je Captain poslao po razgovoru.",
+          "NOTE": "Prosjek se računa dijeljenjem broja javnih odgovora koje je Captain poslao s brojem razgovora u kojima je odgovorio. Svaki se odgovor broji u razdoblju u kojem ga je Captain poslao."
         }
       },
       "DRILLDOWN": {
@@ -656,7 +665,7 @@
           "STAYED_CLOSED": "Ciklusi obrade razgovora koje je Captain riješio, bez zabilježenog ponovnog otvaranja unutar sedam dana. Uključena su i nedavna rješavanja.",
           "HANDOFF_REASON": "Ciklusi obrade razgovora predani iz ovog razloga: {reason}.",
           "COUNT": "Nema ciklusa obrade | 1 ciklus obrade | {count} ciklusa obrade",
-          "EPISODES_HINT": "Razgovor se može pojaviti više puta ako ga je Captain obrađivao u odvojenim ciklusima. Ciklusi se grupiraju prema vremenu početka.",
+          "EPISODES_HINT": "Razgovor se može pojaviti više puta ako ga je Captain obrađivao u zasebnim epizodama. Popis grupira epizode prema vremenu početka.",
           "STARTED_AT": "Ciklus obrade započeo je {time}",
           "RETRY": "Pokušaj ponovno"
         },
@@ -679,14 +688,14 @@
           },
           "DURABLE": {
             "LABEL": "Captainovi riješeni razgovori ostali su zatvoreni",
-            "NOT_APPLICABLE_HINT": "Još nijedan riješeni razgovor u ovom razdoblju nije praćen sedam dana. Trajnost rješenja nije dostupna.",
-            "HINT": "Udio razgovora koje je Captain riješio, a koji su i sedam dana poslije ostali zatvoreni.",
-            "NOTE": "Uključeni su samo razgovori od čijeg je rješavanja prošlo najmanje sedam dana."
+            "NOT_APPLICABLE_HINT": "Još nije prošlo sedam dana od rješavanja nijednog razgovora koji je Captain samostalno riješio u ovom razdoblju.",
+            "HINT": "Udio razgovora koje je Captain samostalno riješio i koji su ostali zatvoreni sedam dana. Što je udio veći, to bolje.",
+            "NOTE": "U obzir se uzimaju samo razgovori koje je Captain samostalno riješio prije najmanje sedam dana. Broj onih koji nisu ponovno otvoreni u roku od sedam dana dijeli se s ukupnim brojem tih razgovora. Svaki se razgovor broji u razdoblju u kojem je započeo."
           },
           "MEDIAN_RESOLUTION": {
             "LABEL": "Medijan vremena rješavanja",
-            "HINT": "Tipično vrijeme od dolaska razgovora do Captaina do njegova rješavanja.",
-            "NOTE": "Manja vrijednost znači da su upiti kupaca uglavnom brže riješeni."
+            "HINT": "Uobičajeno vrijeme potrebno za rješavanje razgovora koji je Captain obrađivao. Što je kraće, to bolje.",
+            "NOTE": "Ovo je medijan vremena od trenutka kada je Captain primio razgovor do njegova rješavanja. Uključeni su i razgovori koje je vaš tim riješio nakon preuzimanja. Otvoreni razgovori nisu uključeni."
           },
           "DEPTH": {
             "LABEL": "Poruke po razgovoru"
@@ -720,8 +729,8 @@
         "RESOLUTION_TREND": {
           "TITLE": "Trend rješavanja",
           "COMPARISON_LABEL": "Usporedba prema danima u tjednu",
-          "COMPARISON_HINT": "Usporedite postotke riješenih razgovora za iste dane u tjednu, primjerice ponedjeljak s ponedjeljkom.",
-          "COMPARISON_NOTE": "Današnji se dan uspoređuje do istog doba dana.",
+          "COMPARISON_HINT": "Grafikon uspoređuje svaki dan s istim danom u tjednu iz prethodnog razdoblja.",
+          "COMPARISON_NOTE": "Za današnji dan grafikon uspoređuje podatke samo do trenutačnog vremena.",
           "CONVERSATION_COUNT": "Broj razgovora",
           "RESOLUTION_RATE": "Postotak riješenih razgovora",
           "CURRENT_PERIOD": "Trenutačno razdoblje",
@@ -734,9 +743,10 @@
         "CSAT": {
           "TITLE": "Captainov CSAT",
           "AUTONOMOUS": "Razgovori koje je Captain riješio",
-          "AUTONOMOUS_HINT": "Prosječna ocjena kupaca za razgovore koje je Captain riješio bez pomoći vašeg tima.",
+          "AUTONOMOUS_HINT": "Prosječna ocjena razgovora koje je Captain samostalno riješio. Što je ocjena viša, to bolje.",
           "ASSISTED": "Razgovori uz Captainovu pomoć",
-          "ASSISTED_HINT": "Prosječna ocjena kupaca kada je Captain pomogao prije nego što je vaš tim riješio razgovor.",
+          "ASSISTED_HINT": "Prosječna ocjena razgovora u kojima je Captain pomogao prije nego što ih je vaš tim riješio. Što je ocjena viša, to bolje.",
+          "HINT_NOTE": "This score is the average of the customer satisfaction ratings for these conversations. The comparison uses ratings from the same period. It uses only conversations where no Captain assistant took part.",
           "VS_HUMANS": "{value} u odnosu na djelatnike"
         },
         "USAGE": {
@@ -1135,7 +1145,8 @@
           "ALLOW_CONVERSATION_FAQS": "Generate FAQs from resolved conversations",
           "ALLOW_MEMORIES": "Capture key details as memories from customer interactions.",
           "ALLOW_CITATIONS": "Include source citations in responses",
-          "ALLOW_CONTACT_ATTRIBUTES": "Allow access to contact information"
+          "ALLOW_CONTACT_ATTRIBUTES": "Allow access to contact information",
+          "ALLOW_DOCUMENT_AUTO_SYNC": "Auto-refresh web pages to keep FAQs up to date"
         },
         "AUDIENCE": {
           "EVERYONE": {

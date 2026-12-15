@@ -162,7 +162,12 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "Sélectionner une équipe",
       "EMAIL_INPUT_PLACEHOLDER": "Entrez votre adresse e-mail",
       "URL_INPUT_PLACEHOLDER": "Entrez l'URL",
-      "INSERT_CONTACT_EMAIL": "Use contact's email"
+      "INSERT_CONTACT_EMAIL": "Use contact's email",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_LABEL": "WhatsApp inbox",
+        "INBOX_PLACEHOLDER": "Sélectionner une boîte de réception",
+        "INBOX_HELP": "The template is sent only on conversations in this inbox, even after the 24-hour reply window closes."
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "Activer la règle d'automatisation",
@@ -190,7 +195,8 @@
       "VALUE_MUST_BE_BETWEEN_1_AND_998": "La valeur doit être comprise entre 1 et 998",
       "ACTION_PARAMETERS_REQUIRED": "Les paramètres d'action sont requis",
       "ATLEAST_ONE_CONDITION_REQUIRED": "Au moins une condition est requise",
-      "ATLEAST_ONE_ACTION_REQUIRED": "Au moins une action est requise"
+      "ATLEAST_ONE_ACTION_REQUIRED": "Au moins une action est requise",
+      "WHATSAPP_TEMPLATE_INCOMPLETE": "Select an inbox and a template, and fill in every template value"
     },
     "NONE_OPTION": "Aucun",
     "LAST_RESPONDING_AGENT": "Dernier agent de réponse",
@@ -218,6 +224,7 @@
       "SEND_ATTACHMENT": "Envoyer la pièce jointe",
       "SEND_MESSAGE": "Envoyer un message",
       "ADD_PRIVATE_NOTE": "Ajouter une note privée",
+      "SEND_WHATSAPP_TEMPLATE": "Send a WhatsApp Template",
       "CHANGE_PRIORITY": "Modifier la priorité",
       "ADD_SLA": "Ajouter SLA",
       "OPEN_CONVERSATION": "Ouvrir la conversation",

@@ -3,14 +3,33 @@
     "HEADER": "Risposte Predefinite",
     "LEARN_MORE": "Scopri di più sulle risposte predefinite",
     "DESCRIPTION": "Le Risposte Predefinite sono modelli di risposte preparate che ti aiutano a rispondere rapidamente alle conversazioni. Gli operatori possono digitare il carattere '/' seguito dallo shortcode per inserire una risposta predefinita durante una conversazione. ",
-    "COUNT": "{n} risposta predefinita | {n} risposte predefinite",
     "HEADER_BTN_TXT": "Aggiungi risposta predefinita",
     "LOADING": "Caricamento risposte predefinite...",
     "SEARCH_PLACEHOLDER": "Cerca Risposte Predefinite...",
     "NO_RESULTS": "Nessuna Risposta Predefinita trovata corrispondente alla tua ricerca",
     "SEARCH_404": "Non ci sono elementi che corrispondono a questa richiesta.",
+    "TABS": {
+      "PERSONAL": "My responses",
+      "SHARED": "Shared",
+      "ALL": "Tutte"
+    },
+    "VISIBILITY": {
+      "LABEL": "Who can use this response",
+      "PERSONAL": {
+        "LABEL": "Only me",
+        "DESCRIPTION": "Visible to you only. Other agents and admins won't see it.",
+        "BADGE": "Personal"
+      },
+      "SHARED": {
+        "LABEL": "Tutti",
+        "DESCRIPTION": "All agents in this account can use it.",
+        "BADGE": "Shared"
+      }
+    },
     "LIST": {
       "404": "Non ci sono risposte predefinite disponibili in questo account.",
+      "NO_PERSONAL": "You don't have any personal canned responses yet. Only you can see the ones you add.",
+      "NO_SHARED": "There are no shared canned responses in this account.",
       "TITLE": "Gestisci le risposte predefinite",
       "DESC": "Le risposte predefinite sono modelli di risposte preparate che possono essere utilizzate per rispondere rapidamente alle conversazioni.",
       "TABLE_HEADER": {
@@ -43,24 +62,45 @@
     },
     "EDIT": {
       "TITLE": "Modifica risposta predefinita",
-      "CANCEL_BUTTON_TEXT": "Annulla",
-      "FORM": {
-        "SHORT_CODE": {
-          "LABEL": "Short code",
-          "PLACEHOLDER": "Inserisci uno shortcode.",
-          "ERROR": "Short code richiesto."
-        },
-        "CONTENT": {
-          "LABEL": "Messaggio",
-          "PLACEHOLDER": "Scrivi il messaggio che vuoi salvare come modello da usare più tardi.",
-          "ERROR": "Messaggio richiesto."
-        },
-        "SUBMIT": "Invia"
-      },
       "BUTTON_TEXT": "Modifica",
       "API": {
         "SUCCESS_MESSAGE": "Risposta predefinita aggiornata correttamente.",
         "ERROR_MESSAGE": "Impossibile connettersi al server Woot, riprova più tardi"
+      }
+    },
+    "FILES": {
+      "LABEL": "Allegati",
+      "ADD": "Add file",
+      "REMOVE": "Remove file",
+      "UPLOADING": "Caricamento...",
+      "UPLOAD_ERROR": "Could not upload {fileName}. Please try again.",
+      "TYPE_NOT_SUPPORTED": "{fileName} is not a supported file type.",
+      "LIMIT": "A canned response can have up to {count} files.",
+      "NOTE": "Formatting, images and files are adapted to each channel when this response is inserted into a reply. Check the preview to see what customers receive."
+    },
+    "PREVIEW": {
+      "TITLE": "Customer preview",
+      "EMPTY": "Write a message to see what customers receive.",
+      "STATUS": {
+        "UNCHANGED": "Sent as written",
+        "ADJUSTED": "Adjusted for this channel",
+        "BLOCKED": "Some content can't be sent"
+      },
+      "SHOW_MORE": "Show {count} more",
+      "SHOW_LESS": "Mostra meno",
+      "CHANGES": {
+        "BOLD": "Bold is removed. The words stay.",
+        "ITALIC": "Italic is removed. The words stay.",
+        "CODE": "Code formatting is removed. The text stays.",
+        "STRIKETHROUGH": "Strikethrough is removed. The text stays.",
+        "QUOTE": "Quote formatting is removed. The text stays.",
+        "LINK": "Links are shown as text followed by the URL.",
+        "LIST": "Lists are sent as plain lines.",
+        "IMAGE_MOVED": "Images are moved out of the text and sent as separate messages after it.",
+        "IMAGE_ATTACHED": "Images are moved out of the text and sent as attachments.",
+        "IMAGE_BLOCKED": "Images this channel can't send are removed from the text.",
+        "FILE_SEPARATE": "Files are sent as separate messages after the text.",
+        "FILE_BLOCKED": "{fileName} can't be sent on this channel."
       }
     },
     "DELETE": {

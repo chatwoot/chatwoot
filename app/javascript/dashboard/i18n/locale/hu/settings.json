@@ -438,7 +438,7 @@
   },
   "DATA_IMPORTS": {
     "HEADER": "Adatok",
-    "DESCRIPTION": "Importálja ügyféladatait, és kezelje a kontaktok exportálását.",
+    "DESCRIPTION": "Importálja az ügyféladatokat, és kezelje a kontaktok és beszélgetések exportálását.",
     "LOADING": "Importálások és exportálások lekérése",
     "DEFAULT_IMPORT_NAME": "Intercom importálás",
     "DEFAULT_IMPORT_NAMES": {
@@ -584,7 +584,7 @@
   },
   "DATA_EXPORTS": {
     "INITIATOR": "{name} indította ekkor: {date}",
-    "TITLE": "Kontaktok exportálása",
+    "TITLE": "Adatok exportálása",
     "NEW": "Export contacts",
     "START": "Exportálás indítása",
     "EMPTY": "Még nincsenek exportálások",
@@ -592,31 +592,36 @@
     "FILTERED_CONTACTS": "A jelenlegi szűrőknek megfelelő kontaktok",
     "SCOPE": "Exportálandó kontaktok: {scope}",
     "DESCRIPTION": "Exportálja a kiválasztott kontaktokat CSV fájlba. Az adatokat az exportálás futásakor rögzíti.",
-    "PROCESSED": "{count} kontakt exportálva",
-    "ESTIMATE": "Becsült összesen: {count}. Ez a kontaktok frissítése közben változhat.",
-    "DOWNLOAD": "Kihagyási napló letöltése CSV formátumban",
-    "RERUN": "Újrafuttatás",
-    "STALLED": "Ez az exportálás már nem jelez előrehaladást. Új exportálás létrehozásához futtassa újra.",
-    "EXPIRED": "Ez a letöltés lejárt. Új fájl létrehozásához futtassa újra az exportálást.",
+    "DOWNLOAD": "Fájl letöltése",
+    "STALLED": "Az exportálás előrehaladásáról már nem érkezik adat. Az újraindításhoz próbálja újra.",
+    "EXPIRED": "A fájl lejárt. Friss adatok letöltéséhez indítson új exportálást.",
     "RETENTION": "Az exportált fájlok a befejezéstől számított 30 napig érhetők el.",
     "ERROR": "Nem sikerült betölteni vagy elindítani ezt az exportálást. Próbálja újra.",
     "LOAD_ERROR": "Nem sikerült betölteni ezt az exportálást. Próbálja újra.",
     "RETRY": "Újrapróbálás",
+    "SLOT_AVAILABLE": "Your export did not start because both slots were in use. A slot is now available. Please try again.",
+    "RETRY_UNAVAILABLE": "This export is no longer eligible for retry.",
     "LOAD_OLDER": "Régebbi exportálások betöltése",
     "LOAD_OLDER_ERROR": "Nem sikerült betölteni a régebbi exportálásokat. Próbálja újra.",
     "DOWNLOAD_ERROR": "Ez a fájl már nem érhető el. A jelenlegi állapot megtekintéséhez frissítse az oldalt.",
     "DRAFT_UNAVAILABLE": "Az exportálási kijelölés nem érhető el vagy lejárt. Térjen vissza a Kontaktokhoz, és válassza újra az Exportálás lehetőséget. Nem indult el exportálás.",
-    "EMPTY_DESCRIPTION": "Exportálja kontaktjait CSV fájlba. Az exportálási előzmények és a letöltések itt jelennek meg.",
+    "EMPTY_DESCRIPTION": "Az exportálás kérése után itt jelennek meg az exportált fájlok.",
     "NOTIFICATION": "E-mailben értesítjük, amikor elkészül a CSV. Itt is követheti a folyamatot, és letöltheti a fájlt.",
     "FILE_FORMAT": "CSV fájl (.csv)",
-    "SELECTION": "Kontaktok",
+    "SELECTION": "Selection",
     "PROGRESS": "Exportálás állapota",
     "FILE_READY": "Az exportálás elkészült",
-    "IN_PROGRESS": "A CSV előkészítése folyamatban. Az exportálás futása közben elhagyhatja ezt az oldalt.",
+    "IN_PROGRESS": "Az exportálás előkészítése folyamatban van. E-mailben értesítjük, amikor a fájl elkészült.",
     "TABLE": {
       "EXPORTED": "Exportálva",
       "COUNT": "{count} exportálás megjelenítése | {count} exportálás megjelenítése"
-    }
+    },
+    "EXPIRES": "Available until {date}.",
+    "CONTACT_COUNT": "{done} of {total} contacts",
+    "CONVERSATION_COUNT": "{done} of {total} conversations",
+    "CANCEL": "Mégse",
+    "MOVE_UP": "Move {column} up",
+    "MOVE_DOWN": "Move {column} down"
   },
   "CAPTAIN_SETTINGS": {
     "TITLE": "Captain Settings",
@@ -775,6 +780,9 @@
       "TITLE": "Előfizetés kezelése",
       "DESCRIPTION": "Korábbi számlák nézete, fizetési részletek szerkesztése, vagy az előfizetés törlése",
       "BUTTON_TXT": "Ugrás a számlázási felületre"
+    },
+    "HELP": {
+      "TITLE": "Dedicated Support"
     },
     "LEGAL_COMPLIANCE": {
       "TITLE": "Legal & Compliance",

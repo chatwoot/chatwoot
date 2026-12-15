@@ -203,7 +203,7 @@
             "PLACEHOLDER": "Select a template"
           },
           "EMPTY_STATE": "Válasszon bejövőt a jóváhagyott sablonok betöltéséhez",
-          "NO_TEMPLATES": "Ehhez a bejövőhöz nincs kampányban használható jóváhagyott sablon",
+          "NO_TEMPLATES": "Ebben a postaládában nincsenek jóváhagyott sablonok",
           "HEADER_LABEL": "Header",
           "INVALID_MEDIA_URL": "Adjon meg érvényes HTTP- vagy HTTPS-URL-t.",
           "HEADER_PLACEHOLDER": "{type} fejléc megadása",
