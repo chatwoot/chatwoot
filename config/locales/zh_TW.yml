@@ -210,6 +210,9 @@ zh_TW:
     messages:
       search:
         time_range_limit_exceeded: '搜尋範圍限制為最近 %{days} 天'
+      message_type:
+        unsupported: 'Invalid message_type "%{message_type}". Use one of: outgoing, incoming.'
+        incoming_api_inbox_only: 'message_type "incoming" is only allowed in API inboxes.'
     categories:
       locale:
         unique: 在該分類與入口網站中應為唯一
