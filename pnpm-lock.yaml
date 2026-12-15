@@ -94,7 +94,7 @@ importers:
         version: 2.17.0
       '@vitejs/plugin-vue':
         specifier: ^5.2.4
-        version: 5.2.4(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2))(vue@3.5.12(typescript@5.6.2))
+        version: 5.2.4(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))(vue@3.5.12(typescript@5.6.2))
       '@vue/compiler-sfc':
         specifier: ^3.5.8
         version: 3.5.8
@@ -171,8 +171,8 @@ importers:
         specifier: ^1.11.9
         version: 1.11.9
       markdown-it:
-        specifier: ^14.3.2
-        version: 14.3.2
+        specifier: ^14.3.3
+        version: 14.3.3
       markdown-it-link-attributes:
         specifier: ^4.0.1
         version: 4.0.1
@@ -257,7 +257,7 @@ importers:
     devDependencies:
       '@chatwoot/showcase':
         specifier: ^0.1.0
-        version: 0.1.0(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2))(vue@3.5.12(typescript@5.6.2))
+        version: 0.1.0(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))(vue@3.5.12(typescript@5.6.2))
       '@egoist/tailwindcss-icons':
         specifier: ^1.9.2
         version: 1.9.2(tailwindcss@3.4.19)
@@ -356,13 +356,13 @@ importers:
         version: 3.4.19
       vite:
         specifier: 6.4.2
-        version: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2)
+        version: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)
       vite-plugin-ruby:
         specifier: ^5.2.1
-        version: 5.2.1(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2))
+        version: 5.2.1(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))
       vitest:
         specifier: 4.1.12
-        version: 4.1.12(@types/node@22.7.0)(@vitest/coverage-v8@4.1.12)(jsdom@27.2.0)(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2))
+        version: 4.1.12(@types/node@22.7.0)(@vitest/coverage-v8@4.1.12)(jsdom@27.2.0)(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))
       vue-eslint-parser:
         specifier: ^10.5.1
         version: 10.5.1(eslint@8.57.0)
@@ -1575,6 +1575,11 @@ packages:
 
   acorn@8.19.0:
     resolution: {integrity: sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==}
+    engines: {node: '>=0.4.0'}
+    hasBin: true
+
+  acorn@8.19.2:
+    resolution: {integrity: sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA==}
     engines: {node: '>=0.4.0'}
     hasBin: true
 
@@ -3055,6 +3060,9 @@ packages:
   linkify-it@5.0.2:
     resolution: {integrity: sha512-ONTm2jCMAVZjgQa/Fy1kScXsuOoF5NPTsoFBdE1KVIZ2vAh/r9+Bqo+0jINCBYnavTPQZz38QzFTme79ENoN3Q==}
 
+  linkify-it@5.0.4:
+    resolution: {integrity: sha512-LQa75vMl41qm+x6IfNJ36KR9eQwd+aKPJXe7CD1o2OWJvcWdSgN82g6uIO9JA4Z0z6jn5OLe70tcWUP/5OaLlg==}
+
   lint-staged@16.2.7:
     resolution: {integrity: sha512-lDIj4RnYmK7/kXMya+qJsmkRFkGolciXjrsZ6PC25GdTfWOAWetR0ZbsNXRAj1EHHImRSalc+whZFg56F5DVow==}
     engines: {node: '>=20.17'}
@@ -3084,6 +3092,9 @@ packages:
 
   lodash@4.17.21:
     resolution: {integrity: sha512-v2kDEe57lecTulaDIuNTPy3Ry4gLGJ6Z1O3vE1krgXZNrsQ+LFTGHVxVjcXPs17LhbZVGedAJv8XZ1tvj5FvSg==}
+
+  lodash@4.18.1:
+    resolution: {integrity: sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q==}
 
   log-symbols@6.0.0:
     resolution: {integrity: sha512-i24m8rpwhmPIS4zscNzK6MSEhk0DUWa/8iYQWxhffV8jkI4Phvs3F+quL5xvS0gdQR0FyTCMMH33Y78dDTzzIw==}
@@ -3144,8 +3155,8 @@ packages:
   markdown-it-sup@2.0.0:
     resolution: {integrity: sha512-5VgmdKlkBd8sgXuoDoxMpiU+BiEt3I49GItBzzw7Mxq9CxvnhE/k09HFli09zgfFDRixDQDfDxi0mgBCXtaTvA==}
 
-  markdown-it@14.3.2:
-    resolution: {integrity: sha512-sHHjZ5fJKlgrG4qns2YwVcdNep35h5fERrfkD2YNsb9UFk0UIHarbiTaHKVMlPuWAoiilyK8Fv/jAm11slsY7Q==}
+  markdown-it@14.3.3:
+    resolution: {integrity: sha512-L//tDAkjTjJCU6pBUSBTgs3Kg4InVaZuUZog/b6V12UKhcDQ7S78877ibbCanRExwPuYP1CZD7Gd2dxSy1GXRg==}
     hasBin: true
 
   marked@18.4.1:
@@ -3979,6 +3990,10 @@ packages:
     resolution: {integrity: sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw==}
     engines: {node: '>=0.10.0'}
 
+  source-map-js@1.3.0:
+    resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
+    engines: {node: '>=6.0.0'}
+
   source-map-support@0.5.21:
     resolution: {integrity: sha512-uBHU3L3czsIyYXKX88fdrGovxdSCoTGDRZ6SYXtSRxLZUzHg5P/66Ht6uoUlHu9EZod+inXhKo3qQgwXUT/y1w==}
 
@@ -4628,6 +4643,11 @@ packages:
     engines: {node: '>= 14.6'}
     hasBin: true
 
+  yaml@2.9.1:
+    resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
+    engines: {node: '>= 14.6'}
+    hasBin: true
+
   yargs-parser@18.1.3:
     resolution: {integrity: sha512-o50j0JeToy/4K6OZcaQmW6lyXXKhq7csREXcDwk2omFPJEwUNOVtJKvmDr9EI1fAJZUyZcRF7kxGBWmRXudrCQ==}
     engines: {node: '>=6'}
@@ -4797,7 +4817,7 @@ snapshots:
   '@chatwoot/prosemirror-schema@1.4.10':
     dependencies:
       linkify-it: 5.0.2
-      markdown-it: 14.3.2
+      markdown-it: 14.3.3
       markdown-it-sup: 2.0.0
       prosemirror-commands: 1.7.1
       prosemirror-dropcursor: 1.8.1
@@ -4814,10 +4834,10 @@ snapshots:
       prosemirror-utils: 1.2.2(prosemirror-model@1.22.3)(prosemirror-state@1.4.3)
       prosemirror-view: 1.34.1
 
-  '@chatwoot/showcase@0.1.0(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2))(vue@3.5.12(typescript@5.6.2))':
+  '@chatwoot/showcase@0.1.0(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))(vue@3.5.12(typescript@5.6.2))':
     dependencies:
       marked: 18.4.1
-      vite: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2)
+      vite: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)
       vue: 3.5.12(typescript@5.6.2)
 
   '@chatwoot/utils@0.0.58':
@@ -5614,9 +5634,9 @@ snapshots:
       global: 4.4.0
       is-function: 1.0.2
 
-  '@vitejs/plugin-vue@5.2.4(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2))(vue@3.5.12(typescript@5.6.2))':
+  '@vitejs/plugin-vue@5.2.4(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))(vue@3.5.12(typescript@5.6.2))':
     dependencies:
-      vite: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2)
+      vite: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)
       vue: 3.5.12(typescript@5.6.2)
 
   '@vitest/coverage-v8@4.1.12(vitest@4.1.12)':
@@ -5631,7 +5651,7 @@ snapshots:
       obug: 2.1.1
       std-env: 4.3.0
       tinyrainbow: 3.2.1
-      vitest: 4.1.12(@types/node@22.7.0)(@vitest/coverage-v8@4.1.12)(jsdom@27.2.0)(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2))
+      vitest: 4.1.12(@types/node@22.7.0)(@vitest/coverage-v8@4.1.12)(jsdom@27.2.0)(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))
 
   '@vitest/expect@4.1.12':
     dependencies:
@@ -5642,13 +5662,13 @@ snapshots:
       chai: 6.3.0
       tinyrainbow: 3.2.1
 
-  '@vitest/mocker@4.1.12(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2))':
+  '@vitest/mocker@4.1.12(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2)
+      vite: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)
 
   '@vitest/pretty-format@4.1.12':
     dependencies:
@@ -5893,6 +5913,8 @@ snapshots:
   acorn@8.16.0: {}
 
   acorn@8.19.0: {}
+
+  acorn@8.19.2: {}
 
   activestorage@5.2.8:
     dependencies:
@@ -7426,7 +7448,7 @@ snapshots:
 
   jsonc-eslint-parser@2.4.0:
     dependencies:
-      acorn: 8.19.0
+      acorn: 8.19.2
       eslint-visitor-keys: 3.4.3
       espree: 9.6.1
       semver: 7.6.3
@@ -7506,6 +7528,10 @@ snapshots:
     dependencies:
       uc.micro: 2.1.0
 
+  linkify-it@5.0.4:
+    dependencies:
+      uc.micro: 2.1.0
+
   lint-staged@16.2.7:
     dependencies:
       commander: 14.0.2
@@ -7542,6 +7568,8 @@ snapshots:
   lodash.truncate@4.4.2: {}
 
   lodash@4.17.21: {}
+
+  lodash@4.18.1: {}
 
   log-symbols@6.0.0:
     dependencies:
@@ -7606,11 +7634,11 @@ snapshots:
 
   markdown-it-sup@2.0.0: {}
 
-  markdown-it@14.3.2:
+  markdown-it@14.3.3:
     dependencies:
       argparse: 2.0.1
       entities: 4.5.0
-      linkify-it: 5.0.2
+      linkify-it: 5.0.4
       mdurl: 2.1.0
       punycode.js: 2.3.1
       uc.micro: 2.1.0
@@ -8209,7 +8237,7 @@ snapshots:
 
   prosemirror-markdown@1.13.0:
     dependencies:
-      markdown-it: 14.3.2
+      markdown-it: 14.3.3
       prosemirror-model: 1.22.3
 
   prosemirror-menu@1.2.4:
@@ -8423,7 +8451,7 @@ snapshots:
     dependencies:
       chokidar: 4.0.3
       immutable: 4.3.9
-      source-map-js: 1.2.2
+      source-map-js: 1.3.0
     optional: true
 
   saxes@6.0.0:
@@ -8513,6 +8541,9 @@ snapshots:
   source-map-js@1.2.1: {}
 
   source-map-js@1.2.2: {}
+
+  source-map-js@1.3.0:
+    optional: true
 
   source-map-support@0.5.21:
     dependencies:
@@ -8697,7 +8728,7 @@ snapshots:
   terser@5.33.0:
     dependencies:
       '@jridgewell/source-map': 0.3.11
-      acorn: 8.19.0
+      acorn: 8.19.2
       commander: 2.20.3
       source-map-support: 0.5.21
     optional: true
@@ -8914,13 +8945,13 @@ snapshots:
     optionalDependencies:
       vue: 3.5.12(typescript@5.6.2)
 
-  vite-plugin-ruby@5.2.1(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2)):
+  vite-plugin-ruby@5.2.1(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)):
     dependencies:
       obug: 2.1.1
       tinyglobby: 0.2.16
-      vite: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2)
+      vite: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)
 
-  vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2):
+  vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1):
     dependencies:
       esbuild: 0.25.12
       fdir: 6.5.0(picomatch@4.0.4)
@@ -8935,12 +8966,12 @@ snapshots:
       lightningcss: 1.32.0
       sass: 1.79.3
       terser: 5.33.0
-      yaml: 2.8.2
+      yaml: 2.9.1
 
-  vitest@4.1.12(@types/node@22.7.0)(@vitest/coverage-v8@4.1.12)(jsdom@27.2.0)(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2)):
+  vitest@4.1.12(@types/node@22.7.0)(@vitest/coverage-v8@4.1.12)(jsdom@27.2.0)(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2))
+      '@vitest/mocker': 4.1.12(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -8957,7 +8988,7 @@ snapshots:
       tinyexec: 1.0.2
       tinyglobby: 0.2.16
       tinyrainbow: 3.2.1
-      vite: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2)
+      vite: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 22.7.0
@@ -9181,12 +9212,14 @@ snapshots:
   yaml-eslint-parser@1.2.3:
     dependencies:
       eslint-visitor-keys: 3.4.3
-      lodash: 4.17.21
-      yaml: 2.8.2
+      lodash: 4.18.1
+      yaml: 2.9.1
 
   yaml@2.5.1: {}
 
   yaml@2.8.2: {}
+
+  yaml@2.9.1: {}
 
   yargs-parser@18.1.3:
     dependencies:
