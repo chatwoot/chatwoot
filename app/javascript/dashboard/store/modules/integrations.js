@@ -48,10 +48,10 @@ export const actions = {
     }
   },
 
-  connectSlack: async ({ commit }, code) => {
+  connectSlack: async ({ commit }, authorization) => {
     commit(types.default.SET_INTEGRATIONS_UI_FLAG, { isCreatingSlack: true });
     try {
-      const response = await IntegrationsAPI.connectSlack(code);
+      const response = await IntegrationsAPI.connectSlack(authorization);
       commit(types.default.ADD_INTEGRATION, response.data);
     } catch (error) {
       throwErrorMessage(error);
