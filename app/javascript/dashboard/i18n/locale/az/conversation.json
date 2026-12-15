@@ -13,7 +13,21 @@
     "404": "Bağışlayın, söhbəti tapa bilmirik. Zəhmət olmasa, yenidən cəhd edin",
     "SWITCH_VIEW_LAYOUT": "Düzəni dəyişdirin",
     "DASHBOARD_APP_TAB_MESSAGES": "Mesajlar",
-    "UNVERIFIED_SESSION": "Bu istifadəçinin şəxsiyyəti təsdiqlənməyib",
+    "UNVERIFIED_VISITOR": {
+      "BADGE": "Unverified",
+      "TITLE": "Unverified visitor",
+      "DESCRIPTION": "Your website did not send a verified identity for this chat, so Chatwoot cannot confirm who this visitor is.",
+      "ADVICE": "Do not open links or log in from this chat. Confirm who the visitor is before you share account details."
+    },
+    "UNVERIFIED_LINK": {
+      "TITLE": "Open this link?",
+      "DESCRIPTION": "This link came from an unverified visitor. Check where it goes before you open it.",
+      "TEXT_MISMATCH": "The link text shows {shown}, but the link goes to {destination}.",
+      "CONFIRM": "Open {domain}",
+      "COPY": "Copy link",
+      "COPIED": "Link copied",
+      "DONT_ASK_AGAIN": "Don't ask again for {domain}"
+    },
     "NO_MESSAGE_1": "Uh oh! Görünür qutunuzda müştərilərdən mesaj yoxdur.",
     "NO_MESSAGE_2": " səhifənizə mesaj göndərmək üçün!",
     "NO_INBOX_1": "Hola! Görünür hələ heç bir poçt qutusu əlavə etməmisiniz.",

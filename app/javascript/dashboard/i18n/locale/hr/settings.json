@@ -438,7 +438,7 @@
   },
   "DATA_IMPORTS": {
     "HEADER": "Podaci",
-    "DESCRIPTION": "Uvezite podatke o kupcima i upravljajte izvozom kontakata.",
+    "DESCRIPTION": "Uvezite podatke o korisnicima i upravljajte izvozom kontakata i razgovora.",
     "LOADING": "Dohvaćanje uvoza i izvoza",
     "DEFAULT_IMPORT_NAME": "Uvoz iz Intercoma",
     "DEFAULT_IMPORT_NAMES": {
@@ -584,7 +584,7 @@
   },
   "DATA_EXPORTS": {
     "INITIATOR": "Pokrenuo/la {name} dana {date}",
-    "TITLE": "Izvoz kontakata",
+    "TITLE": "Izvoz podataka",
     "NEW": "Izvezi kontakte",
     "START": "Pokreni izvoz",
     "EMPTY": "Još nema izvoza",
@@ -592,31 +592,36 @@
     "FILTERED_CONTACTS": "Kontakti koji odgovaraju trenutačnim filtrima",
     "SCOPE": "Kontakti za izvoz: {scope}",
     "DESCRIPTION": "Izvezite odabrane kontakte u CSV. Podaci se preuzimaju u trenutku pokretanja izvoza.",
-    "PROCESSED": "Izvezeno kontakata: {count}",
-    "ESTIMATE": "Procijenjeni ukupni broj: {count}. Može se promijeniti tijekom ažuriranja kontakata.",
-    "DOWNLOAD": "Preuzmi CSV",
-    "RERUN": "Pokreni ponovno",
-    "STALLED": "Ovaj izvoz više ne prikazuje napredak. Pokrenite ga ponovno kako biste izradili novi izvoz.",
-    "EXPIRED": "Preuzimanje više nije dostupno. Ponovno pokrenite izvoz kako biste izradili novu datoteku.",
+    "DOWNLOAD": "Preuzmi datoteku",
+    "STALLED": "Ovaj izvoz više ne javlja napredak. Odaberite ponovni pokušaj za ponovno pokretanje izvoza.",
+    "EXPIRED": "Ova je datoteka istekla. Pokrenite novi izvoz kako biste preuzeli ažurne podatke.",
     "RETENTION": "Izvezene datoteke dostupne su 30 dana nakon završetka.",
     "ERROR": "Učitavanje ili pokretanje izvoza nije uspjelo. Pokušajte ponovno.",
     "LOAD_ERROR": "Učitavanje izvoza nije uspjelo. Pokušajte ponovno.",
     "RETRY": "Pokušaj ponovno",
+    "SLOT_AVAILABLE": "Your export did not start because both slots were in use. A slot is now available. Please try again.",
+    "RETRY_UNAVAILABLE": "This export is no longer eligible for retry.",
     "LOAD_OLDER": "Učitaj starije izvoze",
     "LOAD_OLDER_ERROR": "Učitavanje starijih izvoza nije uspjelo. Pokušajte ponovno.",
     "DOWNLOAD_ERROR": "Ova datoteka više nije dostupna. Osvježite stranicu za prikaz trenutačnog statusa.",
     "DRAFT_UNAVAILABLE": "Odabir za izvoz nije dostupan ili je istekao. Vratite se u Kontakte i ponovno odaberite Izvoz. Izvoz nije pokrenut.",
-    "EMPTY_DESCRIPTION": "Izvezite kontakte u CSV datoteku. Ovdje će se prikazati povijest izvoza i datoteke za preuzimanje.",
+    "EMPTY_DESCRIPTION": "Vaši izvozi pojavit će se ovdje nakon što zatražite izvoz.",
     "NOTIFICATION": "Poslat ćemo vam e-poruku kada CSV bude spreman. Ovdje možete pratiti napredak i preuzeti ga.",
     "FILE_FORMAT": "CSV datoteka (.csv)",
-    "SELECTION": "Kontakti",
+    "SELECTION": "Selection",
     "PROGRESS": "Napredak izvoza",
     "FILE_READY": "Vaš izvoz je spreman",
-    "IN_PROGRESS": "Priprema CSV datoteke. Možete napustiti ovu stranicu dok izvoz traje.",
+    "IN_PROGRESS": "Pripremamo vaš izvoz. Poslat ćemo vam e-poruku kada datoteka bude spremna.",
     "TABLE": {
       "EXPORTED": "Izvezeno",
       "COUNT": "Prikazan {count} izvoz | Prikazano {count} izvoza"
-    }
+    },
+    "EXPIRES": "Available until {date}.",
+    "CONTACT_COUNT": "{done} of {total} contacts",
+    "CONVERSATION_COUNT": "{done} of {total} conversations",
+    "CANCEL": "Odustani",
+    "MOVE_UP": "Move {column} up",
+    "MOVE_DOWN": "Move {column} down"
   },
   "CAPTAIN_SETTINGS": {
     "TITLE": "Captain Settings",
@@ -775,6 +780,9 @@
       "TITLE": "Upravljanje pretplatom",
       "DESCRIPTION": "View your previous invoices, edit your billing details, or cancel your subscription.",
       "BUTTON_TXT": "Go to the billing portal"
+    },
+    "HELP": {
+      "TITLE": "Dedicated Support"
     },
     "LEGAL_COMPLIANCE": {
       "TITLE": "Legal & Compliance",
