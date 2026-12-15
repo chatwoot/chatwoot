@@ -384,7 +384,7 @@
             "WABA_LABEL": "ID da conta do WhatsApp Business",
             "WABA_PLACEHOLDER": "Informe o ID da WABA",
             "PHONE_ID_LABEL": "ID do Número de Telefone",
-            "PHONE_ID_PLACEHOLDER": "Informe o ID do número de telefone",
+            "PHONE_ID_PLACEHOLDER": "Insira o ID do Número de Telefone",
             "TOKEN_LABEL": "Token de acesso permanente",
             "TOKEN_PLACEHOLDER": "Colar token de acesso",
             "APP_SECRET_LABEL": "Segredo do aplicativo",
