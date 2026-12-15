@@ -23,6 +23,19 @@ RSpec.describe 'Api::V1::Accounts::Integrations::Slacks' do
         allow(GlobalConfigService).to receive(:load).with('SLACK_CLIENT_SECRET', nil).and_return('slack-secret')
       end
 
+      it 'requests exactly the supported bot scopes and no user scopes' do
+        post "#{path}/auth", headers: headers, as: :json
+
+        expect(response).to have_http_status(:success)
+        uri = URI(response.parsed_body.fetch('url'))
+        query = URI.decode_www_form(uri.query).to_h
+        expect(query.fetch('scope').split(',')).to contain_exactly(
+          'channels:history', 'channels:join', 'channels:read', 'chat:write', 'chat:write.customize',
+          'files:read', 'files:write', 'groups:history', 'groups:read', 'users:read', 'users:read.email'
+        )
+        expect(query).not_to have_key('user_scope')
+      end
+
       it 'exchanges the code once using the state issued by the authorization endpoint' do
         with_modified_env FRONTEND_URL: 'https://local.example.com' do
           post "#{path}/auth", headers: headers, as: :json
