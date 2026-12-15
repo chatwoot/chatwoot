@@ -211,6 +211,9 @@ bn:
     messages:
       search:
         time_range_limit_exceeded: 'অনুসন্ধান শুধুমাত্র শেষ %{days} দিনের জন্য সীমাবদ্ধ'
+      message_type:
+        unsupported: 'Invalid message_type "%{message_type}". Use one of: outgoing, incoming.'
+        incoming_api_inbox_only: 'message_type "incoming" is only allowed in API inboxes.'
     categories:
       locale:
         unique: ক্যাটাগরি ও পোর্টালে অবশ্যই ইউনিক হতে হবে
