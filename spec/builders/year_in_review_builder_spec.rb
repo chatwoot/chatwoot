@@ -40,8 +40,10 @@ RSpec.describe YearInReviewBuilder, type: :model do
                        created_at: other_time)
 
       create(:reporting_event, account: account, user: user, name: 'conversation_resolved', value: 100, created_at: busiest_time)
-      create(:reporting_event, account: account, user: user, name: 'first_response', value: 30, created_at: busiest_time)
-      create(:reporting_event, account: account, user: user, name: 'first_response', value: 91, created_at: other_time)
+      create(:reporting_event, account: account, user: user, name: 'first_response', value: 300, value_in_business_hours: 30,
+                               created_at: busiest_time)
+      create(:reporting_event, account: account, user: user, name: 'first_response', value: 910, value_in_business_hours: 91,
+                               created_at: other_time)
 
       create(:csat_survey_response, account: account, conversation: email_conversation, assigned_agent: user, rating: 5, created_at: busiest_time)
       create(:csat_survey_response, account: account, conversation: email_conversation, assigned_agent: user, rating: 4, created_at: other_time)
@@ -65,7 +67,8 @@ RSpec.describe YearInReviewBuilder, type: :model do
       other_agent = create(:user, account: account)
       create(:conversation, account: account, assignee: user, created_at: Time.utc(year - 1, 12, 31, 12))
       create(:conversation, account: account, assignee: other_agent, created_at: busiest_time)
-      create(:reporting_event, account: account, user: user, name: 'first_response', value: 9999, created_at: Time.utc(year - 1, 6, 1))
+      create(:reporting_event, account: account, user: user, name: 'first_response', value: 9999, value_in_business_hours: 9999,
+                               created_at: Time.utc(year - 1, 6, 1))
       create(:message, account: account, conversation: email_conversation, sender: other_agent, message_type: :outgoing, private: true,
                        created_at: busiest_time)
 
