@@ -156,7 +156,8 @@ RSpec.describe 'Public Categories API', type: :request do
         portal.update!(config: portal.config.merge('layout' => layout))
         category = portal.categories.first
         create(:article, category: category, portal: portal, account_id: account.id, title: 'Own portal article')
-        foreign_article = create(:article, portal: create(:portal), title: 'Other portal article')
+        foreign_author = create(:user, name: 'Foreign Author')
+        foreign_article = create(:article, portal: create(:portal), author: foreign_author, title: 'Other portal article')
         foreign_article.update_column(:category_id, category.id) # rubocop:disable Rails/SkipsModelValidations
 
         get "/hc/#{portal.slug}/#{category.locale}/categories/#{category.slug}"
@@ -164,7 +165,21 @@ RSpec.describe 'Public Categories API', type: :request do
         expect(response).to have_http_status(:success)
         expect(response.body).to include('Own portal article')
         expect(response.body).not_to include('Other portal article')
+        expect(response.body).not_to include('Foreign Author')
       end
+    end
+
+    it "counts only this portal's articles in the categories JSON" do
+      category = portal.categories.first
+      create(:article, category: category, portal: portal, account_id: account.id)
+      foreign_article = create(:article, portal: create(:portal))
+      foreign_article.update_column(:category_id, category.id) # rubocop:disable Rails/SkipsModelValidations
+
+      get "/hc/#{portal.slug}/#{category.locale}/categories.json"
+
+      expect(response).to have_http_status(:success)
+      payload = response.parsed_body['payload'].find { |c| c['slug'] == category.slug }
+      expect(payload['meta']['articles_count']).to eq(1)
     end
 
     it 'does not show the authors line when the only author has been deleted' do
