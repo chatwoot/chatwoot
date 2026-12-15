@@ -28,7 +28,7 @@ class Enterprise::Billing::TrialService
 
   def self.subscription_params(account)
     {
-      items: [{ price: trial_price_id(account.billing_currency), quantity: TRIAL_QUANTITY }],
+      items: [{ price: Enterprise::Billing::PlanConfiguration.price_id_for(trial_plan, account.billing_currency), quantity: TRIAL_QUANTITY }],
       trial_end: TRIAL_DAYS.days.from_now.to_i,
       trial_settings: { end_behavior: { missing_payment_method: 'cancel' } }
     }
@@ -50,13 +50,6 @@ class Enterprise::Billing::TrialService
       set_up_now
     end
     Enterprise::CreateStripeCustomerJob.perform_later(account) if claimed
-  end
-
-  # The trial is billed in the currency the account picked, so unlike the free plan it never falls back to another currency's price.
-  def self.trial_price_id(currency)
-    code = Enterprise::Billing::Currencies.to_supported(currency)
-    Array(Enterprise::Billing::PlanConfiguration.price_ids_by_currency(trial_plan)[code]).first ||
-      raise(Enterprise::Billing::PlanConfiguration::UnknownPlan, "Trial plan #{TRIAL_PLAN_NAME} has no #{code} price")
   end
 
   # Stripe's hosted form saves the card as the customer's default payment method, which the customer.updated webhook syncs.
