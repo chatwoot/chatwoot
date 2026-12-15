@@ -151,21 +151,21 @@ RSpec.describe 'Public Categories API', type: :request do
       expect(response.body).not_to include("/hc/#{portal.slug}/es/categories/#{foreign_category.slug}")
     end
 
-    %w[classic documentation].each do |layout|
-      it "lists only this portal's articles in the #{layout} layout" do
+    [['classic', {}], ['documentation', {}], ['classic', { show_plain_layout: true }]].each do |layout, params|
+      it "lists only this portal's articles in the #{layout} layout#{' (plain embed)' if params.present?}" do
         portal.update!(config: portal.config.merge('layout' => layout))
         category = portal.categories.first
         create(:article, category: category, portal: portal, account_id: account.id, title: 'Own portal article')
-        foreign_author = create(:user, name: 'Foreign Author')
+        foreign_author = create(:user, name: 'ForeignAuthor', display_name: 'ForeignAuthor')
         foreign_article = create(:article, portal: create(:portal), author: foreign_author, title: 'Other portal article')
         foreign_article.update_column(:category_id, category.id) # rubocop:disable Rails/SkipsModelValidations
 
-        get "/hc/#{portal.slug}/#{category.locale}/categories/#{category.slug}"
+        get "/hc/#{portal.slug}/#{category.locale}/categories/#{category.slug}", params: params
 
         expect(response).to have_http_status(:success)
         expect(response.body).to include('Own portal article')
         expect(response.body).not_to include('Other portal article')
-        expect(response.body).not_to include('Foreign Author')
+        expect(response.body).not_to include('ForeignAuthor')
       end
     end
 

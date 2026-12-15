@@ -22,7 +22,7 @@ RSpec.describe Public::Api::V1::PortalsController, type: :request do
     %w[classic documentation].each do |layout|
       context "with articles from another portal linked to this portal's categories in the #{layout} layout" do
         let(:other_portal) { create(:portal) }
-        let(:foreign_author) { create(:user, name: 'Foreign Author') }
+        let(:foreign_author) { create(:user, name: 'ForeignAuthor', display_name: 'ForeignAuthor') }
 
         before { portal.update!(config: portal.config.merge('layout' => layout)) }
 
@@ -52,7 +52,7 @@ RSpec.describe Public::Api::V1::PortalsController, type: :request do
           expect(response).to have_http_status(:success)
           expect(response.body).to include('Shared category')
           expect(response.body).not_to include('Other portal article')
-          expect(response.body).not_to include('Foreign Author')
+          expect(response.body).not_to include('ForeignAuthor')
         end
       end
     end
