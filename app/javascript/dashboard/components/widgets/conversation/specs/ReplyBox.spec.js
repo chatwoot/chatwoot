@@ -7,6 +7,7 @@ import WhatsappTemplates from '../WhatsappTemplates/Modal.vue';
 import { emitter } from 'shared/helpers/mitt';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import { appendSignature } from 'dashboard/helper/editorHelper';
+import TasksAPI from 'dashboard/api/captain/tasks';
 
 const CHANNELS = [
   { name: 'WhatsApp Cloud', inbox: { channel_type: 'Channel::Whatsapp' } },
@@ -612,6 +613,86 @@ describe('ReplyBox', () => {
       const payload = wrapper.vm.getMessagePayload('Internal note');
 
       expect(payload.contentAttributes).toBeUndefined();
+      wrapper.unmount();
+    });
+  });
+
+  describe('draft written when the conversation opens', () => {
+    const DRAFT = {
+      content: 'Here is how to reset it.',
+      agentNote: '',
+      followUpContext: null,
+      customerMessageId: 5,
+    };
+    beforeEach(() => {
+      vi.spyOn(TasksAPI, 'dismissReplyDraft').mockResolvedValue({});
+    });
+
+    const pressTab = () =>
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Tab', code: 'Tab' })
+      );
+
+    it('shows the draft as the placeholder and puts it in the reply on Tab', async () => {
+      const { wrapper } = mountWith({ chat: REPLIABLE });
+      await flushPromises();
+      wrapper.vm.replyDraft.draft.value = { ...DRAFT };
+      wrapper.vm.isFocused = true;
+      await nextTick();
+      expect(wrapper.vm.messagePlaceHolder).toBe(DRAFT.content);
+
+      pressTab();
+      await nextTick();
+
+      expect(wrapper.vm.message).toBe(DRAFT.content);
+      expect(wrapper.vm.replyDraft.draft.value).toBeNull();
+      wrapper.unmount();
+    });
+
+    it('never replaces what the agent typed', async () => {
+      const { wrapper } = mountWith({ chat: REPLIABLE });
+      await flushPromises();
+      wrapper.vm.message = 'My own reply';
+      wrapper.vm.replyDraft.draft.value = { ...DRAFT };
+      wrapper.vm.isFocused = true;
+      await nextTick();
+
+      pressTab();
+      await nextTick();
+
+      expect(wrapper.vm.message).toBe('My own reply');
+      expect(wrapper.vm.replyDraft.draft.value).toEqual(DRAFT);
+      wrapper.unmount();
+    });
+
+    it('adds a draft accepted from the review panel after the typed text', async () => {
+      const { wrapper } = mountWith({ chat: REPLIABLE });
+      await flushPromises();
+      wrapper.vm.message = 'My own reply';
+      wrapper.vm.replyDraft.draft.value = { ...DRAFT };
+      await nextTick();
+
+      wrapper.vm.viewReplyDraft();
+      expect(wrapper.vm.replyDraft.draft.value).toEqual(DRAFT);
+      wrapper.vm.onSubmitCopilotReply();
+
+      expect(wrapper.vm.replyDraft.draft.value).toBeNull();
+      expect(TasksAPI.dismissReplyDraft).toHaveBeenCalledWith(1, 5);
+      expect(wrapper.vm.message).toBe(`My own reply\n${DRAFT.content}`);
+      wrapper.unmount();
+    });
+
+    it('hides the draft on a private note', async () => {
+      const { wrapper } = mountWith({ chat: REPLIABLE });
+      await flushPromises();
+      wrapper.vm.replyDraft.draft.value = { ...DRAFT };
+      wrapper
+        .findComponent({ name: 'ReplyTopPanel' })
+        .vm.$emit('setReplyMode', REPLY_EDITOR_MODES.NOTE);
+      await nextTick();
+
+      expect(wrapper.vm.visibleReplyDraft).toBeNull();
+      expect(wrapper.vm.messagePlaceHolder).not.toBe(DRAFT.content);
       wrapper.unmount();
     });
   });

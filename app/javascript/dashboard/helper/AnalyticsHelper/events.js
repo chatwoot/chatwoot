@@ -105,6 +105,11 @@ export const CAPTAIN_EVENTS = Object.freeze({
   REPLY_SUGGESTION_DISMISSED: 'Captain: Reply suggestion dismissed',
   REPLY_SUGGESTION_NOT_NEEDED: 'Captain: Reply suggestion not needed',
 
+  // Reply draft events (the draft Captain writes when a conversation is opened)
+  REPLY_DRAFT_SHOWN: 'Captain: Reply draft shown',
+  REPLY_DRAFT_APPLIED: 'Captain: Reply draft applied',
+  REPLY_DRAFT_DISMISSED: 'Captain: Reply draft dismissed',
+
   // Follow-up events
   FOLLOW_UP_SENT: 'Captain: Follow-up sent',
 

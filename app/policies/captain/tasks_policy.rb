@@ -11,6 +11,14 @@ class Captain::TasksPolicy < ApplicationPolicy
     true
   end
 
+  def reply_draft?
+    true
+  end
+
+  def dismiss_reply_draft?
+    true
+  end
+
   def follow_up?
     true
   end

@@ -10,6 +10,7 @@ import {
   CAPTAIN_ERROR_TYPES,
   CAPTAIN_GENERATION_FAILURE_REASONS,
 } from 'dashboard/composables/captain/constants';
+import { REPLY_DRAFT_ACTION } from 'dashboard/composables/captain/useReplyDraft';
 
 // Actions that map to REWRITE events (with operation attribute)
 const REWRITE_ACTIONS = [
@@ -28,11 +29,12 @@ const REWRITE_ACTIONS = [
 /**
  * Gets the event key suffix based on action type.
  * @param {string} action - The action type
- * @returns {string} The event key prefix (REWRITE, SUMMARIZE, or REPLY_SUGGESTION)
+ * @returns {string} The event key prefix (REWRITE, SUMMARIZE, REPLY_SUGGESTION, or REPLY_DRAFT)
  */
 function getEventPrefix(action) {
   if (action === 'summarize') return 'SUMMARIZE';
   if (action === 'reply_suggestion') return 'REPLY_SUGGESTION';
+  if (action === REPLY_DRAFT_ACTION) return 'REPLY_DRAFT';
   return 'REWRITE';
 }
 
@@ -115,7 +117,13 @@ export function useCopilotReply() {
    */
   function reset(trackDismiss = true) {
     // Track dismiss event if there was content and we're not accepting
-    if (trackDismiss && generatedContent.value && currentAction.value) {
+    const isViewedDraft = currentAction.value === REPLY_DRAFT_ACTION;
+    if (
+      trackDismiss &&
+      generatedContent.value &&
+      currentAction.value &&
+      !isViewedDraft
+    ) {
       const eventKey = `${getEventPrefix(currentAction.value)}_DISMISSED`;
       useTrack(
         CAPTAIN_EVENTS[eventKey],
@@ -157,6 +165,22 @@ export function useCopilotReply() {
     }
     isGenerating.value = false;
     isContentReady.value = Boolean(generatedContent.value);
+  }
+
+  /**
+   * Opens a draft Captain already wrote in the review panel, without asking for a new one.
+   * @param {Object} draft - The draft from useReplyDraft
+   */
+  function showDraft(draft) {
+    reset(false);
+    currentAction.value = REPLY_DRAFT_ACTION;
+    trackedConversationId.value = conversationId.value;
+    generatedContent.value = draft.content;
+    agentNote.value = draft.agentNote;
+    followUpContext.value = draft.followUpContext;
+    showEditor.value = true;
+    // The panel opens without the loading state, so no transition reports the content as ready.
+    isContentReady.value = true;
   }
 
   /**
@@ -406,6 +430,7 @@ export function useCopilotReply() {
     cancelGeneration,
     dismissNoReplyReason,
     toggleEditor,
+    showDraft,
     setContentReady,
     execute,
     sendFollowUp,

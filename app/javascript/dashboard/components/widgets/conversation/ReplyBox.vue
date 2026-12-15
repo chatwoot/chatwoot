@@ -20,6 +20,7 @@ import ReplyBottomPanel from 'dashboard/components/widgets/WootWriter/ReplyBotto
 import CopilotReplyBottomPanel from 'dashboard/components/widgets/WootWriter/CopilotReplyBottomPanel.vue';
 import ArticleSearchPopover from 'dashboard/routes/dashboard/helpcenter/components/ArticleSearch/SearchPopover.vue';
 import CopilotEditorSection from './CopilotEditorSection.vue';
+import ReplyDraftBar from './ReplyDraftBar.vue';
 import MessageSignatureMissingAlert from './MessageSignatureMissingAlert.vue';
 import ReplyBoxBanner from './ReplyBoxBanner.vue';
 import QuotedEmailPreview from './QuotedEmailPreview.vue';
@@ -56,6 +57,10 @@ import {
 } from 'dashboard/helper/editorHelper';
 import { adaptCannedResponse } from 'dashboard/helper/cannedResponseHelper';
 import { useCopilotReply } from 'dashboard/composables/useCopilotReply';
+import {
+  useReplyDraft,
+  REPLY_DRAFT_ACTION,
+} from 'dashboard/composables/captain/useReplyDraft';
 import { useMacroExecution } from 'dashboard/composables/useMacroExecution';
 import ConversationResolveAttributesModal from 'dashboard/components-next/ConversationWorkflow/ConversationResolveAttributesModal.vue';
 import { useKbd } from 'dashboard/composables/utils/useKbd';
@@ -92,6 +97,7 @@ export default {
     QuotedEmailPreview,
     CopilotEditorSection,
     CopilotReplyBottomPanel,
+    ReplyDraftBar,
     ConversationResolveAttributesModal,
   },
   mixins: [inboxMixin, fileUploadMixin],
@@ -108,6 +114,7 @@ export default {
 
     const messageEditor = useTemplateRef('messageEditor');
     const copilot = useCopilotReply();
+    const replyDraft = useReplyDraft();
     const macroExecution = useMacroExecution();
     const shortcutKey = useKbd(['$mod', '+', 'enter']);
 
@@ -131,6 +138,14 @@ export default {
           } else {
             copilot.reset();
           }
+        },
+        allowOnFocusedInput: true,
+      },
+      Tab: {
+        action: e => {
+          if (!proxy.canApplyReplyDraft || !proxy.isFocused) return;
+          e.preventDefault();
+          proxy.applyReplyDraft('tab');
         },
         allowOnFocusedInput: true,
       },
@@ -178,6 +193,7 @@ export default {
       fetchSignatureFlagFromUISettings,
       messageEditor,
       copilot,
+      replyDraft,
       shortcutKey,
       macroExecution,
     };
@@ -339,9 +355,28 @@ export default {
         }
         return this.$t('CONVERSATION.FOOTER.MESSAGING_RESTRICTED');
       }
+      if (this.visibleReplyDraft) return this.visibleReplyDraft.content;
       return this.isPrivate
         ? this.$t('CONVERSATION.FOOTER.PRIVATE_MSG_INPUT')
         : this.$t('CONVERSATION.FOOTER.MSG_INPUT');
+    },
+    visibleReplyDraft() {
+      if (
+        this.isOnPrivateNote ||
+        this.isEditorDisabled ||
+        this.showAudioRecorderEditor ||
+        this.copilot.isActive.value
+      ) {
+        return null;
+      }
+      return this.replyDraft.draft.value;
+    },
+    showReplyDraftAsPlaceholder() {
+      return !!this.visibleReplyDraft && !this.message;
+    },
+    // A signature alone is not something the agent typed, so the draft can still go in.
+    canApplyReplyDraft() {
+      return !!this.visibleReplyDraft && !this.hasMeaningfulEditorContent;
     },
     isMessageLengthReachingThreshold() {
       return this.message.length > this.maxLength - 50;
@@ -623,6 +658,12 @@ export default {
         this.resetRecorderAndClearAttachments();
         this.isQuoteRemoved = false;
       }
+    },
+    visibleReplyDraft(draft) {
+      if (!draft) return;
+      this.replyDraft.trackShown(
+        this.showReplyDraftAsPlaceholder ? 'placeholder' : 'bar'
+      );
     },
     message() {
       // Autosave the current message draft.
@@ -1420,12 +1461,40 @@ export default {
       this.$emit('toggleEditorSize');
       this.$nextTick(() => this.messageEditor?.focusEditorInputField());
     },
+    applyReplyDraft(method) {
+      const content = this.replyDraft.apply(method);
+      this.message = this.toggleSignatureForDraft(content);
+      this.setCopilotAcceptedMessage(content, REPLY_DRAFT_ACTION);
+      this.$nextTick(() => this.messageEditor?.focusEditorInputField());
+    },
+    viewReplyDraft() {
+      const draft = this.replyDraft.draft.value;
+      this.viewedReplyDraftMessageId = draft.customerMessageId;
+      this.copilot.showDraft(draft);
+    },
     onSubmitCopilotReply() {
       const acceptedMessage = this.copilot.accept();
-      this.message = acceptedMessage;
-      this.setCopilotAcceptedMessage(
-        acceptedMessage,
-        this.copilot.acceptedAction.value
+      const acceptedAction = this.copilot.acceptedAction.value;
+      if (acceptedAction === REPLY_DRAFT_ACTION) {
+        this.replyDraft.markHandled(this.viewedReplyDraftMessageId);
+        this.message = this.appendToReply(acceptedMessage);
+      } else {
+        this.message = acceptedMessage;
+      }
+      this.setCopilotAcceptedMessage(acceptedMessage, acceptedAction);
+    },
+    appendToReply(content) {
+      const channelType = getEffectiveChannelType(
+        this.channelType,
+        this.inbox?.medium || ''
+      );
+      const body = removeSignature(
+        this.message,
+        this.messageSignature,
+        channelType
+      );
+      return this.toggleSignatureForDraft(
+        body.trim() ? `${body.trimEnd()}\n${content}` : content
       );
     },
     onInsertWhileCopilotActive(content) {
@@ -1440,14 +1509,7 @@ export default {
         this.isPrivate ? 'Context::PrivateNote' : channelType,
         false
       );
-      const body = removeSignature(
-        this.message,
-        this.messageSignature,
-        channelType
-      );
-      this.message = this.toggleSignatureForDraft(
-        body.trim() ? `${body.trimEnd()}\n${insert}` : insert
-      );
+      this.message = this.appendToReply(insert);
     },
   },
 };
@@ -1576,6 +1638,10 @@ export default {
           :conversation-id="conversationId"
           :editor-id="editorStateId"
           class="input popover-prosemirror-menu resizable-editor-split"
+          :class="{
+            '[&_p.empty-node:first-child]:before:!static [&_p.empty-node:first-child]:before:whitespace-pre-wrap [&_p.empty-node:first-child]:before:!text-n-slate-10':
+              showReplyDraftAsPlaceholder,
+          }"
           :is-private="isOnPrivateNote"
           :placeholder="messagePlaceHolder"
           :update-selection-with="updateEditorSelectionWith"
@@ -1612,6 +1678,15 @@ export default {
             />
           </template>
         </WootMessageEditor>
+        <ReplyDraftBar
+          v-if="visibleReplyDraft"
+          :draft="visibleReplyDraft.content"
+          :is-placeholder="showReplyDraftAsPlaceholder"
+          :can-apply="canApplyReplyDraft"
+          @use="applyReplyDraft('click')"
+          @view="viewReplyDraft"
+          @dismiss="replyDraft.dismiss"
+        />
 
         <div
           v-if="hasAttachments && isDefaultEditorMode"

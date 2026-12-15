@@ -36,6 +36,24 @@ class Api::V1::Accounts::Captain::TasksController < Api::V1::Accounts::BaseContr
     render_result(result)
   end
 
+  def reply_draft
+    return render json: { message: nil } unless Current.account.feature_enabled?(Captain::ReplySuggestionService::AGENT_REPLY_FEATURE)
+
+    store = Captain::ReplyDraftStore.new(conversation: @conversation, user: Current.user)
+    customer_message = store.waiting_customer_message
+    return render json: { message: nil } if customer_message.blank?
+
+    request_id = SecureRandom.uuid
+    enqueue_reply_suggestion_job(request_id, customer_message.id) if store.start(customer_message.id, request_id)
+    render_reply_draft(store.read(customer_message.id))
+  end
+
+  def dismiss_reply_draft
+    customer_message = @conversation.messages.incoming.find(params[:customer_message_id])
+    Captain::ReplyDraftStore.new(conversation: @conversation, user: Current.user).mark_handled(customer_message.id)
+    head :ok
+  end
+
   def follow_up
     result = Captain::FollowUpService.new(
       account: Current.account,
@@ -64,13 +82,29 @@ class Api::V1::Accounts::Captain::TasksController < Api::V1::Accounts::BaseContr
 
   def enqueue_reply_suggestion
     request_id = SecureRandom.uuid
+    enqueue_reply_suggestion_job(request_id, nil)
+    render json: { request_id: request_id }, status: :accepted
+  end
+
+  def enqueue_reply_suggestion_job(request_id, draft_customer_message_id)
     Captain::ReplySuggestionJob.perform_later(
       account: Current.account,
       user: Current.user,
       conversation_display_id: @conversation.display_id,
-      request_id: request_id
+      request_id: request_id,
+      draft_customer_message_id: draft_customer_message_id
     )
-    render json: { request_id: request_id }, status: :accepted
+  end
+
+  def render_reply_draft(record)
+    case record&.dig(:status)
+    when Captain::ReplyDraftStore::PENDING
+      render json: { request_id: record[:request_id] }, status: :accepted
+    when Captain::ReplyDraftStore::READY
+      render_result(record[:draft])
+    else
+      render json: { message: nil }
+    end
   end
 
   def render_result(result)
