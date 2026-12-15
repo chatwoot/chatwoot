@@ -210,6 +210,9 @@ ko:
     messages:
       search:
         time_range_limit_exceeded: '검색은 최근 %{days}일로 제한됩니다'
+      message_type:
+        unsupported: 'Invalid message_type "%{message_type}". Use one of: outgoing, incoming.'
+        incoming_api_inbox_only: 'message_type "incoming" is only allowed in API inboxes.'
     categories:
       locale:
         unique: 카테고리와 포털에서 고유해야 합니다
