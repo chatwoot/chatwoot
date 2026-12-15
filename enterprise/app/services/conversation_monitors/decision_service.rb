@@ -49,7 +49,8 @@ class ConversationMonitors::DecisionService
   end
 
   def request_decision(body)
-    Captain::JevClient.new(account_id: @account_id, conversation_id: @conversation_id, feature: 'conversation_monitors')
+    Captain::JevClient.new(account_id: @account_id, conversation_id: @conversation_id, feature: 'conversation_monitors',
+                           trace_sample_percent: ConversationMonitors::Configuration::TRACE_SAMPLE_PERCENT)
                       .call(body: body) { |response| validate_response!(response) }
   end
 
