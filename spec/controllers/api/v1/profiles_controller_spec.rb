@@ -278,6 +278,19 @@ RSpec.describe 'Profile API', type: :request do
         json_response = response.parsed_body
         expect(json_response['ui_settings']['is_contact_sidebar_open']).to be(false)
       end
+
+      it 'keeps ui settings the request does not mention, such as a pre-built year in review' do
+        review_key = "year_in_review_#{account.id}_2026"
+        agent.update!(ui_settings: { 'is_contact_sidebar_open' => true, review_key => { 'total_conversations' => 3 } })
+
+        put '/api/v1/profile',
+            params: { profile: { ui_settings: { is_contact_sidebar_open: false } } },
+            headers: agent.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(agent.reload.ui_settings).to eq('is_contact_sidebar_open' => false, review_key => { 'total_conversations' => 3 })
+      end
     end
 
     context 'when an authenticated user updates email' do
