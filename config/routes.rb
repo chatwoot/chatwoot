@@ -477,6 +477,7 @@ Rails.application.routes.draw do
             resource :slack, only: [:create, :update, :destroy], controller: 'slack' do
               member do
                 get :list_all_channels
+                post :auth
               end
             end
             resource :dyte, controller: 'dyte', only: [] do
