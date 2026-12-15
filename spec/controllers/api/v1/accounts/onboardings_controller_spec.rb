@@ -126,14 +126,17 @@ RSpec.describe 'Onboarding API', type: :request do
     end
 
     context 'when finalizing inbox_setup' do
-      before { account.update!(custom_attributes: { 'onboarding_step' => 'inbox_setup' }) }
+      before do
+        account.update!(custom_attributes: { 'onboarding_step' => 'inbox_setup' })
+        allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+      end
 
-      it 'clears onboarding_step' do
+      it 'advances to the optional questions' do
         patch "/api/v1/accounts/#{account.id}/onboarding",
               params: { onboarding_step: 'inbox_setup' },
               headers: admin.create_new_auth_token, as: :json
 
-        expect(account.reload.custom_attributes).not_to have_key('onboarding_step')
+        expect(account.reload.custom_attributes['onboarding_step']).to eq('questions')
       end
 
       it 'does not create another web widget inbox' do
@@ -151,7 +154,73 @@ RSpec.describe 'Onboarding API', type: :request do
                 headers: admin.create_new_auth_token, as: :json
         end
 
-        expect(account.reload.custom_attributes).not_to have_key('onboarding_step')
+        expect(account.reload.custom_attributes['onboarding_step']).to eq('questions')
+      end
+    end
+
+    context 'when finalizing questions' do
+      let(:answers) { { onboarding_conversation_management: 'another_platform', onboarding_goal: 'automate_with_ai' } }
+
+      before do
+        account.update!(custom_attributes: { 'onboarding_step' => 'questions', 'company_size' => '11-50' })
+        allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+      end
+
+      it 'persists both answers alongside the signup attributes and completes onboarding' do
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: answers.merge(onboarding_step: 'questions'), headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(account.reload.custom_attributes).to eq(answers.stringify_keys.merge('company_size' => '11-50'))
+      end
+
+      it 'allows either question to be omitted' do
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: { onboarding_step: 'questions', onboarding_goal: 'respond_faster' }, headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(account.reload.custom_attributes).to eq('company_size' => '11-50', 'onboarding_goal' => 'respond_faster')
+      end
+
+      it 'allows skipping without storing answers' do
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: { onboarding_step: 'questions' }, headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(account.reload.custom_attributes).to eq('company_size' => '11-50')
+      end
+
+      it 'rejects invalid answers without completing onboarding' do
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: { onboarding_step: 'questions', onboarding_goal: 'unsupported' }, headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(account.reload.custom_attributes).to eq('company_size' => '11-50', 'onboarding_step' => 'questions')
+      end
+
+      it 'does not let a replay overwrite the saved answers' do
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: answers.merge(onboarding_step: 'questions'), headers: admin.create_new_auth_token, as: :json
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: { onboarding_step: 'questions', onboarding_goal: 'other' }, headers: admin.create_new_auth_token, as: :json
+
+        expect(account.reload.custom_attributes['onboarding_goal']).to eq('automate_with_ai')
+      end
+
+      it 'does not accept answers before channel setup has completed' do
+        account.update!(custom_attributes: { 'onboarding_step' => 'inbox_setup' })
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: answers.merge(onboarding_step: 'questions'), headers: admin.create_new_auth_token, as: :json
+
+        expect(account.reload.custom_attributes).to eq('onboarding_step' => 'inbox_setup')
+      end
+
+      it 'does not save answers on self-hosted installations' do
+        allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(false)
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: answers.merge(onboarding_step: 'questions'), headers: admin.create_new_auth_token, as: :json
+
+        expect(account.reload.custom_attributes).to eq('company_size' => '11-50', 'onboarding_step' => 'questions')
       end
     end
 

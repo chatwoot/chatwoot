@@ -16,6 +16,7 @@ import NoAccounts from './noAccounts/Index.vue';
 import ShopifySelectAccount from './shopify/SelectAccount.vue';
 import OnboardingAccountDetails from './onboarding/Index.vue';
 import OnboardingInboxSetup from './onboarding/InboxSetup.vue';
+import OnboardingQuestions from './onboarding/Questions.vue';
 
 export default {
   routes: [
@@ -56,6 +57,14 @@ export default {
         permissions: ['administrator', 'agent', 'custom_role'],
       },
       component: OnboardingInboxSetup,
+    },
+    {
+      path: frontendURL('accounts/:accountId/onboarding/questions'),
+      name: 'onboarding_questions',
+      meta: {
+        permissions: ['administrator', 'agent', 'custom_role'],
+      },
+      component: OnboardingQuestions,
     },
     {
       path: frontendURL('accounts/:accountId/suspended'),

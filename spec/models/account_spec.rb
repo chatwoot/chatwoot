@@ -41,6 +41,40 @@ RSpec.describe Account do
     end
   end
 
+  describe 'onboarding answers' do
+    let(:account) { build(:account) }
+
+    it 'allows both answers to be omitted or null' do
+      expect(account).to be_valid
+      account.custom_attributes['onboarding_conversation_management'] = nil
+      account.custom_attributes['onboarding_goal'] = nil
+      expect(account).to be_valid
+    end
+
+    it 'accepts every supported conversation management option' do
+      %w[another_platform direct_channels multiple_tools internal_solution first_setup other].each do |answer|
+        account.custom_attributes['onboarding_conversation_management'] = answer
+        expect(account).to be_valid
+      end
+    end
+
+    it 'accepts every supported goal' do
+      %w[consolidate respond_faster no_missed_messages automate_with_ai scale_team reduce_costs other].each do |answer|
+        account.custom_attributes['onboarding_goal'] = answer
+        expect(account).to be_valid
+      end
+    end
+
+    it 'rejects empty, unknown, and non-string answers from ordinary account writes' do
+      ['', 'unsupported', false, 0, [], {}].each do |answer|
+        account.custom_attributes['onboarding_conversation_management'] = answer
+        account.custom_attributes['onboarding_goal'] = answer
+        expect(account).not_to be_valid
+        expect(account.errors.attribute_names).to include(:onboarding_conversation_management, :onboarding_goal)
+      end
+    end
+  end
+
   describe 'usage_limits' do
     let(:account) { create(:account) }
 

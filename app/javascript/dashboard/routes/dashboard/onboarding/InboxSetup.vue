@@ -77,13 +77,14 @@ const completeOnboarding = async event => {
 
   isSubmitting.value = true;
   try {
-    // Declare the step we're completing so the controller only clears it when
-    // the stored step still matches (idempotent). setUser then refreshes the
-    // auth store so the router guard sees the cleared step and lets us in.
     await finishOnboarding({ onboarding_step: 'inbox_setup' });
     useTrack(event);
     await store.dispatch('setUser');
-    router.push({ name: 'home', params: { accountId: accountId.value } });
+    const nextStep = currentAccount.value?.custom_attributes?.onboarding_step;
+    router.push({
+      name: nextStep === 'questions' ? 'onboarding_questions' : 'home',
+      params: { accountId: accountId.value },
+    });
   } catch {
     useAlert(t('ONBOARDING_INBOX_SETUP.ERROR'));
   } finally {

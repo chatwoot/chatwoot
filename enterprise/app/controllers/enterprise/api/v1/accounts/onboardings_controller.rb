@@ -12,7 +12,7 @@ module Enterprise::Api::V1::Accounts::OnboardingsController
   end
 
   def complete_inbox_setup
-    # Drop the onboarding-only generation pointer; the OSS method's save! persists both deletions.
+    # Drop the onboarding-only generation pointer when leaving channel setup.
     @account.custom_attributes.delete('help_center_generation_id')
     super
   end

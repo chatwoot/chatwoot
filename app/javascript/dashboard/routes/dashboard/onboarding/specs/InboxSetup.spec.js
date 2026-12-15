@@ -4,6 +4,11 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 import InboxSetup from '../InboxSetup.vue';
 import instagramClient from 'dashboard/api/channel/instagramClient';
 
+const mocks = vi.hoisted(() => ({
+  account: { custom_attributes: {} },
+  finishOnboarding: vi.fn(),
+}));
+
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: key => key }) }));
 vi.mock('dashboard/composables', () => ({
   useAlert: vi.fn(),
@@ -16,8 +21,8 @@ vi.mock('dashboard/composables/store', () => ({
 vi.mock('dashboard/composables/useAccount', () => ({
   useAccount: () => ({
     accountId: ref(1),
-    currentAccount: ref({}),
-    finishOnboarding: vi.fn(),
+    currentAccount: ref(mocks.account),
+    finishOnboarding: mocks.finishOnboarding,
     isMetaInboxCreationDisabled: ref(false),
   }),
 }));
@@ -48,13 +53,23 @@ const accounts = [
   { id: 'ig2', username: 'second' },
 ];
 
-const mountOnboarding = async () => {
+const mountOnboarding = async (showActions = false) => {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
       {
         path: '/app/accounts/:accountId/onboarding/inbox-setup',
         component: InboxSetup,
+      },
+      {
+        path: '/app/accounts/:accountId/onboarding/questions',
+        name: 'onboarding_questions',
+        component: { template: '<div />' },
+      },
+      {
+        path: '/app/accounts/:accountId/dashboard',
+        name: 'home',
+        component: { template: '<div />' },
       },
     ],
   });
@@ -66,7 +81,12 @@ const mountOnboarding = async () => {
     global: {
       plugins: [router],
       stubs: {
-        OnboardingLayout: { template: '<div><slot /></div>' },
+        OnboardingLayout: showActions
+          ? {
+              template:
+                '<div><button @click="$emit(\'continue\')">Continue</button><button @click="$emit(\'skip\')">Skip</button><slot /></div>',
+            }
+          : { template: '<div><slot /></div>' },
         OnboardingSection: { template: '<section><slot /></section>' },
         WebWidgetCreationStatus: true,
         HelpCenterCreationStatus: true,
@@ -142,4 +162,29 @@ describe('Instagram connections during onboarding', () => {
     expect(wrapper.find('[role="alert"]').exists()).toBe(false);
     expect(instagramClient.connectAccount).not.toHaveBeenCalled();
   });
+});
+
+describe('Completing channel setup', () => {
+  it.each(['Continue', 'Skip'])(
+    'opens the questions after %s',
+    async action => {
+      instagramClient.fetchAccounts.mockResolvedValue({
+        data: { accounts: [] },
+      });
+      mocks.finishOnboarding.mockImplementation(async () => {
+        mocks.account.custom_attributes.onboarding_step = 'questions';
+      });
+      const { wrapper, router } = await mountOnboarding(true);
+      await wrapper
+        .findAll('button')
+        .find(button => button.text() === action)
+        .trigger('click');
+      await flushPromises();
+
+      expect(mocks.finishOnboarding).toHaveBeenCalledWith({
+        onboarding_step: 'inbox_setup',
+      });
+      expect(router.currentRoute.value.name).toBe('onboarding_questions');
+    }
+  );
 });

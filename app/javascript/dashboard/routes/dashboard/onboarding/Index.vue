@@ -33,7 +33,10 @@ const { accountId, currentAccount, finishOnboarding } = useAccount();
 
 // Where each onboarding cursor routes. The backend owns which steps run where;
 // the frontend just follows the cursor it advanced us to (no deployment checks).
-const STEP_ROUTES = { inbox_setup: 'onboarding_inbox_setup' };
+const STEP_ROUTES = {
+  inbox_setup: 'onboarding_inbox_setup',
+  questions: 'onboarding_questions',
+};
 const { enabledLanguages } = useConfig();
 const currentUser = useMapGetter('getCurrentUser');
 
