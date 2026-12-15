@@ -148,6 +148,18 @@ export function useCopilotReply() {
   }
 
   /**
+   * Aborts an in-flight generation without clearing an existing finished draft.
+   */
+  function cancelGeneration() {
+    if (abortController.value) {
+      abortController.value.abort();
+      abortController.value = null;
+    }
+    isGenerating.value = false;
+    isContentReady.value = Boolean(generatedContent.value);
+  }
+
+  /**
    * Toggles the copilot editor visibility.
    */
   function toggleEditor() {
@@ -391,6 +403,7 @@ export function useCopilotReply() {
     editorTransitionKey,
 
     reset,
+    cancelGeneration,
     dismissNoReplyReason,
     toggleEditor,
     setContentReady,

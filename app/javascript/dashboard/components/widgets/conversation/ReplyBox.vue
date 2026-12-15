@@ -115,7 +115,23 @@ export default {
     const { proxy } = getCurrentInstance();
     useKeyboardEvents({
       Escape: {
-        action: () => proxy.hideEmojiPicker(),
+        action: e => {
+          if (proxy.showEmojiPicker) {
+            proxy.hideEmojiPicker();
+            return;
+          }
+          if (e?.defaultPrevented || !copilot.isGenerating.value) return;
+          if (
+            document.querySelector('.modal-mask, [role="dialog"], dialog[open]')
+          ) {
+            return;
+          }
+          if (copilot.generatedContent.value) {
+            copilot.cancelGeneration();
+          } else {
+            copilot.reset();
+          }
+        },
         allowOnFocusedInput: true,
       },
       Enter: {
@@ -1633,7 +1649,7 @@ export default {
         key="copilot-bottom-panel"
         :is-generating-content="copilot.isButtonDisabled.value"
         @submit="onSubmitCopilotReply"
-        @cancel="copilot.reset"
+        @cancel="() => copilot.reset()"
       />
       <ReplyBottomPanel
         v-else
