@@ -33,7 +33,7 @@ RSpec.describe Captain::ReplySuggestionService do
 
   describe '#perform' do
     it 'routes through the editor feature' do
-      expect(Llm::FeatureRouter).to receive(:resolve).with(feature: 'editor', account: account).and_call_original
+      expect(Llm::FeatureRouter).to receive(:resolve).with(hash_including(feature: 'editor', account: account)).and_call_original
 
       service.perform
     end

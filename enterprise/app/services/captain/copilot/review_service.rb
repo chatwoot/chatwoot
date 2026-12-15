@@ -47,11 +47,11 @@ class Captain::Copilot::ReviewService < Llm::BaseAiService
   end
 
   def build_chat
-    options = Captain::ResponsesConfig.options(model: @model, temperature: @temperature, feature: @llm_feature)
+    options = Captain::ResponsesConfig.options(model: @model, temperature: @temperature, feature: @llm_feature, account: @llm_account)
     # ChatGenerationRecorder reads the protocol to record model, tokens and cost on the generation.
     @llm_protocol = options[:protocol]
     llm = chat(model: @model, **options).with_instructions(Captain::PromptRenderer.render('copilot_review'))
-                                        .with_schema(Captain::Copilot::ReviewResponseSchema)
+                                        .with_schema(Llm::Models.response_schema(@model, Captain::Copilot::ReviewResponseSchema))
     llm.after_message do |message|
       record_llm_generation(llm, message)
       # The credit is charged once for the turn's answer, not for each conversation reviewed.

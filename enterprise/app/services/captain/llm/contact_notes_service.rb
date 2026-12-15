@@ -21,7 +21,7 @@ class Captain::Llm::ContactNotesService < Llm::BaseAiService
 
   def generate_notes
     response = instrument_llm_call(instrumentation_params) do
-      json_chat
+      json_chat(schema: Captain::Llm::ContactNotesSchema)
         .with_instructions(system_prompt)
         .ask(@content)
     end

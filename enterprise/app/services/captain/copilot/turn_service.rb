@@ -36,7 +36,7 @@ class Captain::Copilot::TurnService < Llm::BaseAiService
 
   def generate_response
     llm = build_chat.with_tool_options(calls: :one, concurrency: false)
-    protocol = Captain::ResponsesConfig.options(model: @model, temperature: temperature, feature: @llm_feature)[:protocol]
+    protocol = Captain::ResponsesConfig.options(model: @model, temperature: temperature, feature: @llm_feature, account: @llm_account)[:protocol]
     @transcript = Captain::Copilot::TurnTranscript.new(@run, llm, protocol: protocol)
     @transcript.load
     @transcript.save(@token)

@@ -1,6 +1,29 @@
+# A provider's settings are the credentials saved for it: RubyLLM option names, and openai_endpoint for a custom OpenAI
+# endpoint. Llm::Config::OWN_CONFIGS lists the ones with an installation config of their own; the rest are saved in
+# CAPTAIN_LLM_PROVIDER_SETTINGS. Any registry model from these providers that takes images, calls tools, and returns
+# structured output can be set as a feature default.
 providers:
   openai:
     display_name: 'OpenAI'
+    settings: [openai_api_key, openai_endpoint]
+  anthropic:
+    display_name: 'Anthropic'
+    settings: [anthropic_api_key]
+  gemini:
+    display_name: 'Google Gemini'
+    settings: [gemini_api_key]
+  bedrock:
+    display_name: 'Amazon Bedrock'
+    settings: [bedrock_api_key, bedrock_secret_key, bedrock_region]
+  openrouter:
+    display_name: 'OpenRouter'
+    settings: [openrouter_api_key]
+  xai:
+    display_name: 'xAI'
+    settings: [xai_api_key]
+  mistral:
+    display_name: 'Mistral'
+    settings: [mistral_api_key]
 
 models:
   gpt-5.1:
@@ -129,6 +152,7 @@ features:
       ]
     default: gpt-6-luna
   pdf_faq_generation:
+    openai_only: true
     models: [gpt-6-luna, gpt-6.1-terra, gpt-6-sol, gpt-5.1, gpt-5.2]
     default: gpt-6-luna
   help_center_article_generation:
@@ -141,6 +165,10 @@ features:
         gpt-5.2,
       ]
     default: gpt-5.2
+  # Translates a help center article. On GPT-6 Luna because a translation needs less than writing the article does.
+  help_center_article_translation:
+    models: [gpt-6-luna, gpt-6.1-terra, gpt-6-sol, gpt-5.1, gpt-5.2]
+    default: gpt-6-luna
   onboarding_content_generation:
     models:
       [gpt-6-luna, gpt-6.1-terra, gpt-6-sol, gpt-5.1, gpt-5.2]
@@ -155,11 +183,14 @@ features:
     models: [gpt-6-luna]
     default: gpt-6-luna
   audio_transcription:
+    openai_only: true
     models: [gpt-transcribe]
     default: gpt-transcribe
   call_announcement:
+    openai_only: true
     models: [gpt-audio-1.5]
     default: gpt-audio-1.5
   help_center_search:
+    openai_only: true
     models: [text-embedding-3-small]
     default: text-embedding-3-small

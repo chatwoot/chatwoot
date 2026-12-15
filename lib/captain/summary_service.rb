@@ -3,7 +3,7 @@ class Captain::SummaryService < Captain::BaseTaskService
 
   def perform
     make_api_call(
-      feature: 'editor',
+      feature: llm_feature,
       messages: [
         { role: 'system', content: system_prompt },
         { role: 'user', content: conversation.to_llm_text(include_contact_details: false) }
@@ -23,6 +23,10 @@ class Captain::SummaryService < Captain::BaseTaskService
 
   def event_name
     'summarize'
+  end
+
+  def llm_feature
+    'editor'
   end
 
   def use_account_openai_hook?

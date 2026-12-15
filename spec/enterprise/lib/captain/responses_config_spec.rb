@@ -21,7 +21,7 @@ RSpec.describe Captain::ResponsesConfig do
   feature_efforts.each do |feature, efforts|
     efforts.each do |model, effort|
       it "renders #{feature} tool requests for #{model} with #{effort} reasoning" do
-        options = described_class.options(model: model, temperature: 0.7, feature: feature)
+        options = described_class.options(model: model, temperature: 0.7, feature: feature, account: nil)
         chat = context.chat(model: model, protocol: options.fetch(:protocol))
         chat.with_temperature(options[:temperature]).with_thinking(**options.fetch(:thinking)).with_tools(lookup_tool)
         chat.with_provider_options(text: { format: { type: 'json_object' } })
@@ -41,11 +41,40 @@ RSpec.describe Captain::ResponsesConfig do
     end
   end
 
-  it 'keeps custom endpoints on their existing protocol without forced reasoning' do
+  it 'keeps custom endpoints on their existing protocol, without reasoning or a temperature the model would reject' do
     InstallationConfig.find_or_initialize_by(name: 'CAPTAIN_OPEN_AI_ENDPOINT').update!(value: 'https://custom.example')
 
-    expect(described_class.options(model: 'gpt-6-luna', temperature: 0.7, feature: 'copilot_workflows')).to eq(temperature: 0.7)
-    expect(described_class.options(model: 'gpt-6.1-sol', temperature: 0.7, feature: 'copilot_workflows')).to eq(temperature: nil)
+    expect(described_class.options(model: 'gpt-6-luna', temperature: 0.7, feature: 'copilot_workflows', account: nil)).to eq(temperature: nil)
+    expect(described_class.options(model: 'gpt-5.2', temperature: 0.7, feature: 'copilot_workflows', account: nil)).to eq(temperature: 0.7)
+    expect(described_class.options(model: 'gpt-6.1-sol', temperature: 0.7, feature: 'copilot_workflows', account: nil)).to eq(temperature: nil)
+  end
+
+  it 'sends the feature effort to another provider in that provider\'s request format' do
+    context.config.anthropic_api_key = 'test-key'
+    options = described_class.options(model: 'anthropic:claude-haiku-5-5', temperature: 0.7, feature: 'document_faq_generation', account: nil)
+    chat = context.chat(**Llm::Models.chat_arguments('anthropic:claude-haiku-5-5')).with_thinking(**options.fetch(:thinking))
+    chat.add_message(role: :user, content: 'Generate FAQs')
+
+    expect(options).to eq(temperature: nil, thinking: { effort: :medium })
+    expect(chat.render).to include(output_config: { effort: 'medium' })
+    expect(described_class.metadata(chat)).to eq(reasoning_effort: :medium)
+    expect(described_class.request_metadata(model: 'anthropic:claude-haiku-5-5', feature: 'document_faq_generation', account: nil))
+      .to eq(reasoning_effort: :medium)
+  end
+
+  it 'leaves out an effort the other provider\'s model does not accept' do
+    options = described_class.options(model: 'anthropic:claude-haiku-5-5', temperature: 0.7, feature: 'assistant', account: nil)
+
+    expect(options).not_to have_key(:thinking)
+  end
+
+  it 'sends the account\'s reasoning effort and leaves out the temperature that effort rejects' do
+    account = create(:account, captain_reasoning_efforts: { 'assistant' => 'high' })
+
+    expect(described_class.options(model: 'gpt-5.2', temperature: 0.7, feature: 'assistant', account: account))
+      .to eq(temperature: nil, protocol: :responses, thinking: { effort: :high })
+    expect(described_class.options(model: 'gpt-5.2', temperature: 0.7, feature: 'assistant', account: nil))
+      .to include(temperature: 0.7, thinking: { effort: :none })
   end
 
   it 'reports Chat Completions and omits effort when thinking is not configured' do
@@ -70,7 +99,7 @@ RSpec.describe Captain::ResponsesConfig do
   %w[low high].each do |effort|
     it "applies configured #{effort} effort and omits temperature" do
       allow(Llm::Models).to receive(:features).and_return(Llm::Models.features.deep_merge('assistant' => { 'reasoning_effort' => effort }))
-      options = described_class.options(model: 'gpt-5.2', temperature: 0.7)
+      options = described_class.options(model: 'gpt-5.2', temperature: 0.7, account: nil)
       chat = context.chat(model: 'gpt-5.2', protocol: options[:protocol]).with_temperature(options[:temperature])
       chat.with_thinking(**options[:thinking])
       chat.add_message(role: :user, content: 'Hello')

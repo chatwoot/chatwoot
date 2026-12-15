@@ -1,5 +1,6 @@
 class Api::V1::Accounts::Captain::PreferencesController < Api::V1::Accounts::BaseController
   before_action :authorize_account_update, only: [:update]
+  before_action :validate_listed_models, only: [:update]
 
   def show
     render json: preferences_payload
@@ -26,6 +27,18 @@ class Api::V1::Accounts::Captain::PreferencesController < Api::V1::Accounts::Bas
 
   def authorize_account_update
     authorize @current_account, :update?
+  end
+
+  def validate_listed_models
+    return if params[:captain_models].blank?
+
+    feature_key, model = permitted_captain_models.find do |feature_key, model|
+      model.present? && !Llm::Models.valid_model_for?(feature_key, model) && model != default_model_for(feature_key)
+    end
+    return if model.nil?
+
+    @current_account.errors.add(:captain_models, "'#{model}' is not a valid model for #{feature_key}")
+    raise ActiveRecord::RecordInvalid, @current_account
   end
 
   def captain_params
@@ -64,6 +77,7 @@ class Api::V1::Accounts::Captain::PreferencesController < Api::V1::Accounts::Bas
     Llm::Models.feature_keys.index_with do |feature_key|
       config = Llm::Models.feature_config(feature_key)
       route = Llm::FeatureRouter.resolve(feature: feature_key, account: Current.account)
+      config[:models] += [registry_model_option(route)] unless Llm::Models.valid_model_for?(feature_key, route[:model])
       config.merge(
         default: default_model_for(feature_key),
         enabled: account_features[feature_key] == true,
@@ -75,9 +89,11 @@ class Api::V1::Accounts::Captain::PreferencesController < Api::V1::Accounts::Bas
     end
   end
 
-  def default_model_for(feature_key)
-    return Llm::FeatureRouter::CAPTAIN_V2_ASSISTANT_MODEL if feature_key == 'assistant' && Current.account.feature_enabled?('captain_integration')
+  def registry_model_option(route)
+    { id: route[:model], display_name: Llm::Models.display_name_for(route[:model]), provider: route[:provider] }
+  end
 
-    Llm::Models.default_model_for(feature_key)
+  def default_model_for(feature_key)
+    Llm::FeatureRouter.account_default(feature: feature_key, account: Current.account)[:model]
   end
 end

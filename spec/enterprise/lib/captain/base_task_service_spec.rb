@@ -174,6 +174,39 @@ RSpec.describe Captain::BaseTaskService, type: :model do
           expect(result).to eq(perform_result)
         end
       end
+
+      context 'when the feature resolves to a non-OpenAI provider' do
+        let(:test_service_class) do
+          result = perform_result
+          klass = Class.new(described_class) do
+            define_method(:perform) { result }
+            define_method(:event_name) { 'test_event' }
+            define_method(:llm_feature) { 'editor' }
+            define_method(:use_account_openai_hook?) { true }
+          end
+          klass.prepend(Enterprise::Captain::BaseTaskService)
+          klass
+        end
+
+        before do
+          account.update!(captain_models: { 'editor' => 'anthropic:claude-haiku-5-5' })
+          create(:installation_config, name: 'CAPTAIN_LLM_PROVIDER_SETTINGS', value: { 'anthropic_api_key' => 'anthropic-key' })
+          GlobalConfig.clear_cache
+        end
+
+        it 'increments usage because the request uses installation credentials' do
+          expect(account).to receive(:increment_response_usage)
+          service.perform
+        end
+
+        it 'enforces the captain_responses quota on Cloud' do
+          allow(account).to receive(:usage_limits).and_return(exhausted_usage_limits)
+
+          result = service.perform
+          expect(result[:error]).to eq(I18n.t('captain.copilot_limit'))
+          expect(result[:error_code]).to eq(429)
+        end
+      end
     end
 
     context 'when captain is disabled' do

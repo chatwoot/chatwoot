@@ -19,7 +19,7 @@ class Captain::Llm::ConversationFaqService < Llm::BaseAiService
   private_class_method :normalize_language
 
   def initialize(assistant, conversation)
-    super(feature: LLM_FEATURE, account: conversation.account, fallback_model: Llm::Models.default_model_for(LLM_FEATURE))
+    super(feature: LLM_FEATURE, account: conversation.account)
     @assistant = assistant
     @conversation = conversation
     @content = Captain::Llm::ConversationFaqContentService.new(assistant, conversation).generate
@@ -66,14 +66,18 @@ class Captain::Llm::ConversationFaqService < Llm::BaseAiService
     return [] unless relation.exists?
 
     ApplicationRecord.transaction do
-      # Force an exact search because IVFFlat can miss matches after relation filters.
-      # SET LOCAL keeps the planner change scoped to this transaction.
-      ApplicationRecord.connection.execute('SET LOCAL enable_indexscan = off')
+      disable_indexscan_for_transaction
       relation
         .nearest_neighbors(:embedding, embedding, distance: 'cosine')
         .limit(MATCH_LIMIT)
         .select { |record| record.neighbor_distance < DISTANCE_THRESHOLD }
     end
+  end
+
+  def disable_indexscan_for_transaction
+    args = %w[enable_indexscan off].map { |v| Arel::Nodes.build_quoted(v) } << Arel::Nodes.build_quoted(true)
+    set_config = Arel::Nodes::NamedFunction.new('set_config', args)
+    ApplicationRecord.connection.select_value(Arel::SelectManager.new.project(set_config))
   end
 
   def same_faq?(candidate, existing_record)
@@ -84,7 +88,7 @@ class Captain::Llm::ConversationFaqService < Llm::BaseAiService
     prompt = Captain::Llm::ConversationFaqPromptsService.same_faq
     faq_match_model = Llm::FeatureRouter.resolve(feature: 'conversation_faq_matching', account: conversation.account)[:model]
     response = instrument_llm_call(match_instrumentation_params(prompt, comparison, faq_match_model)) do
-      json_chat(model: faq_match_model, feature: 'conversation_faq_matching')
+      json_chat(schema: Captain::Llm::FaqMatchSchema, model: faq_match_model, feature: 'conversation_faq_matching')
         .with_instructions(prompt)
         .ask(comparison.to_json)
     end
@@ -146,7 +150,7 @@ class Captain::Llm::ConversationFaqService < Llm::BaseAiService
 
   def generate
     response = instrument_llm_call(generation_instrumentation_params) do
-      json_chat
+      json_chat(schema: Captain::Llm::FaqListSchema)
         .with_instructions(system_prompt)
         .ask(content)
     end
@@ -157,34 +161,23 @@ class Captain::Llm::ConversationFaqService < Llm::BaseAiService
   end
 
   def generation_instrumentation_params
-    {
-      span_name: 'llm.captain.conversation_faq',
-      model: model,
-      temperature: temperature,
-      account_id: conversation.account_id,
-      conversation_id: conversation.display_id,
-      feature_name: 'conversation_faq',
-      messages: [
-        { role: 'system', content: system_prompt },
-        { role: 'user', content: content }
-      ],
-      metadata: { assistant_id: assistant.id, language: faq_language }
-    }
+    base_instrumentation_params('llm.captain.conversation_faq', 'conversation_faq', model, system_prompt, content)
   end
 
   def match_instrumentation_params(prompt, comparison, faq_match_model)
+    base_instrumentation_params('llm.captain.faq_match', 'conversation_faq_match', faq_match_model, prompt, comparison.to_json)
+      .merge(llm_feature: 'conversation_faq_matching')
+  end
+
+  def base_instrumentation_params(span_name, feature_name, target_model, prompt, user_content)
     {
-      span_name: 'llm.captain.faq_match',
-      llm_feature: 'conversation_faq_matching',
-      model: faq_match_model,
+      span_name: span_name,
+      model: target_model,
       temperature: temperature,
       account_id: conversation.account_id,
       conversation_id: conversation.display_id,
-      feature_name: 'conversation_faq_match',
-      messages: [
-        { role: 'system', content: prompt },
-        { role: 'user', content: comparison.to_json }
-      ],
+      feature_name: feature_name,
+      messages: [{ role: 'system', content: prompt }, { role: 'user', content: user_content }],
       metadata: { assistant_id: assistant.id, language: faq_language }
     }
   end

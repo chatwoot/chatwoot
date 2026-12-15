@@ -48,6 +48,14 @@ RSpec.describe 'Enterprise Super Admin Application Config API', type: :request d
     expect(GlobalConfig.get('SHOPIFY_APP_HANDLE')['SHOPIFY_APP_HANDLE']).to eq('chatwoot')
   end
 
+  it 'asks admins to restart web and worker processes for a config that is read at boot' do
+    post '/super_admin/app_config?config=internal', params: { app_config: { OTEL_PROVIDER: 'langfuse' } }
+
+    expect(response).to redirect_to(super_admin_app_config_path(config: 'internal'))
+    expect(flash[:success]).to include('Restart Chatwoot web and worker processes')
+    expect(flash[:notice]).to be_blank
+  end
+
   it 'saves the device verification toggle from the internal config section' do
     post '/super_admin/app_config?config=internal',
          params: { app_config: { DEVICE_VERIFICATION_ENABLED: 'true' } }

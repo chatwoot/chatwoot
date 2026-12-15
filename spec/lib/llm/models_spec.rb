@@ -72,4 +72,58 @@ RSpec.describe Llm::Models do
       )
     end
   end
+
+  describe 'model references' do
+    it 'reads the provider of a config/llm.yml model from the config' do
+      expect(described_class.chat_arguments('gpt-5.2')).to eq(model: 'gpt-5.2', provider: 'openai')
+    end
+
+    it 'splits a registry reference into the provider and its model ID' do
+      expect(described_class.chat_arguments('anthropic:claude-haiku-5-5')).to eq(model: 'claude-haiku-5-5', provider: 'anthropic')
+      expect(described_class.chat_arguments('azure:claude-haiku-5-5')).to eq(model: 'claude-haiku-5-5', provider: 'azure')
+    end
+
+    it 'keeps the colons and slashes that belong to a registry model ID' do
+      expect(described_class.chat_arguments('bedrock:amazon.nova-pro-v1:0')).to eq(model: 'amazon.nova-pro-v1:0', provider: 'bedrock')
+      expect(described_class.chat_arguments('openrouter:anthropic/claude-haiku-5.5'))
+        .to eq(model: 'anthropic/claude-haiku-5.5', provider: 'openrouter')
+    end
+
+    it 'sends a name that is not a registry reference as given, without a provider' do
+      ['custom-openai-model', 'openai/gpt-6-luna', 'mistral:7b', 'anthropic:not-a-model', 'ft:gpt-6-luna'].each do |name|
+        expect(described_class.chat_arguments(name)).to eq(model: name, provider: nil)
+      end
+    end
+  end
+
+  describe '.selectable_model_for?' do
+    it 'accepts the models config/llm.yml lists for the feature' do
+      expect(described_class.selectable_model_for?('editor', 'gpt-5.1')).to be(true)
+    end
+
+    it 'accepts a registry model that takes images, calls tools, and returns structured output' do
+      expect(described_class.selectable_model_for?('editor', 'anthropic:claude-haiku-5-5')).to be(true)
+      expect(described_class.selectable_model_for?('editor', 'openrouter:google/gemini-4-hydrogen')).to be(true)
+    end
+
+    it 'rejects a registry model without structured output' do
+      expect(described_class.selectable_model_for?('editor', 'bedrock:amazon.nova-pro-v1:0')).to be(false)
+    end
+
+    it 'rejects a registry model that is not a chat model' do
+      expect(described_class.selectable_model_for?('editor', 'deepgram:nova-3-general')).to be(false)
+    end
+
+    it 'rejects names outside the registry' do
+      expect(described_class.selectable_model_for?('editor', 'custom-openai-model')).to be(false)
+      expect(described_class.selectable_model_for?('editor', 'anthropic:not-a-model')).to be(false)
+    end
+
+    it 'keeps the features that call OpenAI directly on their config/llm.yml models' do
+      %w[pdf_faq_generation audio_transcription call_announcement help_center_search].each do |feature|
+        expect(described_class.selectable_model_for?(feature, 'anthropic:claude-haiku-5-5')).to be(false)
+      end
+      expect(described_class.selectable_model_for?('pdf_faq_generation', 'gpt-5.2')).to be(true)
+    end
+  end
 end
