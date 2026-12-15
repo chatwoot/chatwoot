@@ -110,6 +110,20 @@ RSpec.describe 'Api::V1::Accounts::Categories', type: :request do
         expect(json_response['message']).to eql('Locale should be unique in the category and portal')
       end
 
+      it 'rejects parent and associated categories from another account' do
+        foreign_category = create(:category, slug: 'foreign', portal: create(:portal, account: create(:account)))
+
+        expect do
+          post "/api/v1/accounts/#{account.id}/portals/#{portal.slug}/categories",
+               params: { category: { name: 'test_category', locale: 'es', slug: 'test_category_1',
+                                     parent_category_id: foreign_category.id, associated_category_id: foreign_category.id } },
+               headers: admin.create_new_auth_token
+        end.not_to(change(Category, :count))
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['attributes']).to contain_exactly('parent_category_id', 'associated_category_id')
+      end
+
       it 'will throw an error slug presence' do
         category_params = {
           category: {
@@ -165,6 +179,17 @@ RSpec.describe 'Api::V1::Accounts::Categories', type: :request do
         expect(json_response['payload']['related_categories'][0]['id']).to eql(related_category_1.id)
         expect(json_response['payload']['parent_category']['id']).to eql(related_category_2.id)
         expect(related_category_2.reload.sub_category_ids).to eql([category.id])
+      end
+
+      it 'rejects a parent category from another portal' do
+        other_category = create(:category, slug: 'other', portal: create(:portal, account: account))
+
+        put "/api/v1/accounts/#{account.id}/portals/#{portal.slug}/categories/#{category.id}",
+            params: { category: { parent_category_id: other_category.id } },
+            headers: admin.create_new_auth_token
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(category.reload.parent_category_id).to be_nil
       end
 
       it 'updates related categories' do
@@ -300,6 +325,39 @@ RSpec.describe 'Api::V1::Accounts::Categories', type: :request do
         json_response = response.parsed_body
         expect(json_response['payload'].count).to be(category_count + 1)
       end
+    end
+  end
+
+  describe 'requests sent to the custom domain of a portal in another account' do
+    let(:other_account) { create(:account) }
+    let!(:other_portal) { create(:portal, account_id: other_account.id, custom_domain: 'help.other-account.test') }
+    let!(:other_category) { create(:category, portal: other_portal, account_id: other_account.id, locale: 'en', slug: 'other-category') }
+    let(:categories_url) { "/api/v1/accounts/#{account.id}/portals/#{portal.slug}/categories" }
+
+    before { host! other_portal.custom_domain }
+
+    it 'lists only the categories of the portal in the account' do
+      get categories_url, headers: admin.create_new_auth_token
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['payload'].pluck('id')).not_to include(other_category.id)
+    end
+
+    it 'does not update a category of the other portal' do
+      put "#{categories_url}/#{other_category.id}",
+          params: { category: { name: 'Changed' } },
+          headers: admin.create_new_auth_token,
+          as: :json
+
+      expect(response).to have_http_status(:not_found)
+      expect(other_category.reload.name).not_to eq('Changed')
+    end
+
+    it 'does not delete a category of the other portal' do
+      delete "#{categories_url}/#{other_category.id}", headers: admin.create_new_auth_token
+
+      expect(response).to have_http_status(:not_found)
+      expect(Category.exists?(other_category.id)).to be(true)
     end
   end
 end

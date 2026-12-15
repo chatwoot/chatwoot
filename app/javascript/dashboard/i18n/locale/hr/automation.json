@@ -1,6 +1,6 @@
 {
   "AUTOMATION": {
-    "HEADER": "Automation",
+    "HEADER": "Automatizacija",
     "DESCRIPTION": "Automation can replace and streamline existing processes that require manual effort, such as adding labels and assigning conversations to the most suitable agent. This allows the team to focus on their strengths while reducing time spent on routine tasks.",
     "LEARN_MORE": "Learn more about automation",
     "COUNT": "{n} automation | {n} automations",
@@ -10,21 +10,21 @@
     "NO_RESULTS": "No automation rules found matching your search",
     "ADD": {
       "TITLE": "Add Automation Rule",
-      "SUBMIT": "Create",
+      "SUBMIT": "Izradi",
       "CANCEL_BUTTON_TEXT": "Odustani",
       "FORM": {
         "NAME": {
           "LABEL": "Rule Name",
           "PLACEHOLDER": "Enter rule name",
-          "ERROR": "Name is required"
+          "ERROR": "Ime je obavezno"
         },
         "DESC": {
-          "LABEL": "Description",
+          "LABEL": "Opis",
           "PLACEHOLDER": "Enter rule description",
-          "ERROR": "Description is required"
+          "ERROR": "Opis je obavezan"
         },
         "EVENT": {
-          "LABEL": "Event",
+          "LABEL": "Događaj",
           "PLACEHOLDER": "Please select one",
           "ERROR": "Event is required"
         },
@@ -79,7 +79,7 @@
           "FOOTNOTE": "Samo nova aktivnost pokreće odbrojavanje. Za razgovore koji su već u ovom stanju odbrojavanje počinje pri sljedećoj aktivnosti u njima."
         },
         "CONDITIONS": {
-          "LABEL": "Conditions"
+          "LABEL": "Uvjeti"
         },
         "ACTIONS": {
           "LABEL": "Radnje"
@@ -95,7 +95,7 @@
     "LIST": {
       "TABLE_HEADER": {
         "NAME": "Ime",
-        "ACTIVE": "Active",
+        "ACTIVE": "Aktivno",
         "CREATED_ON": "Created on"
       },
       "404": "No automation rules found",
@@ -116,7 +116,7 @@
       "CANCEL_BUTTON_TEXT": "Odustani",
       "CONFIRM": {
         "TITLE": "Potvrdi brisanje",
-        "MESSAGE": "Are you sure to delete ",
+        "MESSAGE": "Jeste li sigurni da želite izbrisati ",
         "YES": "Da, izbriši",
         "NO": "Ne, zadrži"
       },
@@ -127,7 +127,7 @@
     },
     "EDIT": {
       "TITLE": "Edit Automation Rule",
-      "SUBMIT": "Update",
+      "SUBMIT": "Ažuriraj",
       "CANCEL_BUTTON_TEXT": "Odustani",
       "API": {
         "SUCCESS_MESSAGE": "Automation rule updated successfully",
@@ -143,7 +143,7 @@
     },
     "FORM": {
       "EDIT": "Uredi",
-      "CREATE": "Create",
+      "CREATE": "Izradi",
       "DELETE": "Izbriši",
       "CANCEL": "Odustani",
       "RESET_MESSAGE": "Changing event type will reset the conditions and events you have added below"
@@ -159,7 +159,7 @@
     "ACTION": {
       "DELETE_MESSAGE": "You need to have atleast one action to save",
       "TEAM_MESSAGE_INPUT_PLACEHOLDER": "Enter your message here",
-      "TEAM_DROPDOWN_PLACEHOLDER": "Select teams",
+      "TEAM_DROPDOWN_PLACEHOLDER": "Odaberite timove",
       "EMAIL_INPUT_PLACEHOLDER": "Enter email",
       "URL_INPUT_PLACEHOLDER": "Enter URL",
       "INSERT_CONTACT_EMAIL": "Koristi e-adresu kontakta"
@@ -186,7 +186,7 @@
     "ERRORS": {
       "ATTRIBUTE_KEY_REQUIRED": "Attribute key is required",
       "FILTER_OPERATOR_REQUIRED": "Filter operator is required",
-      "VALUE_REQUIRED": "Value is required",
+      "VALUE_REQUIRED": "Vrijednost je obavezna",
       "VALUE_MUST_BE_BETWEEN_1_AND_998": "Value must be between 1 and 998",
       "ACTION_PARAMETERS_REQUIRED": "Action parameters are required",
       "ATLEAST_ONE_CONDITION_REQUIRED": "At least one condition is required",
@@ -204,7 +204,7 @@
     },
     "ACTIONS": {
       "ASSIGN_AGENT": "Assign to Agent",
-      "ASSIGN_TEAM": "Assign a Team",
+      "ASSIGN_TEAM": "Dodijeli tim",
       "REMOVE_ASSIGNED_AGENT": "Remove Assigned Agent",
       "REMOVE_ASSIGNED_TEAM": "Remove Assigned Team",
       "ADD_LABEL": "Add a Label",
@@ -212,8 +212,8 @@
       "SEND_EMAIL_TO_TEAM": "Send an Email to Team",
       "SEND_EMAIL_TRANSCRIPT": "Send an Email Transcript",
       "MUTE_CONVERSATION": "Mute Conversation",
-      "SNOOZE_CONVERSATION": "Snooze Conversation",
-      "RESOLVE_CONVERSATION": "Resolve Conversation",
+      "SNOOZE_CONVERSATION": "Odgodi razgovor",
+      "RESOLVE_CONVERSATION": "Riješi razgovor",
       "SEND_WEBHOOK_EVENT": "Send Webhook Event",
       "SEND_ATTACHMENT": "Send Attachment",
       "SEND_MESSAGE": "Send a Message",
@@ -228,7 +228,7 @@
       "OUTGOING": "Outgoing Message"
     },
     "PRIORITY_TYPES": {
-      "NONE": "None",
+      "NONE": "Nijedno",
       "LOW": "Nisko",
       "MEDIUM": "Srednje",
       "HIGH": "Visoko",
@@ -238,20 +238,20 @@
       "MESSAGE_TYPE": "Message Type",
       "PRIVATE_NOTE": "Private Note",
       "MESSAGE_CONTAINS": "Sadržaj poruke",
-      "EMAIL": "Email",
-      "INBOX": "Inbox",
+      "EMAIL": "E-pošta",
+      "INBOX": "Pretinac",
       "CONVERSATION_LANGUAGE": "Conversation Language",
-      "PHONE_NUMBER": "Phone Number",
+      "PHONE_NUMBER": "Telefonski broj",
       "STATUS": "Status",
-      "BROWSER_LANGUAGE": "Browser Language",
+      "BROWSER_LANGUAGE": "Jezik preglednika",
       "MAIL_SUBJECT": "Email Subject",
-      "COUNTRY_NAME": "Country",
+      "COUNTRY_NAME": "Država",
       "COMPANY_NAME": "Tvrtka",
       "REFERER_LINK": "Referrer Link",
-      "ASSIGNEE_NAME": "Assignee",
+      "ASSIGNEE_NAME": "Dodijeljeni agent",
       "TEAM_NAME": "Tim",
       "PRIORITY": "Prioritet",
-      "LABELS": "Labels",
+      "LABELS": "Oznake",
       "CAPTAIN": "Captain"
     }
   }

@@ -6,6 +6,12 @@ Rails.application.config.filter_parameters += [
   :install_url, :otp_secret, :otp_code, :backup_code, :mfa_token, :otp_backup_codes
 ]
 
+# Canned response `files` are signed blob ids, which open the file without a session.
+Rails.application.config.filter_parameters += [/\Afiles\z/]
+
+# OAuth callback values are short-lived credentials.
+Rails.application.config.filter_parameters += [/\A(?:code|state)\z/]
+
 # Regex to filter all occurrences of 'token' in keys except for 'website_token'
 filter_regex = /\A(?!.*\bwebsite_token\b).*token/i
 

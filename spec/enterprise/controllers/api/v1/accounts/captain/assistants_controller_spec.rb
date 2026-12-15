@@ -31,6 +31,20 @@ RSpec.describe 'Api::V1::Accounts::Captain::Assistants', type: :request do
           { total_count: 3, page: 1 }
         )
       end
+
+      it 'returns the approved FAQ count and connected inbox IDs of each assistant' do
+        assistant = create(:captain_assistant, account: account)
+        empty_assistant = create(:captain_assistant, account: account)
+        inbox = create(:inbox, account: account)
+        create(:captain_inbox, captain_assistant: assistant, inbox: inbox)
+        create_list(:captain_assistant_response, 2, assistant: assistant)
+
+        get "/api/v1/accounts/#{account.id}/captain/assistants", headers: agent.create_new_auth_token, as: :json
+
+        payload = json_response[:payload].index_by { |item| item[:id] }
+        expect(payload[assistant.id]).to include(approved_responses_count: 2, inbox_ids: [inbox.id])
+        expect(payload[empty_assistant.id]).to include(approved_responses_count: 0, inbox_ids: [])
+      end
     end
   end
 
@@ -199,6 +213,19 @@ RSpec.describe 'Api::V1::Accounts::Captain::Assistants', type: :request do
         expect(json_response[:name]).to eq('Updated Assistant')
         expect(json_response[:response_guidelines]).to eq(['Updated guideline'])
         expect(json_response[:guardrails]).to eq(['Updated guardrail'])
+      end
+
+      it 'lets the admin turn off document auto-sync' do
+        expect(assistant.feature_document_auto_sync).to be(true)
+
+        patch "/api/v1/accounts/#{account.id}/captain/assistants/#{assistant.id}",
+              params: { assistant: { config: { feature_document_auto_sync: false } } },
+              headers: admin.create_new_auth_token,
+              as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(json_response[:config][:feature_document_auto_sync]).to be(false)
+        expect(assistant.reload.feature_document_auto_sync).to be(false)
       end
 
       it 'updates only response_guidelines when only that is provided' do

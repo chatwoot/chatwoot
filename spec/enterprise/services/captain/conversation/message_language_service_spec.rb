@@ -13,7 +13,11 @@ RSpec.describe Captain::Conversation::MessageLanguageService do
 
   before do
     allow(Captain::Llm::LanguageDetectionService).to receive(:new) do |text:, **|
-      instance_double(Captain::Llm::LanguageDetectionService, language: languages.fetch(text, 'en'), failed?: false)
+      instance_double(
+        Captain::Llm::LanguageDetectionService,
+        detect: { language: languages.fetch(text, 'en'), translatable: true },
+        failed?: false
+      )
     end
   end
 
@@ -105,5 +109,21 @@ RSpec.describe Captain::Conversation::MessageLanguageService do
 
       expect(conversation.reload.language).to eq('en')
     end
+  end
+
+  it 'marks entity-only messages as non-translatable without changing conversation language' do
+    address_message = contact_message('Atatürk Mahallesi, İstiklal Caddesi No: 45/3, Kadıköy / İstanbul')
+    allow(Captain::Llm::LanguageDetectionService).to receive(:new).and_return(
+      instance_double(
+        Captain::Llm::LanguageDetectionService,
+        detect: { language: nil, translatable: false },
+        failed?: false
+      )
+    )
+    service = described_class.new(conversation: conversation.reload, message: address_message)
+
+    expect(service.perform).to be_nil
+    expect(service.translatable?).to be(false)
+    expect(conversation.reload.language).to eq('en')
   end
 end

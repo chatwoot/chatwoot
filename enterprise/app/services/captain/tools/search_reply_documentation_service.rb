@@ -18,11 +18,7 @@ class Captain::Tools::SearchReplyDocumentationService < RubyLLM::Tool
   def execute(query:)
     Rails.logger.info { "#{self.class.name}: #{query}" }
 
-    translated_query = Captain::Llm::TranslateQueryService
-                       .new(account: @account)
-                       .translate(query, target_language: @account.locale_english_name)
-
-    responses = search_responses(translated_query)
+    responses = search_responses(query)
     return 'No FAQs found for the given query' if responses.empty?
 
     responses.map { |response| format_response(response) }.join
@@ -31,7 +27,10 @@ class Captain::Tools::SearchReplyDocumentationService < RubyLLM::Tool
   private
 
   def search_responses(query)
-    Captain::AssistantResponse.for_reply_search(account: @account, assistant: @assistant).search(query, account_id: @account.id)
+    Captain::AssistantResponse
+      .for_reply_search(account: @account, assistant: @assistant)
+      .search(query, account_id: @account.id)
+      .includes(:documentable)
   end
 
   def format_response(response)

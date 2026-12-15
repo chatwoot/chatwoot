@@ -59,9 +59,9 @@ describe('useFileUpload', () => {
     });
 
     const mockBlob = { signed_id: 'test-blob' };
-    DirectUpload.mockImplementation(() => ({
-      create: callback => callback(null, mockBlob),
-    }));
+    DirectUpload.mockImplementation(function MockDirectUpload() {
+      return { create: callback => callback(null, mockBlob) };
+    });
 
     onFileUpload(mockFile);
 
@@ -159,9 +159,9 @@ describe('useFileUpload', () => {
       attachFile: mockAttachFile,
     });
 
-    DirectUpload.mockImplementation(() => ({
-      create: cb => cb(null, { signed_id: 'blob' }),
-    }));
+    DirectUpload.mockImplementation(function MockDirectUpload() {
+      return { create: cb => cb(null, { signed_id: 'blob' }) };
+    });
 
     onFileUpload(mockFile);
 
@@ -175,9 +175,9 @@ describe('useFileUpload', () => {
 
   it('handles direct upload errors', () => {
     const mockError = 'Upload failed';
-    DirectUpload.mockImplementation(() => ({
-      create: callback => callback(mockError, null),
-    }));
+    DirectUpload.mockImplementation(function MockDirectUpload() {
+      return { create: callback => callback(mockError, null) };
+    });
 
     const { onFileUpload } = useFileUpload({
       inbox,

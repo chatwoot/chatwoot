@@ -18,15 +18,15 @@
 #available at https://guides.rubyonrails.org/i18n.html.
 hu:
   instagram:
-    no_accounts: 'No Instagram accounts were shared. Connect again and select an Instagram professional account.'
-    connection_expired: 'This Instagram connection has expired. Please start again.'
-    authorization_expired: 'This Instagram authorization has expired. Please start the connection again.'
-    wrong_account: 'Please reconnect using the Instagram account already linked to this inbox.'
-    invalid_account: 'Please select an Instagram account shared during this connection.'
-    subscription_failed: 'Instagram messaging could not be enabled. Please check the app permissions and connect again.'
-    missing_credentials: 'Configure the Unified Login Meta app ID, secret, and configuration ID in Super Admin before connecting Instagram.'
-    request_failed: 'Instagram could not complete the request. Please try again.'
-    encryption_required: 'Configure the Active Record encryption keys before enabling Instagram Unified Login.'
+    no_accounts: 'Nem lett megosztva Instagram fiók. Csatlakozzon újra, és válasszon egy professzionális Instagram fiókot.'
+    connection_expired: 'Ez az Instagram kapcsolat lejárt. Kezdje újra.'
+    authorization_expired: 'Ez az Instagram engedélyezés lejárt. Indítsa újra a csatlakozást.'
+    wrong_account: 'Csatlakozzon újra az ehhez a bejövőhöz már összekapcsolt Instagram fiókkal.'
+    invalid_account: 'Válasszon egy a csatlakozás során megosztott Instagram fiókot.'
+    subscription_failed: 'Nem sikerült engedélyezni az Instagram üzenetküldést. Ellenőrizze az alkalmazás jogosultságait, és csatlakozzon újra.'
+    missing_credentials: 'Az Instagram csatlakoztatása előtt állítsa be a Unified Login Meta alkalmazásazonosítóját, titkos kódját és konfigurációazonosítóját a Szuperadminisztrátor felületén.'
+    request_failed: 'Az Instagram nem tudta teljesíteni a kérést. Próbálja újra.'
+    encryption_required: 'Az Instagram Unified Login engedélyezése előtt állítsa be az Active Record titkosítási kulcsait.'
   hello: 'Szia világ'
   administrator_notifications:
     captain:
@@ -42,21 +42,21 @@ hu:
       not_required: 'Reauthorization is not required for this inbox'
       invalid_channel: 'Invalid channel type for reauthorization'
     voice_settings:
-      unsupported_inbox: 'This setting requires an inbox with calling turned on'
+      unsupported_inbox: 'Ehhez a beállításhoz bekapcsolt hívással rendelkező bejövő szükséges'
     call_announcements:
-      invalid_settings: 'Provide a boolean for enabled and text for the announcement'
-      message_required: 'Add the message callers hear'
-      default_unanswered: "Sorry, we can't take your call right now. We'll get back to you as soon as we can."
-      message_too_long: 'The announcement must be 1000 characters or fewer'
-      invalid_timeout: 'Ring time must be a whole number of seconds between %{min} and %{max}'
+      invalid_settings: 'Az engedélyezéshez adjon meg logikai értéket, a közleményhez pedig szöveget'
+      message_required: 'Adja meg a hívók számára lejátszott üzenetet'
+      default_unanswered: "Sajnáljuk, jelenleg nem tudjuk fogadni a hívását. Amint tudunk, jelentkezünk."
+      message_too_long: 'A közlemény legfeljebb 1000 karakter hosszú lehet'
+      invalid_timeout: 'A csörgési időnek %{min} és %{max} közötti egész másodpercértéknek kell lennie'
     call_hours:
-      closed_every_day: 'Open the inbox on at least one day before applying business hours to WhatsApp calls'
-      whatsapp_failed: "Couldn't apply business hours to WhatsApp calls: %{error}"
+      closed_every_day: 'A WhatsApp hívások nyitvatartási idejének alkalmazása előtt állítsa legalább egy napra nyitottra a bejövőt'
+      whatsapp_failed: "Nem sikerült alkalmazni a nyitvatartási időt a WhatsApp hívásokra: %{error}"
     missed_call_message:
-      default: "Sorry we missed your call. Reply here and we'll get back to you as soon as we can."
-      invalid: 'The missed-call message must be %{max} characters or fewer'
+      default: "Sajnáljuk, hogy nem tudtuk fogadni a hívását. Válaszoljon itt, és amint tudunk, jelentkezünk."
+      invalid: 'A nem fogadott hívás üzenete legfeljebb %{max} karakter hosszú lehet'
     call_routing:
-      invalid_settings: 'Choose who rings, a ring interval of %{step_min} to %{step_max} seconds, a wrap-up time of 0 to %{cooldown_max} seconds and what happens outside business hours'
+      invalid_settings: 'Válassza ki, kinél csörögjön, adjon meg %{step_min} és %{step_max} másodperc közötti csörgési időközt, 0 és %{cooldown_max} másodperc közötti utómunkaidőt, valamint azt, mi történjen nyitvatartási időn kívül'
   auth:
     saml:
       invalid_email: 'Kérjük helyes e-mailcímet adj meg'
@@ -93,10 +93,12 @@ hu:
     sessions:
       cannot_revoke_current: A jelenlegi munkamenet visszavonása nem lehetséges.
   errors:
+    installation_config:
+      invalid_dpa_signing_url: 'DPA Signing URL must be an HTTPS link to %{host}.'
     bandwidth:
-      token_request_failed: "Unable to reach Bandwidth authentication. Please try again later."
-      invalid_configuration: 'Provide a valid Bandwidth account ID, application ID, client ID, and client secret.'
-      authentication_failed: 'Unable to authenticate with Bandwidth. Check your client ID and client secret, then try again.'
+      token_request_failed: "Nem érhető el a Bandwidth hitelesítési szolgáltatása. Próbálja újra később."
+      invalid_configuration: 'Adjon meg érvényes Bandwidth fiókazonosítót, alkalmazásazonosítót, kliensazonosítót és klienstitkot.'
+      authentication_failed: 'Nem sikerült hitelesíteni a Bandwidth használatával. Ellenőrizze a kliensazonosítót és a klienstitkot, majd próbálja újra.'
     account_saml_settings:
       invalid_certificate: must be a valid X.509 certificate in PEM format
       metadata_url:
@@ -109,8 +111,8 @@ hu:
     notification_subscription:
       voip_attributes_required: A VoIP push-előfizetéshez device_id és push_token szükséges.
     account_user:
-      no_work_preference: Receive conversations or Receive voice calls must stay on
-      invalid_work_preference: Receive conversations and Receive voice calls must be true or false
+      no_work_preference: A Beszélgetések fogadása vagy a Hanghívások fogadása lehetőségnek bekapcsolva kell maradnia
+      invalid_work_preference: A Beszélgetések fogadása és a Hanghívások fogadása értéke csak true vagy false lehet
     account:
       not_authorized: Nincs jogosultsága ehhez a fiókhoz
       email_limit_exceeded: Elérte a fiók napi e-mail-küldési korlátját
@@ -131,13 +133,13 @@ hu:
       failed: Feliratkozás sikertelen
     voice:
       call_already_accepted: '%{agent_name} már kezeli a hívást.'
-      announcement_audio_mismatch: 'Generated audio did not match the announcement text. Your saved announcement has not changed. Please try again.'
-      announcement_generation_failed: "Couldn't generate announcement audio. Check your Captain AI configuration and try again. Your saved announcement has not changed."
-      call_timed_out: 'The call timed out before you could join.'
-      invalid_hold: "Couldn't update the call. Please try again."
-      not_handling_agent: 'Only the agent on the call can hold or resume it.'
-      cannot_end_call: 'Only the agent handling the call can end it.'
-      hold_failed: 'Could not update the hold. Please try again.'
+      announcement_audio_mismatch: 'A létrehozott hang nem egyezik a közlemény szövegével. A mentett közlemény nem változott. Próbálja újra.'
+      announcement_generation_failed: "Nem sikerült létrehozni a közlemény hangját. Ellenőrizze a Captain AI beállításait, majd próbálja újra. A mentett közlemény nem változott."
+      call_timed_out: 'A hívás időtúllépés miatt megszakadt, mielőtt csatlakozhatott volna.'
+      invalid_hold: "Nem sikerült frissíteni a hívást. Próbálja újra."
+      not_handling_agent: 'Csak a hívásban lévő ügynök teheti tartásba vagy folytathatja a hívást.'
+      cannot_end_call: 'Csak a hívást kezelő ügynök fejezheti be.'
+      hold_failed: 'Nem sikerült módosítani a tartást. Próbálja újra.'
     assignment_policy:
       not_found: Assignment policy not found
     attachments:
@@ -156,6 +158,12 @@ hu:
       feature_not_enabled: SAML feature not enabled for this account
       sso_not_enabled: SAML SSO is not enabled for this installation
       multi_account_invitation_not_allowed: SAML használata esetén nem adhat hozzá másik fiókhoz tartozó felhasználót
+      saml_user_invitation_not_allowed: This user signs in with SAML through another account and cannot be added to this account
+    csat_survey:
+      expired:
+        one: 'You cannot update the CSAT survey after %{count} day'
+        other: 'You cannot update the CSAT survey after %{count} days'
+      invalid_response_window: 'Response window must be a positive whole number of days'
     conversations:
       anonymous_caller_reply: 'Nem küldhetők üzenetek, mert a hívó telefonszáma nem érhető el.'
       resolved: A lezárt beszélgetés nem fogad új üzeneteket
@@ -165,7 +173,7 @@ hu:
       data_type:
         invalid: Hibás adattípus
       csv:
-        blank_format_marker: 'Record %{row_number} has a blank %{column} value. Keep %{version} in this column for every row. Import new contacts in a separate CSV without this column.'
+        blank_format_marker: '%{row_number}. rekordban üres a következő érték: %{column}. Ebben az oszlopban minden sornál tartsa meg ezt: %{version}. Az új kontaktokat külön, ezt az oszlopot nem tartalmazó CSV fájlból importálja.'
     contacts:
       import:
         failed: A fájl üres
@@ -195,7 +203,7 @@ hu:
         unique: egyedinek kell lennie a kategóriában a portálon
     articles:
       meta:
-        noindex_not_boolean: noindex must be true or false
+        noindex_not_boolean: A noindex értéke csak true vagy false lehet
     dyte:
       invalid_message_type: 'Hibás üzenet típus. Kérés elutasítva'
       realtimekit_credentials_required: 'Cloudflare RealtimeKit hitelesítő adatok szükségesek. Törölje a meglévő Dyte integrációt, majd hozza létre újra Cloudflare RealtimeKit hitelesítő adatokkal.'
@@ -233,22 +241,29 @@ hu:
         already_accepted: 'A hívást már elfogadta egy másik ügynök'
         no_recording: 'Nincs megadva felvételfájl'
         recording_disabled: 'A hívásrögzítés nincs engedélyezve ennél a bejövő postafióknál'
-        no_message: 'A híváshoz nem tartozik üzenet'
         sdp_offer_required: 'az sdp_offer megadása kötelező'
         contact_phone_required: 'A kontakt telefonszáma kötelező'
         permission_request_failed: 'A hívásengedélyezési kérést nem sikerült elküldeni'
+        permission_window_closed: "Ez a kontakt nem engedélyezte a hívásokat, és az elmúlt 24 órában nem küldött Önnek üzenetet, ezért nem küldhető hívási engedélykérés. Először küldjön neki egy üzenetsablont."
+    dialogflow:
+      invalid_credentials: 'Enter a JSON key from a Google Cloud service account for Dialogflow.'
+      invalid_region: 'Select a supported Dialogflow region.'
     google_translate:
       invalid_credentials: 'Ez a Google Cloud-kulcs nem működik. Ellenőrizze a projektazonosítót és a kulcsfájlt, majd próbálja újra.'
+    leadsquared:
+      invalid_endpoint_url: 'Endpoint URL must be a LeadSquared API URL.'
     openai:
       invalid_api_key: 'Az OpenAI API kulcs érvénytelen vagy visszavonták. Ellenőrizze a kulcsot az OpenAI irányítópultján.'
     inboxes:
-      bot_provider_conflict: 'Disconnect %{current_provider} before connecting %{requested_provider}'
+      bot_provider_conflict: 'Válassza le ezt: %{current_provider}, mielőtt csatlakoztatná a következőt: %{requested_provider}'
       imap:
         socket_error: Kérlek ellenőrizd a hálózati kapcsolatot, az IMAP címet, majd próbáld újra.
         no_response_error: Kérlek ellenőrizd az IMAP kapcsolódási adatokat, és próbáld újra.
         host_unreachable_error: A host nem érhető el, kérlek ellenőrizd az IMAP címet és portot, majd próbáld újra.
         connection_timed_out_error: A kapcsolódás timeoutolt a %{address}:%{port}-n
         connection_closed_error: Kapcsolódás bezárva.
+        connection_error: Could not connect to IMAP server. Please check the IMAP address and port.
+        ssl_error: SSL/TLS error. Please verify your encryption settings.
       smtp:
         authentication_error: SMTP authentication failed. Please verify your login credentials.
         connection_error: Could not connect to SMTP server. Please check the server address and port.
@@ -382,15 +397,6 @@ hu:
   conversations:
     captain:
       handoff: 'Transferring to another agent for further assistance.'
-    unverified_contact_match:
-      note: |-
-        This visitor entered contact details that belong to an existing contact. We couldn't verify the visitor's identity, so we didn't link this conversation to that contact or save these details.
-
-        %{matches}
-
-        If you confirm this visitor is the same person, merge the contacts from the contact panel.
-      email: '- Email: `%{value}`, matches [`%{contact_name}`](%{contact_url})'
-      phone_number: '- Phone: `%{value}`, matches [`%{contact_name}`](%{contact_url})'
     messages:
       instagram_story_content: '%{story_sender} megemlített egy storyban: '
       instagram_deleted_story_content: Ez a story már nem érhető el.
@@ -448,8 +454,8 @@ hu:
         added: '%{user_name} added SLA policy %{sla_name}'
         removed: '%{user_name} removed SLA policy %{sla_name}'
       auto_translate:
-        disabled: '%{user_name} turned off auto-translate for this conversation'
-        enabled: '%{user_name} turned on auto-translate for this conversation'
+        disabled: '%{user_name} kikapcsolta az automatikus fordítást ennél a beszélgetésnél'
+        enabled: '%{user_name} bekapcsolta az automatikus fordítást ennél a beszélgetésnél'
       linear:
         issue_created: 'Linear issue %{issue_id} was created by %{user_name}'
         issue_linked: 'Linear issue %{issue_id} was linked by %{user_name}'
@@ -463,7 +469,7 @@ hu:
         not_sent_due_to_messaging_window: 'Auto-resolve message not sent due to outgoing message restrictions'
       muted: '%{user_name} elnémította a beszélgetést'
       unmuted: '%{user_name} kikapcsolta a beszélgetés elnémítását'
-      via_copilot: '%{activity} via Copilot'
+      via_copilot: '%{activity} a Copilot használatával'
       auto_resolution_message: 'Resolving the conversation as it has been inactive for a while. Please start a new conversation if you need further assistance.'
     templates:
       greeting_message_body: '%{account_name} általában néhány órán belül válaszol.'
@@ -547,53 +553,54 @@ hu:
       description: 'Sync your contacts and conversations with LeadSquared CRM. This integration automatically creates leads in LeadSquared when new contacts are added, and logs conversation activity to provide your sales team with complete context.'
   conversation_monitors:
     slack_alert:
-      not_connected: needs a connected Slack integration
-      title: 'Monitor matched: %{name}'
-      matched: Monitor matched
-      summary: '%{conversation} with %{contact}'
-      conversation: 'Conversation #%{id}'
+      not_connected: csatlakoztatott Slack integráció szükséges
+      title: 'Monitor egyezése: %{name}'
+      matched: A monitor egyezést talált
+      summary: '%{conversation}, kontakt: %{contact}'
+      conversation: '%{id}. beszélgetés'
       inbox: Fiók
       assignee: Assignee
       unassigned: Gazdátlan
       status: Státusz
-      confidence: Confidence
+      confidence: Megbízhatóság
       unknown: Ismeretlen
-      condition: Condition
+      condition: Feltétel
   captain:
     copilot_message_required: Üzenet kötelező
     copilot_error: 'Please connect an assistant to this inbox to use Copilot'
     copilot_limit: 'You are out of Copilot credits. You can buy more credits from the billing section.'
-    copilot_disabled: 'Copilot is not available on this account.'
+    copilot_disabled: 'A Copilot nem érhető el ebben a fiókban.'
     upgrade: 'Frissítse csomagját a Captain AI használatának engedélyezéséhez'
     disabled: 'A Captain AI le van tiltva ezen a fiókon.'
     api_key_missing: 'A Captain AI API kulcs nincs konfigurálva.'
     copilot:
       using_tool: '%{function_name} eszköz használata'
-      approval_superseded: 'The agent sent a new message instead of approving this change.'
-      approval_rejected: 'The agent rejected this change.'
-      approval_already_decided: 'This change has already been approved or rejected.'
-      approval_expired: 'The agent did not approve this change within %{minutes} minutes.'
-      approval_expired_notice: 'This change expired. Ask Copilot to propose it again.'
-      stopped: 'The agent stopped this before it finished.'
-      still_working: 'Copilot is still working on your last message. Stop it or wait for the answer.'
+      approval_superseded: 'Az ügynök a módosítás jóváhagyása helyett új üzenetet küldött.'
+      approval_rejected: 'Az ügynök elutasította ezt a módosítást.'
+      approval_already_decided: 'Ezt a módosítást már jóváhagyták vagy elutasították.'
+      approval_expired: 'Az ügynök %{minutes} percen belül nem hagyta jóvá ezt a módosítást.'
+      approval_expired_notice: 'Ez a módosítás lejárt. Kérje meg a Copilotot, hogy javasolja újra.'
+      stopped: 'Az ügynök leállította, mielőtt befejeződött volna.'
+      still_working: 'A Copilot még dolgozik a legutóbbi üzenetén. Állítsa le, vagy várja meg a választ.'
       completed_tool_call: 'Befejezett %{function_name} eszközhívás'
       invalid_tool_call: 'Érvénytelen eszközhívás'
       tool_not_available: 'Eszköz nem elérhető'
       reply_suggestion_discarded: 'A beszélgetés megváltozott a Copilot válaszjavaslatának készítése közben, ezért a javaslatot elvetettük.'
       reply_suggestion_failed: "A Copilot nem tudott válaszjavaslatot készíteni. Próbálja újra."
-      step_failed: "Couldn't finish this step"
+      step_failed: "Nem sikerült befejezni ezt a lépést"
       steps:
-        search_documentation: 'Searching the knowledge base'
-        search_articles: 'Searching help center articles'
-        get_article: 'Reading an article'
-        search_contacts: 'Searching contacts'
-        get_contact: 'Looking up a contact'
-        get_conversation: 'Reading a conversation'
-        search_linear_issues: 'Searching Linear issues'
-        get_data: 'Finding matching records'
-        display: 'Preparing the results'
-        get_report: 'Reading the reports'
-        get_account_directory: 'Looking up agents, inboxes and teams'
+        search_documentation: 'Tudásbázis keresése'
+        search_articles: 'Súgóközpont cikkeinek keresése'
+        get_article: 'Cikk olvasása'
+        search_contacts: 'Kontaktok keresése'
+        get_contact: 'Kontakt lekérése'
+        get_conversation: 'Beszélgetés olvasása'
+        search_linear_issues: 'Linear problémák keresése'
+        get_data: 'Egyező rekordok keresése'
+        display: 'Eredmények előkészítése'
+        get_report: 'Jelentések olvasása'
+        get_account_directory: 'Ügynökök, bejövők és csapatok keresése'
+        search_chatwoot_docs: 'Searching the Chatwoot docs'
     documents:
       limit_exceeded: 'Document limit exceeded'
       pdf_format_error: 'must be a PDF file'
@@ -629,7 +636,7 @@ hu:
     custom_tool:
       slug_generation_failed: 'Unable to generate unique slug after 5 attempts'
       limit_exceeded: 'Asszisztensenként legfeljebb %{limit} egyéni eszköz hozható létre'
-      invalid_source: 'Source must be installed or custom'
+      invalid_source: 'A forrásnak telepítettnek vagy egyéninek kell lennie'
       installed_read_only: 'A manifestből telepített eszközök csak olvashatók. Csak be- vagy kikapcsolhatja őket, illetve módosíthatja az e-mail-cím ellenőrzését.'
       headers:
         invalid: 'a fejlécneveknek és fejlécértékeknek objektumnak kell lenniük'
@@ -645,26 +652,26 @@ hu:
         unknown: 'Ismeretlen beállítások: %{names}'
         not_boolean: 'Az értékek csak true vagy false lehetnek.'
     param_sources:
-      invalid: '%{tool} parameter sources must be an object'
-      unknown_param: '%{tool} has no parameters named %{names}'
-      invalid_source: '%{tool} parameter %{name} has an invalid source'
-      fixed_value_blank: '%{tool} parameter %{name} needs a fixed value'
-      fixed_value_type: '%{tool} parameter %{name} needs a fixed value of type %{type}'
-      fixed_value_unsupported: '%{tool} parameter %{name} is of type %{type} and cannot take a fixed value'
-      one_verified_email: '%{tool} can have one verified email parameter only'
-      verified_email_type: '%{tool} parameter %{name} must be a string to take the verified email'
+      invalid: '%{tool} paraméterforrásainak objektumnak kell lenniük'
+      unknown_param: 'A következő eszköz nem rendelkezik %{names} nevű paraméterrel: %{tool}'
+      invalid_source: 'Érvénytelen a %{name} paraméter forrása ennél az eszköznél: %{tool}'
+      fixed_value_blank: 'A következő eszköz %{name} paraméterének rögzített értékre van szüksége: %{tool}'
+      fixed_value_type: 'A következő eszköz %{name} paraméteréhez %{type} típusú rögzített érték szükséges: %{tool}'
+      fixed_value_unsupported: 'A következő eszköz %{name} paramétere %{type} típusú, ezért nem kaphat rögzített értéket: %{tool}'
+      one_verified_email: 'A következő eszköznek csak egy ellenőrzött e-mail-cím paramétere lehet: %{tool}'
+      verified_email_type: 'A következő eszköz %{name} paraméterének karakterláncnak kell lennie az ellenőrzött e-mail-cím fogadásához: %{tool}'
     mcp_server:
-      disabled: 'MCP servers are not enabled for this account'
-      token_rejected: 'The server rejected the token. Check the token and the header name.'
-      not_oauth: 'This server does not use OAuth sign-in'
-      reserved_header: '%{name} is set by the MCP connection and cannot carry the token'
+      disabled: 'Az MCP szerverek nincsenek engedélyezve ennél a fióknál'
+      token_rejected: 'A szerver elutasította a tokent. Ellenőrizze a tokent és a fejléc nevét.'
+      not_oauth: 'Ez a szerver nem használ OAuth bejelentkezést'
+      reserved_header: 'Az MCP kapcsolat állítja be ezt a fejlécet: %{name}, ezért nem továbbíthatja a tokent'
       tools:
-        duplicate: 'Each tool can be selected only once.'
-        invalid_selection: 'Each tool selection must be an object with the tool name, and its settings must be an object'
-        missing: 'The server no longer offers %{tool}.'
-        not_approved: '%{tool} is not approved yet. Select it in the tools list to approve it.'
-        changed_again: '%{tool} changed again on the server. Review the new version before you approve it.'
-        name_clash: 'Captain cannot tell these tools apart: %{names}. Select only one of them.'
+        duplicate: 'Minden eszköz csak egyszer választható ki.'
+        invalid_selection: 'Minden eszközkijelölésnek az eszköz nevét tartalmazó objektumnak kell lennie, és a beállításainak is objektumnak kell lenniük'
+        missing: 'A szerver már nem kínálja ezt: %{tool}.'
+        not_approved: '%{tool} még nincs jóváhagyva. A jóváhagyáshoz válassza ki az eszközlistában.'
+        changed_again: '%{tool} ismét megváltozott a szerveren. Jóváhagyás előtt ellenőrizze az új verziót.'
+        name_clash: 'A Captain nem tudja megkülönböztetni ezeket az eszközöket: %{names}. Csak az egyiket válassza ki.'
     tools_manifest:
       invalid_source: 'Válasszon eszközkészletet a Captain eszközkatalógusából, például: chatwoot/tools/folder'
       invalid_configuration: 'Érvénytelen beállítás'
@@ -679,7 +686,7 @@ hu:
       results_for: "Keresési találatok erre: „%{query}”"
       no_results: "Nincs találat erre: „%{query}”"
       found_results:
-        one: 1 találat
+        one: '%{count} találat'
         other: '%{count} találat'
       submit: Keresés
     toc_header: 'Ezen az oldalon'
@@ -799,7 +806,7 @@ hu:
       invalid_configuration: 'Érvénytelen analitikai beállítás'
     articles:
       captain_not_available: 'A fordításhoz engedélyeznie kell a Captain funkciót ehhez a fiókhoz'
-      cannot_overwrite_original: "Can't translate into the original article's language. Edit the original directly."
+      cannot_overwrite_original: "Nem fordíthat az eredeti cikk nyelvére. Szerkessze közvetlenül az eredetit."
       locale_not_available: 'Ez a portál nem támogatja ezt a nyelvet'
       category_not_found: 'Nem található ilyen kategória a portálon'
       no_articles_found: 'Nincs feldolgozható cikk'
@@ -813,7 +820,7 @@ hu:
     ssl_status:
       custom_domain_not_configured: 'Custom domain is not configured'
     remove_locale:
-      default_locale: 'The default locale cannot be removed'
+      default_locale: 'Az alapértelmezett területi beállítás nem távolítható el'
   installation:
     onboarding:
       heading: 'Üdvözöljük a Chatwootban 👋'
@@ -829,7 +836,7 @@ hu:
       submit: 'Előkészületek befejezése'
   super_admin:
     billing:
-      past_due: Your installation payment is past due. Update your payment method or pay the outstanding invoice to avoid subscription cancellation.
+      past_due: A telepítés díjának fizetési határideje lejárt. Az előfizetés megszüntetésének elkerüléséhez frissítse a fizetési módot, vagy fizesse ki a fennálló számlát.
       resolve_payment: Fizetés rendezése
     account_suspension:
       categories:
@@ -894,6 +901,7 @@ hu:
         editor: 'Szerkesztő'
         assistant: 'Asszisztens'
         copilot_workflows: 'Copilot'
+        scenario_tool_suggestion: 'Scenario tool suggestions'
         document_faq_generation: 'GYIK létrehozása dokumentumból'
         conversation_faq_generation: 'GYIK létrehozása beszélgetésből'
         conversation_faq_matching: 'GYIK egyeztetése beszélgetéssel'
@@ -954,12 +962,12 @@ hu:
       password: 'Jelszó'
       password_placeholder: 'Jelszó'
       submit: 'Bejelentkezés'
-      mfa_code: 'Authentication code'
-      mfa_code_placeholder: '6-digit code or backup code'
+      mfa_code: 'Hitelesítési kód'
+      mfa_code_placeholder: '6 számjegyű kód vagy biztonsági kód'
       mfa_submit: 'Verify'
-      mfa_invalid: 'Invalid code. Please try again.'
-      mfa_expired: 'Your sign-in attempt expired. Please sign in again.'
-      mfa_attempts_exhausted: 'Too many invalid codes. Please try again in a few minutes.'
+      mfa_invalid: 'Érvénytelen kód. Próbálja újra.'
+      mfa_expired: 'A bejelentkezési kísérlet lejárt. Jelentkezzen be újra.'
+      mfa_attempts_exhausted: 'Túl sok érvénytelen kód. Próbálja újra néhány perc múlva.'
     navigation:
       label: 'Szuperadminisztrátor'
       suffix: 'Szuperadminisztrátori felület'
@@ -1070,7 +1078,7 @@ hu:
           other: 'A következő felhasználóknál nincs bekapcsolva push típus: %{names}. Ezekből a fiókokból nem érkezik push értesítés.'
       calls:
         heading: 'Bejövő hívások'
-        description: "Whether this user's phone rings for incoming calls when the app is closed or in the background. With the app open, eligible calls ring over its live connection."
+        description: "Azt jelzi, hogy ennél a felhasználónál csörög-e a telefon bejövő híváskor, amikor az alkalmazás be van zárva vagy a háttérben fut. Nyitott alkalmazásnál a jogosult hívások az élő kapcsolaton keresztül csörögnek."
         accounts_heading: 'Fiókok'
         setup:
           heading: 'Pushbeállítás'
@@ -1106,7 +1114,7 @@ hu:
           ringing_off: 'Nem, a mobilhívások ki vannak kapcsolva'
           no_inboxes: 'Nem, nincs hangpostafiók'
           not_online: 'Nem, a felhasználó nincs online'
-          calls_off: 'No, Receive voice calls is off'
+          calls_off: 'Nem, a Hanghívások fogadása ki van kapcsolva'
           no_device: 'Nem, nincs regisztrált telefon'
           push_unavailable: 'Csak nyitott alkalmazás esetén'
         assigned_only: 'A hozzá rendelt hívások'
@@ -1166,8 +1174,8 @@ hu:
       agents_over_limit: 'Jelenleg %{count} ügynököt használ. További felhasználók hozzáadásához bővítse a licencek számát.'
       current_plan: 'Jelenlegi csomag'
       refresh: 'Frissítés'
-      refresh_succeeded: 'Instance status refreshed'
-      refresh_failed: 'Could not reach Chatwoot Hub. Try again later.'
+      refresh_succeeded: 'Példány állapota frissítve'
+      refresh_failed: 'A Chatwoot Hub nem érhető el. Próbálja újra később.'
       manage: 'Kezelés'
       installation_identifier: 'Telepítésazonosító'
       need_help: 'Kell segítség?'
