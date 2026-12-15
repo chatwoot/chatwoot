@@ -5,7 +5,8 @@ class Captain::Copilot::LinkCheck
   TITLE = /(?:\s+(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^()\\]|\\.)*\)))?\s*/
   URL_ATTRIBUTE = /(?<![\w-])(?:href|src|srcset|poster|action|formaction|background|data)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/i
 
-  CODE = /(?<code>^\ {0,3}```.*?^\ {0,3}```|`[^`]+`)/m
+  NOT_MARKER = /(?!#{Captain::Copilot::Chart::MARKER})/
+  CODE = /(?<code>^\ {0,3}```(?:#{NOT_MARKER}.)*?^\ {0,3}```|`(?:#{NOT_MARKER}[^`])+`)/m
   # Code, kept as written, a markdown link or image, an autolink, an HTML link or image, or a bare URL without its closing punctuation.
   LINK = %r{
     #{CODE}

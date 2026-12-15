@@ -73,7 +73,10 @@ RSpec.describe Captain::Copilot::LinkCheck do
       'a link inside a known HTML link' => ['See <a href="https://help.example.com/hc/docs/articles/refunds">a https://example.com/p</a>.',
                                             'See <a href="https://help.example.com/hc/docs/articles/refunds">a </a>.'],
       'a link after a chart marker inside code' => ["```\n[copilot-chart:12]\n[a](https://example.com/p)\n```\n",
-                                                    "```\n[copilot-chart:12]\n\\[a\\](https://example.com/p)\n```\n"],
+                                                    "```\n[copilot-chart:12]\na\n```\n"],
+      'a URL after a chart marker inside code' => ["```\n[copilot-chart:12]\nhttps://example.com/p\n```\n",
+                                                   "```\n[copilot-chart:12]\n\n```\n"],
+      'a URL after a chart marker inside a code span' => ['`a [copilot-chart:12] https://example.com/p b`', '`a [copilot-chart:12]  b`'],
       'a link the patterns do not read' => ['See [a\\]b](https://example.com/p).', 'See \\[a\\\\]b\\]().']
     }.each do |form, (draft, stripped)|
       it "removes #{form} to an unknown target" do
