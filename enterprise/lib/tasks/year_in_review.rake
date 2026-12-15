@@ -1,22 +1,25 @@
-find_paid_accounts = lambda do
+accounts_to_build = lambda do |from_account_id|
+  puts from_account_id ? "Finding paid accounts from account #{from_account_id}..." : 'Finding paid accounts...'
   free_plan = InstallationConfig.find_by!(name: 'CHATWOOT_CLOUD_PLANS').value.first.fetch('name')
-  Account.active.find_each.select do |account|
+  accounts = from_account_id ? Account.active.where(id: Integer(from_account_id)..) : Account.active
+  paid_accounts = accounts.find_each.select do |account|
     plan_name = account.custom_attributes['plan_name']
     account.billing_provider == 'shopify' ? plan_name.present? : plan_name.present? && plan_name != free_plan
   end
+  puts "Found #{paid_accounts.size} paid accounts"
+  paid_accounts
 end
 
 namespace :year_in_review do
-  desc "Build Wrapped for every member of the paid accounts, replacing any earlier build. Usage: rake 'year_in_review:build[2026]'"
-  task :build, [:year] => :environment do |_task, args|
+  desc 'Build Wrapped for every member of the paid accounts, replacing any earlier build. Pass an account ID to resume ' \
+       "from it, skipping lower IDs. Usage: rake 'year_in_review:build[2026]' or rake 'year_in_review:build[2026,ACCOUNT_ID]'"
+  task :build, [:year, :from_account_id] => :environment do |_task, args|
     year = Integer(args[:year])
     $stdout.sync = true
     ActiveRecord::Base.connection.execute("SET statement_timeout = '600s'")
     started_at = Time.current
 
-    puts 'Finding paid accounts...'
-    paid_accounts = find_paid_accounts.call
-    puts "Found #{paid_accounts.size} paid accounts in #{(Time.current - started_at).round(1)}s"
+    paid_accounts = accounts_to_build.call(args[:from_account_id])
 
     built = 0
     failures = []
