@@ -567,6 +567,25 @@ RSpec.describe 'Api::V1::Accounts::Captain::Assistants', type: :request do
       end
     end
 
+    context 'when the agent has a custom role' do
+      let(:custom_role) { create(:custom_role, account: account, permissions: ['report_manage']) }
+
+      before do
+        agent.account_users.find_by!(account: account).update!(custom_role: custom_role)
+      end
+
+      it 'returns unauthorized and does not queue a response' do
+        expect do
+          post "/api/v1/accounts/#{account.id}/captain/assistants/#{assistant.id}/playground",
+               params: valid_params,
+               headers: agent.create_new_auth_token,
+               as: :json
+        end.not_to have_enqueued_job(Captain::Playground::ResponseJob)
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
     context 'when it is an authenticated user' do
       it 'queues the playground response and returns immediately' do
         expect do

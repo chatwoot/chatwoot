@@ -22,6 +22,20 @@ RSpec.describe Captain::AssistantPolicy, type: :policy do
     end
   end
 
+  permissions :playground? do
+    let(:custom_role) { create(:custom_role, account: account, permissions: ['report_manage']) }
+    let(:custom_role_agent_account_user) do
+      account_user = agent.account_users.find_by!(account: account)
+      account_user.update!(custom_role: custom_role)
+      account_user
+    end
+    let(:custom_role_agent_context) { { user: agent, account: account, account_user: custom_role_agent_account_user } }
+
+    context 'when agent has a custom role' do
+      it { expect(assistant_policy).not_to permit(custom_role_agent_context, assistant) }
+    end
+  end
+
   permissions :tools? do
     context 'when Captain V2 is disabled' do
       context 'when administrator' do

@@ -56,6 +56,6 @@ class Captain::AssistantPolicy < ApplicationPolicy
   end
 
   def playground?
-    true
+    @account_user.administrator? || @account_user.custom_role.blank?
   end
 end
