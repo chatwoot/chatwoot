@@ -244,6 +244,7 @@
       }
     },
     "SLACK": {
+      "CONNECTION_ERROR": "Could not connect Slack. Please try again.",
       "HEADER": "Slack",
       "DELETE": "Delete",
       "DELETE_CONFIRMATION": {
