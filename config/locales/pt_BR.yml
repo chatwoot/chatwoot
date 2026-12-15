@@ -143,7 +143,7 @@ pt_BR:
     voice:
       call_already_accepted: '%{agent_name} já está atendendo a chamada.'
       announcement_audio_mismatch: 'O áudio gerado não corresponde ao texto do anúncio. O anúncio salvo permanece igual. Por favor, tente novamente.'
-      announcement_generation_failed: "Não foi possível gerar o áudio do anúncio. Confira a configuração do Captain IA e tente novamente. O anúncio salvo permanece igual."
+      announcement_generation_failed: "Não foi possível gerar o áudio do anúncio. Confira a configuração do Captain AI e tente novamente. O anúncio salvo permanece igual."
       call_timed_out: 'A chamada expirou antes que você pudesse entrar.'
       invalid_hold: "Não foi possível atualizar a chamada. Por favor, tente novamente."
       not_handling_agent: 'Somente o agente que está na chamada pode colocá-la em espera ou retomá-la.'
@@ -211,6 +211,9 @@ pt_BR:
     messages:
       search:
         time_range_limit_exceeded: 'A pesquisa está limitada aos últimos %{days} dias'
+      message_type:
+        unsupported: 'Invalid message_type "%{message_type}". Use one of: outgoing, incoming.'
+        incoming_api_inbox_only: 'message_type "incoming" is only allowed in API inboxes.'
     categories:
       locale:
         unique: deve ser único na categoria e no portal
@@ -584,9 +587,9 @@ pt_BR:
     copilot_error: 'Conecte com um assistente a esta caixa de entrada para usar Copilot'
     copilot_limit: 'Você está sem créditos de Copilot. Pode comprar mais créditos na seção de faturamento.'
     copilot_disabled: 'O Copilot não está disponível nesta conta.'
-    upgrade: 'Atualize seu plano para habilitar o Captain IA'
-    disabled: 'O Captain IA está desativado para esta conta.'
-    api_key_missing: 'A chave de API do Captain IA não está configurada.'
+    upgrade: 'Atualize seu plano para habilitar o Captain AI'
+    disabled: 'O Captain AI está desativado para esta conta.'
+    api_key_missing: 'A chave de API do Captain AI não está configurada.'
     reply_suggestion:
       failed: 'Could not write a reply suggestion. Please try again.'
     copilot:
