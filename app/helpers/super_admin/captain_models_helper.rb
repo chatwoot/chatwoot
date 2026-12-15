@@ -1,13 +1,11 @@
 module SuperAdmin::CaptainModelsHelper
-  # The models a field can be set to, under their provider's name: the config/llm.yml models, then registry models
-  # from providers with saved credentials.
-  def captain_model_option_groups(saved_providers)
-    listed = Llm::Models.configurable_features_by_surface.values.flatten.flat_map { |feature_key| Llm::Models.models_for(feature_key) }.uniq
+  def captain_model_option_groups(saved_providers, feature_keys: Llm::Models.configurable_features_by_surface.values.flatten)
+    listed = feature_keys.flat_map { |feature_key| Llm::Models.models_for(feature_key) }.uniq
+                         .map { |model| { id: model, name: Llm::Models.display_name_for(model), registry: false } }
     registry = Llm::Registry.models.select { |model| saved_providers.include?(model.provider) }
-                            .map { |model| Llm::Registry.reference(model) }
+                            .map { |model| { id: Llm::Registry.reference(model), name: model.name, registry: true } }
 
-    (listed + registry).group_by { |model| captain_provider_name(Llm::Models.provider_for(model)) }
-                       .transform_values { |models| models.map { |model| [model, Llm::Models.display_name_for(model)] } }
+    (listed + registry).group_by { |option| captain_provider_name(Llm::Models.provider_for(option[:id])) }
   end
 
   def captain_provider_name(provider)
@@ -22,12 +20,12 @@ module SuperAdmin::CaptainModelsHelper
     [[blank_label, '']] + Llm::FeatureRouter::REASONING_EFFORTS.map { |effort| [captain_reasoning_effort_name(effort), effort] }
   end
 
-  # Names the effort config/llm.yml sets for the feature. Without one, the effort depends on the model.
   def captain_built_in_effort_label(feature_key)
-    built_in = Llm::Models.features.dig(feature_key, 'reasoning_effort')
+    model = Llm::FeatureRouter.account_default(feature: feature_key)[:model]
+    built_in = Llm::FeatureRouter.default_reasoning_effort(feature: feature_key, model: model)
     return t('super_admin.captain_models.reasoning.default') unless built_in
 
-    t('super_admin.captain_models.reasoning.default_effort', effort: captain_reasoning_effort_name(built_in))
+    t('super_admin.captain_models.reasoning.default_effort', effort: captain_reasoning_effort_name(built_in.to_s))
   end
 
   def captain_reasoning_effort_name(effort)

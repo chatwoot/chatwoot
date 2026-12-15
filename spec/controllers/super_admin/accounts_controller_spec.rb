@@ -113,6 +113,24 @@ RSpec.describe 'Super Admin accounts API', type: :request do
         expect(editor_card.at_css('select option[selected]')['value']).to eq('low')
       end
 
+      it 'scopes OpenAI-only account inputs to their models and warns when a saved reasoning effort is not sent', if: ChatwootApp.enterprise? do
+        account.update!(
+          captain_models: { 'editor' => 'anthropic:claude-haiku-5-5' },
+          captain_reasoning_efforts: { 'editor' => 'none' }
+        )
+        sign_in(super_admin, scope: :super_admin)
+
+        get "/super_admin/accounts/#{account.id}/edit"
+        document = Nokogiri::HTML(response.body)
+        audio_input = document.at_css('input[name="account[captain_models][audio_transcription]"]')
+        editor_card = document.at_css('input[name="account[captain_models][editor]"]').ancestors('.rounded-md').first
+
+        expect(document.css('#captain-model-options [data-model-option]').pluck('data-model-option')).to include('gpt-transcribe')
+        expect(audio_input['data-listed-models']).to eq('gpt-transcribe')
+        expect(audio_input['data-allow-registry']).to eq('false')
+        expect(editor_card.text).to include('This effort is not sent to Claude Haiku 5.5, which runs at its own default.')
+      end
+
       it 'leaves Calls on mobile out of the feature list', if: ChatwootApp.enterprise? do
         sign_in(super_admin, scope: :super_admin)
 

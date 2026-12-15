@@ -1,21 +1,24 @@
 import { initializeModelPicker } from './modelPicker';
 
-const option = (value, name) =>
-  `<div role="option" aria-selected="false" data-model-option="${value}"><span>${name}</span><span>${value}</span></div>`;
+const option = (value, name, registry = false) =>
+  `<div role="option" aria-selected="false" data-model-option="${value}" data-registry-model="${registry}"><span>${name}</span><span>${value}</span></div>`;
 
 const PAGE = `
   <form>
     <div data-model-picker><input id="assistant" data-model-input></div>
     <div data-model-picker><input id="editor" data-model-input value="gpt-5.2"></div>
+    <div data-model-picker><input id="language" data-model-input data-listed-models="gpt-6-luna" data-allow-registry="true"></div>
+    <div data-model-picker><input id="audio" data-model-input data-listed-models="gpt-transcribe" data-allow-registry="false"></div>
     <button type="button" id="elsewhere"></button>
     <div data-model-options hidden>
       <div data-model-group="OpenAI">
         ${option('gpt-6-luna', 'GPT-6 Luna')}
         ${option('gpt-5.2', 'GPT-5.2')}
+        ${option('gpt-transcribe', 'GPT Transcribe')}
       </div>
       <div data-model-group="Anthropic">
-        ${option('anthropic:claude-haiku-5-5', 'Claude Haiku 5.5')}
-        ${option('anthropic:claude-sonnet-5-5', 'Claude Sonnet 5.5')}
+        ${option('anthropic:claude-haiku-5-5', 'Claude Haiku 5.5', true)}
+        ${option('anthropic:claude-sonnet-5-5', 'Claude Sonnet 5.5', true)}
       </div>
     </div>
   </form>`;
@@ -74,9 +77,24 @@ describe('model picker', () => {
 
     expect(list.hidden).toBe(false);
     expect(list.parentElement).toBe(field('editor').parentElement);
-    expect(visible()).toHaveLength(4);
+    expect(visible()).toHaveLength(5);
     expect(selected()).toBe('gpt-5.2');
     expect(field('editor').getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('filters listed and registry models to what the focused feature accepts', () => {
+    focus('language');
+    expect(visible()).toEqual([
+      'gpt-6-luna',
+      'anthropic:claude-haiku-5-5',
+      'anthropic:claude-sonnet-5-5',
+    ]);
+
+    focus('audio');
+    expect(visible()).toEqual(['gpt-transcribe']);
+    expect(list.querySelector('[data-model-group="Anthropic"]').hidden).toBe(
+      true
+    );
   });
 
   it('narrows to the models that match every typed word, across name, reference and provider', () => {

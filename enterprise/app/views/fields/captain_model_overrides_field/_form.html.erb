@@ -2,7 +2,7 @@
   <p class="mb-3 text-label-small text-n-slate-11"><%= t('super_admin.captain_model_overrides.form.helper_text') %></p>
   <% saved_providers = Llm::Config.saved_providers %>
   <% reasoning_effort_options = captain_reasoning_effort_options(t('super_admin.captain_model_overrides.form.default_reasoning_effort')) %>
-  <%= render "captain_model_options", saved_providers: saved_providers %>
+  <%= render "captain_model_options", saved_providers: saved_providers, feature_keys: Llm::Models.model_feature_keys %>
   <% {
        t('super_admin.captain_model_overrides.form.customer_features') => field.feature_rows,
        t('super_admin.captain_model_overrides.form.internal_features') => field.internal_feature_rows
@@ -24,6 +24,11 @@
                              options_for_select(reasoning_effort_options, feature[:selected_reasoning_effort]),
                              id: "account_captain_reasoning_efforts_#{feature[:key]}", class: ui(:select, "mt-1.5"),
                              aria: { label: t("super_admin.captain_models.reasoning.label", feature: feature[:name]) } %>
+              <% if feature[:reasoning_effort_not_sent] %>
+                <p class="mt-1 text-label-small text-n-ruby-11">
+                  <%= t("super_admin.captain_models.reasoning.not_sent", model: feature[:model]) %>
+                </p>
+              <% end %>
             <% end %>
           </div>
         <% end %>

@@ -22,14 +22,25 @@ export const initializeModelPicker = () => {
     selected?.scrollIntoView({ block: 'nearest' });
   };
 
+  const optionEligible = (option, allowedListed, allowRegistry) => {
+    if (option.dataset.registryModel === 'true') return allowRegistry;
+    return !allowedListed || allowedListed.has(option.dataset.modelOption);
+  };
+
   const filter = query => {
     const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const allowedListed = input.dataset.listedModels
+      ? new Set(input.dataset.listedModels.split(/\s+/).filter(Boolean))
+      : null;
+    const allowRegistry = input.dataset.allowRegistry !== 'false';
     list.querySelectorAll('[data-model-group]').forEach(group => {
       const options = [...group.querySelectorAll('[data-model-option]')];
       options.forEach(option => {
         const text =
           `${group.dataset.modelGroup} ${option.textContent}`.toLowerCase();
-        option.hidden = !terms.every(term => text.includes(term));
+        option.hidden =
+          !optionEligible(option, allowedListed, allowRegistry) ||
+          !terms.every(term => text.includes(term));
       });
       group.hidden = options.every(option => option.hidden);
     });

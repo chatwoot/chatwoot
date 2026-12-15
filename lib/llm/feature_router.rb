@@ -31,8 +31,14 @@ module Llm::FeatureRouter
     # The feature's reasoning effort, when the registry lists it as a value the model accepts. A model that does not
     # list it runs at its provider's default.
     def reasoning_effort(feature:, model:, account: nil)
-      effort = configured_reasoning_effort(feature, model, account)
-      effort.to_sym if effort && Llm::Models.registry_entry(model).reasoning_option_values(:effort).include?(effort)
+      supported_reasoning_effort(model, configured_reasoning_effort(feature, model, account))
+    end
+
+    def default_reasoning_effort(feature:, model:)
+      provider = Llm::Models.provider_for(model)
+      return unless reasoning_settings_apply?(provider)
+
+      supported_reasoning_effort(model, built_in_reasoning_effort(feature, model, provider))
     end
 
     def standard_openai_endpoint?
@@ -51,6 +57,10 @@ module Llm::FeatureRouter
       account&.captain_reasoning_efforts&.[](feature.to_s).presence ||
         installation_config('CAPTAIN_FEATURE_REASONING_EFFORTS')[feature.to_s].presence ||
         built_in_reasoning_effort(feature, model, provider)
+    end
+
+    def supported_reasoning_effort(model, effort)
+      effort.to_sym if effort && Llm::Models.registry_entry(model).reasoning_option_values(:effort).include?(effort)
     end
 
     def reasoning_settings_apply?(provider)

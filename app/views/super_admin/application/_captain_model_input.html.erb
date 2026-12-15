@@ -3,7 +3,11 @@
   <%= text_field_tag name, value, placeholder: placeholder, autocomplete: "off", spellcheck: "false",
                                   id: name.parameterize(separator: "_"), class: ui(:input, "pe-9"), role: "combobox",
                                   aria: { expanded: false, controls: "captain-model-options", autocomplete: "list" },
-                                  data: { model_input: true } %>
+                                  data: {
+                                    model_input: true,
+                                    listed_models: Llm::Models.models_for(feature_key).join(" "),
+                                    allow_registry: Llm::Models.features.dig(feature_key, "openai_only").blank?
+                                  } %>
   <span class="i-lucide-chevrons-up-down pointer-events-none absolute end-3 top-2.5 size-4 text-n-slate-10"></span>
 </div>
 <% provider = Llm::Models.provider_for(value) if value.present? %>

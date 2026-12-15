@@ -113,5 +113,18 @@ RSpec.describe 'Super Admin Captain models', type: :request do
 
       expect(response.body).to include('xAI has no saved credentials')
     end
+
+    it 'labels the blank reasoning option using the active model default and scopes feature inputs to allowed listed models' do
+      InstallationConfig.find_or_initialize_by(name: 'CAPTAIN_FEATURE_MODELS').update!(value: { 'assistant' => 'anthropic:claude-haiku-5-5' })
+
+      get '/super_admin/app_config?config=captain'
+      document = Nokogiri::HTML(response.body)
+      assistant_select = document.at_css('select[name="reasoning_efforts[assistant]"]')
+      language_input = document.at_css('input[name="feature_models[language_detection]"]')
+
+      expect(assistant_select.at_css('option[value=""]').text).to eq('Default')
+      expect(language_input['data-listed-models']).to eq('gpt-6-luna')
+      expect(language_input['data-allow-registry']).to eq('true')
+    end
   end
 end

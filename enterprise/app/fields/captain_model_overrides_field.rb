@@ -12,7 +12,10 @@ class CaptainModelOverridesField < Administrate::Field::Base
   private
 
   def build_feature_rows(feature_keys)
-    feature_keys.map { |feature_key| route_attributes(feature_key).merge(saved_attributes(feature_key)) }
+    feature_keys.map do |feature_key|
+      route_attrs = route_attributes(feature_key)
+      route_attrs.merge(saved_attributes(feature_key, resolved_effort: route_attrs[:reasoning_effort]))
+    end
   end
 
   # What the account runs for the feature.
@@ -32,12 +35,14 @@ class CaptainModelOverridesField < Administrate::Field::Base
     }
   end
 
-  # What is saved on the account for the feature.
-  def saved_attributes(feature_key)
+  def saved_attributes(feature_key, resolved_effort:)
+    selected_effort = resource.captain_reasoning_efforts&.[](feature_key).presence
+
     {
       selected_override: resource.captain_models&.[](feature_key).presence,
-      selected_reasoning_effort: resource.captain_reasoning_efforts&.[](feature_key).presence,
-      reasoning_effort_configurable: Llm::Models.features.dig(feature_key, 'openai_only').blank?
+      selected_reasoning_effort: selected_effort,
+      reasoning_effort_configurable: Llm::Models.features.dig(feature_key, 'openai_only').blank?,
+      reasoning_effort_not_sent: selected_effort.present? && selected_effort != resolved_effort
     }
   end
 
