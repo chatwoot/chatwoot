@@ -21,12 +21,19 @@ describe('Popover', () => {
       props,
       slots: {
         default: '<button data-test="trigger">Open</button>',
-        content: params =>
+        content: params => [
           h(
             'button',
             { 'data-test': 'panel-action', onClick: params.hide },
             'Panel'
           ),
+          h('button', { 'data-test': 'panel-pin', onClick: params.pin }, 'Pin'),
+          h(
+            'span',
+            { 'data-test': 'panel-rested' },
+            String(params.hasPointerRested)
+          ),
+        ],
       },
       global: {
         stubs: { teleport: true },
@@ -91,9 +98,16 @@ describe('Popover', () => {
     const trigger = () =>
       wrapper.find('[data-test="trigger"]').element.parentElement;
 
-    const pointer = async (element, type, pointerType = 'mouse') => {
+    const pointer = async (
+      element,
+      type,
+      pointerType = 'mouse',
+      { x = 0, y = 0 } = {}
+    ) => {
       const event = new Event(type);
       event.pointerType = pointerType;
+      event.clientX = x;
+      event.clientY = y;
       element.dispatchEvent(event);
       await flushPromises();
     };
@@ -135,11 +149,57 @@ describe('Popover', () => {
       expect(desktopPopover().exists()).toBe(true);
     });
 
-    it('stays open when the hovered trigger is clicked', async () => {
+    it('pins when the hovered trigger is clicked and stays open after the mouse leaves', async () => {
       mountPopover({ openOnHover: true });
       await pointer(trigger(), 'pointerenter');
       await openPopover();
+      await pointer(trigger(), 'pointerleave');
+
+      vi.advanceTimersByTime(HOVER_CLOSE_DELAY);
+      await flushPromises();
       expect(desktopPopover().exists()).toBe(true);
+      expect(wrapper.emitted('hide')).toBeUndefined();
+    });
+
+    it('closes on a second click once pinned', async () => {
+      mountPopover({ openOnHover: true });
+      await pointer(trigger(), 'pointerenter');
+      await openPopover();
+      await openPopover();
+      expect(desktopPopover().exists()).toBe(false);
+    });
+
+    it('stays open after the mouse leaves when opened by click', async () => {
+      mountPopover({ openOnHover: true });
+      await openPopover();
+      await pointer(trigger(), 'pointerleave');
+
+      vi.advanceTimersByTime(HOVER_CLOSE_DELAY);
+      await flushPromises();
+      expect(desktopPopover().exists()).toBe(true);
+    });
+
+    it('pins when the content calls pin', async () => {
+      mountPopover({ openOnHover: true });
+      await pointer(trigger(), 'pointerenter');
+      await desktopPopover().find('[data-test="panel-pin"]').trigger('click');
+      await pointer(desktopPopover().element, 'pointerleave');
+
+      vi.advanceTimersByTime(HOVER_CLOSE_DELAY);
+      await flushPromises();
+      expect(desktopPopover().exists()).toBe(true);
+    });
+
+    it('unpins after closing, so the next hover closes on leave', async () => {
+      mountPopover({ openOnHover: true });
+      await openPopover();
+      await openPopover();
+      await pointer(trigger(), 'pointerenter');
+      await pointer(trigger(), 'pointerleave');
+
+      vi.advanceTimersByTime(HOVER_CLOSE_DELAY);
+      await flushPromises();
+      expect(desktopPopover().exists()).toBe(false);
     });
 
     it('ignores touch pointers so a tap toggles on click', async () => {
@@ -162,6 +222,78 @@ describe('Popover', () => {
       vi.advanceTimersByTime(HOVER_CLOSE_DELAY);
       await flushPromises();
       expect(mobileBackdrop().exists()).toBe(true);
+    });
+
+    describe('pointer rest on the content', () => {
+      const REST_DELAY = 160;
+      const rested = () =>
+        desktopPopover().find('[data-test="panel-rested"]').text();
+
+      it('reports a rest once the pointer stays still on the content', async () => {
+        mountPopover({ openOnHover: true });
+        await pointer(trigger(), 'pointerenter');
+        await pointer(desktopPopover().element, 'pointerenter');
+        expect(rested()).toBe('false');
+
+        vi.advanceTimersByTime(REST_DELAY);
+        await flushPromises();
+        expect(rested()).toBe('true');
+      });
+
+      it('ignores small movement within the tolerance', async () => {
+        mountPopover({ openOnHover: true });
+        await pointer(trigger(), 'pointerenter');
+        await pointer(desktopPopover().element, 'pointerenter');
+        vi.advanceTimersByTime(REST_DELAY - 10);
+        await pointer(desktopPopover().element, 'pointermove', 'mouse', {
+          x: 3,
+          y: 3,
+        });
+
+        vi.advanceTimersByTime(10);
+        await flushPromises();
+        expect(rested()).toBe('true');
+      });
+
+      it('restarts the wait while the pointer keeps moving', async () => {
+        mountPopover({ openOnHover: true });
+        await pointer(trigger(), 'pointerenter');
+        await pointer(desktopPopover().element, 'pointerenter');
+        vi.advanceTimersByTime(REST_DELAY - 10);
+        await pointer(desktopPopover().element, 'pointermove', 'mouse', {
+          x: 20,
+          y: 0,
+        });
+
+        vi.advanceTimersByTime(REST_DELAY - 10);
+        await flushPromises();
+        expect(rested()).toBe('false');
+      });
+
+      it('does not report a rest when the pointer leaves before the wait ends', async () => {
+        mountPopover({ openOnHover: true });
+        await pointer(trigger(), 'pointerenter');
+        await pointer(desktopPopover().element, 'pointerenter');
+        await pointer(desktopPopover().element, 'pointerleave');
+        await pointer(trigger(), 'pointerenter');
+
+        vi.advanceTimersByTime(REST_DELAY);
+        await flushPromises();
+        expect(rested()).toBe('false');
+      });
+
+      it('resets after the popover closes', async () => {
+        mountPopover({ openOnHover: true });
+        await pointer(trigger(), 'pointerenter');
+        await pointer(desktopPopover().element, 'pointerenter');
+        vi.advanceTimersByTime(REST_DELAY);
+        await pointer(desktopPopover().element, 'pointerleave');
+        vi.advanceTimersByTime(150);
+        await flushPromises();
+
+        await pointer(trigger(), 'pointerenter');
+        expect(rested()).toBe('false');
+      });
     });
 
     it('does not open on hover unless the option is set', async () => {
