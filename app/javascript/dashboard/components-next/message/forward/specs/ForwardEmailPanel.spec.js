@@ -51,11 +51,14 @@ const stubs = {
     ['modelValue', 'contacts', 'showDropdown', 'isLoading'],
     ['update:modelValue', 'input', 'onClickOutside']
   ),
-  MessageEditor: stub(
-    'MessageEditor',
-    { modelValue: String, placeholder: String, compact: Boolean },
-    ['update:modelValue']
-  ),
+  MessageEditor: {
+    ...stub(
+      'MessageEditor',
+      { modelValue: String, placeholder: String, compact: Boolean },
+      ['update:modelValue', 'attachCannedFiles']
+    ),
+    inject: { attachmentChannel: { default: null } },
+  },
   AttachmentPreviews: stub(
     'AttachmentPreviews',
     ['attachments'],
@@ -321,6 +324,46 @@ describe('ForwardEmailPanel', () => {
     });
   });
 
+  it('attaches the files of a picked canned response and sends them', async () => {
+    const { wrapper, sendMessage } = mountPanel();
+    const cannedFile = {
+      signed_id: 'canned-signed-id',
+      filename: 'pricing.pdf',
+      content_type: 'application/pdf',
+      byte_size: 2048,
+      file_url: 'https://cdn.example.com/pricing.pdf',
+    };
+
+    await addRecipient(wrapper);
+    await find(wrapper, 'MessageEditor').vm.$emit('attachCannedFiles', {
+      content: 'Here is our pricing',
+      files: [cannedFile],
+    });
+
+    expect(find(wrapper, 'AttachmentPreviews').props('attachments')[1]).toEqual(
+      {
+        resource: { ...cannedFile, id: 'canned-signed-id' },
+        thumb: cannedFile.file_url,
+        blobSignedId: 'canned-signed-id',
+      }
+    );
+
+    await find(wrapper, 'ActionButtons').vm.$emit('sendMessage');
+
+    expect(sentPayload(sendMessage)).toMatchObject({
+      forwardedAttachmentIds: [7],
+      files: ['canned-signed-id'],
+    });
+  });
+
+  it('shows canned response files in the picker as email attachments', () => {
+    const { wrapper } = mountPanel();
+
+    expect(find(wrapper, 'MessageEditor').vm.attachmentChannel).toEqual({
+      channelType: 'Channel::Email',
+    });
+  });
+
   it('searches contacts once two characters are typed', async () => {
     vi.useFakeTimers();
     const contacts = [{ id: 1, name: 'Vendor', email: 'vendor@example.com' }];
@@ -409,6 +452,71 @@ describe('ForwardEmailPanel', () => {
 
     expect(sendMessage).not.toHaveBeenCalled();
     expect(wrapper.emitted('close')).toHaveLength(1);
+  });
+
+  it('stays open when a canned response is clicked in the picker', () => {
+    const { wrapper } = mountPanel();
+    const picker = document.createElement('div');
+    picker.dataset.popoverContent = '';
+    document.body.appendChild(picker);
+
+    picker.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    picker.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+
+    expect(wrapper.emitted('close')).toBeUndefined();
+  });
+
+  it('closes when Escape is pressed', async () => {
+    const { wrapper } = mountPanel();
+    await flushPromises();
+    await flushPromises();
+
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+    );
+
+    expect(wrapper.emitted('close')).toHaveLength(1);
+  });
+
+  it('leaves Escape to a picker that is open over the window', async () => {
+    const { wrapper } = mountPanel();
+    await flushPromises();
+    await flushPromises();
+    const picker = document.createElement('div');
+    picker.dataset.popoverContent = '';
+    document.body.appendChild(picker);
+
+    picker.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+    );
+
+    expect(wrapper.emitted('close')).toBeUndefined();
+  });
+
+  it('closes the recipient suggestions on Escape before the window', async () => {
+    vi.useFakeTimers();
+    const { wrapper } = mountPanel();
+    const to = find(wrapper, 'RecipientsInput');
+    const pressEscape = () =>
+      document.body.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+      );
+
+    await to.vm.$emit('input', 'ab');
+    vi.advanceTimersByTime(400);
+    await flushPromises();
+    expect(to.props('showDropdown')).toBe(true);
+
+    pressEscape();
+    await flushPromises();
+
+    expect(to.props('showDropdown')).toBe(false);
+    expect(wrapper.emitted('close')).toBeUndefined();
+
+    pressEscape();
+
+    expect(wrapper.emitted('close')).toHaveLength(1);
+    vi.useRealTimers();
   });
 
   it('undoes body edits from the keyboard shortcut when focus is elsewhere', async () => {
