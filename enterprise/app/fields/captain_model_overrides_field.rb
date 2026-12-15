@@ -58,7 +58,7 @@ class CaptainModelOverridesField < Administrate::Field::Base
 
   def internal_default_option_label(feature_key)
     route = Llm::FeatureRouter.resolve(feature: feature_key)
-    translation_key = route[:source] == :installation_override ? 'use_installation_model' : 'use_default'
+    translation_key = route[:source] == :installation_default ? 'use_installation_model' : 'use_default'
 
     I18n.t(
       "super_admin.captain_model_overrides.form.#{translation_key}",

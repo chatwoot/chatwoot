@@ -15,18 +15,12 @@
 #  index_installation_configs_on_name_and_created_at  (name,created_at) UNIQUE
 #
 class InstallationConfig < ApplicationRecord
-  CAPTAIN_LLM_CONFIG_KEYS = %w[
-    CAPTAIN_OPEN_AI_API_KEY
-    CAPTAIN_OPEN_AI_ENDPOINT
-    CAPTAIN_OPEN_AI_MODEL
-  ].freeze
-
-  RESTART_REQUIRED_CONFIG_KEYS = (CAPTAIN_LLM_CONFIG_KEYS + %w[
+  RESTART_REQUIRED_CONFIG_KEYS = %w[
     LANGFUSE_BASE_URL
     LANGFUSE_PUBLIC_KEY
     LANGFUSE_SECRET_KEY
     OTEL_PROVIDER
-  ]).freeze
+  ].freeze
 
   MOBILE_APP_VERSION_CONFIG_KEYS = %w[MOBILE_APP_MIN_IOS_VERSION MOBILE_APP_MIN_ANDROID_VERSION].freeze
   # MAJOR.MINOR.PATCH without leading zeros, as semantic versioning requires.
@@ -44,6 +38,8 @@ class InstallationConfig < ApplicationRecord
   validate :saml_sso_users_check, if: -> { name == 'ENABLE_SAML_SSO_LOGIN' }
   validate :mobile_app_version_format, if: -> { name.in?(MOBILE_APP_VERSION_CONFIG_KEYS) }
   validate :instagram_login_method, if: -> { name == 'INSTAGRAM_LOGIN_METHOD' }
+  validate :captain_feature_models, if: -> { name == 'CAPTAIN_FEATURE_MODELS' }
+  validate :captain_feature_reasoning_efforts, if: -> { name == 'CAPTAIN_FEATURE_REASONING_EFFORTS' }
 
   # TODO: Get rid of default scope
   # https://stackoverflow.com/a/1834250/939299
@@ -69,6 +65,22 @@ class InstallationConfig < ApplicationRecord
     return if value.blank? || %w[instagram_login unified_login].include?(value)
 
     errors.add(:value, :inclusion)
+  end
+
+  def captain_feature_models
+    value.to_h.each do |feature_key, model|
+      next if Llm::Models.feature?(feature_key) && Llm::Models.selectable_model_for?(feature_key, model)
+
+      errors.add(:base, "#{model} is not a model that #{feature_key} can use")
+    end
+  end
+
+  def captain_feature_reasoning_efforts
+    value.to_h.each do |feature_key, effort|
+      next if Llm::Models.feature?(feature_key) && Llm::FeatureRouter::REASONING_EFFORTS.include?(effort)
+
+      errors.add(:base, "#{effort} is not a reasoning effort that #{feature_key} can use")
+    end
   end
 
   def set_lock

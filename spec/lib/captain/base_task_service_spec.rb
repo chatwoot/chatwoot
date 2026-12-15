@@ -164,6 +164,32 @@ RSpec.describe Captain::BaseTaskService do
       end
     end
 
+    context 'when the feature model is on another provider' do
+      before do
+        InstallationConfig.find_by(name: 'CAPTAIN_OPEN_AI_API_KEY')&.destroy
+        account.update!(captain_models: { 'editor' => 'anthropic:claude-haiku-5-5' })
+        allow(mock_chat).to receive(:with_thinking).and_return(mock_chat)
+      end
+
+      it 'runs on that provider\'s loaded credentials without an OpenAI key' do
+        allow(Llm::Config).to receive(:provider_ready?).with('anthropic').and_return(true)
+        expect(mock_context).to receive(:chat).with(model: 'claude-haiku-5-5', provider: 'anthropic').and_return(mock_chat)
+
+        result = service.send(:make_api_call, feature: 'editor', messages: messages)
+
+        expect(result[:message]).to eq('Response')
+      end
+
+      it 'returns the api key missing error when that provider has no loaded credentials' do
+        allow(Llm::Config).to receive(:provider_ready?).with('anthropic').and_return(false)
+        expect(Llm::Config).not_to receive(:with_api_key)
+
+        result = service.send(:make_api_call, feature: 'editor', messages: messages)
+
+        expect(result).to include(error: I18n.t('captain.api_key_missing'), error_code: 401)
+      end
+    end
+
     it 'instruments the LLM call' do
       expect(service).to receive(:instrument_llm_call).and_call_original
       service.send(:make_api_call, model: model, messages: messages)
@@ -172,7 +198,7 @@ RSpec.describe Captain::BaseTaskService do
     it 'uses the resolved feature model for the request and instrumentation' do
       account.update!(captain_models: { 'editor' => 'gpt-5.1' })
 
-      expect(mock_context).to receive(:chat).with(model: 'gpt-5.1', protocol: :responses).and_return(mock_chat)
+      expect(mock_context).to receive(:chat).with(model: 'gpt-5.1', provider: 'openai', protocol: :responses).and_return(mock_chat)
       expect(service).to receive(:instrument_llm_call).with(
         hash_including(model: 'gpt-5.1', feature_name: 'test_event')
       ).and_call_original
@@ -180,24 +206,10 @@ RSpec.describe Captain::BaseTaskService do
       service.send(:make_api_call, feature: 'editor', messages: messages)
     end
 
-    it 'uses the supplied model as a feature fallback when there is no account override' do
-      expect(mock_context).to receive(:chat).with(model: 'gpt-5.2', protocol: :responses).and_return(mock_chat)
-
-      service.send(:make_api_call, feature: 'document_faq_generation', model: 'gpt-5.2', messages: messages)
-    end
-
     it 'uses the help center article generation feature default' do
-      expect(mock_context).to receive(:chat).with(model: 'gpt-5.2', protocol: :responses).and_return(mock_chat)
+      expect(mock_context).to receive(:chat).with(model: 'gpt-5.2', provider: 'openai', protocol: :responses).and_return(mock_chat)
 
       service.send(:make_api_call, feature: 'help_center_article_generation', messages: messages)
-    end
-
-    it 'prefers account overrides over supplied feature fallback models' do
-      account.update!(captain_models: { 'help_center_article_generation' => 'gpt-5.1' })
-
-      expect(mock_context).to receive(:chat).with(model: 'gpt-5.1', protocol: :responses).and_return(mock_chat)
-
-      service.send(:make_api_call, feature: 'help_center_article_generation', model: 'gpt-5.2', messages: messages)
     end
 
     it 'returns formatted response with tokens' do

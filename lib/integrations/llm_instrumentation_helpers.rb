@@ -8,6 +8,9 @@ module Integrations::LlmInstrumentationHelpers
   def determine_provider(model_name)
     return 'openai' if model_name.blank?
 
+    known_provider = Llm::Models.provider_for(model_name)
+    return known_provider if known_provider
+
     model = model_name.to_s.downcase
 
     LlmConstants::PROVIDER_PREFIXES.each do |provider, prefixes|

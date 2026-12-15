@@ -168,6 +168,35 @@ RSpec.describe 'Api::V1::Accounts::Captain::Preferences', type: :request do
         expect(json_response[:features]).not_to have_key(:conversation_completion)
       end
 
+      it 'lists a registry model set as the installation default, and accepts it back from the dashboard' do
+        InstallationConfig.find_or_initialize_by(name: 'CAPTAIN_FEATURE_MODELS').update!(value: { 'editor' => 'anthropic:claude-haiku-5-5' })
+
+        get "/api/v1/accounts/#{account.id}/captain/preferences", headers: admin.create_new_auth_token, as: :json
+        editor = json_response[:features][:editor]
+
+        expect(editor).to include(selected: 'anthropic:claude-haiku-5-5', default: 'anthropic:claude-haiku-5-5', source: 'installation_default')
+        expect(editor[:models].last).to eq(id: 'anthropic:claude-haiku-5-5', display_name: 'Claude Haiku 5.5', provider: 'anthropic')
+
+        put "/api/v1/accounts/#{account.id}/captain/preferences",
+            headers: admin.create_new_auth_token,
+            params: { captain_models: { editor: 'anthropic:claude-haiku-5-5' } },
+            as: :json
+
+        expect(response).to have_http_status(:success)
+      ensure
+        GlobalConfig.clear_cache
+      end
+
+      it 'rejects a registry model, which only Super Admin can set' do
+        put "/api/v1/accounts/#{account.id}/captain/preferences",
+            headers: admin.create_new_auth_token,
+            params: { captain_models: { editor: 'anthropic:claude-haiku-5-5' } },
+            as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(account.reload.captain_models).to be_nil
+      end
+
       it 'rejects invalid captain model values for the feature' do
         put "/api/v1/accounts/#{account.id}/captain/preferences",
             headers: admin.create_new_auth_token,

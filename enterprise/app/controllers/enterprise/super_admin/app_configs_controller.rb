@@ -67,7 +67,6 @@ module Enterprise::SuperAdmin::AppConfigsController
   def captain_config_options
     %w[
       CAPTAIN_OPEN_AI_API_KEY
-      CAPTAIN_OPEN_AI_MODEL
       CAPTAIN_OPEN_AI_ENDPOINT
       CAPTAIN_TOOLS_MANIFEST_ENABLED
       CAPTAIN_TOOLS_CATALOG_URL

@@ -194,7 +194,7 @@ class Captain::Assistant::AgentRunnerService
       instructions: ->(context) { @assistant.agent_instructions(context, prompt_template: 'copilot_reply_suggestion') },
       tools: copilot_tools(agent.tools.select(&:read_only?)),
       # An agent reads the suggestion before sending it, so it keeps the response format without the handoff field.
-      response_schema: Captain::ResponseSchema
+      response_schema: Llm::Models.response_schema(@assistant.agent_model, Captain::ResponseSchema)
     )
   end
 

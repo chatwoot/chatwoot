@@ -30,7 +30,7 @@ RSpec.describe Captain::Llm::FaqGeneratorService do
     context 'when successful' do
       it 'uses the document FAQ generation feature model' do
         expect(RubyLLM).to receive(:chat).with(
-          model: Llm::Models.default_model_for('document_faq_generation'), protocol: :responses
+          model: Llm::Models.default_model_for('document_faq_generation'), provider: 'openai', protocol: :responses
         ).and_return(mock_chat)
 
         described_class.new(document: document).generate
@@ -38,8 +38,7 @@ RSpec.describe Captain::Llm::FaqGeneratorService do
 
       it 'resolves the feature model from the document account' do
         expect(Llm::FeatureRouter).to receive(:resolve).with(
-          feature: 'document_faq_generation',
-          account: document.account
+          hash_including(feature: 'document_faq_generation', account: document.account)
         ).and_call_original
 
         described_class.new(document: document).generate

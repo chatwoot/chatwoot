@@ -4,14 +4,16 @@ module Concerns::Agentable
   DEFAULT_TEMPERATURE = 0.5
 
   def agent(runtime_configuration: nil, runtime_agent_name: nil)
+    # Agents reach the other providers through RubyLLM's shared configuration, which holds their saved keys.
+    Llm::Config.initialize!
     model = agent_model
     Agents::Agent.new(
       name: runtime_agent_name || agent_name,
       instructions: ->(context) { agent_instructions(context, runtime_configuration: runtime_configuration) },
       tools: agent_tools,
-      model: model,
-      response_schema: agent_response_schema,
-      **Captain::ResponsesConfig.options(model: model, temperature: temperature.presence&.to_f || DEFAULT_TEMPERATURE)
+      **Llm::Models.chat_arguments(model),
+      response_schema: Llm::Models.response_schema(model, agent_response_schema),
+      **Captain::ResponsesConfig.options(model: model, temperature: temperature.presence&.to_f || DEFAULT_TEMPERATURE, account: account)
     )
   end
 
@@ -36,10 +38,7 @@ module Concerns::Agentable
   end
 
   def agent_model
-    route = Llm::FeatureRouter.resolve(feature: 'assistant', account: account)
-    return route[:model] if route[:source] == :account_override || account&.feature_enabled?('captain_integration')
-
-    installation_model.presence || route[:model]
+    Llm::FeatureRouter.resolve(feature: 'assistant', account: account)[:model]
   end
 
   private
@@ -60,10 +59,6 @@ module Concerns::Agentable
 
   def agent_tools
     []  # Default implementation, override if needed
-  end
-
-  def installation_model
-    InstallationConfig.find_by(name: 'CAPTAIN_OPEN_AI_MODEL')&.value
   end
 
   def agent_response_schema

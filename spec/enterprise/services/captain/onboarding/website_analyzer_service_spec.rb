@@ -61,9 +61,10 @@ RSpec.describe Captain::Onboarding::WebsiteAnalyzerService do
         service.analyze
       end
 
-      context 'when a model without temperature support is configured' do
+      context 'when the feature runs a model without temperature support' do
         before do
-          InstallationConfig.find_or_initialize_by(name: 'CAPTAIN_OPEN_AI_MODEL').update!(value: 'gpt-6.1-sol')
+          allow(Llm::FeatureRouter).to receive(:resolve).with(feature: 'onboarding_content_generation', account: nil)
+                                                        .and_return({ model: 'gpt-6.1-sol' })
         end
 
         it 'omits temperature' do

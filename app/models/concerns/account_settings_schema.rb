@@ -2,6 +2,9 @@ module AccountSettingsSchema
   extend ActiveSupport::Concern
 
   CAPTAIN_MODEL_PROPERTIES = Llm::Models.model_feature_keys.index_with { { 'type': %w[string null] } }.freeze
+  CAPTAIN_REASONING_EFFORT_PROPERTIES = Llm::Models.model_feature_keys.index_with do
+    { 'type': %w[string null], 'enum': Llm::FeatureRouter::REASONING_EFFORTS + [nil] }
+  end.freeze
   CAPTAIN_FEATURE_PROPERTIES = Llm::Models.feature_keys.index_with { { 'type': %w[boolean null] } }.freeze
 
   SETTINGS_PARAMS_SCHEMA = {
@@ -26,6 +29,11 @@ module AccountSettingsSchema
         'captain_models': {
           'type': %w[object null],
           'properties': CAPTAIN_MODEL_PROPERTIES,
+          'additionalProperties': false
+        },
+        'captain_reasoning_efforts': {
+          'type': %w[object null],
+          'properties': CAPTAIN_REASONING_EFFORT_PROPERTIES,
           'additionalProperties': false
         },
         'captain_features': {

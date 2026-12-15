@@ -923,7 +923,7 @@ en:
         model: 'Model'
       sources:
         account_override: 'Account override'
-        installation_override: 'Installation setting'
+        installation_default: 'Installation default'
         default: 'Default'
       features:
         conversation_completion: 'Inactive conversation completion evaluator'
@@ -935,6 +935,7 @@ en:
         conversation_faq_generation: 'Conversation FAQ generation'
         conversation_faq_matching: 'Conversation FAQ matching'
         help_center_article_generation: 'Help center article generation'
+        help_center_article_translation: 'Help center article translation'
         onboarding_content_generation: 'Onboarding content generation'
         help_center_query_translation: 'Help center query translation'
         message_translation: 'Message translation'

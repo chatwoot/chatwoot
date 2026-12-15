@@ -19,7 +19,7 @@ class Captain::Llm::ConversationFaqService < Llm::BaseAiService
   private_class_method :normalize_language
 
   def initialize(assistant, conversation)
-    super(feature: LLM_FEATURE, account: conversation.account, fallback_model: Llm::Models.default_model_for(LLM_FEATURE))
+    super(feature: LLM_FEATURE, account: conversation.account)
     @assistant = assistant
     @conversation = conversation
     @content = Captain::Llm::ConversationFaqContentService.new(assistant, conversation).generate
@@ -84,7 +84,7 @@ class Captain::Llm::ConversationFaqService < Llm::BaseAiService
     prompt = Captain::Llm::ConversationFaqPromptsService.same_faq
     faq_match_model = Llm::FeatureRouter.resolve(feature: 'conversation_faq_matching', account: conversation.account)[:model]
     response = instrument_llm_call(match_instrumentation_params(prompt, comparison, faq_match_model)) do
-      json_chat(model: faq_match_model, feature: 'conversation_faq_matching')
+      json_chat(schema: Captain::Llm::FaqMatchSchema, model: faq_match_model, feature: 'conversation_faq_matching')
         .with_instructions(prompt)
         .ask(comparison.to_json)
     end
@@ -146,7 +146,7 @@ class Captain::Llm::ConversationFaqService < Llm::BaseAiService
 
   def generate
     response = instrument_llm_call(generation_instrumentation_params) do
-      json_chat
+      json_chat(schema: Captain::Llm::FaqListSchema)
         .with_instructions(system_prompt)
         .ask(content)
     end

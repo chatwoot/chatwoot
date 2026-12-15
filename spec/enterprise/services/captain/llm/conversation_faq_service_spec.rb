@@ -38,35 +38,23 @@ RSpec.describe Captain::Llm::ConversationFaqService do
 
       it 'uses the conversation FAQ generation feature model' do
         expect(RubyLLM).to receive(:chat).with(
-          model: Llm::Models.default_model_for('conversation_faq_generation'), protocol: :responses
-        ).and_return(mock_chat)
-
-        described_class.new(captain_assistant, conversation).generate_suggestions
-      end
-
-      it 'uses the conversation FAQ default ahead of the legacy global installation model' do
-        InstallationConfig.find_or_initialize_by(name: 'CAPTAIN_OPEN_AI_MODEL').update!(value: 'gpt-5.1')
-
-        expect(RubyLLM).to receive(:chat).with(
-          model: Llm::Models.default_model_for('conversation_faq_generation'), protocol: :responses
+          model: Llm::Models.default_model_for('conversation_faq_generation'), provider: 'openai', protocol: :responses
         ).and_return(mock_chat)
 
         described_class.new(captain_assistant, conversation).generate_suggestions
       end
 
       it 'keeps account conversation FAQ model overrides ahead of the feature default' do
-        InstallationConfig.find_or_initialize_by(name: 'CAPTAIN_OPEN_AI_MODEL').update!(value: 'gpt-5.1')
         conversation.account.update!(captain_models: { 'conversation_faq_generation' => 'gpt-5.1' })
 
-        expect(RubyLLM).to receive(:chat).with(model: 'gpt-5.1', protocol: :responses).and_return(mock_chat)
+        expect(RubyLLM).to receive(:chat).with(model: 'gpt-5.1', provider: 'openai', protocol: :responses).and_return(mock_chat)
 
         described_class.new(captain_assistant, conversation).generate_suggestions
       end
 
       it 'resolves the feature model from the conversation account' do
         expect(Llm::FeatureRouter).to receive(:resolve).with(
-          feature: 'conversation_faq_generation',
-          account: conversation.account
+          hash_including(feature: 'conversation_faq_generation', account: conversation.account)
         ).and_call_original
 
         described_class.new(captain_assistant, conversation).generate_suggestions
@@ -198,7 +186,7 @@ RSpec.describe Captain::Llm::ConversationFaqService do
 
       it 'uses the conversation FAQ matching feature model' do
         expect(RubyLLM).to receive(:chat).with(
-          model: Llm::Models.default_model_for('conversation_faq_matching'), protocol: :responses
+          model: Llm::Models.default_model_for('conversation_faq_matching'), provider: 'openai', protocol: :responses
         ).at_least(:once).and_return(mock_chat)
 
         service.generate_suggestions
@@ -207,7 +195,7 @@ RSpec.describe Captain::Llm::ConversationFaqService do
       it 'uses the account model override for conversation FAQ matching' do
         conversation.account.update!(captain_models: { 'conversation_faq_matching' => 'gpt-5.1' })
 
-        expect(RubyLLM).to receive(:chat).with(model: 'gpt-5.1', protocol: :responses).at_least(:once).and_return(mock_chat)
+        expect(RubyLLM).to receive(:chat).with(model: 'gpt-5.1', provider: 'openai', protocol: :responses).at_least(:once).and_return(mock_chat)
 
         service.generate_suggestions
       end

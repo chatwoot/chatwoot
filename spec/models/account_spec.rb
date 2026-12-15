@@ -543,6 +543,17 @@ RSpec.describe Account do
         expect(account.errors[:captain_models]).to include("'unknown_feature' is not a known feature")
       end
 
+      it 'accepts a known reasoning effort for a feature and rejects any other value' do
+        account.captain_reasoning_efforts = { 'assistant' => 'low', 'editor' => 'none' }
+        expect(account).to be_valid
+
+        account.captain_reasoning_efforts = { 'assistant' => 'maximum' }
+        expect(account).not_to be_valid
+
+        account.captain_reasoning_efforts = { 'unknown_feature' => 'low' }
+        expect(account).not_to be_valid
+      end
+
       it 'removes blank model overrides before saving' do
         account.update!(captain_models: { 'editor' => '', 'assistant' => 'gpt-5.2' })
 

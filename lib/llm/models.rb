@@ -33,14 +33,47 @@ module Llm::Models
       models[model_name.to_s]
     end
 
+    # A model is named by its config/llm.yml ID, or by "provider:model_id" for another model in the RubyLLM registry.
+    # Any other name, such as a custom model on a self-hosted endpoint, has no known provider and is sent as given.
     def provider_for(model_name)
-      model_config(model_name)&.dig('provider')
+      model_config(model_name)&.dig('provider') || Llm::Registry.find(model_name)&.provider
+    end
+
+    def chat_arguments(model_name)
+      { model: Llm::Registry.find(model_name)&.id || model_name, provider: provider_for(model_name) }
+    end
+
+    # The RubyLLM settings, such as anthropic_api_key, that a Super Admin can save for the providers in config/llm.yml.
+    def provider_setting_names
+      providers.values.flat_map { |provider| provider.fetch('settings') }
+    end
+
+    def display_name_for(model_name)
+      model_config(model_name)&.dig('display_name') || Llm::Registry.find(model_name)&.name || model_name
+    end
+
+    # The schema to send with a request to the model. Anthropic's own API takes a narrower schema than the other providers.
+    def response_schema(model_name, schema)
+      provider_for(model_name) == 'anthropic' ? Llm::AnthropicSchema.from(schema) : schema
+    end
+
+    def registry_entry(model_name)
+      arguments = chat_arguments(model_name)
+      RubyLLM.models.find(arguments[:model], provider: arguments[:provider])
+    end
+
+    def selectable_model_for?(feature, model_name)
+      return true if valid_model_for?(feature, model_name)
+      return false if features.dig(feature.to_s, 'openai_only')
+
+      model = Llm::Registry.find(model_name)
+      model.present? && Llm::Registry.usable?(model)
     end
 
     # config/llm.yml can override the registry, which `rake ruby_llm:refresh_models` regenerates.
     def temperature_for(model_name, temperature)
       supported = model_config(model_name)&.dig('temperature')
-      supported = RubyLLM.models.find(model_name).metadata[:temperature] if supported.nil?
+      supported = registry_entry(model_name).metadata[:temperature] if supported.nil?
       temperature unless supported == false
     end
 

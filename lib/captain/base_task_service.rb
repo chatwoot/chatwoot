@@ -8,7 +8,6 @@ class Captain::BaseTaskService
   # sticking with 120000 to be safe
   # 120000 * 4 = 480,000 characters (rounding off downwards to 400,000 to be safe)
   TOKEN_LIMIT = 400_000
-  GPT_MODEL = Llm::Config::DEFAULT_MODEL
 
   # Prepend enterprise module to subclasses when they're defined.
   # This ensures the enterprise perform wrapper is applied even when
@@ -41,9 +40,10 @@ class Captain::BaseTaskService
     # Community edition prerequisite checks
     # Enterprise module handles these with more specific error messages (cloud vs self-hosted)
     return { error: I18n.t('captain.disabled'), error_code: 403 } unless captain_tasks_enabled?
-    return { error: I18n.t('captain.api_key_missing'), error_code: 401 } unless api_key_configured?
 
     model = resolved_model(model: model, feature: feature)
+    return { error: I18n.t('captain.api_key_missing'), error_code: 401 } if request_credential(model).blank?
+
     instrumentation_params = build_instrumentation_params(model, messages, feature: feature)
     instrumentation_method = tools.any? ? :instrument_tool_session : :instrument_llm_call
 
@@ -56,17 +56,15 @@ class Captain::BaseTaskService
     response.merge(follow_up_context: build_follow_up_context(messages, response))
   end
 
+  # A feature resolves its own model. The model argument is for a call that has no feature.
   def resolved_model(model:, feature:)
     return model if feature.blank?
 
-    route = Llm::FeatureRouter.resolve(feature: feature, account: account)
-    return model if model.present? && route[:source] == :default
-
-    route[:model]
+    Llm::FeatureRouter.resolve(feature: feature, account: account)[:model]
   end
 
   def execute_ruby_llm_request(model:, messages:, schema: nil, tools: [], feature: nil)
-    credential = llm_credential
+    credential = request_credential(model)
 
     Llm::Config.with_api_key(credential[:api_key], api_base: api_base) do |context|
       chat = build_chat(context, model: model, messages: messages, schema: schema, tools: tools, feature: feature)
@@ -84,12 +82,12 @@ class Captain::BaseTaskService
 
   def build_chat(context, model:, messages:, **request)
     tools = request.fetch(:tools, [])
-    options = Captain::ResponsesConfig.options(model: model, temperature: nil, feature: request[:feature])
-    chat = context.chat(model: model, **options.slice(:protocol))
+    options = Captain::ResponsesConfig.options(model: model, temperature: nil, feature: request[:feature], account: account)
+    chat = context.chat(**Llm::Models.chat_arguments(model), **options.slice(:protocol))
     chat.with_thinking(**options[:thinking]) if options[:thinking]
     system_msg = messages.find { |m| m[:role] == 'system' }
     chat.with_instructions(system_msg[:content]) if system_msg
-    chat.with_schema(request[:schema]) if request[:schema]
+    chat.with_schema(Llm::Models.response_schema(model, request[:schema])) if request[:schema]
 
     if tools.any?
       tools.each { |tool| chat = chat.with_tools(tool) }
@@ -125,7 +123,7 @@ class Captain::BaseTaskService
       model: model,
       messages: messages,
       temperature: nil,
-      metadata: instrumentation_metadata.merge(Captain::ResponsesConfig.request_metadata(model: model, feature: feature))
+      metadata: instrumentation_metadata.merge(Captain::ResponsesConfig.request_metadata(model: model, feature: feature, account: account))
     }
   end
 
@@ -168,8 +166,13 @@ class Captain::BaseTaskService
     llm_credential&.dig(:source) != :hook
   end
 
-  def api_key_configured?
-    llm_credential.present?
+  # An OpenAI model runs on the account's or the installation's OpenAI key. A model on another provider runs on the
+  # credentials the installation saved for that provider, so it needs no OpenAI key.
+  def request_credential(model)
+    provider = Llm::Models.provider_for(model)
+    return llm_credential if provider.in?([nil, 'openai'])
+
+    { source: :system } if Llm::Config.provider_ready?(provider)
   end
 
   def api_key

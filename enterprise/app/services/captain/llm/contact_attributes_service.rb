@@ -20,7 +20,7 @@ class Captain::Llm::ContactAttributesService < Llm::BaseAiService
 
   def generate_attributes
     response = instrument_llm_call(instrumentation_params) do
-      json_chat
+      json_chat(schema: Captain::Llm::ContactAttributesSchema)
         .with_instructions(system_prompt)
         .ask(@content)
     end
