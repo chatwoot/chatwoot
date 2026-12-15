@@ -39,10 +39,10 @@ const options = computed(() =>
         :disabled="disabled"
       />
     </OnboardingFormRow>
-    <div v-if="source === 'other'" class="px-3 pb-3">
+    <div v-if="source === 'other'" class="ps-9 pe-3 pb-3">
       <Input
         v-model="details"
-        size="sm"
+        class="[&>label]:text-xs [&>label]:font-normal [&>label]:text-n-slate-11"
         :label="t('ONBOARDING_NEXT.REFERRAL_SOURCE.OTHER_LABEL')"
         :placeholder="t('ONBOARDING_NEXT.REFERRAL_SOURCE.OTHER_PLACEHOLDER')"
         :maxlength="REFERRAL_SOURCE_DETAILS_MAX_LENGTH"
