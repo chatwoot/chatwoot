@@ -597,32 +597,32 @@
       "METRICS": {
         "HANDLED": {
           "LABEL": "已处理对话",
-          "HINT": "Conversations where Captain replied or handed off to your team.",
+          "HINT": "Captain 回复或转交给您团队的对话。",
           "NOTE": "Each conversation counts if Captain replied or handed it off to your team. A handoff caused by the usage limit counts only if Captain replied first. A conversation that reopens counts again. Each conversation counts in the period it started."
         },
         "AUTO_RESOLUTION": {
           "LABEL": "自动解决率",
-          "HINT": "Share of handled conversations Captain resolved on its own. Higher is better.",
+          "HINT": "已处理的对话中由 Captain 独立解决的比例。越高越好。",
           "NOTE": "This rate divides the conversations Captain resolved on its own by the conversations Captain handled. A conversation counts only if Captain replied, nobody handed it off, and no agent replied before it was resolved. Each conversation counts in the period it started."
         },
         "HANDOFF": {
           "LABEL": "转人工率",
-          "HINT": "Share of handled conversations that Captain handed off to your team. Lower is better.",
+          "HINT": "已处理的对话中由 Captain 转交给您团队的比例。越低越好。",
           "NOTE": "This rate divides the conversations handed off to your team by the conversations Captain handled. A handoff caused by the usage limit counts only if Captain replied first. Each conversation counts in the period it started."
         },
         "HOURS_SAVED": {
           "LABEL": "节省时间",
-          "HINT": "Estimated agent time Captain saved. Higher is better.",
+          "HINT": "Captain 为客服人员节省的预计时间。越多越好。",
           "NOTE": "Each public reply from Captain counts as two minutes saved. Each reply counts in the period Captain sent it."
         },
         "REOPEN": {
           "LABEL": "重新打开率",
-          "HINT": "Share of conversations Captain resolved on its own that reopened later. Lower is better.",
+          "HINT": "Captain 独立解决的对话中后来重新打开的比例。越低越好。",
           "NOTE": "This rate divides the conversations Captain resolved on its own that reopened later by all conversations Captain resolved on its own. Each conversation counts in the period it started."
         },
         "DEPTH": {
           "LABEL": "每个对话的回复数",
-          "HINT": "Average number of Captain replies per conversation.",
+          "HINT": "每个对话中 Captain 的平均回复数。",
           "NOTE": "This average divides the public replies from Captain by the conversations Captain replied in. Each reply counts in the period Captain sent it."
         }
       },
