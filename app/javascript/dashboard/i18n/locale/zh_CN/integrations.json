@@ -65,10 +65,7 @@
         "CANCEL": "取消",
         "SUBMIT": "连接商店"
       },
-      "HELP_TEXT": {
-        "TITLE": "How to use the Shopify Integration?",
-        "BODY": "With this integration, your Shopify store ***{storeDomain}*** is connected to your Chatwoot workspace. Here's what you can do:\n\n**Track orders in conversations:** When you open a conversation, the Shopify sidebar will automatically display recent orders for the customer based on their email address. This gives your support team instant context without switching tabs.\n\n**Access order details:** View order status, fulfillment status, and total amount directly within the conversation panel."
-      },
+      "CONNECTED_DESCRIPTION": "View Shopify order details in the conversation sidebar.",
       "ERROR": "连接 Shopify 时出错，请重试。如问题持续，请联系支持。",
       "PENDING_INSTALL": {
         "SUCCESS": "Shopify store connected successfully.",
@@ -78,6 +75,23 @@
         "TITLE": "Choose a workspace",
         "DESCRIPTION": "Select the workspace to connect to your Shopify store. To restore a previous connection, choose its original workspace.",
         "UNAVAILABLE": "No eligible workspace or valid installation was found. Restart installation or sign in as a workspace administrator."
+      },
+      "STOREFRONT_WIDGET": {
+        "TITLE": "Storefront chat",
+        "DESCRIPTION": "Choose the inbox that will receive shopper messages.",
+        "INBOX_LABEL": "Website inbox",
+        "SELECT_INBOX": "选择一个收件箱",
+        "NO_INBOXES": "Add a Website inbox in Settings → Inboxes to set up storefront chat.",
+        "SAVE": "Save inbox",
+        "CHANGE_INBOX": "Change inbox",
+        "STOREFRONT_LABEL": "Shopify theme",
+        "OPEN_THEME_EDITOR": "Open theme editor",
+        "ENABLE_IN_SHOPIFY": "If you previously pasted the Chatwoot snippet into your Shopify theme, remove it before enabling the app embed. In App embeds, turn on Chatwoot chat and save. Send a test message from your storefront and check that it arrives in the selected inbox.",
+        "RECONNECT": "Reconnect Shopify",
+        "RECONNECT_HELP": "Shopify rejected the saved connection. Reconnect your store to continue setting up storefront chat.",
+        "LOAD_ERROR": "Could not load your storefront chat settings.",
+        "SAVE_ERROR": "Could not save the inbox for storefront chat.",
+        "RETRY": "Try again"
       },
       "CUSTOM_APP": {
         "TITLE": "Connect using your own Shopify app",
@@ -166,7 +180,10 @@
             "CONTACT_UPDATED": "联系人已更新",
             "CONVERSATION_TYPING_ON": "对话输入开启",
             "CONVERSATION_TYPING_OFF": "对话输入关闭",
-            "INBOX_UPDATED": "收件箱已更新"
+            "INBOX_UPDATED": "收件箱已更新",
+            "ARTICLE_CREATED": "Help center article created",
+            "ARTICLE_UPDATED": "Help center article updated",
+            "ARTICLE_DELETED": "Help center article deleted"
           }
         },
         "NAME": {
@@ -351,7 +368,8 @@
     "DELETE": {
       "BUTTON_TEXT": "删除",
       "API": {
-        "SUCCESS_MESSAGE": "集成已成功删除"
+        "SUCCESS_MESSAGE": "集成已成功删除",
+        "ERROR_MESSAGE": "Could not disconnect the integration. Please try again."
       }
     },
     "CONNECT": {
@@ -746,7 +764,8 @@
       "TITLE": "Copilot",
       "AVATAR_LABEL": "Captain",
       "TRY_THESE_PROMPTS": "尝试这些提示信息",
-      "MORE_PROMPTS": "More questions",
+      "ASK_PLACEHOLDER": "Ask about your conversations...",
+      "OPEN": "Open Copilot",
       "DISCLAIMER": "Copilot can make mistakes. Check important info.",
       "PANEL_TITLE": "开始使用 Copilot",
       "KICK_OFF_MESSAGE": "需要快速摘要、回顾过往对话，或是优化回复内容？Copilot 可助您一臂之力，全面提升工作效率。",
@@ -1352,6 +1371,13 @@
         "UPDATE": {
           "CANCEL": "取消",
           "UPDATE": "更新更改"
+        },
+        "TOOL_SUGGESTIONS": {
+          "TITLE": "Linked a tool this scenario describes | Linked {count} tools this scenario describes",
+          "DESCRIPTION": "Captain only uses tools linked with {'@'}. Review them, then save.",
+          "KEEP_ALL": "Keep all",
+          "KEEP": "Keep",
+          "REMOVE": "删除"
         },
         "STATUS": {
           "ENABLED": "已启用",

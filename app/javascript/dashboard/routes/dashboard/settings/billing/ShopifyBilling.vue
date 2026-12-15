@@ -6,9 +6,11 @@ import { format } from 'date-fns';
 import { useStore } from 'dashboard/composables/store';
 import EnterpriseAccountAPI from 'dashboard/api/enterprise/account';
 import { useBranding } from 'shared/composables/useBranding';
+import { useLegalCompliance } from './composables/useLegalCompliance';
 
 import BillingCard from './components/BillingCard.vue';
 import DetailItem from './components/DetailItem.vue';
+import BillingHelpCard from './components/BillingHelpCard.vue';
 import LegalComplianceCard from './components/LegalComplianceCard.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import SettingsLayout from '../SettingsLayout.vue';
@@ -19,6 +21,7 @@ const router = useRouter();
 const store = useStore();
 const { t } = useI18n();
 const { replaceInstallationName } = useBranding();
+const { dpaSigningUrl, billingHelp } = useLegalCompliance();
 
 const summary = ref(null);
 const isLoading = ref(true);
@@ -267,7 +270,9 @@ onMounted(loadSummary);
           </div>
         </BillingCard>
 
-        <LegalComplianceCard />
+        <BillingHelpCard v-if="billingHelp" :content="billingHelp" />
+
+        <LegalComplianceCard :dpa-signing-url="dpaSigningUrl" />
       </section>
     </template>
   </SettingsLayout>

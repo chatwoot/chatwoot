@@ -3,11 +3,13 @@ class Api::V1::Accounts::NotificationsController < Api::V1::Accounts::BaseContro
   include DateRangeHelper
 
   before_action :fetch_notification, only: [:update, :destroy, :snooze, :unread]
+  before_action :ensure_conversation_access, only: [:update, :snooze, :unread]
   before_action :set_primary_actor, only: [:read_all]
   before_action :set_current_page, only: [:index]
 
   def index
     @notifications = notification_finder.notifications
+    @accessible_conversation_ids = accessible_conversation_ids(@notifications)
     @unread_count = notification_finder.unread_count
     @count = notification_finder.count
   end
@@ -65,11 +67,25 @@ class Api::V1::Accounts::NotificationsController < Api::V1::Accounts::BaseContro
     return unless params[:primary_actor_type]
     return unless Notification::PRIMARY_ACTORS.include?(params[:primary_actor_type])
 
-    @primary_actor = params[:primary_actor_type].safe_constantize.find_by(id: params[:primary_actor_id])
+    @primary_actor = params[:primary_actor_type].safe_constantize.where(account_id: Current.account.id).find(params[:primary_actor_id])
+    raise ActiveRecord::RecordNotFound unless primary_actor_accessible?(params[:primary_actor_type], @primary_actor.id)
   end
 
   def fetch_notification
     @notification = current_user.notifications.where(account_id: Current.account.id).find(params[:id])
+  end
+
+  def ensure_conversation_access
+    raise ActiveRecord::RecordNotFound unless primary_actor_accessible?(@notification.primary_actor_type, @notification.primary_actor_id)
+  end
+
+  def primary_actor_accessible?(primary_actor_type, primary_actor_id)
+    primary_actor_type != 'Conversation' || notification_finder.conversation_accessible?(primary_actor_id)
+  end
+
+  def accessible_conversation_ids(notifications)
+    conversation_ids = notifications.filter_map { |notification| notification.primary_actor_id if notification.primary_actor_type == 'Conversation' }
+    notification_finder.accessible_conversation_ids(conversation_ids.uniq).to_set
   end
 
   def set_current_page

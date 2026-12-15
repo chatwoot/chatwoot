@@ -1,17 +1,8 @@
-import { flushPromises, mount } from '@vue/test-utils';
-import { h, KeepAlive, nextTick, ref } from 'vue';
+import { mount } from '@vue/test-utils';
 
 import LegalComplianceCard from '../components/LegalComplianceCard.vue';
 
 const DPA_SIGNING_URL = 'https://app.hellosign.com/s/example';
-
-const { getLegalCompliance } = vi.hoisted(() => ({
-  getLegalCompliance: vi.fn(),
-}));
-
-vi.mock('dashboard/api/enterprise/account', () => ({
-  default: { getLegalCompliance },
-}));
 
 vi.mock('shared/composables/useBranding', () => ({
   useBranding: () => ({
@@ -27,36 +18,21 @@ const translations = {
   'BILLING_SETTINGS.LEGAL_COMPLIANCE.TRUST_CENTER.BUTTON_TXT': 'Trust Center',
 };
 
-const mountComponent = async (component = LegalComplianceCard) => {
-  const wrapper = mount(component, {
+const mountComponent = (props = { dpaSigningUrl: DPA_SIGNING_URL }) =>
+  mount(LegalComplianceCard, {
+    props,
     global: {
       mocks: {
         $t: key => translations[key] || key,
       },
     },
   });
-  await flushPromises();
-  return wrapper;
-};
 
 const findButton = (wrapper, label) =>
   wrapper.findAll('button').find(button => button.text() === label);
 
-const mountCachedCard = async () => {
-  const billingActive = ref(true);
-  const wrapper = await mountComponent({
-    render: () =>
-      h(KeepAlive, () => (billingActive.value ? h(LegalComplianceCard) : null)),
-  });
-  return { wrapper, billingActive };
-};
-
 describe('LegalComplianceCard', () => {
   beforeEach(() => {
-    getLegalCompliance.mockReset();
-    getLegalCompliance.mockResolvedValue({
-      data: { dpa_signing_url: DPA_SIGNING_URL },
-    });
     vi.spyOn(window, 'open').mockImplementation(() => null);
   });
 
@@ -64,8 +40,8 @@ describe('LegalComplianceCard', () => {
     vi.restoreAllMocks();
   });
 
-  it('uses the installation name in the DPA description', async () => {
-    const wrapper = await mountComponent();
+  it('uses the installation name in the DPA description', () => {
+    const wrapper = mountComponent();
 
     expect(wrapper.text()).toContain('Legal & Compliance');
     expect(wrapper.text()).toContain(
@@ -73,8 +49,8 @@ describe('LegalComplianceCard', () => {
     );
   });
 
-  it('opens the DPA signing link from the API in a new tab', async () => {
-    const wrapper = await mountComponent();
+  it('opens the DPA signing link in a new tab', async () => {
+    const wrapper = mountComponent();
 
     await findButton(wrapper, 'Sign DPA').trigger('click');
 
@@ -85,62 +61,15 @@ describe('LegalComplianceCard', () => {
     );
   });
 
-  it('hides the DPA row when no signing link is configured', async () => {
-    getLegalCompliance.mockResolvedValue({ data: { dpa_signing_url: null } });
-
-    const wrapper = await mountComponent();
+  it('hides the DPA row when no signing link is configured', () => {
+    const wrapper = mountComponent({ dpaSigningUrl: '' });
 
     expect(findButton(wrapper, 'Sign DPA')).toBeUndefined();
     expect(findButton(wrapper, 'Trust Center')).toBeDefined();
-  });
-
-  it('hides the DPA row when the request fails', async () => {
-    getLegalCompliance.mockRejectedValue(new Error('Not found'));
-
-    const wrapper = await mountComponent();
-
-    expect(findButton(wrapper, 'Sign DPA')).toBeUndefined();
-  });
-
-  it('refreshes the signing link when returning to cached Billing', async () => {
-    const { wrapper, billingActive } = await mountCachedCard();
-    expect(findButton(wrapper, 'Sign DPA')).toBeDefined();
-    expect(getLegalCompliance).toHaveBeenCalledTimes(1);
-
-    billingActive.value = false;
-    await nextTick();
-    getLegalCompliance.mockResolvedValue({ data: { dpa_signing_url: null } });
-    billingActive.value = true;
-    await flushPromises();
-
-    expect(getLegalCompliance).toHaveBeenCalledTimes(2);
-    expect(findButton(wrapper, 'Sign DPA')).toBeUndefined();
-    expect(findButton(wrapper, 'Trust Center')).toBeDefined();
-  });
-
-  it('ignores a signing URL returned after Billing has been left', async () => {
-    let resolvePreviousRequest;
-    getLegalCompliance.mockImplementationOnce(
-      () =>
-        new Promise(resolve => {
-          resolvePreviousRequest = resolve;
-        })
-    );
-    const { wrapper, billingActive } = await mountCachedCard();
-
-    billingActive.value = false;
-    await nextTick();
-    getLegalCompliance.mockResolvedValue({ data: { dpa_signing_url: null } });
-    billingActive.value = true;
-    await flushPromises();
-    resolvePreviousRequest({ data: { dpa_signing_url: DPA_SIGNING_URL } });
-    await flushPromises();
-
-    expect(findButton(wrapper, 'Sign DPA')).toBeUndefined();
   });
 
   it('opens the Trust Center in a new tab', async () => {
-    const wrapper = await mountComponent();
+    const wrapper = mountComponent();
 
     await findButton(wrapper, 'Trust Center').trigger('click');
 

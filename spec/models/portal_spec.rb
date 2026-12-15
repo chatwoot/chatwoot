@@ -85,6 +85,76 @@ RSpec.describe Portal do
           expect(portal.config['locale_translations']).to eq({ 'es' => { 'name' => 'Centro' } })
         end
       end
+
+      context 'with footer settings' do
+        let(:footer_columns) { [{ name: 'Legal', links: [{ label: 'Imprint', url: 'https://example.com/imprint' }] }] }
+
+        it 'allows footer text and columns of http(s) links' do
+          portal.update(config: { footer_text: '© Acme GmbH', footer_columns: footer_columns })
+
+          expect(portal).to be_valid
+          expect(portal.config['footer_text']).to eq('© Acme GmbH')
+          expect(portal.config['footer_columns']).to eq(
+            [{ 'name' => 'Legal', 'links' => [{ 'label' => 'Imprint', 'url' => 'https://example.com/imprint' }] }]
+          )
+        end
+
+        it 'rejects a footer link whose url is not http(s)' do
+          portal.update(config: { footer_columns: [{ name: 'Legal', links: [{ label: 'Imprint', url: 'javascript:alert(1)' }] }] })
+          expect(portal).not_to be_valid
+
+          multiline_url = "javascript:alert(1)\nhttps://example.com"
+          portal.reload.update(config: { footer_columns: [{ name: 'Legal', links: [{ label: 'Imprint', url: multiline_url }] }] })
+          expect(portal).not_to be_valid
+        end
+
+        it 'rejects a footer link whose url has no host' do
+          portal.update(config: { footer_columns: [{ name: 'Legal', links: [{ label: 'Imprint', url: 'https://?' }] }] })
+
+          expect(portal).not_to be_valid
+        end
+
+        it 'rejects a footer link with a blank label' do
+          portal.update(config: { footer_columns: [{ name: 'Legal', links: [{ label: ' ', url: 'https://example.com/imprint' }] }] })
+
+          expect(portal).not_to be_valid
+        end
+
+        it 'rejects more columns or links than the limits' do
+          links = Array.new(PortalConfigSchema::FOOTER_LINK_LIMIT + 1) { |index| { label: "Link #{index}", url: "https://example.com/#{index}" } }
+          portal.update(config: { footer_columns: [{ name: 'Legal', links: links }] })
+          expect(portal).not_to be_valid
+
+          portal.reload.update(config: { footer_columns: Array.new(PortalConfigSchema::FOOTER_COLUMN_LIMIT + 1) { footer_columns.first } })
+          expect(portal).not_to be_valid
+        end
+      end
+    end
+  end
+
+  describe '#layout' do
+    let(:account) { create(:account) }
+
+    it 'stores the documentation layout on a new portal' do
+      portal = create(:portal, account_id: account.id)
+
+      expect(portal.reload.config['layout']).to eq('documentation')
+    end
+
+    it 'keeps the layout chosen while creating the portal' do
+      portal = create(:portal, account_id: account.id, config: { layout: 'classic' })
+
+      expect(portal.reload.layout).to eq('classic')
+    end
+
+    it 'keeps a portal without a stored layout on classic when it is saved again' do
+      portal = build(:portal, account_id: account.id)
+      portal.save!(validate: false)
+
+      portal.update!(name: 'Renamed portal')
+
+      expect(portal.reload.layout).to eq('classic')
+      expect(portal.config).not_to have_key('layout')
     end
   end
 
@@ -151,6 +221,24 @@ RSpec.describe Portal do
     end
   end
 
+  describe '#help_center_url' do
+    let(:portal) { build(:portal) }
+
+    it 'uses the custom domain over the configured Help Center URL and adds https' do
+      portal.custom_domain = 'docs.example.com'
+
+      with_modified_env(HELPCENTER_URL: 'https://help.example.com') do
+        expect(portal.help_center_url).to eq('https://docs.example.com')
+      end
+    end
+
+    it 'uses HELPCENTER_URL before FRONTEND_URL and drops a trailing slash' do
+      with_modified_env(HELPCENTER_URL: 'https://help.example.com/', FRONTEND_URL: 'https://app.example.com') do
+        expect(portal.help_center_url).to eq('https://help.example.com')
+      end
+    end
+  end
+
   describe 'search indexing' do
     let!(:account) { create(:account) }
     let(:author) { create(:user, account: account) }
@@ -169,6 +257,21 @@ RSpec.describe Portal do
     it 'returns published articles that are not hidden from search' do
       expect(portal.search_indexable_articles).to contain_exactly(visible_article)
       expect(portal.search_indexable_articles).not_to include(hidden_article)
+    end
+
+    it 'leaves out articles whose public locale is a draft or not allowed' do
+      portal.update!(config: portal.config.merge('allowed_locales' => %w[en es fr], 'draft_locales' => ['es']))
+      draft_locale_article = create(:article, portal: portal, account: account, author: author, status: :published, locale: 'es')
+      removed_locale_article = create(:article, portal: portal, account: account, author: author, status: :published, locale: 'de')
+      public_category = create(:category, portal: portal, account: account, locale: 'fr', slug: 'public-fr')
+      draft_category = create(:category, portal: portal, account: account, locale: 'es', slug: 'draft-es')
+      in_public_category = create(:article, portal: portal, account: account, author: author, status: :published,
+                                            locale: 'es', category: public_category)
+      in_draft_category = create(:article, portal: portal, account: account, author: author, status: :published,
+                                           locale: 'en', category: draft_category)
+
+      expect(portal.search_indexable_articles).to include(visible_article, in_public_category)
+      expect(portal.search_indexable_articles).not_to include(draft_locale_article, removed_locale_article, in_draft_category)
     end
 
     it 'returns no articles when the portal is hidden from search' do

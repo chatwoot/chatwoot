@@ -93,6 +93,8 @@ bn:
     sessions:
       cannot_revoke_current: You cannot revoke the current session.
   errors:
+    installation_config:
+      invalid_dpa_signing_url: 'DPA Signing URL must be an HTTPS link to %{host}.'
     bandwidth:
       token_request_failed: "Unable to reach Bandwidth authentication. Please try again later."
       invalid_configuration: 'Provide a valid Bandwidth account ID, application ID, client ID, and client secret.'
@@ -156,6 +158,12 @@ bn:
       feature_not_enabled: এই অ্যাকাউন্টের জন্য SAML ফিচার সক্রিয় নয়
       sso_not_enabled: এই ইনস্টলেশনের জন্য SAML SSO সক্রিয় করা হয়নি
       multi_account_invitation_not_allowed: Users associated with another account cannot be added while SAML is enabled
+      saml_user_invitation_not_allowed: This user signs in with SAML through another account and cannot be added to this account
+    csat_survey:
+      expired:
+        one: 'You cannot update the CSAT survey after %{count} day'
+        other: 'You cannot update the CSAT survey after %{count} days'
+      invalid_response_window: 'Response window must be a positive whole number of days'
     conversations:
       anonymous_caller_reply: 'Messages cannot be sent because this caller’s phone number is unavailable.'
       resolved: Conversation is resolved and does not accept new messages
@@ -233,12 +241,17 @@ bn:
         already_accepted: 'Call already accepted by another agent'
         no_recording: 'No recording file provided'
         recording_disabled: 'Call recording is disabled for this inbox'
-        no_message: 'Call has no associated message'
         sdp_offer_required: 'sdp_offer is required'
         contact_phone_required: 'Contact phone number is required'
         permission_request_failed: 'Failed to send call permission request'
+        permission_window_closed: "This contact hasn't allowed calls and hasn't messaged you in the last 24 hours, so a call permission request can't be sent. Send them a message template first."
+    dialogflow:
+      invalid_credentials: 'Enter a JSON key from a Google Cloud service account for Dialogflow.'
+      invalid_region: 'Select a supported Dialogflow region.'
     google_translate:
       invalid_credentials: 'This Google Cloud key is not working. Check the project ID and key file and try again.'
+    leadsquared:
+      invalid_endpoint_url: 'Endpoint URL must be a LeadSquared API URL.'
     openai:
       invalid_api_key: 'OpenAI API key is invalid or revoked. Please check your key in your OpenAI dashboard.'
     inboxes:
@@ -249,6 +262,8 @@ bn:
         host_unreachable_error: হোস্টে সংযোগ স্থাপন করা যাচ্ছে না, অনুগ্রহ করে IMAP ঠিকানা, IMAP পোর্ট যাচাই করুন এবং আবার চেষ্টা করুন।.
         connection_timed_out_error: '%{address}:%{port} এর জন্য সংযোগের সময়সীমা শেষ হয়েছে'
         connection_closed_error: সংযোগ বন্ধ হয়ে গেছে।.
+        connection_error: Could not connect to IMAP server. Please check the IMAP address and port.
+        ssl_error: SSL/TLS ত্রুটি। অনুগ্রহ করে আপনার এনক্রিপশন সেটিংস যাচাই করুন।.
       smtp:
         authentication_error: SMTP প্রমাণীকরণ ব্যর্থ হয়েছে। অনুগ্রহ করে আপনার লগইন তথ্য যাচাই করুন।.
         connection_error: SMTP সার্ভারে সংযোগ করা যায়নি। অনুগ্রহ করে সার্ভার ঠিকানা ও পোর্ট পরীক্ষা করুন।.
@@ -382,15 +397,6 @@ bn:
   conversations:
     captain:
       handoff: 'আরও সহায়তার জন্য অন্য এজেন্টের কাছে হস্তান্তর করা হচ্ছে।.'
-    unverified_contact_match:
-      note: |-
-        This visitor entered contact details that belong to an existing contact. We couldn't verify the visitor's identity, so we didn't link this conversation to that contact or save these details.
-
-        %{matches}
-
-        If you confirm this visitor is the same person, merge the contacts from the contact panel.
-      email: '- Email: `%{value}`, matches [`%{contact_name}`](%{contact_url})'
-      phone_number: '- Phone: `%{value}`, matches [`%{contact_name}`](%{contact_url})'
     messages:
       instagram_story_content: '%{story_sender} আপনাকে স্টোরিতে উল্লেখ করেছেন: '
       instagram_deleted_story_content: এই স্টোরিটি আর উপলব্ধ নেই।.
@@ -594,6 +600,7 @@ bn:
         display: 'Preparing the results'
         get_report: 'Reading the reports'
         get_account_directory: 'Looking up agents, inboxes and teams'
+        search_chatwoot_docs: 'Searching the Chatwoot docs'
     documents:
       limit_exceeded: 'ডকুমেন্ট সীমা অতিক্রম হয়েছে'
       pdf_format_error: 'একটি PDF ফাইল হতে হবে'
@@ -679,7 +686,7 @@ bn:
       results_for: "Search Results for '%{query}'"
       no_results: "No results found for '%{query}'"
       found_results:
-        one: Found 1 result
+        one: 'Found %{count} result'
         other: 'Found %{count} results'
       submit: অনুসন্ধান
     toc_header: 'এই পাতায়'
@@ -894,6 +901,7 @@ bn:
         editor: 'Editor'
         assistant: 'সহকারী'
         copilot_workflows: 'Copilot'
+        scenario_tool_suggestion: 'Scenario tool suggestions'
         document_faq_generation: 'Document FAQ generation'
         conversation_faq_generation: 'Conversation FAQ generation'
         conversation_faq_matching: 'Conversation FAQ matching'

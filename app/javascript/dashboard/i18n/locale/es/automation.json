@@ -30,16 +30,16 @@
         },
         "MONITOR": {
           "LABEL": "Monitor",
-          "PLACEHOLDER": "Select a live monitor",
-          "ERROR": "Select a live monitor",
-          "FETCH_FAILED": "Could not load monitors. Try again later.",
-          "API_UNAVAILABLE": "This monitor is no longer available. Select a live monitor and try again.",
-          "EMPTY": "No live monitors yet. Create or resume a monitor to use this event.",
-          "GO_TO_MONITORS": "Go to monitors",
+          "PLACEHOLDER": "Seleccione un monitor en vivo",
+          "ERROR": "Seleccione un monitor en vivo",
+          "FETCH_FAILED": "No se pudo cargar los monitores. Inténtalo de nuevo más tarde.",
+          "API_UNAVAILABLE": "Este monitor ya no está disponible. Seleccione un monitor en vivo e inténtelo de nuevo.",
+          "EMPTY": "Aún no hay monitoreos en vivo. Crea o reanuda un monitor para usar este evento.",
+          "GO_TO_MONITORS": "Ir a monitores",
           "RETRY": "Reintentar",
-          "UNAVAILABLE": "Unavailable monitor",
-          "UNAVAILABLE_HELP": "This monitor is unavailable for automation. Select a live monitor to activate this rule.",
-          "HELP": "Runs once when the monitor first matches a conversation from new live activity. Historical scans do not trigger actions."
+          "UNAVAILABLE": "Monitor no disponible",
+          "UNAVAILABLE_HELP": "Este monitor no está disponible para la automatización. Seleccione un monitor en vivo para activar esta regla.",
+          "HELP": "Ejecuta una vez cuando el monitor coincide con una conversación de una nueva actividad en vivo. Los análisis históricos no activan acciones."
         },
         "RUN_TYPE": {
           "LABEL": "¿Cuándo debe ejecutarse esta regla?",
@@ -105,9 +105,9 @@
         "DELAYED": "Se ejecutan después de una espera"
       },
       "DELAY_BADGE": "Se ejecuta después de {delay}",
-      "MONITOR_PAUSED": "Monitor paused",
-      "MONITOR_DELETED": "Monitor deleted",
-      "MONITOR_UNAVAILABLE": "Monitor feature unavailable",
+      "MONITOR_PAUSED": "Monitor pausado",
+      "MONITOR_DELETED": "Monitor eliminado",
+      "MONITOR_UNAVAILABLE": "Función de monitoreo no disponible",
       "DELAY_DISABLED_BANNER": "La ejecución diferida está desactivada para esta cuenta, por lo que las reglas siguientes que se ejecutan después de una espera permanecerán en pausa hasta que vuelva a activarse."
     },
     "DELETE": {
@@ -153,7 +153,7 @@
       "CONTACT_CUSTOM_ATTR_LABEL": "Atributos personalizados del contacto",
       "CONVERSATION_CUSTOM_ATTR_LABEL": "Atributos personalizados de la conversación",
       "PLACEHOLDERS": {
-        "CAPTAIN": "Describe what to look for, e.g. customer wants to cancel"
+        "CAPTAIN": "Describe qué buscar, por ejemplo, el cliente quiere cancelar"
       }
     },
     "ACTION": {
@@ -200,7 +200,7 @@
       "MESSAGE_CREATED": "Mensaje creado",
       "CONVERSATION_RESOLVED": "Conversación Resuelta",
       "CONVERSATION_OPENED": "Conversación abierta",
-      "MONITOR_MATCHED": "Monitor Matched"
+      "MONITOR_MATCHED": "Monitor coincidido"
     },
     "ACTIONS": {
       "ASSIGN_AGENT": "Asignar al agente",

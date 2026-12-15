@@ -33,14 +33,12 @@ describe('sendWhatsappDigits', () => {
       }),
     };
 
-    vi.stubGlobal(
-      'MediaStream',
-      vi.fn(() => remoteStream)
-    );
-    vi.stubGlobal(
-      'RTCPeerConnection',
-      vi.fn(() => peerConnection)
-    );
+    vi.stubGlobal('MediaStream', function MockMediaStream() {
+      return remoteStream;
+    });
+    vi.stubGlobal('RTCPeerConnection', function MockPeerConnection() {
+      return peerConnection;
+    });
     vi.stubGlobal('navigator', {
       mediaDevices: {
         getUserMedia: vi.fn().mockResolvedValue(localStream),
@@ -194,34 +192,29 @@ describe('setWhatsappCallOnHold', () => {
     audioContexts = [];
     const source = { connect: vi.fn(), start: vi.fn() };
 
-    vi.stubGlobal(
-      'AudioContext',
-      vi.fn(() => {
-        const context = {
-          createBufferSource: vi.fn(() => source),
-          createMediaStreamDestination: vi.fn(() => ({
-            stream: { getAudioTracks: () => [musicTrack] },
-          })),
-          decodeAudioData: vi.fn().mockResolvedValue('buffer'),
-          resume: vi.fn().mockResolvedValue(),
-          close: vi.fn().mockResolvedValue(),
-        };
-        audioContexts.push(context);
-        return context;
-      })
-    );
+    vi.stubGlobal('AudioContext', function MockAudioContext() {
+      const context = {
+        createBufferSource: vi.fn(() => source),
+        createMediaStreamDestination: vi.fn(() => ({
+          stream: { getAudioTracks: () => [musicTrack] },
+        })),
+        decodeAudioData: vi.fn().mockResolvedValue('buffer'),
+        resume: vi.fn().mockResolvedValue(),
+        close: vi.fn().mockResolvedValue(),
+      };
+      audioContexts.push(context);
+      return context;
+    });
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({ arrayBuffer: () => new ArrayBuffer(8) })
     );
-    vi.stubGlobal(
-      'MediaStream',
-      vi.fn(() => ({ getTracks: () => [], getAudioTracks: () => [] }))
-    );
-    vi.stubGlobal(
-      'RTCPeerConnection',
-      vi.fn(() => peerConnection)
-    );
+    vi.stubGlobal('MediaStream', function MockMediaStream() {
+      return { getTracks: () => [], getAudioTracks: () => [] };
+    });
+    vi.stubGlobal('RTCPeerConnection', function MockPeerConnection() {
+      return peerConnection;
+    });
     vi.stubGlobal('navigator', {
       mediaDevices: {
         getUserMedia: vi.fn().mockResolvedValue(localStream),

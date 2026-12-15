@@ -1,5 +1,8 @@
 class Crm::Leadsquared::Api::BaseClient
   include HTTParty
+  follow_redirects false
+
+  ENDPOINT_HOST_PATTERN = /\Aapi[a-z0-9-]*\.leadsquared\.com\z/
 
   class ApiError < StandardError
     attr_reader :code, :response
@@ -17,8 +20,15 @@ class Crm::Leadsquared::Api::BaseClient
     @base_uri = endpoint_url
   end
 
+  def self.valid_endpoint_url?(url)
+    uri = URI.parse(url.to_s)
+    uri.is_a?(URI::HTTPS) && uri.userinfo.nil? && uri.port == 443 && ENDPOINT_HOST_PATTERN.match?(uri.host.to_s.downcase)
+  rescue URI::Error
+    false
+  end
+
   def get(path, params = {})
-    full_url = URI.join(@base_uri, path).to_s
+    full_url = build_url(path)
 
     options = {
       query: params,
@@ -30,7 +40,7 @@ class Crm::Leadsquared::Api::BaseClient
   end
 
   def post(path, params = {}, body = {})
-    full_url = URI.join(@base_uri, path).to_s
+    full_url = build_url(path)
 
     options = {
       query: params,
@@ -44,6 +54,15 @@ class Crm::Leadsquared::Api::BaseClient
   end
 
   private
+
+  def build_url(path)
+    url = URI.join(@base_uri.to_s, path).to_s
+    raise ApiError, 'Invalid LeadSquared endpoint URL' unless self.class.valid_endpoint_url?(url)
+
+    url
+  rescue URI::Error
+    raise ApiError, 'Invalid LeadSquared endpoint URL'
+  end
 
   def headers
     {

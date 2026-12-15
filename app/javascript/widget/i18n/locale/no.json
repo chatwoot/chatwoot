@@ -117,6 +117,7 @@
   "CSAT": {
     "TITLE": "Vurder samtalen din",
     "SUBMITTED_TITLE": "Takk for at du ga din vurdering",
+    "EXPIRED_TITLE": "This survey has expired and is no longer accepting ratings",
     "PLACEHOLDER": "Fortell oss mer..."
   },
   "EMAIL_TRANSCRIPT": {

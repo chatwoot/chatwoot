@@ -319,8 +319,8 @@
       "DELETE_LOCALE": {
         "DIALOG": {
           "TITLE": "Delete {locale}?",
-          "DESCRIPTION": "This will permanently delete {articles} and {categories} in this locale. This action cannot be undone.",
-          "CONFIRM": "Delete locale"
+          "DESCRIPTION": "Ezzel véglegesen törli a következőket ezen a területi beállításon: {articles} és {categories}. A művelet nem vonható vissza.",
+          "CONFIRM": "Területi beállítás törlése"
         },
         "API": {
           "SUCCESS_MESSAGE": "Terület sikeresen eltávolítva a portálról",
@@ -564,11 +564,11 @@
           "ARCHIVED": "Archivált"
         },
         "AUTHOR": {
-          "LABEL": "Filter by author: {author}",
-          "ALL": "All authors",
+          "LABEL": "Szűrés szerző szerint: {author}",
+          "ALL": "Összes szerző",
           "ME": "Én",
-          "SELECTED": "Selected author",
-          "SEARCH_PLACEHOLDER": "Search teammates..."
+          "SELECTED": "Kiválasztott szerző",
+          "SEARCH_PLACEHOLDER": "Csapattagok keresése..."
         },
         "CATEGORY": {
           "ALL": "All categories"
@@ -587,7 +587,7 @@
         },
         "AUTHOR": {
           "TITLE": "Nincs a keresésnek megfelelő cikk",
-          "SUBTITLE": "Try another author or change the selected filters."
+          "SUBTITLE": "Próbáljon másik szerzőt, vagy módosítsa a kiválasztott szűrőket."
         },
         "DRAFT": {
           "TITLE": "There are no articles in drafts",
@@ -812,8 +812,8 @@
           "SAVED": "Mentve"
         },
         "PREVIEW": "Előnézet",
-        "PREVIEW_ERROR": "Could not open the preview. Please try again.",
-        "PREVIEW_POPUP_BLOCKED": "Allow popups for this site to open the preview.",
+        "PREVIEW_ERROR": "Nem sikerült megnyitni az előnézetet. Próbálja újra.",
+        "PREVIEW_POPUP_BLOCKED": "Az előnézet megnyitásához engedélyezze az előugró ablakokat ezen a webhelyen.",
         "PUBLISH": "Publikálás",
         "PUBLISH_CHANGES": "Módosítások közzététele",
         "PUBLISH_CHANGES_SUCCESS": "A módosítások közzététele sikerült",
@@ -831,9 +831,9 @@
         "BACK_TO_ARTICLES": "Back to articles"
       },
       "NEWER_VERSION": {
-        "LABEL": "Load latest version",
-        "TOOLTIP": "This article was changed by a teammate or in another tab. Click to load the latest version.",
-        "LOAD_ERROR": "Couldn't load the latest version. Try again."
+        "LABEL": "Legújabb verzió betöltése",
+        "TOOLTIP": "Ezt a cikket egy csapattag vagy Ön egy másik lapon módosította. Kattintson a legújabb verzió betöltéséhez.",
+        "LOAD_ERROR": "Nem sikerült betölteni a legújabb verziót. Próbálja újra."
       },
       "PENDING_CHANGES_POPOVER": {
         "TITLE": "Nem közzétett módosítások",
@@ -853,8 +853,8 @@
       },
       "ARTICLE_PROPERTIES": {
         "ARTICLE_PROPERTIES": "Article properties",
-        "ORIGINAL_ARTICLE": "Original article",
-        "ORIGINAL_ARTICLE_PLACEHOLDER": "This is the original article",
+        "ORIGINAL_ARTICLE": "Eredeti cikk",
+        "ORIGINAL_ARTICLE_PLACEHOLDER": "Ez az eredeti cikk",
         "ORIGINAL_ARTICLE_SEARCH": "Cikkek keresése...",
         "ORIGINAL_ARTICLE_EMPTY": "Nem található cikk",
         "META_DESCRIPTION": "Meta leírás",
@@ -863,9 +863,9 @@
         "META_TITLE_PLACEHOLDER": "Add meta title",
         "META_TAGS": "Meta tagek",
         "META_TAGS_PLACEHOLDER": "Add meta tags",
-        "SEARCH_ENGINE_VISIBILITY": "Show in search results",
-        "SEARCH_ENGINE_VISIBILITY_DESCRIPTION": "Turn off to keep this article out of Google and other search engines. It stays published and visible in your help center.",
-        "SEARCH_ENGINE_VISIBILITY_PORTAL_OVERRIDE": "Disabled because this help center is hidden from search results. Change it in Settings → SEO.",
+        "SEARCH_ENGINE_VISIBILITY": "Megjelenítés a keresési találatokban",
+        "SEARCH_ENGINE_VISIBILITY_DESCRIPTION": "Kapcsolja ki, hogy ez a cikk ne jelenjen meg a Google és más keresőmotorok találataiban. A cikk közzétéve és látható marad a súgóközpontban.",
+        "SEARCH_ENGINE_VISIBILITY_PORTAL_OVERRIDE": "Letiltva, mert ez a súgóközpont rejtve van a keresési találatokból. Módosítsa a Beállítások → SEO részben.",
         "SLUG": "Slug",
         "SLUG_PLACEHOLDER": "URL-végződés hozzáadása",
         "SLUG_USE_TITLE": "A cím használata URL-végződésként",
@@ -907,9 +907,9 @@
       "FORM": {
         "AVATAR": {
           "LABEL": "Logó",
-          "ADD_DARK_MODE": "Add dark mode logo",
-          "LIGHT_MODE": "Light mode",
-          "DARK_MODE": "Dark mode",
+          "ADD_DARK_MODE": "Sötét módú logó hozzáadása",
+          "LIGHT_MODE": "Világos mód",
+          "DARK_MODE": "Sötét mód",
           "IMAGE_UPLOAD_ERROR": "A képet nem lehet betölteni! Próbálja újra",
           "IMAGE_UPLOAD_SUCCESS": "Image added successfully. Please click on save changes to save the logo",
           "IMAGE_DELETE_SUCCESS": "Logo sikeresen törölve",
@@ -1012,14 +1012,32 @@
           "ADD": "Közösségi hivatkozás hozzáadása",
           "REMOVE": "Eltávolítás"
         },
+        "FOOTER": {
+          "HEADER": "Footer",
+          "DESCRIPTION": "Add a short note and links to pages such as your privacy policy or terms. Shown at the bottom of every help center page.",
+          "TEXT_PLACEHOLDER": "© Acme Inc. All rights reserved.",
+          "COLUMNS": {
+            "NAME_PLACEHOLDER": "Column name (optional)",
+            "ADD": "Add column",
+            "REMOVE": "Remove column"
+          },
+          "LINKS": {
+            "LABEL_PLACEHOLDER": "Cimke",
+            "LABEL_ERROR": "Enter a label",
+            "URL_PLACEHOLDER": "https://example.com/privacy",
+            "URL_ERROR": "Enter a valid URL starting with http:// or https://",
+            "ADD": "Add link",
+            "REMOVE": "Eltávolítás"
+          }
+        },
         "SAVE": "Módosítások mentése"
       },
       "SEO": {
         "HEADER": "SEO",
-        "DESCRIPTION": "Control how search engines discover your help center.",
+        "DESCRIPTION": "Szabályozza, hogyan találják meg a keresőmotorok a súgóközpontot.",
         "SEARCH_ENGINE_VISIBILITY": {
-          "LABEL": "Show in search results",
-          "DESCRIPTION": "Let search engines like Google list this help center. When turned off, your help center works exactly the same for visitors. It just stops appearing in search engine results, which can take a few days or weeks."
+          "LABEL": "Megjelenítés a keresési találatokban",
+          "DESCRIPTION": "Engedélyezze, hogy a Google és más keresőmotorok megjelenítsék ezt a súgóközpontot. Kikapcsolásakor a súgóközpont pontosan ugyanúgy működik a látogatók számára, csak nem jelenik meg a keresőmotorok találataiban. A változás néhány napot vagy hetet is igénybe vehet."
         }
       },
       "INTEGRATIONS": {

@@ -113,6 +113,8 @@ const emit = defineEmits([
   'toggleToolsMenu',
   'toggleMacrosMenu',
   'executeMacro',
+  'attachCannedFiles',
+  'toggleImageUpload',
   'clearSelection',
   'blur',
   'focus',
@@ -129,6 +131,7 @@ const MAXIMUM_FILE_UPLOAD_SIZE = 4; // in MB
 const DEFAULT_FORMATTING = 'Context::Default';
 const PRIVATE_NOTE_FORMATTING = 'Context::PrivateNote';
 const MESSAGE_SIGNATURE_FORMATTING = 'Context::MessageSignature';
+const CANNED_RESPONSE_FORMATTING = 'Context::CannedResponse';
 const INLINE_IMAGE_PASTE_TYPES = [
   'image/png',
   'image/jpeg',
@@ -211,6 +214,7 @@ const cannedSearchKey = ref('');
 const variableSearchKey = ref('');
 const emojiSearchKey = ref('');
 const macroSearchKey = ref('');
+const hasMentionMatches = ref(false);
 const range = ref(null);
 const isTextSelected = ref(false); // Tracks text selection and prevents unnecessary re-renders on mouse selection
 const showSelectionMenu = ref(false);
@@ -273,6 +277,14 @@ const shouldShowUserMentions = computed(() => {
   return showUserMentions.value && props.isPrivate;
 });
 
+const isMentionListOpen = computed(() => {
+  return shouldShowUserMentions.value && hasMentionMatches.value;
+});
+
+// Tab, Enter, ArrowUp, ArrowDown. The editor also binds them (list indent, new paragraph
+// below a list), so the open mention list has to claim them first.
+const MENTION_LIST_KEY_CODES = [9, 13, 38, 40];
+
 // The picker owns the search field, so it takes focus while open. Dismissing it hands
 // focus back; selecting one does so through the insert itself. The suggestion stays
 // active in the document, so the picker only reopens once the trigger is typed afresh.
@@ -302,16 +314,35 @@ const onSelectMacro = macro => {
   emit('executeMacro', macro);
 };
 
+// The package matcher also takes the text after the caret; the query ends at the caret.
+const triggerBeforeCaret = (trigger, minChars) => {
+  const matchWord = triggerCharacters(trigger, minChars);
+
+  return $position => {
+    const match = matchWord($position);
+    if (!match) return null;
+
+    const { from } = match.range;
+    const queryStart = from + trigger.length;
+    if ($position.pos - queryStart < minChars) return null;
+
+    return {
+      range: { from, to: $position.pos },
+      text: $position.doc.textBetween(queryStart, $position.pos),
+    };
+  };
+};
+
 function createSuggestionPlugin({
   trigger,
   minChars = 0,
   showMenu,
   searchTerm,
   isAllowed = () => true,
-  interceptEnter = false,
+  interceptKey = () => false,
 }) {
   return suggestionsPlugin({
-    matcher: triggerCharacters(trigger, minChars),
+    matcher: triggerBeforeCaret(trigger, minChars),
     suggestionClass: '',
     onEnter: args => {
       if (!isAllowed()) return false;
@@ -333,7 +364,7 @@ function createSuggestionPlugin({
       return false;
     },
     onKeyDown: ({ event }) => {
-      return event.keyCode === 13 && showMenu.value && interceptEnter;
+      return showMenu.value && interceptKey(event);
     },
   });
 }
@@ -349,13 +380,16 @@ const plugins = computed(() => {
       showMenu: showToolsMenu,
       searchTerm: toolSearchKey,
       isAllowed: () => props.enableCaptainTools,
-      interceptEnter: true,
+      interceptKey: event => event.keyCode === 13,
     }),
     createSuggestionPlugin({
       trigger: '@',
       showMenu: showUserMentions,
       searchTerm: mentionSearchKey,
       isAllowed: () => props.isPrivate || !props.enableCaptainTools,
+      interceptKey: event =>
+        isMentionListOpen.value &&
+        MENTION_LIST_KEY_CODES.includes(event.keyCode),
     }),
     createSuggestionPlugin({
       trigger: '/',
@@ -403,7 +437,7 @@ const sendWithSignature = computed(() => {
   return false;
 });
 
-watch(shouldShowUserMentions, updatedValue => {
+watch(isMentionListOpen, updatedValue => {
   emit('toggleUserMention', updatedValue);
 });
 watch(shouldShowCannedResponses, updatedValue => {
@@ -638,6 +672,7 @@ function onImageInsertInEditor(fileUrl) {
 }
 
 async function uploadImageToStorage(file) {
+  emit('toggleImageUpload', true);
   try {
     const { fileUrl } = await uploadFile(file);
     if (fileUrl) {
@@ -654,6 +689,8 @@ async function uploadImageToStorage(file) {
     useAlert(
       t('PROFILE_SETTINGS.FORM.MESSAGE_SIGNATURE_SECTION.IMAGE_UPLOAD_ERROR')
     );
+  } finally {
+    emit('toggleImageUpload', false);
   }
 }
 
@@ -677,6 +714,18 @@ function onFileChange() {
   const input = imageUpload.value;
   uploadImageIfWithinSizeLimit(input.files[0]);
   input.value = '';
+}
+
+// The canned response form has no reply box to take pasted or dropped files as
+// attachments, so images land in the text.
+const isCannedResponseEditor = computed(
+  () => props.channelType === CANNED_RESPONSE_FORMATTING
+);
+
+function uploadInlineImages(files) {
+  Array.from(files)
+    .filter(file => INLINE_IMAGE_PASTE_TYPES.includes(file.type))
+    .forEach(uploadImageIfWithinSizeLimit);
 }
 
 const allowsInlineImagePaste = computed(
@@ -790,6 +839,11 @@ function insertSpecialContent(type, content) {
   useTrack(event_map[type]);
 }
 
+function onSelectCannedResponse(content, files) {
+  insertSpecialContent('cannedResponse', content);
+  emit('attachCannedFiles', { content, files });
+}
+
 function handleLineBreakWhenCmdAndEnterToSendEnabled(event) {
   if (
     hasPressedCommandAndEnter(event) &&
@@ -860,6 +914,17 @@ function createEditorView() {
           view.dispatch(view.state.tr.insertText(text));
           emitOnChange();
         }
+        if (isCannedResponseEditor.value) {
+          uploadInlineImages(files);
+        }
+      },
+      drop: (view, event) => {
+        if (props.disabled || !isCannedResponseEditor.value) return false;
+        const { files } = event.dataTransfer;
+        if (!files.length) return false;
+        event.preventDefault();
+        uploadInlineImages(files);
+        return true;
       },
     },
   });
@@ -963,10 +1028,10 @@ useEmitter(BUS_EVENTS.INSERT_INTO_RICH_EDITOR, content => {
   >
     <TagAgents
       v-if="shouldShowUserMentions"
+      v-model:has-matches="hasMentionMatches"
       :caret-position="caretPosition"
       :search-key="mentionSearchKey"
       @close="dismissUserMentions"
-      @remove-trigger="removeSuggestionTrigger"
       @select-agent="content => insertSpecialContent('mention', content)"
     />
     <CannedResponse
@@ -977,7 +1042,7 @@ useEmitter(BUS_EVENTS.INSERT_INTO_RICH_EDITOR, content => {
       :schema="editorSchema"
       @close="dismissCannedResponses"
       @remove-trigger="removeSuggestionTrigger"
-      @replace="content => insertSpecialContent('cannedResponse', content)"
+      @replace="onSelectCannedResponse"
     />
     <VariableList
       v-if="shouldShowVariables"

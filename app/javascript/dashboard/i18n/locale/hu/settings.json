@@ -256,7 +256,7 @@
     "SUPER_ADMIN_CONSOLE": "SuperAdmin console",
     "DOCS": "Read documentation",
     "CHANGELOG": "Changelog",
-    "CHANGELOG_DISMISS_ALL": "Dismiss all",
+    "CHANGELOG_DISMISS_ALL": "Összes elvetése",
     "LOGOUT": "Log out"
   },
   "APP_GLOBAL": {
@@ -340,7 +340,7 @@
     "CAPTAIN_DOCUMENTS": "Documents",
     "CAPTAIN_RESPONSES": "FAQs",
     "CAPTAIN_TOOLS": "Tools",
-    "CAPTAIN_TOOLS_AND_MCP": "Tools & MCP",
+    "CAPTAIN_TOOLS_AND_MCP": "Eszközök és MCP",
     "CAPTAIN_SCENARIOS": "Scenarios",
     "CAPTAIN_PLAYGROUND": "Playground",
     "CAPTAIN_INBOXES": "Fiókok",
@@ -402,14 +402,14 @@
     },
     "CHANNELS": "Csatornák",
     "ACCEPT_CONVERSATIONS": {
-      "TEXT": "Receive conversations",
-      "INFO_SHORT": "Get new conversations assigned to you automatically."
+      "TEXT": "Beszélgetések fogadása",
+      "INFO_SHORT": "Az új beszélgetések automatikus hozzárendelése Önhöz."
     },
     "ACCEPT_CALLS": {
-      "TEXT": "Receive voice calls",
-      "INFO_SHORT": "Receive incoming calls on web and mobile."
+      "TEXT": "Hanghívások fogadása",
+      "INFO_SHORT": "Bejövő hívások fogadása weben és mobilon."
     },
-    "WORK_PAUSED": "You won't get new conversations or calls until you're back Online.",
+    "WORK_PAUSED": "Nem kap új beszélgetéseket vagy hívásokat, amíg ismét Online állapotba nem vált.",
     "SET_AUTO_OFFLINE": {
       "TEXT": "Offline állapot automatikusan",
       "INFO_TEXT": "Hagyd, hogy a rendszer automatikusan offline módban jelöljön meg, amikor nem használod az alkalmazást vagy az irányítópultot.",
@@ -433,21 +433,22 @@
     "DOCS": "Dokumentum olvasása",
     "SECURITY": "Security",
     "CAPTAIN_AI": "Captain",
-    "CONVERSATION_WORKFLOW": "Conversation Workflow"
+    "CONVERSATION_WORKFLOW": "Conversation Workflow",
+    "COPILOT": "Copilot"
   },
   "DATA_IMPORTS": {
     "HEADER": "Adatok",
-    "DESCRIPTION": "Bring in your customer data and manage contact exports.",
-    "LOADING": "Fetching imports and exports",
+    "DESCRIPTION": "Importálja ügyféladatait, és kezelje a kontaktok exportálását.",
+    "LOADING": "Importálások és exportálások lekérése",
     "DEFAULT_IMPORT_NAME": "Intercom importálás",
     "DEFAULT_IMPORT_NAMES": {
-      "CSV": "Contacts Import - {date}",
-      "INTERCOM": "Intercom Import - {date}",
-      "FRESHDESK": "Freshdesk Import - {date}"
+      "CSV": "Kontaktok importálása - {date}",
+      "INTERCOM": "Intercom importálás - {date}",
+      "FRESHDESK": "Freshdesk importálás - {date}"
     },
     "TABS": {
-      "IMPORT": "Imports",
-      "EXPORT": "Exports"
+      "IMPORT": "Importálások",
+      "EXPORT": "Exportálások"
     },
     "TYPES": {
       "CONTACTS": "Kontaktok",
@@ -471,34 +472,34 @@
       "VALIDATING": "Hozzáférési kulcs ellenőrzése…",
       "VALID_KEY": "A hozzáférési kulcs ellenőrzése sikerült.",
       "INVALID_KEY": "Nem sikerült ellenőrizni a hozzáférési kulcsot.",
-      "ACTIVE_IMPORT": "There is already an active import in this account. Wait for it to finish before starting another one.",
+      "ACTIVE_IMPORT": "Ebben a fiókban már folyamatban van egy importálás. Új indítása előtt várja meg, amíg befejeződik.",
       "CANCEL": "Mégse",
       "IMPORT": "Importálás"
     },
     "CSV": {
-      "ROW_ERRORS": "Row errors",
-      "SOURCE": "CSV file",
-      "FILE": "Contact CSV file",
-      "HELP": "Use the sample column names and existing labels. Up to 250,000 rows and 1 MiB per field.",
-      "SILENT_UPDATES": "Matching contacts are updated. Imports do not trigger contact automations or webhooks.",
-      "INVALID_FILE": "Choose a nonempty CSV file of 50 MiB or smaller.",
-      "SAMPLE": "Download sample CSV",
-      "UPLOADING": "Uploading {percent}%. Processing starts after the upload finishes.",
-      "OUTCOMES": "{created} created · {updated} updated · {failed} failed",
-      "PROCESSED": "of {total} processed",
-      "REJECTED_HELP": "Download the rejected rows, make corrections, and upload them as a new import. Files are available for 30 days.",
-      "DOWNLOAD_REJECTED": "Download rejected rows",
-      "EXPIRED": "The source and rejected-row files have expired. Upload a new file to import these contacts again.",
-      "FILE_REMOVED": "This file was removed after 30 days.",
-      "CHOOSE_FILE": "Click to upload or drag and drop",
-      "FILE_LIMIT": "CSV only · up to 50 MiB",
-      "REMOVE_FILE": "Remove file",
-      "PREVIEW_TITLE": "File preview",
-      "PREVIEW_DESCRIPTION": "Showing up to {count} rows. The file is uploaded when you start the import.",
-      "PREVIEW_LOADING": "Reading preview...",
-      "PREVIEW_ERROR": "We couldn't preview this CSV. You can still start the import to check the file.",
-      "PREVIEW_EMPTY": "No data rows found in this file.",
-      "REJECTED_TITLE": "Some rows need attention",
+      "ROW_ERRORS": "Sorhibák",
+      "SOURCE": "CSV fájl",
+      "FILE": "Kontaktokat tartalmazó CSV fájl",
+      "HELP": "Használja a mintában szereplő oszlopneveket és a meglévő címkéket. Legfeljebb 250 000 sor és mezőnként 1 MiB engedélyezett.",
+      "SILENT_UPDATES": "Az egyező kontaktok frissülnek. Az importálások nem indítanak el kontaktautomatizálásokat vagy webhookokat.",
+      "INVALID_FILE": "Válasszon egy nem üres, legfeljebb 50 MiB méretű CSV fájlt.",
+      "SAMPLE": "Minta CSV letöltése",
+      "UPLOADING": "Feltöltés: {percent}%. A feldolgozás a feltöltés befejezése után indul.",
+      "OUTCOMES": "{created} létrehozva · {updated} frissítve · {failed} sikertelen",
+      "PROCESSED": "{total} elemből feldolgozva",
+      "REJECTED_HELP": "Töltse le az elutasított sorokat, javítsa ki őket, majd töltse fel új importálásként. A fájlok 30 napig érhetők el.",
+      "DOWNLOAD_REJECTED": "Elutasított sorok letöltése",
+      "EXPIRED": "A forrásfájl és az elutasított sorokat tartalmazó fájlok lejártak. A kontaktok újbóli importálásához töltsön fel új fájlt.",
+      "FILE_REMOVED": "Ezt a fájlt 30 nap után eltávolítottuk.",
+      "CHOOSE_FILE": "Kattintson a feltöltéshez, vagy húzza ide a fájlt",
+      "FILE_LIMIT": "Csak CSV · legfeljebb 50 MiB",
+      "REMOVE_FILE": "Fájl eltávolítása",
+      "PREVIEW_TITLE": "Fájl előnézete",
+      "PREVIEW_DESCRIPTION": "Legfeljebb {count} sor megjelenítése. A fájl az importálás indításakor töltődik fel.",
+      "PREVIEW_LOADING": "Előnézet beolvasása...",
+      "PREVIEW_ERROR": "Nem sikerült megjeleníteni ennek a CSV-nek az előnézetét. A fájl ellenőrzéséhez továbbra is elindíthatja az importálást.",
+      "PREVIEW_EMPTY": "A fájl nem tartalmaz adatsorokat.",
+      "REJECTED_TITLE": "Néhány sor figyelmet igényel",
       "CREATED": "Létrehozva",
       "UPDATED": "Frissítve",
       "FAILED": "Failed"
@@ -506,7 +507,7 @@
     "TABLE": {
       "TITLE": "Legutóbbi importálások",
       "EMPTY": "Még nincs importálás",
-      "EMPTY_DESCRIPTION": "Import contacts from a CSV file or bring over customer history from another support tool.",
+      "EMPTY_DESCRIPTION": "Importáljon kontaktokat CSV fájlból, vagy hozza át az ügyfélelőzményeket egy másik ügyfélszolgálati eszközből.",
       "NEW_IMPORT": "Új importálás",
       "COUNT": "{count} importálás",
       "UNNAMED": "Névtelen importálás",
@@ -522,7 +523,7 @@
       "ABANDON": "Megszakítás"
     },
     "DETAIL": {
-      "BACK": "Back to imports and exports",
+      "BACK": "Vissza az importálásokhoz és exportálásokhoz",
       "ERRORS": "Hibák",
       "SKIP_LOGS": "Kihagyott elemek naplója",
       "SOURCE": "Forrás",
@@ -554,7 +555,7 @@
       "STAGES": {
         "unknown": "Frissítésre vár",
         "queued": "Várólistán",
-        "preparing": "Validating and preparing CSV",
+        "preparing": "CSV ellenőrzése és előkészítése",
         "contacts": "Kontaktok importálása",
         "conversations": "Beszélgetések importálása",
         "finalizing": "Importálás véglegesítése",
@@ -565,7 +566,7 @@
       }
     },
     "ALERTS": {
-      "LOAD_FAILED": "Could not refresh imports and exports. Please try again.",
+      "LOAD_FAILED": "Nem sikerült frissíteni az importálásokat és exportálásokat. Próbálja újra.",
       "IMPORT_STARTED": "Az importálás elindult.",
       "IMPORT_RETRIED": "Az importálás folytatásra várólistára került.",
       "IMPORT_RETRY_FAILED": "Nem sikerült újrapróbálni az importálást.",
@@ -582,39 +583,39 @@
     }
   },
   "DATA_EXPORTS": {
-    "INITIATOR": "Started by {name} on {date}",
-    "TITLE": "Contact export",
+    "INITIATOR": "{name} indította ekkor: {date}",
+    "TITLE": "Kontaktok exportálása",
     "NEW": "Export contacts",
-    "START": "Start export",
-    "EMPTY": "No exports yet",
-    "ALL_CONTACTS": "All contacts",
-    "FILTERED_CONTACTS": "Contacts matching the current filters",
-    "SCOPE": "Contacts to export: {scope}",
-    "DESCRIPTION": "Export the selected contacts to CSV. Data is captured when the export runs.",
-    "PROCESSED": "{count} contacts exported",
-    "ESTIMATE": "Estimated total: {count}. This can change while contacts are updated.",
+    "START": "Exportálás indítása",
+    "EMPTY": "Még nincsenek exportálások",
+    "ALL_CONTACTS": "Összes kontakt",
+    "FILTERED_CONTACTS": "A jelenlegi szűrőknek megfelelő kontaktok",
+    "SCOPE": "Exportálandó kontaktok: {scope}",
+    "DESCRIPTION": "Exportálja a kiválasztott kontaktokat CSV fájlba. Az adatokat az exportálás futásakor rögzíti.",
+    "PROCESSED": "{count} kontakt exportálva",
+    "ESTIMATE": "Becsült összesen: {count}. Ez a kontaktok frissítése közben változhat.",
     "DOWNLOAD": "Kihagyási napló letöltése CSV formátumban",
-    "RERUN": "Run again",
-    "STALLED": "This export has stopped reporting progress. Run it again to create a new export.",
-    "EXPIRED": "This download has expired. Run the export again to create a new file.",
-    "RETENTION": "Export files are available for 30 days after completion.",
-    "ERROR": "Could not load or start this export. Please try again.",
-    "LOAD_ERROR": "Could not load this export. Please try again.",
+    "RERUN": "Újrafuttatás",
+    "STALLED": "Ez az exportálás már nem jelez előrehaladást. Új exportálás létrehozásához futtassa újra.",
+    "EXPIRED": "Ez a letöltés lejárt. Új fájl létrehozásához futtassa újra az exportálást.",
+    "RETENTION": "Az exportált fájlok a befejezéstől számított 30 napig érhetők el.",
+    "ERROR": "Nem sikerült betölteni vagy elindítani ezt az exportálást. Próbálja újra.",
+    "LOAD_ERROR": "Nem sikerült betölteni ezt az exportálást. Próbálja újra.",
     "RETRY": "Újrapróbálás",
-    "LOAD_OLDER": "Load older exports",
-    "LOAD_OLDER_ERROR": "Could not load older exports. Try again.",
-    "DOWNLOAD_ERROR": "This file is no longer available. Refresh the page to see its current status.",
-    "DRAFT_UNAVAILABLE": "The export selection is unavailable or expired. Return to Contacts and choose Export again. No export has been started.",
-    "EMPTY_DESCRIPTION": "Export your contacts to a CSV file. Your export history and downloads will appear here.",
-    "NOTIFICATION": "We’ll email you when your CSV is ready. You can also track progress and download it here.",
-    "FILE_FORMAT": "CSV file (.csv)",
+    "LOAD_OLDER": "Régebbi exportálások betöltése",
+    "LOAD_OLDER_ERROR": "Nem sikerült betölteni a régebbi exportálásokat. Próbálja újra.",
+    "DOWNLOAD_ERROR": "Ez a fájl már nem érhető el. A jelenlegi állapot megtekintéséhez frissítse az oldalt.",
+    "DRAFT_UNAVAILABLE": "Az exportálási kijelölés nem érhető el vagy lejárt. Térjen vissza a Kontaktokhoz, és válassza újra az Exportálás lehetőséget. Nem indult el exportálás.",
+    "EMPTY_DESCRIPTION": "Exportálja kontaktjait CSV fájlba. Az exportálási előzmények és a letöltések itt jelennek meg.",
+    "NOTIFICATION": "E-mailben értesítjük, amikor elkészül a CSV. Itt is követheti a folyamatot, és letöltheti a fájlt.",
+    "FILE_FORMAT": "CSV fájl (.csv)",
     "SELECTION": "Kontaktok",
-    "PROGRESS": "Export progress",
-    "FILE_READY": "Your export is ready",
-    "IN_PROGRESS": "Preparing your CSV. You can leave this page while the export runs.",
+    "PROGRESS": "Exportálás állapota",
+    "FILE_READY": "Az exportálás elkészült",
+    "IN_PROGRESS": "A CSV előkészítése folyamatban. Az exportálás futása közben elhagyhatja ezt az oldalt.",
     "TABLE": {
-      "EXPORTED": "Exported",
-      "COUNT": "Showing {count} export | Showing {count} exports"
+      "EXPORTED": "Exportálva",
+      "COUNT": "{count} exportálás megjelenítése | {count} exportálás megjelenítése"
     }
   },
   "CAPTAIN_SETTINGS": {
@@ -661,6 +662,89 @@
       "ERROR": "Failed to update Captain settings. Please try again."
     }
   },
+  "COPILOT_SETTINGS": {
+    "TITLE": "Copilot",
+    "DESCRIPTION": "Copilot helps your agents inside Chatwoot. Customers never see it.",
+    "LINK_TEXT": "Learn more about Copilot",
+    "LOADING": "Loading Copilot settings...",
+    "HOME_SCREEN": {
+      "TITLE": "Show Copilot on the conversations home screen",
+      "DESCRIPTION": "Agents see the Copilot ask bar and starter questions when no conversation is open. When this is off, they can still open Copilot from its button."
+    },
+    "TABS": {
+      "GENERAL": "Általános",
+      "TOOLS": "Tools"
+    },
+    "TOOLS": {
+      "BUILT_IN": {
+        "TITLE": "Built-in tools",
+        "DESCRIPTION": "Copilot can always use these tools. Each agent sees only what their role allows."
+      },
+      "GROUPS": {
+        "CONVERSATIONS": {
+          "TITLE": "Conversations, contacts and reports",
+          "DESCRIPTION": "Reads conversations, contacts, reports and your team list. Makes bulk changes only after the agent approves them."
+        },
+        "ARTICLES": {
+          "TITLE": "Help center articles",
+          "DESCRIPTION": "Searches and reads your help center articles."
+        },
+        "FAQS": {
+          "TITLE": "Assistant FAQs",
+          "DESCRIPTION": "Searches the approved FAQs of {name}.",
+          "NO_ASSISTANTS": "Searches assistant FAQs once you create an assistant in Captain.",
+          "CHOOSE": "Choose assistant"
+        },
+        "LINEAR": {
+          "TITLE": "Linear issues",
+          "DESCRIPTION": "Searches issues through your Linear integration.",
+          "NOT_CONNECTED_DESCRIPTION": "Connect Linear in Integrations to let Copilot search your issues."
+        }
+      },
+      "STATUS": {
+        "CONNECTED": "Csatlakoztatva"
+      },
+      "CONNECT_LINEAR": "Kapcsolódás",
+      "ADD_MORE": {
+        "TITLE": "Add more",
+        "DESCRIPTION": "Give Copilot tools from the apps your team already uses.",
+        "CATALOG": {
+          "TITLE": "From the catalog",
+          "DESCRIPTION": "Add ready-made tools for popular apps in a few clicks."
+        },
+        "MCP": {
+          "TITLE": "MCP server",
+          "DESCRIPTION": "Connect a server and choose which of its tools Copilot may use."
+        },
+        "CUSTOM": {
+          "TITLE": "Custom tool",
+          "DESCRIPTION": "Call your own API and choose what Copilot sends back."
+        },
+        "COMING_SOON": "Coming soon"
+      }
+    },
+    "KNOWLEDGE": {
+      "TITLE": "Assistant knowledge",
+      "DESCRIPTION": "When an agent asks about your product, Copilot searches the approved FAQs of the assistant you choose here.",
+      "TABLE": {
+        "ASSISTANT": "Asszisztens",
+        "FAQS": "Jóváhagyott GYIK-ek",
+        "INBOXES": "Fiókok"
+      },
+      "FAQS_COUNT": "No approved FAQs | {count} approved FAQ | {count} approved FAQs",
+      "NO_INBOXES": "Nincs",
+      "EMPTY": {
+        "TITLE": "No assistants yet",
+        "DESCRIPTION": "Create an assistant in Captain, and Copilot can search its approved FAQs.",
+        "CREATE": "Create an assistant"
+      },
+      "SUGGEST_NOTE": "Suggested replies come from the assistant connected to the conversation's inbox, with that assistant's guidelines and FAQs."
+    },
+    "API": {
+      "SUCCESS": "Copilot settings updated successfully.",
+      "ERROR": "Could not update Copilot settings. Please try again."
+    }
+  },
   "BILLING_SETTINGS": {
     "PAYMENT_RECOVERY": {
       "DESCRIPTION": "Fizetése lejárt. Az előfizetés aktív állapotának megőrzéséhez frissítse a fizetési módot, vagy fizesse ki a fennálló számlát a számlázási felületen.",
@@ -691,6 +775,19 @@
       "TITLE": "Előfizetés kezelése",
       "DESCRIPTION": "Korábbi számlák nézete, fizetési részletek szerkesztése, vagy az előfizetés törlése",
       "BUTTON_TXT": "Ugrás a számlázási felületre"
+    },
+    "LEGAL_COMPLIANCE": {
+      "TITLE": "Legal & Compliance",
+      "DPA": {
+        "TITLE": "Data Processing Agreement (DPA)",
+        "DESCRIPTION": "Sign a Data Processing Agreement between your organization and Chatwoot.",
+        "BUTTON_TXT": "Sign DPA"
+      },
+      "TRUST_CENTER": {
+        "TITLE": "Security & Compliance",
+        "DESCRIPTION": "Review our security practices and compliance documentation.",
+        "BUTTON_TXT": "Trust Center"
+      }
     },
     "CAPTAIN": {
       "TITLE": "Captain",
