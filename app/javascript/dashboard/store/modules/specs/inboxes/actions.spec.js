@@ -256,4 +256,26 @@ describe('#actions', () => {
       );
     });
   });
+
+  describe('#syncEmailAliases', () => {
+    it('updates the inbox with the synced aliases', async () => {
+      const inbox = { id: 123, email_aliases: ['sales@example.com'] };
+      axios.post.mockResolvedValue({ data: inbox });
+
+      await actions.syncEmailAliases({ commit }, 123);
+
+      expect(axios.post).toHaveBeenCalledWith(
+        '/api/v1/inboxes/123/sync_email_aliases'
+      );
+      expect(commit).toHaveBeenCalledWith(types.default.EDIT_INBOXES, inbox);
+    });
+
+    it('throws when the sync fails', async () => {
+      axios.post.mockRejectedValue(new Error('Request failed'));
+
+      await expect(actions.syncEmailAliases({ commit }, 123)).rejects.toThrow(
+        'Request failed'
+      );
+    });
+  });
 });

@@ -17,6 +17,7 @@ import TextArea from 'next/textarea/TextArea.vue';
 import { sanitizeAllowedDomains } from 'dashboard/helper/URLHelper';
 import WhatsappBusinessManagementToken from './WhatsappBusinessManagementToken.vue';
 import HmacSecretKey from './components/HmacSecretKey.vue';
+import GmailSendAsAddresses from './components/GmailSendAsAddresses.vue';
 
 export default {
   components: {
@@ -30,6 +31,7 @@ export default {
     TextArea,
     WhatsappBusinessManagementToken,
     HmacSecretKey,
+    GmailSendAsAddresses,
   },
   mixins: [inboxMixin],
   props: {
@@ -388,6 +390,9 @@ export default {
         </label>
       </div>
     </SettingsFieldSection>
+  </div>
+  <div v-else-if="isAGoogleInbox">
+    <GmailSendAsAddresses :inbox="inbox" />
   </div>
   <div v-else-if="isAnEmailChannel">
     <div>

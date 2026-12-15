@@ -66,6 +66,10 @@ class InboxPolicy < ApplicationPolicy
     @account_user.administrator?
   end
 
+  def sync_email_aliases?
+    @account_user.administrator?
+  end
+
   def whatsapp_business_management_token?
     @account_user.administrator?
   end

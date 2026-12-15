@@ -2,6 +2,7 @@ import { shallowMount } from '@vue/test-utils';
 import { createStore } from 'vuex';
 import ConfigurationPage from '../ConfigurationPage.vue';
 import SmtpSettings from '../../SmtpSettings.vue';
+import GmailSendAsAddresses from '../components/GmailSendAsAddresses.vue';
 
 vi.mock('dashboard/composables', () => ({
   useAlert: vi.fn(),
@@ -55,6 +56,16 @@ describe('ConfigurationPage', () => {
       expect(wrapper.findComponent(SmtpSettings).props('inbox')).toEqual(inbox);
     }
   );
+
+  it('shows the send-as addresses instead of IMAP and SMTP settings for Gmail inboxes', () => {
+    const inbox = { channel_type: 'Channel::Email', provider: 'google' };
+    const wrapper = mountComponent(inbox);
+
+    expect(wrapper.findComponent(GmailSendAsAddresses).props('inbox')).toEqual(
+      inbox
+    );
+    expect(wrapper.findComponent(SmtpSettings).exists()).toBe(false);
+  });
 
   it('shows the WhatsApp reconfigure option for embedded signup inboxes without checking account feature flags', () => {
     const wrapper = mountComponent({

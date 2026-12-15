@@ -6,9 +6,16 @@ class Internal::TriggerDailyScheduledItemsJob < ApplicationJob
     # across the day without changing its slot on deploys or restarts.
     schedule_version_check
     Internal::ExpireDataOperationFilesJob.perform_later
+    sync_google_email_aliases
   end
 
   private
+
+  def sync_google_email_aliases
+    Channel::Email.where(provider: 'google').find_each do |channel|
+      Inboxes::SyncEmailAliasesJob.perform_later(channel)
+    end
+  end
 
   def schedule_version_check
     return unless Rails.env.production?

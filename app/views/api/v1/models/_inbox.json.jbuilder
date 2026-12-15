@@ -93,6 +93,8 @@ end
 if resource.email?
   ## Email Channel Attributes
   json.email resource.channel.try(:email)
+  json.email_aliases resource.channel.aliases
+  json.email_aliases_synced_at resource.channel.aliases_synced_at&.to_i
   json.forwarding_enabled ENV.fetch('MAILER_INBOUND_EMAIL_DOMAIN', '').present?
   json.forward_to_email resource.channel.try(:forward_to_email) if ENV.fetch('MAILER_INBOUND_EMAIL_DOMAIN', '').present?
   if Current.account_user&.administrator? && defined?(with_branded_email_layout) && with_branded_email_layout.present? &&

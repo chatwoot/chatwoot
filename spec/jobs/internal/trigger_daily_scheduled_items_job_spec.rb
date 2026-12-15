@@ -36,4 +36,11 @@ RSpec.describe Internal::TriggerDailyScheduledItemsJob do
 
     expect(Internal::CheckNewVersionsJob).not_to have_received(:set)
   end
+
+  it 'enqueues an alias sync for each google email channel' do
+    google_channel = create(:channel_email, provider: 'google')
+    create(:channel_email)
+
+    expect { perform_job }.to have_enqueued_job(Inboxes::SyncEmailAliasesJob).with(google_channel).exactly(:once)
+  end
 end

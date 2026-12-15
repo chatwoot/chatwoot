@@ -7,6 +7,69 @@ RSpec.describe 'Inboxes API', type: :request do
   let(:agent) { create(:user, account: account, role: :agent) }
   let(:admin) { create(:user, account: account, role: :administrator) }
 
+  describe 'POST /api/v1/accounts/{account.id}/inboxes/{inbox.id}/sync_email_aliases' do
+    let(:channel) do
+      create(:channel_email, account: account, email: 'support@example.com', provider: 'google', imap_enabled: true,
+                             provider_config: { access_token: 'token', refresh_token: 'refresh', expires_on: 1.hour.from_now.utc.to_s })
+    end
+    let(:url) { "/api/v1/accounts/#{account.id}/inboxes/#{channel.inbox.id}/sync_email_aliases" }
+    let(:send_as) do
+      [
+        { sendAsEmail: 'support@example.com', isPrimary: true, verificationStatus: 'accepted' },
+        { sendAsEmail: 'sales@example.com', isPrimary: false, verificationStatus: 'accepted' }
+      ]
+    end
+
+    it 'syncs the aliases from Gmail and returns the updated inbox for an administrator' do
+      stub_request(:get, Google::SyncEmailAliasesService::SEND_AS_URL)
+        .to_return(status: 200, body: { sendAs: send_as }.to_json, headers: { 'Content-Type' => 'application/json' })
+
+      freeze_time do
+        post url, headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body).to include('id' => channel.inbox.id, 'email_aliases' => ['sales@example.com'],
+                                                'email_aliases_synced_at' => Time.current.to_i)
+      end
+    end
+
+    it 'returns unprocessable entity and keeps the stored aliases when Gmail rejects the request' do
+      channel.update!(aliases: ['sales@example.com'])
+      stub_request(:get, Google::SyncEmailAliasesService::SEND_AS_URL).to_return(status: 403, body: '{}')
+
+      post url, headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(channel.reload.aliases).to eq(['sales@example.com'])
+    end
+
+    it 'returns unprocessable entity when Google rejects the token refresh' do
+      channel.update!(provider_config: channel.provider_config.merge('expires_on' => 1.hour.ago.utc.to_s))
+      stub_request(:post, 'https://oauth2.googleapis.com/token')
+        .to_return(status: 400, body: { error: 'invalid_grant' }.to_json, headers: { 'Content-Type' => 'application/json' })
+
+      post url, headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+
+    it 'rejects an agent' do
+      create(:inbox_member, user: agent, inbox: channel.inbox)
+
+      post url, headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'returns not found for an email inbox that is not connected through Google' do
+      email_inbox = create(:channel_email, account: account).inbox
+
+      post "/api/v1/accounts/#{account.id}/inboxes/#{email_inbox.id}/sync_email_aliases", headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   describe 'POST /api/v1/accounts/{account.id}/inboxes/{inbox.id}/rotate_hmac_token' do
     let(:channel) { create(:channel_widget, account: account) }
     let(:inbox) { channel.inbox }
