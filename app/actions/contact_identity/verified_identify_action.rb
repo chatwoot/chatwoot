@@ -13,6 +13,8 @@ class ContactIdentity::VerifiedIdentifyAction
   # Email is resolved first, so a phone merge sees the contact that the email merge left.
   CLASHING_CLAIMS = %w[email phone_number].freeze
   LOG_PREFIX = '[VERIFIED_IDENTIFY]'.freeze
+  # Inbox creation uses -1, and the IMAP mailbox uses positive inbox ids.
+  IDENTITY_LOCK_NAMESPACE = -2
 
   # contact_inbox is the session that presented the proof. The contact is the one it belongs to.
   # source must be one of VerifiableAttributes::VERIFICATION_SOURCES.
@@ -22,9 +24,13 @@ class ContactIdentity::VerifiedIdentifyAction
   def perform
     @contact = contact_inbox.contact
     @claims = validated_claims
-    raise ArgumentError, "Contact #{@contact.id} has another identifier" if identified_as_someone_else?
 
     ActiveRecord::Base.transaction do
+      lock_identity
+      # Another proof may have changed or merged the contact while this one waited.
+      @contact = contact_inbox.reload.contact
+      raise ArgumentError, "Contact #{@contact.id} has another identifier" if identified_as_someone_else?
+
       join_identifier_holder
       resolve_clashes
       write_contact
@@ -70,6 +76,13 @@ class ContactIdentity::VerifiedIdentifyAction
     check.valid?
     check.errors.delete(attribute.to_sym, :taken)
     check
+  end
+
+  # Proofs for one identity run one after the other, so the second sees what the first wrote.
+  # Without this, two first proofs at once each clear the session that the other verified.
+  # It locks the identity and not the contact row, so a slow merge does not block other writers of the contact.
+  def lock_identity
+    Contact.advisory_transaction_lock(IDENTITY_LOCK_NAMESPACE, [account.id, @claims['identifier']].to_json)
   end
 
   # A token never rewrites the identifier of the session's own contact. The caller moves the session to a new contact first.
