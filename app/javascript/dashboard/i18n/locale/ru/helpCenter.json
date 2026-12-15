@@ -876,6 +876,12 @@
       },
       "API": {
         "ERROR": "Ошибка при сохранении статьи"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "Онлайн",
+        "PAYWALL": {
+          "UPGRADE_NOW": "Обновить сейчас"
+        }
       }
     },
     "PORTAL_SWITCHER": {

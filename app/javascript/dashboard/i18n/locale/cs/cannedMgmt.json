@@ -75,6 +75,12 @@
         "YES": "Yes, delete ",
         "NO": "No, keep "
       }
+    },
+    "TABS": {
+      "ALL": "Vše"
+    },
+    "FILES": {
+      "UPLOADING": "Nahrávání..."
     }
   }
 }

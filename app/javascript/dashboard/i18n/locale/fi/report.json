@@ -850,5 +850,16 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Selvitysmäärä",
     "CONVERSATIONS": "No. of conversations"
+  },
+  "CONVERSATION_EXPORT": {
+    "UNASSIGNED": "Osoittamaton",
+    "FIELDS": {
+      "label_ids": "Tunnisteet",
+      "statuses": "Tila"
+    },
+    "COLUMNS": {
+      "status": "Tila",
+      "labels": "Tunnisteet"
+    }
   }
 }

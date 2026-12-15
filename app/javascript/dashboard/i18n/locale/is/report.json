@@ -850,5 +850,16 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Resolution Count",
     "CONVERSATIONS": "No. of conversations"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Nauðsynlegt",
+    "FIELDS": {
+      "inbox_ids": "Innhólf",
+      "statuses": "Staða"
+    },
+    "COLUMNS": {
+      "inbox_name": "Innhólf",
+      "status": "Staða"
+    }
   }
 }

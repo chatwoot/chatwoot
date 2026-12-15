@@ -850,5 +850,27 @@
     "AVG_REPLY_TIME": "Vid. Klientu Gaidīšanas Laiks",
     "RESOLUTION_COUNT": "Atrisināšanas Skaits",
     "CONVERSATIONS": "Sarunu skaits"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Nepieciešams",
+    "UNASSIGNED": "Nav piešķirtas",
+    "FIELDS": {
+      "assignee_ids": "Uzdevuma saņēmējs",
+      "team_ids": "Komanda",
+      "inbox_ids": "Iesūtne",
+      "label_ids": "Etiķetes",
+      "statuses": "Statuss",
+      "priorities": "Prioritāte"
+    },
+    "COLUMNS": {
+      "created_at": "Izveidots plkst",
+      "last_activity_at": "Pēdējā aktivitāte plkst",
+      "inbox_name": "Iesūtne",
+      "team_name": "Komanda",
+      "assignee_name": "Uzdevuma saņēmējs",
+      "status": "Statuss",
+      "priority": "Prioritāte",
+      "labels": "Etiķetes"
+    }
   }
 }

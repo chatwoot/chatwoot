@@ -75,6 +75,16 @@
         "YES": "是的，删除 ",
         "NO": "不，保留 "
       }
+    },
+    "TABS": {
+      "ALL": "所有的"
+    },
+    "FILES": {
+      "LABEL": "附件",
+      "UPLOADING": "上传中..."
+    },
+    "PREVIEW": {
+      "SHOW_LESS": "收起"
     }
   }
 }

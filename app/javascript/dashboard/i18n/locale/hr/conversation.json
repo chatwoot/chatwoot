@@ -453,6 +453,9 @@
       "HOLD_FAILED": "Promjena statusa čekanja nije uspjela. Pokušajte ponovno.",
       "VIEW_CHAT_HISTORY": "Prikaži povijest razgovora",
       "GO_TO_CONVERSATION": "Idi na razgovor"
+    },
+    "UNVERIFIED_LINK": {
+      "COPY": "Kopiraj poveznicu"
     }
   },
   "EMAIL_TRANSCRIPT": {

@@ -876,6 +876,11 @@
       },
       "API": {
         "ERROR": "Fehler beim Speichern des Artikels"
+      },
+      "VERSION_HISTORY": {
+        "PAYWALL": {
+          "CANCEL_ANYTIME": "Du kannst deinen Tarif jederzeit ändern oder kündigen."
+        }
       }
     },
     "PORTAL_SWITCHER": {

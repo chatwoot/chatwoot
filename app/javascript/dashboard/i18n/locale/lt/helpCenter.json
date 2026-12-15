@@ -876,6 +876,9 @@
       },
       "API": {
         "ERROR": "Išsaugant straipsnį įvyko klaida"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "Tiesiogiai"
       }
     },
     "PORTAL_SWITCHER": {

@@ -75,6 +75,21 @@
         "YES": "Sí, eliminar ",
         "NO": "No, mantenerlo "
       }
+    },
+    "TABS": {
+      "ALL": "Todos"
+    },
+    "VISIBILITY": {
+      "SHARED": {
+        "LABEL": "Todos"
+      }
+    },
+    "FILES": {
+      "LABEL": "Adjuntos",
+      "UPLOADING": "Subiendo..."
+    },
+    "PREVIEW": {
+      "SHOW_LESS": "Mostrar menos"
     }
   }
 }

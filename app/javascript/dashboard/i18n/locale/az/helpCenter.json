@@ -876,6 +876,9 @@
       },
       "API": {
         "ERROR": "Error while saving article"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "Canlı"
       }
     },
     "PORTAL_SWITCHER": {

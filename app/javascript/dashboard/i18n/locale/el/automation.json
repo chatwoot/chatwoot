@@ -162,7 +162,10 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "Επιλογή ομάδων",
       "EMAIL_INPUT_PLACEHOLDER": "Enter email",
       "URL_INPUT_PLACEHOLDER": "Enter URL",
-      "INSERT_CONTACT_EMAIL": "Use contact's email"
+      "INSERT_CONTACT_EMAIL": "Use contact's email",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_PLACEHOLDER": "Επιλέξτε ένα κιβώτιο εισερχόμενων"
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "Ενεργοποίηση Κανόνα Αυτοματισμού",

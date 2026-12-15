@@ -162,7 +162,10 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "اختيار فريق",
       "EMAIL_INPUT_PLACEHOLDER": "أدخل البريد الإلكتروني",
       "URL_INPUT_PLACEHOLDER": "أدخل رابط",
-      "INSERT_CONTACT_EMAIL": "Use contact's email"
+      "INSERT_CONTACT_EMAIL": "Use contact's email",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_PLACEHOLDER": "حدد صندوق الوارد"
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "تفعيل قاعدة الأتمتة",

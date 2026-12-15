@@ -162,7 +162,10 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "בחר צוותים",
       "EMAIL_INPUT_PLACEHOLDER": "הכנס דוא\"ל",
       "URL_INPUT_PLACEHOLDER": "הכנס URL",
-      "INSERT_CONTACT_EMAIL": "Use contact's email"
+      "INSERT_CONTACT_EMAIL": "Use contact's email",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_PLACEHOLDER": "בחר תיבת דואר נכנס"
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "הפעל כלל אוטומציה",

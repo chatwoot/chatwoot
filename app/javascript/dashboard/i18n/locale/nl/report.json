@@ -850,5 +850,20 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Aantal Resoluties",
     "CONVERSATIONS": "Aantal conversaties"
+  },
+  "CONVERSATION_EXPORT": {
+    "UNASSIGNED": "Niet toegewezen",
+    "FIELDS": {
+      "inbox_ids": "Postvak In",
+      "label_ids": "Labelen",
+      "priorities": "Prioriteit"
+    },
+    "COLUMNS": {
+      "created_at": "Aangemaakt op",
+      "last_activity_at": "Laatste activiteit om",
+      "inbox_name": "Postvak In",
+      "priority": "Prioriteit",
+      "labels": "Labelen"
+    }
   }
 }

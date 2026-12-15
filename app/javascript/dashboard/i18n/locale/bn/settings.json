@@ -616,7 +616,8 @@
     "TABLE": {
       "EXPORTED": "Exported",
       "COUNT": "Showing {count} export | Showing {count} exports"
-    }
+    },
+    "CANCEL": "বাতিল করুন"
   },
   "CAPTAIN_SETTINGS": {
     "TITLE": "ক্যাপ্টেন সেটিংস",

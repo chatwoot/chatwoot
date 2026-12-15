@@ -75,6 +75,12 @@
         "YES": "Yes, delete ",
         "NO": "No, keep "
       }
+    },
+    "TABS": {
+      "ALL": "Allt"
+    },
+    "FILES": {
+      "UPLOADING": "Hleður upp..."
     }
   }
 }

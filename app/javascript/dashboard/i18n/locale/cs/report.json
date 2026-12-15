@@ -850,5 +850,17 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Počet rozlišení",
     "CONVERSATIONS": "No. of conversations"
+  },
+  "CONVERSATION_EXPORT": {
+    "UNASSIGNED": "Nepřiřazeno",
+    "FIELDS": {
+      "label_ids": "Štítky",
+      "statuses": "Stav"
+    },
+    "COLUMNS": {
+      "created_at": "Vytvořeno",
+      "status": "Stav",
+      "labels": "Štítky"
+    }
   }
 }

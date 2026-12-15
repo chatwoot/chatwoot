@@ -75,6 +75,9 @@
         "YES": "Yes, delete ",
         "NO": "No, keep "
       }
+    },
+    "FILES": {
+      "UPLOADING": "Po ngarkohet..."
     }
   }
 }

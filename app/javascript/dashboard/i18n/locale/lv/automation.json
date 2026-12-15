@@ -162,7 +162,10 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "Izvēlieties komandas",
       "EMAIL_INPUT_PLACEHOLDER": "Ievadiet e-pastu",
       "URL_INPUT_PLACEHOLDER": "Ievadiet URL",
-      "INSERT_CONTACT_EMAIL": "Use contact's email"
+      "INSERT_CONTACT_EMAIL": "Use contact's email",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_PLACEHOLDER": "Izvēlieties iesūtni"
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "Aktivizēt Automatizācijas Noteikumu",

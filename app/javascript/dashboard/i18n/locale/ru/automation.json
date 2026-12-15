@@ -162,7 +162,10 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "Выберите команды",
       "EMAIL_INPUT_PLACEHOLDER": "Введите адрес электронной почты",
       "URL_INPUT_PLACEHOLDER": "Введите URL-адрес",
-      "INSERT_CONTACT_EMAIL": "Use contact's email"
+      "INSERT_CONTACT_EMAIL": "Use contact's email",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_PLACEHOLDER": "Выберите электронную почту"
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "Включить правило автоматизации",

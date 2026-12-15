@@ -850,5 +850,15 @@
     "AVG_REPLY_TIME": "Keskmine kliendi ooteaeg",
     "RESOLUTION_COUNT": "Lahenduste arv",
     "CONVERSATIONS": "Vestluste arv"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Nõutav",
+    "UNASSIGNED": "Määramata",
+    "FIELDS": {
+      "team_ids": "Meeskond"
+    },
+    "COLUMNS": {
+      "team_name": "Meeskond"
+    }
   }
 }

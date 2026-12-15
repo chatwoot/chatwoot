@@ -17,7 +17,9 @@
         "SHORT_CODE": "Atalho",
         "CONTENT": "Conteúdo",
         "ACTIONS": "Ações"
-      }
+      },
+      "NO_PERSONAL": "Você ainda não tem respostas prontas pessoais. Só você pode ver as que adicionar.",
+      "NO_SHARED": "Não há respostas prontas compartilhadas nesta conta."
     },
     "ADD": {
       "TITLE": "Adicionar resposta pronta",
@@ -74,6 +76,59 @@
         "MESSAGE": "Você tem certeza que deseja excluir ",
         "YES": "Sim, excluir ",
         "NO": "Não, manter "
+      }
+    },
+    "TABS": {
+      "PERSONAL": "Minhas respostas",
+      "SHARED": "Compartilhadas",
+      "ALL": "Todos"
+    },
+    "VISIBILITY": {
+      "LABEL": "Quem pode usar esta resposta",
+      "PERSONAL": {
+        "LABEL": "Somente eu",
+        "DESCRIPTION": "Visível apenas para você. Outros agentes e administradores não verão esta resposta.",
+        "BADGE": "Pessoal"
+      },
+      "SHARED": {
+        "LABEL": "Todos",
+        "DESCRIPTION": "Todos os agentes desta conta podem usar esta resposta.",
+        "BADGE": "Compartilhada"
+      }
+    },
+    "FILES": {
+      "LABEL": "Anexos",
+      "ADD": "Adicionar arquivo",
+      "REMOVE": "Remover arquivo",
+      "UPLOADING": "Enviando...",
+      "UPLOAD_ERROR": "Não foi possível enviar {fileName}. Por favor, tente novamente.",
+      "TYPE_NOT_SUPPORTED": "O tipo de arquivo de {fileName} não é compatível.",
+      "LIMIT": "Uma resposta pronta pode ter até {count} arquivos.",
+      "NOTE": "A formatação, as imagens e os arquivos são adaptados a cada canal quando você insere esta resposta pronta em uma mensagem. Confira na prévia o que os clientes recebem."
+    },
+    "PREVIEW": {
+      "TITLE": "Prévia do cliente",
+      "EMPTY": "Escreva uma mensagem para ver o que os clientes recebem.",
+      "STATUS": {
+        "UNCHANGED": "Enviado como foi escrito",
+        "ADJUSTED": "Adaptado para este canal",
+        "BLOCKED": "Parte do conteúdo não pode ser enviada"
+      },
+      "SHOW_MORE": "Mostrar mais {count}",
+      "SHOW_LESS": "Mostrar menos",
+      "CHANGES": {
+        "BOLD": "O texto é mantido, mas perde o negrito.",
+        "ITALIC": "O texto é mantido, mas perde o itálico.",
+        "CODE": "O texto é mantido, mas perde a formatação de código.",
+        "STRIKETHROUGH": "O texto é mantido, mas perde o tachado.",
+        "QUOTE": "O texto é mantido, mas perde a formatação de citação.",
+        "LINK": "Os links aparecem como texto seguido da URL.",
+        "LIST": "Os itens da lista são enviados como linhas de texto simples.",
+        "IMAGE_MOVED": "As imagens são retiradas do texto e enviadas em mensagens separadas depois dele.",
+        "IMAGE_ATTACHED": "As imagens são retiradas do texto e enviadas como anexos.",
+        "IMAGE_BLOCKED": "As imagens que este canal não consegue enviar são removidas do texto.",
+        "FILE_SEPARATE": "Os arquivos são enviados em mensagens separadas depois do texto.",
+        "FILE_BLOCKED": "Não é possível enviar {fileName} neste canal."
       }
     }
   }

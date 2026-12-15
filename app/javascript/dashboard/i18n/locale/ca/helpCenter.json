@@ -876,6 +876,12 @@
       },
       "API": {
         "ERROR": "S'ha produït un error en desar l'article"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "En directe",
+        "PAYWALL": {
+          "UPGRADE_NOW": "Actualitza ara"
+        }
       }
     },
     "PORTAL_SWITCHER": {

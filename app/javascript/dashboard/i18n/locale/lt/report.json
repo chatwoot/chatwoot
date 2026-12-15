@@ -850,5 +850,25 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Sprendimų skaičius",
     "CONVERSATIONS": "Pokalbių kiekis"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Reikalingas",
+    "UNASSIGNED": "Ne priskirtas",
+    "FIELDS": {
+      "team_ids": "Komanda",
+      "inbox_ids": "Gautų laiškų aplankas",
+      "label_ids": "Etiketės",
+      "statuses": "Būsena",
+      "priorities": "Prioritetas"
+    },
+    "COLUMNS": {
+      "created_at": "Sukurta",
+      "last_activity_at": "Paskutiniai veiksmai",
+      "inbox_name": "Gautų laiškų aplankas",
+      "team_name": "Komanda",
+      "status": "Būsena",
+      "priority": "Prioritetas",
+      "labels": "Etiketės"
+    }
   }
 }

@@ -850,5 +850,24 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Số lượng giải quyết",
     "CONVERSATIONS": "Số hội thoại"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Bắt buộc",
+    "UNASSIGNED": "Chưa được phân công",
+    "FIELDS": {
+      "team_ids": "Nhóm",
+      "inbox_ids": "Hộp thư đến",
+      "label_ids": "Nhãn",
+      "statuses": "Trạng thái",
+      "priorities": "Mức độ ưu tiên"
+    },
+    "COLUMNS": {
+      "created_at": "Tạo vào lúc",
+      "inbox_name": "Hộp thư đến",
+      "team_name": "Nhóm",
+      "status": "Trạng thái",
+      "priority": "Mức độ ưu tiên",
+      "labels": "Nhãn"
+    }
   }
 }

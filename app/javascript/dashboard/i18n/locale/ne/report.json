@@ -850,5 +850,17 @@
     "AVG_REPLY_TIME": "औसत ग्राहक प्रतीक्षा समय",
     "RESOLUTION_COUNT": "समाधान गणना",
     "CONVERSATIONS": "संवादहरूको संख्या"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "आवश्यक",
+    "UNASSIGNED": "असाइन गरिएको छैन",
+    "FIELDS": {
+      "assignee_ids": "जिम्मेवार",
+      "team_ids": "टोली"
+    },
+    "COLUMNS": {
+      "team_name": "टोली",
+      "assignee_name": "जिम्मेवार"
+    }
   }
 }

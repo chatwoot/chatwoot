@@ -876,6 +876,9 @@
       },
       "API": {
         "ERROR": "حدث خطأ أثناء حفظ المقالة"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "مباشر"
       }
     },
     "PORTAL_SWITCHER": {

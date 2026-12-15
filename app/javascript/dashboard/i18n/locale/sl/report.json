@@ -850,5 +850,18 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Število razrešitev",
     "CONVERSATIONS": "Število pogovorov"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Zahtevano",
+    "FIELDS": {
+      "assignee_ids": "Prejemnik",
+      "team_ids": "Ekipa",
+      "priorities": "Prioriteta"
+    },
+    "COLUMNS": {
+      "team_name": "Ekipa",
+      "assignee_name": "Prejemnik",
+      "priority": "Prioriteta"
+    }
   }
 }

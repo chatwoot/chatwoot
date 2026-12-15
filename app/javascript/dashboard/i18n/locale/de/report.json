@@ -850,5 +850,21 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Auflösungsanzahl",
     "CONVERSATIONS": "Anzahl der Konversationen"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Benötigt",
+    "UNASSIGNED": "Nicht zugewiesen",
+    "FIELDS": {
+      "assignee_ids": "Zugewiesener",
+      "inbox_ids": "Posteingang",
+      "priorities": "Priorität"
+    },
+    "COLUMNS": {
+      "created_at": "Erstellt am",
+      "last_activity_at": "Letzte Aktivität am",
+      "inbox_name": "Posteingang",
+      "assignee_name": "Zugewiesener",
+      "priority": "Priorität"
+    }
   }
 }

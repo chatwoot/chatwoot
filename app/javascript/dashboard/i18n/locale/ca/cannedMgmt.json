@@ -75,6 +75,12 @@
         "YES": "Sí, esborra ",
         "NO": "No, mantén-la "
       }
+    },
+    "TABS": {
+      "ALL": "Totes"
+    },
+    "FILES": {
+      "UPLOADING": "S'està carregant..."
     }
   }
 }

@@ -876,6 +876,12 @@
       },
       "API": {
         "ERROR": "Erro ao guardar artigo"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "Disponível",
+        "PAYWALL": {
+          "UPGRADE_NOW": "Fazer upgrade agora"
+        }
       }
     },
     "PORTAL_SWITCHER": {

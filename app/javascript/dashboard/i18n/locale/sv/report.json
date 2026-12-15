@@ -850,5 +850,16 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Antal lösta",
     "CONVERSATIONS": "No. of conversations"
+  },
+  "CONVERSATION_EXPORT": {
+    "UNASSIGNED": "Otilldelade",
+    "FIELDS": {
+      "inbox_ids": "Inkorg",
+      "label_ids": "Etiketter"
+    },
+    "COLUMNS": {
+      "inbox_name": "Inkorg",
+      "labels": "Etiketter"
+    }
   }
 }

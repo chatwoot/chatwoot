@@ -850,5 +850,17 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Resolution Count",
     "CONVERSATIONS": "No. of conversations"
+  },
+  "CONVERSATION_EXPORT": {
+    "UNASSIGNED": "Неназначен",
+    "FIELDS": {
+      "inbox_ids": "Входяща кутия",
+      "statuses": "Статус"
+    },
+    "COLUMNS": {
+      "created_at": "Създаден в",
+      "inbox_name": "Входяща кутия",
+      "status": "Статус"
+    }
   }
 }

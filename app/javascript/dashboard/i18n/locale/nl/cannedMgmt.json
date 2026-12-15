@@ -75,6 +75,12 @@
         "YES": "Ja, verwijder ",
         "NO": "Nee, bewaar"
       }
+    },
+    "TABS": {
+      "ALL": "Allemaal"
+    },
+    "FILES": {
+      "UPLOADING": "Uploaden..."
     }
   }
 }

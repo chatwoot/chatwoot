@@ -850,5 +850,27 @@
     "AVG_REPLY_TIME": "평균 고객 대기 시간",
     "RESOLUTION_COUNT": "해결 수",
     "CONVERSATIONS": "대화 수"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "필수",
+    "UNASSIGNED": "미배정",
+    "FIELDS": {
+      "assignee_ids": "담당자",
+      "team_ids": "팀",
+      "inbox_ids": "받은 메시지함",
+      "label_ids": "라벨",
+      "statuses": "상태",
+      "priorities": "우선순위"
+    },
+    "COLUMNS": {
+      "created_at": "생성 일시",
+      "last_activity_at": "최근 활동 일시",
+      "inbox_name": "받은 메시지함",
+      "team_name": "팀",
+      "assignee_name": "담당자",
+      "status": "상태",
+      "priority": "우선순위",
+      "labels": "라벨"
+    }
   }
 }

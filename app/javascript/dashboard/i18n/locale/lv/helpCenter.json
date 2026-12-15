@@ -876,6 +876,12 @@
       },
       "API": {
         "ERROR": "Saglabājot rakstu, radās kļūda"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "Tiešraide",
+        "PAYWALL": {
+          "UPGRADE_NOW": "Pāriet uz maksas versiju tagad"
+        }
       }
     },
     "PORTAL_SWITCHER": {

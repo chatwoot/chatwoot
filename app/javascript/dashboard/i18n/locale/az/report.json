@@ -850,5 +850,15 @@
     "AVG_REPLY_TIME": "Orta Müştəri Gözləmə Vaxtı",
     "RESOLUTION_COUNT": "Həll Sayı",
     "CONVERSATIONS": "No. of conversations"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Tələb olunur",
+    "UNASSIGNED": "Təyin olunmamış",
+    "FIELDS": {
+      "team_ids": "Komanda"
+    },
+    "COLUMNS": {
+      "team_name": "Komanda"
+    }
   }
 }

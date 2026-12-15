@@ -75,6 +75,16 @@
         "YES": "Evet, sil ",
         "NO": "Hayır, sakla "
       }
+    },
+    "TABS": {
+      "ALL": "Hepsi"
+    },
+    "FILES": {
+      "LABEL": "Ekler",
+      "UPLOADING": "Yükleniyor ..."
+    },
+    "PREVIEW": {
+      "SHOW_LESS": "Daha az göster"
     }
   }
 }

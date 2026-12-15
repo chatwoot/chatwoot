@@ -850,5 +850,27 @@
     "AVG_REPLY_TIME": "お客様の平均待ち時間",
     "RESOLUTION_COUNT": "処理件数",
     "CONVERSATIONS": "会話数"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "必須",
+    "UNASSIGNED": "未割当",
+    "FIELDS": {
+      "assignee_ids": "担当者",
+      "team_ids": "チーム",
+      "inbox_ids": "受信トレイ",
+      "label_ids": "ラベル",
+      "statuses": "状況",
+      "priorities": "優先度"
+    },
+    "COLUMNS": {
+      "created_at": "作成日時",
+      "last_activity_at": "最終アクティビティ日時",
+      "inbox_name": "受信トレイ",
+      "team_name": "チーム",
+      "assignee_name": "担当者",
+      "status": "状況",
+      "priority": "優先度",
+      "labels": "ラベル"
+    }
   }
 }

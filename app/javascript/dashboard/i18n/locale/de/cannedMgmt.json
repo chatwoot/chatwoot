@@ -75,6 +75,16 @@
         "YES": "Ja, löschen ",
         "NO": "Nein, behalten "
       }
+    },
+    "TABS": {
+      "ALL": "Alle"
+    },
+    "FILES": {
+      "LABEL": "Anhänge",
+      "UPLOADING": "Hochladen..."
+    },
+    "PREVIEW": {
+      "SHOW_LESS": "Weniger anzeigen"
     }
   }
 }

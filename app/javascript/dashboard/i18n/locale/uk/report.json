@@ -850,5 +850,25 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Кількість вирішень",
     "CONVERSATIONS": "№ розмов"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Обов'язково",
+    "UNASSIGNED": "Непризначені",
+    "FIELDS": {
+      "team_ids": "Команда",
+      "inbox_ids": "Вхідні",
+      "label_ids": "Мітки",
+      "statuses": "Статус",
+      "priorities": "Пріоритет"
+    },
+    "COLUMNS": {
+      "created_at": "Створений в",
+      "last_activity_at": "Остання активність о",
+      "inbox_name": "Вхідні",
+      "team_name": "Команда",
+      "status": "Статус",
+      "priority": "Пріоритет",
+      "labels": "Мітки"
+    }
   }
 }

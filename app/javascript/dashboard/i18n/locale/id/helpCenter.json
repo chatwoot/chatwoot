@@ -876,6 +876,9 @@
       },
       "API": {
         "ERROR": "Terjadi kesalahan saat menyimpan artikel"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "Langsung"
       }
     },
     "PORTAL_SWITCHER": {

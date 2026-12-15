@@ -850,5 +850,14 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Resolution Count",
     "CONVERSATIONS": "No. of conversations"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "სავალდებულო",
+    "FIELDS": {
+      "team_ids": "გუნდია"
+    },
+    "COLUMNS": {
+      "team_name": "გუნდია"
+    }
   }
 }

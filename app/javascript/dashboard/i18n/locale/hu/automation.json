@@ -162,7 +162,10 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "Csapatok kiválasztása",
       "EMAIL_INPUT_PLACEHOLDER": "Enter email",
       "URL_INPUT_PLACEHOLDER": "Enter URL",
-      "INSERT_CONTACT_EMAIL": "A kapcsolat e-mail címének használata"
+      "INSERT_CONTACT_EMAIL": "A kapcsolat e-mail címének használata",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_PLACEHOLDER": "Válassz egy fiókot"
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "Automatizált szabályok aktivizálása",

@@ -162,7 +162,10 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "Seleccionar equipos",
       "EMAIL_INPUT_PLACEHOLDER": "Introducir email",
       "URL_INPUT_PLACEHOLDER": "Introducir URL",
-      "INSERT_CONTACT_EMAIL": "Usar correo electrónico del contacto"
+      "INSERT_CONTACT_EMAIL": "Usar correo electrónico del contacto",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_PLACEHOLDER": "Seleccione una bandeja de entrada"
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "Activar regla de automatización",

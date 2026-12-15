@@ -10,7 +10,7 @@
     "FETCH_ERROR": "Impossibile caricare le conversazioni. Riprova.",
     "TAB_HEADING": "Conversazioni",
     "MENTION_HEADING": "Menzioni",
-    "UNATTENDED_HEADING": "Non Partecipate",
+    "UNATTENDED_HEADING": "Senza risposta",
     "SEARCH": {
       "INPUT": "Cerca persone, chat, risposte salvate .."
     },

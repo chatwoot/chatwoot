@@ -876,6 +876,14 @@
       },
       "API": {
         "ERROR": "Error while saving article"
+      },
+      "VERSION_HISTORY": {
+        "PAYWALL": {
+          "CANCEL_ANYTIME": "Paket možete promijeniti ili otkazati u bilo kojem trenutku."
+        },
+        "ENTERPRISE_PAYWALL": {
+          "ASK_ADMIN": "Za nadogradnju se obratite administratoru svoje instalacije."
+        }
       }
     },
     "PORTAL_SWITCHER": {

@@ -876,6 +876,12 @@
       },
       "API": {
         "ERROR": "Makale kaydedilirken hata oluştu"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "Canlı",
+        "PAYWALL": {
+          "UPGRADE_NOW": "Şimdi yükselt"
+        }
       }
     },
     "PORTAL_SWITCHER": {

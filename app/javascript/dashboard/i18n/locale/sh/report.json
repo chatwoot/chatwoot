@@ -850,5 +850,15 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Resolution Count",
     "CONVERSATIONS": "No. of conversations"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Obavezno",
+    "UNASSIGNED": "Nedodeljeni",
+    "FIELDS": {
+      "team_ids": "Tim"
+    },
+    "COLUMNS": {
+      "team_name": "Tim"
+    }
   }
 }

@@ -95,6 +95,7 @@ pt_BR:
   errors:
     installation_config:
       invalid_dpa_signing_url: 'A URL para assinar o DPA deve ser um link HTTPS para %{host}.'
+      invalid_billing_help: "A Ajuda sobre Cobrança deve ser um objeto JSON com conteúdo em markdown por localidade, por exemplo: {\"en\": \"...\"}."
     bandwidth:
       token_request_failed: "Não foi possível acessar o serviço de autenticação da Bandwidth. Por favor, tente novamente mais tarde."
       invalid_configuration: 'Informe um ID de conta, um ID de aplicativo, um ID de cliente e um segredo de cliente válidos da Bandwidth.'
@@ -144,6 +145,7 @@ pt_BR:
       not_found: Política de atribuição não encontrada
     attachments:
       invalid: Anexo inválido
+      too_many: "não pode ultrapassar %{limit}"
     upload:
       missing_input: 'Nenhum arquivo ou URL fornecido'
       invalid_url: 'URL fornecida inválida'
@@ -317,6 +319,9 @@ pt_BR:
       no_payment_method: Nenhum método de pagamento encontrado. Por favor, adicione um método de pagamento antes de realizar uma compra.
     reports:
       date_range_too_long: O intervalo de datas não pode exceder 6 meses
+    contact_identity:
+      signing_key:
+        limit_reached: "Uma caixa de entrada pode ter no máximo %{limit} chaves de assinatura"
   profile:
     mfa:
       enabled: MFA habilitado com sucesso
@@ -1236,3 +1241,9 @@ pt_BR:
         test_email:
           queued: 'O e-mail de teste está a caminho de %{email}. Peça ao usuário que verifique a caixa de entrada e a pasta de spam.'
           subject: 'E-mail de teste do suporte de %{brand_name}'
+  mailers:
+    data_export:
+      subject: "Sua exportação de %{type} está pronta"
+      types:
+        contacts: "contatos"
+        conversations: "conversas"

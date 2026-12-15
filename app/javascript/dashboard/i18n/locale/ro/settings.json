@@ -616,7 +616,8 @@
     "TABLE": {
       "EXPORTED": "Exported",
       "COUNT": "Showing {count} export | Showing {count} exports"
-    }
+    },
+    "CANCEL": "Renunță"
   },
   "CAPTAIN_SETTINGS": {
     "TITLE": "Captain Settings",

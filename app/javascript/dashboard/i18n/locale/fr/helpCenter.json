@@ -876,6 +876,13 @@
       },
       "API": {
         "ERROR": "Erreur lors de la sauvegarde de l'article"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "En direct",
+        "PAYWALL": {
+          "UPGRADE_NOW": "Mettre à niveau maintenant",
+          "CANCEL_ANYTIME": "Changez ou annulez votre forfait à tout moment."
+        }
       }
     },
     "PORTAL_SWITCHER": {

@@ -876,6 +876,11 @@
       },
       "API": {
         "ERROR": "Errore durante il salvataggio dell'articolo"
+      },
+      "VERSION_HISTORY": {
+        "PAYWALL": {
+          "UPGRADE_NOW": "Aggiorna ora"
+        }
       }
     },
     "PORTAL_SWITCHER": {

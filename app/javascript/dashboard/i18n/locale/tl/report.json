@@ -850,5 +850,17 @@
     "AVG_REPLY_TIME": "Karaniwang Oras ng Paghintay ng Customer",
     "RESOLUTION_COUNT": "Bilang ng mga Nalutas",
     "CONVERSATIONS": "Bilang ng mga pag-uusap"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Kinakailangan",
+    "UNASSIGNED": "Hindi Itinalaga",
+    "FIELDS": {
+      "assignee_ids": "Itinalaga",
+      "team_ids": "Koponan"
+    },
+    "COLUMNS": {
+      "team_name": "Koponan",
+      "assignee_name": "Itinalaga"
+    }
   }
 }

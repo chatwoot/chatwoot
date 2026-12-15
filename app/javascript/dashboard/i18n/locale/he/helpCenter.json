@@ -876,6 +876,12 @@
       },
       "API": {
         "ERROR": "שגיאה בעת שמירת מאמר"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "לחיות",
+        "PAYWALL": {
+          "UPGRADE_NOW": "שדרג עכשיו"
+        }
       }
     },
     "PORTAL_SWITCHER": {

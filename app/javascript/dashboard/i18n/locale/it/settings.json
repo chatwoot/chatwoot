@@ -326,7 +326,7 @@
     "ALL_CONVERSATIONS": "Tutte le Conversazioni",
     "MENTIONED_CONVERSATIONS": "Menzioni",
     "PARTICIPATING_CONVERSATIONS": "Partecipate",
-    "UNATTENDED_CONVERSATIONS": "Non partecipate",
+    "UNATTENDED_CONVERSATIONS": "Senza risposta",
     "REPORTS": "Report",
     "SETTINGS": "Impostazioni",
     "CONTACTS": "Contatti",
@@ -594,7 +594,7 @@
     "DESCRIPTION": "Export the selected contacts to CSV. Data is captured when the export runs.",
     "PROCESSED": "{count} contacts exported",
     "ESTIMATE": "Estimated total: {count}. This can change while contacts are updated.",
-    "DOWNLOAD": "Scarica CSV",
+    "DOWNLOAD": "Scarica file",
     "RERUN": "Run again",
     "STALLED": "This export has stopped reporting progress. Run it again to create a new export.",
     "EXPIRED": "This download has expired. Run the export again to create a new file.",
@@ -616,7 +616,8 @@
     "TABLE": {
       "EXPORTED": "Exported",
       "COUNT": "Showing {count} export | Showing {count} exports"
-    }
+    },
+    "CANCEL": "Annulla"
   },
   "CAPTAIN_SETTINGS": {
     "TITLE": "Impostazioni Captain",

@@ -850,5 +850,27 @@
     "AVG_REPLY_TIME": "זמן המתנת לקוח ממוצע",
     "RESOLUTION_COUNT": "ספירת רזולוציות",
     "CONVERSATIONS": "מספר שיחות"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "נדרש",
+    "UNASSIGNED": "לא הוקצתה",
+    "FIELDS": {
+      "assignee_ids": "מוקצה",
+      "team_ids": "צוות",
+      "inbox_ids": "תיבת הדואר הנכנס",
+      "label_ids": "תוויות",
+      "statuses": "מצב",
+      "priorities": "עדיפות"
+    },
+    "COLUMNS": {
+      "created_at": "נוצר בזמן",
+      "last_activity_at": "זמן פעילות אחרונה",
+      "inbox_name": "תיבת הדואר הנכנס",
+      "team_name": "צוות",
+      "assignee_name": "מוקצה",
+      "status": "מצב",
+      "priority": "עדיפות",
+      "labels": "תוויות"
+    }
   }
 }

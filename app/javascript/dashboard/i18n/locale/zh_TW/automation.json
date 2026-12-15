@@ -162,7 +162,10 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "選擇團隊",
       "EMAIL_INPUT_PLACEHOLDER": "輸入電子郵件",
       "URL_INPUT_PLACEHOLDER": "輸入 URL",
-      "INSERT_CONTACT_EMAIL": "Use contact's email"
+      "INSERT_CONTACT_EMAIL": "Use contact's email",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_PLACEHOLDER": "請選擇一個收件匣"
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "啟用自動化規則",

@@ -75,6 +75,12 @@
         "YES": "Yes, delete ",
         "NO": "No, keep "
       }
+    },
+    "TABS": {
+      "ALL": "Όλες"
+    },
+    "FILES": {
+      "UPLOADING": "Ανέβασμα..."
     }
   }
 }

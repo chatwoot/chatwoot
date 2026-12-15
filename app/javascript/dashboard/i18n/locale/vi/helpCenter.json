@@ -876,6 +876,9 @@
       },
       "API": {
         "ERROR": "Lỗi khi lưu bài viết"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "Trực tuyến"
       }
     },
     "PORTAL_SWITCHER": {

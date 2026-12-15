@@ -263,7 +263,7 @@
         "PROCESSING_NOTICE": "Denne kampagne sender stadig. Antal, procenter og leveringselementer er delvise og omfatter kun kontakter behandlet indtil videre. Flere kontaktpersoner vil fremgå som afsendelse fortsætter.",
         "RATE": "{value}% af publikum",
         "SENT_ON": "Sendt den {date}",
-        "PAGE_INFO": "Viser {startItem} - {endItem} af {totalItems} kontakt | Viser {startItem} - {endItem} af {totalItems} kontakter",
+        "PAGE_INFO": "Showing {startItem} - {endItem} of {totalItems} contacts",
         "BREADCRUMB": {
           "CAMPAIGNS": "Kampagner",
           "WHATSAPP": "WhatsApp"

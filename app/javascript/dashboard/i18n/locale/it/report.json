@@ -758,7 +758,7 @@
       "TABLE_HEADER": {
         "AGENT": "Operatore",
         "OPEN": "Aperte",
-        "UNATTENDED": "Non partecipate",
+        "UNATTENDED": "Senza risposta",
         "STATUS": "Stato"
       }
     },
@@ -770,7 +770,7 @@
       "TABLE_HEADER": {
         "TEAM": "Team",
         "OPEN": "Aperte",
-        "UNATTENDED": "Non partecipate",
+        "UNATTENDED": "Senza risposta",
         "STATUS": "Stato"
       }
     },
@@ -850,5 +850,23 @@
     "AVG_REPLY_TIME": "Tempo Medio Di Attesa Del Cliente",
     "RESOLUTION_COUNT": "Conteggio risoluzioni",
     "CONVERSATIONS": "Numero di conversazioni"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Richiesto",
+    "UNASSIGNED": "Non assegnate",
+    "FIELDS": {
+      "assignee_ids": "Assegnatario",
+      "label_ids": "Etichette",
+      "statuses": "Stato",
+      "priorities": "Priorità"
+    },
+    "COLUMNS": {
+      "created_at": "Creata alle",
+      "last_activity_at": "Ultima attività",
+      "assignee_name": "Assegnatario",
+      "status": "Stato",
+      "priority": "Priorità",
+      "labels": "Etichette"
+    }
   }
 }

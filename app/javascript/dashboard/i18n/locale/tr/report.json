@@ -850,5 +850,25 @@
     "AVG_REPLY_TIME": "Ort. Müşteri Bekleme Süresi",
     "RESOLUTION_COUNT": "Çözünürlük Sayısı",
     "CONVERSATIONS": "Konuşmaların sayısı"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Zorunlu",
+    "UNASSIGNED": "Atanmamış",
+    "FIELDS": {
+      "team_ids": "Ekip",
+      "inbox_ids": "Gelen Kutusu",
+      "label_ids": "Etiketler",
+      "statuses": "Durum",
+      "priorities": "Öncelik"
+    },
+    "COLUMNS": {
+      "created_at": "Oluşturma zamanı",
+      "last_activity_at": "Son etkinlik",
+      "inbox_name": "Gelen Kutusu",
+      "team_name": "Ekip",
+      "status": "Durum",
+      "priority": "Öncelik",
+      "labels": "Etiketler"
+    }
   }
 }

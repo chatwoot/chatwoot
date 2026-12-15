@@ -850,5 +850,27 @@
     "AVG_REPLY_TIME": "Temps d'attente moyen du client",
     "RESOLUTION_COUNT": "Nombre de résolutions",
     "CONVERSATIONS": "Nbre de conversations"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Obligatoire",
+    "UNASSIGNED": "Non assigné",
+    "FIELDS": {
+      "assignee_ids": "Responsable",
+      "team_ids": "Équipes",
+      "inbox_ids": "Boîte de réception",
+      "label_ids": "Étiquettes",
+      "statuses": "État",
+      "priorities": "Priorité"
+    },
+    "COLUMNS": {
+      "created_at": "Créé le",
+      "last_activity_at": "Dernière activité à",
+      "inbox_name": "Boîte de réception",
+      "team_name": "Équipes",
+      "assignee_name": "Responsable",
+      "status": "État",
+      "priority": "Priorité",
+      "labels": "Étiquettes"
+    }
   }
 }

@@ -850,5 +850,15 @@
     "AVG_REPLY_TIME": "Միջին հաճախորդի սպասման ժամանակ",
     "RESOLUTION_COUNT": "Լուծումների քանակ",
     "CONVERSATIONS": "Խոսակցությունների քանակ"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Պարտադիր է",
+    "UNASSIGNED": "Չհատկացված",
+    "FIELDS": {
+      "team_ids": "Թիմ"
+    },
+    "COLUMNS": {
+      "team_name": "Թիմ"
+    }
   }
 }

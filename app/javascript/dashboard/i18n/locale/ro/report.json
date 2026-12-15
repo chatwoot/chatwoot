@@ -850,5 +850,21 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Număr de rezoluții",
     "CONVERSATIONS": "Conversații"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Necesar",
+    "UNASSIGNED": "Neatribuit",
+    "FIELDS": {
+      "team_ids": "Echipa",
+      "label_ids": "Etichete",
+      "priorities": "Prioritate"
+    },
+    "COLUMNS": {
+      "created_at": "Creat la",
+      "last_activity_at": "Ultima activitate la",
+      "team_name": "Echipa",
+      "priority": "Prioritate",
+      "labels": "Etichete"
+    }
   }
 }

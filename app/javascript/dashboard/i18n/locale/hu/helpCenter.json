@@ -876,6 +876,9 @@
       },
       "API": {
         "ERROR": "Hiba a cikk elmentésekor"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "Élő"
       }
     },
     "PORTAL_SWITCHER": {

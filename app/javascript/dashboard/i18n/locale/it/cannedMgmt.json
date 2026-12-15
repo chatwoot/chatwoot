@@ -75,6 +75,16 @@
         "YES": "Sì, elimina ",
         "NO": "No, mantieni "
       }
+    },
+    "TABS": {
+      "ALL": "Tutte"
+    },
+    "FILES": {
+      "LABEL": "Allegati",
+      "UPLOADING": "Caricamento..."
+    },
+    "PREVIEW": {
+      "SHOW_LESS": "Mostra meno"
     }
   }
 }

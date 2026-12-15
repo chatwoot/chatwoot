@@ -850,5 +850,16 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Resolution Count",
     "CONVERSATIONS": "No. of conversations"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Diperlukan",
+    "FIELDS": {
+      "team_ids": "Pasukan",
+      "label_ids": "Label"
+    },
+    "COLUMNS": {
+      "team_name": "Pasukan",
+      "labels": "Label"
+    }
   }
 }

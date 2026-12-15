@@ -876,6 +876,9 @@
       },
       "API": {
         "ERROR": "Viga artikli salvestamisel"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "Otseülekanne"
       }
     },
     "PORTAL_SWITCHER": {

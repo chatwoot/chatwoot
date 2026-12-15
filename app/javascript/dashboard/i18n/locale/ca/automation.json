@@ -162,7 +162,10 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "Selecciona els equips",
       "EMAIL_INPUT_PLACEHOLDER": "Enter email",
       "URL_INPUT_PLACEHOLDER": "Enter URL",
-      "INSERT_CONTACT_EMAIL": "Use contact's email"
+      "INSERT_CONTACT_EMAIL": "Use contact's email",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_PLACEHOLDER": "Selecciona una Safata d'entrada"
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "Activa la regla d'automatització",

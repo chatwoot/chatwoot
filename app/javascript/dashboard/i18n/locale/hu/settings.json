@@ -616,7 +616,8 @@
     "TABLE": {
       "EXPORTED": "Exportálva",
       "COUNT": "{count} exportálás megjelenítése | {count} exportálás megjelenítése"
-    }
+    },
+    "CANCEL": "Mégse"
   },
   "CAPTAIN_SETTINGS": {
     "TITLE": "Captain Settings",

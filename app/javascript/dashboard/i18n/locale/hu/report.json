@@ -850,5 +850,25 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Megoldások száma",
     "CONVERSATIONS": "Beszélgetések száma"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Kötelező",
+    "UNASSIGNED": "Gazdátlan",
+    "FIELDS": {
+      "team_ids": "Csapat",
+      "inbox_ids": "Fiók",
+      "label_ids": "Cimkék",
+      "statuses": "Státusz",
+      "priorities": "Prioritás"
+    },
+    "COLUMNS": {
+      "created_at": "Létrehozva",
+      "last_activity_at": "Utolsó aktivitás",
+      "inbox_name": "Fiók",
+      "team_name": "Csapat",
+      "status": "Státusz",
+      "priority": "Prioritás",
+      "labels": "Cimkék"
+    }
   }
 }

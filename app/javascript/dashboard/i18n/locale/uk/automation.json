@@ -162,7 +162,10 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "Обрати команди",
       "EMAIL_INPUT_PLACEHOLDER": "Enter email",
       "URL_INPUT_PLACEHOLDER": "Enter URL",
-      "INSERT_CONTACT_EMAIL": "Use contact's email"
+      "INSERT_CONTACT_EMAIL": "Use contact's email",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_PLACEHOLDER": "Оберіть канал"
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "Активувати правило автоматизації",

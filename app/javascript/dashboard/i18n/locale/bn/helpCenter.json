@@ -876,6 +876,9 @@
       },
       "API": {
         "ERROR": "আর্টিকেল সংরক্ষণ করার সময় ত্রুটি"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "লাইভ"
       }
     },
     "PORTAL_SWITCHER": {

@@ -75,6 +75,12 @@
         "YES": "Jā, dzēst ",
         "NO": "Nē, paturēt "
       }
+    },
+    "TABS": {
+      "ALL": "Visi"
+    },
+    "FILES": {
+      "UPLOADING": "Notiek Augšupielāde..."
     }
   }
 }

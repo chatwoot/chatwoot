@@ -850,5 +850,15 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "தீர்மான எண்ணிக்கை",
     "CONVERSATIONS": "No. of conversations"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "தேவை",
+    "UNASSIGNED": "ஒதுக்கப்படாதது",
+    "FIELDS": {
+      "statuses": "நிலை"
+    },
+    "COLUMNS": {
+      "status": "நிலை"
+    }
   }
 }

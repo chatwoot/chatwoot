@@ -876,6 +876,12 @@
       },
       "API": {
         "ERROR": "Помилка при збереженні статті"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "Онлайн",
+        "PAYWALL": {
+          "UPGRADE_NOW": "Оновити зараз"
+        }
       }
     },
     "PORTAL_SWITCHER": {

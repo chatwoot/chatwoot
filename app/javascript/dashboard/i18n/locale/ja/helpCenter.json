@@ -876,6 +876,11 @@
       },
       "API": {
         "ERROR": "記事の保存中にエラーが発生しました"
+      },
+      "VERSION_HISTORY": {
+        "PAYWALL": {
+          "UPGRADE_NOW": "今すぐアップグレード"
+        }
       }
     },
     "PORTAL_SWITCHER": {

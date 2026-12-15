@@ -75,6 +75,12 @@
         "YES": "Taip, Trinti ",
         "NO": "Ne, Išsaugoti "
       }
+    },
+    "TABS": {
+      "ALL": "Visi"
+    },
+    "FILES": {
+      "UPLOADING": "Įkeliama..."
     }
   }
 }

@@ -876,6 +876,13 @@
       },
       "API": {
         "ERROR": "保存文章时出错"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "实时",
+        "PAYWALL": {
+          "UPGRADE_NOW": "立即升级",
+          "CANCEL_ANYTIME": "您可以随时更改或取消方案。"
+        }
       }
     },
     "PORTAL_SWITCHER": {

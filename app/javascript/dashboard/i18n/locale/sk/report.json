@@ -850,5 +850,15 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Počet vyriešených problémov",
     "CONVERSATIONS": "No. of conversations"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Povinné",
+    "UNASSIGNED": "Nepriradené",
+    "FIELDS": {
+      "inbox_ids": "Schránka"
+    },
+    "COLUMNS": {
+      "inbox_name": "Schránka"
+    }
   }
 }

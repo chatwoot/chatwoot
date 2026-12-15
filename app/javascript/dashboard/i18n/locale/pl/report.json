@@ -850,5 +850,23 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Liczba rozwiązań",
     "CONVERSATIONS": "Ilość rozmów"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Wymagane",
+    "UNASSIGNED": "Nieprzypisane",
+    "FIELDS": {
+      "team_ids": "Zespół",
+      "inbox_ids": "Skrzynka odbiorcza",
+      "label_ids": "Etykiety",
+      "priorities": "Priorytet"
+    },
+    "COLUMNS": {
+      "created_at": "Data utworzenia",
+      "last_activity_at": "Ostatnia aktywność o",
+      "inbox_name": "Skrzynka odbiorcza",
+      "team_name": "Zespół",
+      "priority": "Priorytet",
+      "labels": "Etykiety"
+    }
   }
 }

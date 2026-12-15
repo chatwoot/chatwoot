@@ -850,5 +850,22 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "จำนวนความละเอียด",
     "CONVERSATIONS": "No. of conversations"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "โปรดระบุ",
+    "UNASSIGNED": "ไม่ได้รับมอบหมาย",
+    "FIELDS": {
+      "team_ids": "ทีม",
+      "inbox_ids": "กล่องข้อความ",
+      "label_ids": "ป้ายกำกับ",
+      "statuses": "สถานะ"
+    },
+    "COLUMNS": {
+      "created_at": "สร้างเมื่อ",
+      "inbox_name": "กล่องข้อความ",
+      "team_name": "ทีม",
+      "status": "สถานะ",
+      "labels": "ป้ายกำกับ"
+    }
   }
 }

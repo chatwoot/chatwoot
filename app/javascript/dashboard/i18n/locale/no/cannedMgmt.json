@@ -75,6 +75,12 @@
         "YES": "Ja, slett ",
         "NO": "Nei, behold "
       }
+    },
+    "TABS": {
+      "ALL": "Alle"
+    },
+    "FILES": {
+      "UPLOADING": "Laster opp..."
     }
   }
 }

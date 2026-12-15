@@ -850,5 +850,16 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Resolution Count",
     "CONVERSATIONS": "No. of conversations"
+  },
+  "CONVERSATION_EXPORT": {
+    "UNASSIGNED": "نا مقرر کیا ہوا",
+    "FIELDS": {
+      "inbox_ids": "ان باکس",
+      "statuses": "اسٹیٹس"
+    },
+    "COLUMNS": {
+      "inbox_name": "ان باکس",
+      "status": "اسٹیٹس"
+    }
   }
 }

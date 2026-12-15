@@ -850,5 +850,18 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Antal Afsluttede",
     "CONVERSATIONS": "Antal samtaler"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Påkrævet",
+    "UNASSIGNED": "Ikke Tildelt",
+    "FIELDS": {
+      "inbox_ids": "Indbakke",
+      "label_ids": "Etiketter"
+    },
+    "COLUMNS": {
+      "created_at": "Oprettet den",
+      "inbox_name": "Indbakke",
+      "labels": "Etiketter"
+    }
   }
 }

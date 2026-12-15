@@ -850,5 +850,19 @@
     "AVG_REPLY_TIME": "গড় গ্রাহক অপেক্ষার সময়",
     "RESOLUTION_COUNT": "সমাধান সংখ্যা",
     "CONVERSATIONS": "কথোপকথনের সংখ্যা"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "আবশ্যক",
+    "UNASSIGNED": "অবরোধহীন",
+    "FIELDS": {
+      "assignee_ids": "অ্যাসাইনি",
+      "team_ids": "দল",
+      "statuses": "অবস্থা"
+    },
+    "COLUMNS": {
+      "team_name": "দল",
+      "assignee_name": "অ্যাসাইনি",
+      "status": "অবস্থা"
+    }
   }
 }

@@ -850,5 +850,27 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "عدد مرات الإغلاق",
     "CONVERSATIONS": "عدد المحادثات"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "مطلوب",
+    "UNASSIGNED": "غير مسند",
+    "FIELDS": {
+      "assignee_ids": "المكلَّف",
+      "team_ids": "الفريق",
+      "inbox_ids": "صندوق الوارد",
+      "label_ids": "الوسوم",
+      "statuses": "الحالة",
+      "priorities": "الأولوية"
+    },
+    "COLUMNS": {
+      "created_at": "تم إنشاؤها في",
+      "last_activity_at": "آخر نشاط في",
+      "inbox_name": "صندوق الوارد",
+      "team_name": "الفريق",
+      "assignee_name": "المكلَّف",
+      "status": "الحالة",
+      "priority": "الأولوية",
+      "labels": "الوسوم"
+    }
   }
 }

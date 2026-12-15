@@ -876,6 +876,13 @@
       },
       "API": {
         "ERROR": "Error al guardar el artículo"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "En vivo",
+        "PAYWALL": {
+          "UPGRADE_NOW": "Actualizar ahora",
+          "CANCEL_ANYTIME": "Cambie o cancele su plan en cualquier momento."
+        }
       }
     },
     "PORTAL_SWITCHER": {

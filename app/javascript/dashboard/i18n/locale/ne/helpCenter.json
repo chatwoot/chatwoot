@@ -876,6 +876,9 @@
       },
       "API": {
         "ERROR": "लेख सेभ गर्दा त्रुटि"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "प्रत्यक्ष"
       }
     },
     "PORTAL_SWITCHER": {

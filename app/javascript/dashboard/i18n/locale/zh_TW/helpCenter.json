@@ -876,6 +876,12 @@
       },
       "API": {
         "ERROR": "儲存文章時發生錯誤"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "即時",
+        "PAYWALL": {
+          "UPGRADE_NOW": "立即升級"
+        }
       }
     },
     "PORTAL_SWITCHER": {

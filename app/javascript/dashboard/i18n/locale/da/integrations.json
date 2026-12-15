@@ -13,7 +13,7 @@
     "ACCOUNT_ID": "Konto SID",
     "ENVIRONMENT": "Miljø",
     "SANDBOX": "Sandbox",
-    "LIVE": "Live",
+    "LIVE": "Levende",
     "CONNECTED_ON": "Forbundet den",
     "OPEN_STRIPE": "Åbn Stripe-dashboardet",
     "ERROR": "Kunne ikke indlæse Stripe. Prøv igen eller gentilslutte integrationen.",

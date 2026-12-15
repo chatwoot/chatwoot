@@ -850,5 +850,27 @@
     "AVG_REPLY_TIME": "平均客户等待时间",
     "RESOLUTION_COUNT": "已解决的数量",
     "CONVERSATIONS": "会话数量"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "必填项",
+    "UNASSIGNED": "未分配",
+    "FIELDS": {
+      "assignee_ids": "负责人",
+      "team_ids": "团队",
+      "inbox_ids": "收件箱",
+      "label_ids": "标签",
+      "statuses": "状态",
+      "priorities": "优先级"
+    },
+    "COLUMNS": {
+      "created_at": "创建于",
+      "last_activity_at": "最后活动于",
+      "inbox_name": "收件箱",
+      "team_name": "团队",
+      "assignee_name": "负责人",
+      "status": "状态",
+      "priority": "优先级",
+      "labels": "标签"
+    }
   }
 }

@@ -876,6 +876,9 @@
       },
       "API": {
         "ERROR": "Սխալ հոդվածը պահպանելիս"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "Ուղիղ"
       }
     },
     "PORTAL_SWITCHER": {

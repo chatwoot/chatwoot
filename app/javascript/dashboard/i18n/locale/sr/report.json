@@ -850,5 +850,20 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Broj rešenih",
     "CONVERSATIONS": "Broj razgovora"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Obavezno",
+    "UNASSIGNED": "Nedodeljen",
+    "FIELDS": {
+      "team_ids": "Tim",
+      "inbox_ids": "Prijemno sanduče",
+      "label_ids": "Oznake"
+    },
+    "COLUMNS": {
+      "created_at": "Napravljena u",
+      "inbox_name": "Prijemno sanduče",
+      "team_name": "Tim",
+      "labels": "Oznake"
+    }
   }
 }

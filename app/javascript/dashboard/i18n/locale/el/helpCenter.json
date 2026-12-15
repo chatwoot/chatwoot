@@ -876,6 +876,9 @@
       },
       "API": {
         "ERROR": "Σφάλμα κατά την αποθήκευση άρθρου"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "Ζωντανά"
       }
     },
     "PORTAL_SWITCHER": {

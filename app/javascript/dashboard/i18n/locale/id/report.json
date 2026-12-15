@@ -850,5 +850,23 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Jumlah Terselesaikan",
     "CONVERSATIONS": "Jumlah percakapan"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Diperlukan",
+    "UNASSIGNED": "Belum Ditugaskan",
+    "FIELDS": {
+      "team_ids": "Tim",
+      "inbox_ids": "Kotak masuk",
+      "label_ids": "Label",
+      "priorities": "Prioritas"
+    },
+    "COLUMNS": {
+      "created_at": "Dibuat pada",
+      "last_activity_at": "Aktivitas terakhir pada",
+      "inbox_name": "Kotak masuk",
+      "team_name": "Tim",
+      "priority": "Prioritas",
+      "labels": "Label"
+    }
   }
 }

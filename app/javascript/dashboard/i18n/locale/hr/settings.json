@@ -594,7 +594,7 @@
     "DESCRIPTION": "Izvezite odabrane kontakte u CSV. Podaci se preuzimaju u trenutku pokretanja izvoza.",
     "PROCESSED": "Izvezeno kontakata: {count}",
     "ESTIMATE": "Procijenjeni ukupni broj: {count}. Može se promijeniti tijekom ažuriranja kontakata.",
-    "DOWNLOAD": "Preuzmi CSV",
+    "DOWNLOAD": "Preuzmi datoteku",
     "RERUN": "Pokreni ponovno",
     "STALLED": "Ovaj izvoz više ne prikazuje napredak. Pokrenite ga ponovno kako biste izradili novi izvoz.",
     "EXPIRED": "Preuzimanje više nije dostupno. Ponovno pokrenite izvoz kako biste izradili novu datoteku.",
@@ -616,7 +616,8 @@
     "TABLE": {
       "EXPORTED": "Izvezeno",
       "COUNT": "Prikazan {count} izvoz | Prikazano {count} izvoza"
-    }
+    },
+    "CANCEL": "Odustani"
   },
   "CAPTAIN_SETTINGS": {
     "TITLE": "Captain Settings",

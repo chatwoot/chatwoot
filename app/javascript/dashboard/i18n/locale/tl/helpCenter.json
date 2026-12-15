@@ -876,6 +876,9 @@
       },
       "API": {
         "ERROR": "Nagkaroon ng error habang sine-save ang artikulo"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "Naka-live"
       }
     },
     "PORTAL_SWITCHER": {

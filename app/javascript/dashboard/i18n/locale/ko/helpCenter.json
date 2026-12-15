@@ -876,6 +876,12 @@
       },
       "API": {
         "ERROR": "게시물 저장 중 오류가 발생했습니다"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "실시간",
+        "PAYWALL": {
+          "UPGRADE_NOW": "지금 업그레이드"
+        }
       }
     },
     "PORTAL_SWITCHER": {

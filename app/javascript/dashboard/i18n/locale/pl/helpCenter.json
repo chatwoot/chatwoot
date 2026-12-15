@@ -876,6 +876,9 @@
       },
       "API": {
         "ERROR": "Błąd podczas zapisywania artykułu"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "Na żywo"
       }
     },
     "PORTAL_SWITCHER": {

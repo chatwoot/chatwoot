@@ -75,6 +75,16 @@
         "YES": "Oui, supprimer ",
         "NO": "Non, Conserver "
       }
+    },
+    "TABS": {
+      "ALL": "Tous"
+    },
+    "FILES": {
+      "LABEL": "Fichiers joints",
+      "UPLOADING": "Téléversement..."
+    },
+    "PREVIEW": {
+      "SHOW_LESS": "Afficher moins"
     }
   }
 }

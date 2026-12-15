@@ -850,5 +850,27 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Número de resoluciones",
     "CONVERSATIONS": "Núm. de conversaciones"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Requerido",
+    "UNASSIGNED": "Sin asignar",
+    "FIELDS": {
+      "assignee_ids": "Cesionario",
+      "team_ids": "Equipo",
+      "inbox_ids": "Bandeja de entrada",
+      "label_ids": "Etiquetas",
+      "statuses": "Estado",
+      "priorities": "Prioridad"
+    },
+    "COLUMNS": {
+      "created_at": "Creado el",
+      "last_activity_at": "Última actividad el",
+      "inbox_name": "Bandeja de entrada",
+      "team_name": "Equipo",
+      "assignee_name": "Cesionario",
+      "status": "Estado",
+      "priority": "Prioridad",
+      "labels": "Etiquetas"
+    }
   }
 }

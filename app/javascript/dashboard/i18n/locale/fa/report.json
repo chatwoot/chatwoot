@@ -850,5 +850,27 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "تعداد مسائل حل شده",
     "CONVERSATIONS": "تعداد گفتگوها"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "ضروری",
+    "UNASSIGNED": "تخصیص داده نشده",
+    "FIELDS": {
+      "assignee_ids": "مسئول",
+      "team_ids": "تیم‌",
+      "inbox_ids": "صندوق ورودی",
+      "label_ids": "برچسب‌ها",
+      "statuses": "وضعیت",
+      "priorities": "اولویت"
+    },
+    "COLUMNS": {
+      "created_at": "ایجاد شده در",
+      "last_activity_at": "آخرین فعالیت در",
+      "inbox_name": "صندوق ورودی",
+      "team_name": "تیم‌",
+      "assignee_name": "مسئول",
+      "status": "وضعیت",
+      "priority": "اولویت",
+      "labels": "برچسب‌ها"
+    }
   }
 }

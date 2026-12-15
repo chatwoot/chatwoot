@@ -850,5 +850,18 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Antall løsninger",
     "CONVERSATIONS": "Antall samtaler"
+  },
+  "CONVERSATION_EXPORT": {
+    "UNASSIGNED": "Ikke tildelt",
+    "FIELDS": {
+      "assignee_ids": "Agent",
+      "label_ids": "Etiketter",
+      "statuses": "Satus"
+    },
+    "COLUMNS": {
+      "assignee_name": "Agent",
+      "status": "Satus",
+      "labels": "Etiketter"
+    }
   }
 }

@@ -850,5 +850,27 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Total de resolucions",
     "CONVERSATIONS": "Nre. de converses"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Necessari",
+    "UNASSIGNED": "Sense assignar",
+    "FIELDS": {
+      "assignee_ids": "Cessionari",
+      "team_ids": "Equip",
+      "inbox_ids": "Safata d'entrada",
+      "label_ids": "Etiquetes",
+      "statuses": "Estat",
+      "priorities": "Prioritat"
+    },
+    "COLUMNS": {
+      "created_at": "Creat per",
+      "last_activity_at": "Darrera activitat a les",
+      "inbox_name": "Safata d'entrada",
+      "team_name": "Equip",
+      "assignee_name": "Cessionari",
+      "status": "Estat",
+      "priority": "Prioritat",
+      "labels": "Etiquetes"
+    }
   }
 }

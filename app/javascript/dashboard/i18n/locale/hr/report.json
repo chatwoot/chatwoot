@@ -850,5 +850,20 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Resolution Count",
     "CONVERSATIONS": "No. of conversations"
+  },
+  "CONVERSATION_EXPORT": {
+    "EMPTY": "Nijedan razgovor ne odgovara ovim filtrima.",
+    "COUNTS": "{done} od {total}",
+    "FIELDS": {
+      "team_ids": "Tim",
+      "priorities": "Prioritet"
+    },
+    "COLUMNS": {
+      "created_at": "Kreirano",
+      "last_activity_at": "Zadnja aktivnost",
+      "team_name": "Tim",
+      "priority": "Prioritet",
+      "contact_email": "Adresa e-pošte kontakta"
+    }
   }
 }

@@ -876,6 +876,9 @@
       },
       "API": {
         "ERROR": "Fejl under lagring af artikel"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "Levende"
       }
     },
     "PORTAL_SWITCHER": {

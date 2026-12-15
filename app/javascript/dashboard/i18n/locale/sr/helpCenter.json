@@ -876,6 +876,9 @@
       },
       "API": {
         "ERROR": "Error while saving article"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "Uživo"
       }
     },
     "PORTAL_SWITCHER": {

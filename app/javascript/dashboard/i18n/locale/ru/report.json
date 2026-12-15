@@ -850,5 +850,27 @@
     "AVG_REPLY_TIME": "Среднее время ожидания клиента",
     "RESOLUTION_COUNT": "Количество завершенных",
     "CONVERSATIONS": "Количество диалогов"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "Обязательно",
+    "UNASSIGNED": "Неназначен",
+    "FIELDS": {
+      "assignee_ids": "Назначено",
+      "team_ids": "Команда",
+      "inbox_ids": "Электронная почта",
+      "label_ids": "Категории",
+      "statuses": "Статус",
+      "priorities": "Приоритет"
+    },
+    "COLUMNS": {
+      "created_at": "Дата создания",
+      "last_activity_at": "Последняя активность",
+      "inbox_name": "Электронная почта",
+      "team_name": "Команда",
+      "assignee_name": "Назначено",
+      "status": "Статус",
+      "priority": "Приоритет",
+      "labels": "Категории"
+    }
   }
 }

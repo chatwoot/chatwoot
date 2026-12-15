@@ -453,6 +453,21 @@
       "HOLD_FAILED": "Não foi possível alterar o estado de espera da chamada. Por favor, tente novamente.",
       "VIEW_CHAT_HISTORY": "Ver histórico da conversa",
       "GO_TO_CONVERSATION": "Ir para a conversa"
+    },
+    "UNVERIFIED_VISITOR": {
+      "BADGE": "Não verificado",
+      "TITLE": "Visitante não verificado",
+      "DESCRIPTION": "Seu site não enviou uma identidade verificada para esta conversa, por isso o Chatwoot não consegue confirmar quem é o visitante.",
+      "ADVICE": "Não abra links nem faça login a partir desta conversa. Confirme a identidade do visitante antes de compartilhar dados da conta."
+    },
+    "UNVERIFIED_LINK": {
+      "TITLE": "Abrir este link?",
+      "DESCRIPTION": "Este link foi enviado por um visitante não verificado. Confira o destino antes de abri-lo.",
+      "TEXT_MISMATCH": "O texto do link mostra {shown}, mas o link leva a {destination}.",
+      "CONFIRM": "Abrir {domain}",
+      "COPY": "Copiar link",
+      "COPIED": "Link copiado",
+      "DONT_ASK_AGAIN": "Não perguntar novamente para {domain}"
     }
   },
   "EMAIL_TRANSCRIPT": {

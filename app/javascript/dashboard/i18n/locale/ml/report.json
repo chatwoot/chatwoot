@@ -850,5 +850,22 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "മിഴിവ് എണ്ണം",
     "CONVERSATIONS": "No. of conversations"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "ആവശ്യമാണ്",
+    "UNASSIGNED": "നിയുക്തമാക്കാത്തത്",
+    "FIELDS": {
+      "team_ids": "ടീം",
+      "inbox_ids": "ഇൻബോക്സ്",
+      "label_ids": "ലേബലുകൾ",
+      "statuses": "സ്റ്റാറ്റസ്"
+    },
+    "COLUMNS": {
+      "created_at": "എന്ന സ്ഥലത്ത് സൃഷ്ടിച്ചു",
+      "inbox_name": "ഇൻബോക്സ്",
+      "team_name": "ടീം",
+      "status": "സ്റ്റാറ്റസ്",
+      "labels": "ലേബലുകൾ"
+    }
   }
 }

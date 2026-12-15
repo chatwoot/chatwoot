@@ -876,6 +876,9 @@
       },
       "API": {
         "ERROR": "Greška pri čuvanju članka"
+      },
+      "VERSION_HISTORY": {
+        "CURRENT": "U toku"
       }
     },
     "PORTAL_SWITCHER": {

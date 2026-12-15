@@ -75,6 +75,15 @@
         "YES": "Igen, törlés ",
         "NO": "Nem, mégse "
       }
+    },
+    "TABS": {
+      "ALL": "Mind"
+    },
+    "FILES": {
+      "UPLOADING": "Frissítés..."
+    },
+    "PREVIEW": {
+      "SHOW_LESS": "Kevesebb mutatása"
     }
   }
 }

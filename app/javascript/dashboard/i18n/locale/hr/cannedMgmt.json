@@ -75,6 +75,19 @@
         "YES": "Da, izbriši",
         "NO": "Ne, zadrži"
       }
+    },
+    "VISIBILITY": {
+      "SHARED": {
+        "LABEL": "Svi"
+      }
+    },
+    "FILES": {
+      "LABEL": "Privici",
+      "REMOVE": "Ukloni datoteku",
+      "UPLOADING": "Prenosim..."
+    },
+    "PREVIEW": {
+      "SHOW_LESS": "Prikaži manje"
     }
   }
 }

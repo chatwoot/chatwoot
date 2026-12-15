@@ -162,7 +162,10 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "Selectați echipe",
       "EMAIL_INPUT_PLACEHOLDER": "Enter email",
       "URL_INPUT_PLACEHOLDER": "Enter URL",
-      "INSERT_CONTACT_EMAIL": "Use contact's email"
+      "INSERT_CONTACT_EMAIL": "Use contact's email",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_PLACEHOLDER": "Selectați un inbox"
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "Activați regula de automatizare",

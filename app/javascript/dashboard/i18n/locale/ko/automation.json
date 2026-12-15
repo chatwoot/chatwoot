@@ -162,7 +162,10 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "팀 선택",
       "EMAIL_INPUT_PLACEHOLDER": "이메일 입력",
       "URL_INPUT_PLACEHOLDER": "URL 입력",
-      "INSERT_CONTACT_EMAIL": "Use contact's email"
+      "INSERT_CONTACT_EMAIL": "Use contact's email",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_PLACEHOLDER": "받은 메시지함 선택"
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "자동화 규칙 활성화",

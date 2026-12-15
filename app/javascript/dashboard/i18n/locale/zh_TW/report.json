@@ -850,5 +850,27 @@
     "AVG_REPLY_TIME": "平均客戶等待時間",
     "RESOLUTION_COUNT": "已解決數量",
     "CONVERSATIONS": "對話數量"
+  },
+  "CONVERSATION_EXPORT": {
+    "REQUIRED_COLUMN": "必填",
+    "UNASSIGNED": "未指派",
+    "FIELDS": {
+      "assignee_ids": "負責人",
+      "team_ids": "團隊",
+      "inbox_ids": "收件匣",
+      "label_ids": "標籤",
+      "statuses": "狀態",
+      "priorities": "優先順序"
+    },
+    "COLUMNS": {
+      "created_at": "建立時間",
+      "last_activity_at": "最後活動時間",
+      "inbox_name": "收件匣",
+      "team_name": "團隊",
+      "assignee_name": "負責人",
+      "status": "狀態",
+      "priority": "優先順序",
+      "labels": "標籤"
+    }
   }
 }
