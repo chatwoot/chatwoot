@@ -1,9 +1,15 @@
 module AccountOnboarding
   extend ActiveSupport::Concern
 
+  REFERRAL_SOURCE_DETAILS_MAX_LENGTH = 500
+
   ANSWERS_SCHEMA = {
     'type' => %w[object null],
     'properties' => {
+      'referral_source_details' => {
+        'type' => %w[string null],
+        'maxLength' => REFERRAL_SOURCE_DETAILS_MAX_LENGTH
+      },
       'onboarding_conversation_management' => {
         'type' => %w[string null],
         'enum' => %w[another_platform direct_channels multiple_tools internal_solution first_setup other] + [nil]

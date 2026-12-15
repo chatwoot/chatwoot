@@ -59,6 +59,36 @@ RSpec.describe 'Onboarding API', type: :request do
         expect(attrs['company_size']).to eq('10-50')
       end
 
+      it 'saves optional Other referral details on the account' do
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: { website: 'acme.com', onboarding_step: 'account_details', referral_source: 'other', referral_source_details: 'A Ruby meetup' },
+              headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(account.reload.custom_attributes).to include('referral_source' => 'other', 'referral_source_details' => 'A Ruby meetup')
+      end
+
+      it 'saves AI assistant referrals and clears unselected Other details' do
+        account.custom_attributes['referral_source_details'] = 'A Ruby meetup'
+        account.save!
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: { website: 'acme.com', onboarding_step: 'account_details', referral_source: 'ai_assistant', referral_source_details: nil },
+              headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(account.reload.custom_attributes).to include('referral_source' => 'ai_assistant', 'referral_source_details' => nil)
+      end
+
+      it 'rejects oversized referral details without advancing onboarding' do
+        patch "/api/v1/accounts/#{account.id}/onboarding",
+              params: { onboarding_step: 'account_details', referral_source: 'other',
+                        referral_source_details: 'a' * (Account::REFERRAL_SOURCE_DETAILS_MAX_LENGTH + 1) },
+              headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(account.reload.custom_attributes).to eq('onboarding_step' => 'account_details')
+      end
+
       context 'when on cloud (inbox setup is a cloud-only step)' do
         before { allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true) }
 

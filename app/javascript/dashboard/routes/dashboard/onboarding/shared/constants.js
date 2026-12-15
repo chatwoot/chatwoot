@@ -67,3 +67,5 @@ export const USER_ROLE_OPTIONS = [
   { value: 'sales', label: 'Sales' },
   { value: 'other', label: 'Other' },
 ];
+
+export const REFERRAL_SOURCE_DETAILS_MAX_LENGTH = 500;

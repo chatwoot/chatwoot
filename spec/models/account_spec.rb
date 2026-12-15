@@ -75,6 +75,25 @@ RSpec.describe Account do
     end
   end
 
+  describe 'Other referral details' do
+    let(:account) { build(:account) }
+
+    it 'accepts optional text up to the limit' do
+      [nil, '', 'A community event', 'a' * Account::REFERRAL_SOURCE_DETAILS_MAX_LENGTH].each do |details|
+        account.custom_attributes['referral_source_details'] = details
+        expect(account).to be_valid
+      end
+    end
+
+    it 'rejects oversized and non-text values' do
+      ['a' * (Account::REFERRAL_SOURCE_DETAILS_MAX_LENGTH + 1), false, 0, [], {}].each do |details|
+        account.custom_attributes['referral_source_details'] = details
+        expect(account).not_to be_valid
+        expect(account.errors.attribute_names).to include(:referral_source_details)
+      end
+    end
+  end
+
   describe 'usage_limits' do
     let(:account) { create(:account) }
 

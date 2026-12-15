@@ -38,6 +38,7 @@ const mountComposable = ({
     companySize: ref(presets.companySize || ''),
     industry: ref(presets.industry || ''),
     referralSource: ref(presets.referralSource || ''),
+    referralSourceDetails: ref(presets.referralSourceDetails || ''),
   };
 
   let api;
@@ -80,6 +81,24 @@ describe('useAccountEnrichment', () => {
       expect(fields.companySize.value).toBe('11-50');
       expect(fields.industry.value).toBe('Technology');
       expect(fields.referralSource.value).toBe('google');
+    });
+
+    it('hydrates Other referral details without replacing an in-progress edit', () => {
+      const account = {
+        custom_attributes: {
+          referral_source: 'other',
+          referral_source_details: 'A Ruby meetup',
+        },
+      };
+      expect(
+        mountComposable({ account }).fields.referralSourceDetails.value
+      ).toBe('A Ruby meetup');
+      expect(
+        mountComposable({
+          account,
+          presets: { referralSourceDetails: 'My own answer' },
+        }).fields.referralSourceDetails.value
+      ).toBe('My own answer');
     });
 
     it('falls back to brand_info for website and industry', () => {
