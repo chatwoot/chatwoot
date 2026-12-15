@@ -622,6 +622,12 @@
   locked: false
   description: 'Enable human agent for instagram channel for longer message back period. Needs additional app approval: https://developers.facebook.com/docs/features-reference/human-agent/'
   type: boolean
+- name: ENABLE_INSTAGRAM_CHANNEL_COMMENTS
+  display_title: 'Enable comments for instagram channel'
+  value: false
+  locked: false
+  description: 'Receive post and reel comments in Instagram inboxes and reply publicly. Requires instagram_business_manage_comments (Instagram Login) or instagram_manage_comments (Unified Login) on your Meta app and the comments webhook field. Existing inboxes must be reconnected to grant it.'
+  type: boolean
 - name: INSTAGRAM_API_VERSION
   display_title: 'Instagram API Version'
   description: 'Configure this if you want to use a different Instagram API version. Make sure its prefixed with `v`'

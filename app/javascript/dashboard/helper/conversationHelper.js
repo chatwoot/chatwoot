@@ -92,3 +92,12 @@ export const getUnreadMessages = (messages, agentLastSeenAt) => {
     message => message.created_at * 1000 > agentLastSeenAt * 1000
   );
 };
+
+/**
+ * Whether a conversation was started by a comment on an Instagram post or reel.
+ * Replies in these conversations are posted publicly under the comment.
+ * @param {Object} conversation - The conversation object.
+ * @returns {boolean}
+ */
+export const isInstagramCommentConversation = conversation =>
+  conversation?.additional_attributes?.type === 'instagram_comment';

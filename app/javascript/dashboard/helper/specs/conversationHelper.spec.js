@@ -3,6 +3,7 @@ import {
   getLastMessage,
   getReadMessages,
   getUnreadMessages,
+  isInstagramCommentConversation,
 } from '../conversationHelper';
 import {
   conversationData,
@@ -96,6 +97,23 @@ describe('conversationHelper', () => {
       expect(getLastMessage(testConversation)).toEqual(
         testConversation.messages[1]
       );
+    });
+  });
+
+  describe('#isInstagramCommentConversation', () => {
+    it('returns true for a conversation started by an Instagram comment', () => {
+      expect(
+        isInstagramCommentConversation({
+          additional_attributes: { type: 'instagram_comment' },
+        })
+      ).toBe(true);
+    });
+
+    it('returns false for a direct message conversation', () => {
+      expect(
+        isInstagramCommentConversation({ additional_attributes: {} })
+      ).toBe(false);
+      expect(isInstagramCommentConversation({})).toBe(false);
     });
   });
 });

@@ -175,6 +175,9 @@ class Instagram::CallbacksController < ApplicationController
     channel_instagram.validate!
     channel_instagram.subscribe! if switching_login_method
     channel_instagram.save!
+    # Reauthorization can grant newly requested permissions (e.g. comments); resubscribe
+    # with the refreshed token. New channels subscribe via after_create_commit.
+    channel_instagram.subscribe unless switching_login_method
 
     channel_instagram
   end

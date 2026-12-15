@@ -1324,4 +1324,15 @@ RSpec.describe Conversation do
       expect(conversation.reload.status_changed_at).to be_within(1.second).of(original)
     end
   end
+
+  describe '#instagram_comment?' do
+    let(:instagram_inbox) { create(:channel_instagram).inbox }
+
+    it 'is true only for comment threads in Instagram inboxes' do
+      expect(build(:conversation, inbox: instagram_inbox, additional_attributes: { 'type' => 'instagram_comment' })).to be_instagram_comment
+      expect(build(:conversation, inbox: instagram_inbox, additional_attributes: { type: 'instagram_comment' })).to be_instagram_comment
+      expect(build(:conversation, inbox: instagram_inbox, additional_attributes: {})).not_to be_instagram_comment
+      expect(build(:conversation, additional_attributes: { 'type' => 'instagram_comment' })).not_to be_instagram_comment
+    end
+  end
 end

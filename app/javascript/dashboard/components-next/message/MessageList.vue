@@ -33,7 +33,11 @@ const props = defineProps({
   },
   inboxSupportsReplyTo: {
     type: Object,
-    default: () => ({ incoming: false, outgoing: false }),
+    default: () => ({
+      incoming: false,
+      outgoing: false,
+      incomingComment: false,
+    }),
   },
   messages: {
     type: Array,

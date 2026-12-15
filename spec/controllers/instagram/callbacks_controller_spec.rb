@@ -175,6 +175,11 @@ RSpec.describe Instagram::CallbacksController do
         expect(existing_channel.provider_name).to eq('test_user')
         expect(existing_channel.inbox.reload.name).to eq('Custom Inbox Name')
         expect(existing_channel.reauthorization_required?).to be false
+        # Reauthorization resubscribes with the refreshed token so newly granted permissions take effect.
+        expect(WebMock).to have_requested(
+          :post,
+          'https://graph.instagram.com/v22.0/12345/subscribed_apps?access_token=long_lived_test_token&subscribed_fields%5B%5D=messages&subscribed_fields%5B%5D=message_reactions&subscribed_fields%5B%5D=messaging_seen'
+        ).once
       end
 
       context 'when migrating an existing Unified Login inbox to Instagram Login' do

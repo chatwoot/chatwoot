@@ -697,4 +697,38 @@ describe('ReplyBox', () => {
       wrapper.unmount();
     });
   });
+
+  describe('Instagram comment conversations', () => {
+    const inbox = { channel_type: 'Channel::Instagram' };
+    const commentChat = {
+      additional_attributes: { type: 'instagram_comment' },
+    };
+
+    it('prompts for a public reply and hides attachments', () => {
+      const { wrapper } = mountWith({ inbox, chat: commentChat });
+
+      expect(editor(wrapper).placeholder).toBe(
+        'CONVERSATION.FOOTER.INSTAGRAM_COMMENT_MSG_INPUT'
+      );
+      expect(bottomPanel(wrapper).showFileUpload).toBe(false);
+    });
+
+    it('keeps attachments for Instagram direct messages', () => {
+      const { wrapper } = mountWith({ inbox });
+
+      expect(editor(wrapper).placeholder).toBe('CONVERSATION.FOOTER.MSG_INPUT');
+      expect(bottomPanel(wrapper).showFileUpload).toBe(true);
+    });
+
+    it('shows the comment being replied to', () => {
+      const comment = { id: 11, content: 'Nice post', message_type: 0 };
+      const { wrapper } = mountWith({
+        inbox,
+        chat: { ...commentChat, messages: [comment] },
+      });
+      wrapper.vm.inReplyTo = comment;
+
+      expect(wrapper.vm.shouldShowReplyToMessage).toBe(true);
+    });
+  });
 });
