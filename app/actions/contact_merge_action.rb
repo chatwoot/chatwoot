@@ -11,6 +11,7 @@ class ContactMergeAction
       validate_contacts
       merge_conversations
       merge_messages
+      clear_sessions_of_other_identity
       merge_contact_inboxes
       merge_contact_notes
       merge_calls
@@ -43,6 +44,17 @@ class ContactMergeAction
     Message.where(sender: @mergee_contact).update(sender: @base_contact)
   end
 
+  # A verified session can read the merged contact's conversations. If the merged contact is token identified,
+  # only sessions of the contact that held its verified identifier before the merge stay verified.
+  # The base keeps its verified identifier. Without one, it takes the verified identifier of the mergee.
+  def clear_sessions_of_other_identity
+    if base_contact.identity_verified?
+      mergee_contact.clear_verified_sessions
+    elsif mergee_contact.identity_verified?
+      base_contact.clear_verified_sessions
+    end
+  end
+
   def merge_contact_inboxes
     ContactInbox.where(contact_id: @mergee_contact.id).update(contact_id: @base_contact.id)
   end
@@ -63,6 +75,7 @@ class ContactMergeAction
 
     @mergee_contact.reload.destroy!
     Rails.configuration.dispatcher.dispatch(CONTACT_MERGED, Time.zone.now, contact: @base_contact)
+    @base_contact.drop_stale_marks
     @base_contact.assign_attributes(merged_attributes)
     verified_mergee_values.each do |source, values|
       @base_contact.assign_verified_attributes(values, source: source)
