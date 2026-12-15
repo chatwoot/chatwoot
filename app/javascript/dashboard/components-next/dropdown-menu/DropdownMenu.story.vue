@@ -3,10 +3,10 @@ import { ref } from 'vue';
 import DropdownMenu from './DropdownMenu.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 const menuItems = [
-  { label: 'Edit', action: 'edit', icon: 'edit' },
-  { label: 'Publish', action: 'publish', icon: 'checkmark' },
-  { label: 'Archive', action: 'archive', icon: 'archive' },
-  { label: 'Delete', action: 'delete', icon: 'delete' },
+  { label: 'Edit', action: 'edit', icon: 'i-lucide-pencil' },
+  { label: 'Publish', action: 'publish', icon: 'i-lucide-check' },
+  { label: 'Archive', action: 'archive', icon: 'i-lucide-archive' },
+  { label: 'Delete', action: 'delete', icon: 'i-lucide-trash' },
 ];
 const isOpen = ref(false);
 const toggleDropdown = () => {
@@ -43,9 +43,9 @@ const handleAction = () => {
       <div class="p-4 bg-n-background h-72">
         <DropdownMenu
           :menu-items="[
-            { label: 'Custom 1', action: 'custom1', icon: 'file-upload' },
-            { label: 'Custom 2', action: 'custom2', icon: 'document' },
-            { label: 'Danger', action: 'delete', icon: 'delete' },
+            { label: 'Custom 1', action: 'custom1', icon: 'i-lucide-file-up' },
+            { label: 'Custom 2', action: 'custom2', icon: 'i-lucide-file' },
+            { label: 'Danger', action: 'delete', icon: 'i-lucide-trash' },
           ]"
           @action="handleAction"
         />
@@ -56,9 +56,9 @@ const handleAction = () => {
       <div class="p-4 bg-n-background h-72">
         <DropdownMenu
           :menu-items="[
-            { label: 'Custom 1', action: 'custom1', icon: 'file-upload' },
-            { label: 'Custom 2', action: 'custom2', icon: 'document' },
-            { label: 'Danger', action: 'delete', icon: 'delete' },
+            { label: 'Custom 1', action: 'custom1', icon: 'i-lucide-file-up' },
+            { label: 'Custom 2', action: 'custom2', icon: 'i-lucide-file' },
+            { label: 'Danger', action: 'delete', icon: 'i-lucide-trash' },
           ]"
           show-search
           @action="handleAction"
