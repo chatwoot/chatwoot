@@ -8,11 +8,13 @@ import YearInReviewModal from './YearInReviewModal.vue';
 import CaptainCharacter from './CaptainCharacter.vue';
 import PixelCorner from './PixelCorner.vue';
 import { REVIEW_YEAR, CAPTAIN_POSES } from './slides';
+import { useYearInReview } from './useYearInReview';
 
 const { t } = useI18n();
 const { replaceInstallationName } = useBranding();
 const { uiSettings, updateUISettings } = useUISettings();
 const accountId = useMapGetter('getCurrentAccountId');
+const { isAvailable } = useYearInReview();
 const showModal = ref(false);
 
 const dismissedKey = computed(
@@ -31,7 +33,7 @@ const dismiss = () => {
   <div class="w-full">
     <!-- Wrapped's own look: soft violet, the pixel corner and Captain waving. -->
     <div
-      v-if="!isDismissed"
+      v-if="isAvailable && !isDismissed"
       class="relative flex flex-col gap-3 p-3 mx-2 mb-1 overflow-hidden border rounded-2xl rounded-es-md bg-n-violet-3 border-n-violet-5 font-inter text-n-slate-12"
     >
       <PixelCorner

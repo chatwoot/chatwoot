@@ -18,6 +18,7 @@ import CustomBrandPolicyWrapper from '../../components/CustomBrandPolicyWrapper.
 import { useCommandBar } from '@chatwoot/jumpbar';
 import YearInReviewModal from 'dashboard/components-next/year-in-review/YearInReviewModal.vue';
 import { REVIEW_YEAR } from 'dashboard/components-next/year-in-review/slides';
+import { useYearInReview } from 'dashboard/components-next/year-in-review/useYearInReview';
 
 defineProps({
   isCollapsed: { type: Boolean, default: false },
@@ -42,6 +43,7 @@ const isFeatureEnabledonAccount = useMapGetter(
 );
 
 const showYearInReviewModal = ref(false);
+const { isAvailable: isYearInReviewAvailable } = useYearInReview();
 
 const hasVoiceInbox = computed(() => inboxes.value.some(isVoiceCallEnabled));
 
@@ -63,7 +65,7 @@ const toggleChatSupport = () => {
 const menuItems = computed(() => {
   return [
     {
-      show: true,
+      show: isYearInReviewAvailable.value,
       showOnCustomBrandedInstance: false,
       label: t('SIDEBAR_ITEMS.YEAR_IN_REVIEW', { year: REVIEW_YEAR }),
       icon: 'i-lucide-gift',

@@ -1,8 +1,6 @@
 {
   "YEAR_IN_REVIEW": {
     "TITLE": "Your {year}, wrapped",
-    "LOADING": "Counting up your year…",
-    "ERROR": "We couldn't load your year. Close this and try again in a minute.",
     "CLOSE": "Close",
     "INTRO": {
       "LEAD": "Hey {name}, this is",

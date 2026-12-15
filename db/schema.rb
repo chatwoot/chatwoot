@@ -1928,15 +1928,6 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_08_064609) do
     t.index ["inbox_id"], name: "index_working_hours_on_inbox_id"
   end
 
-  create_table "year_in_reviews", force: :cascade do |t|
-    t.bigint "account_user_id", null: false
-    t.integer "year", null: false
-    t.jsonb "data", default: {}, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["account_user_id", "year"], name: "index_year_in_reviews_on_account_user_id_and_year", unique: true
-  end
-
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "campaign_recipients", "accounts", on_delete: :cascade

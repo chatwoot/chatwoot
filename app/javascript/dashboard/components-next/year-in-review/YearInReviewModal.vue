@@ -1,7 +1,6 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import YearInReviewAPI from 'dashboard/api/yearInReview';
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useTrack } from 'dashboard/composables';
@@ -14,6 +13,7 @@ import SummaryTiles from './SummaryTiles.vue';
 import ShareCard from './ShareCard.vue';
 import ShareModal from './ShareModal.vue';
 import { buildSlides } from './slides';
+import { useYearInReview } from './useYearInReview';
 
 const props = defineProps({
   show: {
@@ -27,9 +27,7 @@ const emit = defineEmits(['close']);
 const { t, locale } = useI18n();
 const currentUser = useMapGetter('getCurrentUser');
 
-const yearData = ref(null);
-const isLoading = ref(false);
-const hasError = ref(false);
+const { review: yearData } = useYearInReview();
 const currentIndex = ref(0);
 const showShareModal = ref(false);
 const shareCardRef = ref(null);
@@ -61,28 +59,13 @@ const hasSummaryStats = computed(
     summarySlide.value?.tiles.length > 0
 );
 
-const fetchYearInReview = async () => {
-  isLoading.value = true;
-  hasError.value = false;
-  try {
-    const { data } = await YearInReviewAPI.get();
-    yearData.value = data;
-  } catch {
-    hasError.value = true;
-  } finally {
-    isLoading.value = false;
-  }
-};
-
 const open = () => {
   useTrack(YEAR_IN_REVIEW_EVENTS.MODAL_OPENED);
   currentIndex.value = 0;
-  fetchYearInReview();
 };
 
 const close = () => {
   showShareModal.value = false;
-  yearData.value = null;
   emit('close');
 };
 
@@ -205,31 +188,7 @@ watch(
               aria-hidden="true"
             />
             <div class="relative flex flex-col col-start-1 row-start-1">
-              <div
-                v-if="!slide"
-                class="relative flex flex-col items-center justify-center flex-1 gap-4 px-6 text-center"
-              >
-                <span
-                  v-if="!hasError"
-                  class="inline-block border-4 rounded-full size-10 border-n-violet-11 border-t-transparent animate-spin"
-                />
-                <p class="max-w-md text-xl font-420">
-                  {{
-                    hasError
-                      ? t('YEAR_IN_REVIEW.ERROR')
-                      : t('YEAR_IN_REVIEW.LOADING')
-                  }}
-                </p>
-                <button
-                  type="button"
-                  class="px-5 text-base rounded-full h-11 font-640 bg-n-solid-1 hover:bg-n-solid-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-slate-12"
-                  @click="close"
-                >
-                  {{ t('YEAR_IN_REVIEW.CLOSE') }}
-                </button>
-              </div>
-
-              <main v-else class="relative flex flex-1">
+              <main v-if="slide" class="relative flex flex-1">
                 <Transition
                   mode="out-in"
                   enter-active-class="transition duration-300 ease-out motion-reduce:transition-none"

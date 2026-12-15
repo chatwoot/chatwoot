@@ -4,34 +4,41 @@ RSpec.describe YearInReviews::BuildAccountJob do
   let(:account) { create(:account) }
   let!(:agent) { create(:user, account: account, role: :agent) }
   let!(:admin) { create(:user, account: account, role: :administrator) }
-
-  def review_for(user)
-    account.account_users.find_by(user: user).year_in_reviews.find_by(year: 2026)
-  end
+  let(:key) { "year_in_review_#{account.id}_2026" }
 
   it 'is queued on the low queue' do
     expect { described_class.perform_later(account, 2026) }.to have_enqueued_job(described_class).on_queue('low')
   end
 
-  it 'stores a review for every member of the account' do
+  it 'stores a review in the ui settings of every member of the account' do
     create(:conversation, account: account, assignee: agent, created_at: Time.utc(2026, 3, 10, 14))
     outsider = create(:user)
 
     described_class.perform_now(account, 2026)
 
-    expect(review_for(agent).data).to include('year' => 2026, 'total_conversations' => 1,
-                                              'busiest_day' => { 'date' => '2026-03-10', 'count' => 1 })
-    expect(review_for(admin).data).to include('total_conversations' => 0)
-    expect(YearInReview.count).to eq(2)
-    expect(outsider.account_users).to be_empty
+    expect(agent.reload.ui_settings[key]).to include('year' => 2026, 'total_conversations' => 1,
+                                                     'busiest_day' => { 'date' => '2026-03-10', 'count' => 1 })
+    expect(admin.reload.ui_settings[key]).to include('total_conversations' => 0)
+    expect(outsider.reload.ui_settings).not_to have_key(key)
   end
 
-  it 'replaces an existing review when run again' do
-    account.account_users.find_by(user: agent).year_in_reviews.create!(year: 2026, data: { total_conversations: 99 })
+  it 'keeps the other ui settings and replaces an earlier review' do
+    agent.update!(ui_settings: { 'is_contact_sidebar_open' => true, key => { 'total_conversations' => 99 } })
 
     described_class.perform_now(account, 2026)
 
-    expect(YearInReview.where(year: 2026).count).to eq(2)
-    expect(review_for(agent).data['total_conversations']).to eq(0)
+    expect(agent.reload.ui_settings).to include('is_contact_sidebar_open' => true)
+    expect(agent.ui_settings[key]['total_conversations']).to eq(0)
+  end
+
+  it 'keeps the review of a different account apart' do
+    other_account = create(:account)
+    create(:account_user, account: other_account, user: agent)
+    other_key = "year_in_review_#{other_account.id}_2026"
+    agent.update!(ui_settings: { other_key => { 'total_conversations' => 5 } })
+
+    described_class.perform_now(account, 2026)
+
+    expect(agent.reload.ui_settings.keys).to include(key, other_key)
   end
 end
