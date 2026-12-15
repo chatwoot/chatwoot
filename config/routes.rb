@@ -299,6 +299,8 @@ Rails.application.routes.draw do
             end
           end
           resources :data_exports, only: [:index, :show, :create] do
+            post :preview, on: :collection
+            post :retry, on: :member
             member do
               get :download
               post :rerun
@@ -532,6 +534,9 @@ Rails.application.routes.draw do
             resources :articles do
               post :reorder, on: :collection
               get :preview_token, on: :member
+              resources :versions, only: [:index, :show], controller: 'articles/versions' do
+                post :restore, on: :member
+              end
             end
           end
 

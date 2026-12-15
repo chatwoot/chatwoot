@@ -1,3 +1,10 @@
+import { isSafeHttpLink } from 'shared/helpers/documentHelper';
+
+const WWW_PREFIX = /^www\./i;
+const HAS_SCHEME = /^https?:\/\//i;
+// A host that ends in a top-level domain, such as example.com
+const WEB_ADDRESS_HOST = /\.[a-z]{2,}$/i;
+
 export const frontendURL = (path, params) => {
   const stringifiedParams = params ? `?${new URLSearchParams(params)}` : '';
   return `/app/${path}${stringifiedParams}`;
@@ -125,6 +132,34 @@ export const getHostNameFromURL = url => {
   } catch (error) {
     return null;
   }
+};
+
+// True for an http or https link that leaves this installation
+export const isExternalLink = (url, currentHost = window.location.host) => {
+  if (!isSafeHttpLink(url)) return false;
+
+  return new URL(url).host !== currentHost;
+};
+
+const getHostNameFromLinkText = text => {
+  const trimmed = text.trim();
+  if (!trimmed || /\s/.test(trimmed)) return null;
+
+  const hostName = getHostNameFromURL(
+    HAS_SCHEME.test(trimmed) ? trimmed : `https://${trimmed}`
+  );
+  return hostName && WEB_ADDRESS_HOST.test(hostName) ? hostName : null;
+};
+
+// When the text of a link reads like an address on another site, returns that site
+export const getMisleadingLinkTextHost = (text, url) => {
+  const shownHost = getHostNameFromLinkText(text);
+  const targetHost = getHostNameFromURL(url);
+  if (!shownHost || !targetHost) return null;
+
+  const isSameSite =
+    shownHost.replace(WWW_PREFIX, '') === targetHost.replace(WWW_PREFIX, '');
+  return isSameSite ? null : shownHost;
 };
 
 // Shared with the mobile app via @chatwoot/utils.

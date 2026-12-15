@@ -38,9 +38,11 @@ class Shopify::CallbacksController < ApplicationController
 
   def exchange_and_create_hook
     shop_generation = Shopify::PendingInstallation.generation(shop: params[:shop])
-    exchange_access_token
-    with_current_shop_generation(shop_generation) do
-      callback_service.connect(account: account, generation: @shopify_installation_generation, credentials: parsed_body)
+    Shopify::OfflineToken.with_lock(params[:shop]) do
+      credentials = Shopify::OfflineToken.exchange_code(oauth_client: oauth_client, code: params[:code], redirect_uri: redirect_callback_uri)
+      with_current_shop_generation(shop_generation) do
+        callback_service.connect(account: account, generation: @shopify_installation_generation, credentials: credentials)
+      end
     end
   end
 
@@ -62,19 +64,25 @@ class Shopify::CallbacksController < ApplicationController
     # Security: HMAC validation ensures params (including shop) haven't been tampered with.
     # Additionally, the OAuth code is cryptographically bound to the shop that issued it.
     # Shopify will reject any attempt to exchange a code at a different shop's endpoint.
-    exchange_access_token
-
-    if @account
-      with_current_shop_generation(@pending_installation_generation) do
-        callback_service.reconnect(account: account, generation: @shopify_installation_generation, credentials: parsed_body)
-      end
-      return redirect_to existing_account_redirect_url, allow_other_host: true
+    Shopify::OfflineToken.with_lock(params[:shop]) do
+      credentials = Shopify::OfflineToken.exchange_code(oauth_client: oauth_client, code: params[:code], redirect_uri: redirect_callback_uri)
+      @account ? finish_reconnect(credentials) : finish_new_installation(credentials)
     end
+  end
 
+  def finish_reconnect(credentials)
+    with_current_shop_generation(@pending_installation_generation) do
+      callback_service.reconnect(account: account, generation: @shopify_installation_generation, credentials: credentials)
+    end
+    redirect_to existing_account_redirect_url, allow_other_host: true
+  end
+
+  def finish_new_installation(credentials)
     token_key = Shopify::PendingInstallation.create(
-      access_token: parsed_body['access_token'],
+      access_token: credentials.fetch('access_token'),
       shop: params[:shop],
-      scope: parsed_body['scope'],
+      scope: credentials.fetch('scope'),
+      token_metadata: credentials.slice(*Shopify::OfflineToken::METADATA_KEYS),
       shop_generation: @pending_installation_generation
     )
 
@@ -127,10 +135,6 @@ class Shopify::CallbacksController < ApplicationController
     raise StandardError, 'Invalid state parameter'
   end
 
-  def exchange_access_token
-    @response = oauth_client.auth_code.get_token(params[:code], redirect_uri: redirect_callback_uri)
-  end
-
   def load_existing_shopify_account
     @account = callback_service.existing_account
     return unless @account
@@ -147,25 +151,15 @@ class Shopify::CallbacksController < ApplicationController
     shopify_integration_url
   end
 
-  def parsed_body
-    @parsed_body ||= begin
-      parsed = @response.response.parsed
-      # Handle both SnakyHash (production) and regular Hash (tests)
-      {
-        'access_token' => parsed.respond_to?(:access_token) ? parsed.access_token : parsed['access_token'],
-        'scope' => parsed.respond_to?(:scope) ? parsed.scope : parsed['scope']
-      }
-    end
-  end
-
-  def oauth_client
+  def oauth_client(auth_scheme: :request_body)
     OAuth2::Client.new(
       client_id,
       client_secret,
       {
         site: "https://#{params[:shop]}",
         authorize_url: '/admin/oauth/authorize',
-        token_url: '/admin/oauth/access_token'
+        token_url: '/admin/oauth/access_token', auth_scheme: auth_scheme,
+        connection_opts: { request: { open_timeout: Shopify::OfflineToken::REQUEST_TIMEOUT, timeout: Shopify::OfflineToken::REQUEST_TIMEOUT } }
       }
     )
   end

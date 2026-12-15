@@ -1,0 +1,35 @@
+tags:
+  - Contacts
+  - Conversations
+operationId: conversationExportPreview
+summary: Preview conversation export
+description: Read up to five matching conversations with the chosen columns. Full message history affects the file format.
+security:
+  - userBearerAuth: []
+  - userApiKey: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        $ref: '#/components/schemas/conversation_export_options'
+responses:
+  '200':
+    description: Up to five matches in descending conversation ID order, as in the export file.
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [rows, file_format]
+          properties:
+            file_format:
+              enum: [csv, zip]
+            rows:
+              type: array
+              maxItems: 5
+              items:
+                type: object
+  '401':
+    description: Authentication or export permission required.
+  '422':
+    description: Invalid export options.

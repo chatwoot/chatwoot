@@ -588,33 +588,37 @@
         "THIS_MONTH": "This month",
         "LAST_MONTH": "Last month"
       },
+      "HINT_DETAILS_LABEL": "How it's counted",
       "METRICS": {
         "HANDLED": {
           "LABEL": "Conversations handled",
-          "HINT": "Conversations where Captain replied to the customer or handed the conversation to your team."
+          "HINT": "Conversations where Captain replied or handed off to your team.",
+          "NOTE": "Each conversation counts if Captain replied or handed it off to your team. A handoff caused by the usage limit counts only if Captain replied first. A conversation that reopens counts again. Each conversation counts in the period it started."
         },
         "AUTO_RESOLUTION": {
           "LABEL": "Auto-resolution rate",
-          "HINT": "The share of handled conversations Captain resolved without help from your team. Higher means Captain resolved more on its own."
+          "HINT": "Share of handled conversations Captain resolved on its own. Higher is better.",
+          "NOTE": "This rate divides the conversations Captain resolved on its own by the conversations Captain handled. A conversation counts only if Captain replied, nobody handed it off, and no agent replied before it was resolved. Each conversation counts in the period it started."
         },
         "HANDOFF": {
           "LABEL": "Handoff rate",
-          "HINT": "The share of handled conversations Captain passed to your team. Lower means fewer conversations needed an agent."
+          "HINT": "Share of handled conversations that Captain handed off to your team. Lower is better.",
+          "NOTE": "This rate divides the conversations handed off to your team by the conversations Captain handled. A handoff caused by the usage limit counts only if Captain replied first. Each conversation counts in the period it started."
         },
         "HOURS_SAVED": {
           "LABEL": "Time saved",
-          "HINT": "An estimate of how much agent reply time Captain saved.",
-          "NOTE": "Based on two minutes saved for each public Captain reply."
+          "HINT": "Estimated agent time Captain saved. Higher is better.",
+          "NOTE": "Each public reply from Captain counts as two minutes saved. Each reply counts in the period Captain sent it."
         },
         "REOPEN": {
           "LABEL": "Reopen rate",
-          "HINT": "The share of Captain-resolved conversations that customers returned to later.",
-          "NOTE": "Lower means more resolutions stayed resolved."
+          "HINT": "Share of conversations Captain resolved on its own that reopened later. Lower is better.",
+          "NOTE": "This rate divides the conversations Captain resolved on its own that reopened later by all conversations Captain resolved on its own. Each conversation counts in the period it started."
         },
         "DEPTH": {
           "LABEL": "Messages / conversation",
-          "HINT": "The average number of replies Captain sent in each conversation it handled.",
-          "NOTE": "A lower number can mean quicker answers, but complex questions may need more replies."
+          "HINT": "Average number of Captain replies per conversation.",
+          "NOTE": "This average divides the public replies from Captain by the conversations Captain replied in. Each reply counts in the period Captain sent it."
         }
       },
       "DRILLDOWN": {
@@ -656,7 +660,7 @@
           "STAYED_CLOSED": "Captain-resolved episodes with no reopen recorded within seven days. Recent resolutions are included.",
           "HANDOFF_REASON": "Episodes handed off for this reason: {reason}.",
           "COUNT": "No episodes | 1 episode | {count} episodes",
-          "EPISODES_HINT": "A conversation can appear more than once if Captain handled it in separate episodes. Episodes are grouped by when they started.",
+          "EPISODES_HINT": "A conversation can appear more than once if Captain handled it in separate episodes. The list groups episodes by when they started.",
           "STARTED_AT": "Episode started {time}",
           "RETRY": "Try again"
         },
@@ -679,14 +683,14 @@
           },
           "DURABLE": {
             "LABEL": "Captain resolutions remained closed",
-            "NOT_APPLICABLE_HINT": "No resolutions in this period have seven days of follow-up yet. Durability is unavailable.",
-            "HINT": "The share of Captain-resolved conversations that were still closed seven days later.",
-            "NOTE": "Only resolutions old enough to observe for seven days are included."
+            "NOT_APPLICABLE_HINT": "No conversation that Captain resolved on its own in this period has had seven days to reopen yet.",
+            "HINT": "Share of conversations Captain resolved on its own that stayed closed for seven days. Higher is better.",
+            "NOTE": "This rate uses only conversations that Captain resolved on its own at least seven days ago. It divides the conversations that did not reopen within seven days by all of them. Each conversation counts in the period it started."
           },
           "MEDIAN_RESOLUTION": {
             "LABEL": "Median resolution time",
-            "HINT": "The typical time from when a conversation reached Captain until it was resolved.",
-            "NOTE": "Lower means customers generally got resolved sooner."
+            "HINT": "Typical time to resolve a conversation Captain handled. Lower is better.",
+            "NOTE": "This is the median time from when a conversation reached Captain until it was resolved. It includes conversations that your team resolved after a handoff. It does not include conversations that are still open."
           },
           "DEPTH": {
             "LABEL": "Messages per conversation"
@@ -720,8 +724,8 @@
         "RESOLUTION_TREND": {
           "TITLE": "Resolution trend",
           "COMPARISON_LABEL": "Weekday-aligned comparison",
-          "COMPARISON_HINT": "Compare resolution rates on matching weekdays, such as Monday with Monday.",
-          "COMPARISON_NOTE": "Today is compared up to the same time of day.",
+          "COMPARISON_HINT": "The chart compares each day with the same weekday in the previous period.",
+          "COMPARISON_NOTE": "For today, the chart compares only up to the current time of day.",
           "CONVERSATION_COUNT": "Conversation count",
           "RESOLUTION_RATE": "Resolution rate",
           "CURRENT_PERIOD": "Current period",
@@ -734,9 +738,10 @@
         "CSAT": {
           "TITLE": "Captain CSAT",
           "AUTONOMOUS": "Captain-resolved conversations",
-          "AUTONOMOUS_HINT": "The average customer rating for conversations Captain resolved without help from your team.",
+          "AUTONOMOUS_HINT": "Average rating for conversations Captain resolved on its own. Higher is better.",
           "ASSISTED": "Captain-assisted conversations",
-          "ASSISTED_HINT": "The average customer rating when Captain helped before your team resolved the conversation.",
+          "ASSISTED_HINT": "Average rating for conversations Captain helped with before your team resolved them. Higher is better.",
+          "HINT_NOTE": "This score is the average of the customer satisfaction ratings for these conversations. The comparison uses ratings from the same period. It uses only conversations where no Captain assistant took part.",
           "VS_HUMANS": "{value} vs humans"
         },
         "USAGE": {
@@ -1135,7 +1140,8 @@
           "ALLOW_CONVERSATION_FAQS": "Generate FAQs from resolved conversations",
           "ALLOW_MEMORIES": "Capture key details as memories from customer interactions.",
           "ALLOW_CITATIONS": "Include source citations in responses",
-          "ALLOW_CONTACT_ATTRIBUTES": "Allow access to contact information"
+          "ALLOW_CONTACT_ATTRIBUTES": "Allow access to contact information",
+          "ALLOW_DOCUMENT_AUTO_SYNC": "Auto-refresh web pages to keep FAQs up to date"
         },
         "AUDIENCE": {
           "EVERYONE": {

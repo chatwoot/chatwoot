@@ -10,9 +10,6 @@ const { t } = useI18n();
     metric="conversations_count"
     :title="t('OVERVIEW_REPORTS.CONVERSATION_HEATMAP.HEADER')"
     download-title="conversation_heatmap"
-    store-getter="getAccountConversationHeatmapData"
-    store-action="fetchAccountConversationHeatmap"
     download-action="downloadAccountConversationHeatmap"
-    ui-flag-key="isFetchingAccountConversationsHeatmap"
   />
 </template>

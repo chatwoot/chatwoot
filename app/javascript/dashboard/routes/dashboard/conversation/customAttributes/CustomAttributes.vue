@@ -11,6 +11,7 @@ import { useAdmin } from 'dashboard/composables/useAdmin';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
 import CustomAttribute from 'dashboard/components/CustomAttribute.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import UnverifiedLinkPrompt from 'dashboard/components-next/Conversation/UnverifiedLinkPrompt.vue';
 
 const props = defineProps({
   attributeType: {
@@ -38,6 +39,7 @@ const { uiSettings, updateUISettings } = useUISettings();
 const { isAdmin } = useAdmin();
 
 const dragging = ref(false);
+const unverifiedLinkPrompt = ref(null);
 
 const [showAllAttributes, toggleShowAllAttributes] = useToggle(false);
 
@@ -64,6 +66,11 @@ const customAttributes = computed(() => {
 });
 
 const conversationId = computed(() => currentChat.value.id);
+
+// The visitor's widget can set these values, so their links get the same check as message links.
+const onAttributeClick = event => {
+  unverifiedLinkPrompt.value.interceptClick(event);
+};
 
 const toggleButtonText = computed(() =>
   !showAllAttributes.value
@@ -255,7 +262,11 @@ const evenClass = [
 </script>
 
 <template>
-  <div class="conversation--details">
+  <div
+    class="conversation--details"
+    @click="onAttributeClick"
+    @auxclick="onAttributeClick"
+  >
     <Draggable
       :list="displayedElements"
       :disabled="!showAllAttributes"
@@ -329,6 +340,7 @@ const evenClass = [
         @click="onClickToggle"
       />
     </div>
+    <UnverifiedLinkPrompt ref="unverifiedLinkPrompt" />
   </div>
 </template>
 

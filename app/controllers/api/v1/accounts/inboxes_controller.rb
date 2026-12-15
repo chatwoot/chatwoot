@@ -9,6 +9,7 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
   include Api::V1::Accounts::Concerns::InboxSecretManagement
   include Api::V1::Accounts::Concerns::BandwidthConfiguration
   before_action :prepare_bandwidth_configuration, only: [:create, :update]
+  before_action :check_email_channel_connection, only: [:update]
 
   def index
     @inboxes = inbox_scope
@@ -115,8 +116,6 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
     channel_attributes = get_channel_attributes(@inbox.channel_type)
     return if permitted_params(channel_attributes)[:channel].blank?
 
-    validate_and_update_email_channel(channel_attributes) if @inbox.inbox_type == 'Email'
-
     reauthorize_and_update_channel(channel_attributes)
     update_channel_feature_flags
   end
@@ -125,10 +124,13 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
     permitted_params(get_channel_attributes(@inbox.channel_type))[:channel].present?
   end
 
-  def validate_and_update_email_channel(channel_attributes)
-    validate_email_channel(channel_attributes)
+  # Runs before the update, so a failed check stores nothing and no transaction stays open during the remote calls
+  def check_email_channel_connection
+    return unless @inbox.email? && channel_update_required?
+
+    validate_email_channel(get_channel_attributes(@inbox.channel_type))
   rescue StandardError => e
-    render json: { message: e }, status: :unprocessable_entity and return
+    render json: { message: e }, status: :unprocessable_entity
   end
 
   def reauthorize_and_update_channel(channel_attributes)

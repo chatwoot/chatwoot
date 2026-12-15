@@ -22,6 +22,14 @@ const closeMenu = () => {
   }
 };
 
+const onEscape = event => {
+  if (!isOpen.value) return;
+  event.stopPropagation();
+  event.preventDefault();
+  closeMenu();
+  getTrigger()?.focus();
+};
+
 // A teleported menu sits outside the container, so clicks inside it read as clicks outside.
 const clickOutsideHandler = [closeMenu, { ignore: ['[data-dropdown-menu]'] }];
 
@@ -37,10 +45,15 @@ provideDropdownContext({
     ref="containerRef"
     v-on-click-outside="clickOutsideHandler"
     class="relative space-y-2"
+    @keydown.esc="onEscape"
   >
     <slot name="trigger" :is-open :toggle="() => toggle()" />
     <template v-if="isOpen">
-      <DropdownFloating v-if="teleport" :trigger="getTrigger">
+      <DropdownFloating
+        v-if="teleport"
+        :trigger="getTrigger"
+        @escape="onEscape"
+      >
         <slot />
       </DropdownFloating>
       <div v-else class="absolute">
