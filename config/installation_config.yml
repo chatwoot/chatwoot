@@ -229,17 +229,15 @@
   display_title: 'Captain LLM Provider Settings'
   description: 'Keys and settings for the LLM providers other than OpenAI and OpenRouter, as a map of RubyLLM setting name to value.'
   value:
-  locked: false
+  type: secret
 - name: CAPTAIN_FEATURE_MODELS
   display_title: 'Captain Feature Models'
   description: 'The default model for each Captain AI feature, as a map of feature key to model ID. An account override takes precedence.'
   value:
-  locked: false
 - name: CAPTAIN_FEATURE_REASONING_EFFORTS
   display_title: 'Captain Feature Reasoning Efforts'
   description: 'The reasoning effort for each Captain AI feature, as a map of feature key to none, low, medium, or high. A feature left out keeps the effort in config/llm.yml.'
   value:
-  locked: false
 - name: CAPTAIN_EMBEDDING_MODEL
   display_title: 'Embedding Model (optional)'
   description: 'The embedding model configured for use in Captain AI. Default: text-embedding-3-small'

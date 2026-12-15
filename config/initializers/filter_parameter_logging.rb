@@ -3,7 +3,8 @@
 # Configure sensitive parameters which will be filtered from the log file.
 Rails.application.config.filter_parameters += [
   :password, :secret, :_key, :auth, :crypt, :salt, :certificate, :otp, :access, :private, :protected, :ssn,
-  :install_url, :otp_secret, :otp_code, :backup_code, :mfa_token, :otp_backup_codes
+  :install_url, :otp_secret, :otp_code, :backup_code, :mfa_token, :otp_backup_codes,
+  :provider_settings, :CAPTAIN_LLM_PROVIDER_SETTINGS
 ]
 
 # Canned response `files` are signed blob ids, which open the file without a session.
