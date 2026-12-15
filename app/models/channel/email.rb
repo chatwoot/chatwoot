@@ -38,7 +38,6 @@
 class Channel::Email < ApplicationRecord
   include Channelable
   include Reauthorizable
-  include BillingHelper
 
   AUTHORIZATION_ERROR_THRESHOLD = 10
 
@@ -87,13 +86,7 @@ class Channel::Email < ApplicationRecord
   end
 
   def imap_fetchable?
-    return false if !imap_enabled? || imap_setup_pending? || account.suspended? || reauthorization_required?
-
-    !ChatwootApp.chatwoot_cloud? || !default_plan?(account)
-  end
-
-  def enqueue_imap_fetch
-    ::Inboxes::FetchImapEmailsJob.perform_later(self) if imap_fetchable?
+    imap_enabled? && !imap_setup_pending? && !reauthorization_required?
   end
 
   def after_inbox_members_saved

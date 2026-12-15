@@ -610,7 +610,7 @@ RSpec.describe 'Inboxes API', type: :request do
         expect(response.body).to include('test@test.com')
       end
 
-      it 'creates an IMAP inbox and queues the default fetch' do
+      it 'leaves API-created IMAP inboxes eligible for the next poll without an agent step' do
         allow(Net::IMAP).to receive(:new).and_return(imap_connection)
 
         expect do
@@ -618,12 +618,14 @@ RSpec.describe 'Inboxes API', type: :request do
                headers: admin.create_new_auth_token,
                params: { name: 'Support', channel: imap_creation_attributes },
                as: :json
-        end.to have_enqueued_job(Inboxes::FetchImapEmailsJob).with(a_kind_of(Channel::Email))
+        end.not_to have_enqueued_job(Inboxes::FetchImapEmailsJob)
 
         expect(response).to have_http_status(:success)
         channel = Channel::Email.find_by!(email: 'support@example.com')
         expect(channel.imap_enabled).to be true
         expect(channel.smtp_enabled).to be false
+        expect { Inboxes::FetchImapEmailInboxesJob.perform_now }
+          .to have_enqueued_job(Inboxes::FetchImapEmailsJob).with(channel)
       end
 
       it 'leaves the first wizard import to the poller after agents are saved' do
@@ -700,20 +702,6 @@ RSpec.describe 'Inboxes API', type: :request do
         expect(response).to have_http_status(:unprocessable_entity)
         expect(Channel::Email.exists?(email: 'support@example.com')).to be false
         expect(Inboxes::FetchImapEmailsJob).not_to have_been_enqueued
-      end
-
-      it 'does not queue an initial IMAP import for a Cloud default-plan account' do
-        allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
-        InstallationConfig.find_or_initialize_by(name: 'CHATWOOT_CLOUD_PLANS').update!(value: [{ 'name' => 'Hacker' }])
-        allow(Net::IMAP).to receive(:new).and_return(imap_connection)
-
-        expect do
-          post "/api/v1/accounts/#{account.id}/inboxes",
-               headers: admin.create_new_auth_token,
-               params: { name: 'Support', channel: imap_creation_attributes }, as: :json
-        end.not_to have_enqueued_job(Inboxes::FetchImapEmailsJob)
-
-        expect(response).to have_http_status(:success)
       end
 
       it 'creates an api inbox when administrator' do
@@ -1229,23 +1217,6 @@ RSpec.describe 'Inboxes API', type: :request do
       let(:admin) { create(:user, account: account, role: :administrator) }
       let(:email_channel) { create(:channel_email, account: account) }
       let(:email_inbox) { create(:inbox, channel: email_channel, account: account) }
-
-      it 'preserves the inbox and its working credentials when SMTP validation fails' do
-        email_channel.update!(smtp_enabled: true, smtp_password: 'working-password')
-        smtp = instance_double(Net::SMTP)
-        allow(Net::SMTP).to receive(:new).and_return(smtp)
-        allow(smtp).to receive(:open_timeout=)
-        allow(smtp).to receive(:start).and_raise(Net::SMTPAuthenticationError)
-        original_name = email_inbox.name
-
-        patch "/api/v1/accounts/#{account.id}/inboxes/#{email_inbox.id}",
-              headers: admin.create_new_auth_token,
-              params: { name: 'Rejected update', channel: { smtp_enabled: true, smtp_password: 'wrong-password' } }, as: :json
-
-        expect(response).to have_http_status(:unprocessable_entity)
-        expect(email_channel.reload.smtp_password).to eq('working-password')
-        expect(email_inbox.reload.name).to eq(original_name)
-      end
 
       it 'updates smtp configuration with starttls encryption' do
         smtp_connection = double

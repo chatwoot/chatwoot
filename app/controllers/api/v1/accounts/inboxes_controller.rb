@@ -7,10 +7,9 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
 
   include Api::V1::Accounts::Concerns::InboxHealthManagement
   include Api::V1::Accounts::Concerns::InboxSecretManagement
-  include Api::V1::Accounts::Concerns::EmailChannelCreation
   include Api::V1::Accounts::Concerns::BandwidthConfiguration
   before_action :prepare_bandwidth_configuration, only: [:create, :update]
-  before_action :check_email_channel_connection, only: [:update]
+  before_action :check_email_channel_connection, only: [:create, :update]
 
   def index
     @inboxes = inbox_scope
@@ -35,9 +34,6 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
   end
 
   def create
-    validate_new_email_channel
-    return if performed?
-
     ActiveRecord::Base.transaction do
       channel = create_channel
       @inbox = Current.account.inboxes.build(
@@ -45,12 +41,14 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
       )
       @inbox.save!
     end
-    @inbox.channel.enqueue_imap_fetch if @inbox.email?
   end
 
   def update
+    continue_update = false
+
     ActiveRecord::Base.transaction do
-      raise ActiveRecord::Rollback unless update_branded_email_layout
+      continue_update = update_branded_email_layout
+      raise ActiveRecord::Rollback unless continue_update
 
       inbox_params = permitted_params.except(:channel, :csat_config)
       inbox_params[:csat_config] = format_csat_config(permitted_params[:csat_config]) if permitted_params[:csat_config].present?
@@ -58,6 +56,8 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
       update_channel if channel_update_required?
       update_inbox_working_hours
     end
+
+    return unless continue_update
   end
 
   def agent_bot
@@ -120,11 +120,16 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
     permitted_params(get_channel_attributes(@inbox.channel_type))[:channel].present?
   end
 
-  # Runs before the update, so a failed check stores nothing and no transaction stays open during the remote calls
+  # Check credentials before opening the transaction so failed connections never change the inbox.
   def check_email_channel_connection
-    return unless @inbox.email? && channel_update_required?
+    if action_name == 'create'
+      return unless params.dig(:channel, :type) == 'email'
 
-    validate_email_channel(get_channel_attributes(@inbox.channel_type))
+      attributes = permitted_params(Channel::Email::EDITABLE_ATTRS)[:channel].except(:type)
+      validate_email_channel(Channel::Email.new(attributes).attributes.with_indifferent_access)
+    elsif @inbox.email? && channel_update_required?
+      validate_email_channel(permitted_params(get_channel_attributes(@inbox.channel_type))[:channel])
+    end
   rescue StandardError => e
     render json: { message: e }, status: :unprocessable_entity
   end

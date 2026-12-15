@@ -1665,7 +1665,6 @@
     "SMTP": {
       "TITLE": "Outgoing email",
       "CREATE_HELP": "Send replies through this mailbox.",
-      "SUBTITLE": "Send replies using your own email provider.",
       "UPDATE": "Update SMTP settings",
       "TOGGLE_AVAILABILITY": "Send replies via a custom mail server",
       "TOGGLE_HELP": "Optional. Configure SMTP when replies should be sent through your own email provider.",

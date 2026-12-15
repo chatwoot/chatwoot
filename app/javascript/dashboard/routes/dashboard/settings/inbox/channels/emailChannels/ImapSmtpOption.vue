@@ -17,8 +17,11 @@ import Input from 'dashboard/components-next/input/Input.vue';
 import Select from 'dashboard/components-next/select/Select.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 
-const IMAP_AUTH_OPTIONS = ['plain', 'login', 'cram-md5'];
-const SMTP_AUTH_OPTIONS = [
+const selectOptions = options =>
+  options.map(value => ({ label: value, value }));
+
+const IMAP_AUTH_OPTIONS = selectOptions(['plain', 'login', 'cram-md5']);
+const SMTP_AUTH_OPTIONS = selectOptions([
   'plain',
   'login',
   'cram-md5',
@@ -26,13 +29,13 @@ const SMTP_AUTH_OPTIONS = [
   'xoauth2',
   'ntlm',
   'gssapi',
-];
-const SMTP_VERIFY_OPTIONS = [
+]);
+const SMTP_VERIFY_OPTIONS = selectOptions([
   'none',
   'peer',
   'client_once',
   'fail_if_no_peer_cert',
-];
+]);
 
 const { t } = useI18n();
 const router = useRouter();
@@ -58,9 +61,6 @@ const state = reactive({
   smtpAuthentication: 'login',
 });
 
-const selectOptions = options =>
-  options.map(value => ({ label: value, value }));
-
 const isSMTPConfigured = computed(() =>
   [
     state.smtpAddress,
@@ -70,7 +70,7 @@ const isSMTPConfigured = computed(() =>
   ].some(value => value?.trim())
 );
 
-const smtpRequired = requiredIf(() => isSMTPConfigured.value);
+const smtpRules = { required: requiredIf(isSMTPConfigured) };
 
 const validationRules = {
   channelName: { required },
@@ -79,11 +79,11 @@ const validationRules = {
   imapPort: { required },
   imapLogin: { required },
   imapPassword: { required },
-  smtpAddress: { required: smtpRequired },
-  smtpPort: { required: smtpRequired },
-  smtpLogin: { required: smtpRequired },
-  smtpPassword: { required: smtpRequired },
-  smtpDomain: { required: smtpRequired },
+  smtpAddress: smtpRules,
+  smtpPort: smtpRules,
+  smtpLogin: smtpRules,
+  smtpPassword: smtpRules,
+  smtpDomain: smtpRules,
 };
 
 const v$ = useVuelidate(validationRules, state);
@@ -208,16 +208,13 @@ async function createChannel() {
             :message-type="fieldState('imapPassword')"
             @blur="v$.imapPassword.$touch"
           />
-        </div>
-
-        <div class="grid grid-cols-1 gap-x-4 gap-y-4 mt-4 md:grid-cols-2">
           <label class="flex flex-col gap-1">
             <span class="text-heading-3 text-n-slate-12">
               {{ t('INBOX_MGMT.IMAP.AUTH_MECHANISM') }}
             </span>
             <Select
               v-model="state.imapAuthentication"
-              :options="selectOptions(IMAP_AUTH_OPTIONS)"
+              :options="IMAP_AUTH_OPTIONS"
             />
           </label>
         </div>
@@ -275,12 +272,9 @@ async function createChannel() {
             </span>
             <Select
               v-model="state.smtpAuthentication"
-              :options="selectOptions(SMTP_AUTH_OPTIONS)"
+              :options="SMTP_AUTH_OPTIONS"
             />
           </label>
-        </div>
-
-        <div class="grid grid-cols-1 gap-x-4 gap-y-4 mt-4 md:grid-cols-2">
           <label class="flex flex-col gap-1">
             <span class="text-heading-3 text-n-slate-12">
               {{ t('INBOX_MGMT.SMTP.ENCRYPTION') }}
@@ -299,7 +293,7 @@ async function createChannel() {
             </span>
             <Select
               v-model="state.smtpOpensslVerifyMode"
-              :options="selectOptions(SMTP_VERIFY_OPTIONS)"
+              :options="SMTP_VERIFY_OPTIONS"
             />
           </label>
         </div>
