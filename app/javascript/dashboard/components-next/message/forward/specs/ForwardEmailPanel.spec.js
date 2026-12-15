@@ -493,6 +493,32 @@ describe('ForwardEmailPanel', () => {
     expect(wrapper.emitted('close')).toBeUndefined();
   });
 
+  it('closes the recipient suggestions on Escape before the window', async () => {
+    vi.useFakeTimers();
+    const { wrapper } = mountPanel();
+    const to = find(wrapper, 'RecipientsInput');
+    const pressEscape = () =>
+      document.body.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+      );
+
+    await to.vm.$emit('input', 'ab');
+    vi.advanceTimersByTime(400);
+    await flushPromises();
+    expect(to.props('showDropdown')).toBe(true);
+
+    pressEscape();
+    await flushPromises();
+
+    expect(to.props('showDropdown')).toBe(false);
+    expect(wrapper.emitted('close')).toBeUndefined();
+
+    pressEscape();
+
+    expect(wrapper.emitted('close')).toHaveLength(1);
+    vi.useRealTimers();
+  });
+
   it('undoes body edits from the keyboard shortcut when focus is elsewhere', async () => {
     const { wrapper } = mountPanel();
     await flushPromises();

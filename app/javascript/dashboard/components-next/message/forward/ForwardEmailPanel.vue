@@ -155,9 +155,14 @@ const forwardedHtml = buildForwardedEmailHtml({
 });
 
 const bodyRef = useTemplateRef('bodyRef');
+const activeRecipientField = ref(null);
 
 const closeOnEscape = event => {
   if (event.target.closest(NESTED_OVERLAY_SELECTORS.join(','))) return;
+  if (activeRecipientField.value) {
+    activeRecipientField.value = null;
+    return;
+  }
   emit('close');
 };
 
@@ -174,7 +179,6 @@ const searchContacts = createContactSearcher();
 const contacts = ref([]);
 const isSearching = ref(false);
 const showBcc = ref(false);
-const activeRecipientField = ref(null);
 
 const closeRecipientDropdown = field => {
   if (activeRecipientField.value === field) activeRecipientField.value = null;
