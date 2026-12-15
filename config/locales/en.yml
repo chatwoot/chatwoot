@@ -115,6 +115,8 @@ en:
       cannot_revoke_current: You cannot revoke the current session.
 
   errors:
+    agents:
+      shared_name_update: 'This agent belongs to multiple accounts. Their name can only be changed from their profile.'
     installation_config:
       invalid_dpa_signing_url: 'DPA Signing URL must be an HTTPS link to %{host}.'
       invalid_billing_help: 'Billing Help must be a JSON object of markdown by locale, e.g. {"en": "..."}.'
@@ -601,6 +603,8 @@ en:
     upgrade: 'Upgrade your plan to enable Captain AI'
     disabled: 'Captain AI is disabled for this account.'
     api_key_missing: 'Captain AI API key is not configured.'
+    reply_suggestion:
+      failed: 'Could not write a reply suggestion. Please try again.'
     copilot:
       using_tool: 'Using tool %{function_name}'
       approval_superseded: 'The agent sent a new message instead of approving this change.'
