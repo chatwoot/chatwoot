@@ -438,7 +438,7 @@
   },
   "DATA_IMPORTS": {
     "HEADER": "Adatok",
-    "DESCRIPTION": "Import customer data and manage exports of your contacts and conversations.",
+    "DESCRIPTION": "Importálja az ügyféladatokat, és kezelje a kontaktok és beszélgetések exportálását.",
     "LOADING": "Importálások és exportálások lekérése",
     "DEFAULT_IMPORT_NAME": "Intercom importálás",
     "DEFAULT_IMPORT_NAMES": {
@@ -584,7 +584,7 @@
   },
   "DATA_EXPORTS": {
     "INITIATOR": "{name} indította ekkor: {date}",
-    "TITLE": "Data export",
+    "TITLE": "Adatok exportálása",
     "NEW": "Export contacts",
     "START": "Exportálás indítása",
     "EMPTY": "Még nincsenek exportálások",
@@ -593,8 +593,8 @@
     "SCOPE": "Exportálandó kontaktok: {scope}",
     "DESCRIPTION": "Exportálja a kiválasztott kontaktokat CSV fájlba. Az adatokat az exportálás futásakor rögzíti.",
     "DOWNLOAD": "Fájl letöltése",
-    "STALLED": "This export has stopped reporting progress. Retry to restart it.",
-    "EXPIRED": "This file has expired. Start a new export to download fresh data.",
+    "STALLED": "Az exportálás előrehaladásáról már nem érkezik adat. Az újraindításhoz próbálja újra.",
+    "EXPIRED": "A fájl lejárt. Friss adatok letöltéséhez indítson új exportálást.",
     "RETENTION": "Az exportált fájlok a befejezéstől számított 30 napig érhetők el.",
     "ERROR": "Nem sikerült betölteni vagy elindítani ezt az exportálást. Próbálja újra.",
     "LOAD_ERROR": "Nem sikerült betölteni ezt az exportálást. Próbálja újra.",
@@ -605,13 +605,13 @@
     "LOAD_OLDER_ERROR": "Nem sikerült betölteni a régebbi exportálásokat. Próbálja újra.",
     "DOWNLOAD_ERROR": "Ez a fájl már nem érhető el. A jelenlegi állapot megtekintéséhez frissítse az oldalt.",
     "DRAFT_UNAVAILABLE": "Az exportálási kijelölés nem érhető el vagy lejárt. Térjen vissza a Kontaktokhoz, és válassza újra az Exportálás lehetőséget. Nem indult el exportálás.",
-    "EMPTY_DESCRIPTION": "Your exports will appear here when you request one.",
+    "EMPTY_DESCRIPTION": "Az exportálás kérése után itt jelennek meg az exportált fájlok.",
     "NOTIFICATION": "E-mailben értesítjük, amikor elkészül a CSV. Itt is követheti a folyamatot, és letöltheti a fájlt.",
     "FILE_FORMAT": "CSV fájl (.csv)",
     "SELECTION": "Selection",
     "PROGRESS": "Exportálás állapota",
     "FILE_READY": "Az exportálás elkészült",
-    "IN_PROGRESS": "Preparing your export. We’ll email you when the file is ready.",
+    "IN_PROGRESS": "Az exportálás előkészítése folyamatban van. E-mailben értesítjük, amikor a fájl elkészült.",
     "TABLE": {
       "EXPORTED": "Exportálva",
       "COUNT": "{count} exportálás megjelenítése | {count} exportálás megjelenítése"
