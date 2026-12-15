@@ -13,7 +13,21 @@
     "404": "Sorry, we cannot find the conversation. Please try again",
     "SWITCH_VIEW_LAYOUT": "Switch the layout",
     "DASHBOARD_APP_TAB_MESSAGES": "Messages",
-    "UNVERIFIED_SESSION": "The identity of this user is not verified",
+    "UNVERIFIED_VISITOR": {
+      "BADGE": "Unverified",
+      "TITLE": "Unverified visitor",
+      "DESCRIPTION": "Your website did not send a verified identity for this chat, so Chatwoot cannot confirm who this visitor is.",
+      "ADVICE": "Do not open links or log in from this chat. Confirm who the visitor is before you share account details."
+    },
+    "UNVERIFIED_LINK": {
+      "TITLE": "Open this link?",
+      "DESCRIPTION": "This link came from an unverified visitor. Check where it goes before you open it.",
+      "TEXT_MISMATCH": "The link text shows {shown}, but the link goes to {destination}.",
+      "CONFIRM": "Open {domain}",
+      "COPY": "Copy link",
+      "COPIED": "Link copied",
+      "DONT_ASK_AGAIN": "Don't ask again for {domain}"
+    },
     "NO_MESSAGE_1": "Uh oh! Looks like there are no messages from customers in your inbox.",
     "NO_MESSAGE_2": " to send a message to your page!",
     "NO_INBOX_1": "Hola! Looks like you haven't added any inboxes yet.",
