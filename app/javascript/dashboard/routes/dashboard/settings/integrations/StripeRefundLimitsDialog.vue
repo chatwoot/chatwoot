@@ -108,16 +108,11 @@ defineExpose({ open, close });
     @confirm="save"
     @close="emit('close')"
   >
-    <div class="flex flex-col gap-6">
+    <div class="flex flex-col gap-4">
       <div class="flex flex-col gap-2">
-        <div class="flex flex-col gap-0.5">
-          <span class="text-heading-3 text-n-slate-12">
-            {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.MAX_AMOUNT.TITLE') }}
-          </span>
-          <span class="text-body-main text-n-slate-11">
-            {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.MAX_AMOUNT.NOTE') }}
-          </span>
-        </div>
+        <span class="text-heading-3 text-n-slate-12">
+          {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.MAX_AMOUNT.TITLE') }}
+        </span>
         <div
           v-for="(row, index) in maxAmounts"
           :key="index"
@@ -125,8 +120,7 @@ defineExpose({ open, close });
         >
           <Input
             v-model="row.currency"
-            size="sm"
-            class="w-24"
+            class="flex-shrink-0 w-24"
             custom-input-class="uppercase"
             maxlength="3"
             :aria-label="
@@ -141,8 +135,7 @@ defineExpose({ open, close });
           <Input
             v-model="row.amount"
             type="number"
-            size="sm"
-            class="w-40"
+            class="flex-1"
             min="0"
             :aria-label="
               t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.MAX_AMOUNT.AMOUNT')
@@ -155,9 +148,9 @@ defineExpose({ open, close });
             v-if="maxAmounts.length > 1"
             type="button"
             icon="i-lucide-trash-2"
-            sm
             ghost
             slate
+            class="flex-shrink-0"
             :aria-label="
               t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.MAX_AMOUNT.REMOVE')
             "
@@ -175,67 +168,44 @@ defineExpose({ open, close });
           :label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.MAX_AMOUNT.ADD')"
           @click="addCurrency"
         />
+        <p class="mb-0 text-label-small text-n-slate-11">
+          {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.MAX_AMOUNT.NOTE') }}
+        </p>
       </div>
 
       <div class="flex flex-col gap-2">
-        <div class="flex flex-col gap-0.5">
-          <span class="text-heading-3 text-n-slate-12">
-            {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.PAYMENT_AGE.TITLE') }}
-          </span>
-          <span class="text-body-main text-n-slate-11">
-            {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.PAYMENT_AGE.NOTE') }}
-          </span>
-        </div>
-        <div class="flex gap-2 items-center text-body-main text-n-slate-11">
-          <Input
-            v-model="maxPaymentAgeDays"
-            type="number"
-            size="sm"
-            class="w-24"
-            min="1"
-            :aria-label="
-              t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.PAYMENT_AGE.TITLE')
-            "
-          />
-          {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.PAYMENT_AGE.SUFFIX') }}
-        </div>
+        <Input
+          v-model="maxPaymentAgeDays"
+          type="number"
+          min="1"
+          :label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.PAYMENT_AGE.LABEL')"
+        />
+        <p class="mb-0 text-label-small text-n-slate-11">
+          {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.PAYMENT_AGE.NOTE') }}
+        </p>
       </div>
 
       <div class="flex flex-col gap-2">
-        <div class="flex flex-col gap-0.5">
-          <span class="text-heading-3 text-n-slate-12">
-            {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.COUNT.TITLE') }}
-          </span>
-          <span class="text-body-main text-n-slate-11">
-            {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.COUNT.NOTE') }}
-          </span>
-        </div>
-        <div
-          class="flex flex-wrap gap-2 items-center text-body-main text-n-slate-11"
-        >
-          {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.COUNT.PREFIX') }}
+        <div class="grid grid-cols-2 gap-3 items-end">
           <Input
             v-model="maxRefunds"
             type="number"
-            size="sm"
-            class="w-20"
             min="1"
-            :aria-label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.COUNT.TITLE')"
+            :label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.COUNT.TITLE')"
           />
-          {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.COUNT.MIDDLE') }}
           <Input
             v-model="refundPeriodDays"
             type="number"
-            size="sm"
-            class="w-20"
             min="1"
-            :aria-label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.COUNT.SUFFIX')"
+            :label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.COUNT.PERIOD')"
           />
-          {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.COUNT.SUFFIX') }}
         </div>
+        <p class="mb-0 text-label-small text-n-slate-11">
+          {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.COUNT.NOTE') }}
+        </p>
       </div>
 
-      <p v-if="!areLimitsValid" class="mb-0 text-body-main text-n-amber-11">
+      <p v-if="!areLimitsValid" class="mb-0 text-label-small text-n-amber-11">
         {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.INVALID') }}
       </p>
     </div>

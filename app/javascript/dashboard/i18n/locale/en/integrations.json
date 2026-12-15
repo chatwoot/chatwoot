@@ -96,15 +96,13 @@
         },
         "PAYMENT_AGE": {
           "TITLE": "Refund window",
-          "NOTE": "Captain refunds a payment only if it was made within this many days.",
-          "SUFFIX": "days"
+          "LABEL": "Refund window (days)",
+          "NOTE": "Captain refunds a payment only if it was made within this many days."
         },
         "COUNT": {
           "TITLE": "Refunds per customer",
-          "NOTE": "Refunds made in Stripe by your team count toward this limit.",
-          "PREFIX": "At most",
-          "MIDDLE": "refunds every",
-          "SUFFIX": "days"
+          "PERIOD": "Period (days)",
+          "NOTE": "The most refunds a customer can get within the period. Refunds made in Stripe by your team count toward this limit."
         },
         "INVALID": "Fill in every limit with a whole number above zero, and use a three-letter currency code with an amount for each currency.",
         "EDIT_LIMITS": "Edit limits",
