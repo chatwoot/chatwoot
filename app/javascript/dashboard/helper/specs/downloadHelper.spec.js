@@ -20,7 +20,9 @@ describe('#downloadCsvFile', () => {
 
   beforeEach(() => {
     URL.createObjectURL = vi.fn(() => 'blob:csv');
-    globalThis.Blob = vi.fn((parts, options) => ({ parts, options }));
+    globalThis.Blob = vi.fn(function MockBlob(parts, options) {
+      return { parts, options };
+    });
     document.createElement = vi.fn(() => ({
       setAttribute: vi.fn(),
       click: vi.fn(),
