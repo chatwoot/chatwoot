@@ -6,6 +6,8 @@ import { useMapGetter } from 'dashboard/composables/store';
 import RadioCard from 'dashboard/components-next/radioCard/RadioCard.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
+import Banner from 'dashboard/components-next/banner/Banner.vue';
+import Icon from 'dashboard/components-next/icon/Icon.vue';
 
 const props = defineProps({
   activePortal: { type: Object, required: true },
@@ -18,6 +20,7 @@ const VISIBILITY = { PUBLIC: 'public', PASSWORD: 'private_with_password' };
 
 const { t } = useI18n();
 const uiFlagsIn = useMapGetter('portals/uiFlagsIn');
+const inboxes = useMapGetter('inboxes/getInboxes');
 
 const savedVisibility = computed(
   () => props.activePortal?.config?.visibility || VISIBILITY.PUBLIC
@@ -53,6 +56,16 @@ const visibilityOptions = computed(() => [
 
 const isPasswordProtected = computed(
   () => state.visibility === VISIBILITY.PASSWORD
+);
+
+const linkedInboxes = computed(() =>
+  inboxes.value.filter(
+    inbox => inbox.help_center?.slug === props.activePortal?.slug
+  )
+);
+
+const isBlockedByInboxes = computed(
+  () => isPasswordProtected.value && linkedInboxes.value.length > 0
 );
 
 const hasSavedPassword = computed(
@@ -113,8 +126,31 @@ const handleSave = () => {
       />
     </div>
 
+    <Banner v-if="isBlockedByInboxes" color="amber">
+      <div class="flex flex-col gap-2 py-1">
+        <span>
+          {{ t('HELP_CENTER.PORTAL_SETTINGS.ACCESS.LINKED_INBOXES') }}
+        </span>
+        <div class="flex flex-wrap gap-x-4 gap-y-1">
+          <RouterLink
+            v-for="inbox in linkedInboxes"
+            :key="inbox.id"
+            :to="{ name: 'settings_inbox_show', params: { inboxId: inbox.id } }"
+            target="_blank"
+            class="inline-flex items-center gap-1 font-medium underline"
+          >
+            {{ inbox.name }}
+            <Icon
+              icon="i-lucide-arrow-up-right"
+              class="flex-shrink-0 size-4 rtl:-scale-x-100"
+            />
+          </RouterLink>
+        </div>
+      </div>
+    </Banner>
+
     <Input
-      v-if="isPasswordProtected"
+      v-else-if="isPasswordProtected"
       v-model="state.password"
       type="password"
       :label="t('HELP_CENTER.PORTAL_SETTINGS.ACCESS.PASSWORD_FIELD.LABEL')"
@@ -128,7 +164,11 @@ const handleSave = () => {
       <Button
         :label="t('HELP_CENTER.PORTAL_SETTINGS.ACCESS.SAVE')"
         :disabled="
-          !hasChanges || isPasswordMissing || isFetching || isUpdatingPortal
+          !hasChanges ||
+          isPasswordMissing ||
+          isBlockedByInboxes ||
+          isFetching ||
+          isUpdatingPortal
         "
         :is-loading="isUpdatingPortal"
         @click="handleSave"

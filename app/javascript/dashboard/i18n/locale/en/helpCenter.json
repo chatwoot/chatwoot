@@ -1156,6 +1156,7 @@
           "HELP": "Share this password with the people who should have access.",
           "CHANGE_HELP": "Leave blank to keep the current password. Changing it signs everyone out."
         },
+        "LINKED_INBOXES": "Remove this help center from these inboxes first. Their visitors can't enter a password there.",
         "SAVE": "Save changes"
       },
       "API": {
