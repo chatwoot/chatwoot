@@ -10,6 +10,23 @@ RUN if [ "$RAILS_ENV" = "production" ]; then \
   && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack; \
   fi
 
+FROM ruby:3.4.13-alpine3.23 AS libvips
+ARG LIBVIPS_VERSION=8.18.7
+ARG LIBVIPS_SHA256=5baaead3b0bb20ffdb9e9ff09aa9fda08620923df77b63b436654cb5e0b3bf94
+RUN apk add --no-cache build-base meson pkgconf curl xz \
+  glib-dev expat-dev libjpeg-turbo-dev libspng-dev libwebp-dev tiff-dev cgif-dev \
+  libexif-dev lcms2-dev libimagequant-dev highway-dev \
+  && curl -fsSL "https://github.com/libvips/libvips/releases/download/v${LIBVIPS_VERSION}/vips-${LIBVIPS_VERSION}.tar.xz" -o /tmp/vips.tar.xz \
+  && echo "${LIBVIPS_SHA256}  /tmp/vips.tar.xz" | sha256sum -c - \
+  && tar -xf /tmp/vips.tar.xz -C /tmp \
+  && meson setup /tmp/vips-build "/tmp/vips-${LIBVIPS_VERSION}" --prefix=/usr/local --libdir=lib \
+    --buildtype=release -Db_ndebug=true -Dintrospection=disabled -Dcplusplus=false -Dmodules=disabled \
+    -Djpeg=enabled -Dspng=enabled -Dwebp=enabled -Dtiff=enabled -Dcgif=enabled -Dexif=enabled \
+    -Dlcms=enabled -Dimagequant=enabled -Dhighway=enabled \
+  && meson compile -C /tmp/vips-build \
+  && DESTDIR=/libvips meson install --strip -C /tmp/vips-build \
+  && rm -rf /libvips/usr/local/include /libvips/usr/local/share
+
 FROM ruby:3.4.13-alpine3.23 AS pre-builder
 
 ARG NODE_VERSION="24.22.1"
@@ -72,7 +89,9 @@ COPY Gemfile Gemfile.lock ./
 # https://github.com/googleapis/google-cloud-ruby/issues/13306
 # adding xz as nokogiri was failing to build libxml
 # https://github.com/chatwoot/chatwoot/issues/4045
-RUN apk update && apk add --no-cache build-base musl ruby-full ruby-dev gcc make musl-dev openssl openssl-dev g++ linux-headers xz vips
+RUN apk update && apk add --no-cache build-base musl ruby-full ruby-dev gcc make musl-dev openssl openssl-dev g++ linux-headers xz \
+  glib expat libjpeg-turbo libspng libwebp libwebpmux libwebpdemux tiff cgif libexif lcms2 libimagequant libhwy
+COPY --from=libvips /libvips/usr/local/ /usr/local/
 RUN bundle config set --local force_ruby_platform true
 
 # Do not install development or test gems in production
@@ -138,8 +157,10 @@ RUN apk update && apk upgrade --no-cache && apk add --no-cache \
   postgresql-client \
   imagemagick \
   git \
-  vips \
+  glib expat libjpeg-turbo libspng libwebp libwebpmux libwebpdemux tiff cgif libexif lcms2 libimagequant libhwy \
   && gem install bundler -v "$BUNDLER_VERSION"
+
+COPY --from=libvips /libvips/usr/local/ /usr/local/
 
 # Restrict libvips to its trusted image loaders when generating variants
 ENV VIPS_BLOCK_UNTRUSTED=1
