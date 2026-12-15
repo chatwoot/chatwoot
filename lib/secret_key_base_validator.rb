@@ -8,11 +8,18 @@ module SecretKeyBaseValidator
     <long-secret-key>
   ].freeze
 
-  def self.validate!(secret_key_base)
-    return unless PLACEHOLDERS.include?(secret_key_base.to_s.strip.delete(%q('")))
+  WARNING = 'SECRET_KEY_BASE is set to a placeholder value from the Chatwoot setup files, ' \
+            'so anyone who knows it can forge sessions. Generate a new value with `bundle exec rails secret`, ' \
+            'set it as SECRET_KEY_BASE and restart Chatwoot. Changing it signs out all existing sessions.'.freeze
 
-    raise ArgumentError, 'SECRET_KEY_BASE is set to a placeholder value from the Chatwoot setup files. ' \
-                         'Generate a new value with `bundle exec rails secret`, set it as SECRET_KEY_BASE ' \
-                         'and restart Chatwoot. Changing it signs out existing sessions.'
+  def self.placeholder?(secret_key_base)
+    PLACEHOLDERS.include?(secret_key_base.to_s.strip.delete(%q('")))
+  end
+
+  def self.warn_if_placeholder(secret_key_base)
+    return unless placeholder?(secret_key_base)
+
+    Rails.logger.warn(WARNING)
+    warn("WARNING: #{WARNING}")
   end
 end

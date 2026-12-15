@@ -7,6 +7,7 @@ class SuperAdmin::InstanceStatusesController < SuperAdmin::ApplicationController
     redis_metrics
     chatwoot_edition
     instance_meta
+    secret_key_base_status
   end
 
   def chatwoot_edition
@@ -23,6 +24,10 @@ class SuperAdmin::InstanceStatusesController < SuperAdmin::ApplicationController
     migrations_paths = ActiveRecord::Migrator.migrations_paths
     migrations_context = ActiveRecord::MigrationContext.new(migrations_paths)
     @metrics['Database Migrations'] = migrations_context.needs_migration? ? 'pending' : 'completed'
+  end
+
+  def secret_key_base_status
+    @metrics['Secret key base'] = SecretKeyBaseValidator.placeholder?(Rails.application.secret_key_base) ? 'placeholder' : 'configured'
   end
 
   def chatwoot_version
