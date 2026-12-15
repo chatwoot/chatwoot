@@ -12,7 +12,7 @@ class Captain::Copilot::LinkCheck
     | (?<inline>!?\[(?<text>[^\]]*)\]\(#{DESTINATION}#{TITLE}\))
     | <(?<autolink>[a-z][a-z0-9+.-]{1,31}:[^\s<>]*)>
     | <(?<email>[^\s<>@]+@[^\s<>]+)>
-    | (?<open><a\b(?<attributes>[^>]*)>)(?<anchor_text>.*?)(?<close></a\s*>)
+    | (?<open><a\b(?<attributes>[^>]*)>)(?<anchor_text>(?:(?!<a\b).)*?)(?<close></a\s*>)
     | <(?:a|img)\b(?<attributes>[^>]*)>
     | (?<url>(?:https?:|(?<![\w/:]))//[^\s<>()\[\]]*[^\s<>()\[\].,;:!?'"])
   }xim
