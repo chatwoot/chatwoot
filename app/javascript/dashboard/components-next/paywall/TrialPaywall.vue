@@ -7,7 +7,6 @@ import Icon from 'next/icon/Icon.vue';
 import ButtonV4 from 'next/button/Button.vue';
 
 const props = defineProps({
-  // Copy lives under `${featurePrefix}.TRIAL_PAYWALL`: BADGE, TITLE, DESCRIPTION, FEATURES, BUTTON, NOTE and ASK_ADMIN.
   featurePrefix: {
     type: String,
     required: true,

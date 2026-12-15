@@ -20,7 +20,10 @@ import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import SettingsLayout from '../SettingsLayout.vue';
 import ButtonV4 from 'next/button/Button.vue';
 import Banner from 'next/banner/Banner.vue';
-import { getCurrencyConfig } from 'dashboard/constants/billing';
+import {
+  FREE_CLOUD_PLAN,
+  getCurrencyConfig,
+} from 'dashboard/constants/billing';
 import TrialCardCallout from 'dashboard/components-next/paywall/TrialCardCallout.vue';
 import { useI18n } from 'vue-i18n';
 import { useLegalCompliance } from './composables/useLegalCompliance';
@@ -76,7 +79,7 @@ const canPurchaseCredits = computed(() => {
   // Trial credits come with the card; top-ups open once the first payment succeeds.
   return (
     plan &&
-    plan !== 'hacker' &&
+    plan !== FREE_CLOUD_PLAN &&
     !isTrialing.value &&
     !isTrialAwaitingPayment.value
   );

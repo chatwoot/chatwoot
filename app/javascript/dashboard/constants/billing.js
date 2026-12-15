@@ -3,6 +3,9 @@
 // SUPPORTED_BILLING_CURRENCIES, and add its label key under
 // BILLING_SETTINGS.CURRENCY.OPTIONS in the locale files.
 
+// Chatwoot Cloud's free plan, as stored in the account's plan_name.
+export const FREE_CLOUD_PLAN = 'hacker';
+
 export const DEFAULT_BILLING_CURRENCY = 'usd';
 
 export const LOCALE_DEFAULT_CURRENCY = { pt_BR: 'brl' };
