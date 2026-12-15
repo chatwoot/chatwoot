@@ -3,14 +3,33 @@
     "HEADER": "預設回覆",
     "LEARN_MORE": "瞭解更多關於預設回覆",
     "DESCRIPTION": "預設回覆是預先撰寫的回覆範本，可幫助您快速回應對話。客服可以在對話中輸入「/」字元加上簡碼來插入預設回覆。",
-    "COUNT": "{n} 個預設回覆 | {n} 個預設回覆",
     "HEADER_BTN_TXT": "新增預設回覆",
     "LOADING": "正在取得預設回覆...",
     "SEARCH_PLACEHOLDER": "搜尋預設回覆...",
     "NO_RESULTS": "找不到符合搜尋條件的預設回覆",
     "SEARCH_404": "沒有任何項目符合此查詢。",
+    "TABS": {
+      "PERSONAL": "My responses",
+      "SHARED": "Shared",
+      "ALL": "全部"
+    },
+    "VISIBILITY": {
+      "LABEL": "Who can use this response",
+      "PERSONAL": {
+        "LABEL": "Only me",
+        "DESCRIPTION": "Visible to you only. Other agents and admins won't see it.",
+        "BADGE": "Personal"
+      },
+      "SHARED": {
+        "LABEL": "Everyone",
+        "DESCRIPTION": "All agents in this account can use it.",
+        "BADGE": "Shared"
+      }
+    },
     "LIST": {
       "404": "此帳戶中沒有可用的預設回覆。",
+      "NO_PERSONAL": "You don't have any personal canned responses yet. Only you can see the ones you add.",
+      "NO_SHARED": "There are no shared canned responses in this account.",
       "TITLE": "管理預設回覆",
       "DESC": "預設回覆是預先定義的回覆範本，可用於快速傳送對話回覆。",
       "TABLE_HEADER": {
@@ -43,24 +62,45 @@
     },
     "EDIT": {
       "TITLE": "編輯預設回覆",
-      "CANCEL_BUTTON_TEXT": "取消",
-      "FORM": {
-        "SHORT_CODE": {
-          "LABEL": "簡碼",
-          "PLACEHOLDER": "請輸入簡碼。",
-          "ERROR": "簡碼為必填。"
-        },
-        "CONTENT": {
-          "LABEL": "訊息",
-          "PLACEHOLDER": "請輸入您想儲存為範本的訊息，以便日後使用。",
-          "ERROR": "訊息為必填。"
-        },
-        "SUBMIT": "送出"
-      },
       "BUTTON_TEXT": "編輯",
       "API": {
         "SUCCESS_MESSAGE": "預設回覆更新成功。",
         "ERROR_MESSAGE": "無法連接伺服器，請再試一次。"
+      }
+    },
+    "FILES": {
+      "LABEL": "Attachments",
+      "ADD": "Add file",
+      "REMOVE": "Remove file",
+      "UPLOADING": "上傳中",
+      "UPLOAD_ERROR": "Could not upload {fileName}. Please try again.",
+      "TYPE_NOT_SUPPORTED": "{fileName} is not a supported file type.",
+      "LIMIT": "A canned response can have up to {count} files.",
+      "NOTE": "Formatting, images and files are adapted to each channel when this response is inserted into a reply. Check the preview to see what customers receive."
+    },
+    "PREVIEW": {
+      "TITLE": "Customer preview",
+      "EMPTY": "Write a message to see what customers receive.",
+      "STATUS": {
+        "UNCHANGED": "Sent as written",
+        "ADJUSTED": "Adjusted for this channel",
+        "BLOCKED": "Some content can't be sent"
+      },
+      "SHOW_MORE": "Show {count} more",
+      "SHOW_LESS": "Show less",
+      "CHANGES": {
+        "BOLD": "Bold is removed. The words stay.",
+        "ITALIC": "Italic is removed. The words stay.",
+        "CODE": "Code formatting is removed. The text stays.",
+        "STRIKETHROUGH": "Strikethrough is removed. The text stays.",
+        "QUOTE": "Quote formatting is removed. The text stays.",
+        "LINK": "Links are shown as text followed by the URL.",
+        "LIST": "Lists are sent as plain lines.",
+        "IMAGE_MOVED": "Images are moved out of the text and sent as separate messages after it.",
+        "IMAGE_ATTACHED": "Images are moved out of the text and sent as attachments.",
+        "IMAGE_BLOCKED": "Images this channel can't send are removed from the text.",
+        "FILE_SEPARATE": "Files are sent as separate messages after the text.",
+        "FILE_BLOCKED": "{fileName} can't be sent on this channel."
       }
     },
     "DELETE": {

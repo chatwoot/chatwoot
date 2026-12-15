@@ -162,7 +162,12 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "בחר צוותים",
       "EMAIL_INPUT_PLACEHOLDER": "הכנס דוא\"ל",
       "URL_INPUT_PLACEHOLDER": "הכנס URL",
-      "INSERT_CONTACT_EMAIL": "Use contact's email"
+      "INSERT_CONTACT_EMAIL": "Use contact's email",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_LABEL": "WhatsApp inbox",
+        "INBOX_PLACEHOLDER": "בחר תיבת דואר נכנס",
+        "INBOX_HELP": "The template is sent only on conversations in this inbox, even after the 24-hour reply window closes."
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "הפעל כלל אוטומציה",
@@ -190,7 +195,8 @@
       "VALUE_MUST_BE_BETWEEN_1_AND_998": "הערך חייב להיות בין 1 ל-998",
       "ACTION_PARAMETERS_REQUIRED": "פרמטרי פעולה נדרשים",
       "ATLEAST_ONE_CONDITION_REQUIRED": "נדרש לפחות תנאי אחד",
-      "ATLEAST_ONE_ACTION_REQUIRED": "נדרשת לפחות פעולה אחת"
+      "ATLEAST_ONE_ACTION_REQUIRED": "נדרשת לפחות פעולה אחת",
+      "WHATSAPP_TEMPLATE_INCOMPLETE": "Select an inbox and a template, and fill in every template value"
     },
     "NONE_OPTION": "אין",
     "LAST_RESPONDING_AGENT": "Last Responding Agent",
@@ -218,6 +224,7 @@
       "SEND_ATTACHMENT": "שלח קובץ מצורף",
       "SEND_MESSAGE": "שלח הודעה",
       "ADD_PRIVATE_NOTE": "הוסף הערה פרטית",
+      "SEND_WHATSAPP_TEMPLATE": "Send a WhatsApp Template",
       "CHANGE_PRIORITY": "שנה עדיפות",
       "ADD_SLA": "הוסף SLA",
       "OPEN_CONVERSATION": "פתח שיחה",

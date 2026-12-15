@@ -162,7 +162,12 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "チームを選択してください",
       "EMAIL_INPUT_PLACEHOLDER": "メールアドレスを入力してください",
       "URL_INPUT_PLACEHOLDER": "URLを入力してください",
-      "INSERT_CONTACT_EMAIL": "Use contact's email"
+      "INSERT_CONTACT_EMAIL": "Use contact's email",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_LABEL": "WhatsApp inbox",
+        "INBOX_PLACEHOLDER": "受信トレイを選択してください",
+        "INBOX_HELP": "The template is sent only on conversations in this inbox, even after the 24-hour reply window closes."
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "自動化ルールを有効化",
@@ -190,7 +195,8 @@
       "VALUE_MUST_BE_BETWEEN_1_AND_998": "値は1から998の間である必要があります",
       "ACTION_PARAMETERS_REQUIRED": "アクションパラメータが必須です",
       "ATLEAST_ONE_CONDITION_REQUIRED": "少なくとも1つの条件が必要です",
-      "ATLEAST_ONE_ACTION_REQUIRED": "少なくとも1つのアクションが必要です"
+      "ATLEAST_ONE_ACTION_REQUIRED": "少なくとも1つのアクションが必要です",
+      "WHATSAPP_TEMPLATE_INCOMPLETE": "Select an inbox and a template, and fill in every template value"
     },
     "NONE_OPTION": "なし",
     "LAST_RESPONDING_AGENT": "Last Responding Agent",
@@ -218,6 +224,7 @@
       "SEND_ATTACHMENT": "Send Attachment",
       "SEND_MESSAGE": "Send a Message",
       "ADD_PRIVATE_NOTE": "Add a Private Note",
+      "SEND_WHATSAPP_TEMPLATE": "Send a WhatsApp Template",
       "CHANGE_PRIORITY": "優先度を変更",
       "ADD_SLA": "SLAを追加",
       "OPEN_CONVERSATION": "会話を開く",
