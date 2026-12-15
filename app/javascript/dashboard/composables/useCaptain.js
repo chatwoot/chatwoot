@@ -160,14 +160,22 @@ export function useCaptain() {
    */
   const getReplySuggestion = async (options = {}) => {
     try {
-      const result = await TasksAPI.replySuggestion(
+      const { data } = await TasksAPI.replySuggestion(
         conversationId.value,
         options.signal
       );
       const {
-        data: { message: generatedMessage, follow_up_context: followUpContext },
-      } = result;
-      return { message: generatedMessage, followUpContext };
+        message: generatedMessage,
+        follow_up_context: followUpContext,
+        no_reply_reason: noReplyReason,
+        note_for_agent: agentNote,
+      } = data;
+      return {
+        message: generatedMessage,
+        followUpContext,
+        noReplyReason,
+        agentNote,
+      };
     } catch (error) {
       handleAPIError(error);
       return { message: '', errorType: getErrorType(error) };

@@ -105,7 +105,11 @@ describe('useCaptain', () => {
 
   it('gets reply suggestion', async () => {
     TasksAPI.replySuggestion.mockResolvedValue({
-      data: { message: 'Reply suggestion', follow_up_context: { id: 'ctx3' } },
+      data: {
+        message: 'Reply suggestion',
+        follow_up_context: { id: 'ctx3' },
+        note_for_agent: 'Confirm the plan tier first.',
+      },
     });
 
     const { getReplySuggestion } = useCaptain();
@@ -115,6 +119,24 @@ describe('useCaptain', () => {
     expect(result).toEqual({
       message: 'Reply suggestion',
       followUpContext: { id: 'ctx3' },
+      agentNote: 'Confirm the plan tier first.',
+    });
+  });
+
+  it('returns noReplyReason without firing a toast alert', async () => {
+    TasksAPI.replySuggestion.mockResolvedValue({
+      data: {
+        message: '',
+        no_reply_reason: 'You already answered.',
+      },
+    });
+
+    const { getReplySuggestion } = useCaptain();
+    const result = await getReplySuggestion({});
+
+    expect(result).toEqual({
+      message: '',
+      noReplyReason: 'You already answered.',
     });
   });
 

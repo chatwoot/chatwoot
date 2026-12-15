@@ -60,8 +60,11 @@ class Api::V1::Accounts::Captain::TasksController < Api::V1::Accounts::BaseContr
     elsif result[:error]
       render json: { error: result[:error] }, status: :unprocessable_content
     else
-      response_data = { message: result[:message] }
+      message = result.key?(:no_reply_reason) ? result[:message].to_s : result[:message]
+      response_data = { message: message }
       response_data[:follow_up_context] = result[:follow_up_context] if result[:follow_up_context]
+      response_data[:no_reply_reason] = result[:no_reply_reason] if result.key?(:no_reply_reason)
+      response_data[:note_for_agent] = result[:note_for_agent] if result[:note_for_agent].present?
       render json: response_data
     end
   end
