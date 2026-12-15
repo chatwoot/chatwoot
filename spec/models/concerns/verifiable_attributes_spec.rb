@@ -1,0 +1,133 @@
+require 'rails_helper'
+
+RSpec.describe VerifiableAttributes do
+  let(:contact) { create(:contact, name: 'Visitor', email: 'visitor@example.com', phone_number: '+919999888877') }
+
+  def verify(attributes)
+    contact.assign_verified_attributes(attributes, source: 'jwt')
+    contact.save!
+    contact.reload
+  end
+
+  def verified_attribute_names
+    Contact::VERIFIABLE_ATTRIBUTES.select { |attribute| contact.attribute_verified?(attribute) }
+  end
+
+  it 'has no verified attributes by default' do
+    expect(contact.attribute_verified?(:email)).to be(false)
+    expect(contact.verified_attributes).to eq({})
+  end
+
+  describe '#assign_verified_attributes' do
+    it 'writes the values and records the source of each' do
+      verify(identifier: 'user-1', name: 'Priya', email: 'priya@example.com', phone_number: '+919999000011')
+
+      expect(contact).to have_attributes(identifier: 'user-1', name: 'Priya', email: 'priya@example.com', phone_number: '+919999000011')
+      expect(verified_attribute_names).to eq(%w[identifier name email phone_number])
+      expect(contact.verified_attributes.values.pluck('source')).to all(eq('jwt'))
+    end
+
+    it 'marks a value that is already stored' do
+      verify(email: 'visitor@example.com')
+
+      expect(verified_attribute_names).to eq(['email'])
+    end
+
+    it 'keeps the mark when a verified value is replaced' do
+      verify(email: 'priya@example.com')
+      verify(email: 'priya.new@example.com')
+
+      expect(contact.email).to eq('priya.new@example.com')
+      expect(verified_attribute_names).to eq(['email'])
+    end
+
+    it 'stores an email in lower case and marks it' do
+      verify(email: 'Priya@Example.com')
+
+      expect(contact.email).to eq('priya@example.com')
+      expect(verified_attribute_names).to eq(['email'])
+    end
+
+    it 'ignores attributes that cannot be verified' do
+      verify(custom_attributes: { plan: 'pro' }, avatar_url: 'https://example.com/avatar.png')
+
+      expect(contact.custom_attributes).to eq({})
+      expect(contact.verified_attributes).to eq({})
+    end
+
+    it 'ignores blank values' do
+      verify(email: '', name: nil)
+
+      expect(contact).to have_attributes(name: 'Visitor', email: 'visitor@example.com')
+      expect(contact.verified_attributes).to eq({})
+    end
+
+    it 'does not count a mark on a value that was discarded as invalid' do
+      contact.assign_verified_attributes({ email: 'not-an-email', name: 'Priya' }, source: 'jwt')
+      contact.discard_invalid_attrs
+      contact.save!
+      contact.reload
+
+      expect(contact.email).to eq('visitor@example.com')
+      expect(verified_attribute_names).to eq(['name'])
+    end
+
+    it 'rejects a source it does not know' do
+      expect { contact.assign_verified_attributes({ email: 'priya@example.com' }, source: 'visitor') }.to raise_error(ArgumentError)
+    end
+  end
+
+  describe '#any_attribute_verified?' do
+    it 'is false when no value is verified' do
+      expect(contact.any_attribute_verified?).to be(false)
+    end
+
+    it 'is true when any value is verified' do
+      verify(phone_number: '+919999888877')
+
+      expect(contact.any_attribute_verified?).to be(true)
+    end
+
+    it 'is false when every verified value changed after it was verified' do
+      verify(email: 'visitor@example.com')
+      contact.update!(email: 'someone.else@example.com')
+
+      expect(contact.any_attribute_verified?).to be(false)
+    end
+  end
+
+  describe 'a write without a trusted source' do
+    before { verify(name: 'Priya', email: 'priya@example.com') }
+
+    it 'stops counting the mark of a value it changes and keeps the others' do
+      contact.update!(email: 'someone.else@example.com')
+
+      expect(verified_attribute_names).to eq(['name'])
+    end
+
+    it 'stops counting the mark when the write skips callbacks' do
+      contact.update_columns(email: 'someone.else@example.com') # rubocop:disable Rails/SkipsModelValidations
+
+      expect(verified_attribute_names).to eq(['name'])
+    end
+
+    it 'keeps the mark when the value stays the same' do
+      contact.update!(email: 'priya@example.com', name: 'Priya')
+
+      expect(verified_attribute_names).to eq(%w[name email])
+    end
+
+    it 'keeps the mark when an email differs only in case' do
+      contact.update!(email: 'PRIYA@example.com')
+
+      expect(contact.reload.email).to eq('priya@example.com')
+      expect(verified_attribute_names).to eq(%w[name email])
+    end
+
+    it 'keeps the marks when another attribute changes' do
+      contact.update!(custom_attributes: { plan: 'pro' })
+
+      expect(verified_attribute_names).to eq(%w[name email])
+    end
+  end
+end

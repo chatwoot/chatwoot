@@ -851,8 +851,6 @@
         "PUBLISHED_BY": "Published by {name}",
         "VERSION_META": "{name} · {title}",
         "SAVED_BEFORE_HISTORY": "Saved before version history",
-        "SAME_AS_LIVE": "This version matches the live article.",
-        "DIFF_HINT": "Red: live article · Green: this version",
         "RESTORE": "Restore this version",
         "RESTORE_HINT": "Opens as a draft. Nothing goes live until you publish.",
         "REPLACES_DRAFT": "Replaces your unpublished changes. Nothing goes live until you publish.",

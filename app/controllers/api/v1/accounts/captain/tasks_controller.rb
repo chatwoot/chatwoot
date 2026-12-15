@@ -24,10 +24,13 @@ class Api::V1::Accounts::Captain::TasksController < Api::V1::Accounts::BaseContr
   end
 
   def reply_suggestion
+    return enqueue_reply_suggestion if async_reply_suggestion?
+
     result = Captain::ReplySuggestionService.new(
       account: Current.account,
       conversation_display_id: params[:conversation_display_id],
-      user: Current.user
+      user: Current.user,
+      agent_reply: false
     ).perform
 
     render_result(result)
@@ -50,8 +53,24 @@ class Api::V1::Accounts::Captain::TasksController < Api::V1::Accounts::BaseContr
   def authorize_conversation
     return if params[:conversation_display_id].blank? && %w[rewrite follow_up].include?(action_name)
 
-    conversation = Current.account.conversations.find_by!(display_id: params[:conversation_display_id])
-    authorize conversation, :show?
+    @conversation = Current.account.conversations.find_by!(display_id: params[:conversation_display_id])
+    authorize @conversation, :show?
+  end
+
+  def async_reply_suggestion?
+    ActiveModel::Type::Boolean.new.cast(params[:async]) &&
+      Current.account.feature_enabled?(Captain::ReplySuggestionService::AGENT_REPLY_FEATURE)
+  end
+
+  def enqueue_reply_suggestion
+    request_id = SecureRandom.uuid
+    Captain::ReplySuggestionJob.perform_later(
+      account: Current.account,
+      user: Current.user,
+      conversation_display_id: @conversation.display_id,
+      request_id: request_id
+    )
+    render json: { request_id: request_id }, status: :accepted
   end
 
   def render_result(result)
@@ -60,8 +79,11 @@ class Api::V1::Accounts::Captain::TasksController < Api::V1::Accounts::BaseContr
     elsif result[:error]
       render json: { error: result[:error] }, status: :unprocessable_content
     else
-      response_data = { message: result[:message] }
+      message = result.key?(:no_reply_reason) ? result[:message].to_s : result[:message]
+      response_data = { message: message }
       response_data[:follow_up_context] = result[:follow_up_context] if result[:follow_up_context]
+      response_data[:no_reply_reason] = result[:no_reply_reason] if result.key?(:no_reply_reason)
+      response_data[:note_for_agent] = result[:note_for_agent] if result[:note_for_agent].present?
       render json: response_data
     end
   end
