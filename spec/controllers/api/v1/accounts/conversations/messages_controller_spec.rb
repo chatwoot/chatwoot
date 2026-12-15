@@ -240,7 +240,7 @@ RSpec.describe 'Conversation Messages API', type: :request do
                  as: :json
 
             expect(response).to have_http_status(:unprocessable_entity)
-            expect(response.parsed_body['error']).to eq('Message type is not supported')
+            expect(response.parsed_body['error']).to eq("Invalid message_type \"#{message_type}\". Use one of: outgoing, incoming.")
             expect(conversation.messages.count).to eq(0)
           end
         end
