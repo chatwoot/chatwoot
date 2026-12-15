@@ -66,7 +66,7 @@ class YearInReviewBuilder
   def average_first_response_seconds
     account.reporting_events
            .where(name: 'first_response', user_id: user.id, created_at: year_range)
-           .average(:value)
+           .average(:value_in_business_hours)
            &.round
   end
 
