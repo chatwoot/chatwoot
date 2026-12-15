@@ -190,4 +190,52 @@ RSpec.describe Llm::ProviderCredentialValidator do
     expect(Rails.logger).to have_received(:warn).with(include('[FILTERED]'))
     expect(Rails.logger).not_to have_received(:warn).with(include('sk-secret-12345'))
   end
+
+  it 'ignores cleared saved feature models when probing changed credentials' do
+    create(:installation_config, name: 'CAPTAIN_FEATURE_MODELS', value: { 'assistant' => 'bedrock:eu.anthropic.claude-haiku-5-5' })
+    GlobalConfig.clear_cache
+
+    result = described_class.validate_changes(
+      submitted_settings: { 'bedrock_api_key' => 'ak', 'bedrock_secret_key' => 'sk', 'bedrock_region' => 'us-east-1' },
+      saved_settings: {},
+      feature_models: {}
+    )
+
+    expect(result).to be_valid
+    expect(mock_context).to have_received(:chat).with(model: 'global.anthropic.claude-haiku-5-5', provider: 'bedrock')
+  end
+
+  it 'warns without blocking on per-minute rate limits and Bedrock fallback ValidationException (400)' do
+    allow(mock_chat).to receive(:ask).and_raise(
+      ruby_llm_error(RubyLLM::RateLimitError, 'Quota exceeded for metric requests per minute', status: 429)
+    )
+    rate_limit_result = described_class.validate_changes(submitted_settings: { 'gemini_api_key' => 'gem-key' }, saved_settings: {})
+
+    allow(mock_chat).to receive(:ask).and_raise(
+      ruby_llm_error(RubyLLM::BadRequestError, 'ValidationException: Inference profile is not supported in this region', status: 400)
+    )
+    bedrock_result = described_class.validate_changes(
+      submitted_settings: { 'bedrock_api_key' => 'ak', 'bedrock_secret_key' => 'sk', 'bedrock_region' => 'ap-south-1' },
+      saved_settings: {}
+    )
+
+    expect(rate_limit_result).to be_valid
+    expect(rate_limit_result.warnings).to eq(['Google Gemini rate-limited the verification request.'])
+    expect(bedrock_result).to be_valid
+    expect(bedrock_result.warnings.first).to include('Amazon Bedrock', 'default test model could not be verified')
+  end
+
+  it 'warns without probing remaining providers once the total validation timeout budget is exhausted' do
+    start = Time.current
+    allow(Time).to receive(:current).and_return(start, start + 1, start + 13)
+
+    result = described_class.validate_changes(
+      submitted_settings: { 'openai_api_key' => 'oa-key', 'anthropic_api_key' => 'ant-key' },
+      saved_settings: {}
+    )
+
+    expect(result).to be_valid
+    expect(mock_context).to have_received(:chat).once
+    expect(result.warnings).to eq(['Anthropic could not be reached to verify credentials.'])
+  end
 end
