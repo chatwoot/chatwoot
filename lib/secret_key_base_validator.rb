@@ -9,8 +9,9 @@ module SecretKeyBaseValidator
   ].freeze
 
   WARNING = 'SECRET_KEY_BASE is set to a placeholder value from the Chatwoot setup files, ' \
-            'so anyone who knows it can forge sessions. Generate a new value with `bundle exec rails secret`, ' \
-            'set it as SECRET_KEY_BASE and restart Chatwoot. Changing it signs out all existing sessions.'.freeze
+            'so anyone who knows it can forge sessions and signed tokens. Generate a new value with ' \
+            '`bundle exec rails secret`, set it as SECRET_KEY_BASE and restart Chatwoot. Changing it invalidates ' \
+            'everything signed with the old value, such as super admin sessions, widget sessions and saved signed links.'.freeze
 
   def self.placeholder?(secret_key_base)
     PLACEHOLDERS.include?(secret_key_base.to_s.strip.delete(%q('")))
