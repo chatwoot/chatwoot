@@ -173,6 +173,17 @@ describe ContactMergeAction do
           expect(base_session.reload.hmac_verified).to be(true)
         end
 
+        it 'does not bring back a mark whose identifier was removed' do
+          verify(base_contact, identifier: 'customer-1')
+          base_contact.update!(identifier: nil)
+          mergee_contact.update!(identifier: 'customer-1')
+
+          contact_merge
+
+          expect(base_contact.reload.identifier).to eq('customer-1')
+          expect(base_contact.identity_verified?).to be(false)
+        end
+
         it 'keeps every session verified when neither contact is token identified' do
           contact_merge
 

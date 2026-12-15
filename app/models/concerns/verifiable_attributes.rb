@@ -34,6 +34,12 @@ module VerifiableAttributes
     sessions.update_all(hmac_verified: false) # rubocop:disable Rails/SkipsModelValidations
   end
 
+  # A mark whose value changed stays stored. A merge can bring that value back from the other contact,
+  # and the mark would then count for a value no source vouched for on that contact.
+  def drop_stale_marks
+    self.verified_attributes = verified_attributes.select { |attribute, _mark| attribute_verified?(attribute) }
+  end
+
   # Writes the values a trusted source vouches for and marks each one.
   def assign_verified_attributes(attributes, source:)
     raise ArgumentError, "Unknown verification source: #{source}" unless VERIFICATION_SOURCES.include?(source)

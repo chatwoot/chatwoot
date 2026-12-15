@@ -75,6 +75,7 @@ class ContactMergeAction
 
     @mergee_contact.reload.destroy!
     Rails.configuration.dispatcher.dispatch(CONTACT_MERGED, Time.zone.now, contact: @base_contact)
+    @base_contact.drop_stale_marks
     @base_contact.assign_attributes(merged_attributes)
     verified_mergee_values.each do |source, values|
       @base_contact.assign_verified_attributes(values, source: source)
