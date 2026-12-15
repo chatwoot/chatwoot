@@ -438,7 +438,7 @@
   },
   "DATA_IMPORTS": {
     "HEADER": "Podaci",
-    "DESCRIPTION": "Import customer data and manage exports of your contacts and conversations.",
+    "DESCRIPTION": "Uvezite podatke o korisnicima i upravljajte izvozom kontakata i razgovora.",
     "LOADING": "Dohvaćanje uvoza i izvoza",
     "DEFAULT_IMPORT_NAME": "Uvoz iz Intercoma",
     "DEFAULT_IMPORT_NAMES": {
@@ -584,7 +584,7 @@
   },
   "DATA_EXPORTS": {
     "INITIATOR": "Pokrenuo/la {name} dana {date}",
-    "TITLE": "Data export",
+    "TITLE": "Izvoz podataka",
     "NEW": "Izvezi kontakte",
     "START": "Pokreni izvoz",
     "EMPTY": "Još nema izvoza",
@@ -593,8 +593,8 @@
     "SCOPE": "Kontakti za izvoz: {scope}",
     "DESCRIPTION": "Izvezite odabrane kontakte u CSV. Podaci se preuzimaju u trenutku pokretanja izvoza.",
     "DOWNLOAD": "Preuzmi datoteku",
-    "STALLED": "This export has stopped reporting progress. Retry to restart it.",
-    "EXPIRED": "This file has expired. Start a new export to download fresh data.",
+    "STALLED": "Ovaj izvoz više ne javlja napredak. Odaberite ponovni pokušaj za ponovno pokretanje izvoza.",
+    "EXPIRED": "Ova je datoteka istekla. Pokrenite novi izvoz kako biste preuzeli ažurne podatke.",
     "RETENTION": "Izvezene datoteke dostupne su 30 dana nakon završetka.",
     "ERROR": "Učitavanje ili pokretanje izvoza nije uspjelo. Pokušajte ponovno.",
     "LOAD_ERROR": "Učitavanje izvoza nije uspjelo. Pokušajte ponovno.",
@@ -605,13 +605,13 @@
     "LOAD_OLDER_ERROR": "Učitavanje starijih izvoza nije uspjelo. Pokušajte ponovno.",
     "DOWNLOAD_ERROR": "Ova datoteka više nije dostupna. Osvježite stranicu za prikaz trenutačnog statusa.",
     "DRAFT_UNAVAILABLE": "Odabir za izvoz nije dostupan ili je istekao. Vratite se u Kontakte i ponovno odaberite Izvoz. Izvoz nije pokrenut.",
-    "EMPTY_DESCRIPTION": "Your exports will appear here when you request one.",
+    "EMPTY_DESCRIPTION": "Vaši izvozi pojavit će se ovdje nakon što zatražite izvoz.",
     "NOTIFICATION": "Poslat ćemo vam e-poruku kada CSV bude spreman. Ovdje možete pratiti napredak i preuzeti ga.",
     "FILE_FORMAT": "CSV datoteka (.csv)",
     "SELECTION": "Selection",
     "PROGRESS": "Napredak izvoza",
     "FILE_READY": "Vaš izvoz je spreman",
-    "IN_PROGRESS": "Preparing your export. We’ll email you when the file is ready.",
+    "IN_PROGRESS": "Pripremamo vaš izvoz. Poslat ćemo vam e-poruku kada datoteka bude spremna.",
     "TABLE": {
       "EXPORTED": "Izvezeno",
       "COUNT": "Prikazan {count} izvoz | Prikazano {count} izvoza"
