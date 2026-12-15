@@ -54,7 +54,9 @@ export const REFERRAL_SOURCE_OPTIONS = [
   { value: 'friend', label: 'Friend/Colleague' },
   { value: 'blog', label: 'Blog/Article' },
   { value: 'github', label: 'GitHub' },
-  { value: 'ai_assistant', label: 'AI assistant' },
+  { value: 'chatgpt', label: 'ChatGPT' },
+  { value: 'claude', label: 'Claude' },
+  { value: 'ai_assistant', label: 'Other AI assistant' },
   { value: 'other', label: 'Other' },
 ];
 

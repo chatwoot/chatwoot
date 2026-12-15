@@ -31,10 +31,9 @@
     "SUCCESS": "Details saved successfully",
     "ERROR": "Could not save details. Please try again.",
     "REFERRAL_SOURCE": {
-      "AI_ASSISTANT": "AI assistant",
-      "AI_ASSISTANT_DESCRIPTION": "AI assistant (ChatGPT, Claude, etc.)",
       "OTHER_LABEL": "Other source (optional)",
-      "OTHER_PLACEHOLDER": "e.g. a community, event, or website"
+      "OTHER_PLACEHOLDER": "e.g. a community, event, or website",
+      "OTHER_AI_ASSISTANT": "Other AI assistant"
     }
   },
   "ONBOARDING_INBOX_SETUP": {

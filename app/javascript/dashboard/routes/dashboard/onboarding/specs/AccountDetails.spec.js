@@ -33,7 +33,12 @@ vi.mock('dashboard/composables/useAccount', () => ({
   }),
 }));
 vi.mock('dashboard/composables/useConfig', () => ({
-  useConfig: () => ({ enabledLanguages: [] }),
+  useConfig: () => ({
+    enabledLanguages: [
+      { iso_639_1_code: 'en', name: 'English' },
+      { iso_639_1_code: 'fr', name: 'French' },
+    ],
+  }),
 }));
 vi.mock('../account-details/useAccountEnrichment', () => ({
   useAccountEnrichment: fields => {
@@ -57,14 +62,6 @@ const mountForm = () =>
         OnboardingSection: {
           template: '<div><slot /><slot name="bare" /></div>',
         },
-        FilterSelect: {
-          props: ['modelValue', 'options'],
-          emits: ['update:modelValue'],
-          template: `<select :value="modelValue" data-testid="source" @change="$emit('update:modelValue', $event.target.value)">
-          <option value="" />
-          <option v-for="option in options" :key="option.value" :value="option.value">{{ option.label }}</option>
-        </select>`,
-        },
       },
     },
   });
@@ -80,10 +77,39 @@ describe('Account details referral source', () => {
     mocks.details = '';
   });
 
+  it('submits values selected through every native onboarding control', async () => {
+    const wrapper = mountForm();
+    const choose = (field, value) =>
+      wrapper
+        .get(`select[aria-label="ONBOARDING_NEXT.FIELDS.${field}"]`)
+        .setValue(value);
+    await choose('YOUR_ROLE', 'founder');
+    await choose('LANGUAGE', 'fr');
+    await choose('TIMEZONE', 'America/New_York');
+    await choose('INDUSTRY', 'Technology');
+    await choose('COMPANY_SIZE', '11-50');
+    await choose('REFERRAL_SOURCE', 'chatgpt');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+
+    expect(mocks.finishOnboarding).toHaveBeenCalledWith(
+      expect.objectContaining({
+        user_role: 'founder',
+        locale: 'fr',
+        timezone: 'America/New_York',
+        industry: 'Technology',
+        company_size: '11-50',
+        referral_source: 'chatgpt',
+      })
+    );
+  });
+
   it('reveals an optional field for Other and saves trimmed text', async () => {
     const wrapper = mountForm();
     expect(detailInput(wrapper).exists()).toBe(false);
-    await wrapper.get('[data-testid="source"]').setValue('other');
+    await wrapper
+      .get('select[aria-label="ONBOARDING_NEXT.FIELDS.REFERRAL_SOURCE"]')
+      .setValue('other');
     expect(detailInput(wrapper).attributes('required')).toBeUndefined();
     await detailInput(wrapper).setValue('  A community meetup  ');
     await wrapper.get('form').trigger('submit');
@@ -112,20 +138,25 @@ describe('Account details referral source', () => {
     );
   });
 
-  it('does not submit hidden Other details after selecting AI assistant', async () => {
-    mocks.source = 'other';
-    mocks.details = 'A previous answer';
-    const wrapper = mountForm();
-    await wrapper.get('[data-testid="source"]').setValue('ai_assistant');
-    expect(detailInput(wrapper).exists()).toBe(false);
-    await wrapper.get('form').trigger('submit');
-    await flushPromises();
+  it.each(['chatgpt', 'claude', 'ai_assistant'])(
+    'saves %s separately and does not submit hidden Other details',
+    async source => {
+      mocks.source = 'other';
+      mocks.details = 'A previous answer';
+      const wrapper = mountForm();
+      await wrapper
+        .get('select[aria-label="ONBOARDING_NEXT.FIELDS.REFERRAL_SOURCE"]')
+        .setValue(source);
+      expect(detailInput(wrapper).exists()).toBe(false);
+      await wrapper.get('form').trigger('submit');
+      await flushPromises();
 
-    expect(mocks.finishOnboarding).toHaveBeenCalledWith(
-      expect.objectContaining({
-        referral_source: 'ai_assistant',
-        referral_source_details: null,
-      })
-    );
-  });
+      expect(mocks.finishOnboarding).toHaveBeenCalledWith(
+        expect.objectContaining({
+          referral_source: source,
+          referral_source_details: null,
+        })
+      );
+    }
+  );
 });
