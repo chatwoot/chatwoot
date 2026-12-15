@@ -70,7 +70,7 @@
     },
     "FILES": {
       "LABEL": "附件",
-      "ADD": "",
+      "ADD": "添加文件",
       "REMOVE": "Remove file",
       "UPLOADING": "上传中...",
       "UPLOAD_ERROR": "Could not upload {fileName}. Please try again.",
