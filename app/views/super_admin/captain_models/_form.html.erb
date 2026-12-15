@@ -1,0 +1,100 @@
+<%
+  feature_models = InstallationConfig.find_by(name: "CAPTAIN_FEATURE_MODELS")&.value.to_h
+  reasoning_efforts = InstallationConfig.find_by(name: "CAPTAIN_FEATURE_REASONING_EFFORTS")&.value.to_h
+  provider_settings = Llm::Config.saved_settings
+  saved_providers = Llm::Config.saved_providers
+  fixed_features = Llm::Models.model_feature_keys - Llm::Models.configurable_features_by_surface.values.flatten
+%>
+<%= form_with url: super_admin_captain_models_path, method: :patch, class: "space-y-6" do |form| %>
+  <section class="rounded-xl border border-n-weak bg-n-solid-1 divide-y divide-n-weak" id="captain-providers">
+    <div class="px-5 py-4">
+      <h2 class="text-heading-3 text-n-slate-12"><%= t("super_admin.captain_models.providers.title") %></h2>
+      <p class="mt-0.5 max-w-2xl text-label-small text-n-slate-11"><%= t("super_admin.captain_models.providers.description") %></p>
+    </div>
+    <% Llm::Models.providers.each do |provider, config| %>
+      <% settings = config.fetch("settings") %>
+      <% saved = saved_providers.include?(provider) %>
+      <details class="group px-5 py-3" <%= "open" if settings.any? { |name| provider_settings[name].present? } %>>
+        <summary class="flex min-h-9 cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
+          <span class="min-w-0 flex-1 text-label text-n-slate-12"><%= config["display_name"] %></span>
+          <%= render "badge", label: t("super_admin.captain_models.providers.#{saved ? 'saved' : 'not_saved'}"), tone: (saved ? :success : :neutral) %>
+          <span class="i-lucide-chevron-down size-4 text-n-slate-10 transition-transform duration-200 group-open:rotate-180"></span>
+        </summary>
+        <% settings.each do |name| %>
+          <% field_id = "provider_settings_#{name}" %>
+          <div class="grid gap-x-8 gap-y-1.5 py-2 sm:grid-cols-2">
+            <%= label_tag field_id, t("super_admin.captain_models.settings.#{name}", default: :"super_admin.captain_models.settings.api_key"), class: "text-label text-n-slate-12 sm:pt-1.5" %>
+            <% if name.end_with?("_key") %>
+              <div class="relative">
+                <%= password_field_tag "provider_settings[#{name}]", provider_settings[name], id: field_id, autocomplete: "off", class: ui(:input, "pe-10") %>
+                <%= render "icon_button",
+                           extra: "absolute end-1 top-1/2 -translate-y-1/2",
+                           aria: { label: t("super_admin.actions.toggle_secret") },
+                           data: { reveal: field_id } do %>
+                  <span class="i-lucide-eye size-4"></span>
+                  <span class="i-lucide-eye-off hidden size-4"></span>
+                <% end %>
+              </div>
+            <% else %>
+              <%= text_field_tag "provider_settings[#{name}]", provider_settings[name], id: field_id, class: ui(:input) %>
+            <% end %>
+          </div>
+        <% end %>
+      </details>
+    <% end %>
+  </section>
+
+  <section class="rounded-xl border border-n-weak bg-n-solid-1 divide-y divide-n-weak" id="captain-feature-models">
+    <div class="px-5 py-4">
+      <h2 class="text-heading-3 text-n-slate-12"><%= t("super_admin.captain_models.features.title") %></h2>
+      <p class="mt-0.5 max-w-2xl text-label-small text-n-slate-11"><%= t("super_admin.captain_models.features.description") %></p>
+    </div>
+    <%= render "captain_model_options", saved_providers: saved_providers %>
+    <div class="hidden gap-x-8 px-5 py-2 text-label-small text-n-slate-11 sm:grid sm:grid-cols-2" aria-hidden="true">
+      <div class="col-start-2 flex gap-2">
+        <span class="min-w-0 flex-1"><%= t("super_admin.captain_models.features.model") %></span>
+        <span class="w-40 shrink-0"><%= t("super_admin.captain_models.reasoning.title") %></span>
+      </div>
+    </div>
+    <% Llm::Models.configurable_features_by_surface.each do |surface, feature_keys| %>
+      <div class="px-5 py-4">
+        <h3 class="mb-2 text-xs font-medium uppercase tracking-wider text-n-slate-10"><%= t("super_admin.captain_models.surfaces.#{surface}") %></h3>
+        <% feature_keys.each do |feature_key| %>
+          <div class="grid gap-x-8 gap-y-1.5 py-2 sm:grid-cols-2">
+            <label for="feature_models_<%= feature_key %>" class="text-label text-n-slate-12 sm:pt-1.5">
+              <%= captain_feature_name(feature_key) %>
+              <span class="block font-mono text-xs text-n-slate-10"><%= feature_key %></span>
+            </label>
+            <div class="min-w-0">
+              <div class="flex items-start gap-2">
+                <div class="min-w-0 flex-1">
+                  <%= render "captain_model_input", name: "feature_models[#{feature_key}]", value: feature_models[feature_key],
+                                                    feature_key: feature_key, saved_providers: saved_providers,
+                                                    placeholder: captain_built_in_default_label(feature_key) %>
+                </div>
+                <%# The width sits on a wrapper: the select's own w-full would compete with it. %>
+                <div class="w-40 shrink-0">
+                  <%= select_tag "reasoning_efforts[#{feature_key}]",
+                                 options_for_select(captain_reasoning_effort_options(captain_built_in_effort_label(feature_key)), reasoning_efforts[feature_key]),
+                                 id: "reasoning_efforts_#{feature_key}", class: ui(:select),
+                                 aria: { label: t("super_admin.captain_models.reasoning.label", feature: captain_feature_name(feature_key)) } %>
+                </div>
+              </div>
+              <% if (model = captain_model_without_saved_effort(feature_key, reasoning_efforts[feature_key])) %>
+                <p class="mt-1 text-label-small text-n-ruby-11">
+                  <%= t("super_admin.captain_models.reasoning.not_sent", model: Llm::Models.display_name_for(model)) %>
+                </p>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+    <p class="px-5 py-3 text-label-small text-n-slate-11">
+      <%= t("super_admin.captain_models.features.fixed", features: fixed_features.map { |feature_key| captain_feature_name(feature_key) }.to_sentence) %>
+    </p>
+    <div class="sticky bottom-0 z-10 flex items-center gap-2 rounded-b-xl bg-n-solid-1 px-5 py-3" data-form-actions>
+      <%= render "button", label: t("super_admin.captain_models.save"), submit: form %>
+    </div>
+  </section>
+<% end %>

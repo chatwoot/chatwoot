@@ -52,6 +52,12 @@ module Llm::Models
       model_config(model_name)&.dig('display_name') || Llm::Registry.find(model_name)&.name || model_name
     end
 
+    def configurable_features_by_surface
+      configurable = features.reject { |_key, config| config['openai_only'] }
+      by_surface = configurable.keys.group_by { |key| internal_feature?(key) ? 'internal' : configurable[key].fetch('surface') }
+      by_surface.slice(*CONFIG.fetch('surfaces'))
+    end
+
     def response_schema(model_name, schema)
       anthropic_schema?(model_name) ? Llm::AnthropicSchema.from(schema) : schema
     end

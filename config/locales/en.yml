@@ -910,17 +910,61 @@ en:
       more: 'More'
       copy: 'Copy'
       toggle_secret: 'Show or hide'
+    captain_models:
+      save: 'Save providers and models'
+      saved: 'Captain models updated successfully'
+      provider_not_saved: '%{provider} has no saved credentials, so this feature will fail until they are added.'
+      model_unavailable: 'This model is no longer available, so the default is used. Pick another model or clear the field.'
+      providers:
+        title: 'LLM providers'
+        description: 'Credentials for the providers Captain can use. A saved change applies from the next request, without a restart.'
+        saved: 'Credentials saved'
+        not_saved: 'Not set up'
+      features:
+        title: 'Feature models'
+        description: 'The model and reasoning effort each Captain feature uses on this installation. Search the models of every provider with saved credentials. Leave a field blank to keep the built-in default. An account override takes precedence.'
+        model: 'Model'
+        fixed: 'Always on OpenAI: %{features}.'
+      picker:
+        label: 'Models'
+        empty: 'No model matches. A provider''s models are listed once its credentials are saved.'
+      reasoning:
+        title: 'Reasoning effort'
+        label: 'Reasoning effort for %{feature}'
+        default: 'Default'
+        default_effort: 'Default: %{effort}'
+        not_sent: 'This effort is not sent to %{model}, which runs at its own default.'
+        efforts:
+          none: 'Off'
+          low: 'Low'
+          medium: 'Medium'
+          high: 'High'
+      surfaces:
+        assistant: 'Assistant'
+        copilot: 'Copilot and inbox'
+        knowledge: 'Knowledge'
+        help_center: 'Help center'
+        shared: 'Shared across surfaces'
+        internal: 'Internal'
+      settings:
+        api_key: 'API key'
+        openai_endpoint: 'API endpoint (optional)'
+        bedrock_api_key: 'Access key ID'
+        bedrock_secret_key: 'Secret access key'
+        bedrock_region: 'Region'
     captain_model_overrides:
       form:
-        helper_text: 'Leave a model blank to use the default routing for that AI feature.'
+        helper_text: 'Leave a field on its default to use the installation''s model and reasoning effort for that AI feature. Search the models of every provider with saved credentials.'
         customer_features: 'Customer features'
         internal_features: 'Internal features'
         use_default: 'Use default: %{model} (%{model_id})'
-        use_installation_model: 'Use installation model: %{model} (%{model_id})'
+        default_model: 'Use default'
+        default_reasoning_effort: 'Reasoning effort: default'
       show:
         summary: 'View model routing'
         provider: 'Provider'
         model: 'Model'
+        reasoning_effort: 'Reasoning effort: %{effort}'
       sources:
         account_override: 'Account override'
         installation_default: 'Installation default'
@@ -942,6 +986,8 @@ en:
         language_detection: 'Language detection'
         audio_transcription: 'Audio transcription'
         help_center_search: 'Help center search'
+        pdf_faq_generation: 'PDF FAQ generation'
+        call_announcement: 'Call announcement'
     collection:
       actions: 'Actions'
       empty: 'No %{resource} found.'

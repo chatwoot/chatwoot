@@ -1,5 +1,6 @@
 import { initializeCommandBar } from '../superadmin/commandBar';
 import { initializeInstagramLoginSettings } from '../superadmin/instagramLoginSettings';
+import { initializeModelPicker } from '../superadmin/modelPicker';
 
 // This module is deferred, so the document is already parsed when it runs.
 initializeInstagramLoginSettings();
@@ -450,3 +451,4 @@ initializeToasts();
 clearSuppressionParam();
 initializePageProgress();
 initializeCommandBar();
+initializeModelPicker();

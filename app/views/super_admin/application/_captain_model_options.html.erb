@@ -1,0 +1,21 @@
+<%# locals: (saved_providers:) -%>
+<%# One list for every model field on the page. superadmin/modelPicker.js moves it under the field in use and filters it. %>
+<div id="captain-model-options" role="listbox" hidden data-model-options aria-label="<%= t("super_admin.captain_models.picker.label") %>"
+     class="absolute inset-x-0 top-full z-30 mt-1 max-h-72 min-w-80 overflow-y-auto rounded-xl border border-n-weak bg-n-solid-1 p-1 shadow-lg">
+  <% captain_model_option_groups(saved_providers).each do |provider_name, options| %>
+    <div role="group" aria-label="<%= provider_name %>" data-model-group="<%= provider_name %>">
+      <p class="px-2.5 pb-1 pt-2 text-xs font-medium uppercase tracking-wider text-n-slate-10" aria-hidden="true"><%= provider_name %></p>
+      <% options.each do |model, name| %>
+        <div role="option" aria-selected="false" data-model-option="<%= model %>" class="group">
+          <div class="cursor-pointer rounded-lg px-2.5 py-1.5 group-aria-selected:bg-n-alpha-2">
+            <div class="truncate text-body-main text-n-slate-12"><%= name %></div>
+            <div class="truncate font-mono text-xs text-n-slate-10"><%= model %></div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+  <p class="px-2.5 py-4 text-center text-label-small text-n-slate-11 [#captain-model-options:has([data-model-option]:not([hidden]))_&]:hidden">
+    <%= t("super_admin.captain_models.picker.empty") %>
+  </p>
+</div>

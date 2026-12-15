@@ -1,5 +1,8 @@
 <%= render "field", f: f, field: field, wide: true do %>
   <p class="mb-3 text-label-small text-n-slate-11"><%= t('super_admin.captain_model_overrides.form.helper_text') %></p>
+  <% saved_providers = Llm::Config.saved_providers %>
+  <% reasoning_effort_options = captain_reasoning_effort_options(t('super_admin.captain_model_overrides.form.default_reasoning_effort')) %>
+  <%= render "captain_model_options", saved_providers: saved_providers %>
   <% {
        t('super_admin.captain_model_overrides.form.customer_features') => field.feature_rows,
        t('super_admin.captain_model_overrides.form.internal_features') => field.internal_feature_rows
@@ -13,14 +16,15 @@
               <div class="text-label-small text-n-slate-12"><%= feature[:name] %></div>
               <div class="text-label-small text-n-slate-10"><%= feature[:key] %></div>
             </div>
-            <%= select_tag(
-                  "account[captain_models][#{feature[:key]}]",
-                  options_for_select(
-                    [[feature[:default_option_label], '']] + feature[:options],
-                    feature[:selected_override]
-                  ),
-                  class: ui(:select)
-                ) %>
+            <%= render "captain_model_input", name: "account[captain_models][#{feature[:key]}]", value: feature[:selected_override],
+                                              feature_key: feature[:key], saved_providers: saved_providers,
+                                              placeholder: t('super_admin.captain_model_overrides.form.default_model') %>
+            <% if feature[:reasoning_effort_configurable] %>
+              <%= select_tag "account[captain_reasoning_efforts][#{feature[:key]}]",
+                             options_for_select(reasoning_effort_options, feature[:selected_reasoning_effort]),
+                             id: "account_captain_reasoning_efforts_#{feature[:key]}", class: ui(:select, "mt-1.5"),
+                             aria: { label: t("super_admin.captain_models.reasoning.label", feature: feature[:name]) } %>
+            <% end %>
           </div>
         <% end %>
       </div>

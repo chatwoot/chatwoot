@@ -30,6 +30,14 @@
               <div class="min-w-0 text-body-main text-n-slate-12">
                 <%= feature[:model] %>
                 <span class="text-n-slate-10">(<%= feature[:model_id] %>)</span>
+                <% if feature[:reasoning_effort] %>
+                  <span class="block text-label-small text-n-slate-11">
+                    <%= t('super_admin.captain_model_overrides.show.reasoning_effort', effort: captain_reasoning_effort_name(feature[:reasoning_effort])) %>
+                    <% if feature[:reasoning_effort] == feature[:selected_reasoning_effort] %>
+                      <span class="text-n-teal-11">· <%= t('super_admin.captain_model_overrides.sources.account_override') %></span>
+                    <% end %>
+                  </span>
+                <% end %>
               </div>
               <div class="sm:text-end">
                 <%= render "badge", label: feature[:source_label], tone: (feature[:source] == :account_override ? :success : :neutral) %>

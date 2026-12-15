@@ -17,20 +17,19 @@ RSpec.describe 'Enterprise Super Admin Application Config API', type: :request d
   end
 
   %w[enterprise community].each do |plan|
-    it "exposes and saves the shared OpenRouter settings on the #{plan} config path" do
+    it "exposes and saves the OpenRouter decision endpoint on the #{plan} config path" do
       allow(ChatwootHub).to receive(:pricing_plan).and_return(plan)
       get '/super_admin/app_config?config=captain'
 
       expect(response).to have_http_status(:success)
-      expect(response.body).to include('OpenRouter API Key', 'OpenRouter Decision Model Endpoint')
+      expect(response.body).to include('provider_settings[openrouter_api_key]', 'OpenRouter Decision Model Endpoint')
 
       post '/super_admin/app_config?config=captain', params: {
-        app_config: { CAPTAIN_OPENROUTER_API_KEY: 'openrouter-test-key',
-                      CAPTAIN_OPENROUTER_DECISION_MODEL_ENDPOINT: 'https://openrouter.ai/api' }
+        app_config: { CAPTAIN_OPENROUTER_DECISION_MODEL_ENDPOINT: 'https://openrouter.ai/api' }
       }
 
       expect(response).to redirect_to(super_admin_app_config_path(config: 'captain'))
-      expect(GlobalConfig.get_value('CAPTAIN_OPENROUTER_API_KEY')).to eq('openrouter-test-key')
+      expect(flash[:notice]).to be_present
       expect(GlobalConfig.get_value('CAPTAIN_OPENROUTER_DECISION_MODEL_ENDPOINT')).to eq('https://openrouter.ai/api')
     end
   end

@@ -2,6 +2,9 @@
 # endpoint. Llm::Config::OWN_CONFIGS lists the ones with an installation config of their own; the rest are saved in
 # CAPTAIN_LLM_PROVIDER_SETTINGS. Any registry model from these providers that takes images, calls tools, and returns
 # structured output can be set as a feature default.
+# A feature's surface is the heading it sits under on the Super Admin Captain page. Internal features sit under "internal".
+surfaces: [assistant, copilot, knowledge, help_center, shared, internal]
+
 providers:
   openai:
     display_name: 'OpenAI'
@@ -82,6 +85,7 @@ features:
     default: gpt-6-luna
     internal: true
   editor:
+    surface: shared
     models:
       [
         gpt-6-luna,
@@ -92,6 +96,7 @@ features:
       ]
     default: gpt-6-luna
   assistant:
+    surface: assistant
     reasoning_effort: none
     models:
       [
@@ -105,6 +110,7 @@ features:
   # Copilot. Reasoning stays off: at medium the model asked agents
   # for a scope instead of reviewing, and reviews ran two to three times slower with no gain in the eval.
   copilot_workflows:
+    surface: copilot
     reasoning_effort: none
     models:
       [
@@ -121,6 +127,7 @@ features:
     default: gpt-6-sol
     internal: true
   document_faq_generation:
+    surface: knowledge
     reasoning_effort: medium
     models:
       [
@@ -132,6 +139,7 @@ features:
       ]
     default: gpt-6-luna
   conversation_faq_generation:
+    surface: knowledge
     models:
       [
         gpt-6-luna,
@@ -142,6 +150,7 @@ features:
       ]
     default: gpt-5.2
   conversation_faq_matching:
+    surface: knowledge
     models:
       [
         gpt-6-luna,
@@ -156,6 +165,7 @@ features:
     models: [gpt-6-luna, gpt-6.1-terra, gpt-6-sol, gpt-5.1, gpt-5.2]
     default: gpt-6-luna
   help_center_article_generation:
+    surface: help_center
     models:
       [
         gpt-6-luna,
@@ -167,19 +177,24 @@ features:
     default: gpt-5.2
   # Translates a help center article. On GPT-6 Luna because a translation needs less than writing the article does.
   help_center_article_translation:
+    surface: help_center
     models: [gpt-6-luna, gpt-6.1-terra, gpt-6-sol, gpt-5.1, gpt-5.2]
     default: gpt-6-luna
   onboarding_content_generation:
+    surface: shared
     models:
       [gpt-6-luna, gpt-6.1-terra, gpt-6-sol, gpt-5.1, gpt-5.2]
     default: gpt-6-luna
   help_center_query_translation:
+    surface: help_center
     models: [gpt-6-luna]
     default: gpt-6-luna
   message_translation:
+    surface: copilot
     models: [gpt-6-luna, gpt-6.1-terra, gpt-6-sol, gpt-6.1-sol, gpt-5.2]
     default: gpt-6-luna
   language_detection:
+    surface: copilot
     models: [gpt-6-luna]
     default: gpt-6-luna
   audio_transcription:

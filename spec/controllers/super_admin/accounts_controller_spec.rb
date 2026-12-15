@@ -45,6 +45,21 @@ RSpec.describe 'Super Admin accounts API', type: :request do
         expect(completion_card.text.squish).to include('Inactive conversation completion evaluator', 'GPT-5.2', 'Account override')
         expect(response.body).to include('Editor', 'OpenAI', 'openai', 'gpt-5.1', 'Help center query translation', 'Default')
       end
+
+      it 'shows the reasoning effort each feature runs at', if: ChatwootApp.enterprise? do
+        account.update!(captain_reasoning_efforts: { 'editor' => 'low' })
+        sign_in(super_admin, scope: :super_admin)
+
+        get "/super_admin/accounts/#{account.id}"
+        cards = Nokogiri::HTML(response.body).at_css('#captain_models').parent.at_css('details').css('.rounded-md')
+        effort_of = lambda do |feature_key|
+          cards.find { |card| card.text.include?(feature_key) }.text.squish[/Reasoning effort: \w+( · Account override)?/]
+        end
+
+        expect(effort_of.call('editor')).to eq('Reasoning effort: Low · Account override')
+        expect(effort_of.call('copilot_workflows')).to eq('Reasoning effort: Off')
+        expect(effort_of.call('conversation_faq_generation')).to be_nil
+      end
     end
   end
 
@@ -57,23 +72,45 @@ RSpec.describe 'Super Admin accounts API', type: :request do
         get "/super_admin/accounts/#{account.id}/edit"
 
         expect(response).to have_http_status(:success)
-        Llm::Models.feature_keys.each do |feature_key|
-          expect(response.body).to include("account[captain_models][#{feature_key}]")
-        end
-        Llm::Models.internal_feature_keys.each do |feature_key|
+        (Llm::Models.feature_keys + Llm::Models.internal_feature_keys).each do |feature_key|
           expect(response.body).to include("account[captain_models][#{feature_key}]")
         end
 
         document = Nokogiri::HTML(response.body)
-        editor_select = document.at_css('select[name="account[captain_models][editor]"]')
-        completion_select = document.at_css('select[name="account[captain_models][conversation_completion]"]')
-        default_model_id = Llm::Models.default_model_for('editor')
-        default_model = Llm::Models.model_config(default_model_id)['display_name']
+        editor_input = document.at_css('input[name="account[captain_models][editor]"]')
+        completion_input = document.at_css('input[name="account[captain_models][conversation_completion]"]')
 
         expect(response.body).to include('Customer features', 'Internal features')
-        expect(editor_select.at_css('option[value=""]').text.squish).to eq("Use default: #{default_model} (#{default_model_id})")
-        expect(completion_select.at_css('option[value=""]').text.squish).to eq('Use default: GPT-6 Luna (gpt-6-luna)')
-        expect(completion_select.css('option').pluck('value')).to eq([''] + Llm::Models.models_for('conversation_completion'))
+        expect(editor_input.to_h).to include('value' => 'gpt-5.1', 'aria-controls' => 'captain-model-options')
+        expect(completion_input['placeholder']).to eq('Use default')
+        expect(document.css('#captain-model-options [data-model-option]').pluck('data-model-option'))
+          .to include(*Llm::Models.models_for('conversation_completion'))
+      end
+
+      it 'renders a reasoning effort selector for each feature that can leave OpenAI', if: ChatwootApp.enterprise? do
+        sign_in(super_admin, scope: :super_admin)
+
+        get "/super_admin/accounts/#{account.id}/edit"
+        document = Nokogiri::HTML(response.body)
+        editor_select = document.at_css('select[name="account[captain_reasoning_efforts][editor]"]')
+
+        expect(editor_select.css('option').map(&:text)).to eq(['Reasoning effort: default', 'Off', 'Low', 'Medium', 'High'])
+        expect(editor_select.at_css('option[selected]')).to be_nil
+        expect(document.at_css('select[name="account[captain_reasoning_efforts][audio_transcription]"]')).to be_nil
+      end
+
+      it 'flags a saved model the registry no longer lists', if: ChatwootApp.enterprise? do
+        account.update!(captain_models: { 'editor' => 'anthropic:claude-haiku-5-5' }, captain_reasoning_efforts: { 'editor' => 'low' })
+        allow(Llm::Registry).to receive(:find).and_call_original
+        allow(Llm::Registry).to receive(:find).with('anthropic:claude-haiku-5-5').and_return(nil)
+        sign_in(super_admin, scope: :super_admin)
+
+        get "/super_admin/accounts/#{account.id}/edit"
+        document = Nokogiri::HTML(response.body)
+        editor_card = document.at_css('input[name="account[captain_models][editor]"]').ancestors('.rounded-md').first
+
+        expect(editor_card.text).to include('This model is no longer available, so the default is used.')
+        expect(editor_card.at_css('select option[selected]')['value']).to eq('low')
       end
 
       it 'leaves Calls on mobile out of the feature list', if: ChatwootApp.enterprise? do
@@ -83,40 +120,6 @@ RSpec.describe 'Super Admin accounts API', type: :request do
 
         expect(response.body).to include('enabled_features[feature_channel_voice]')
         expect(response.body).not_to include('enabled_features[feature_mobile_voice_push]')
-      end
-
-      it 'shows the Captain V2 assistant default in the model selector', if: ChatwootApp.enterprise? do
-        account.enable_features!('captain_integration')
-        sign_in(super_admin, scope: :super_admin)
-
-        get "/super_admin/accounts/#{account.id}/edit"
-
-        document = Nokogiri::HTML(response.body)
-        assistant_select = document.at_css('select[name="account[captain_models][assistant]"]')
-        default_model_id = Llm::FeatureRouter::CAPTAIN_V2_ASSISTANT_MODEL
-        default_model = Llm::Models.model_config(default_model_id)['display_name']
-
-        expect(response).to have_http_status(:success)
-        expect(assistant_select.at_css('option[value=""]').text.squish).to eq("Use default: #{default_model} (#{default_model_id})")
-      end
-
-      it 'shows CAPTAIN_FEATURE_MODELS defaults and preserves registry overrides in selectors', if: ChatwootApp.enterprise? do
-        create(:installation_config, name: 'CAPTAIN_FEATURE_MODELS', value: { 'editor' => 'anthropic:claude-haiku-5-5' })
-        GlobalConfig.clear_cache
-        account.update!(captain_models: { 'assistant' => 'anthropic:claude-haiku-5-5' })
-        sign_in(super_admin, scope: :super_admin)
-
-        get "/super_admin/accounts/#{account.id}/edit"
-
-        document = Nokogiri::HTML(response.body)
-        editor_select = document.at_css('select[name="account[captain_models][editor]"]')
-        assistant_select = document.at_css('select[name="account[captain_models][assistant]"]')
-        haiku_name = Llm::Models.display_name_for('anthropic:claude-haiku-5-5')
-
-        expect(response).to have_http_status(:success)
-        expect(editor_select.at_css('option[value=""]').text.squish)
-          .to eq("Use installation model: #{haiku_name} (anthropic:claude-haiku-5-5)")
-        expect(assistant_select.at_css('option[selected="selected"]')['value']).to eq('anthropic:claude-haiku-5-5')
       end
     end
   end
@@ -140,7 +143,8 @@ RSpec.describe 'Super Admin accounts API', type: :request do
                     editor: '',
                     assistant: 'gpt-5.2',
                     conversation_completion: 'gpt-5.2'
-                  }
+                  },
+                  captain_reasoning_efforts: { editor: '', assistant: 'low' }
                 }
               }
 
@@ -149,6 +153,7 @@ RSpec.describe 'Super Admin accounts API', type: :request do
           'assistant' => 'gpt-5.2',
           'conversation_completion' => 'gpt-5.2'
         )
+        expect(account.captain_reasoning_efforts).to eq('assistant' => 'low')
         expect(account.keep_pending_on_bot_failure).to be true
       end
 
