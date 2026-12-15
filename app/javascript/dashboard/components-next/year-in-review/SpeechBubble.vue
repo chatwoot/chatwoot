@@ -4,7 +4,6 @@ defineProps({
     type: Object,
     required: true,
   },
-  // The summary bubble is wider, with a smaller year and the stat tiles.
   summary: {
     type: Boolean,
     default: false,
@@ -12,9 +11,6 @@ defineProps({
 });
 </script>
 
-<!-- Captain's speech bubble: the lead-in, the number, and its unit in the
-     slide's color. Its tail points left at Captain on wide screens and down
-     at Captain on narrow ones. -->
 <template>
   <div
     class="relative border-2 bg-n-solid-1 rounded-3xl shadow-lg transition-colors duration-500"
@@ -60,8 +56,6 @@ defineProps({
     </p>
     <slot />
 
-    <!-- The tails share the bubble's border: the fill covers the seam and the
-         stroke runs only along the two curves. -->
     <svg
       class="absolute hidden md:block overflow-visible end-full -me-0.5 bottom-11 w-8 h-9 fill-n-solid-1 rtl:-scale-x-100"
       :class="slide.theme.tail"

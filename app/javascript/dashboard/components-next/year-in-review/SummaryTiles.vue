@@ -1,11 +1,9 @@
 <script setup>
 const props = defineProps({
-  // Conversations, shown as one phrase across the top: { value, unit, detail, icon }.
   highlight: {
     type: Object,
     default: null,
   },
-  // The other stats: { key, value, label, icon, chip }.
   tiles: {
     type: Array,
     required: true,
@@ -14,7 +12,6 @@ const props = defineProps({
 const MOBILE_COLUMNS = 2;
 const DESKTOP_COLUMNS = 3;
 
-// The last tile stretches to fill its row, so the grid never ends with a gap.
 const lastTileSpan = index => {
   if (index !== props.tiles.length - 1) return '';
   const classes = [];
@@ -27,8 +24,6 @@ const lastTileSpan = index => {
 };
 </script>
 
-<!-- The year's stats inside the summary bubble: conversations across the top,
-     then a tile per stat with its slide's icon and color. -->
 <template>
   <ul
     class="grid grid-cols-2 gap-1.5 p-0 m-0 mt-3 list-none md:grid-cols-3 md:gap-1.5 md:mt-3.5"

@@ -19,7 +19,6 @@ const emit = defineEmits(['close']);
 
 const { t } = useI18n();
 
-// The card is drawn at 576 x 720 CSS pixels and exported at 1080 x 1350.
 const CARD_WIDTH = 576;
 const CARD_HEIGHT = 720;
 const IMAGE_PIXEL_RATIO = 1.875;
@@ -40,9 +39,6 @@ const toDataUrl = async url => {
   });
 };
 
-// html-to-image can't read the app's cross-origin stylesheets, so embed the
-// Inter variable font the card uses. Without it the type would render in a
-// fallback font with different widths.
 const buildFontEmbedCSS = async () => {
   const dataUrl = await toDataUrl(interVariable);
   return `@font-face { font-family: 'Inter'; font-weight: 100 900; src: url(${dataUrl}) format('woff2'); }`;
@@ -73,13 +69,11 @@ const shareImage = async () => {
       files: [file],
     });
   } catch {
-    // The user dismissed the share sheet; nothing to do.
+    // Dismissing the share sheet rejects; nothing to do.
   }
 };
 
 onMounted(async () => {
-  // The card is parked off screen, where it would shrink to fit. Give it the
-  // image's size while it's captured: the export reads each part's live layout.
   const card = element();
   card.style.width = `${CARD_WIDTH}px`;
   card.style.height = `${CARD_HEIGHT}px`;
@@ -89,7 +83,6 @@ onMounted(async () => {
       height: CARD_HEIGHT,
       pixelRatio: IMAGE_PIXEL_RATIO,
       fontEmbedCSS: await buildFontEmbedCSS(),
-      // The card is parked off screen; draw the copy at the image's origin.
       style: {
         position: 'static',
         insetInlineStart: 'auto',

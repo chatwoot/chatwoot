@@ -1,9 +1,5 @@
 export const REVIEW_YEAR = 2026;
 
-// Each slide is a soft scene in one color: `page` fills the screen, `pixels`
-// colors the pixel corner, `edge` outlines Captain's speech bubble (`tail` is
-// the same color for the SVG tail), `shadow` tints its shadow, `accent` colors
-// the unit line and `chip` the stat's icon on the summary.
 export const SLIDE_THEMES = {
   VIOLET: {
     page: 'bg-n-violet-3',
@@ -52,8 +48,6 @@ export const SLIDE_THEMES = {
   },
 };
 
-// The intro and summary are Captain's violet; stat slides take these colors
-// in order so neighbors always differ, whichever stats are skipped.
 export const STAT_THEME_CYCLE = [
   SLIDE_THEMES.BLUE,
   SLIDE_THEMES.TEAL,
@@ -67,7 +61,6 @@ export const CAPTAIN_POSES = {
   CELEBRATE: 'celebrate',
 };
 
-// What Captain holds up on each stat slide.
 export const CAPTAIN_PROPS = {
   CONVERSATIONS: 'conversations',
   REPLIES: 'replies',
@@ -78,7 +71,6 @@ export const CAPTAIN_PROPS = {
   RATING: 'rating',
 };
 
-// Captain's pose and prop, and the stat's icon on the summary, per slide.
 const SLIDE_CHARACTERS = {
   intro: { pose: CAPTAIN_POSES.WAVE },
   conversations: {
@@ -119,7 +111,6 @@ const SLIDE_CHARACTERS = {
   summary: { pose: CAPTAIN_POSES.CELEBRATE },
 };
 
-// Stats on the share image, in this order of preference.
 const SHARE_STAT_KEYS = ['conversations', 'replies', 'resolved', 'csat'];
 const SHARE_STAT_COUNT = 4;
 
@@ -334,8 +325,6 @@ const csatSlide = (data, { t, locale }) => {
   };
 };
 
-// The summary's lead tile reads as one phrase: "1,240 conversations", with
-// the daily average under it when there is at least one a day.
 const conversationsHighlight = (data, { t, locale }) => {
   const count = data.total_conversations;
   if (!count) return null;
@@ -376,10 +365,6 @@ const themeFor = (key, statIndex) => {
   return STAT_THEME_CYCLE[statIndex % STAT_THEME_CYCLE.length];
 };
 
-// Builds the ordered slides for a year in review payload, skipping stats the
-// agent has no data for, and closing with a summary of everything shown.
-// The summary leads with conversations; every other stat becomes a tile that
-// keeps its slide's color and icon.
 export const buildSlides = (data, context) => {
   const statSlides = [
     data.total_conversations > 0 && conversationsSlide(data, context),

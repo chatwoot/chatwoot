@@ -7,7 +7,6 @@ import PixelCorner from './PixelCorner.vue';
 import { CAPTAIN_POSES } from './slides';
 
 const props = defineProps({
-  // The summary slide from buildSlides.
   summary: {
     type: Object,
     required: true,
@@ -35,9 +34,6 @@ const thanks = computed(() =>
 );
 </script>
 
-<!-- The 4:5 image of the year, kept off screen and rendered to a PNG when
-     sharing: the year in Captain's speech bubble with four stats, and Captain
-     celebrating below. -->
 <template>
   <div
     class="fixed top-0 flex flex-col overflow-hidden pointer-events-none start-full p-10 bg-n-violet-3 text-n-slate-12 font-inter"

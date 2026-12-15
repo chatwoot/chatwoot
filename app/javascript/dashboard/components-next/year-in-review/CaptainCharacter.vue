@@ -11,7 +11,6 @@ const props = defineProps({
     required: true,
     validator: value => Object.values(CAPTAIN_POSES).includes(value),
   },
-  // What Captain holds up in the HOLD pose.
   prop: {
     type: String,
     default: '',
@@ -20,7 +19,6 @@ const props = defineProps({
   },
 });
 
-// Captain's head is the Captain icon, scaled into the character's body.
 const HEAD_TRANSFORM = 'translate(33.1 56.8) scale(.2406)';
 const ARM_WIDTH = 12;
 const HAND_RADIUS = 9;
@@ -31,7 +29,6 @@ const ARMS = {
 };
 
 const C = CAPTAIN_COLORS;
-// Confetti tones, picked per pixel by confettiPixels().
 const CONFETTI_TONES = [
   'text-n-violet-7',
   'text-n-violet-6',
@@ -39,14 +36,10 @@ const CONFETTI_TONES = [
   'text-n-violet-7',
   'text-n-amber-7',
 ];
-// One layer per tone: the image export keeps colors set on a root <svg>, not
-// on its children.
 const CONFETTI_LAYERS = CONFETTI_TONES.map((tone, index) => ({
   tone,
   pixels: confettiPixels().filter(pixel => pixel.tone === index),
 }));
-// Every pose moves the same way: a slow bob and a sway of the raised arm,
-// carrying its prop, on one shared beat.
 const MOTION_DURATION = '2.6s';
 const ARM_SWAY = '-6 160 122;10 160 122;-6 160 122';
 
@@ -59,9 +52,6 @@ const leftArm = computed(() =>
 );
 </script>
 
-<!-- Captain, the character who tells the year: a body made of the Captain
-     icon, with arms, feet and, per pose, a wave, a prop or a party hat. When
-     celebrating, confetti spills past the drawing around Captain. -->
 <template>
   <div class="relative" aria-hidden="true">
     <template v-if="isCelebrating">
@@ -223,7 +213,6 @@ const leftArm = computed(() =>
             />
           </template>
 
-          <!-- The prop sways with the raised arm that holds it. -->
           <g v-if="isHolding">
             <animateTransform
               v-if="isAnimated"

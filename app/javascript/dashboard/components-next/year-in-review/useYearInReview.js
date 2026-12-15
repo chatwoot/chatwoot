@@ -3,10 +3,6 @@ import { useMapGetter } from 'dashboard/composables/store';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import { REVIEW_YEAR } from './slides';
 
-/**
- * The current member's Wrapped. It is built ahead of time into the user's
- * ui_settings, so Wrapped is offered only once the review is there.
- */
 export const useYearInReview = () => {
   const { uiSettings } = useUISettings();
   const accountId = useMapGetter('getCurrentAccountId');

@@ -1,6 +1,3 @@
-// Square-pixel decorations for the slides, from a seeded random sequence so
-// every render, and the shared image, places the same pixels.
-
 const SEED_MODULUS = 2147483647;
 const SEED_MULTIPLIER = 16807;
 
@@ -12,8 +9,6 @@ const seededRandom = seed => {
   };
 };
 
-// The pixel cluster in a slide's top corner, as drawn on a 1280 x 720 slide:
-// solid at the corner and thinning out along both edges.
 const CORNER_SLIDE = { width: 1280, height: 720 };
 export const CORNER_BOX = { width: 480, height: 320, cell: 20 };
 const CORNER_GAP = 2;
@@ -52,10 +47,6 @@ export const cornerPixels = () => {
   return pixels;
 };
 
-// Confetti for the summary: a ring of pixels around Captain that thins out
-// away from it. Coordinates are in Captain's own drawing (see
-// CaptainCharacter), centered on its body, and stop short of the speech
-// bubble on the right and the footer below.
 const CONFETTI = {
   centerX: 120,
   centerY: 115,

@@ -109,11 +109,6 @@ watch(
 
 <template>
   <Teleport to="body">
-    <!-- A plain page with the year in a centered card. The progress, share
-         and close controls run along the top edge and Previous / Next along
-         the bottom; the card is 16:9 on wide screens and fills the space
-         between on narrow ones. The space between the controls scrolls on
-         short screens. -->
     <div
       v-if="show"
       class="fixed inset-0 z-[9999] flex overflow-hidden font-inter text-n-slate-12 bg-n-solid-1"
@@ -181,8 +176,6 @@ watch(
               class="absolute top-0 transition-colors duration-500 end-0 w-48 h-32 md:w-80 md:h-52 rtl:-scale-x-100"
               :class="slide ? slide.theme.pixels : 'text-n-violet-6'"
             />
-            <!-- Holds the card at 16:9 on wide screens; a slide that needs
-                 more room makes the card taller. -->
             <div
               class="hidden col-start-1 row-start-1 md:block aspect-video"
               aria-hidden="true"
@@ -196,9 +189,6 @@ watch(
                   leave-active-class="transition duration-150 ease-in motion-reduce:transition-none"
                   leave-to-class="opacity-0"
                 >
-                  <!-- Wide screens: Captain stands beside the bubble and the
-                 remark. Narrow screens: the bubble on top, then Captain
-                 beside the remark. -->
                   <div
                     :key="slide.key"
                     class="flex flex-col justify-center w-full gap-8 px-4 py-6 m-auto md:flex-row md:items-end md:px-16 md:pt-6"

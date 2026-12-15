@@ -31,7 +31,6 @@ const dismiss = () => {
 
 <template>
   <div class="w-full">
-    <!-- Wrapped's own look: soft violet, the pixel corner and Captain waving. -->
     <div
       v-if="isAvailable && !isDismissed"
       class="relative flex flex-col gap-3 p-3 mx-2 mb-1 overflow-hidden border rounded-2xl rounded-es-md bg-n-violet-3 border-n-violet-5 font-inter text-n-slate-12"
