@@ -3,6 +3,9 @@ class Messages::MessageBuilder
   include ::EmailHelper
   include ::DataHelper
 
+  # Temporary compatibility for integrations that still send the numeric enum values.
+  NUMERIC_MESSAGE_TYPES = { '0' => 'incoming', '1' => 'outgoing' }.freeze
+
   attr_reader :message
 
   def initialize(user, conversation, params)
@@ -11,7 +14,8 @@ class Messages::MessageBuilder
     @conversation = conversation
     @user = user
     @account = conversation.account
-    @message_type = (params[:message_type] || 'outgoing').to_s
+    requested_message_type = (params[:message_type] || 'outgoing').to_s
+    @message_type = NUMERIC_MESSAGE_TYPES.fetch(requested_message_type, requested_message_type)
     @attachments = params[:attachments]
     @is_voice_message = ActiveModel::Type::Boolean.new.cast(params[:is_voice_message])
     @automation_rule = content_attributes&.dig(:automation_rule_id)
