@@ -325,6 +325,59 @@ describe Whatsapp::Providers::WhatsappCloudService do
     end
   end
 
+  describe 'Messaging account selection' do
+    let(:messages_url) { 'https://graph.facebook.com/v13.0/123456789/messages' }
+    let(:template_info) { { name: 'test_template', namespace: 'test_namespace', lang_code: 'es', parameters: [] } }
+    let(:messaging_target_ids) { ['123456789'] }
+
+    before do
+      stub_request(:get, %r{https://graph\.facebook\.com/v\d+\.\d+/debug_token})
+        .to_return(status: 200, headers: response_headers,
+                   body: { data: { granular_scopes: [{ scope: 'whatsapp_business_messaging', target_ids: messaging_target_ids }] } }.to_json)
+    end
+
+    it 'names the Messaging account on sends once a webhook confirmed it' do
+      whatsapp_channel.confirm_messaging_account('123456789')
+      template_send = stub_request(:post, messages_url)
+                      .with(body: hash_including(type: 'template', messaging_account_id: '123456789'))
+                      .to_return(status: 200, body: whatsapp_response.to_json, headers: response_headers)
+      text_send = stub_request(:post, messages_url)
+                  .with(body: hash_including(type: 'text', messaging_account_id: '123456789'))
+                  .to_return(status: 200, body: whatsapp_response.to_json, headers: response_headers)
+
+      service.send_template('+123456789', template_info, message)
+      service.send_message('+123456789', message)
+
+      expect(template_send).to have_been_requested
+      expect(text_send).to have_been_requested
+    end
+
+    it 'leaves Meta to pick the Messaging account until a webhook confirms one' do
+      unconfirmed_send = stub_request(:post, messages_url)
+                         .with { |request| JSON.parse(request.body).exclude?('messaging_account_id') }
+                         .to_return(status: 200, body: whatsapp_response.to_json, headers: response_headers)
+
+      service.send_template('+123456789', template_info, message)
+
+      expect(unconfirmed_send).to have_been_requested
+    end
+
+    context 'when the token can only send through another Messaging account' do
+      let(:messaging_target_ids) { ['555000111'] }
+
+      it 'keeps leaving the pick to Meta after a webhook arrives through the stored WABA id' do
+        whatsapp_channel.confirm_messaging_account('123456789')
+        reply = stub_request(:post, messages_url)
+                .with { |request| JSON.parse(request.body).exclude?('messaging_account_id') }
+                .to_return(status: 200, body: whatsapp_response.to_json, headers: response_headers)
+
+        service.send_message('+123456789', message)
+
+        expect(reply).to have_been_requested
+      end
+    end
+  end
+
   describe 'when the recipient is a Business-Scoped User ID (BSUID)' do
     # Meta requires a BSUID to be sent in the `recipient` field (with recipient_type: individual), not `to`.
     let(:bsuid) { 'BR.13491208655302741918' }
@@ -506,6 +559,138 @@ describe Whatsapp::Providers::WhatsappCloudService do
 
         expect(whatsapp_channel.account).not_to receive(:update_cache_key)
         subject.sync_templates
+      end
+
+      context 'when the stored business account is not a Messaging account' do
+        let(:not_a_messaging_account) do
+          { error: { message: 'Invalid parameter', type: 'OAuthException', code: 100, error_subcode: 2_388_339 } }
+        end
+        let(:phone_numbers_url) { 'https://graph.facebook.com/v22.0/987654321/phone_numbers' }
+
+        before do
+          stub_request(:get, 'https://graph.facebook.com/v14.0/123456789/message_templates')
+            .to_return(status: 400, headers: response_headers, body: not_a_messaging_account.to_json)
+          stub_request(:get, 'https://graph.facebook.com/v14.0/987654321/message_templates')
+            .to_return(status: 200, headers: response_headers, body: { data: [{ id: '1', name: 'moved_template' }] }.to_json)
+        end
+
+        def stub_phone_numbers(token, pages)
+          pages.each_with_index do |ids, index|
+            paging = index < pages.size - 1 ? { cursors: { after: "page-#{index + 1}" }, next: 'next-page' } : {}
+            stub_request(:get, phone_numbers_url)
+              .with(headers: { 'Authorization' => "Bearer #{token}" }, query: index.zero? ? {} : { after: "page-#{index}" })
+              .to_return(status: 200, headers: response_headers, body: { data: ids.map { |id| { id: id } }, paging: paging }.to_json)
+          end
+        end
+
+        it 'switches to the account its webhooks arrive on and syncs its templates' do
+          whatsapp_channel.record_webhook_messaging_account('987654321')
+          stub_phone_numbers('test_key', [%w[111], %w[123456789]])
+
+          subject.sync_templates
+
+          expect(whatsapp_channel.reload.provider_config['business_account_id']).to eq('987654321')
+          expect(whatsapp_channel.message_templates).to eq([{ 'id' => '1', 'name' => 'moved_template' }])
+        end
+
+        it 'stores the recovered templates before refreshing the inbox cache' do
+          whatsapp_channel.record_webhook_messaging_account('987654321')
+          stub_phone_numbers('test_key', [%w[123456789]])
+          account = whatsapp_channel.account
+          allow(whatsapp_channel).to receive(:account).and_return(account)
+          stored_templates = []
+          allow(account).to receive(:update_cache_key) { stored_templates << Channel::Whatsapp.find(whatsapp_channel.id).message_templates }
+
+          subject.sync_templates
+
+          expect(stored_templates.last).to eq([{ 'id' => '1', 'name' => 'moved_template' }])
+        end
+
+        it 'keeps the stored account when the number is not listed under the recorded one' do
+          whatsapp_channel.record_webhook_messaging_account('987654321')
+          stub_phone_numbers('test_key', [%w[111]])
+
+          subject.sync_templates
+
+          expect(whatsapp_channel.reload.provider_config)
+            .to include('business_account_id' => '123456789', 'webhook_messaging_account_id' => '987654321')
+        end
+
+        it 'keeps the stored account when the recorded one cannot be read' do
+          whatsapp_channel.record_webhook_messaging_account('987654321')
+          stub_request(:get, phone_numbers_url).to_return(status: 400, headers: response_headers, body: not_a_messaging_account.to_json)
+
+          subject.sync_templates
+
+          expect(whatsapp_channel.reload.provider_config['business_account_id']).to eq('123456789')
+        end
+
+        it 'keeps the stored account when no other account was recorded' do
+          subject.sync_templates
+
+          expect(whatsapp_channel.reload.provider_config['business_account_id']).to eq('123456789')
+        end
+
+        it 'clears the old account templates when the new account has none' do
+          whatsapp_channel.update!(message_templates: [{ 'name' => 'old_template' }])
+          whatsapp_channel.record_webhook_messaging_account('987654321')
+          stub_phone_numbers('test_key', [%w[123456789]])
+          stub_request(:get, 'https://graph.facebook.com/v14.0/987654321/message_templates')
+            .to_return(status: 200, headers: response_headers, body: { data: [] }.to_json)
+
+          subject.sync_templates
+
+          expect(whatsapp_channel.reload.provider_config['business_account_id']).to eq('987654321')
+          expect(whatsapp_channel.message_templates).to eq({})
+        end
+
+        it 'refreshes the inbox cache once after a switch' do
+          whatsapp_channel.record_webhook_messaging_account('987654321')
+          stub_phone_numbers('test_key', [%w[123456789]])
+          allow(Redis::Alfred).to receive(:setex).and_call_original
+
+          subject.sync_templates
+
+          expect(Redis::Alfred).to have_received(:setex)
+            .with("idb-cache-key-account-#{whatsapp_channel.account_id}-inbox", anything, anything).once
+        end
+
+        it 'checks the recorded account with both the business management token and the api key' do
+          allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+          whatsapp_channel.update!(business_management_token: 'business-token')
+          whatsapp_channel.record_webhook_messaging_account('987654321')
+          stub_phone_numbers('business-token', [%w[123456789]])
+          stub_phone_numbers('test_key', [%w[123456789]])
+
+          subject.sync_templates
+
+          expect(whatsapp_channel.reload.provider_config['business_account_id']).to eq('987654321')
+        end
+
+        it 'keeps the stored account when the api key cannot read the recorded one' do
+          allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+          whatsapp_channel.update!(business_management_token: 'business-token')
+          whatsapp_channel.record_webhook_messaging_account('987654321')
+          stub_phone_numbers('business-token', [%w[123456789]])
+          stub_request(:get, phone_numbers_url).with(headers: { 'Authorization' => 'Bearer test_key' })
+                                               .to_return(status: 400, headers: response_headers, body: not_a_messaging_account.to_json)
+
+          subject.sync_templates
+
+          expect(whatsapp_channel.reload.provider_config['business_account_id']).to eq('123456789')
+        end
+      end
+
+      it 'keeps the stored business account when templates fail for another reason' do
+        whatsapp_channel.record_webhook_messaging_account('987654321')
+        stub_request(:get, 'https://graph.facebook.com/v14.0/123456789/message_templates')
+          .with(headers: { 'Authorization' => 'Bearer test_key' })
+          .to_return(status: 401)
+
+        subject.sync_templates
+
+        expect(whatsapp_channel.reload.provider_config)
+          .to include('business_account_id' => '123456789', 'webhook_messaging_account_id' => '987654321')
       end
 
       it 'updates message_templates_last_updated even when template request fails' do

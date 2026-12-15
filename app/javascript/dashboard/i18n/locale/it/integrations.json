@@ -65,10 +65,7 @@
         "CANCEL": "Annulla",
         "SUBMIT": "Connetti Store"
       },
-      "HELP_TEXT": {
-        "TITLE": "Come si usa l'integrazione Shopify?",
-        "BODY": "Con questa integrazione, il tuo negozio Shopify ***{storeDomain}*** è collegato al tuo spazio di lavoro Chatwoot. Ecco cosa puoi fare:\n\n**Seguire gli ordini nelle conversazioni:** quando apri una conversazione, la barra laterale di Shopify mostra automaticamente gli ordini recenti del cliente in base al suo indirizzo email. Così il tuo team di assistenza ha subito il contesto senza cambiare scheda.\n\n**Vedere i dettagli degli ordini:** stato dell'ordine, stato di evasione e importo totale direttamente nel pannello della conversazione."
-      },
+      "CONNECTED_DESCRIPTION": "View Shopify order details in the conversation sidebar.",
       "ERROR": "Si è verificato un errore nella connessione a Shopify. Si prega di riprovare o contattare il supporto se il problema persiste.",
       "PENDING_INSTALL": {
         "SUCCESS": "Negozio Shopify collegato correttamente.",
@@ -78,6 +75,23 @@
         "TITLE": "Scegli uno spazio di lavoro",
         "DESCRIPTION": "Seleziona lo spazio di lavoro da collegare al tuo negozio Shopify. Per ripristinare un collegamento precedente, scegli lo spazio di lavoro originale.",
         "UNAVAILABLE": "Nessuno spazio di lavoro idoneo o installazione valida trovati. Riavvia l'installazione o accedi come amministratore dello spazio di lavoro."
+      },
+      "STOREFRONT_WIDGET": {
+        "TITLE": "Storefront chat",
+        "DESCRIPTION": "Choose the inbox that will receive shopper messages.",
+        "INBOX_LABEL": "Website inbox",
+        "SELECT_INBOX": "Seleziona una Inbox",
+        "NO_INBOXES": "Add a Website inbox in Settings → Inboxes to set up storefront chat.",
+        "SAVE": "Save inbox",
+        "CHANGE_INBOX": "Change inbox",
+        "STOREFRONT_LABEL": "Shopify theme",
+        "OPEN_THEME_EDITOR": "Open theme editor",
+        "ENABLE_IN_SHOPIFY": "If you previously pasted the Chatwoot snippet into your Shopify theme, remove it before enabling the app embed. In App embeds, turn on Chatwoot chat and save. Send a test message from your storefront and check that it arrives in the selected inbox.",
+        "RECONNECT": "Reconnect Shopify",
+        "RECONNECT_HELP": "Shopify rejected the saved connection. Reconnect your store to continue setting up storefront chat.",
+        "LOAD_ERROR": "Could not load your storefront chat settings.",
+        "SAVE_ERROR": "Could not save the inbox for storefront chat.",
+        "RETRY": "Riprova"
       },
       "CUSTOM_APP": {
         "TITLE": "Connect using your own Shopify app",
@@ -166,7 +180,10 @@
             "CONTACT_UPDATED": "Contatto aggiornato",
             "CONVERSATION_TYPING_ON": "Digitazione conversazione attiva",
             "CONVERSATION_TYPING_OFF": "Digitazione conversazione disattiva",
-            "INBOX_UPDATED": "Inbox aggiornata"
+            "INBOX_UPDATED": "Inbox aggiornata",
+            "ARTICLE_CREATED": "Help center article created",
+            "ARTICLE_UPDATED": "Help center article updated",
+            "ARTICLE_DELETED": "Help center article deleted"
           }
         },
         "NAME": {
@@ -351,7 +368,8 @@
     "DELETE": {
       "BUTTON_TEXT": "Elimina",
       "API": {
-        "SUCCESS_MESSAGE": "Integrazione eliminata con successo"
+        "SUCCESS_MESSAGE": "Integrazione eliminata con successo",
+        "ERROR_MESSAGE": "Could not disconnect the integration. Please try again."
       }
     },
     "CONNECT": {
@@ -746,7 +764,8 @@
       "TITLE": "Copilot",
       "AVATAR_LABEL": "Captain",
       "TRY_THESE_PROMPTS": "Prova questi prompt",
-      "MORE_PROMPTS": "More questions",
+      "ASK_PLACEHOLDER": "Ask about your conversations...",
+      "OPEN": "Open Copilot",
       "DISCLAIMER": "Copilot can make mistakes. Check important info.",
       "PANEL_TITLE": "Inizia a usare Copilot",
       "KICK_OFF_MESSAGE": "Hai bisogno di un riassunto rapido, vuoi controllare le conversazioni passate o vuoi scrivere risposte migliori? Copilot è qui per te.",
@@ -1352,6 +1371,13 @@
         "UPDATE": {
           "CANCEL": "Annulla",
           "UPDATE": "Aggiorna le modifiche"
+        },
+        "TOOL_SUGGESTIONS": {
+          "TITLE": "Linked a tool this scenario describes | Linked {count} tools this scenario describes",
+          "DESCRIPTION": "Captain only uses tools linked with {'@'}. Review them, then save.",
+          "KEEP_ALL": "Keep all",
+          "KEEP": "Keep",
+          "REMOVE": "Rimuovi"
         },
         "STATUS": {
           "ENABLED": "Abilitato",

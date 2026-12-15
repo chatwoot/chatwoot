@@ -37,11 +37,28 @@ describe MessageFormatHelper do
     end
   end
 
-  describe '#render_message_content' do
-    context 'when render_message_content called' do
-      it 'render text correctly' do
-        expect(helper.render_message_content('Hi *there*, I am mostly text!')).to eq "<p>Hi <em>there</em>, I am mostly text!</p>\n"
-      end
+  describe '#render_notification_content' do
+    it 'renders the plain text of the message' do
+      content = "Hi *there*, [@john](mention://user/1/John%20K)\n\nsecond paragraph"
+      expect(helper.render_notification_content(content)).to eq "<p>Hi there, @john</p>\n\n<p>second paragraph</p>"
+    end
+
+    it 'escapes HTML in the plain text' do
+      expect(helper.render_notification_content('a &lt;b&gt;bold&lt;/b&gt; word')).to eq '<p>a &lt;b&gt;bold&lt;/b&gt; word</p>'
+    end
+
+    it 'does not turn escaped Markdown into links or images' do
+      content = '\\[docs\\]\\(https://example.com\\) \\!\\[\\]\\(https://example.com/p.png\\)'
+      expect(helper.render_notification_content(content)).to eq '<p>[docs](https://example.com) ![](https://example.com/p.png)</p>'
+    end
+
+    it 'does not break long lines' do
+      content = "#{'word ' * 40}end\nsame paragraph"
+      expect(helper.render_notification_content(content)).to eq "<p>#{'word ' * 40}end same paragraph</p>"
+    end
+
+    it 'returns an empty string for blank content' do
+      expect(helper.render_notification_content(nil)).to eq ''
     end
   end
 end

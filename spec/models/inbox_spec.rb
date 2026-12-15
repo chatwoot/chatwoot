@@ -289,11 +289,32 @@ RSpec.describe Inbox do
         end
       end
     end
+
+    context 'when validating portal' do
+      it 'accepts a portal from the same account' do
+        inbox.portal = create(:portal, account: inbox.account)
+
+        expect(inbox).to be_valid
+      end
+
+      it 'rejects a portal from another account' do
+        inbox.portal_id = create(:portal).id
+
+        expect(inbox).not_to be_valid
+        expect(inbox.errors[:portal_id]).to include('is invalid')
+      end
+
+      it 'keeps existing inboxes editable when the portal is unchanged' do
+        inbox.update_column(:portal_id, create(:portal).id) # rubocop:disable Rails/SkipsModelValidations
+
+        expect(inbox.reload.update(name: 'Updated inbox')).to be true
+      end
+    end
   end
 
   describe '#update' do
     let!(:inbox) { FactoryBot.create(:inbox) }
-    let!(:portal) { FactoryBot.create(:portal) }
+    let!(:portal) { FactoryBot.create(:portal, account: inbox.account) }
 
     before do
       allow(Rails.configuration.dispatcher).to receive(:dispatch)

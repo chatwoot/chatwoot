@@ -6,7 +6,6 @@ class MessageDrop < BaseDrop
   end
 
   def text_content
-    content = @obj.try(:content) || ''
-    render_message_content(transform_user_mention_content(content))
+    render_notification_content(@obj.try(:content))
   end
 end

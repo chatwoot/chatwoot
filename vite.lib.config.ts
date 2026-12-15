@@ -46,6 +46,7 @@ const compressedSdkPlugin = {
 export default defineConfig({
   plugins: [compressedSdkPlugin],
   build: {
+    copyPublicDir: false,
     rollupOptions: {
       output: {
         dir: 'public/packs',

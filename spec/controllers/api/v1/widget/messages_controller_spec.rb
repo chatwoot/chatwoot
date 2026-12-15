@@ -45,15 +45,19 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
 
       it 'keeps the agent details for an agent sender' do
         agent = create(:user, account: account)
-        create(:message, account: account, inbox: web_widget.inbox, conversation: conversation, message_type: :outgoing, sender: agent)
+        agent.avatar.attach(io: Rails.root.join('spec/assets/avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+        agent_message = create(:message, account: account, inbox: web_widget.inbox, conversation: conversation,
+                                         message_type: :outgoing, sender: agent)
 
         get api_v1_widget_messages_url,
             params: { website_token: web_widget.website_token },
             headers: { 'X-Auth-Token' => token },
             as: :json
 
-        senders = response.parsed_body['payload'].pluck('sender').compact
-        expect(senders).to include(hash_including('id' => agent.id, 'name' => agent.name, 'type' => 'user'))
+        sender = response.parsed_body['payload'].find { |message| message['id'] == agent_message.id }['sender']
+        expect(sender).to include('id' => agent.id, 'name' => agent.name, 'type' => 'user', 'availability_status' => nil)
+        expect(sender['thumbnail']).to be_present
+        expect(sender['thumbnail']).to eq(agent.avatar_url)
       end
 
       it 'returns empty messages', :skip_before do
@@ -233,6 +237,32 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
 
         expect(conversation.messages.last.attachments.first.file.present?).to be(true)
         expect(conversation.messages.last.attachments.first.file_type).to eq('image')
+      end
+
+      it 'creates attachment message from an unattached signed blob id' do
+        blob = get_blob_for('spec/assets/avatar.png', 'image/png')
+        post api_v1_widget_messages_url,
+             params: { website_token: web_widget.website_token, message: { content: 'hello world', attachments: [blob.signed_id] } },
+             headers: { 'X-Auth-Token' => token },
+             as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(conversation.messages.last.attachments.first.file.blob).to eq(blob)
+      end
+
+      it 'rejects a signed blob id attached in another account' do
+        blob = get_blob_for('spec/assets/avatar.png', 'image/png')
+        other_account = create(:account)
+        create(:message, account: other_account).attachments.create!(account: other_account, file_type: :image, file: blob)
+
+        expect do
+          post api_v1_widget_messages_url,
+               params: { website_token: web_widget.website_token, message: { content: 'hello world', attachments: [blob.signed_id] } },
+               headers: { 'X-Auth-Token' => token },
+               as: :json
+        end.not_to change(Attachment, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
       end
 
       it 'does not reopen conversation when conversation is muted' do

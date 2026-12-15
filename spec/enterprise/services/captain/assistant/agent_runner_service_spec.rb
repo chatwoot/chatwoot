@@ -47,6 +47,8 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
     allow(mock_runner).to receive(:run).and_return(mock_result)
     allow(mock_runner).to receive(:on_tool_complete).and_return(mock_runner)
     allow(mock_runner).to receive(:on_run_complete).and_return(mock_runner)
+    allow(mock_runner).to receive(:on_agent_handoff).and_return(mock_runner)
+    allow(mock_runner).to receive(:configure_handoffs).and_return(mock_runner)
     allow(mock_agent).to receive(:register_handoffs)
     allow(mock_scenario_agent).to receive(:register_handoffs)
     # The runner adds the email verification tools with clone, so the doubles return themselves
@@ -1023,7 +1025,7 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
     end
 
     it 'marks final response generations for observation-level evaluators' do
-      message = instance_double(RubyLLM::Message, tool_calls: {})
+      message = instance_double(RubyLLM::Message, tool_calls: {}, tokens: RubyLLM::Tokens.new)
       context_wrapper = Struct.new(:context).new(
         { __otel_tracing: { request_attributes: { protocol: :responses } } }
       )
@@ -1038,6 +1040,17 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
       expect(attributes).not_to have_key('langfuse.observation.metadata.discarded')
     end
 
+    it 'records prompt cache reads separately so Langfuse prices them' do
+      tokens = RubyLLM::Tokens.new(input: 2065, output: 147, cache_read: 4096)
+      message = instance_double(RubyLLM::Message, tool_calls: {}, tokens: tokens)
+
+      attributes = provider.generation_attributes(nil, chat, message)
+
+      expect(JSON.parse(attributes['langfuse.observation.usage_details'])).to eq(
+        'input' => 2065, 'input_cached_tokens' => 4096, 'output' => 147
+      )
+    end
+
     it 'marks a protected generation as not discarded when no newer message has arrived' do
       responding_to_message = create(:message, conversation: conversation, message_type: :incoming)
       runner_service = described_class.new(
@@ -1046,7 +1059,7 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
         run_options: run_options(responding_to_message_id: responding_to_message.id)
       )
       attribute_provider = Captain::Assistant::InstrumentationAttributeProvider.new(runner_service)
-      message = instance_double(RubyLLM::Message, tool_calls: {})
+      message = instance_double(RubyLLM::Message, tool_calls: {}, tokens: RubyLLM::Tokens.new)
 
       attributes = attribute_provider.generation_attributes(nil, chat, message)
 
@@ -1055,7 +1068,7 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
 
     it 'marks tool call generations separately from final responses' do
       tool_call = instance_double(RubyLLM::ToolCall)
-      message = instance_double(RubyLLM::Message, tool_calls: { 'call_1' => tool_call })
+      message = instance_double(RubyLLM::Message, tool_calls: { 'call_1' => tool_call }, tokens: RubyLLM::Tokens.new)
 
       attributes = provider.generation_attributes(nil, chat, message)
 
@@ -1070,7 +1083,7 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
         run_options: run_options(responding_to_message_id: responding_to_message.id)
       )
       attribute_provider = Captain::Assistant::InstrumentationAttributeProvider.new(runner_service)
-      message = instance_double(RubyLLM::Message, tool_calls: {})
+      message = instance_double(RubyLLM::Message, tool_calls: {}, tokens: RubyLLM::Tokens.new)
       create(:message, conversation: conversation, message_type: :incoming)
 
       attributes = attribute_provider.generation_attributes(nil, chat, message)
@@ -1380,6 +1393,78 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
       run_complete_callback.call('assistant', mock_result, context_wrapper)
 
       expect(service.response_discarded?).to be true
+    end
+  end
+
+  describe 'handoff configuration' do
+    def build_handoff_agents
+      main = Agents::Agent.new(name: 'Main Assistant', model: 'gpt-4o', instructions: 'Main')
+      billing = Agents::Agent.new(name: 'Billing Scenario', model: 'gpt-4o', instructions: 'Billing')
+      support = Agents::Agent.new(name: 'Support Scenario', model: 'gpt-4o', instructions: 'Support')
+      main.register_handoffs(billing, support)
+      billing.register_handoffs(main)
+      support.register_handoffs(main)
+      [main, billing, support]
+    end
+
+    it 'configures Captain handoff tool descriptions and result messages' do
+      service = described_class.new(assistant: assistant, conversation: conversation)
+      main_agent, billing_agent, support_agent = build_handoff_agents
+      real_runner = Agents::AgentRunner.new([main_agent, billing_agent, support_agent])
+      service.send(:configure_runner_handoffs, real_runner, main_agent)
+
+      config = real_runner.instance_variable_get(:@handoff_config)
+      handoff_tool = Agents::HandoffTool.new(
+        main_agent,
+        source_agent: billing_agent,
+        description: config[:description],
+        result_message: config[:result_message]
+      )
+      context_hash = {}
+      tool_context = instance_double(
+        Agents::ToolContext,
+        run_context: instance_double(Agents::RunContext, context: context_hash)
+      )
+
+      expect(handoff_tool.description).to eq(
+        'Pass the conversation to the AI agent Main Assistant. This is an internal step, and no person is involved.'
+      )
+      expect(handoff_tool.perform(tool_context)).to eq(
+        'Billing Scenario handed this conversation to Main Assistant. No person has joined the conversation. ' \
+        'Main Assistant must now reply to the customer, or bring in a person with a tool if one is needed. ' \
+        "Pass the conversation to another AI agent only if the request clearly belongs to that agent's role."
+      )
+    end
+
+    it 'hides the route back to a returning scenario on the main assistant for that turn only' do
+      service = described_class.new(assistant: assistant, conversation: conversation)
+      main_agent, billing_agent, support_agent = build_handoff_agents
+      real_runner = Agents::AgentRunner.new([main_agent, billing_agent, support_agent])
+      service.send(:configure_runner_handoffs, real_runner, main_agent)
+
+      config = real_runner.instance_variable_get(:@handoff_config)
+      callbacks = real_runner.instance_variable_get(:@callbacks)
+      low_level_runner = Agents::Runner.new
+      run_context = Agents::RunContext.new({}, callbacks: callbacks)
+
+      # Turn start: main assistant sees both scenarios
+      initial_tools = low_level_runner.send(:build_agent_tools, main_agent, run_context, handoff_config: config).map(&:name)
+      expect(initial_tools).to contain_exactly('handoff_to_billing_scenario', 'handoff_to_support_scenario')
+
+      # Main -> Billing: Billing keeps its route back to Main
+      run_context.callback_manager.emit_agent_handoff(main_agent.name, billing_agent.name, 'handoff', run_context)
+      billing_tools = low_level_runner.send(:build_agent_tools, billing_agent, run_context, handoff_config: config).map(&:name)
+      expect(billing_tools).to contain_exactly('handoff_to_main_assistant')
+
+      # Billing -> Main: Main loses handoff_to_billing_scenario, keeps handoff_to_support_scenario
+      run_context.callback_manager.emit_agent_handoff(billing_agent.name, main_agent.name, 'handoff', run_context)
+      main_after_return = low_level_runner.send(:build_agent_tools, main_agent, run_context, handoff_config: config).map(&:name)
+      expect(main_after_return).to contain_exactly('handoff_to_support_scenario')
+
+      # Next turn (fresh context): Billing is available on Main again
+      next_turn_context = Agents::RunContext.new({}, callbacks: callbacks)
+      next_turn_tools = low_level_runner.send(:build_agent_tools, main_agent, next_turn_context, handoff_config: config).map(&:name)
+      expect(next_turn_tools).to contain_exactly('handoff_to_billing_scenario', 'handoff_to_support_scenario')
     end
   end
 

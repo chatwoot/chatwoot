@@ -8,6 +8,7 @@
       "REPLIED_BELOW": "Kunden svarede nedenfor"
     },
     "SELECT_A_CONVERSATION": "Vælg venligst en samtale fra venstre rude",
+    "SELECT_OR_ASK_COPILOT": "Select a conversation, or ask Copilot",
     "CSAT_REPLY_MESSAGE": "Bedøm venligst samtalen",
     "404": "Beklager, vi kan ikke finde samtalen. Prøv igen",
     "SWITCH_VIEW_LAYOUT": "Skift layout",
@@ -170,6 +171,8 @@
       "SNOOZED_UNTIL_NEXT_WEEK": "Udsat indtil næste uge",
       "SNOOZED_UNTIL_NEXT_REPLY": "Udsat indtil næste svar",
       "WHATSAPP_CALL": "Start WhatsApp opkald",
+      "WHATSAPP_CALL_CAN_CALL_BACK": "Can call back",
+      "WHATSAPP_CALL_CAN_CALL_BACK_UNTIL": "Can call back until {date}",
       "WHATSAPP_CALL_FAILED": "Kunne ikke starte WhatsApp opkaldet.",
       "VOICE_CALL": "Start opkald",
       "VOICE_CALL_FAILED": "Kunne ikke starte opkaldet.",
@@ -220,16 +223,7 @@
         "ACTION_COUNT": "1 handling | {count} handlinger"
       },
       "MENTION": {
-        "SEARCH_PLACEHOLDER": "Søg agenter og teams",
-        "FILTER": {
-          "ALL": "Alle"
-        },
-        "AVAILABILITY": "Tilgængelighed",
-        "ROLE": "Rolle",
-        "AUTO_ASSIGN": "Tildel automatisk",
-        "ENABLED": "Aktiveret",
-        "DISABLED": "Deaktiveret",
-        "YOU_ARE_A_MEMBER": "Du er medlem af dette team"
+        "SEARCH_PLACEHOLDER": "Søg agenter og teams"
       }
     },
     "CUSTOM_SNOOZE": {
@@ -550,11 +544,13 @@
         "PAID": "Paid",
         "PARTIALLY_REFUNDED": "Partially Refunded",
         "REFUNDED": "Refunded",
-        "VOIDED": "Voided"
+        "VOIDED": "Voided",
+        "EXPIRED": "Udløbet"
       },
       "FULFILLMENT_STATUS": {
         "FULFILLED": "Fulfilled",
         "PARTIALLY_FULFILLED": "Partially Fulfilled",
+        "RESTOCKED": "Restocked",
         "UNFULFILLED": "Unfulfilled"
       }
     }

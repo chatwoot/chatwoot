@@ -65,10 +65,7 @@
         "CANCEL": "বাতিল করুন",
         "SUBMIT": "স্টোর সংযুক্ত করুন"
       },
-      "HELP_TEXT": {
-        "TITLE": "How to use the Shopify Integration?",
-        "BODY": "With this integration, your Shopify store ***{storeDomain}*** is connected to your Chatwoot workspace. Here's what you can do:\n\n**Track orders in conversations:** When you open a conversation, the Shopify sidebar will automatically display recent orders for the customer based on their email address. This gives your support team instant context without switching tabs.\n\n**Access order details:** View order status, fulfillment status, and total amount directly within the conversation panel."
-      },
+      "CONNECTED_DESCRIPTION": "View Shopify order details in the conversation sidebar.",
       "ERROR": "Shopify সংযোগে ত্রুটি হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন অথবা সমস্যা চলতে থাকলে সহায়তার সাথে যোগাযোগ করুন।",
       "PENDING_INSTALL": {
         "SUCCESS": "Shopify store connected successfully.",
@@ -78,6 +75,23 @@
         "TITLE": "Choose a workspace",
         "DESCRIPTION": "Select the workspace to connect to your Shopify store. To restore a previous connection, choose its original workspace.",
         "UNAVAILABLE": "No eligible workspace or valid installation was found. Restart installation or sign in as a workspace administrator."
+      },
+      "STOREFRONT_WIDGET": {
+        "TITLE": "Storefront chat",
+        "DESCRIPTION": "Choose the inbox that will receive shopper messages.",
+        "INBOX_LABEL": "Website inbox",
+        "SELECT_INBOX": "একটি ইনবক্স নির্বাচন করুন",
+        "NO_INBOXES": "Add a Website inbox in Settings → Inboxes to set up storefront chat.",
+        "SAVE": "Save inbox",
+        "CHANGE_INBOX": "Change inbox",
+        "STOREFRONT_LABEL": "Shopify theme",
+        "OPEN_THEME_EDITOR": "Open theme editor",
+        "ENABLE_IN_SHOPIFY": "If you previously pasted the Chatwoot snippet into your Shopify theme, remove it before enabling the app embed. In App embeds, turn on Chatwoot chat and save. Send a test message from your storefront and check that it arrives in the selected inbox.",
+        "RECONNECT": "Reconnect Shopify",
+        "RECONNECT_HELP": "Shopify rejected the saved connection. Reconnect your store to continue setting up storefront chat.",
+        "LOAD_ERROR": "Could not load your storefront chat settings.",
+        "SAVE_ERROR": "Could not save the inbox for storefront chat.",
+        "RETRY": "Try again"
       },
       "CUSTOM_APP": {
         "TITLE": "Connect using your own Shopify app",
@@ -166,7 +180,10 @@
             "CONTACT_UPDATED": "যোগাযোগ আপডেট হয়েছে",
             "CONVERSATION_TYPING_ON": "কথোপকথন টাইপিং চালু আছে",
             "CONVERSATION_TYPING_OFF": "কথোপকথন টাইপিং বন্ধ আছে",
-            "INBOX_UPDATED": "Inbox updated"
+            "INBOX_UPDATED": "Inbox updated",
+            "ARTICLE_CREATED": "Help center article created",
+            "ARTICLE_UPDATED": "Help center article updated",
+            "ARTICLE_DELETED": "Help center article deleted"
           }
         },
         "NAME": {
@@ -351,7 +368,8 @@
     "DELETE": {
       "BUTTON_TEXT": "মুছুন",
       "API": {
-        "SUCCESS_MESSAGE": "ইন্টিগ্রেশন সফলভাবে মুছে ফেলা হয়েছে"
+        "SUCCESS_MESSAGE": "ইন্টিগ্রেশন সফলভাবে মুছে ফেলা হয়েছে",
+        "ERROR_MESSAGE": "Could not disconnect the integration. Please try again."
       }
     },
     "CONNECT": {
@@ -746,7 +764,8 @@
       "TITLE": "কপিলট",
       "AVATAR_LABEL": "Captain",
       "TRY_THESE_PROMPTS": "এই প্রম্পটগুলো চেষ্টা করুন",
-      "MORE_PROMPTS": "More questions",
+      "ASK_PLACEHOLDER": "Ask about your conversations...",
+      "OPEN": "Open Copilot",
       "DISCLAIMER": "Copilot can make mistakes. Check important info.",
       "PANEL_TITLE": "কপিলট দিয়ে শুরু করুন",
       "KICK_OFF_MESSAGE": "দ্রুত সারসংক্ষেপ দরকার, পূর্ববর্তী কথোপকথন পরীক্ষা করতে চান, অথবা একটি ভালো উত্তর খসড়া করতে চান? কপিলট এখানে দ্রুততা আনার জন্য।",
@@ -1352,6 +1371,13 @@
         "UPDATE": {
           "CANCEL": "বাতিল করুন",
           "UPDATE": "পরিবর্তন আপডেট করুন"
+        },
+        "TOOL_SUGGESTIONS": {
+          "TITLE": "Linked a tool this scenario describes | Linked {count} tools this scenario describes",
+          "DESCRIPTION": "Captain only uses tools linked with {'@'}. Review them, then save.",
+          "KEEP_ALL": "Keep all",
+          "KEEP": "Keep",
+          "REMOVE": "সরান"
         },
         "STATUS": {
           "ENABLED": "সক্রিয়",

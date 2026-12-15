@@ -1,79 +1,79 @@
 {
   "CANNED_MGMT": {
-    "HEADER": "Canned Responses",
+    "HEADER": "Predlošci odgovora",
     "LEARN_MORE": "Saznajte više o unaprijed pripremljenim odgovorima",
     "DESCRIPTION": "Unaprijed pripremljeni odgovori su već napisani predlošci za odgovore koji vam pomažu da brzo odgovorite na razgovor. Agenti mogu upisati znak '/' nakon kojeg slijedi kratki kod za umetanje unaprijed pripremljenog odgovora tijekom razgovora.",
     "COUNT": "{n} canned response | {n} canned responses",
-    "HEADER_BTN_TXT": "Add canned response",
-    "LOADING": "Fetching canned responses...",
-    "SEARCH_PLACEHOLDER": "Search canned responses...",
-    "NO_RESULTS": "No canned responses found matching your search",
+    "HEADER_BTN_TXT": "Dodaj predložak odgovora",
+    "LOADING": "Dohvaćanje predložaka odgovora...",
+    "SEARCH_PLACEHOLDER": "Pretraži predloške odgovora...",
+    "NO_RESULTS": "Nema predložaka odgovora koji odgovaraju pretraživanju",
     "SEARCH_404": "Ne postoji rezultat za zadano pretraživanje.",
     "LIST": {
-      "404": "There are no canned responses available in this account.",
-      "TITLE": "Manage canned responses",
-      "DESC": "Canned Responses are predefined reply templates which can be used to quickly send out replies to conversations.",
+      "404": "Na ovom računu nema dostupnih predložaka odgovora.",
+      "TITLE": "Upravljaj predlošcima odgovora",
+      "DESC": "Predlošci odgovora unaprijed su pripremljeni tekstovi za brzo odgovaranje u razgovorima.",
       "TABLE_HEADER": {
-        "SHORT_CODE": "Short code",
-        "CONTENT": "Content",
+        "SHORT_CODE": "Kratica",
+        "CONTENT": "Sadržaj",
         "ACTIONS": "Radnje"
       }
     },
     "ADD": {
-      "TITLE": "Add canned response",
-      "DESC": "Canned Responses are predefined reply templates which can be used to quickly send out replies to conversations.",
+      "TITLE": "Dodaj predložak odgovora",
+      "DESC": "Predlošci odgovora unaprijed su pripremljeni tekstovi za brzo odgovaranje u razgovorima.",
       "CANCEL_BUTTON_TEXT": "Odustani",
       "FORM": {
         "SHORT_CODE": {
-          "LABEL": "Short code",
-          "PLACEHOLDER": "Please enter a short code.",
-          "ERROR": "Short Code is required."
+          "LABEL": "Kratica",
+          "PLACEHOLDER": "Unesite kraticu.",
+          "ERROR": "Kratica je obavezna."
         },
         "CONTENT": {
           "LABEL": "Poruka",
-          "PLACEHOLDER": "Please write the message you want to save as a template to use later.",
-          "ERROR": "Message is required."
+          "PLACEHOLDER": "Napišite poruku koju želite spremiti kao predložak za kasniju upotrebu.",
+          "ERROR": "Poruka je obavezna."
         },
-        "SUBMIT": "Submit"
+        "SUBMIT": "Pošalji"
       },
       "API": {
-        "SUCCESS_MESSAGE": "Canned response added successfully.",
+        "SUCCESS_MESSAGE": "Predložak odgovora uspješno je dodan.",
         "ERROR_MESSAGE": "Could not connect to Woot Server, Please try again later"
       }
     },
     "EDIT": {
-      "TITLE": "Edit canned response",
+      "TITLE": "Uredi predložak odgovora",
       "CANCEL_BUTTON_TEXT": "Odustani",
       "FORM": {
         "SHORT_CODE": {
-          "LABEL": "Short code",
-          "PLACEHOLDER": "Please enter a shortcode.",
-          "ERROR": "Short code is required."
+          "LABEL": "Kratica",
+          "PLACEHOLDER": "Unesite kraticu.",
+          "ERROR": "Kratica je obavezna."
         },
         "CONTENT": {
           "LABEL": "Poruka",
-          "PLACEHOLDER": "Please write the message you want to save as a template to use later.",
-          "ERROR": "Message is required."
+          "PLACEHOLDER": "Napišite poruku koju želite spremiti kao predložak za kasniju upotrebu.",
+          "ERROR": "Poruka je obavezna."
         },
-        "SUBMIT": "Submit"
+        "SUBMIT": "Pošalji"
       },
       "BUTTON_TEXT": "Uredi",
       "API": {
-        "SUCCESS_MESSAGE": "Canned response is updated successfully.",
+        "SUCCESS_MESSAGE": "Predložak odgovora uspješno je ažuriran.",
         "ERROR_MESSAGE": "Could not connect to Woot Server, Please try again later"
       }
     },
     "DELETE": {
       "BUTTON_TEXT": "Izbriši",
       "API": {
-        "SUCCESS_MESSAGE": "Canned response deleted successfully.",
+        "SUCCESS_MESSAGE": "Predložak odgovora uspješno je izbrisan.",
         "ERROR_MESSAGE": "Could not connect to Woot Server, Please try again later"
       },
       "CONFIRM": {
-        "TITLE": "Confirm deletion",
-        "MESSAGE": "Are you sure to delete ",
-        "YES": "Yes, delete ",
-        "NO": "No, keep "
+        "TITLE": "Potvrdite brisanje",
+        "MESSAGE": "Jeste li sigurni da želite izbrisati ",
+        "YES": "Da, izbriši",
+        "NO": "Ne, zadrži"
       }
     }
   }

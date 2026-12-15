@@ -181,6 +181,26 @@ describe ActionCableListener do
     end
   end
 
+  describe '#typing_on in a Client API conversation' do
+    let(:api_inbox) { create(:inbox, account: account, channel: create(:channel_api, account: account)) }
+    let(:api_conversation) { create(:conversation, account: account, inbox: api_inbox) }
+    let!(:event) { Events::Base.new(:'conversation.typing_on', Time.zone.now, conversation: api_conversation, user: agent, is_private: false) }
+
+    it 'sends the contact the conversation payload of the contact' do
+      allow(ActionCableBroadcastJob).to receive(:perform_later)
+
+      listener.conversation_typing_on(event)
+
+      expect(ActionCableBroadcastJob).to have_received(:perform_later).once.with(
+        [admin.pubsub_token],
+        'conversation.typing_on',
+        { conversation: api_conversation.push_event_data, user: agent.push_event_data, account_id: account.id, is_private: false },
+        widget_members: [api_conversation.contact_inbox.pubsub_token],
+        widget_data: { conversation: api_conversation.widget_push_event_data, user: agent.push_event_data, account_id: account.id, is_private: false }
+      )
+    end
+  end
+
   describe '#typing_on with contact' do
     let(:event_name) { :'conversation.typing_on' }
     let!(:event) { Events::Base.new(event_name, Time.zone.now, conversation: conversation, user: conversation.contact, is_private: false) }
@@ -336,6 +356,25 @@ describe ActionCableListener do
       )
 
       listener.conversation_updated(event)
+    end
+
+    it 'sends a Client API session the contact payload and agents the full conversation' do
+      api_inbox = create(:inbox, account: account, channel: create(:channel_api, account: account))
+      api_conversation = create(:conversation, account: account, inbox: api_inbox, assignee: agent)
+      api_conversation.add_labels(['support'])
+      create(:inbox_member, inbox: api_inbox, user: agent)
+      allow(ActionCableBroadcastJob).to receive(:perform_later)
+
+      listener.conversation_updated(Events::Base.new(event_name, Time.zone.now, conversation: api_conversation.reload))
+
+      expect(ActionCableBroadcastJob).to have_received(:perform_later).once.with(
+        a_collection_containing_exactly(agent.pubsub_token, admin.pubsub_token),
+        'conversation.updated',
+        api_conversation.push_event_data.merge(account_id: account.id),
+        widget_members: [api_conversation.contact_inbox.pubsub_token],
+        widget_data: { id: api_conversation.display_id, inbox_id: api_inbox.id,
+                       contact_last_seen_at: api_conversation.contact_last_seen_at.to_i, status: 'open', account_id: account.id }
+      )
     end
   end
 
