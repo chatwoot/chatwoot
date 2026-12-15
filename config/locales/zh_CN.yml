@@ -210,6 +210,9 @@ zh_CN:
     messages:
       search:
         time_range_limit_exceeded: '仅可搜索最近 %{days} 天的消息'
+      message_type:
+        unsupported: 'Invalid message_type "%{message_type}". Use one of: outgoing, incoming.'
+        incoming_api_inbox_only: 'message_type "incoming" is only allowed in API inboxes.'
     categories:
       locale:
         unique: 在类别和门户中应该是唯一的
