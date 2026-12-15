@@ -211,6 +211,9 @@ it:
     messages:
       search:
         time_range_limit_exceeded: 'La ricerca è limitata agli ultimi %{days} giorni'
+      message_type:
+        unsupported: 'Invalid message_type "%{message_type}". Use one of: outgoing, incoming.'
+        incoming_api_inbox_only: 'message_type "incoming" is only allowed in API inboxes.'
     categories:
       locale:
         unique: deve essere unico nella categoria e nel portale
