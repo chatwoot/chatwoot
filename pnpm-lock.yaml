@@ -94,7 +94,7 @@ importers:
         version: 2.17.0
       '@vitejs/plugin-vue':
         specifier: ^5.2.4
-        version: 5.2.4(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2))(vue@3.5.47(typescript@5.6.2))
+        version: 5.2.4(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))(vue@3.5.47(typescript@5.6.2))
       '@vue/compiler-sfc':
         specifier: ^3.5.47
         version: 3.5.47
@@ -138,8 +138,8 @@ importers:
         specifier: ^1.3.3
         version: 1.3.8(date-fns@2.21.1)
       dompurify:
-        specifier: 3.4.16
-        version: 3.4.16
+        specifier: 3.5.1
+        version: 3.5.1
       flag-icons:
         specifier: ^7.2.3
         version: 7.2.3
@@ -257,7 +257,7 @@ importers:
     devDependencies:
       '@chatwoot/showcase':
         specifier: ^0.1.0
-        version: 0.1.0(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2))(vue@3.5.47(typescript@5.6.2))
+        version: 0.1.0(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))(vue@3.5.47(typescript@5.6.2))
       '@egoist/tailwindcss-icons':
         specifier: ^1.9.2
         version: 1.9.2(tailwindcss@3.4.19)
@@ -356,13 +356,13 @@ importers:
         version: 3.4.19
       vite:
         specifier: 6.4.2
-        version: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2)
+        version: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)
       vite-plugin-ruby:
         specifier: ^5.2.1
-        version: 5.2.1(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2))
+        version: 5.2.1(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))
       vitest:
         specifier: 4.1.12
-        version: 4.1.12(@types/node@22.7.0)(@vitest/coverage-v8@4.1.12)(jsdom@27.2.0)(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2))
+        version: 4.1.12(@types/node@22.7.0)(@vitest/coverage-v8@4.1.12)(jsdom@27.2.0)(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))
       vue-eslint-parser:
         specifier: ^10.5.1
         version: 10.5.1(eslint@8.57.0)
@@ -1509,6 +1509,11 @@ packages:
     engines: {node: '>=0.4.0'}
     hasBin: true
 
+  acorn@8.19.2:
+    resolution: {integrity: sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA==}
+    engines: {node: '>=0.4.0'}
+    hasBin: true
+
   activestorage@5.2.8:
     resolution: {integrity: sha512-bueFOxBGIAUdrjbLyBZ8Xlkcecy8vr05sCk5VV37BbFi+RehPoEjfvKX3iYYPY7RFVhl+L43W9/ZbN3xNNLPtQ==}
 
@@ -2041,8 +2046,8 @@ packages:
     resolution: {integrity: sha512-cgwlv/1iFQiFnU96XXgROh8xTeetsnJiDsTc7TYCLFd9+/WNkIqPTxiM/8pSd8VIrhXGTf1Ny1q1hquVqDJB5w==}
     engines: {node: '>= 4'}
 
-  dompurify@3.4.16:
-    resolution: {integrity: sha512-sqo+pNp3qRhCIpbgRi1y8Tgk27Bo2Ry7w0dC1NBeNTdZChWjz9Xb/KOoZbRP/R6pQZ80Qw8YhXw13hWWBbMRnQ==}
+  dompurify@3.5.1:
+    resolution: {integrity: sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg==}
 
   domutils@3.1.0:
     resolution: {integrity: sha512-H78uMmQtI2AhgDJjWeQmHwJJ2bLPD3GMmO7Zja/ZZh84wkm+4ut+IUnUdRa8uCGX88DiVx1j6FRe1XfxEgjEZA==}
@@ -4545,6 +4550,11 @@ packages:
     engines: {node: '>= 14.6'}
     hasBin: true
 
+  yaml@2.9.1:
+    resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
+    engines: {node: '>= 14.6'}
+    hasBin: true
+
   yargs-parser@18.1.3:
     resolution: {integrity: sha512-o50j0JeToy/4K6OZcaQmW6lyXXKhq7csREXcDwk2omFPJEwUNOVtJKvmDr9EI1fAJZUyZcRF7kxGBWmRXudrCQ==}
     engines: {node: '>=6'}
@@ -4714,10 +4724,10 @@ snapshots:
       prosemirror-utils: 1.2.2(prosemirror-model@1.25.13)(prosemirror-state@1.4.3)
       prosemirror-view: 1.44.3
 
-  '@chatwoot/showcase@0.1.0(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2))(vue@3.5.47(typescript@5.6.2))':
+  '@chatwoot/showcase@0.1.0(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))(vue@3.5.47(typescript@5.6.2))':
     dependencies:
       marked: 18.4.1
-      vite: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2)
+      vite: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)
       vue: 3.5.47(typescript@5.6.2)
 
   '@chatwoot/utils@0.0.58':
@@ -5514,9 +5524,9 @@ snapshots:
       global: 4.4.0
       is-function: 1.0.2
 
-  '@vitejs/plugin-vue@5.2.4(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2))(vue@3.5.47(typescript@5.6.2))':
+  '@vitejs/plugin-vue@5.2.4(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))(vue@3.5.47(typescript@5.6.2))':
     dependencies:
-      vite: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2)
+      vite: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)
       vue: 3.5.47(typescript@5.6.2)
 
   '@vitest/coverage-v8@4.1.12(vitest@4.1.12)':
@@ -5531,7 +5541,7 @@ snapshots:
       obug: 2.1.1
       std-env: 4.3.0
       tinyrainbow: 3.2.1
-      vitest: 4.1.12(@types/node@22.7.0)(@vitest/coverage-v8@4.1.12)(jsdom@27.2.0)(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2))
+      vitest: 4.1.12(@types/node@22.7.0)(@vitest/coverage-v8@4.1.12)(jsdom@27.2.0)(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))
 
   '@vitest/expect@4.1.12':
     dependencies:
@@ -5542,13 +5552,13 @@ snapshots:
       chai: 6.3.0
       tinyrainbow: 3.2.1
 
-  '@vitest/mocker@4.1.12(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2))':
+  '@vitest/mocker@4.1.12(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2)
+      vite: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)
 
   '@vitest/pretty-format@4.1.12':
     dependencies:
@@ -5707,6 +5717,8 @@ snapshots:
   acorn@8.16.0: {}
 
   acorn@8.19.0: {}
+
+  acorn@8.19.2: {}
 
   activestorage@5.2.8:
     dependencies:
@@ -6249,7 +6261,7 @@ snapshots:
     dependencies:
       domelementtype: 2.3.0
 
-  dompurify@3.4.16:
+  dompurify@3.5.1:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 
@@ -7226,7 +7238,7 @@ snapshots:
 
   jsonc-eslint-parser@2.4.0:
     dependencies:
-      acorn: 8.19.0
+      acorn: 8.19.2
       eslint-visitor-keys: 3.4.3
       espree: 9.6.1
       semver: 7.6.3
@@ -8221,7 +8233,7 @@ snapshots:
     dependencies:
       chokidar: 4.0.3
       immutable: 4.3.9
-      source-map-js: 1.2.2
+      source-map-js: 1.3.0
     optional: true
 
   saxes@6.0.0:
@@ -8495,7 +8507,7 @@ snapshots:
   terser@5.33.0:
     dependencies:
       '@jridgewell/source-map': 0.3.11
-      acorn: 8.19.0
+      acorn: 8.19.2
       commander: 2.20.3
       source-map-support: 0.5.21
     optional: true
@@ -8706,13 +8718,13 @@ snapshots:
     optionalDependencies:
       vue: 3.5.47(typescript@5.6.2)
 
-  vite-plugin-ruby@5.2.1(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2)):
+  vite-plugin-ruby@5.2.1(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)):
     dependencies:
       obug: 2.1.1
       tinyglobby: 0.2.16
-      vite: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2)
+      vite: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)
 
-  vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2):
+  vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1):
     dependencies:
       esbuild: 0.25.12
       fdir: 6.5.0(picomatch@4.0.4)
@@ -8727,12 +8739,12 @@ snapshots:
       lightningcss: 1.32.0
       sass: 1.79.3
       terser: 5.33.0
-      yaml: 2.8.2
+      yaml: 2.9.1
 
-  vitest@4.1.12(@types/node@22.7.0)(@vitest/coverage-v8@4.1.12)(jsdom@27.2.0)(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2)):
+  vitest@4.1.12(@types/node@22.7.0)(@vitest/coverage-v8@4.1.12)(jsdom@27.2.0)(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2))
+      '@vitest/mocker': 4.1.12(vite@6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -8749,7 +8761,7 @@ snapshots:
       tinyexec: 1.0.2
       tinyglobby: 0.2.16
       tinyrainbow: 3.2.1
-      vite: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.8.2)
+      vite: 6.4.2(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 22.7.0
@@ -8771,7 +8783,7 @@ snapshots:
 
   vue-dompurify-html@5.3.0(vue@3.5.47(typescript@5.6.2)):
     dependencies:
-      dompurify: 3.4.16
+      dompurify: 3.5.1
       vue: 3.5.47(typescript@5.6.2)
 
   vue-eslint-parser@10.5.1(eslint@8.57.0):
@@ -8964,11 +8976,13 @@ snapshots:
     dependencies:
       eslint-visitor-keys: 3.4.3
       lodash: 4.18.1
-      yaml: 2.8.2
+      yaml: 2.9.1
 
   yaml@2.5.1: {}
 
   yaml@2.8.2: {}
+
+  yaml@2.9.1: {}
 
   yargs-parser@18.1.3:
     dependencies:
