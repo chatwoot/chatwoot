@@ -126,5 +126,22 @@ RSpec.describe 'Super Admin Captain models', type: :request do
       expect(language_input['data-listed-models']).to eq('gpt-6-luna')
       expect(language_input['data-allow-registry']).to eq('true')
     end
+
+    it 'locks structured provider and feature configs so raw provider keys are not exposed in installation configs' do
+      patch '/super_admin/captain_models', params: {
+        feature_models: { editor: 'anthropic:claude-haiku-5-5' },
+        reasoning_efforts: { editor: 'low' },
+        provider_settings: { anthropic_api_key: 'super-secret-anthropic-key' }
+      }
+
+      %w[CAPTAIN_LLM_PROVIDER_SETTINGS CAPTAIN_FEATURE_MODELS CAPTAIN_FEATURE_REASONING_EFFORTS].each do |name|
+        expect(InstallationConfig.find_by(name: name)).to be_locked
+      end
+
+      get '/super_admin/installation_configs'
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).not_to include('CAPTAIN_LLM_PROVIDER_SETTINGS', 'super-secret-anthropic-key')
+    end
   end
 end
