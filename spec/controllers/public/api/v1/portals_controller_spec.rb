@@ -19,6 +19,44 @@ RSpec.describe Public::Api::V1::PortalsController, type: :request do
       expect(response).to redirect_to("/hc/#{portal.slug}/#{portal.default_locale}")
     end
 
+    %w[classic documentation].each do |layout|
+      context "with articles from another portal linked to this portal's categories in the #{layout} layout" do
+        let(:other_portal) { create(:portal) }
+        let(:foreign_author) { create(:user, name: 'ForeignAuthor', display_name: 'ForeignAuthor') }
+
+        before { portal.update!(config: portal.config.merge('layout' => layout)) }
+
+        def link_foreign_article(category, title)
+          article = create(:article, portal: other_portal, author: foreign_author, title: title)
+          article.update_column(:category_id, category.id) # rubocop:disable Rails/SkipsModelValidations
+        end
+
+        it 'does not list a category that only another portal links to' do
+          category = create(:category, portal: portal, account: account, locale: 'en', name: 'Linked elsewhere')
+          link_foreign_article(category, 'Other portal article')
+
+          get "/hc/#{portal.slug}/en"
+
+          expect(response).to have_http_status(:success)
+          expect(response.body).not_to include('Linked elsewhere')
+          expect(response.body).not_to include('Other portal article')
+        end
+
+        it "shows only this portal's articles and authors in a listed category" do
+          category = create(:category, portal: portal, account: account, locale: 'en', name: 'Shared category')
+          create(:article, portal: portal, account: account, author: agent, category: category, title: 'Own portal article')
+          link_foreign_article(category, 'Other portal article')
+
+          get "/hc/#{portal.slug}/en"
+
+          expect(response).to have_http_status(:success)
+          expect(response.body).to include('Shared category')
+          expect(response.body).not_to include('Other portal article')
+          expect(response.body).not_to include('ForeignAuthor')
+        end
+      end
+    end
+
     describe 'canonical URL' do
       %w[classic documentation].each do |layout|
         context "with the #{layout} layout" do

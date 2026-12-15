@@ -74,6 +74,25 @@ RSpec.describe YearInReviewBuilder, type: :model do
       expect(result[:avg_first_response_seconds]).to eq(61)
     end
 
+    it 'leaves out the metrics whose queries time out and keeps the rest' do
+      builder = described_class.new(account: account, user: user, year: year)
+      timeout = ActiveRecord::QueryCanceled.new('canceling statement due to statement timeout')
+      allow(builder).to receive(:replies).and_raise(timeout)
+      allow(builder).to receive(:average_first_response_seconds).and_raise(timeout)
+
+      expect(builder.build).to eq(
+        year: year,
+        total_conversations: 3,
+        replies_sent: nil,
+        private_notes_sent: 1,
+        resolved_conversations: 1,
+        busiest_day: { date: '2026-03-10', count: 2 },
+        busiest_hour: nil,
+        avg_first_response_seconds: nil,
+        csat: { total: 2, average_rating: 4.5, five_star_count: 1 }
+      )
+    end
+
     it 'counts the year and groups days in UTC' do
       create(:conversation, account: account, assignee: user, created_at: Time.utc(year, 12, 31, 23, 30))
       create(:conversation, account: account, assignee: user, created_at: Time.utc(year + 1, 1, 1, 0, 30))
