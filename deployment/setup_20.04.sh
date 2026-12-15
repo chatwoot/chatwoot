@@ -258,7 +258,7 @@ PY
 
 function install_libvips() (
   local vips_version=8.18.7 build_dir archive
-  local loader_config=/etc/ld.so.conf.d/00-chatwoot-libvips.conf minimum_version=
+  local loader_config=/etc/ld.so.conf.d/00-chatwoot-libvips.conf minimum_version=8.18.3
   # APT maintains distro packages. Apply the pin to the source build that cwctl activates.
   if [[ -f "$loader_config" ]]; then
     minimum_version="$vips_version"
@@ -274,7 +274,7 @@ function install_libvips() (
     return
   fi
 
-  # Ubuntu 20.04 and 22.04 package libvips versions below Rails' 8.13 minimum.
+  # Ubuntu packages older libvips releases. Build the pinned version from source.
   build_dir=$(mktemp -d)
   trap 'rm -rf -- "$build_dir"' EXIT
   archive="$build_dir/vips-$vips_version.tar.xz"
