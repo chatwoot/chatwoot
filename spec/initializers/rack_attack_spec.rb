@@ -125,6 +125,16 @@ describe 'Rack::Attack auth throttles' do
       end
     end
 
+    it 'counts attempts with a percent-encoded slug in the same bucket' do
+      expect(throttle_key('portal_unlock/ip', form_env({ 'password' => 'x' }, '/hc/%64ocs/unlock'))).to eq("#{ip}:/hc/docs/unlock")
+    end
+
+    it 'keys on the client ip behind a proxy, not a client-supplied Forwarded header' do
+      env = form_env({ 'password' => 'x' }, '/hc/docs/unlock')
+      env.merge!('REMOTE_ADDR' => '10.0.0.1', 'HTTP_X_FORWARDED_FOR' => ip, 'HTTP_FORWARDED' => 'for=198.51.100.9')
+      expect(throttle_key('portal_unlock/ip', env)).to eq("#{ip}:/hc/docs/unlock")
+    end
+
     it 'skips other help center requests' do
       expect(throttle_key('portal_unlock/ip', form_env({ 'query' => 'x' }, '/hc/docs/en/search'))).to be_nil
     end

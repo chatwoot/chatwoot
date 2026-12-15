@@ -190,7 +190,7 @@ class Rack::Attack
   ### Prevent Brute-Force Attacks on Password Protected Help Centers ###
   throttle('portal_unlock/ip', limit: 10, period: 5.minutes) do |req|
     path = req.path_without_extensions
-    "#{req.ip}:#{path}" if req.post? && path.match?(%r{\A/hc/[^/]+/unlock\z})
+    "#{req.remote_ip}:#{Rack::Utils.unescape_path(path).scrub}" if req.post? && path.match?(%r{\A/hc/[^/]+/unlock\z})
   end
 
   # ### Prevent Brute-Force Login Attacks ###
