@@ -4,7 +4,7 @@ import parsePhoneNumber from 'libphonenumber-js';
 import { useI18n } from 'vue-i18n';
 import countries from 'shared/constants/countries.js';
 import { useVuelidate } from '@vuelidate/core';
-import { required, minLength, numeric } from '@vuelidate/validators';
+import { requiredIf, minLength, numeric } from '@vuelidate/validators';
 import {
   getActiveCountryCode,
   getActiveDialCode,
@@ -47,9 +47,11 @@ const rules = {
     minLength: minLength(2),
     numeric,
   },
+  // The phone number is optional; only a typed number needs a dial code.
   activeDialCode: {
-    required,
+    required: requiredIf(() => !!phoneNumber.value),
     validDialCode: value => {
+      if (!phoneNumber.value) return true;
       return countries.some(country => country.dial_code === value);
     },
   },
