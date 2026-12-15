@@ -1,5 +1,5 @@
 class Captain::Llm::FaqListSchema < Schematist::Schema
-  array :faqs, description: 'Generated FAQs. Empty when the source has nothing suitable.' do
+  array :faqs, max_items: 100, description: 'Generated FAQs. Empty when the source has nothing suitable.' do
     object do
       string :question
       string :answer

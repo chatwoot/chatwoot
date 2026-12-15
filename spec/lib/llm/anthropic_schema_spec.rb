@@ -27,9 +27,16 @@ RSpec.describe Llm::AnthropicSchema do
     expect(described_class.from(schema)).to include('required' => %w[maximum title tags steps], 'additionalProperties' => false)
   end
 
-  it 'is applied to Anthropic models only' do
-    expect(Llm::Models.response_schema('anthropic:claude-haiku-5-5', Captain::ResponseSchema).to_json).not_to include('minLength":', '"minimum":')
-    expect(Llm::Models.response_schema('openrouter:anthropic/claude-haiku-5.5', Captain::ResponseSchema)).to eq(Captain::ResponseSchema)
-    expect(Llm::Models.response_schema('gpt-5.2', Captain::ResponseSchema)).to eq(Captain::ResponseSchema)
+  it 'is applied to Anthropic and Bedrock Claude models only' do
+    schematist_class = Class.new(Schematist::Schema) do
+      string :title, min_length: 1
+      integer :rating, minimum: 1
+    end
+
+    expect(Llm::Models.response_schema('anthropic:claude-haiku-5-5', schematist_class).to_json).not_to include('minLength":', '"minimum":')
+    expect(Llm::Models.response_schema('bedrock:anthropic.claude-haiku-5-5', schematist_class).to_json).not_to include('minLength":', '"minimum":')
+    expect(Llm::Models.response_schema('bedrock:mistral.mistral-large-3-675b-instruct', schematist_class)).to eq(schematist_class)
+    expect(Llm::Models.response_schema('openrouter:anthropic/claude-haiku-5.5', schematist_class)).to eq(schematist_class)
+    expect(Llm::Models.response_schema('gpt-5.2', schematist_class)).to eq(schematist_class)
   end
 end

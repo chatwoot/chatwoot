@@ -56,11 +56,12 @@ class Captain::BaseTaskService
     response.merge(follow_up_context: build_follow_up_context(messages, response))
   end
 
-  # A feature resolves its own model. The model argument is for a call that has no feature.
   def resolved_model(model:, feature:)
-    return model if feature.blank?
+    resolved_feature = feature.presence || llm_feature
+    return model if resolved_feature.blank?
 
-    Llm::FeatureRouter.resolve(feature: feature, account: account)[:model]
+    @resolved_feature_models ||= {}
+    @resolved_feature_models[resolved_feature] ||= Llm::FeatureRouter.resolve(feature: resolved_feature, account: account)[:model]
   end
 
   def execute_ruby_llm_request(model:, messages:, schema: nil, tools: [], feature: nil)
@@ -163,11 +164,13 @@ class Captain::BaseTaskService
   # exhausted captain_responses quota nor decrements it on success — the call
   # participates in the quota system in neither direction.
   def counts_toward_usage?
-    llm_credential&.dig(:source) != :hook
+    request_credential(resolved_model(model: nil, feature: llm_feature))&.dig(:source) != :hook
   end
 
-  # An OpenAI model runs on the account's or the installation's OpenAI key. A model on another provider runs on the
-  # credentials the installation saved for that provider, so it needs no OpenAI key.
+  def llm_feature
+    nil
+  end
+
   def request_credential(model)
     provider = Llm::Models.provider_for(model)
     return llm_credential if provider.in?([nil, 'openai'])

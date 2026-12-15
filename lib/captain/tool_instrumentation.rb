@@ -43,18 +43,22 @@ module Captain::ToolInstrumentation
     return unless message.role.to_s == 'assistant'
 
     tracer.in_span("llm.#{event_name}.generation") do |span|
-      tokens = message.tokens
-      apply_current_langfuse_attributes(span)
-      span.set_attribute(ATTR_GEN_AI_PROVIDER, 'openai')
-      span.set_attribute(ATTR_GEN_AI_REQUEST_MODEL, model)
-      set_usage_metrics(span,
-                        usage: { 'prompt_tokens' => tokens.input, 'completion_tokens' => tokens.output, 'reasoning_tokens' => tokens.thinking })
-      set_langfuse_attributes(span, Integrations::LlmUsageDetails.attributes(tokens))
-      span.set_attribute(ATTR_LANGFUSE_OBSERVATION_INPUT, format_chat_messages(chat))
-      span.set_attribute(ATTR_LANGFUSE_OBSERVATION_OUTPUT, message.content.to_s) if message.respond_to?(:content)
+      set_generation_attributes(span, chat, message, model)
     end
   rescue StandardError => e
     Rails.logger.warn "Failed to record generation: #{e.message}"
+  end
+
+  def set_generation_attributes(span, chat, message, model)
+    tokens = message.tokens
+    apply_current_langfuse_attributes(span)
+    span.set_attribute(ATTR_GEN_AI_PROVIDER, determine_provider(model))
+    span.set_attribute(ATTR_GEN_AI_REQUEST_MODEL, model)
+    set_usage_metrics(span,
+                      usage: { 'prompt_tokens' => tokens.input, 'completion_tokens' => tokens.output, 'reasoning_tokens' => tokens.thinking })
+    set_langfuse_attributes(span, Integrations::LlmUsageDetails.attributes(tokens))
+    span.set_attribute(ATTR_LANGFUSE_OBSERVATION_INPUT, format_chat_messages(chat))
+    span.set_attribute(ATTR_LANGFUSE_OBSERVATION_OUTPUT, message.content.to_s) if message.respond_to?(:content)
   end
 
   def format_chat_messages(chat)

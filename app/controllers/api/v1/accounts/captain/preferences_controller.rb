@@ -29,7 +29,6 @@ class Api::V1::Accounts::Captain::PreferencesController < Api::V1::Accounts::Bas
     authorize @current_account, :update?
   end
 
-  # The dashboard offers the config/llm.yml models. Other registry models are set from Super Admin.
   def validate_listed_models
     return if params[:captain_models].blank?
 
@@ -90,7 +89,6 @@ class Api::V1::Accounts::Captain::PreferencesController < Api::V1::Accounts::Bas
     end
   end
 
-  # A registry model set from Super Admin is not in the feature's config/llm.yml list, so it is added for the dashboard to show.
   def registry_model_option(route)
     { id: route[:model], display_name: Llm::Models.display_name_for(route[:model]), provider: route[:provider] }
   end

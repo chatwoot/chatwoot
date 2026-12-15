@@ -192,12 +192,6 @@ RSpec.describe Captain::ConversationCompletionService do
       end
 
       it 'reuses computed message content while formatting the transcript' do
-        content_for_llm_calls_by_message_id = Hash.new(0)
-        allow_any_instance_of(Message).to receive(:content_for_llm).and_wrap_original do |method, *args| # rubocop:disable RSpec/AnyInstance
-          content_for_llm_calls_by_message_id[method.receiver.id] += 1
-          method.call(*args)
-        end
-
         incoming_message = create(
           :message,
           :with_attachment,
@@ -217,14 +211,18 @@ RSpec.describe Captain::ConversationCompletionService do
           content: 'What do you need help with?'
         )
 
+        expect(incoming_message).to receive(:content_for_llm).once.and_call_original
+        expect(outgoing_message).to receive(:content_for_llm).once.and_call_original
+
+        relation = Message.none
+        allow(relation).to receive_messages(where: relation, not_forwarded: relation, reorder: [outgoing_message, incoming_message])
+        allow(conversation).to receive(:messages).and_return(relation)
+        conversations_relation = Conversation.none
+        allow(conversations_relation).to receive(:find_by).and_return(conversation)
+        allow(account).to receive(:conversations).and_return(conversations_relation)
         allow(mock_chat).to receive(:ask).and_return(mock_response)
 
         service.perform
-
-        expect(content_for_llm_calls_by_message_id).to include(
-          incoming_message.id => 1,
-          outgoing_message.id => 1
-        )
       end
     end
 

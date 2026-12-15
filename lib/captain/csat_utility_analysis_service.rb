@@ -3,7 +3,7 @@ class Captain::CsatUtilityAnalysisService < Captain::BaseTaskService
 
   def perform
     api_response = make_api_call(
-      feature: 'editor',
+      feature: llm_feature,
       messages: [
         { role: 'system', content: system_prompt },
         { role: 'user', content: message }
@@ -62,6 +62,10 @@ class Captain::CsatUtilityAnalysisService < Captain::BaseTaskService
 
   def event_name
     'csat_utility_analysis'
+  end
+
+  def llm_feature
+    'editor'
   end
 
   def use_account_openai_hook?

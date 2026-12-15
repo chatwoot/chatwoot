@@ -411,6 +411,29 @@ RSpec.describe Captain::BaseTaskService do
     end
   end
 
+  describe '#record_generation' do
+    it 'records the provider for non-OpenAI models on tool generation spans' do
+      span = instance_double(OpenTelemetry::Trace::Span)
+      tracer = instance_double(OpenTelemetry::Trace::Tracer)
+      tokens = RubyLLM::Tokens.new(input: 10, output: 20)
+      message = instance_double(RubyLLM::Message, role: :assistant, tokens: tokens, content: 'Reply')
+      chat = instance_double(RubyLLM::Chat, messages: [instance_double(RubyLLM::Message, role: :user, content: 'Hi'), message])
+
+      allow(ChatwootApp).to receive(:otel_enabled?).and_return(true)
+      allow(service).to receive(:tracer).and_return(tracer)
+      allow(tracer).to receive(:in_span).and_yield(span)
+      allow(span).to receive(:set_attribute)
+
+      service.send(:record_generation, chat, message, 'anthropic:claude-haiku-5-5')
+
+      expect(span).to have_received(:set_attribute).with(Integrations::LlmInstrumentationConstants::ATTR_GEN_AI_PROVIDER, 'anthropic')
+      expect(span).to have_received(:set_attribute).with(
+        Integrations::LlmInstrumentationConstants::ATTR_GEN_AI_REQUEST_MODEL,
+        'anthropic:claude-haiku-5-5'
+      )
+    end
+  end
+
   describe '#prompt_from_file' do
     it 'reads prompt from file' do
       service

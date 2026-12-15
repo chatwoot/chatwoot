@@ -99,6 +99,25 @@ RSpec.describe 'Super Admin accounts API', type: :request do
         expect(response).to have_http_status(:success)
         expect(assistant_select.at_css('option[value=""]').text.squish).to eq("Use default: #{default_model} (#{default_model_id})")
       end
+
+      it 'shows CAPTAIN_FEATURE_MODELS defaults and preserves registry overrides in selectors', if: ChatwootApp.enterprise? do
+        create(:installation_config, name: 'CAPTAIN_FEATURE_MODELS', value: { 'editor' => 'anthropic:claude-haiku-5-5' })
+        GlobalConfig.clear_cache
+        account.update!(captain_models: { 'assistant' => 'anthropic:claude-haiku-5-5' })
+        sign_in(super_admin, scope: :super_admin)
+
+        get "/super_admin/accounts/#{account.id}/edit"
+
+        document = Nokogiri::HTML(response.body)
+        editor_select = document.at_css('select[name="account[captain_models][editor]"]')
+        assistant_select = document.at_css('select[name="account[captain_models][assistant]"]')
+        haiku_name = Llm::Models.display_name_for('anthropic:claude-haiku-5-5')
+
+        expect(response).to have_http_status(:success)
+        expect(editor_select.at_css('option[value=""]').text.squish)
+          .to eq("Use installation model: #{haiku_name} (anthropic:claude-haiku-5-5)")
+        expect(assistant_select.at_css('option[selected="selected"]')['value']).to eq('anthropic:claude-haiku-5-5')
+      end
     end
   end
 

@@ -37,7 +37,7 @@ class Captain::RewriteService < Captain::BaseTaskService
 
   def call_llm_with_prompt(system_content, user_content = content)
     make_api_call(
-      feature: 'editor',
+      feature: llm_feature,
       messages: [
         { role: 'system', content: system_content },
         { role: 'user', content: user_content }
@@ -56,6 +56,10 @@ class Captain::RewriteService < Captain::BaseTaskService
 
   def event_name
     operation
+  end
+
+  def llm_feature
+    'editor'
   end
 
   def use_account_openai_hook?

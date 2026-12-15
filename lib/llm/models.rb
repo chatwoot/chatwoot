@@ -52,9 +52,15 @@ module Llm::Models
       model_config(model_name)&.dig('display_name') || Llm::Registry.find(model_name)&.name || model_name
     end
 
-    # The schema to send with a request to the model. Anthropic's own API takes a narrower schema than the other providers.
     def response_schema(model_name, schema)
-      provider_for(model_name) == 'anthropic' ? Llm::AnthropicSchema.from(schema) : schema
+      anthropic_schema?(model_name) ? Llm::AnthropicSchema.from(schema) : schema
+    end
+
+    def anthropic_schema?(model_name)
+      provider = provider_for(model_name)
+      return true if provider == 'anthropic'
+
+      provider == 'bedrock' && Llm::Registry.find(model_name)&.family.to_s.start_with?('claude')
     end
 
     def registry_entry(model_name)

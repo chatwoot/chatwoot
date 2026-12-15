@@ -1,11 +1,9 @@
 module Captain::ResponsesConfig
-  # account is required so that no caller leaves out the account's reasoning effort. Pass nil when there is no account.
   def self.options(model:, temperature:, account:, feature: 'assistant')
     options = { temperature: Llm::Models.temperature_for(model, temperature) }
     options[:protocol] = :responses if Llm::Models.provider_for(model) == 'openai' && Llm::FeatureRouter.standard_openai_endpoint?
     effort = Llm::FeatureRouter.reasoning_effort(feature: feature, model: model, account: account)
     options[:thinking] = { effort: effort } if effort
-    # A model config/llm.yml runs at effort none accepts a temperature only at none, which a custom endpoint is not sent.
     needs_reasoning_off = Llm::Models.model_config(model)&.dig('reasoning_effort') == 'none'
     options[:temperature] = nil if effort ? effort != :none : needs_reasoning_off
     options
@@ -20,8 +18,6 @@ module Captain::ResponsesConfig
     { api_protocol: api_protocol, reasoning_effort: request_options.dig(:thinking, :effort) }.compact
   end
 
-  # OpenAI, and a custom model on the OpenAI endpoint, take JSON mode as a request option. Every other provider gets
-  # a schema through RubyLLM, which maps it to that provider's own structured output API.
   def self.openai_json_mode?(model)
     Llm::Models.provider_for(model).in?([nil, 'openai'])
   end
