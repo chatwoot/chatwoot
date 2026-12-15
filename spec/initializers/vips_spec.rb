@@ -1,15 +1,25 @@
 require 'rails_helper'
 
 describe Vips do
-  it 'does not decode TIFF images' do
-    tiff = Vips::Image.black(2, 2).tiffsave_buffer
+  let(:image) { described_class::Image.black(2, 2) }
 
-    expect { Vips::Image.new_from_buffer(tiff, '') }.to raise_error(Vips::Error)
+  it 'does not decode TIFF images' do
+    expect { described_class::Image.new_from_buffer(image.tiffsave_buffer, '') }.to raise_error(Vips::Error)
   end
 
-  it 'still decodes PNG images' do
-    png = Vips::Image.black(2, 2).pngsave_buffer
+  it 'does not decode TIFF image files' do
+    Tempfile.create(['image', '.tiff']) do |file|
+      File.binwrite(file.path, image.tiffsave_buffer)
 
-    expect(Vips::Image.new_from_buffer(png, '').width).to eq(2)
+      expect { described_class::Image.new_from_file(file.path) }.to raise_error(Vips::Error)
+    end
+  end
+
+  it 'still decodes PNG image files' do
+    Tempfile.create(['image', '.png']) do |file|
+      File.binwrite(file.path, image.pngsave_buffer)
+
+      expect(described_class::Image.new_from_file(file.path).width).to eq(2)
+    end
   end
 end
