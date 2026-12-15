@@ -14,7 +14,6 @@ class Api::V1::ProfilesController < Api::BaseController
     update_password! if password_params[:password].present?
 
     @user.assign_attributes(profile_params.except(:ui_settings))
-    # Merge so a tab holding older settings cannot erase keys written since, like a pre-built Wrapped.
     @user.ui_settings = (@user.ui_settings || {}).merge(profile_params[:ui_settings].to_h) if profile_params.key?(:ui_settings)
     @user.custom_attributes.merge!(custom_attributes_params)
     @user.save!
