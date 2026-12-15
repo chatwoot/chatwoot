@@ -241,6 +241,20 @@ describe PortalArticleMarkdownRenderer do
       end
     end
 
+    context 'when link is a GitHub gist URL' do
+      it 'substitutes captured values literally' do
+        output = render_markdown_link('https://gist.github.com/user\0name/abc123')
+        expect(output).to include('<script src="https://gist.github.com/user\0name/abc123.js"></script>')
+        expect(output).not_to include('%{')
+      end
+
+      it 'does not expand placeholders found in captured values' do
+        placeholder = ['%{', 'gist_id', '}'].join
+        output = render_markdown_link("https://gist.github.com/#{placeholder}/abc123")
+        expect(output).to include("<script src=\"https://gist.github.com/#{placeholder}/abc123.js\"></script>")
+      end
+    end
+
     context 'when multiple links including Arcade are present' do
       it 'renders Arcade embed along with other content types' do
         markdown = "\n[arcade](https://app.arcade.software/share/ARCADE_ID)\n\n[youtube](https://www.youtube.com/watch?v=VIDEO_ID)\n"
@@ -374,6 +388,26 @@ describe PortalArticleMarkdownRenderer do
 
     it 'does not emit the marker comment into the rendered html' do
       expect(render_table("<!--cw-colwidths:120,200-->\n#{plain_table}")).not_to include('cw-colwidths')
+    end
+
+    context 'when a cell holds a list' do
+      it 'renders the list with its nesting and formatting' do
+        output = render_table("| Header |\n| --- |\n| List: <ul><li>Test 1</li><li>**Test 2** <ol><li>tt</li></ol></li></ul> |\n")
+        expect(output).to include('<td>List: <ul><li>Test 1</li><li><strong>Test 2</strong> <ol><li>tt</li></ol></li></ul></td>')
+      end
+
+      it 'omits any other tag and any attribute' do
+        output = render_table("| Header |\n| --- |\n| <script>alert(1)</script><ul onclick=\"x()\"><li class=\"y\">a</li></ul> |\n")
+        expect(output).not_to include('<script')
+        expect(output).not_to include('onclick')
+        expect(output).not_to include('class="y"')
+      end
+
+      it 'omits list tags outside a table cell' do
+        output = render_table('Text <ul><li>a</li></ul>')
+        expect(output).not_to include('<ul>')
+        expect(output).not_to include('<li>')
+      end
     end
   end
 

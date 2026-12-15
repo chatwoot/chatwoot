@@ -16,6 +16,8 @@ class PortalArticleMarkdownRenderer < CommonMarker::HtmlRenderer
   # so cells without an explicit colwidth render the same minimum here as in the editor.
   TABLE_CELL_MIN_WIDTH_PX = 50
   COLWIDTHS_COMMENT = /<!--cw-colwidths:([\d,]+)-->/
+  # A markdown table cell is a single line, so the article editor writes a list inside it as these bare tags.
+  CELL_LIST_TAG = %r{\A</?(?:ul|ol|li)>\z}
 
   # When followed_hosts is given, links to any other host get rel="nofollow ugc".
   def initialize(followed_hosts: nil)
@@ -31,6 +33,12 @@ class PortalArticleMarkdownRenderer < CommonMarker::HtmlRenderer
     return super unless match
 
     @pending_colwidths = match[1].split(',').map(&:to_i)
+  end
+
+  def inline_html(node)
+    return super unless node.parent.type == :table_cell && CELL_LIST_TAG.match?(node.string_content)
+
+    out(node.string_content)
   end
 
   def table(node)
@@ -218,13 +226,10 @@ class PortalArticleMarkdownRenderer < CommonMarker::HtmlRenderer
     embed_config = self.class.config[embed_key]
     return nil unless embed_config
 
-    template = embed_config['template']
     # Use gsub (not format) so CSS `%` values in templates don't need escaping.
     # Captured values are HTML-escaped since they land inside HTML attribute contexts.
-    match_data.named_captures.each do |var_name, value|
-      template = template.gsub("%{#{var_name}}", CGI.escapeHTML(value))
-    end
-    template
+    replacements = match_data.named_captures.to_h { |var_name, value| ["%{#{var_name}}", CGI.escapeHTML(value)] }
+    embed_config['template'].gsub(Regexp.union(replacements.keys), replacements)
   end
 
   def parse_sup(content)

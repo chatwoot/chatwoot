@@ -86,6 +86,7 @@ const dropdownPosition = computed(() => {
 });
 
 const updateSelected = newValue => {
+  triggerRef.value?.$el?.focus();
   selected.value = newValue;
 };
 
@@ -97,14 +98,19 @@ const toggleDropdown = toggle => {
 
 <template>
   <DropdownContainer>
-    <template #trigger="{ toggle }">
-      <slot name="trigger" :toggle="() => toggleDropdown(toggle)">
+    <template #trigger="{ toggle, isOpen }">
+      <slot
+        name="trigger"
+        :is-open="isOpen"
+        :toggle="() => toggleDropdown(toggle)"
+      >
         <Button
           ref="triggerRef"
           type="button"
           sm
           slate
           :variant
+          :aria-expanded="isOpen"
           :icon="iconToRender"
           :trailing-icon="selectedOption.icon ? false : true"
           :label="label || (hideLabel ? null : selectedOption.label)"
@@ -139,7 +145,8 @@ const toggleDropdown = toggle => {
             v-else
             :label="option.label"
             :icon="option.icon"
-            @click="updateSelected(option.value)"
+            type="button"
+            :click="() => updateSelected(option.value)"
           />
         </template>
         <DropdownItem v-if="!searchResults.length" disabled>

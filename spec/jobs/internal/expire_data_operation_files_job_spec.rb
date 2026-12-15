@@ -95,10 +95,20 @@ RSpec.describe Internal::ExpireDataOperationFilesJob do
     export = account.data_exports.create!(name: 'Done', status: :completed, completed_at: 31.days.ago,
                                           export_options: { column_names: ['email'] },
                                           export_file: { io: StringIO.new('email'), filename: 'contacts.csv' })
-    described_class.perform_now
+    perform_enqueued_jobs(only: DataExports::ExpireJob) { described_class.perform_now }
     expect(export.reload.artifacts_expired_at).to be_present
     expect(export.export_file).not_to be_attached
     expect(export.export_options).to eq('column_names' => ['email'])
+  end
+
+  it 'dispatches each due conversation export independently' do
+    account = create(:account)
+    attributes = { name: 'Expired', data_type: 'conversations', status: :completed, completed_at: 31.days.ago, export_options: { schema_version: 1 } }
+    first = account.data_exports.create!(attributes)
+    second = account.data_exports.create!(attributes)
+    described_class.perform_now
+    expect(DataExports::ExpireJob).to have_been_enqueued.with(first.id)
+    expect(DataExports::ExpireJob).to have_been_enqueued.with(second.id)
   end
 
   it 'scrubs row and run errors and continues expiring subsequent imports and exports' do
@@ -113,7 +123,7 @@ RSpec.describe Internal::ExpireDataOperationFilesJob do
     export = record.account.data_exports.create!(name: 'Old export', status: :completed, completed_at: 31.days.ago,
                                                  export_options: { column_names: ['email'] })
 
-    described_class.perform_now
+    perform_enqueued_jobs(only: DataExports::ExpireJob) { described_class.perform_now }
 
     expect(record.reload.source_metadata['artifacts_expired_at']).to be_present
     expect(record.import_errors).to be_empty

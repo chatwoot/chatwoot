@@ -1,6 +1,7 @@
 class Api::V1::Accounts::AgentsController < Api::V1::Accounts::BaseController
   before_action :fetch_agent, except: [:create, :index, :bulk_create]
   before_action :check_authorization
+  before_action :reject_shared_agent_rename, only: [:update]
 
   def index
     @agents = agents
@@ -53,6 +54,13 @@ class Api::V1::Accounts::AgentsController < Api::V1::Accounts::BaseController
 
   def fetch_agent
     @agent = agents.find(params[:id])
+  end
+
+  def reject_shared_agent_rename
+    return if agent_params[:name].nil? || agent_params[:name] == @agent.name
+    return if @agent.account_users.all? { |account_user| account_user.account_id == Current.account.id }
+
+    render_could_not_create_error(I18n.t('errors.agents.shared_name_update'))
   end
 
   def account_user_attributes

@@ -104,6 +104,22 @@ RSpec.describe 'Enterprise Super Admin Application Config API', type: :request d
     let(:config_name) { 'BILLING_HELP' }
     let(:billing_help) { { en: 'Meet **Jane Doe**.', pt_BR: 'Conheça a **Jane Doe**.' }.to_json }
 
+    it 'refreshes Billing Help and keeps the unchanged DPA signing URL cached' do
+      signing_url = 'https://app.hellosign.com/s/example'
+      dpa_setting = InstallationConfig.create!(name: 'CHATWOOT_DPA_SIGNING_URL', value: signing_url)
+      InstallationConfig.create!(name: config_name, value: { en: 'Previous content' }.to_json)
+      GlobalConfig.get(dpa_setting.name, config_name)
+
+      post '/super_admin/app_config?config=internal',
+           params: { app_config: { dpa_setting.name => signing_url, config_name => billing_help } }
+
+      expect(response).to redirect_to(super_admin_app_config_path(config: 'internal'))
+      expect(GlobalConfig.get_value(config_name)).to eq(billing_help)
+
+      expect(InstallationConfig).not_to receive(:find_by)
+      expect(GlobalConfig.get_value(dpa_setting.name)).to eq(signing_url)
+    end
+
     it 'saves markdown by locale and allows it to be cleared' do
       post '/super_admin/app_config?config=internal', params: { app_config: { config_name => billing_help } }
 

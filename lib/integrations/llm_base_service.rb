@@ -145,11 +145,8 @@ class Integrations::LlmBaseService
   def build_ruby_llm_response(response, messages)
     {
       message: response.content,
-      usage: {
-        'prompt_tokens' => response.tokens.input,
-        'completion_tokens' => response.tokens.output,
-        'total_tokens' => (response.tokens.input || 0) + (response.tokens.output || 0)
-      },
+      usage: Integrations::LlmUsageDetails.usage_hash(response.tokens),
+      tokens: response.tokens,
       request_messages: messages
     }
   end
