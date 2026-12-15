@@ -244,6 +244,7 @@
       }
     },
     "SLACK": {
+      "CONNECTION_ERROR": "Could not connect Slack. Please try again.",
       "HEADER": "Slack",
       "DELETE": "Törlés",
       "DELETE_CONFIRMATION": {
@@ -363,7 +364,11 @@
         "GENERATING": "Generálás...",
         "CANCEL": "Mégse"
       },
-      "GENERATE_ERROR": "There was an error processing the content, please try again"
+      "GENERATE_ERROR": "There was an error processing the content, please try again",
+      "NO_REPLY_NEEDED": "No reply needed. {reason}",
+      "AGENT_NOTE_LABEL": "Note for you:",
+      "REPLY_SUGGESTION_TIMEOUT": "The reply suggestion is taking too long. Please try again.",
+      "REPLY_SUGGESTION_DISCONNECTED": "The connection was lost while writing the reply suggestion. Please try again."
     },
     "DELETE": {
       "BUTTON_TEXT": "Törlés",
@@ -588,33 +593,37 @@
         "THIS_MONTH": "This month",
         "LAST_MONTH": "Last month"
       },
+      "HINT_DETAILS_LABEL": "How it's counted",
       "METRICS": {
         "HANDLED": {
           "LABEL": "Kezelt beszélgetések",
-          "HINT": "Azok a beszélgetések, amelyekben Captain válaszolt az ügyfélnek, vagy átadta a beszélgetést a csapatnak."
+          "HINT": "Conversations where Captain replied or handed off to your team.",
+          "NOTE": "Each conversation counts if Captain replied or handed it off to your team. A handoff caused by the usage limit counts only if Captain replied first. A conversation that reopens counts again. Each conversation counts in the period it started."
         },
         "AUTO_RESOLUTION": {
           "LABEL": "Automatikus megoldási arány",
-          "HINT": "A kezelt beszélgetések azon aránya, amelyeket Captain a csapat segítsége nélkül oldott meg. A magasabb érték azt jelenti, hogy Captain több beszélgetést oldott meg önállóan."
+          "HINT": "Share of handled conversations Captain resolved on its own. Higher is better.",
+          "NOTE": "This rate divides the conversations Captain resolved on its own by the conversations Captain handled. A conversation counts only if Captain replied, nobody handed it off, and no agent replied before it was resolved. Each conversation counts in the period it started."
         },
         "HANDOFF": {
           "LABEL": "Átadási arány",
-          "HINT": "A kezelt beszélgetések azon aránya, amelyeket Captain átadott a csapatnak. Az alacsonyabb érték azt jelenti, hogy kevesebb beszélgetéshez volt szükség ügynökre."
+          "HINT": "Share of handled conversations that Captain handed off to your team. Lower is better.",
+          "NOTE": "This rate divides the conversations handed off to your team by the conversations Captain handled. A handoff caused by the usage limit counts only if Captain replied first. Each conversation counts in the period it started."
         },
         "HOURS_SAVED": {
           "LABEL": "Megtakarított idő",
-          "HINT": "Becsült időmegtakarítás az ügynökök válaszidejében a Captain használatával.",
-          "NOTE": "Számítás alapja: minden nyilvános Captain-válasz két perc megtakarítást jelent."
+          "HINT": "Estimated agent time Captain saved. Higher is better.",
+          "NOTE": "Each public reply from Captain counts as two minutes saved. Each reply counts in the period Captain sent it."
         },
         "REOPEN": {
           "LABEL": "Újranyitási arány",
-          "HINT": "Azon, Captain által megoldott beszélgetések aránya, amelyeket az ügyfelek később újranyitottak.",
-          "NOTE": "Az alacsonyabb érték azt jelenti, hogy több megoldott beszélgetés maradt lezárva."
+          "HINT": "Share of conversations Captain resolved on its own that reopened later. Lower is better.",
+          "NOTE": "This rate divides the conversations Captain resolved on its own that reopened later by all conversations Captain resolved on its own. Each conversation counts in the period it started."
         },
         "DEPTH": {
           "LABEL": "Üzenetek beszélgetésenként",
-          "HINT": "A Captain által kezelt beszélgetésekben átlagosan küldött válaszok száma.",
-          "NOTE": "Az alacsonyabb érték gyorsabb válaszadást jelezhet, de összetett kérdésekhez több válaszra lehet szükség."
+          "HINT": "Average number of Captain replies per conversation.",
+          "NOTE": "This average divides the public replies from Captain by the conversations Captain replied in. Each reply counts in the period Captain sent it."
         }
       },
       "DRILLDOWN": {
@@ -656,7 +665,7 @@
           "STAYED_CLOSED": "A Captain által megoldott epizódok, amelyeknél hét napon belül nem rögzítettek újranyitást. A közelmúltban megoldott epizódok is szerepelnek.",
           "HANDOFF_REASON": "{reason} okból átadott epizódok.",
           "COUNT": "Nincs epizód | 1 epizód | {count} epizód",
-          "EPISODES_HINT": "Egy beszélgetés többször is megjelenhet, ha a Captain különálló epizódokban kezelte. Az epizódok kezdési időpont szerint vannak csoportosítva.",
+          "EPISODES_HINT": "A conversation can appear more than once if Captain handled it in separate episodes. The list groups episodes by when they started.",
           "STARTED_AT": "Epizód kezdete: {time}",
           "RETRY": "Újrapróbálkozás"
         },
@@ -679,14 +688,14 @@
           },
           "DURABLE": {
             "LABEL": "Lezárva maradt, Captain által megoldott beszélgetések",
-            "NOT_APPLICABLE_HINT": "Ebben az időszakban még nincs olyan megoldás, amelyet hét napig követni lehetne. A tartósság mutatója ezért nem érhető el.",
-            "HINT": "A Captain által megoldott beszélgetések azon aránya, amelyek hét nappal később is lezárva maradtak.",
-            "NOTE": "Csak azok a megoldások szerepelnek, amelyek óta már eltelt hét nap."
+            "NOT_APPLICABLE_HINT": "No conversation that Captain resolved on its own in this period has had seven days to reopen yet.",
+            "HINT": "Share of conversations Captain resolved on its own that stayed closed for seven days. Higher is better.",
+            "NOTE": "This rate uses only conversations that Captain resolved on its own at least seven days ago. It divides the conversations that did not reopen within seven days by all of them. Each conversation counts in the period it started."
           },
           "MEDIAN_RESOLUTION": {
             "LABEL": "Medián megoldási idő",
-            "HINT": "A beszélgetés Captainhez kerülésétől annak megoldásáig jellemzően eltelő idő.",
-            "NOTE": "Az alacsonyabb érték azt jelenti, hogy a beszélgetések általában hamarabb megoldódnak."
+            "HINT": "Typical time to resolve a conversation Captain handled. Lower is better.",
+            "NOTE": "This is the median time from when a conversation reached Captain until it was resolved. It includes conversations that your team resolved after a handoff. It does not include conversations that are still open."
           },
           "DEPTH": {
             "LABEL": "Üzenetek száma beszélgetésenként"
@@ -720,8 +729,8 @@
         "RESOLUTION_TREND": {
           "TITLE": "Megoldási trend",
           "COMPARISON_LABEL": "Azonos hétköznapokra igazított összehasonlítás",
-          "COMPARISON_HINT": "Hasonlítsa össze a megoldási arányokat azonos hétköznapokon, például hétfőt hétfővel.",
-          "COMPARISON_NOTE": "A mai adatokat a nap azonos időpontjáig hasonlítjuk össze.",
+          "COMPARISON_HINT": "The chart compares each day with the same weekday in the previous period.",
+          "COMPARISON_NOTE": "For today, the chart compares only up to the current time of day.",
           "CONVERSATION_COUNT": "Beszélgetések száma",
           "RESOLUTION_RATE": "Megoldási arány",
           "CURRENT_PERIOD": "Aktuális időszak",
@@ -734,9 +743,10 @@
         "CSAT": {
           "TITLE": "Captain ügyfél-elégedettségi mutatója (CSAT)",
           "AUTONOMOUS": "Captain által önállóan megoldott beszélgetések",
-          "AUTONOMOUS_HINT": "A Captain által a csapat segítsége nélkül megoldott beszélgetések átlagos ügyfélértékelése.",
+          "AUTONOMOUS_HINT": "Average rating for conversations Captain resolved on its own. Higher is better.",
           "ASSISTED": "Captain által támogatott beszélgetések",
-          "ASSISTED_HINT": "Az átlagos ügyfélértékelés azoknál a beszélgetéseknél, amelyek megoldása előtt Captain segítséget nyújtott a csapatnak.",
+          "ASSISTED_HINT": "Average rating for conversations Captain helped with before your team resolved them. Higher is better.",
+          "HINT_NOTE": "This score is the average of the customer satisfaction ratings for these conversations. The comparison uses ratings from the same period. It uses only conversations where no Captain assistant took part.",
           "VS_HUMANS": "{value} az ügynökökhöz képest"
         },
         "USAGE": {
@@ -1135,7 +1145,8 @@
           "ALLOW_CONVERSATION_FAQS": "Generate FAQs from resolved conversations",
           "ALLOW_MEMORIES": "Capture key details as memories from customer interactions.",
           "ALLOW_CITATIONS": "Include source citations in responses",
-          "ALLOW_CONTACT_ATTRIBUTES": "Allow access to contact information"
+          "ALLOW_CONTACT_ATTRIBUTES": "Allow access to contact information",
+          "ALLOW_DOCUMENT_AUTO_SYNC": "Auto-refresh web pages to keep FAQs up to date"
         },
         "AUDIENCE": {
           "EVERYONE": {
