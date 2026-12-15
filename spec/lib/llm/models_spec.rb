@@ -9,6 +9,15 @@ RSpec.describe Llm::Models do
         'openai' => include('display_name' => 'OpenAI')
       )
     end
+
+    it 'defines a valid probe_model for every provider' do
+      described_class.providers.each do |provider, config|
+        probe_model = config['probe_model']
+        expect(probe_model).to be_present, "#{provider} must define a probe_model"
+        expect(described_class.provider_for(probe_model)).to eq(provider)
+        expect(described_class.selectable_model_for?('editor', probe_model)).to be(true), "#{probe_model} must be selectable"
+      end
+    end
   end
 
   describe '.features' do

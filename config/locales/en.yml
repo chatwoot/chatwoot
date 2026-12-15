@@ -913,8 +913,21 @@ en:
     captain_models:
       save: 'Save providers and models'
       saved: 'Captain models updated successfully'
+      saved_with_warnings: 'Captain models updated, with warnings: %{warnings}'
       provider_not_saved: '%{provider} has no saved credentials, so this feature will fail until they are added.'
       model_unavailable: 'This model is no longer available, so the default is used. Pick another model or clear the field.'
+      validation:
+        errors:
+          invalid_credentials: '%{provider} rejected these credentials. Check the credentials and try again.'
+          insufficient_credits: '%{provider} could not run a test request because the account has no available credits or billing is not active.'
+          model_unavailable: '%{provider} rejected the test request for %{model}. Check that the model is available for these credentials.'
+          request_rejected: '%{provider} rejected the test request (HTTP %{status}). Check the credentials and provider settings.'
+        warnings:
+          provider_unavailable: '%{provider} could not be verified because the provider is temporarily unavailable.'
+          connection_failed: '%{provider} could not be reached to verify credentials.'
+          rate_limited: '%{provider} rate-limited the verification request.'
+          model_access_unverified: '%{provider} credentials were saved, but access to the default test model could not be verified.'
+          probe_unsupported: '%{provider} custom endpoint could not be verified with the default test model.'
       providers:
         title: 'LLM providers'
         description: 'Credentials for the providers Captain can use. A saved change applies from the next request, without a restart.'

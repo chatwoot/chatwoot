@@ -38,6 +38,14 @@ module Llm::Config
       Llm::Models.providers.keys.select { |provider| provider_ready?(provider) }
     end
 
+    def context_for(settings, timeout: nil, max_retries: nil)
+      RubyLLM.context do |config|
+        apply(config, settings)
+        config.request_timeout = timeout if timeout
+        config.max_retries = max_retries unless max_retries.nil?
+      end
+    end
+
     def with_api_key(api_key, api_base: nil)
       initialize!
       context = RubyLLM.context do |config|
