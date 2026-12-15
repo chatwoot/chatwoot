@@ -3,14 +3,33 @@
     "HEADER": "定型文",
     "LEARN_MORE": "定型文について詳しく学ぶ",
     "DESCRIPTION": "定型文は、会話に迅速に返信するための事前に書かれた返信テンプレートです。担当者は '/' 文字の後にショートコードを入力することで、会話中に定型文を挿入できます。",
-    "COUNT": "{n} canned response | {n} canned responses",
     "HEADER_BTN_TXT": "定型文を追加",
     "LOADING": "定型文を取得中...",
     "SEARCH_PLACEHOLDER": "Search canned responses...",
     "NO_RESULTS": "No canned responses found matching your search",
     "SEARCH_404": "検索内容（クエリ）に一致する項目はありませんでした。",
+    "TABS": {
+      "PERSONAL": "My responses",
+      "SHARED": "Shared",
+      "ALL": "すべて"
+    },
+    "VISIBILITY": {
+      "LABEL": "Who can use this response",
+      "PERSONAL": {
+        "LABEL": "Only me",
+        "DESCRIPTION": "Visible to you only. Other agents and admins won't see it.",
+        "BADGE": "Personal"
+      },
+      "SHARED": {
+        "LABEL": "Everyone",
+        "DESCRIPTION": "All agents in this account can use it.",
+        "BADGE": "Shared"
+      }
+    },
     "LIST": {
       "404": "このアカウントには、利用可能な定型文の回答はありません。",
+      "NO_PERSONAL": "You don't have any personal canned responses yet. Only you can see the ones you add.",
+      "NO_SHARED": "There are no shared canned responses in this account.",
       "TITLE": "定型文回答を管理する",
       "DESC": "定型文は事前に定義された返信テンプレートで、会話に迅速に返信を送信する際に使用されます。",
       "TABLE_HEADER": {
@@ -43,24 +62,45 @@
     },
     "EDIT": {
       "TITLE": "定型文を編集",
-      "CANCEL_BUTTON_TEXT": "キャンセル",
-      "FORM": {
-        "SHORT_CODE": {
-          "LABEL": "ショートコード",
-          "PLACEHOLDER": "ショートコードを入力してください。",
-          "ERROR": "ショートコードは必須です。"
-        },
-        "CONTENT": {
-          "LABEL": "メッセージ",
-          "PLACEHOLDER": "後でテンプレートとして使用するメッセージを入力してください。",
-          "ERROR": "メッセージは必須です。"
-        },
-        "SUBMIT": "送信"
-      },
       "BUTTON_TEXT": "編集",
       "API": {
         "SUCCESS_MESSAGE": "定型文が正常に更新されました。",
         "ERROR_MESSAGE": "Woot Serverに接続できませんでした。後でもう一度お試しください。"
+      }
+    },
+    "FILES": {
+      "LABEL": "Attachments",
+      "ADD": "Add file",
+      "REMOVE": "Remove file",
+      "UPLOADING": "アップロード中...",
+      "UPLOAD_ERROR": "Could not upload {fileName}. Please try again.",
+      "TYPE_NOT_SUPPORTED": "{fileName} is not a supported file type.",
+      "LIMIT": "A canned response can have up to {count} files.",
+      "NOTE": "Formatting, images and files are adapted to each channel when this response is inserted into a reply. Check the preview to see what customers receive."
+    },
+    "PREVIEW": {
+      "TITLE": "Customer preview",
+      "EMPTY": "Write a message to see what customers receive.",
+      "STATUS": {
+        "UNCHANGED": "Sent as written",
+        "ADJUSTED": "Adjusted for this channel",
+        "BLOCKED": "Some content can't be sent"
+      },
+      "SHOW_MORE": "Show {count} more",
+      "SHOW_LESS": "Show less",
+      "CHANGES": {
+        "BOLD": "Bold is removed. The words stay.",
+        "ITALIC": "Italic is removed. The words stay.",
+        "CODE": "Code formatting is removed. The text stays.",
+        "STRIKETHROUGH": "Strikethrough is removed. The text stays.",
+        "QUOTE": "Quote formatting is removed. The text stays.",
+        "LINK": "Links are shown as text followed by the URL.",
+        "LIST": "Lists are sent as plain lines.",
+        "IMAGE_MOVED": "Images are moved out of the text and sent as separate messages after it.",
+        "IMAGE_ATTACHED": "Images are moved out of the text and sent as attachments.",
+        "IMAGE_BLOCKED": "Images this channel can't send are removed from the text.",
+        "FILE_SEPARATE": "Files are sent as separate messages after the text.",
+        "FILE_BLOCKED": "{fileName} can't be sent on this channel."
       }
     },
     "DELETE": {
