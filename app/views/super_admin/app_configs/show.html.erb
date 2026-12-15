@@ -5,6 +5,7 @@
            title: settings_page['name'] || @config.titleize,
            description: settings_page['description'],
            icon: settings_page['icon'] || 'i-lucide-sliders-horizontal' do %>
+  <%= render "super_admin/captain_models/form" if @config == "captain" %>
   <%= form_with url: super_admin_app_config_url(config: @config), method: :post do |form| %>
     <%# Not on the form itself: its hidden token input would count as the first row and give the next one a second top border. %>
     <div class="rounded-xl border border-n-weak bg-n-solid-1 divide-y divide-n-weak">

@@ -1,0 +1,20 @@
+<%# locals: (name:, value:, placeholder:, feature_key:, saved_providers:) -%>
+<div class="relative" data-model-picker>
+  <%= text_field_tag name, value, placeholder: placeholder, autocomplete: "off", spellcheck: "false",
+                                  id: name.parameterize(separator: "_"), class: ui(:input, "pe-9"), role: "combobox",
+                                  aria: { expanded: false, controls: "captain-model-options", autocomplete: "list" },
+                                  data: {
+                                    model_input: true,
+                                    listed_models: Llm::Models.models_for(feature_key).join(" "),
+                                    allow_registry: Llm::Models.features.dig(feature_key, "openai_only").blank?
+                                  } %>
+  <span class="i-lucide-chevrons-up-down pointer-events-none absolute end-3 top-2.5 size-4 text-n-slate-10"></span>
+</div>
+<% provider = Llm::Models.provider_for(value) if value.present? %>
+<% if value.present? && !Llm::Models.selectable_model_for?(feature_key, value) %>
+  <p class="mt-1 text-label-small text-n-ruby-11"><%= t("super_admin.captain_models.model_unavailable") %></p>
+<% elsif provider && saved_providers.exclude?(provider) %>
+  <p class="mt-1 text-label-small text-n-ruby-11">
+    <%= t("super_admin.captain_models.provider_not_saved", provider: captain_provider_name(provider)) %>
+  </p>
+<% end %>
