@@ -2,6 +2,7 @@
 # The values are saved on the Stripe integration hook, and the hook validates them.
 class Api::V1::Accounts::Captain::StripeSettingsController < Api::V1::Accounts::BaseController
   before_action :check_admin_authorization?
+  before_action :ensure_captain_stripe_available
   before_action :set_hook
 
   def show
@@ -16,6 +17,10 @@ class Api::V1::Accounts::Captain::StripeSettingsController < Api::V1::Accounts::
   end
 
   private
+
+  def ensure_captain_stripe_available
+    head :not_found unless Captain::Stripe::Settings.available?(Current.account)
+  end
 
   def set_hook
     @hook = Current.account.hooks.find_by!(app_id: 'stripe', status: :enabled)

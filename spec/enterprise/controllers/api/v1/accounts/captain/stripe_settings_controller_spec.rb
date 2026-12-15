@@ -16,6 +16,19 @@ RSpec.describe 'Captain Stripe settings API', type: :request do
     put path, params: params, headers: user.create_new_auth_token, as: :json
   end
 
+  before { account.enable_features!('captain_stripe') }
+
+  it 'is not found and saves nothing for an account without the captain_stripe feature' do
+    account.disable_features!('captain_stripe')
+
+    get path, headers: admin.create_new_auth_token
+    expect(response).to have_http_status(:not_found)
+
+    expect { save({ enabled: true, refund_limits: limits }) }.not_to change(hook_audits, :count)
+    expect(response).to have_http_status(:not_found)
+    expect(hook.reload.settings).not_to have_key('captain')
+  end
+
   it 'starts with Captain off, no disabled tools and no refund limits' do
     get path, headers: admin.create_new_auth_token
 

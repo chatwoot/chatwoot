@@ -9,8 +9,12 @@
     "CONNECTED": "Connected",
     "RECONNECT": "Reconnect Stripe",
     "REAUTHORIZATION_REQUIRED": "Reconnect required",
+    "ACCOUNT": "Connected account",
+    "ACCOUNT_ID": "Account ID",
+    "ENVIRONMENT": "Environment",
     "SANDBOX": "Sandbox",
     "LIVE": "Live",
+    "CONNECTED_ON": "Connected on",
     "OPEN_STRIPE": "Open Stripe dashboard",
     "SIDEBAR": {
       "TITLE": "Conversation sidebar",

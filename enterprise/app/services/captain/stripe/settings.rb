@@ -10,6 +10,7 @@
 # Read tools are enabled by default once Captain is turned on, and an admin can disable individual ones.
 # Captain makes no refund until refund_limits is saved.
 class Captain::Stripe::Settings
+  FEATURE_FLAG = 'captain_stripe'.freeze
   KEY = 'captain'.freeze
   KEYS = %w[enabled disabled_tools refund_limits].freeze
   READ_TOOL_IDS = %w[stripe_find_customer stripe_payment_list stripe_invoice_list stripe_subscription_list].freeze
@@ -22,7 +23,13 @@ class Captain::Stripe::Settings
   DAYS_RANGE = (1..365)
   REFUNDS_RANGE = (1..100)
 
+  def self.available?(account)
+    account.feature_enabled?(FEATURE_FLAG)
+  end
+
   def self.for(account)
+    return unless available?(account)
+
     hook = account.hooks.find_by(app_id: 'stripe', status: :enabled)
     new(hook) if hook && Integrations::Stripe::Connection.new(hook).usable?
   end
