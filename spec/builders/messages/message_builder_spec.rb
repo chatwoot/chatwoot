@@ -95,7 +95,7 @@ describe Messages::MessageBuilder do
     let(:channel_api) { create(:channel_api, account: account) }
     let(:conversation) { create(:conversation, inbox: channel_api.inbox, account: account) }
 
-    [0, 1, 2, 3, '0', 'unknown'].each do |message_type|
+    [2, 3, '2', 'unknown'].each do |message_type|
       context "when message_type is #{message_type.inspect}" do
         let(:params) { ActionController::Parameters.new({ content: 'test', message_type: message_type }) }
 
@@ -104,6 +104,40 @@ describe Messages::MessageBuilder do
           expect(conversation.messages.count).to eq(0)
         end
       end
+    end
+  end
+
+  describe '#perform when message_type is a numeric enum value' do
+    let(:channel_api) { create(:channel_api, account: account) }
+    let(:conversation) { create(:conversation, inbox: channel_api.inbox, account: account) }
+
+    [0, '0'].each do |message_type|
+      it "creates an incoming message from the contact for #{message_type.inspect}" do
+        params = ActionController::Parameters.new({ content: 'test', message_type: message_type })
+        message = described_class.new(user, conversation, params).perform
+
+        expect(message.message_type).to eq('incoming')
+        expect(message.sender).to eq(conversation.contact)
+      end
+    end
+
+    [1, '1'].each do |message_type|
+      it "creates an outgoing message from the agent for #{message_type.inspect}" do
+        params = ActionController::Parameters.new({ content: 'test', message_type: message_type })
+        message = described_class.new(user, conversation, params).perform
+
+        expect(message.message_type).to eq('outgoing')
+        expect(message.sender).to eq(user)
+      end
+    end
+
+    it 'still rejects incoming from a numeric 0 in a non-api inbox' do
+      non_api_conversation = create(:conversation, account: account)
+      params = ActionController::Parameters.new({ content: 'test', message_type: 0 })
+
+      expect { described_class.new(user, non_api_conversation, params).perform }
+        .to raise_error('Incoming messages are only allowed in Api inboxes')
+      expect(non_api_conversation.messages.count).to eq(0)
     end
   end
 
