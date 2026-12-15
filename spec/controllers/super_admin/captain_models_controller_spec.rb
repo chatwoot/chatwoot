@@ -14,7 +14,11 @@ RSpec.describe 'Super Admin Captain models', type: :request do
   end
 
   context 'when signed in' do
-    before { sign_in(super_admin, scope: :super_admin) }
+    before do
+      sign_in(super_admin, scope: :super_admin)
+      allow(Llm::ProviderCredentialValidator).to receive(:validate_changes)
+        .and_return(Llm::ProviderCredentialValidator::Result.new(errors: [], warnings: []))
+    end
 
     it 'shows a model field for every feature that can change provider, and none for the OpenAI-only ones' do
       get '/super_admin/app_config?config=captain'
@@ -142,6 +146,42 @@ RSpec.describe 'Super Admin Captain models', type: :request do
 
       expect(response).to have_http_status(:success)
       expect(response.body).not_to include('CAPTAIN_LLM_PROVIDER_SETTINGS', 'super-secret-anthropic-key')
+    end
+
+    it 'rejects invalid provider credentials and saves nothing from that submission' do
+      allow(Llm::ProviderCredentialValidator).to receive(:validate_changes).and_return(
+        Llm::ProviderCredentialValidator::Result.new(
+          errors: ['Anthropic rejected these credentials. Check the credentials and try again.'],
+          warnings: []
+        )
+      )
+
+      patch '/super_admin/captain_models', params: {
+        feature_models: { editor: 'anthropic:claude-haiku-5-5' },
+        provider_settings: { anthropic_api_key: 'bad-key' }
+      }
+
+      expect(response).to redirect_to(super_admin_app_config_path(config: 'captain'))
+      expect(flash[:alert]).to eq('Anthropic rejected these credentials. Check the credentials and try again.')
+      expect(InstallationConfig.find_by(name: 'CAPTAIN_LLM_PROVIDER_SETTINGS')).to be_nil
+      expect(InstallationConfig.find_by(name: 'CAPTAIN_FEATURE_MODELS')).to be_nil
+    end
+
+    it 'saves settings and surfaces warnings when provider verification hits a non-auth issue' do
+      allow(Llm::ProviderCredentialValidator).to receive(:validate_changes).and_return(
+        Llm::ProviderCredentialValidator::Result.new(
+          errors: [],
+          warnings: ['Anthropic could not be reached to verify credentials.']
+        )
+      )
+
+      patch '/super_admin/captain_models', params: {
+        provider_settings: { anthropic_api_key: 'ant-key' }
+      }
+
+      expect(response).to redirect_to(super_admin_app_config_path(config: 'captain'))
+      expect(flash[:alert]).to eq('Captain models updated, with warnings: Anthropic could not be reached to verify credentials.')
+      expect(InstallationConfig.find_by(name: 'CAPTAIN_LLM_PROVIDER_SETTINGS').value).to eq('anthropic_api_key' => 'ant-key')
     end
   end
 end
