@@ -1,6 +1,7 @@
 class ContactMergeAction
   include Events::Types
-  pattr_initialize [:account!, :base_contact!, :mergee_contact!]
+  # excluded_attributes are not copied from the mergee contact, even when the base contact has no value for them
+  pattr_initialize [:account!, :base_contact!, :mergee_contact!, { excluded_attributes: [] }]
 
   def perform
     # This case happens when an agent updates a contact email in dashboard,
@@ -54,7 +55,7 @@ class ContactMergeAction
   def merge_and_remove_mergee_contact
     mergable_attribute_keys = %w[identifier name email phone_number additional_attributes custom_attributes]
     base_contact_attributes = base_contact.attributes.slice(*mergable_attribute_keys).compact_blank
-    mergee_contact_attributes = mergee_contact.attributes.slice(*mergable_attribute_keys).compact_blank
+    mergee_contact_attributes = mergee_contact.attributes.slice(*mergable_attribute_keys).except(*excluded_attributes.map(&:to_s)).compact_blank
 
     # attributes in base contact are given preference
     merged_attributes = mergee_contact_attributes.deep_merge(base_contact_attributes)

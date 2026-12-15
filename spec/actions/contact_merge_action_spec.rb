@@ -40,6 +40,14 @@ describe ContactMergeAction do
       expect(base_contact.custom_attributes['val_empty_new']).to eq('')
     end
 
+    it 'does not copy the excluded attributes from mergee contact' do
+      base_contact.update!(email: nil)
+
+      described_class.new(account: account, base_contact: base_contact, mergee_contact: mergee_contact, excluded_attributes: [:email]).perform
+
+      expect(base_contact.reload).to have_attributes(email: nil, phone_number: '+12212345')
+    end
+
     context 'when base contact and merge contact are same' do
       it 'does not delete contact' do
         mergee_contact = base_contact

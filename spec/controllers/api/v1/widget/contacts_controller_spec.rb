@@ -338,4 +338,36 @@ RSpec.describe '/api/v1/widget/contacts', type: :request do
       end
     end
   end
+
+  describe 'when an unverified session belongs to a contact that another session verified' do
+    let(:contact) { create(:contact, account: account, identifier: 'customer-1', name: 'Customer', email: 'customer@test.com') }
+    let(:headers) { { 'X-Auth-Token' => token } }
+    let(:params) { { website_token: web_widget.website_token, name: 'Visitor', email: 'visitor@test.com' } }
+
+    before { create(:contact_inbox, contact: contact, inbox: web_widget.inbox, hmac_verified: true) }
+
+    it 'updates the name and keeps the identifier and email' do
+      patch '/api/v1/widget/contact', params: params.merge(identifier: 'visitor-1'), headers: headers, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(contact.reload).to have_attributes(identifier: 'customer-1', email: 'customer@test.com', name: 'Visitor')
+    end
+
+    it 'keeps the email through setUser without a hash' do
+      patch '/api/v1/widget/contact/set_user', params: params.merge(identifier: 'customer-1'), headers: headers, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(contact.reload).to have_attributes(email: 'customer@test.com', name: 'Visitor')
+    end
+
+    it 'updates the email through setUser with a valid hash' do
+      identifier_hash = OpenSSL::HMAC.hexdigest('sha256', web_widget.hmac_token, 'customer-1')
+
+      patch '/api/v1/widget/contact/set_user',
+            params: params.merge(identifier: 'customer-1', identifier_hash: identifier_hash), headers: headers, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(contact.reload.email).to eq 'visitor@test.com'
+    end
+  end
 end

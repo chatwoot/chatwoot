@@ -132,6 +132,27 @@ RSpec.describe Contact do
     end
   end
 
+  describe '#any_session_verified?' do
+    let(:contact) { create(:contact) }
+
+    it 'is false when the contact has no session' do
+      expect(contact.any_session_verified?).to be(false)
+    end
+
+    it 'is false when no session of the contact passed identity validation' do
+      create(:contact_inbox, contact: contact)
+
+      expect(contact.any_session_verified?).to be(false)
+    end
+
+    it 'is true when any session of the contact passed identity validation' do
+      create(:contact_inbox, contact: contact)
+      create(:contact_inbox, contact: contact, hmac_verified: true)
+
+      expect(contact.any_session_verified?).to be(true)
+    end
+  end
+
   describe '.resolved_contacts' do
     let(:account) { create(:account) }
 
