@@ -244,6 +244,7 @@
       }
     },
     "SLACK": {
+      "CONNECTION_ERROR": "Could not connect Slack. Please try again.",
       "HEADER": "Slack",
       "DELETE": "Elimina",
       "DELETE_CONFIRMATION": {
@@ -363,7 +364,11 @@
         "GENERATING": "Generazione...",
         "CANCEL": "Annulla"
       },
-      "GENERATE_ERROR": "Si è verificato un errore nell'elaborazione del contenuto, verifica la tua chiave API OpenAI e riprova"
+      "GENERATE_ERROR": "Si è verificato un errore nell'elaborazione del contenuto, verifica la tua chiave API OpenAI e riprova",
+      "NO_REPLY_NEEDED": "No reply needed. {reason}",
+      "AGENT_NOTE_LABEL": "Note for you:",
+      "REPLY_SUGGESTION_TIMEOUT": "The reply suggestion is taking too long. Please try again.",
+      "REPLY_SUGGESTION_DISCONNECTED": "The connection was lost while writing the reply suggestion. Please try again."
     },
     "DELETE": {
       "BUTTON_TEXT": "Elimina",
@@ -588,33 +593,37 @@
         "THIS_MONTH": "Questo mese",
         "LAST_MONTH": "Il mese scorso"
       },
+      "HINT_DETAILS_LABEL": "How it's counted",
       "METRICS": {
         "HANDLED": {
           "LABEL": "Conversazioni gestite",
-          "HINT": "Conversazioni in cui Captain ha risposto al cliente o ha passato la conversazione al tuo team."
+          "HINT": "Conversations where Captain replied or handed off to your team.",
+          "NOTE": "Each conversation counts if Captain replied or handed it off to your team. A handoff caused by the usage limit counts only if Captain replied first. A conversation that reopens counts again. Each conversation counts in the period it started."
         },
         "AUTO_RESOLUTION": {
           "LABEL": "Tasso di risoluzione automatica",
-          "HINT": "La quota di conversazioni gestite che Captain ha risolto senza l'aiuto del tuo team. Più è alta, più Captain ha risolto da solo."
+          "HINT": "Share of handled conversations Captain resolved on its own. Higher is better.",
+          "NOTE": "This rate divides the conversations Captain resolved on its own by the conversations Captain handled. A conversation counts only if Captain replied, nobody handed it off, and no agent replied before it was resolved. Each conversation counts in the period it started."
         },
         "HANDOFF": {
           "LABEL": "Tasso di passaggio a un operatore",
-          "HINT": "La quota di conversazioni gestite che Captain ha passato al tuo team. Più è bassa, meno conversazioni hanno avuto bisogno di un agente."
+          "HINT": "Share of handled conversations that Captain handed off to your team. Lower is better.",
+          "NOTE": "This rate divides the conversations handed off to your team by the conversations Captain handled. A handoff caused by the usage limit counts only if Captain replied first. Each conversation counts in the period it started."
         },
         "HOURS_SAVED": {
           "LABEL": "Tempo risparmiato",
-          "HINT": "Una stima di quanto tempo di risposta degli agenti ha fatto risparmiare Captain.",
-          "NOTE": "Calcolato su due minuti risparmiati per ogni risposta pubblica di Captain."
+          "HINT": "Estimated agent time Captain saved. Higher is better.",
+          "NOTE": "Each public reply from Captain counts as two minutes saved. Each reply counts in the period Captain sent it."
         },
         "REOPEN": {
           "LABEL": "Tasso di riapertura",
-          "HINT": "La quota di conversazioni risolte da Captain a cui i clienti sono tornati in seguito.",
-          "NOTE": "Più è bassa, più le risoluzioni sono rimaste valide."
+          "HINT": "Share of conversations Captain resolved on its own that reopened later. Lower is better.",
+          "NOTE": "This rate divides the conversations Captain resolved on its own that reopened later by all conversations Captain resolved on its own. Each conversation counts in the period it started."
         },
         "DEPTH": {
           "LABEL": "Messaggi / conversazione",
-          "HINT": "Il numero medio di risposte inviate da Captain in ogni conversazione gestita.",
-          "NOTE": "Un numero più basso può indicare risposte più rapide, ma le domande complesse possono richiedere più risposte."
+          "HINT": "Average number of Captain replies per conversation.",
+          "NOTE": "This average divides the public replies from Captain by the conversations Captain replied in. Each reply counts in the period Captain sent it."
         }
       },
       "DRILLDOWN": {
@@ -656,7 +665,7 @@
           "STAYED_CLOSED": "Episodi risolti da Captain senza riaperture registrate entro sette giorni. Sono incluse le risoluzioni recenti.",
           "HANDOFF_REASON": "Episodi passati al team per questo motivo: {reason}.",
           "COUNT": "Nessun episodio | 1 episodio | {count} episodi",
-          "EPISODES_HINT": "Una conversazione può comparire più volte se Captain l'ha gestita in episodi separati. Gli episodi sono raggruppati per data di inizio.",
+          "EPISODES_HINT": "A conversation can appear more than once if Captain handled it in separate episodes. The list groups episodes by when they started.",
           "STARTED_AT": "Episodio iniziato {time}",
           "RETRY": "Riprova"
         },
@@ -679,14 +688,14 @@
           },
           "DURABLE": {
             "LABEL": "Risoluzioni di Captain rimaste chiuse",
-            "NOT_APPLICABLE_HINT": "Nessuna risoluzione di questo periodo ha ancora sette giorni di osservazione. La durata non è disponibile.",
-            "HINT": "La quota di conversazioni risolte da Captain ancora chiuse sette giorni dopo.",
-            "NOTE": "Sono incluse solo le risoluzioni abbastanza vecchie da poter essere osservate per sette giorni."
+            "NOT_APPLICABLE_HINT": "No conversation that Captain resolved on its own in this period has had seven days to reopen yet.",
+            "HINT": "Share of conversations Captain resolved on its own that stayed closed for seven days. Higher is better.",
+            "NOTE": "This rate uses only conversations that Captain resolved on its own at least seven days ago. It divides the conversations that did not reopen within seven days by all of them. Each conversation counts in the period it started."
           },
           "MEDIAN_RESOLUTION": {
             "LABEL": "Tempo mediano di risoluzione",
-            "HINT": "Il tempo tipico da quando una conversazione è arrivata a Captain fino alla sua risoluzione.",
-            "NOTE": "Più è basso, prima in genere i clienti sono stati serviti."
+            "HINT": "Typical time to resolve a conversation Captain handled. Lower is better.",
+            "NOTE": "This is the median time from when a conversation reached Captain until it was resolved. It includes conversations that your team resolved after a handoff. It does not include conversations that are still open."
           },
           "DEPTH": {
             "LABEL": "Messaggi per conversazione"
@@ -720,8 +729,8 @@
         "RESOLUTION_TREND": {
           "TITLE": "Andamento delle risoluzioni",
           "COMPARISON_LABEL": "Confronto per giorno della settimana",
-          "COMPARISON_HINT": "Confronta i tassi di risoluzione negli stessi giorni della settimana, ad esempio lunedì con lunedì.",
-          "COMPARISON_NOTE": "Oggi viene confrontato fino alla stessa ora del giorno.",
+          "COMPARISON_HINT": "The chart compares each day with the same weekday in the previous period.",
+          "COMPARISON_NOTE": "For today, the chart compares only up to the current time of day.",
           "CONVERSATION_COUNT": "Numero di conversazioni",
           "RESOLUTION_RATE": "Tasso di risoluzione",
           "CURRENT_PERIOD": "Periodo attuale",
@@ -734,9 +743,10 @@
         "CSAT": {
           "TITLE": "CSAT di Captain",
           "AUTONOMOUS": "Conversazioni risolte da Captain",
-          "AUTONOMOUS_HINT": "La valutazione media dei clienti per le conversazioni che Captain ha risolto senza l'aiuto del tuo team.",
+          "AUTONOMOUS_HINT": "Average rating for conversations Captain resolved on its own. Higher is better.",
           "ASSISTED": "Conversazioni con l'aiuto di Captain",
-          "ASSISTED_HINT": "La valutazione media dei clienti quando Captain ha aiutato prima che il tuo team risolvesse la conversazione.",
+          "ASSISTED_HINT": "Average rating for conversations Captain helped with before your team resolved them. Higher is better.",
+          "HINT_NOTE": "This score is the average of the customer satisfaction ratings for these conversations. The comparison uses ratings from the same period. It uses only conversations where no Captain assistant took part.",
           "VS_HUMANS": "{value} rispetto alle persone"
         },
         "USAGE": {
@@ -1135,7 +1145,8 @@
           "ALLOW_CONVERSATION_FAQS": "Genera FAQ dalle conversazioni risolte",
           "ALLOW_MEMORIES": "Salva memorie e dettagli chiave dalle interazioni con i clienti.",
           "ALLOW_CITATIONS": "Includi citazioni alle fonti nelle risposte",
-          "ALLOW_CONTACT_ATTRIBUTES": "Consenti accesso alle informazioni di contatto"
+          "ALLOW_CONTACT_ATTRIBUTES": "Consenti accesso alle informazioni di contatto",
+          "ALLOW_DOCUMENT_AUTO_SYNC": "Auto-refresh web pages to keep FAQs up to date"
         },
         "AUDIENCE": {
           "EVERYONE": {
