@@ -407,6 +407,69 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
 
         described_class.perform_now(conversation, assistant)
       end
+
+      context 'with the transfer promise check' do
+        let(:transfer_promise_check) { instance_double(Captain::Conversation::TransferPromiseCheck, promised?: true) }
+
+        before do
+          allow(Captain::Conversation::TransferPromiseCheck).to receive(:new).and_return(transfer_promise_check)
+        end
+
+        it 'sends the reply that promises a person, then hands off' do
+          allow(Captain::Conversation::TransferPromiseCheck).to receive(:mode).and_return('handoff')
+          expect(Captain::ConversationEvents).to receive(:handed_off)
+            .with(conversation: conversation, assistant: assistant, source: 'transfer_promise', reason_category: nil, at: kind_of(Time))
+
+          described_class.perform_now(conversation, assistant)
+
+          expect(Captain::Conversation::TransferPromiseCheck).to have_received(:new)
+            .with(hash_including(conversation: conversation, reply: 'Hey, welcome to Captain V2'))
+          expect(conversation.reload.status).to eq('open')
+          expect(conversation.messages.outgoing.order(:id).pluck(:content))
+            .to eq(['Hey, welcome to Captain V2', I18n.t('conversations.captain.handoff')])
+        end
+
+        it 'neither replies nor hands off when an agent takes over while Jev is checking' do
+          allow(Captain::Conversation::TransferPromiseCheck).to receive(:mode).and_return('handoff')
+          allow(transfer_promise_check).to receive(:promised?) do
+            conversation.update!(status: :open)
+            true
+          end
+          expect(Captain::ConversationEvents).not_to receive(:handed_off)
+
+          described_class.perform_now(conversation, assistant)
+
+          expect(conversation.messages.outgoing).to be_empty
+        end
+
+        it 'sends the reply when the check only logs' do
+          allow(Captain::Conversation::TransferPromiseCheck).to receive(:mode).and_return('shadow')
+
+          described_class.perform_now(conversation, assistant)
+
+          expect(conversation.reload.status).to eq('pending')
+          expect(conversation.messages.outgoing.last.content).to eq('Hey, welcome to Captain V2')
+        end
+
+        it 'sends the reply when Jev finds no promise' do
+          allow(Captain::Conversation::TransferPromiseCheck).to receive(:mode).and_return('handoff')
+          allow(transfer_promise_check).to receive(:promised?).and_return(false)
+
+          described_class.perform_now(conversation, assistant)
+
+          expect(conversation.reload.status).to eq('pending')
+          expect(conversation.messages.outgoing.last.content).to eq('Hey, welcome to Captain V2')
+        end
+
+        it 'does not ask Jev when the check is off' do
+          allow(Captain::Conversation::TransferPromiseCheck).to receive(:mode).and_return('off')
+
+          described_class.perform_now(conversation, assistant)
+
+          expect(Captain::Conversation::TransferPromiseCheck).not_to have_received(:new)
+          expect(conversation.messages.outgoing.last.content).to eq('Hey, welcome to Captain V2')
+        end
+      end
     end
 
     context 'when captain_v2 handoff tool fires during agent execution' do

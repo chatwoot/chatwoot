@@ -69,6 +69,20 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob
   end
 
   def process_standard_response
+    check_mode = Captain::Conversation::TransferPromiseCheck.mode
+    check_on = check_mode != Captain::Conversation::TransferPromiseCheck::OFF
+    promised = check_on && transfer_promised?
+    return log_non_pending if check_on && !conversation_pending?
+
+    message = send_standard_reply
+    return unless message
+
+    capture_assistant_session(result_message: message, credits_consumed: 1.0)
+    record_v2_response_completed(message)
+    process_transfer_promise_handoff if promised && check_mode == Captain::Conversation::TransferPromiseCheck::HANDOFF
+  end
+
+  def send_standard_reply
     message = nil
     ActiveRecord::Base.transaction do
       next if newer_customer_message_arrived?
@@ -77,10 +91,7 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob
       Rails.logger.info("[CAPTAIN][ResponseBuilderJob] Incrementing response usage for #{account.id}")
       account.increment_response_usage
     end
-    return unless message
-
-    capture_assistant_session(result_message: message, credits_consumed: 1.0)
-    record_v2_response_completed(message)
+    message
   end
 
   def process_v2_handoff_response
@@ -90,6 +101,31 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob
     record_v2_failure_handoff(source: Captain::ConversationEvents::Sources::TOOL) unless v2_handoff_tool_completed?
 
     capture_assistant_session(result_message: @handoff_message, credits_consumed: 0.0)
+  end
+
+  def transfer_promised?
+    Captain::Conversation::TransferPromiseCheck.new(
+      conversation: @conversation,
+      reply: Captain::Assistant::ResponseParts.from_response(@response).plain_text,
+      agent_name: @response['agent_name']
+    ).promised?
+  end
+
+  def process_transfer_promise_handoff
+    handed_off = @conversation.with_lock do
+      next false unless @conversation.pending?
+
+      @conversation.bot_handoff!(dispatch_event: false)
+      true
+    end
+    return unless handed_off
+
+    @conversation.dispatch_bot_handoff_event
+    I18n.with_locale(@assistant.account.locale) do
+      create_handoff_message(preserve_waiting_since: true)
+      send_out_of_office_message_if_applicable
+    end
+    record_v2_failure_handoff(source: Captain::ConversationEvents::Sources::TRANSFER_PROMISE, reason_category: nil)
   end
 
   def v2_handoff_tool_fired? = @response['handoff_tool_called']

@@ -18,12 +18,12 @@ module Captain::Conversation::V2LifecycleEvents
     Captain::ConversationEvents.response_failed(conversation: @conversation, assistant: @assistant, reason: reason, at: Time.current)
   end
 
-  def record_v2_failure_handoff(source:)
+  def record_v2_failure_handoff(source:, reason_category: :tool_failure)
     Captain::ConversationEvents.handed_off(
       conversation: @conversation,
       assistant: @assistant,
       source: source,
-      reason_category: :tool_failure,
+      reason_category: reason_category,
       at: Time.current
     )
   end

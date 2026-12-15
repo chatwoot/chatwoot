@@ -4,6 +4,8 @@ class Captain::JevClient
   DEFAULT_MODEL = 'typesafe/jev-1.14'.freeze
   ENDPOINT = 'https://openrouter.ai/api'.freeze
   SYSTEM_ONE_PATH = '/v1/systemone'.freeze
+  OPEN_TIMEOUT = 3
+  DEFAULT_TIMEOUT = 15
 
   class HTTPError < StandardError
     attr_reader :status, :retry_after
@@ -15,10 +17,12 @@ class Captain::JevClient
     end
   end
 
-  def initialize(account_id:, feature:, conversation_id: nil)
+  def initialize(account_id:, feature:, conversation_id: nil, timeout: DEFAULT_TIMEOUT, shared_quota: true)
     @account_id = account_id
     @conversation_id = conversation_id
     @feature = feature
+    @timeout = timeout
+    @shared_quota = shared_quota
   end
 
   def self.request_body(model:, state:, questions:)
@@ -97,8 +101,8 @@ class Captain::JevClient
 
   def connection
     Faraday.new do |client|
-      client.options.open_timeout = 3
-      client.options.timeout = 15
+      client.options.open_timeout = [OPEN_TIMEOUT, @timeout].min
+      client.options.timeout = @timeout
       client.headers['Authorization'] = "Bearer #{self.class.api_key}"
       client.headers['Content-Type'] = 'application/json'
     end
