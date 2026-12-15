@@ -211,6 +211,9 @@ tl:
     messages:
       search:
         time_range_limit_exceeded: 'Ang paghahanap ay limitado sa huling %{days} araw'
+      message_type:
+        unsupported: 'Invalid message_type "%{message_type}". Use one of: outgoing, incoming.'
+        incoming_api_inbox_only: 'message_type "incoming" is only allowed in API inboxes.'
     categories:
       locale:
         unique: dapat ay natatangi sa kategorya at portal
