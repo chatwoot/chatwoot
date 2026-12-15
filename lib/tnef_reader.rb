@@ -4,7 +4,7 @@
 # Only the attachment attributes are read. Every declared length is checked against the bytes that
 # are left and the checksum of each attribute that is used is verified, so malformed input raises
 # TnefReader::Error instead of reading out of bounds, and so does a stream with more than
-# MAX_ATTACHMENTS attachment records. A file is named from its attachment title, decoded with the
+# MAX_ATTACHMENTS attachment records or more than MAX_ATTRIBUTES attributes of any kind. A file is named from its attachment title, decoded with the
 # code page the stream declares; older Outlook versions write the title as an 8.3 short name and the
 # long name lives in a MAPI block that is not read.
 class TnefReader
@@ -19,6 +19,7 @@ class TnefReader
   MESSAGE_LEVEL = 1
   ATTACHMENT_LEVEL = 2
   MAX_ATTACHMENTS = 100
+  MAX_ATTRIBUTES = 2_000 # message attributes are a few dozen and an attachment writes under ten
   ATT_OEM_CODEPAGE = 0x00069007
   ATT_ATTACH_RENDDATA = 0x00069002 # starts a new attachment
   ATT_ATTACH_TITLE = 0x00018010
@@ -70,7 +71,9 @@ class TnefReader
 
   def each_attribute
     offset = HEADER_SIZE
+    count = 0
     while offset < @data.bytesize
+      raise Error, "more than #{MAX_ATTRIBUTES} attributes" if (count += 1) > MAX_ATTRIBUTES
       raise Error, 'stream ends inside an attribute header' if offset + ATTRIBUTE_HEADER_SIZE > @data.bytesize
 
       level, id, length = @data.unpack('CVV', offset: offset)
@@ -98,12 +101,23 @@ class TnefReader
   # The title is a null-terminated string written by the sender in the stream's OEM code page.
   def file_name(raw, index)
     title = raw.to_s.split("\0", 2).first.to_s.dup.force_encoding(title_encoding)
-    name = title.encode(Encoding::UTF_8, invalid: :replace, undef: :replace, replace: '_').strip
+    name = to_utf8(title).strip
     name.empty? ? "attachment-#{index}" : name
   end
 
+  def to_utf8(title)
+    title.encode(Encoding::UTF_8, invalid: :replace, undef: :replace, replace: '_')
+  rescue EncodingError
+    # a declared code page Ruby has no converter for: keep the name as UTF-8 rather than lose the whole message
+    title.dup.force_encoding(Encoding::UTF_8).scrub('_')
+  end
+
+  # A dummy encoding (CP65000 is UTF-7) cannot be converted from, so it is treated like an unknown page.
   def title_encoding
-    @codepage ? Encoding.find("CP#{@codepage}") : Encoding::UTF_8
+    return Encoding::UTF_8 unless @codepage
+
+    encoding = Encoding.find("CP#{@codepage}")
+    encoding.dummy? ? Encoding::UTF_8 : encoding
   rescue ArgumentError
     Encoding::UTF_8
   end

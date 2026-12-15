@@ -39,6 +39,25 @@ RSpec.describe TnefReader do
         .to raise_error(described_class::Error, "more than #{described_class::MAX_ATTACHMENTS} attachments")
     end
 
+    it 'keeps the name when the declared code page has no converter' do
+      body = [65_000, 0].pack('VV')
+      codepage = [1, described_class::ATT_OEM_CODEPAGE, body.bytesize, body, body.sum].pack('CVVa*v')
+      title = "report.pdf\0".b
+      title_attribute = [2, described_class::ATT_ATTACH_TITLE, title.bytesize, title, title.sum].pack('CVVa*v')
+
+      files = described_class.files(header + codepage + rend_data + title_attribute + file_data)
+
+      expect(files.map(&:name)).to eq(['report.pdf'])
+    end
+
+    it 'raises when the stream holds too many attributes of any kind' do
+      empty_attribute = [1, 0x00000001, 0, 0].pack('CVVv')
+      attributes = empty_attribute * (described_class::MAX_ATTRIBUTES + 1)
+
+      expect { described_class.files(header + attributes) }
+        .to raise_error(described_class::Error, "more than #{described_class::MAX_ATTRIBUTES} attributes")
+    end
+
     it 'raises when the data is not a TNEF stream' do
       expect { described_class.files('not a tnef file') }.to raise_error(described_class::Error, /not a TNEF stream/)
     end
