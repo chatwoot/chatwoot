@@ -54,9 +54,13 @@ class Shopify::CustomCallbacksController < Shopify::CallbacksController
     raise 'Custom app installation changed' unless stored_state.fetch('app_generation') == @custom_app.installation_generation
 
     @shopify_installation_generation = stored_state.fetch('generation')
-    exchange_access_token
-    create_hook
+    create_hook(exchange_custom_credentials)
     redirect_to shopify_integration_url, allow_other_host: true
+  end
+
+  def exchange_custom_credentials
+    token = oauth_client(auth_scheme: :basic_auth).auth_code.get_token(params[:code], redirect_uri: redirect_callback_uri)
+    token.response.parsed.to_h.stringify_keys
   end
 
   def client_id = @custom_app.client_id
@@ -64,13 +68,13 @@ class Shopify::CustomCallbacksController < Shopify::CallbacksController
   def redirect_callback_uri = "#{frontend_url}#{@custom_app.callback_path}"
   def oauth_state_key(state) = "shopify_custom_oauth:#{@custom_app.id}:#{state}"
 
-  def create_hook
+  def create_hook(credentials)
     Shopify::InstallationGeneration.with_current!(account, @shopify_installation_generation) do
       hook = account.hooks.find_or_initialize_by(app_id: 'shopify', reference_id: @custom_app.shop_domain)
       hook.update!(
-        access_token: parsed_body['access_token'], status: 'enabled',
+        access_token: credentials['access_token'], shopify_refresh_token: nil, status: 'enabled',
         settings: {
-          scope: parsed_body['scope'], connected_at: Time.current.utc.iso8601(6),
+          scope: credentials['scope'], connected_at: Time.current.utc.iso8601(6),
           installation_id: SecureRandom.uuid, custom_app_id: @custom_app.id
         }
       )

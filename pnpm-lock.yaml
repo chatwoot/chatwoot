@@ -30,15 +30,12 @@ importers:
       '@chatwoot/natural-date':
         specifier: ^0.1.0
         version: 0.1.0(date-fns@2.21.1)
-      '@chatwoot/ninja-keys':
-        specifier: 1.2.3
-        version: 1.2.3
       '@chatwoot/pico-search':
         specifier: 0.6.2
         version: 0.6.2
       '@chatwoot/prosemirror-schema':
-        specifier: 1.4.6
-        version: 1.4.6
+        specifier: 1.4.10
+        version: 1.4.10
       '@chatwoot/utils':
         specifier: ^0.0.58
         version: 0.0.58
@@ -166,8 +163,8 @@ importers:
         specifier: ^2.0.5
         version: 2.0.5
       lettersanitizer:
-        specifier: ^1.0.8
-        version: 1.0.8
+        specifier: ^1.0.9
+        version: 1.0.9
       libphonenumber-js:
         specifier: ^1.11.9
         version: 1.11.9
@@ -232,8 +229,8 @@ importers:
         specifier: 9.14.5
         version: 9.14.5(vue@3.5.12(typescript@5.6.2))
       vue-letter:
-        specifier: ^0.2.2
-        version: 0.2.2
+        specifier: ^0.2.3
+        version: 0.2.3
       vue-router:
         specifier: ~4.4.5
         version: 4.4.5(vue@3.5.12(typescript@5.6.2))
@@ -479,14 +476,11 @@ packages:
     peerDependencies:
       date-fns: '>=2.21.1 <5'
 
-  '@chatwoot/ninja-keys@1.2.3':
-    resolution: {integrity: sha512-xM8d9P5ikDMZm2WbaCTk/TW5HFauylrU3cJ75fq5je6ixKwyhl/0kZbVN/vbbZN4+AUX/OaSIn6IJbtCgIF67g==}
-
   '@chatwoot/pico-search@0.6.2':
     resolution: {integrity: sha512-uZnt/c06sN3epXv42uzweoqKLCY94s+h9vpbw/1SYCPTww4kCo18vUUD3QZ7tPPSBQB130Fjc79tLQMSWoGt4w==}
 
-  '@chatwoot/prosemirror-schema@1.4.6':
-    resolution: {integrity: sha512-C5RGpnhfcxmtK6nrgcCsmATP/rVMAz+8sT9Hl07uj69+rG0zuMhS7xaMDi7jj77hpDdMGKPaeXah3O5xDh9qvA==}
+  '@chatwoot/prosemirror-schema@1.4.10':
+    resolution: {integrity: sha512-JSqw3HNdoMnloGempckG/FWkDVSyfJbntBvYHfw4I+Zm9osAztC033ySGjH4XQ0S/krrafnRsxkagZp3inQ3yw==}
 
   '@chatwoot/utils@0.0.58':
     resolution: {integrity: sha512-UnV/6y4yYOKbkm/1Eeq9RRiTDdzdj00YqvQ8qGu2ZTYN2/T4rmKv21+D5ba5NvYa0OQh9uMkAUjwKt4C86FrsQ==}
@@ -1127,18 +1121,8 @@ packages:
   '@lezer/lr@1.4.2':
     resolution: {integrity: sha512-pu0K1jCIdnQ12aWNaAVU5bzi7Bd1w54J3ECgANPmYLtQKP0HBj2cE/5coBD66MT10xbtIuUr7tg0Shbsvk0mDA==}
 
-  '@lit-labs/ssr-dom-shim@1.1.1':
-    resolution: {integrity: sha512-kXOeFbfCm4fFf2A3WwVEeQj55tMZa8c8/f9AKHMobQMkzNUfUj+antR3fRPaZJawsa1aZiP/Da3ndpZrwEe4rQ==}
-
-  '@lit/reactive-element@1.6.3':
-    resolution: {integrity: sha512-QuTgnG52Poic7uM1AN5yJ09QMe0O28e10XzSvWDz02TJiiKee4stsiownEIadWm8nYzyDAyT+gKzUoZmiWQtsQ==}
-
   '@lk77/vue3-color@3.0.6':
     resolution: {integrity: sha512-1e/TJrk2jJFo7z+teHjavndVxV9c25J5FA6LVEKJFKqLQzYDesTijxBmX1rAmiHHnFrjfVcwie5QAr3PzZbR2Q==}
-
-  '@material/mwc-icon@0.25.3':
-    resolution: {integrity: sha512-36076AWZIRSr8qYOLjuDDkxej/HA0XAosrj7TS1ZeLlUBnLUtbDtvc1S7KSa0hqez7ouzOqGaWK24yoNnTa2OA==}
-    deprecated: MWC beta is longer supported. Please upgrade to @material/web
 
   '@nodelib/fs.scandir@2.1.5':
     resolution: {integrity: sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g==}
@@ -2840,9 +2824,6 @@ packages:
   hookable@5.5.3:
     resolution: {integrity: sha512-Yc+BQe8SvoXH1643Qez1zqLRmbA5rCL+sSmk6TVos0LWVfNIB7PGncdlId77WzLGSIB5KaWgTaNTs2lNVEI6VQ==}
 
-  hotkeys-js@3.8.7:
-    resolution: {integrity: sha512-ckAx3EkUr5XjDwjEHDorHxRO2Kb7z6Z2Sxul4MbBkN8Nho7XDslQsgMJT+CiJ5Z4TgRxxvKHEpuLE3imzqy4Lg==}
-
   html-encoding-sniffer@3.0.0:
     resolution: {integrity: sha512-oWv4T4yJ52iKrufjnyZPkrN0CH3QnrUqdB6In1g5Fe1mia8GmF36gnfNySxoZtxD5+NmYw1EElVXiBk93UeskA==}
     engines: {node: '>=12'}
@@ -3203,8 +3184,8 @@ packages:
   launch-editor@2.9.1:
     resolution: {integrity: sha512-Gcnl4Bd+hRO9P9icCP/RVVT2o8SFlPXofuCxvA2SaZuH45whSvf5p8x5oih5ftLiVhEI4sp5xDY+R+b3zJBh5w==}
 
-  lettersanitizer@1.0.8:
-    resolution: {integrity: sha512-xVP+ip61D7FgJsR9j3fsGo2xMw8+EUudVmvfj5CXg0DxbznVIurRyQcak+uT988AZT6g/SUW29ize8eq1NuBRw==}
+  lettersanitizer@1.0.9:
+    resolution: {integrity: sha512-RcQgbvMrtCouiI881RR6nMi+VCLIjCniKnMQCBOiCZbzxAA3PaaVvZRMuelgnzwbw3zQE58hkT5u9MrGwiqzgA==}
 
   levn@0.4.1:
     resolution: {integrity: sha512-+bT2uH4E5LGE7h/n3evcS/sQlJXCpIp6ym8OWJ5eV6+67Dsql/LaaT7qJBAt2rzfoa/5QBGBhxDix1dMt2kQKQ==}
@@ -3308,15 +3289,6 @@ packages:
   listr2@9.0.5:
     resolution: {integrity: sha512-ME4Fb83LgEgwNw96RKNvKV4VTLuXfoKudAmm2lP8Kk87KaMK0/Xrx/aAkMWmT8mDb+3MlFDspfbCs7adjRxA2g==}
     engines: {node: '>=20.0.0'}
-
-  lit-element@3.3.3:
-    resolution: {integrity: sha512-XbeRxmTHubXENkV4h8RIPyr8lXc+Ff28rkcQzw3G6up2xg5E8Zu1IgOWIwBLEQsu3cOVFqdYwiVi0hv0SlpqUA==}
-
-  lit-html@2.8.0:
-    resolution: {integrity: sha512-o9t+MQM3P4y7M7yNzqAyjp7z+mQGa4NS4CxiyLqFPyFWyc4O+nodLrkrxSaCTrla6M5YOLaT3RpbbqjszB5g3Q==}
-
-  lit@2.2.6:
-    resolution: {integrity: sha512-K2vkeGABfSJSfkhqHy86ujchJs3NR9nW1bEEiV+bXDkbiQ60Tv5GUausYN2mXigZn8lC1qXuc46ArQRKYmumZw==}
 
   locate-path@5.0.0:
     resolution: {integrity: sha512-t7hw9pI+WvuwNJXwk5zVHpyhIqzg2qTlklJOf0mVxGSbe3Fp2VieZcduNYjaLDoy6p9uGpQEGWG87WpMKlNq8g==}
@@ -4856,8 +4828,8 @@ packages:
     peerDependencies:
       vue: ^3.0.0
 
-  vue-letter@0.2.2:
-    resolution: {integrity: sha512-Y7Jk1lgNtkJqie2NelUyIUGckEjwji5zOImTBUIViUDkl4US8mv1g+FwobbvIpmUiwglTOJh7wrxlDBQYQIrDw==}
+  vue-letter@0.2.3:
+    resolution: {integrity: sha512-xbN8ufW7e2L5UtzLRmLl5KaBEEcv58w8aObxsiZlt8AZCe0jrOItuIR4sk8oR3WmoORbbmbkwSTjRV4jSJmQuw==}
 
   vue-resize@2.0.0-alpha.1:
     resolution: {integrity: sha512-7+iqOueLU7uc9NrMfrzbG8hwMqchfVfSzpVlCMeJQe4pyibqyoifDNbKTZvwxZKDvGkB+PdFeKvnGZMoEb8esg==}
@@ -5230,15 +5202,9 @@ snapshots:
     dependencies:
       date-fns: 2.21.1
 
-  '@chatwoot/ninja-keys@1.2.3':
-    dependencies:
-      '@material/mwc-icon': 0.25.3
-      hotkeys-js: 3.8.7
-      lit: 2.2.6
-
   '@chatwoot/pico-search@0.6.2': {}
 
-  '@chatwoot/prosemirror-schema@1.4.6':
+  '@chatwoot/prosemirror-schema@1.4.10':
     dependencies:
       linkify-it: 5.0.2
       markdown-it: 14.3.2
@@ -5931,18 +5897,7 @@ snapshots:
     dependencies:
       '@lezer/common': 1.2.2
 
-  '@lit-labs/ssr-dom-shim@1.1.1': {}
-
-  '@lit/reactive-element@1.6.3':
-    dependencies:
-      '@lit-labs/ssr-dom-shim': 1.1.1
-
   '@lk77/vue3-color@3.0.6': {}
-
-  '@material/mwc-icon@0.25.3':
-    dependencies:
-      lit: 2.2.6
-      tslib: 2.8.1
 
   '@nodelib/fs.scandir@2.1.5':
     dependencies:
@@ -6165,7 +6120,8 @@ snapshots:
     dependencies:
       undici-types: 6.19.8
 
-  '@types/trusted-types@2.0.7': {}
+  '@types/trusted-types@2.0.7':
+    optional: true
 
   '@types/web-bluetooth@0.0.20': {}
 
@@ -7905,8 +7861,6 @@ snapshots:
 
   hookable@5.5.3: {}
 
-  hotkeys-js@3.8.7: {}
-
   html-encoding-sniffer@3.0.0:
     dependencies:
       whatwg-encoding: 2.0.0
@@ -8295,7 +8249,7 @@ snapshots:
       picocolors: 1.1.1
       shell-quote: 1.8.1
 
-  lettersanitizer@1.0.8: {}
+  lettersanitizer@1.0.9: {}
 
   levn@0.4.1:
     dependencies:
@@ -8386,22 +8340,6 @@ snapshots:
       log-update: 6.1.0
       rfdc: 1.4.1
       wrap-ansi: 9.0.0
-
-  lit-element@3.3.3:
-    dependencies:
-      '@lit-labs/ssr-dom-shim': 1.1.1
-      '@lit/reactive-element': 1.6.3
-      lit-html: 2.8.0
-
-  lit-html@2.8.0:
-    dependencies:
-      '@types/trusted-types': 2.0.7
-
-  lit@2.2.6:
-    dependencies:
-      '@lit/reactive-element': 1.6.3
-      lit-element: 3.3.3
-      lit-html: 2.8.0
 
   locate-path@5.0.0:
     dependencies:
@@ -10074,9 +10012,9 @@ snapshots:
       '@vue/devtools-api': 6.6.4
       vue: 3.5.12(typescript@5.6.2)
 
-  vue-letter@0.2.2:
+  vue-letter@0.2.3:
     dependencies:
-      lettersanitizer: 1.0.8
+      lettersanitizer: 1.0.9
 
   vue-resize@2.0.0-alpha.1(vue@3.5.12(typescript@5.6.2)):
     dependencies:

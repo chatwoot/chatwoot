@@ -102,9 +102,7 @@ class Enterprise::Api::V1::AccountsController < Api::BaseController
     render json: { id: @account.id, currency: @account.billing_currency, options: service.available_options }
   end
 
-  def legal_compliance
-    render json: { dpa_signing_url: InstallationConfig.find_by(name: 'CHATWOOT_DPA_SIGNING_URL')&.value.presence }
-  end
+  def legal_compliance; end
 
   private
 

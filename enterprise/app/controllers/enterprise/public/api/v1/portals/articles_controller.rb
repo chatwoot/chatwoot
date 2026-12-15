@@ -8,4 +8,12 @@ module Enterprise::Public::Api::V1::Portals::ArticlesController
       super
     end
   end
+
+  # Help centers on the shared Cloud domain keep links to Chatwoot followed and mark other links as user-generated.
+  def render_article_content(content)
+    return super unless ChatwootApp.chatwoot_cloud? && @portal.custom_domain.blank?
+
+    chatwoot_urls = [ENV.fetch('FRONTEND_URL'), @portal.help_center_url, @global_config['BRAND_URL']]
+    ChatwootMarkdownRenderer.new(content).render_article(followed_hosts: chatwoot_urls.map { |url| URI.parse(url).host })
+  end
 end

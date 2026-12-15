@@ -663,6 +663,26 @@ describe('ReplyBox', () => {
       wrapper.unmount();
     });
 
+    it('has no attachment channel where the conversation cannot take files', async () => {
+      const web = mountWith({ inbox: { channel_type: 'Channel::WebWidget' } });
+      const tiktok = mountWith({
+        inbox: { channel_type: 'Channel::Tiktok' },
+        chat: {
+          additional_attributes: {
+            tiktok_capabilities: { image_send: false },
+          },
+        },
+      });
+      await flushPromises();
+
+      expect(web.wrapper.vm.attachmentChannel).toEqual(
+        expect.objectContaining({ channelType: 'Channel::WebWidget' })
+      );
+      expect(tiktok.wrapper.vm.attachmentChannel).toBeNull();
+      web.wrapper.unmount();
+      tiktok.wrapper.unmount();
+    });
+
     it('sends an attached file by its signed id when direct uploads are off', async () => {
       const { wrapper } = mountWith({
         inbox: { channel_type: 'Channel::WebWidget' },

@@ -302,4 +302,37 @@ RSpec.describe 'Api::V1::Accounts::Categories', type: :request do
       end
     end
   end
+
+  describe 'requests sent to the custom domain of a portal in another account' do
+    let(:other_account) { create(:account) }
+    let!(:other_portal) { create(:portal, account_id: other_account.id, custom_domain: 'help.other-account.test') }
+    let!(:other_category) { create(:category, portal: other_portal, account_id: other_account.id, locale: 'en', slug: 'other-category') }
+    let(:categories_url) { "/api/v1/accounts/#{account.id}/portals/#{portal.slug}/categories" }
+
+    before { host! other_portal.custom_domain }
+
+    it 'lists only the categories of the portal in the account' do
+      get categories_url, headers: admin.create_new_auth_token
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['payload'].pluck('id')).not_to include(other_category.id)
+    end
+
+    it 'does not update a category of the other portal' do
+      put "#{categories_url}/#{other_category.id}",
+          params: { category: { name: 'Changed' } },
+          headers: admin.create_new_auth_token,
+          as: :json
+
+      expect(response).to have_http_status(:not_found)
+      expect(other_category.reload.name).not_to eq('Changed')
+    end
+
+    it 'does not delete a category of the other portal' do
+      delete "#{categories_url}/#{other_category.id}", headers: admin.create_new_auth_token
+
+      expect(response).to have_http_status(:not_found)
+      expect(Category.exists?(other_category.id)).to be(true)
+    end
+  end
 end

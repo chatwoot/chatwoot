@@ -49,6 +49,7 @@ module Captain::ToolInstrumentation
       span.set_attribute(ATTR_GEN_AI_REQUEST_MODEL, model)
       set_usage_metrics(span,
                         usage: { 'prompt_tokens' => tokens.input, 'completion_tokens' => tokens.output, 'reasoning_tokens' => tokens.thinking })
+      set_langfuse_attributes(span, Integrations::LlmUsageDetails.attributes(tokens))
       span.set_attribute(ATTR_LANGFUSE_OBSERVATION_INPUT, format_chat_messages(chat))
       span.set_attribute(ATTR_LANGFUSE_OBSERVATION_OUTPUT, message.content.to_s) if message.respond_to?(:content)
     end

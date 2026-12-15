@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, provide } from 'vue';
 import { useVuelidate } from '@vuelidate/core';
 import { required, requiredIf } from '@vuelidate/validators';
 import { INBOX_TYPES, isVoiceCallEnabled } from 'dashboard/helper/inbox';
@@ -100,6 +100,13 @@ const whatsappMessageTemplates = computed(() =>
 const inboxChannelType = computed(() => props.targetInbox?.channelType || '');
 
 const inboxMedium = computed(() => props.targetInbox?.medium || '');
+
+const attachmentChannel = computed(() =>
+  inboxTypes.value.isEmailOrWebWidget
+    ? { channelType: inboxChannelType.value }
+    : null
+);
+provide('attachmentChannel', attachmentChannel);
 
 const voiceCallEnabled = computed(() => isVoiceCallEnabled(props.targetInbox));
 
@@ -279,11 +286,12 @@ const handleAttachFile = files => {
 };
 
 const attachCannedFiles = response => {
-  if (!inboxTypes.value.isEmailOrWebWidget) return;
+  if (!attachmentChannel.value) return;
 
-  const { attachments } = adaptCannedResponse(response, {
-    channelType: inboxChannelType.value,
-  });
+  const { attachments } = adaptCannedResponse(
+    response,
+    attachmentChannel.value
+  );
   state.attachedFiles = [
     ...state.attachedFiles,
     ...attachments.map(file => ({

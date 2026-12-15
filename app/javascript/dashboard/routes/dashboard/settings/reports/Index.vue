@@ -4,8 +4,10 @@ import { useAlert, useTrack } from 'dashboard/composables';
 import ReportFilters from './components/ReportFilters.vue';
 import { GROUP_BY_FILTER } from './constants';
 import { REPORTS_EVENTS } from '../../../../helper/AnalyticsHelper/events';
-import { generateFileName } from 'dashboard/helper/downloadHelper';
 import ReportContainer from './ReportContainer.vue';
+import ReportExport from './conversationExports/ReportExport.vue';
+import { reportExportFilters } from './conversationExports/selection';
+import { useConversationExportAccess } from './conversationExports/useConversationExportAccess';
 import ReportHeader from './components/ReportHeader.vue';
 
 const REPORTS_KEYS = {
@@ -21,13 +23,18 @@ const REPORTS_KEYS = {
 export default {
   name: 'ConversationReports',
   components: {
+    ReportExport,
     ReportHeader,
     ReportFilters,
     ReportContainer,
     V4Button,
   },
+  setup() {
+    return { canExport: useConversationExportAccess() };
+  },
   data() {
     return {
+      exportFilters: null,
       from: 0,
       to: 0,
       groupBy: GROUP_BY_FILTER[1],
@@ -35,6 +42,18 @@ export default {
     };
   },
   methods: {
+    openExport() {
+      const { from, to } = this;
+      this.exportFilters = reportExportFilters({ from, to });
+    },
+    closeExport() {
+      this.exportFilters = null;
+      if (this.$route.query.action === 'export') {
+        const query = { ...this.$route.query };
+        delete query.action;
+        this.$router.replace({ query });
+      }
+    },
     fetchAllData() {
       this.fetchAccountSummary();
       this.fetchChartData();
@@ -76,25 +95,12 @@ export default {
         businessHours,
       };
     },
-    downloadConversationReports() {
-      const { from, to } = this;
-      const fileName = generateFileName({
-        type: 'conversation',
-        to,
-        businessHours: this.businessHours,
-      });
-      this.$store.dispatch('downloadConversationsSummaryReports', {
-        from,
-        to,
-        fileName,
-        businessHours: this.businessHours,
-      });
-    },
     onFilterChange({ from, to, groupBy, businessHours }) {
       this.from = from;
       this.to = to;
       this.groupBy = groupBy;
       this.businessHours = businessHours;
+      if (this.$route.query.action === 'export') this.openExport();
       this.fetchAllData();
 
       useTrack(REPORTS_EVENTS.FILTER_REPORT, {
@@ -109,12 +115,19 @@ export default {
 <template>
   <ReportHeader :header-title="$t('REPORT.HEADER')">
     <V4Button
+      v-if="canExport"
+      :disabled="!from"
       :label="$t('REPORT.DOWNLOAD_CONVERSATION_REPORTS')"
       icon="i-ph-download-simple"
       size="sm"
-      @click="downloadConversationReports"
+      @click="openExport"
     />
   </ReportHeader>
+  <ReportExport
+    v-if="canExport && exportFilters"
+    :initial-filters="exportFilters"
+    @close="closeExport"
+  />
   <div class="flex flex-col">
     <ReportFilters
       :show-entity-filter="false"

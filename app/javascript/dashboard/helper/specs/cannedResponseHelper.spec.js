@@ -1,4 +1,8 @@
-import { CHANGE_TYPES, adaptCannedResponse } from '../cannedResponseHelper';
+import {
+  CHANGE_TYPES,
+  adaptCannedResponse,
+  getCannedAttachments,
+} from '../cannedResponseHelper';
 
 const IMAGE_URL =
   'http://localhost:3000/rails/active_storage/blobs/redirect/signed-image/dashboard.png';
@@ -209,5 +213,38 @@ describe('adaptCannedResponse', () => {
     );
 
     expect(changeTypes(preview)).toEqual([CHANGE_TYPES.FILE_SEPARATE]);
+  });
+});
+
+describe('getCannedAttachments', () => {
+  const response = { content: `Look\n\n![](${IMAGE_URL})`, files: [pdf, csv] };
+
+  it('lists what adaptCannedResponse attaches and the files the channel blocks', () => {
+    const { attachments, blockedFiles } = getCannedAttachments(
+      response,
+      WHATSAPP
+    );
+
+    expect(attachments).toEqual(
+      adaptCannedResponse(response, WHATSAPP).attachments
+    );
+    expect(attachments.map(file => file.signed_id)).toEqual([
+      'signed-image',
+      'signed-pdf',
+    ]);
+    expect(blockedFiles).toEqual([csv]);
+    expect(getCannedAttachments(response, WEB).attachments).toEqual([pdf, csv]);
+  });
+
+  it('attaches an image once when the text embeds it twice', () => {
+    const { attachments } = getCannedAttachments(
+      {
+        content: `![](${IMAGE_URL})\n\n![](${IMAGE_URL}?cw_image_height=24px)`,
+        files: [],
+      },
+      WHATSAPP
+    );
+
+    expect(attachments.map(file => file.signed_id)).toEqual(['signed-image']);
   });
 });
