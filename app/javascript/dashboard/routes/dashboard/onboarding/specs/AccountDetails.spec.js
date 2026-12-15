@@ -1,4 +1,4 @@
-import { flushPromises, mount } from '@vue/test-utils';
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { ref } from 'vue';
 import AccountDetails from '../Index.vue';
 
@@ -8,6 +8,20 @@ const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   source: '',
   details: '',
+}));
+
+// Keep VueUse's toggle on the mounted component's Vue runtime in Vitest.
+vi.mock('@vueuse/core', async importOriginal => ({
+  ...(await importOriginal()),
+  useToggle(initial) {
+    const value = ref(initial);
+    return [
+      value,
+      (next = !value.value) => {
+        value.value = next;
+      },
+    ];
+  },
 }));
 
 vi.mock('vue-router', () => ({ useRouter: () => ({ push: mocks.push }) }));
@@ -50,11 +64,15 @@ vi.mock('../account-details/useAccountEnrichment', () => ({
   },
 }));
 
+enableAutoUnmount(afterEach);
+
 const mountForm = () =>
   mount(AccountDetails, {
+    attachTo: document.body,
     global: {
-      directives: { tooltip: {} },
       stubs: {
+        teleport: true,
+        NextButton: false,
         Avatar: true,
         Icon: true,
         Spinner: true,
@@ -65,6 +83,18 @@ const mountForm = () =>
       },
     },
   });
+
+const choose = async (wrapper, field, label) => {
+  await wrapper
+    .get(`button[aria-label^="ONBOARDING_NEXT.FIELDS.${field}:"]`)
+    .trigger('click');
+  const option = wrapper
+    .get('[data-dropdown-menu]')
+    .findAll('button')
+    .find(button => button.text() === label);
+  expect(option).toBeDefined();
+  await option.trigger('click');
+};
 
 const detailInput = wrapper =>
   wrapper.find(
@@ -77,18 +107,14 @@ describe('Account details referral source', () => {
     mocks.details = '';
   });
 
-  it('submits values selected through every native onboarding control', async () => {
+  it('submits values selected through every styled onboarding menu', async () => {
     const wrapper = mountForm();
-    const choose = (field, value) =>
-      wrapper
-        .get(`select[aria-label="ONBOARDING_NEXT.FIELDS.${field}"]`)
-        .setValue(value);
-    await choose('YOUR_ROLE', 'founder');
-    await choose('LANGUAGE', 'fr');
-    await choose('TIMEZONE', 'America/New_York');
-    await choose('INDUSTRY', 'Technology');
-    await choose('COMPANY_SIZE', '11-50');
-    await choose('REFERRAL_SOURCE', 'chatgpt');
+    await choose(wrapper, 'YOUR_ROLE', 'Founder/CEO');
+    await choose(wrapper, 'LANGUAGE', 'French');
+    await choose(wrapper, 'TIMEZONE', 'America/New York');
+    await choose(wrapper, 'INDUSTRY', 'Technology');
+    await choose(wrapper, 'COMPANY_SIZE', '11 - 50');
+    await choose(wrapper, 'REFERRAL_SOURCE', 'ChatGPT');
     await wrapper.get('form').trigger('submit');
     await flushPromises();
 
@@ -107,9 +133,7 @@ describe('Account details referral source', () => {
   it('reveals an optional field for Other and saves trimmed text', async () => {
     const wrapper = mountForm();
     expect(detailInput(wrapper).exists()).toBe(false);
-    await wrapper
-      .get('select[aria-label="ONBOARDING_NEXT.FIELDS.REFERRAL_SOURCE"]')
-      .setValue('other');
+    await choose(wrapper, 'REFERRAL_SOURCE', 'Other');
     expect(detailInput(wrapper).attributes('required')).toBeUndefined();
     await detailInput(wrapper).setValue('  A community meetup  ');
     await wrapper.get('form').trigger('submit');
@@ -144,9 +168,12 @@ describe('Account details referral source', () => {
       mocks.source = 'other';
       mocks.details = 'A previous answer';
       const wrapper = mountForm();
-      await wrapper
-        .get('select[aria-label="ONBOARDING_NEXT.FIELDS.REFERRAL_SOURCE"]')
-        .setValue(source);
+      const labels = {
+        chatgpt: 'ChatGPT',
+        claude: 'Claude',
+        ai_assistant: 'ONBOARDING_NEXT.REFERRAL_SOURCE.OTHER_AI_ASSISTANT',
+      };
+      await choose(wrapper, 'REFERRAL_SOURCE', labels[source]);
       expect(detailInput(wrapper).exists()).toBe(false);
       await wrapper.get('form').trigger('submit');
       await flushPromises();
