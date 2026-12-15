@@ -619,7 +619,6 @@
         "CATEGORY_PLACEHOLDER": "Select a category",
         "OPTIONAL": "(optional)",
         "CONFIRM": "תרגום",
-        "SELECT_ALL": "בחר הכל ({count})",
         "SELECTED_COUNT": "{count} נבחרו",
         "CLEAR_SELECTION": "נקה בחירה",
         "TRANSLATE_BUTTON": "תרגום",
@@ -638,6 +637,8 @@
         "TRANSLATE": "תרגום",
         "MOVE_TO_CATEGORY": "קטגוריה",
         "DELETE": "מחק",
+        "SELECT_ALL_MATCHING": "Select all {count} articles",
+        "ALL_IN_PROGRESS": "Working on {count} articles in the background. This may take a moment.",
         "STATUS_SUCCESS": "Articles updated successfully",
         "STATUS_ERROR": "Failed to update articles",
         "STATUS_SKIPPED": "1 article with unpublished edits was skipped — open it to publish or discard. | {count} articles with unpublished edits were skipped — open them to publish or discard.",
@@ -840,6 +841,34 @@
         "DESCRIPTION": "This article has draft changes that aren't live yet. Apply them before changing the status, or discard them?",
         "APPLY": "Apply changes",
         "DISCARD": "Discard changes"
+      },
+      "VERSION_HISTORY": {
+        "TITLE": "Version history",
+        "EMPTY": "No versions yet. A copy is saved each time you publish.",
+        "LOAD_ERROR": "Couldn't load version history. Try again.",
+        "ALL_VERSIONS": "All versions",
+        "CURRENT": "לחיות",
+        "PUBLISHED_BY": "Published by {name}",
+        "VERSION_META": "{name} · {title}",
+        "SAVED_BEFORE_HISTORY": "Saved before version history",
+        "RESTORE": "Restore this version",
+        "RESTORE_HINT": "Opens as a draft. Nothing goes live until you publish.",
+        "REPLACES_DRAFT": "Replaces your unpublished changes. Nothing goes live until you publish.",
+        "RESTORE_SUCCESS": "Version restored as a draft. Publish to make it live.",
+        "RESTORE_ERROR": "Couldn't restore this version. Try again.",
+        "RESTORE_IN_PROGRESS": "A version is still being restored. Add files again in a moment.",
+        "PAYWALL": {
+          "TITLE": "Unlock version history",
+          "AVAILABLE_ON": "Version history is available on Business and Enterprise plans.",
+          "UPGRADE_PROMPT": "Upgrade to see every published version of an article and restore an older one.",
+          "UPGRADE_NOW": "שדרג עכשיו",
+          "CANCEL_ANYTIME": "Change or cancel your plan anytime."
+        },
+        "ENTERPRISE_PAYWALL": {
+          "AVAILABLE_ON": "Version history is available on paid self-hosted plans.",
+          "UPGRADE_PROMPT": "Upgrade your installation to see every published version of an article and restore an older one.",
+          "ASK_ADMIN": "Contact your instance administrator to upgrade."
+        }
       },
       "DIFF_DIALOG": {
         "TITLE": "Unpublished changes",
