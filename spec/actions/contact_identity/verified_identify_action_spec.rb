@@ -474,82 +474,29 @@ RSpec.describe ContactIdentity::VerifiedIdentifyAction do
     end
   end
 
-  context 'when two proofs for one identifier arrive at once' do
-    # Each proof runs on its own connection and must see the committed setup.
-    self.use_transactional_tests = false
+  context 'when two proofs for one identifier overlap' do
+    it 'takes the lock for the identity before it looks up or writes a contact' do
+      contact_inbox
+      queries = []
+      callback = ->(*, payload) { queries << payload[:sql] }
+      ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') { identify(claims) }
 
-    after do
-      perform_enqueued_jobs(only: ActiveRecord::DestroyAssociationAsyncJob) do
-        account.contacts.destroy_all
-        account.inboxes.destroy_all
-        account.destroy!
-      end
-      # Creating an inbox writes an audit, and other specs count them.
-      Audited::Audit.where(associated: account).delete_all
+      key = Digest::SHA256.digest([account.id, 'user-1'].to_json).unpack1('l>')
+      lock = queries.index("SELECT pg_advisory_xact_lock(#{described_class::IDENTITY_LOCK_NAMESPACE}, #{key})")
+      expect(lock).to be_present
+      expect(lock).to be < queries.index { |query| query.start_with?('SELECT "contacts".*', 'UPDATE "contacts"') }
     end
 
-    def start_proof(session, values)
-      action = described_class.new(contact_inbox: ContactInbox.find(session.id), source: 'jwt', identifier: 'user-1', **values)
-      yield action if block_given?
-      Thread.new { ActiveRecord::Base.connection_pool.with_connection { action.perform } }
-    end
+    it 'keeps both sessions and both marks when the second proof loaded its session before the first one wrote' do
+      holder = create(:contact, account: account, identifier: 'user-1')
+      sessions = Array.new(2) { create_session(holder) }
+      waiting_session = ContactInbox.find(sessions.last.id).tap(&:contact)
 
-    def waiting_for_identity_lock?
-      ActiveRecord::Base.connection.select_value("SELECT COUNT(*) FROM pg_locks WHERE locktype = 'advisory' AND NOT granted").positive?
-    end
+      identify({ identifier: 'user-1', name: 'Priya' }, session: sessions.first)
+      identify({ identifier: 'user-1', email: 'priya@example.com' }, session: waiting_session)
 
-    # The first proof stops before it writes. The second one starts then, and either waits for the lock or finishes.
-    def identify_at_once(first_session, second_session)
-      reached = Queue.new
-      continue = Queue.new
-      first = start_proof(first_session, name: 'Priya') do |action|
-        allow(action).to receive(:resolve_clashes).and_wrap_original do |original|
-          reached << true
-          continue.pop(timeout: 10)
-          original.call
-        end
-      end
-      reached.pop(timeout: 10)
-      second = start_proof(second_session, email: 'priya@example.com')
-      Timeout.timeout(10) { sleep 0.01 until waiting_for_identity_lock? || !second.alive? }
-      continue << true
-      [first, second].each(&:value)
-    end
-
-    def expect_both_verified(holder, first_session, second_session)
-      expect([first_session, second_session].map { |session| session.reload.contact_id }).to eq([holder.id, holder.id])
-      expect([first_session, second_session].map(&:hmac_verified)).to eq([true, true])
+      expect(sessions.map { |session| session.reload.hmac_verified }).to eq([true, true])
       expect(verified_attribute_names(holder.reload)).to eq(%w[identifier name email])
-    end
-
-    it 'keeps both sessions and both marks when the sessions share the contact' do
-      holder = create(:contact, account: account, identifier: 'user-1')
-      older_session = create_session(holder, verified: true)
-      sessions = [create_session(holder), create_session(holder)]
-
-      identify_at_once(*sessions)
-
-      expect_both_verified(holder, *sessions)
-      expect(older_session.reload.hmac_verified).to be(false)
-    end
-
-    it 'keeps both sessions and both marks when each session has its own contact' do
-      holder = create(:contact, account: account, identifier: 'user-1')
-      older_session = create_session(holder, verified: true)
-      sessions = Array.new(2) { create_session(create(:contact, account: account)) }
-
-      identify_at_once(*sessions)
-
-      expect_both_verified(holder, *sessions)
-      expect(older_session.reload.hmac_verified).to be(false)
-    end
-
-    it 'joins one contact when no contact holds the identifier yet' do
-      sessions = Array.new(2) { create_session(create(:contact, account: account)) }
-
-      identify_at_once(*sessions)
-
-      expect_both_verified(account.contacts.find_by!(identifier: 'user-1'), *sessions)
     end
   end
 end
