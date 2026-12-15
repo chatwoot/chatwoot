@@ -84,6 +84,10 @@ class Category < ApplicationRecord
     params[:page] || 1
   end
 
+  def published_articles
+    articles.published.where(portal_id: portal_id)
+  end
+
   def translation_family
     root_id = associated_category_id || id
     categories = portal.categories

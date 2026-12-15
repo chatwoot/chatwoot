@@ -151,6 +151,22 @@ RSpec.describe 'Public Categories API', type: :request do
       expect(response.body).not_to include("/hc/#{portal.slug}/es/categories/#{foreign_category.slug}")
     end
 
+    %w[classic documentation].each do |layout|
+      it "lists only this portal's articles in the #{layout} layout" do
+        portal.update!(config: portal.config.merge('layout' => layout))
+        category = portal.categories.first
+        create(:article, category: category, portal: portal, account_id: account.id, title: 'Own portal article')
+        foreign_article = create(:article, portal: create(:portal), title: 'Other portal article')
+        foreign_article.update_column(:category_id, category.id) # rubocop:disable Rails/SkipsModelValidations
+
+        get "/hc/#{portal.slug}/#{category.locale}/categories/#{category.slug}"
+
+        expect(response).to have_http_status(:success)
+        expect(response.body).to include('Own portal article')
+        expect(response.body).not_to include('Other portal article')
+      end
+    end
+
     it 'does not show the authors line when the only author has been deleted' do
       category = portal.categories.first
       article = create(:article, category: category, portal: portal, account_id: account.id)

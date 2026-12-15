@@ -19,6 +19,18 @@ RSpec.describe Public::Api::V1::PortalsController, type: :request do
       expect(response).to redirect_to("/hc/#{portal.slug}/#{portal.default_locale}")
     end
 
+    it 'does not list categories or articles that only another portal links to' do
+      category = create(:category, portal: portal, account: account, locale: 'en', name: 'Linked elsewhere')
+      foreign_article = create(:article, portal: create(:portal), title: 'Other portal article')
+      foreign_article.update_column(:category_id, category.id) # rubocop:disable Rails/SkipsModelValidations
+
+      get "/hc/#{portal.slug}/en"
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).not_to include('Linked elsewhere')
+      expect(response.body).not_to include('Other portal article')
+    end
+
     describe 'canonical URL' do
       %w[classic documentation].each do |layout|
         context "with the #{layout} layout" do
