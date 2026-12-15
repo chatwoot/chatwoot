@@ -39,7 +39,7 @@ class Installation::OnboardingController < ApplicationController
 
   def ensure_installation_onboarding
     return redirect_to '/' unless ::Redis::Alfred.get(::Redis::Alfred::CHATWOOT_INSTALLATION_ONBOARDING)
-    return unless User.exists?
+    return unless SuperAdmin.exists?
 
     ::Redis::Alfred.delete(::Redis::Alfred::CHATWOOT_INSTALLATION_ONBOARDING)
     redirect_to '/'
