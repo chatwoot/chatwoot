@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useTrack } from 'dashboard/composables';
+import { useLocale } from 'shared/composables/useLocale';
 import { YEAR_IN_REVIEW_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 import CaptainCharacter from './CaptainCharacter.vue';
 import PixelCorner from './PixelCorner.vue';
@@ -12,6 +13,7 @@ import RemarkBubble from './RemarkBubble.vue';
 import SummaryTiles from './SummaryTiles.vue';
 import ShareCard from './ShareCard.vue';
 import ShareModal from './ShareModal.vue';
+import TeleportWithDirection from 'dashboard/components-next/TeleportWithDirection.vue';
 import { buildSlides } from './slides';
 import { useYearInReview } from './useYearInReview';
 
@@ -24,7 +26,8 @@ const props = defineProps({
 
 const emit = defineEmits(['close']);
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
+const { resolvedLocale } = useLocale();
 const currentUser = useMapGetter('getCurrentUser');
 
 const { review: yearData } = useYearInReview();
@@ -41,7 +44,7 @@ const slides = computed(() => {
   if (!yearData.value) return [];
   return buildSlides(yearData.value, {
     t,
-    locale: locale.value,
+    locale: resolvedLocale.value,
     userName: userName.value,
   });
 });
@@ -108,7 +111,7 @@ watch(
 </script>
 
 <template>
-  <Teleport to="body">
+  <TeleportWithDirection>
     <div
       v-if="show"
       class="fixed inset-0 z-[9999] flex overflow-hidden font-inter text-n-slate-12 bg-n-solid-1"
@@ -165,7 +168,7 @@ watch(
 
         <div class="flex flex-col flex-1 min-h-0 overflow-y-auto">
           <div
-            class="relative grid flex-1 flex-shrink-0 overflow-clip transition-colors duration-500 border-2 rounded-3xl md:flex-none md:m-auto md:w-full md:max-w-5xl"
+            class="relative grid grid-cols-1 flex-1 flex-shrink-0 overflow-clip transition-colors duration-500 border-2 rounded-3xl md:flex-none md:m-auto md:w-full md:max-w-5xl"
             :class="
               slide
                 ? [slide.theme.page, slide.theme.edge]
@@ -191,7 +194,7 @@ watch(
                 >
                   <div
                     :key="slide.key"
-                    class="flex flex-col justify-center w-full gap-8 px-4 py-6 m-auto md:flex-row md:items-end md:px-16 md:pt-6"
+                    class="flex flex-col justify-center w-full gap-8 px-4 py-6 m-auto md:flex-row md:items-end md:px-8 md:pt-6 lg:px-16"
                     :class="
                       isSummary ? 'md:gap-8 md:pb-2' : 'md:gap-9 md:pb-10'
                     "
@@ -200,7 +203,7 @@ watch(
                       :pose="slide.character.pose"
                       :prop="slide.character.prop"
                       class="flex-shrink-0 hidden md:block"
-                      :class="isSummary ? 'w-48' : 'w-72'"
+                      :class="isSummary ? 'w-48' : 'w-40 lg:w-72'"
                     />
                     <div
                       class="flex flex-col items-start min-w-0 gap-3"
@@ -285,5 +288,5 @@ watch(
       :year="yearData.year"
       @close="showShareModal = false"
     />
-  </Teleport>
+  </TeleportWithDirection>
 </template>

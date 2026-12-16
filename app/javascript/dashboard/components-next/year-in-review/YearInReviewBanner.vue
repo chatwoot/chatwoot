@@ -38,13 +38,21 @@ const dismiss = () => {
       <PixelCorner
         class="absolute top-0 w-32 h-20 end-0 text-n-violet-6 rtl:-scale-x-100"
       />
-      <div class="relative flex items-start gap-2">
+      <button
+        type="button"
+        class="absolute z-10 flex items-center justify-center p-0 rounded-full top-2 end-2 size-6 bg-n-solid-1/75 text-n-slate-12 hover:bg-n-solid-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-slate-12"
+        :aria-label="t('YEAR_IN_REVIEW.BANNER.DISMISS')"
+        @click="dismiss"
+      >
+        <i class="flex-shrink-0 i-lucide-x size-3.5" />
+      </button>
+      <div class="relative flex items-center gap-2">
         <CaptainCharacter
           :pose="CAPTAIN_POSES.WAVE"
-          class="flex-shrink-0 w-12 -ms-1 -mt-1"
+          class="flex-shrink-0 w-12 -mt-4 -ms-1.5 -me-1.5"
         />
         <div class="flex flex-col flex-1 min-w-0 gap-0.5">
-          <p class="m-0 text-sm leading-tight tracking-tight font-640">
+          <p class="m-0 text-sm leading-tight tracking-tight font-640 pe-5">
             {{ t('YEAR_IN_REVIEW.BANNER.TITLE', { year: REVIEW_YEAR }) }}
           </p>
           <p class="m-0 text-xs leading-snug font-420 text-n-slate-11">
@@ -53,14 +61,6 @@ const dismiss = () => {
             }}
           </p>
         </div>
-        <button
-          type="button"
-          class="flex items-center justify-center flex-shrink-0 p-0 rounded-full size-6 bg-n-solid-1/75 text-n-slate-12 hover:bg-n-solid-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-slate-12"
-          :aria-label="t('YEAR_IN_REVIEW.BANNER.DISMISS')"
-          @click="dismiss"
-        >
-          <i class="flex-shrink-0 i-lucide-x size-3.5" />
-        </button>
       </div>
       <button
         type="button"

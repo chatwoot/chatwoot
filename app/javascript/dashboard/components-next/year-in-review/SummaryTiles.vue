@@ -38,11 +38,13 @@ const lastTileSpan = index => {
         <i :class="highlight.icon" class="size-4 md:size-5" />
       </span>
       <div class="min-w-0">
-        <p class="m-0 leading-tight whitespace-nowrap text-n-slate-12">
-          <span class="text-2xl tracking-tight font-640">
+        <p
+          class="flex flex-wrap items-baseline m-0 leading-tight gap-x-1.5 text-n-slate-12"
+        >
+          <span class="text-2xl tracking-tight font-640 whitespace-nowrap">
             {{ highlight.value }}
           </span>
-          <span class="text-base font-640 ms-1.5">
+          <span class="text-base font-640">
             {{ highlight.unit }}
           </span>
         </p>
@@ -68,12 +70,12 @@ const lastTileSpan = index => {
       </span>
       <div class="min-w-0">
         <p
-          class="m-0 text-lg tracking-tight truncate font-640 leading-tight text-n-slate-12"
+          class="m-0 text-lg tracking-tight break-words font-640 leading-tight text-n-slate-12"
         >
           {{ tile.value }}
         </p>
         <p
-          class="m-0 mt-0.5 text-xs leading-snug truncate md:text-sm font-420 text-n-slate-11"
+          class="m-0 mt-0.5 text-xs leading-snug break-words md:text-sm font-420 text-n-slate-11"
         >
           {{ tile.label }}
         </p>

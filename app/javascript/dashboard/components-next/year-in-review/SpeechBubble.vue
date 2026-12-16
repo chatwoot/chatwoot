@@ -1,5 +1,8 @@
 <script setup>
-defineProps({
+import { ref, computed, watch, nextTick, onMounted } from 'vue';
+import { useWindowSize } from '@vueuse/core';
+
+const props = defineProps({
   slide: {
     type: Object,
     required: true,
@@ -9,6 +12,39 @@ defineProps({
     default: false,
   },
 });
+
+const GIANT_SIZES = [
+  'text-7xl md:text-9xl',
+  'text-6xl md:text-8xl',
+  'text-5xl md:text-7xl',
+  'text-4xl md:text-6xl',
+];
+const SUMMARY_GIANT_SIZE = 'text-5xl md:text-6xl';
+
+const giantRef = ref(null);
+const giantSizeIndex = ref(0);
+const { width: windowWidth } = useWindowSize();
+
+const giantSize = computed(() =>
+  props.summary ? SUMMARY_GIANT_SIZE : GIANT_SIZES[giantSizeIndex.value]
+);
+
+const shrinkGiantToFit = async () => {
+  await nextTick();
+  const isSmallestSize = giantSizeIndex.value === GIANT_SIZES.length - 1;
+  const isOverflowing = giantRef.value.scrollWidth > giantRef.value.clientWidth;
+  if (isSmallestSize || !isOverflowing) return;
+  giantSizeIndex.value += 1;
+  await shrinkGiantToFit();
+};
+
+const fitGiant = () => {
+  giantSizeIndex.value = 0;
+  shrinkGiantToFit();
+};
+
+onMounted(fitGiant);
+watch([() => props.slide.giant, windowWidth], fitGiant);
 </script>
 
 <template>
@@ -19,7 +55,7 @@ defineProps({
       slide.theme.shadow,
       summary
         ? 'w-full p-4 md:px-6 md:py-5'
-        : 'w-fit min-w-64 max-w-full px-6 pt-5 pb-6 md:px-12 md:pt-9 md:pb-10 md:min-w-96 md:max-w-2xl',
+        : 'w-fit min-w-64 max-w-full px-6 pt-5 pb-6 md:px-12 md:pt-9 md:pb-10 md:min-w-[min(24rem,100%)]',
     ]"
   >
     <p
@@ -28,12 +64,14 @@ defineProps({
       {{ slide.lead }}
     </p>
     <p
+      ref="giantRef"
       class="m-0 font-640 leading-none tracking-tighter whitespace-nowrap text-n-slate-12"
-      :class="
+      :class="[
+        giantSize,
         summary
-          ? 'mt-1.5 text-5xl -ms-0.5 md:mt-2 md:text-6xl md:-ms-1'
-          : 'mt-2 text-7xl -ms-1 md:mt-3.5 md:text-9xl md:-ms-1.5'
-      "
+          ? 'mt-1.5 -ms-0.5 md:mt-2 md:-ms-1'
+          : 'mt-2 -ms-1 md:mt-3.5 md:-ms-1.5',
+      ]"
     >
       {{ slide.giant }}
     </p>
