@@ -10,6 +10,11 @@ accounts_to_build = lambda do |from_account_id|
   paid_accounts
 end
 
+review_account_id = lambda do |key, year|
+  account_id = key[/\Ayear_in_review_(\d+)_#{year}\z/, 1]
+  account_id&.to_i
+end
+
 namespace :year_in_review do
   desc 'Build Wrapped for every member of the paid accounts, replacing any earlier build. Pass an account ID to resume ' \
        "from it, skipping lower IDs. Usage: rake 'year_in_review:build[2026]' or rake 'year_in_review:build[2026,ACCOUNT_ID]'"
@@ -50,15 +55,14 @@ namespace :year_in_review do
   desc 'Print the count, low, percentiles, median, mean and high of each Wrapped metric across the paid accounts. ' \
        "Usage: rake 'year_in_review:stats[2026]'"
   task :stats, [:year] => :environment do |_task, args|
-    review_key = /\Ayear_in_review_(\d+)_#{Integer(args[:year])}\z/
+    year = Integer(args[:year])
     ActiveRecord::Base.connection.execute("SET statement_timeout = '600s'")
     paid_account_ids = accounts_to_build.call(nil).to_set(&:id)
 
     reviews = []
     User.find_each do |user|
       (user.ui_settings || {}).each do |key, review|
-        account_id = key[review_key, 1]
-        reviews << review if account_id && paid_account_ids.include?(account_id.to_i) && review.is_a?(Hash)
+        reviews << review if paid_account_ids.include?(review_account_id.call(key, year)) && review.is_a?(Hash)
       end
     end
     puts "#{reviews.size} reviews for #{args[:year]}"
@@ -74,5 +78,28 @@ namespace :year_in_review do
       puts "#{metric}: count #{values.size}, low #{values.first}, #{percentiles.join(', ')}, " \
            "median #{median}, mean #{(values.sum / values.size).round(1)}, high #{values.last}"
     end
+  end
+end
+
+namespace :year_in_review do
+  desc "Remove Wrapped reviews whose account isn't paid, so their members don't see Wrapped. Usage: rake 'year_in_review:clean[2026]'"
+  task :clean, [:year] => :environment do |_task, args|
+    year = Integer(args[:year])
+    $stdout.sync = true
+    paid_account_ids = accounts_to_build.call(nil).to_set(&:id)
+
+    removed = 0
+    User.find_each do |user|
+      stale_keys = (user.ui_settings || {}).keys.select do |key|
+        account_id = review_account_id.call(key, year)
+        account_id && paid_account_ids.exclude?(account_id)
+      end
+      next if stale_keys.empty?
+
+      user.with_lock { user.update!(ui_settings: user.ui_settings.except(*stale_keys)) }
+      removed += stale_keys.size
+    end
+
+    puts "Removed #{removed} reviews for #{year} from accounts that aren't paid"
   end
 end
