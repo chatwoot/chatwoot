@@ -163,6 +163,23 @@ RSpec.describe 'Captain Stripe settings API', type: :request do
       expect(hook.settings['captain']).to include('enabled' => true, 'refund_limits' => nil)
     end
 
+    it 'keeps a change to the defaults that another request saved after this one loaded the settings' do
+      save({ enabled: true, refund_limits: limits })
+      controller = Api::V1::Accounts::Captain::StripeSettingsController
+      # The other request must save between this request's load and its save, which only a hook inside the request can do
+      allow_any_instance_of(controller).to receive(:set_hook).and_wrap_original do |original| # rubocop:disable RSpec/AnyInstance
+        original.call
+        other = Integrations::Hook.find(hook.id)
+        other.update!(settings: other.settings.deep_merge('captain' => { 'disabled_tools' => ['stripe_invoice_list'] }))
+      end
+
+      save_access({ access: 'none' })
+
+      expect(response).to have_http_status(:ok)
+      expect(hook.reload.settings['captain']).to include('disabled_tools' => ['stripe_invoice_list'],
+                                                         'assistants' => { assistant.id.to_s => { 'access' => 'none' } })
+    end
+
     it 'saves billing only and no access without limits, and removes the entry for the account defaults' do
       save_access({ access: 'billing_only' })
       expect(saved_entries).to eq(assistant.id.to_s => { 'access' => 'billing_only' })
