@@ -3,19 +3,26 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
   fromStripeAmount,
+  stripeCurrencyDigits,
   toStripeAmount,
 } from 'dashboard/helper/stripeHelper';
 import Button from 'dashboard/components-next/button/Button.vue';
+import ComboBox from 'dashboard/components-next/combobox/ComboBox.vue';
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 
-defineProps({
+import { useRefundSummary } from './useRefundSummary';
+
+const props = defineProps({
   isSaving: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['save', 'close']);
 
-const CURRENCY_CODE = /^[A-Za-z]{3}$/;
+const currencies = Intl.supportedValuesOf('currency').map(code => ({
+  value: code,
+  label: code,
+}));
 const MAX_CURRENCIES = 30;
 const MAX_AMOUNT = 99999999;
 const MAX_DAYS = 365;
@@ -25,20 +32,27 @@ const DEFAULT_CURRENCY = { currency: '', amount: '' };
 const { t } = useI18n();
 
 const dialogRef = ref(null);
+const enabling = ref(false);
 const maxAmounts = ref([{ ...DEFAULT_CURRENCY }]);
 const maxPaymentAgeDays = ref('');
 const maxRefunds = ref('');
 const refundPeriodDays = ref('');
 
+const currencyOptions = current =>
+  currencies.filter(
+    ({ value }) =>
+      value === current || !maxAmounts.value.some(row => row.currency === value)
+  );
+
 const isWholeNumber = (value, max) =>
   Number.isInteger(value) && value >= 1 && value <= max;
 
 const isAmountValid = ({ currency, amount }) => {
-  if (!CURRENCY_CODE.test(currency) || amount === '') return false;
+  if (!currency || amount === '') return false;
 
   const smallestUnit = toStripeAmount(amount, currency);
   return (
-    Number.isFinite(smallestUnit) &&
+    fromStripeAmount(smallestUnit, currency) === amount &&
     smallestUnit >= 1 &&
     smallestUnit <= MAX_AMOUNT
   );
@@ -59,10 +73,39 @@ const areLimitsValid = computed(
     isWholeNumber(refundPeriodDays.value, MAX_DAYS)
 );
 
+const validationMessage = computed(() => {
+  const invalid = maxAmounts.value.find(
+    row => row.currency && row.amount !== '' && !isAmountValid(row)
+  );
+  if (invalid) {
+    const { currency } = invalid;
+    return t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.INVALID_AMOUNT', {
+      currency,
+      digits: stripeCurrencyDigits(currency),
+      maximum: fromStripeAmount(MAX_AMOUNT, currency),
+    });
+  }
+  if (
+    [maxPaymentAgeDays.value, refundPeriodDays.value].some(
+      value => value !== '' && !isWholeNumber(value, MAX_DAYS)
+    )
+  ) {
+    return t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.INVALID_DAYS');
+  }
+  if (
+    maxRefunds.value !== '' &&
+    !isWholeNumber(maxRefunds.value, MAX_REFUNDS)
+  ) {
+    return t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.INVALID_COUNT');
+  }
+  return '';
+});
+
 const addCurrency = () => maxAmounts.value.push({ ...DEFAULT_CURRENCY });
 const removeCurrency = index => maxAmounts.value.splice(index, 1);
 
-const open = limits => {
+const open = (limits, enableRefunds = false) => {
+  enabling.value = enableRefunds;
   if (limits) {
     maxAmounts.value = Object.entries(limits.max_amounts).map(
       ([currency, amount]) => ({
@@ -73,24 +116,32 @@ const open = limits => {
     maxPaymentAgeDays.value = limits.max_payment_age_days;
     maxRefunds.value = limits.max_refunds;
     refundPeriodDays.value = limits.refund_period_days;
+  } else {
+    maxAmounts.value = [{ ...DEFAULT_CURRENCY }];
+    maxPaymentAgeDays.value = '';
+    maxRefunds.value = '';
+    refundPeriodDays.value = '';
   }
   dialogRef.value.open();
 };
 
 const close = () => dialogRef.value.close();
 
+const draft = computed(() => ({
+  max_amounts: Object.fromEntries(
+    maxAmounts.value.map(({ currency, amount }) => [
+      currency.toLowerCase(),
+      toStripeAmount(amount, currency),
+    ])
+  ),
+  max_payment_age_days: maxPaymentAgeDays.value,
+  max_refunds: maxRefunds.value,
+  refund_period_days: refundPeriodDays.value,
+}));
+const { preview } = useRefundSummary(draft);
+
 const save = () => {
-  emit('save', {
-    max_amounts: Object.fromEntries(
-      maxAmounts.value.map(({ currency, amount }) => [
-        currency.toLowerCase(),
-        toStripeAmount(amount, currency),
-      ])
-    ),
-    max_payment_age_days: maxPaymentAgeDays.value,
-    max_refunds: maxRefunds.value,
-    refund_period_days: refundPeriodDays.value,
-  });
+  if (areLimitsValid.value && !props.isSaving) emit('save', draft.value);
 };
 
 defineExpose({ open, close });
@@ -100,9 +151,14 @@ defineExpose({ open, close });
   <Dialog
     ref="dialogRef"
     overflow-y-auto
+    width="lg"
     :title="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.DIALOG.TITLE')"
     :description="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.DIALOG.NOTE')"
-    :confirm-button-label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.DIALOG.SAVE')"
+    :confirm-button-label="
+      enabling
+        ? t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.DIALOG.ENABLE')
+        : t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.DIALOG.SAVE')
+    "
     :disable-confirm-button="!areLimitsValid"
     :is-loading="isSaving"
     @confirm="save"
@@ -118,24 +174,21 @@ defineExpose({ open, close });
           :key="index"
           class="flex gap-2 items-center"
         >
-          <Input
-            v-model="row.currency"
-            class="flex-shrink-0 w-24"
-            custom-input-class="uppercase"
-            maxlength="3"
-            :aria-label="
-              t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.MAX_AMOUNT.CURRENCY')
-            "
-            :placeholder="
-              t(
-                'STRIPE_INTEGRATION.CAPTAIN.REFUNDS.MAX_AMOUNT.CURRENCY_PLACEHOLDER'
-              )
-            "
-          />
+          <div class="w-32 shrink-0">
+            <ComboBox
+              v-model="row.currency"
+              :options="currencyOptions(row.currency)"
+              :display-label="row.currency"
+              :placeholder="
+                t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.MAX_AMOUNT.CURRENCY')
+              "
+            />
+          </div>
           <Input
             v-model="row.amount"
             type="number"
-            class="flex-1"
+            class="min-w-0 flex-1"
+            step="any"
             min="0"
             :aria-label="
               t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.MAX_AMOUNT.AMOUNT')
@@ -178,6 +231,7 @@ defineExpose({ open, close });
           v-model="maxPaymentAgeDays"
           type="number"
           min="1"
+          :max="MAX_DAYS"
           :label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.PAYMENT_AGE.LABEL')"
         />
         <p class="mb-0 text-label-small text-n-slate-11">
@@ -186,27 +240,57 @@ defineExpose({ open, close });
       </div>
 
       <div class="flex flex-col gap-2">
-        <div class="grid grid-cols-2 gap-3 items-end">
+        <span class="text-heading-3 text-n-slate-12">{{
+          t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.COUNT.HEADING')
+        }}</span>
+        <div class="flex items-center gap-2 text-body-main text-n-slate-11">
           <Input
             v-model="maxRefunds"
+            class="min-w-0 w-20"
             type="number"
             min="1"
-            :label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.COUNT.TITLE')"
+            :max="MAX_REFUNDS"
+            :aria-label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.COUNT.TITLE')"
           />
+          {{
+            t(
+              'STRIPE_INTEGRATION.CAPTAIN.REFUNDS.COUNT.WITHIN',
+              maxRefunds === 1 ? 1 : 2
+            )
+          }}
           <Input
             v-model="refundPeriodDays"
+            class="min-w-0 w-20"
             type="number"
             min="1"
-            :label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.COUNT.PERIOD')"
+            :max="MAX_DAYS"
+            :aria-label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.COUNT.PERIOD')"
           />
+          {{
+            t(
+              'STRIPE_INTEGRATION.CAPTAIN.REFUNDS.COUNT.DAYS',
+              refundPeriodDays === 1 ? 1 : 2
+            )
+          }}
         </div>
         <p class="mb-0 text-label-small text-n-slate-11">
           {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.COUNT.NOTE') }}
         </p>
       </div>
 
-      <p v-if="!areLimitsValid" class="mb-0 text-label-small text-n-amber-11">
-        {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.INVALID') }}
+      <p
+        v-if="areLimitsValid"
+        aria-live="polite"
+        class="px-4 py-3 mb-0 rounded-lg bg-n-alpha-1 text-body-main text-n-slate-12"
+      >
+        {{ preview }}
+      </p>
+      <p
+        v-else-if="validationMessage"
+        role="alert"
+        class="mb-0 text-label-small text-n-amber-11"
+      >
+        {{ validationMessage }}
       </p>
     </div>
   </Dialog>

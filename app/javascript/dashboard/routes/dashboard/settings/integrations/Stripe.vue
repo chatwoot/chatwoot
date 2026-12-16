@@ -186,26 +186,21 @@ onMounted(async () => {
               </a>
             </div>
             <div
-              class="flex flex-col w-full outline-1 outline outline-n-container rounded-xl bg-n-solid-2 divide-y divide-n-weak"
+              class="flex gap-4 justify-between items-center px-5 py-4 rounded-xl outline outline-1 outline-n-container bg-n-solid-2"
             >
-              <h3 class="px-5 py-4 text-heading-2 text-n-slate-12">
-                {{ $t('STRIPE_INTEGRATION.SIDEBAR.TITLE') }}
-              </h3>
-              <div class="flex gap-4 justify-between items-center px-5 py-4">
-                <div class="flex flex-col gap-0.5 min-w-0">
-                  <span class="text-body-main text-n-slate-12">
-                    {{ $t('STRIPE_INTEGRATION.SIDEBAR.BILLING_CARD.TITLE') }}
-                  </span>
-                  <span class="text-body-main text-n-slate-11">
-                    {{ $t('STRIPE_INTEGRATION.SIDEBAR.BILLING_CARD.NOTE') }}
-                  </span>
-                </div>
-                <Label
-                  :label="$t('STRIPE_INTEGRATION.SIDEBAR.BILLING_CARD.VISIBLE')"
-                  color="teal"
-                  compact
-                />
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span class="text-body-main text-n-slate-12">
+                  {{ $t('STRIPE_INTEGRATION.SIDEBAR.BILLING_CARD.TITLE') }}
+                </span>
+                <span class="text-body-main text-n-slate-11">
+                  {{ $t('STRIPE_INTEGRATION.SIDEBAR.BILLING_CARD.NOTE') }}
+                </span>
               </div>
+              <Label
+                :label="$t('STRIPE_INTEGRATION.SIDEBAR.BILLING_CARD.VISIBLE')"
+                color="teal"
+                compact
+              />
             </div>
             <StripeCaptainSettings v-if="!account.reauthorization_required" />
           </template>

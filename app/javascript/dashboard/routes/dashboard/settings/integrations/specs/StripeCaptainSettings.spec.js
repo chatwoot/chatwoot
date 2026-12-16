@@ -58,6 +58,10 @@ describe('StripeCaptainSettings', () => {
       refund_limits: null,
     });
 
+    expect(wrapper.get('details').element.open).toBe(false);
+    await wrapper.get('summary').trigger('click');
+    expect(wrapper.get('details').element.open).toBe(true);
+
     // 1 billing toggle + 4 read tool toggles + 1 refunds toggle
     const switches = wrapper.findAll('[role="switch"]');
     expect(switches).toHaveLength(6);
