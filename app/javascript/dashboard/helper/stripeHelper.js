@@ -28,7 +28,7 @@ export const STRIPE_STATUS_COLORS = {
   uncollectible: 'ruby',
 };
 
-const stripeCurrencyDigits = currency => {
+export const stripeCurrencyDigits = currency => {
   const code = currency.toUpperCase();
   if (ZERO_DECIMAL_CURRENCIES.includes(code)) return 0;
   if (THREE_DECIMAL_CURRENCIES.includes(code)) return 3;

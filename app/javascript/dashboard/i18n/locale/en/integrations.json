@@ -58,65 +58,76 @@
     "NO_INVOICES": "No invoices found.",
     "CAPTAIN": {
       "TITLE": "Captain",
-      "NOTE": "Choose what Captain can do in Stripe for your customers. Captain uses Stripe only after a customer confirms their email with a one-time code, and only for Stripe customers with that email.",
+      "NOTE": "These settings apply to all Captain assistants on this account. Customers must verify their email before Captain accesses Stripe.",
       "BILLING": {
         "TITLE": "Billing questions",
-        "NOTE": "Captain can read a customer's payments, invoices and subscriptions to answer their questions."
+        "NOTE": "Answer questions using read-only access to Stripe.",
+        "ADVANCED": "Advanced settings",
+        "ACCESS": "{enabled} of {total} permissions enabled"
       },
       "TOOLS": {
         "FIND_CUSTOMER": {
-          "TITLE": "Find Stripe customer",
+          "TITLE": "Customer details",
           "NOTE": "Look up the customer's billing profile by their verified email."
         },
         "PAYMENT_LIST": {
-          "TITLE": "List Stripe payments",
+          "TITLE": "Payments",
           "NOTE": "Read recent payments, amounts, dates and refund status."
         },
         "INVOICE_LIST": {
-          "TITLE": "List Stripe invoices",
+          "TITLE": "Invoices",
           "NOTE": "Read recent invoices, totals, amounts due and invoice links."
         },
         "SUBSCRIPTION_LIST": {
-          "TITLE": "List Stripe subscriptions",
+          "TITLE": "Subscriptions",
           "NOTE": "Read subscriptions, plans, prices and renewal dates."
         }
       },
       "REFUNDS": {
-        "TITLE": "Refunds",
-        "NOTE": "Captain refunds a payment in full when it meets every limit. For any other refund request, Captain offers a support agent.",
+        "TITLE": "Issue refunds",
+        "NOTE": "Captain can issue full refunds within your limits. For other requests, Captain offers to connect the customer with an agent.",
         "LOCKED": "Turn on billing questions first.",
         "MAX_AMOUNT": {
-          "TITLE": "Largest refund",
-          "NOTE": "Set an amount for each currency you accept. Captain does not refund a payment in a currency that is not listed.",
+          "TITLE": "Maximum refund per payment",
+          "NOTE": "Only listed currencies are eligible. Payments above the limit require an agent.",
           "CURRENCY": "Currency",
-          "CURRENCY_PLACEHOLDER": "USD",
-          "AMOUNT": "Amount",
+          "AMOUNT": "Maximum amount",
           "ADD": "Add currency",
           "REMOVE": "Remove currency"
         },
         "PAYMENT_AGE": {
           "TITLE": "Refund window",
-          "LABEL": "Refund window (days)",
-          "NOTE": "Captain refunds a payment only if it was made within this many days."
+          "LABEL": "Payment age limit (days)",
+          "NOTE": "Count from the original payment date."
         },
         "COUNT": {
           "TITLE": "Refunds per customer",
-          "PERIOD": "Period (days)",
-          "NOTE": "The most refunds a customer can get within the period. Refunds made in Stripe by your team count toward this limit."
+          "PERIOD": "Refund period (days)",
+          "NOTE": "Refunds your team issues in Stripe also count.",
+          "WITHIN": "refund in | refunds in",
+          "DAYS": "day | days",
+          "HEADING": "Limit per customer"
         },
-        "INVALID": "Fill in every limit with a whole number above zero, and use a three-letter currency code with an amount for each currency.",
+        "INVALID_AMOUNT": "Enter a positive amount in {currency} with no more than {digits} decimal places, up to {maximum}.",
+        "INVALID_DAYS": "Enter a whole number from 1 to 365 for each time limit.",
+        "INVALID_COUNT": "Enter a whole number from 1 to 100 for refunds per customer.",
         "EDIT_LIMITS": "Edit limits",
         "SUMMARY": {
           "PER_CUSTOMER": "Per customer",
           "MORE_CURRENCIES": "{amounts} and {count} more currency | {amounts} and {count} more currencies",
           "PAYMENT_AGE": "{count} day after the payment | {count} days after the payment",
-          "COUNT": "At most {refunds} refunds every {days} days"
+          "COUNT": "{refunds} in any {period}",
+          "DAYS": "{count} day | {count} days",
+          "REFUNDS": "{count} refund | {count} refunds",
+          "PREVIEW": "Captain can refund up to {amounts} per payment within {age} of purchase. Each customer can receive up to {limit}."
         },
         "DIALOG": {
           "TITLE": "Refund limits",
-          "NOTE": "Captain refunds a payment only when it meets every limit.",
-          "SAVE": "Save limits"
-        }
+          "NOTE": "Set when Captain can issue a full refund.",
+          "SAVE": "Save limits",
+          "ENABLE": "Enable refunds"
+        },
+        "DISABLE_NOTE": "Turning off billing or refunds clears the saved limits."
       },
       "API": {
         "SUCCESS": "Captain settings for Stripe saved",
