@@ -7,7 +7,7 @@ import { required, email } from '@vuelidate/validators';
 import { useVuelidate } from '@vuelidate/core';
 import { SESSION_STORAGE_KEYS } from 'dashboard/constants/sessionStorage';
 import SessionStorage from 'shared/helpers/sessionStorage';
-import { useBranding } from 'shared/composables/useBranding';
+import { useDashboardBranding } from 'dashboard/composables/useDashboardBranding';
 import AnalyticsHelper from 'dashboard/helper/AnalyticsHelper';
 import { SESSION_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 import { getLoginRedirectURL, getSignupRoute } from 'v3/helpers/AuthHelper';
@@ -56,9 +56,17 @@ export default {
     redirectUrl: { type: String, default: '' },
   },
   setup() {
-    const { replaceInstallationName } = useBranding();
+    const {
+      installationDisplayName,
+      logo,
+      logoDark,
+      replaceDashboardInstallationName,
+    } = useDashboardBranding();
     return {
-      replaceInstallationName,
+      installationDisplayName,
+      logo,
+      logoDark,
+      replaceDashboardInstallationName,
       v$: useVuelidate(),
     };
   },
@@ -402,18 +410,18 @@ export default {
   >
     <section class="max-w-5xl mx-auto">
       <img
-        :src="globalConfig.logo"
-        :alt="globalConfig.installationName"
+        :src="logo"
+        :alt="installationDisplayName"
         class="block w-auto h-8 mx-auto dark:hidden"
       />
       <img
-        v-if="globalConfig.logoDark"
-        :src="globalConfig.logoDark"
-        :alt="globalConfig.installationName"
+        v-if="logoDark"
+        :src="logoDark"
+        :alt="installationDisplayName"
         class="hidden w-auto h-8 mx-auto dark:block"
       />
       <h2 class="mt-6 text-3xl font-medium text-center text-n-slate-12">
-        {{ replaceInstallationName($t('LOGIN.TITLE')) }}
+        {{ replaceDashboardInstallationName($t('LOGIN.TITLE')) }}
       </h2>
       <p v-if="showSignupLink" class="mt-3 text-sm text-center text-n-slate-11">
         {{ $t('COMMON.OR') }}

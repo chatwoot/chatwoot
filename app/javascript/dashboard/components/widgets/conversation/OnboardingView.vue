@@ -3,10 +3,11 @@ import OnboardingFeatureCard from './OnboardingFeatureCard.vue';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useStoreGetters } from 'dashboard/composables/store';
+import { useDashboardBranding } from 'dashboard/composables/useDashboardBranding';
 
 const getters = useStoreGetters();
 const { t } = useI18n();
-const globalConfig = computed(() => getters['globalConfig/get'].value);
+const { installationDisplayName } = useDashboardBranding();
 const currentUser = computed(() => getters.getCurrentUser.value);
 
 const greetingMessage = computed(() => {
@@ -21,7 +22,7 @@ const greetingMessage = computed(() => {
   }
   return t(translationKey, {
     name: currentUser.value.name,
-    installationName: globalConfig.value.installationName,
+    installationName: installationDisplayName.value,
   });
 });
 </script>
@@ -39,7 +40,7 @@ const greetingMessage = computed(() => {
       <p class="text-n-slate-11 max-w-2xl text-base">
         {{
           $t('ONBOARDING.DESCRIPTION', {
-            installationName: globalConfig.installationName,
+            installationName: installationDisplayName,
           })
         }}
       </p>

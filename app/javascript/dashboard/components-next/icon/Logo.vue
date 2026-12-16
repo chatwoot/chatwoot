@@ -1,17 +1,13 @@
 <script setup>
 import { useAttrs } from 'vue';
-import { useMapGetter } from 'dashboard/composables/store';
+import { useDashboardBranding } from 'dashboard/composables/useDashboardBranding';
 
 const attrs = useAttrs();
-const globalConfig = useMapGetter('globalConfig/get');
+const { logoThumbnail } = useDashboardBranding();
 </script>
 
 <template>
-  <img
-    v-if="globalConfig.logoThumbnail"
-    v-bind="attrs"
-    :src="globalConfig.logoThumbnail"
-  />
+  <img v-if="logoThumbnail" v-bind="attrs" :src="logoThumbnail" />
   <svg
     v-else
     v-once

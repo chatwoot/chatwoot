@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html>
+  <% installation_display_name = @global_config['INSTALLATION_NAME'] == 'Chatwoot' ? 'Anura Connect' : @global_config['INSTALLATION_NAME'] %>
   <head>
     <title>
-      <%= @global_config['INSTALLATION_NAME'] %>
+      <%= installation_display_name %>
     </title>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, user-scalable=0"/>
     <% unless ChatwootApp.chatwoot_cloud? %>

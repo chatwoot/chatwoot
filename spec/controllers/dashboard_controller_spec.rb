@@ -8,6 +8,36 @@ describe '/app/login', type: :request do
     end
   end
 
+  context 'with installation branding' do
+    before do
+      allow(GlobalConfig).to receive(:get).and_call_original
+      allow(GlobalConfig).to receive(:get).with(*DashboardController::GLOBAL_CONFIG_KEYS).and_wrap_original do |method, *keys|
+        method.call(*keys).merge('INSTALLATION_NAME' => installation_name)
+      end
+    end
+
+    context 'with the default installation name' do
+      let(:installation_name) { 'Chatwoot' }
+
+      it 'shows Anura Connect in the page title without changing the configured name' do
+        get '/app/login'
+
+        expect(response.body).to match(%r{<title>\s*Anura Connect\s*</title>})
+        expect(response.body).to include('"INSTALLATION_NAME":"Chatwoot"')
+      end
+    end
+
+    context 'with a custom installation name' do
+      let(:installation_name) { 'Acme' }
+
+      it 'preserves the custom name in the page title' do
+        get '/app/login'
+
+        expect(response.body).to match(%r{<title>\s*Acme\s*</title>})
+      end
+    end
+  end
+
   context 'with DEFAULT_LOCALE' do
     it 'renders the dashboard' do
       with_modified_env DEFAULT_LOCALE: 'pt_BR' do
