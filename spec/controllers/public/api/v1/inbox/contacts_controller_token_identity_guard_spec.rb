@@ -9,7 +9,7 @@ RSpec.describe 'Public Inbox Contacts API with contacts that have verified value
   let(:token_contact) do
     create(:contact, account: account, name: 'Customer', identifier: 'customer-1', email: 'customer@example.com', phone_number: '+919999888877')
   end
-  let(:token_session) { create(:contact_inbox, contact: token_contact, inbox: inbox, hmac_verified: true) }
+  let(:token_session) { create(:contact_inbox, contact: token_contact, inbox: inbox, verified_identifier: 'customer-1') }
   let(:token_conversation) { create(:conversation, account: account, inbox: inbox, contact: token_contact, contact_inbox: token_session) }
 
   before do
@@ -204,7 +204,7 @@ RSpec.describe 'Public Inbox Contacts API with contacts that have verified value
       get "/public/api/v1/inboxes/#{api_channel.identifier}/contacts/#{token_session.source_id}", params: valid_hash_params
 
       expect(response).to have_http_status(:success)
-      expect(token_session.reload.hmac_verified).to be(true)
+      expect(token_session.reload).to be_verified
       expect(conversation_ids(token_session)).to contain_exactly(token_conversation.display_id)
     end
 
@@ -224,7 +224,7 @@ RSpec.describe 'Public Inbox Contacts API with contacts that have verified value
           params: { identifier: 'customer-1', identifier_hash: 'wrong' }
 
       expect(response).to have_http_status(:unauthorized)
-      expect(token_session.reload.hmac_verified).to be(true)
+      expect(token_session.reload).to be_verified
     end
   end
 
