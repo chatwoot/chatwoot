@@ -58,7 +58,7 @@ RSpec.describe YearInReviewBuilder, type: :model do
         resolved_conversations: 1,
         busiest_day: { date: '2026-03-10', count: 2 },
         busiest_hour: 14,
-        avg_first_response_seconds: 61,
+        avg_first_response_seconds: 605,
         csat: { total: 2, average_rating: 4.5, five_star_count: 1 }
       )
     end
@@ -74,7 +74,7 @@ RSpec.describe YearInReviewBuilder, type: :model do
 
       expect(result[:total_conversations]).to eq(3)
       expect(result[:private_notes_sent]).to eq(1)
-      expect(result[:avg_first_response_seconds]).to eq(61)
+      expect(result[:avg_first_response_seconds]).to eq(605)
     end
 
     it 'leaves out the metrics whose queries time out and keeps the rest' do
