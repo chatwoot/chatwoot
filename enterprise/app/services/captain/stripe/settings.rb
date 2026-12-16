@@ -11,6 +11,7 @@
 # Captain makes no refund until refund_limits is saved.
 class Captain::Stripe::Settings
   FEATURE_FLAG = 'captain_stripe'.freeze
+  STRIPE_INTEGRATION_FLAG = 'stripe_integration'.freeze
   KEY = 'captain'.freeze
   KEYS = %w[enabled disabled_tools refund_limits].freeze
   READ_TOOL_IDS = %w[stripe_find_customer stripe_payment_list stripe_invoice_list stripe_subscription_list].freeze
@@ -23,7 +24,7 @@ class Captain::Stripe::Settings
   REFUNDS_RANGE = (1..100)
 
   def self.available?(account)
-    account.feature_enabled?(FEATURE_FLAG)
+    account.feature_enabled?(FEATURE_FLAG) && account.feature_enabled?(STRIPE_INTEGRATION_FLAG)
   end
 
   def self.for(account)
