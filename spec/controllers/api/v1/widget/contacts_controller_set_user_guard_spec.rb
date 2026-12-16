@@ -5,7 +5,7 @@ require 'rails_helper'
 RSpec.describe 'Widget legacy identify requests for contacts with verified values', type: :request do
   let(:account) { create(:account) }
   let(:token_contact) { create(:contact, account: account, name: 'Customer', identifier: 'customer-1', email: 'customer@example.com') }
-  let(:token_session) { create(:contact_inbox, contact: token_contact, inbox: web_widget.inbox, hmac_verified: true) }
+  let(:token_session) { create(:contact_inbox, contact: token_contact, inbox: web_widget.inbox, verified_identifier: 'customer-1') }
   let(:token_conversation) do
     create(:conversation, account: account, inbox: web_widget.inbox, contact: token_contact, contact_inbox: token_session)
   end
@@ -169,7 +169,7 @@ RSpec.describe 'Widget legacy identify requests for contacts with verified value
         expect(new_contact).not_to eq(token_contact)
         expect(new_contact.identifier).to eq('another-user')
         expect(new_contact.contact_inboxes.first.hmac_verified).to be(true)
-        expect(token_session.reload.hmac_verified).to be(true)
+        expect(token_session.reload).to be_verified
         expect(token_contact.reload).to have_attributes(identifier: 'customer-1', name: 'Customer')
       end
     end
@@ -206,7 +206,7 @@ RSpec.describe 'Widget legacy identify requests for contacts with verified value
 
         expect(response).to have_http_status(:success)
         expect(token_contact.reload).to have_attributes(name: 'Changed', identifier: 'customer-1', email: 'customer@example.com')
-        expect(token_session.reload.hmac_verified).to be(true)
+        expect(token_session.reload).to be_verified
       end
     end
   end
