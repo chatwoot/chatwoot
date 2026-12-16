@@ -2,14 +2,15 @@
 #
 # Table name: contact_inboxes
 #
-#  id            :bigint           not null, primary key
-#  hmac_verified :boolean          default(FALSE)
-#  pubsub_token  :string
-#  created_at    :datetime         not null
-#  updated_at    :datetime         not null
-#  contact_id    :bigint
-#  inbox_id      :bigint
-#  source_id     :text             not null
+#  id                  :bigint           not null, primary key
+#  hmac_verified       :boolean          default(FALSE)
+#  pubsub_token        :string
+#  verified_identifier :string
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  contact_id          :bigint
+#  inbox_id            :bigint
+#  source_id           :text             not null
 #
 # Indexes
 #
@@ -39,6 +40,29 @@ class ContactInbox < ApplicationRecord
       .where('contact_inboxes.created_at < ?', time_period)
       .where(conversations: { contact_id: nil })
   }
+
+  # The sessions that can read the contact's conversations. It applies the same rule as #verified?.
+  def self.verified_for(contact)
+    return where(contact: contact, verified_identifier: contact.identifier) if contact.identity_verified?
+
+    where(contact: contact, hmac_verified: true)
+  end
+
+  # A session moves with its contact in a merge, so a flag alone cannot say whose identity it proved.
+  # On a token identified contact, only a session that proved the current identifier counts.
+  # Pass the contact when it is already loaded, so a list does not query it for each conversation.
+  # The contact is gone for a short time before its sessions are deleted.
+  def verified?(session_contact = contact)
+    return verified_identifier == session_contact.identifier if session_contact&.identity_verified?
+
+    hmac_verified?
+  end
+
+  # Conversation webhooks and dashboard events send the whole session. They keep the hmac_verified field,
+  # which tells whether the session is verified, whatever proved it.
+  def serializable_hash(options = nil)
+    super.except('verified_identifier').merge('hmac_verified' => verified?)
+  end
 
   def webhook_data
     {

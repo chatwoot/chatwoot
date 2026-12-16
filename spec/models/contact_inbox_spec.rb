@@ -3,6 +3,63 @@
 require 'rails_helper'
 
 RSpec.describe ContactInbox do
+  describe 'verified sessions' do
+    let(:contact) { create(:contact) }
+    let(:inbox) { create(:inbox, account: contact.account) }
+    let!(:token_session) { create(:contact_inbox, contact: contact, inbox: inbox, verified_identifier: 'user-1') }
+    let!(:hmac_session) { create(:contact_inbox, contact: contact, inbox: inbox, hmac_verified: true) }
+
+    before do
+      create(:contact_inbox, contact: contact, inbox: inbox)
+      create(:contact_inbox, contact: contact, inbox: inbox, verified_identifier: 'user-2')
+      create(:contact_inbox, inbox: inbox, verified_identifier: 'user-1', hmac_verified: true)
+    end
+
+    def expect_verified(*sessions)
+      expect(described_class.verified_for(contact)).to match_array(sessions)
+      expect(contact.contact_inboxes.reload.select(&:verified?)).to match_array(sessions)
+    end
+
+    def verify_identifier(identifier)
+      contact.assign_verified_attributes({ identifier: identifier }, source: 'jwt')
+      contact.save!
+    end
+
+    it 'counts HMAC sessions on a contact that no token identified' do
+      contact.update!(identifier: 'user-1')
+
+      expect_verified(hmac_session)
+    end
+
+    it 'counts only sessions that proved the identifier on a token identified contact' do
+      verify_identifier('user-1')
+
+      expect_verified(token_session)
+    end
+
+    it 'stops counting token sessions when the identifier changes' do
+      verify_identifier('user-1')
+      contact.update!(identifier: 'crm-9981')
+
+      expect_verified(hmac_session)
+    end
+
+    it 'uses the HMAC flag when the contact is already deleted' do
+      contact.delete
+
+      expect(described_class.find(hmac_session.id)).to be_verified
+      expect(described_class.find(token_session.id)).not_to be_verified
+    end
+
+    it 'sends the computed answer and not the proven identifier in JSON' do
+      verify_identifier('user-1')
+
+      expect(described_class.find(token_session.id).as_json).to include('id' => token_session.id, 'hmac_verified' => true)
+      expect(described_class.find(hmac_session.id).as_json).to include('hmac_verified' => false)
+      expect(token_session.as_json).not_to have_key('verified_identifier')
+    end
+  end
+
   describe 'pubsub_token' do
     let(:contact_inbox) { create(:contact_inbox) }
 

@@ -46,6 +46,18 @@ RSpec.describe Conversations::EventDataPresenter do
       expect(presenter.push_data.except(:applied_sla, :sla_events)).to include(expected_data)
     end
 
+    it 'sends the computed verification answer and not the proven identifier for a token session' do
+      conversation.contact.assign_verified_attributes({ identifier: 'user-1' }, source: 'jwt')
+      conversation.contact.save!
+      conversation.contact_inbox.update!(verified_identifier: 'user-1')
+
+      payload = JSON.parse(presenter.push_data.to_json)
+
+      expect(payload.dig('meta', 'hmac_verified')).to be(true)
+      expect(payload['contact_inbox']).to include('hmac_verified' => true)
+      expect(payload['contact_inbox']).not_to have_key('verified_identifier')
+    end
+
     it 'lists the users participating in the conversation' do
       agent = create(:user, account: conversation.account, role: :agent)
       create(:inbox_member, user: agent, inbox: conversation.inbox)

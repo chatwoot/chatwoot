@@ -184,11 +184,78 @@ describe ContactMergeAction do
           expect(base_contact.identity_verified?).to be(false)
         end
 
+        it 'reads a mark that a token wrote after the contacts were loaded' do
+          base_contact
+          verify(Contact.find(mergee_contact.id), identifier: 'mergee_contact')
+
+          contact_merge
+
+          expect(base_contact.reload.identifier).to eq('mergee_contact')
+          expect(base_contact.identity_verified?).to be(true)
+          expect(base_session.reload.hmac_verified).to be(false)
+        end
+
         it 'keeps every session verified when neither contact is token identified' do
           contact_merge
 
           expect(mergee_session.reload).to have_attributes(contact_id: base_contact.id, hmac_verified: true)
           expect(base_session.reload.hmac_verified).to be(true)
+        end
+      end
+    end
+
+    context 'when a contact has a token session' do
+      let(:inbox) { create(:inbox, account: account) }
+      let!(:token_contact) { create(:contact, account: account) }
+      let!(:token_session) { create(:contact_inbox, contact: token_contact, inbox: inbox) }
+      let!(:other_contact) { create(:contact, account: account) }
+      let!(:other_session) { create(:contact_inbox, contact: other_contact, inbox: inbox) }
+
+      def identify(session, identifier)
+        ContactIdentity::VerifiedIdentifyAction.new(contact_inbox: session, source: 'jwt', identifier: identifier).perform
+      end
+
+      def merge_action(base, mergee)
+        described_class.new(account: account, base_contact: base.reload, mergee_contact: mergee.reload)
+      end
+
+      it 'counts the session only on a contact with the identifier it proved' do
+        identify(token_session, 'user-1')
+        identify(other_session, 'user-9')
+
+        merge_action(other_contact, token_contact).perform
+
+        expect(token_session.reload.contact_id).to eq(other_contact.id)
+        expect(token_session).not_to be_verified
+        expect(other_session.reload).to be_verified
+      end
+
+      it 'keeps the session when the other contact takes its identifier' do
+        identify(token_session, 'user-1')
+
+        merge_action(other_contact, token_contact).perform
+
+        expect(token_session.reload.contact.identifier).to eq('user-1')
+        expect(token_session).to be_verified
+        expect(other_session.reload).not_to be_verified
+      end
+
+      # The token arrives after the merge has decided which HMAC sessions to clear.
+      [true, false].each do |token_contact_is_base|
+        it "does not count a token presented during the merge when its contact is the #{token_contact_is_base ? 'base' : 'mergee'}" do
+          identify(other_session, 'user-9')
+          contacts = token_contact_is_base ? [token_contact, other_contact] : [other_contact, token_contact]
+          action = merge_action(*contacts)
+          allow(action).to receive(:merge_contact_inboxes).and_wrap_original do |merge_contact_inboxes|
+            identify(token_session, 'user-1')
+            merge_contact_inboxes.call
+          end
+
+          action.perform
+
+          expect(token_session.reload.contact.identifier).to eq('user-9')
+          expect(token_session).not_to be_verified
+          expect(other_session.reload).to be_verified
         end
       end
     end

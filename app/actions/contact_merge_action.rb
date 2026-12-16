@@ -11,7 +11,8 @@ class ContactMergeAction
       validate_contacts
       merge_conversations
       merge_messages
-      clear_sessions_of_other_identity
+      reload_contacts
+      clear_hmac_sessions_of_other_identity
       merge_contact_inboxes
       merge_contact_notes
       merge_calls
@@ -44,14 +45,21 @@ class ContactMergeAction
     Message.where(sender: @mergee_contact).update(sender: @base_contact)
   end
 
-  # A verified session can read the merged contact's conversations. If the merged contact is token identified,
-  # only sessions of the contact that held its verified identifier before the merge stay verified.
-  # The base keeps its verified identifier. Without one, it takes the verified identifier of the mergee.
-  def clear_sessions_of_other_identity
+  # A token can verify values after the caller loaded the contacts. The marks decide which values survive,
+  # so both contacts are read again before that decision.
+  def reload_contacts
+    base_contact.reload
+    mergee_contact.reload
+  end
+
+  # If the merged contact is token identified, HMAC sessions of the contact that did not bring the verified
+  # identifier lose their flag. The base keeps its verified identifier. Without one, it takes the one of the mergee.
+  # Token sessions need no change, because each one stores the identifier it proved.
+  def clear_hmac_sessions_of_other_identity
     if base_contact.identity_verified?
-      mergee_contact.clear_verified_sessions
+      mergee_contact.clear_hmac_sessions
     elsif mergee_contact.identity_verified?
-      base_contact.clear_verified_sessions
+      base_contact.clear_hmac_sessions
     end
   end
 
