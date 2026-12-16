@@ -68,7 +68,7 @@ RSpec.describe Captain::Stripe::RefundPromptJob, type: :job do
   it 'asks which payment, then asks to confirm, and refunds only on the confirm tap' do
     tool.perform(tool_context)
     pick = prompt
-    expect(pick.items.pluck('title')).to match([include('29.00 USD', 'Extra seat'), include('12.00 USD'), 'Neither of these'])
+    expect(pick.items.pluck('title')).to match([include('29.00 USD', 'Extra seat'), include('12.00 USD'), 'None of these'])
     expect(pick.to_json).not_to include('ch_first', 'ch_second')
 
     tap_button(pick, title: '12.00 USD')
@@ -96,11 +96,22 @@ RSpec.describe Captain::Stripe::RefundPromptJob, type: :job do
     expect(prompt.content).to include(titles[1])
   end
 
-  it 'skips the question when only one payment can be refunded' do
-    charges.pop
+  it 'still asks which payment when the rules leave only one, because the customer may mean one that was left out' do
+    charges[1] = charge('ch_large', 9900)
     tool.perform(tool_context)
 
-    expect(prompt.items.pluck('title')).to eq(['Yes, refund 29.00 USD', 'No, pick another payment'])
+    expect(prompt.content).to include('1 payment I can refund')
+    expect(prompt.items.pluck('title')).to match([include('29.00 USD'), 'None of these'])
+
+    tap_button(prompt, title: 'None of these')
+    expect(Stripe::Refund).not_to have_received(:create)
+  end
+
+  it 'shows no buttons for a payment the model named that is over the limit' do
+    charges.push(charge('ch_large', 9900))
+
+    expect(tool.perform(tool_context, payment_id: 'ch_large')).not_to eq(Captain::Tools::StripeRefundPaymentTool::BUTTONS_SHOWN)
+    expect(prompt).to be_nil
   end
 
   it 'offers only payments that pass the refund rules' do
@@ -145,18 +156,18 @@ RSpec.describe Captain::Stripe::RefundPromptJob, type: :job do
     tap_button(prompt, title: 'No, pick another payment')
 
     expect(Stripe::Refund).not_to have_received(:create)
-    expect(prompt.items.pluck('title')).to match([include('29.00 USD'), include('12.00 USD'), 'Neither of these'])
+    expect(prompt.items.pluck('title')).to match([include('29.00 USD'), include('12.00 USD'), 'None of these'])
   end
 
   it 'lets Captain reply when the customer wants none of the payments' do
     tool.perform(tool_context)
 
-    tap_button(prompt, title: 'Neither of these')
+    tap_button(prompt, title: 'None of these')
 
     expect(Stripe::Refund).not_to have_received(:create)
     expect(Captain::Conversation::ResponseBuilderJob).to have_received(:perform_later).with(conversation, assistant)
     history = Captain::Conversation::MessageHistoryBuilderService.new(conversation: conversation).perform
-    expect(history.last).to eq(content: 'Neither of these', role: 'user')
+    expect(history.last).to eq(content: 'None of these', role: 'user')
   end
 
   it 'refunds nothing after the prompt expired' do
@@ -216,6 +227,8 @@ RSpec.describe Captain::Stripe::RefundPromptJob, type: :job do
     expect(conversation.messages.last.content).to include('I cannot make that refund here')
 
     tool.perform(tool_context)
+    expect(prompt.items.pluck('title')).to match([include('12.00 USD'), 'None of these'])
+    tap_button(prompt, title: '12.00 USD')
     expect(prompt.items.pluck('title')).to eq(['Yes, refund 12.00 USD', 'No, pick another payment'])
 
     hook.update!(settings: { 'captain' => captain.merge('assistants' => { assistant.id.to_s => { 'access' => 'billing_only' } }) })

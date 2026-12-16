@@ -30,10 +30,8 @@ class Captain::Stripe::RefundPrompt
     @assistant = assistant
   end
 
-  # Asks which payment when there is more than one, and goes straight to the confirmation for one
+  # Asks which payment, also when only one can be refunded: the customer may mean a payment the rules left out
   def ask(charges)
-    return confirm(charges.first) if charges.one?
-
     choices = charges.to_h { |charge| [SecureRandom.hex(16), charge.id] }
     items = labels.for(charges).zip(choices.keys).map { |label, token| { title: label, value: token } }
     none = SecureRandom.hex(16)

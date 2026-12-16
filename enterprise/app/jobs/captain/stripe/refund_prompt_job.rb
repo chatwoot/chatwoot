@@ -50,7 +50,7 @@ class Captain::Stripe::RefundPromptJob < ApplicationJob
   end
 
   # After "no" on a confirmation the customer picks again from the payments the rules allow. With nothing to pick
-  # from, or after "neither" on the list, Captain replies.
+  # from, or after "none of these" on the list, Captain replies.
   def decline(session, choice)
     limits = session.settings.refund_limits
     charges = limits && choice.kind == Captain::Stripe::RefundPrompt::CONFIRM ? session.billing.refundable_payments(limits) : []

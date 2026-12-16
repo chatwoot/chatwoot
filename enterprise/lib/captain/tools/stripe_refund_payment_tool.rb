@@ -47,11 +47,21 @@ class Captain::Tools::StripeRefundPaymentTool < Captain::Tools::StripeBaseTool
   end
 
   def show_buttons(session, limits, payment_id)
-    charges = payment_id ? [refundable_payment(session, limits, payment_id)] : session.billing.refundable_payments(limits)
-    return charges.first if charges.first.is_a?(String)
+    prompt = Captain::Stripe::RefundPrompt.new(conversation: session.conversation, assistant: @assistant)
+    return confirm_with_buttons(session, limits, prompt, payment_id) if payment_id
+
+    charges = session.billing.refundable_payments(limits)
     return NOTHING_TO_REFUND if charges.empty?
 
-    Captain::Stripe::RefundPrompt.new(conversation: session.conversation, assistant: @assistant).ask(charges)
+    prompt.ask(charges)
+    BUTTONS_SHOWN
+  end
+
+  def confirm_with_buttons(session, limits, prompt, payment_id)
+    charge = refundable_payment(session, limits, payment_id)
+    return charge if charge.is_a?(String)
+
+    prompt.confirm(charge)
     BUTTONS_SHOWN
   end
 
@@ -80,7 +90,6 @@ class Captain::Tools::StripeRefundPaymentTool < Captain::Tools::StripeBaseTool
   def list_in_text(session, limits, prompt)
     charges = session.billing.refundable_payments(limits)
     return NOTHING_TO_REFUND if charges.empty?
-    return ask_to_confirm(session, limits, prompt, charges.first.id) if charges.one?
 
     prompt.list(charges)
     LIST_SHOWN

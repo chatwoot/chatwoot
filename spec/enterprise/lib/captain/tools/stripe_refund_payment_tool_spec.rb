@@ -354,6 +354,20 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
       expect(Stripe::Refund).to have_received(:create).once.with(hash_including(charge: 'ch_other', amount: 1200), anything)
     end
 
+    context 'when the rules leave one payment out of two' do
+      let(:customer_charges) { [charge, Stripe::Charge.construct_from(other_charge.to_hash.merge(amount: 9900))] }
+
+      it 'lists the one payment with a line for none, and does not ask to confirm it' do
+        expect(tool.perform(tool_context)).to eq(described_class::LIST_SHOWN)
+        expect(texts.last.lines.map(&:strip)).to match(
+          [a_string_including('1 payment I'), a_string_starting_with('1. 29.00 USD'), '2. None of these']
+        )
+
+        expect(tool.perform(tool_context, choice: 2, confirmed: true)).to eq(described_class::NONE_CHOSEN)
+        expect(Stripe::Refund).not_to have_received(:create)
+      end
+    end
+
     it 'shows the list again for a number that is not on it' do
       tool.perform(tool_context)
 

@@ -686,12 +686,16 @@ en:
     stripe:
       refund_note: 'Captain refunded %{amount} in Stripe for payment %{payment_id}. Refund ID: %{refund_id}. Status: %{status}.'
       refund_prompt:
-        pick: 'I found %{count} payments I can refund. Which one do you mean?'
+        pick:
+          one: 'I found 1 payment I can refund. Is this the one you mean?'
+          other: 'I found %{count} payments I can refund. Which one do you mean?'
         payment: '%{amount}, paid on %{date}'
         payment_with_description: '%{amount}, paid on %{date}, %{description}'
         date_with_time: '%{date} at %{time} UTC'
-        none: 'Neither of these'
-        text_list: 'I found %{count} payments I can refund. Reply with the number of the one you mean.'
+        none: 'None of these'
+        text_list:
+          one: 'I found 1 payment I can refund. Reply with its number if it is the one you mean.'
+          other: 'I found %{count} payments I can refund. Reply with the number of the one you mean.'
         text_line: '%{number}. %{payment}'
         text_none: 'None of these'
         text_confirm: 'One last check before I refund. Do you mean this payment: %{payment}? The full amount goes back to the payment method you used, and a refund cannot be undone. Reply yes to confirm.'
