@@ -79,5 +79,25 @@ describe('ChatListHeader', () => {
     expect(wrapper.find('h1').text()).toBe('Conversations');
     expect(wrapper.find('[icon="i-lucide-pen-line"]').exists()).toBe(true);
     expect(wrapper.find('[icon="i-lucide-trash-2"]').exists()).toBe(true);
+    expect(
+      wrapper.find('[icon="i-lucide-pen-line"]').attributes('aria-label')
+    ).toBe('FILTER.CUSTOM_VIEWS.EDIT.EDIT_BUTTON');
+    expect(
+      wrapper.find('[icon="i-lucide-trash-2"]').attributes('aria-label')
+    ).toBe('FILTER.CUSTOM_VIEWS.DELETE.DELETE_BUTTON');
+  });
+
+  it('adds aria-label attributes to filter and save buttons', () => {
+    const defaultWrapper = mountHeader();
+    expect(
+      defaultWrapper
+        .find('#toggleConversationFilterButton')
+        .attributes('aria-label')
+    ).toBe('FILTER.TOOLTIP_LABEL');
+
+    const filteredWrapper = mountHeader({ hasAppliedFilters: true });
+    expect(
+      filteredWrapper.find('[icon="i-lucide-save"]').attributes('aria-label')
+    ).toBe('FILTER.CUSTOM_VIEWS.ADD.SAVE_BUTTON');
   });
 });
