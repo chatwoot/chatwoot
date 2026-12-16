@@ -31,5 +31,10 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.59.1",
     "uuid": "^14.0.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "cross-spawn@>=7.0.0 <7.1.1": "7.1.1"
+    }
   }
 }

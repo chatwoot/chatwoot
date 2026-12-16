@@ -7,6 +7,14 @@ class ApplicationRecord < ActiveRecord::Base
 
   before_validation :validates_column_content_length
 
+  # Callers with the same namespace and key run one after the other. The lock ends with the surrounding transaction.
+  # Postgres names these locks with 32-bit numbers, so a text key is hashed into one.
+  def self.advisory_transaction_lock(namespace, key)
+    key = Digest::SHA256.digest(key).unpack1('l>') if key.is_a?(String)
+    lock = Arel::Nodes::NamedFunction.new('pg_advisory_xact_lock', [Arel::Nodes.build_quoted(namespace), Arel::Nodes.build_quoted(key)])
+    connection.select_value(Arel::SelectManager.new.project(lock))
+  end
+
   # the models that exposed in email templates through liquid
   def droppables
     %w[Account Channel Conversation Inbox User Message]

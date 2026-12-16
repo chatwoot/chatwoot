@@ -32,13 +32,22 @@ describe('#integrationAPI', () => {
       window.axios = originalAxios;
     });
 
+    it('#authorizeSlack', () => {
+      integrationAPI.authorizeSlack();
+      expect(axiosMock.post).toHaveBeenCalledWith(
+        '/api/v1/integrations/slack/auth'
+      );
+    });
+
     it('#connectSlack', () => {
       const code = 'SDNFJNSDFNDSJN';
-      integrationAPI.connectSlack(code);
+      const state = 'oauth-state';
+      integrationAPI.connectSlack({ code, state });
       expect(axiosMock.post).toHaveBeenCalledWith(
         '/api/v1/integrations/slack',
         {
           code,
+          state,
         }
       );
     });

@@ -18,7 +18,11 @@ Rails.application.config.active_storage.variable_content_types -= %w[
   image/bmp
   image/vnd.microsoft.icon
   image/vnd.adobe.photoshop
+  image/tiff
 ]
+
+require 'active_storage/vips'
+Vips.block('VipsForeignLoadTiff', true) if ActiveStorage::VIPS_AVAILABLE
 
 module ActiveStorageDirectUploadMetadataFilter
   INTERNAL_METADATA_KEYS = %w[identified analyzed composed].freeze

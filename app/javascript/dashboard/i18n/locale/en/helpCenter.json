@@ -842,6 +842,34 @@
         "APPLY": "Apply changes",
         "DISCARD": "Discard changes"
       },
+      "VERSION_HISTORY": {
+        "TITLE": "Version history",
+        "EMPTY": "No versions yet. A copy is saved each time you publish.",
+        "LOAD_ERROR": "Couldn't load version history. Try again.",
+        "ALL_VERSIONS": "All versions",
+        "CURRENT": "Live",
+        "PUBLISHED_BY": "Published by {name}",
+        "VERSION_META": "{name} · {title}",
+        "SAVED_BEFORE_HISTORY": "Saved before version history",
+        "RESTORE": "Restore this version",
+        "RESTORE_HINT": "Opens as a draft. Nothing goes live until you publish.",
+        "REPLACES_DRAFT": "Replaces your unpublished changes. Nothing goes live until you publish.",
+        "RESTORE_SUCCESS": "Version restored as a draft. Publish to make it live.",
+        "RESTORE_ERROR": "Couldn't restore this version. Try again.",
+        "RESTORE_IN_PROGRESS": "A version is still being restored. Add files again in a moment.",
+        "PAYWALL": {
+          "TITLE": "Unlock version history",
+          "AVAILABLE_ON": "Version history is available on Business and Enterprise plans.",
+          "UPGRADE_PROMPT": "Upgrade to see every published version of an article and restore an older one.",
+          "UPGRADE_NOW": "Upgrade now",
+          "CANCEL_ANYTIME": "Change or cancel your plan anytime."
+        },
+        "ENTERPRISE_PAYWALL": {
+          "AVAILABLE_ON": "Version history is available on paid self-hosted plans.",
+          "UPGRADE_PROMPT": "Upgrade your installation to see every published version of an article and restore an older one.",
+          "ASK_ADMIN": "Contact your instance administrator to upgrade."
+        }
+      },
       "DIFF_DIALOG": {
         "TITLE": "Unpublished changes",
         "DESCRIPTION": "Compare your draft against the version that's currently live.",
@@ -1106,7 +1134,28 @@
         "DOMAIN": "Domain",
         "APPEARANCE": "Appearance",
         "SEO": "SEO",
-        "INTEGRATIONS": "Integrations"
+        "INTEGRATIONS": "Integrations",
+        "ACCESS": "Access"
+      },
+      "ACCESS": {
+        "HEADER": "Access",
+        "DESCRIPTION": "Choose who can read this help center.",
+        "PUBLIC": {
+          "LABEL": "Public",
+          "DESCRIPTION": "Anyone with the link can read it, and search engines can index it."
+        },
+        "PASSWORD": {
+          "LABEL": "Password protected",
+          "DESCRIPTION": "Visitors enter a shared password before they can read anything."
+        },
+        "PASSWORD_FIELD": {
+          "LABEL": "Password",
+          "PLACEHOLDER": "Enter a password",
+          "HELP": "Share this password with the people who should have access.",
+          "CHANGE_HELP": "Leave blank to keep the current password. Changing it signs everyone out."
+        },
+        "LINKED_INBOXES": "Remove this help center from these inboxes first. Their visitors can't enter a password there.",
+        "SAVE": "Save changes"
       },
       "API": {
         "CREATE_PORTAL": {

@@ -272,6 +272,42 @@ RSpec.describe Webhooks::WhatsappEventsJob do
     end
   end
 
+  context 'when the per-contact lock stays held' do
+    let(:lock_manager) { instance_double(Redis::LockManager) }
+    let(:bsuid) { 'ZA.1234567890123456' }
+    let(:wb_params) do
+      params.deep_dup.tap do |payload|
+        payload[:entry].first[:changes].first[:value][:messages] = [
+          { from: '27820000000', from_user_id: bsuid, id: 'wamid-burst', text: { body: 'Hello' }, type: 'text' }
+        ]
+      end
+    end
+
+    before do
+      allow(Redis::LockManager).to receive(:new).and_return(lock_manager)
+      allow(lock_manager).to receive(:lock).and_return(false)
+      allow(Whatsapp::IncomingMessageWhatsappCloudService).to receive(:new).and_return(process_service)
+    end
+
+    it 'retries while lock attempts remain' do
+      expect { job.perform_now(wb_params) }.to have_enqueued_job(described_class).with(wb_params)
+      expect(Whatsapp::IncomingMessageWhatsappCloudService).not_to have_received(:new)
+    end
+
+    it 'processes the message without the lock once lock retries are exhausted' do
+      expect do
+        perform_enqueued_jobs { job.perform_later(wb_params) }
+      end.not_to raise_error
+
+      mutex_key = format(Redis::Alfred::WHATSAPP_MESSAGE_MUTEX, inbox_id: channel.inbox.id, sender_id: bsuid)
+      expect(lock_manager).to have_received(:lock).with(mutex_key, 30.seconds).exactly(20).times
+      expect(Whatsapp::IncomingMessageWhatsappCloudService).to have_received(:new).once
+      expect(Whatsapp::IncomingMessageWhatsappCloudService).to have_received(:new)
+        .with(inbox: channel.inbox, params: hash_including(entry: anything), existing_conversation_only: true)
+      expect(process_service).to have_received(:perform).once
+    end
+  end
+
   context 'when a Cloud API messages webhook names its Messaging account' do
     let(:status_webhook) do
       {

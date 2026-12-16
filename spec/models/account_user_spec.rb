@@ -54,6 +54,27 @@ RSpec.describe AccountUser do
     end
   end
 
+  describe 'personal canned responses' do
+    it 'removes the personal canned responses of the user from the account the user leaves' do
+      user = account_user.user
+      shared_response = create(:canned_response, account: account_user.account, created_by: user)
+      create(:canned_response, account: account_user.account, visibility: :personal, created_by: user)
+      response_in_other_account = create(:canned_response, visibility: :personal, created_by: user)
+
+      account_user.destroy!
+
+      expect(CannedResponse.all).to contain_exactly(shared_response, response_in_other_account)
+    end
+
+    it 'can still be removed once its account is deleted' do
+      Account.where(id: account_user.account_id).delete_all
+
+      described_class.find(account_user.id).destroy!
+
+      expect(described_class.exists?(account_user.id)).to be(false)
+    end
+  end
+
   describe 'live update streams' do
     it 'notifies the open streams of the user when removed from the account' do
       expect { account_user.destroy! }

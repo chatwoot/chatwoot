@@ -86,6 +86,9 @@ module Api::V1::InboxesHelper
       set_smtp_ssl_method(smtp, :enable_tls, channel_data[:smtp_openssl_verify_mode])
     elsif channel_data[:smtp_enable_starttls_auto]
       set_smtp_ssl_method(smtp, :enable_starttls_auto, channel_data[:smtp_openssl_verify_mode])
+    elsif channel_data[:smtp_enable_starttls_auto] == false
+      # Net::SMTP uses STARTTLS unless told otherwise, and replies are sent without it when it is off
+      smtp.disable_starttls
     end
   end
 

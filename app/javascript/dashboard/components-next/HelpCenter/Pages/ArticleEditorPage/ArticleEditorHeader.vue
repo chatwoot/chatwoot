@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { useStore, useMapGetter } from 'dashboard/composables/store.js';
 import { useAlert, useTrack } from 'dashboard/composables';
+import { useArticleVersionHistory } from 'dashboard/composables/useArticleVersionHistory';
 import { PORTALS_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 import { OnClickOutside } from '@vueuse/components';
 import { getArticleStatus } from 'dashboard/helper/portalHelper.js';
@@ -58,12 +59,19 @@ const emit = defineEmits([
   'goBack',
   'previewArticle',
   'showDiff',
+  'showHistory',
   'reloadArticle',
 ]);
 
 const { t } = useI18n();
 const store = useStore();
 const route = useRoute();
+const { canUseVersionHistory, showPaywall: showVersionHistoryPaywall } =
+  useArticleVersionHistory();
+
+const showHistoryButton = computed(
+  () => canUseVersionHistory.value || showVersionHistoryPaywall.value
+);
 
 const isArticlePublishing = ref(false);
 
@@ -318,6 +326,19 @@ const onDraftFailed = error => {
         {{ statusText }}
       </span>
       <div class="relative flex items-center gap-2 shrink-0">
+        <Button
+          v-if="showHistoryButton"
+          v-tooltip.bottom="
+            t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.TITLE')
+          "
+          :aria-label="t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.TITLE')"
+          icon="i-lucide-history"
+          color="slate"
+          variant="ghost"
+          size="sm"
+          :disabled="!articleId"
+          @click="emit('showHistory')"
+        />
         <Button
           :label="t('HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.PREVIEW')"
           color="slate"
