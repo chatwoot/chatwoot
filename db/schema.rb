@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_02_172547) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_14_130124) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -201,6 +201,18 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_172547) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["embedding"], name: "index_article_embeddings_on_embedding", using: :ivfflat
+  end
+
+  create_table "article_versions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "article_id", null: false
+    t.bigint "user_id"
+    t.string "title"
+    t.text "content"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_article_versions_on_account_id"
+    t.index ["article_id", "created_at"], name: "index_article_versions_on_article_id_and_created_at"
   end
 
   create_table "articles", force: :cascade do |t|
@@ -419,6 +431,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_172547) do
     t.text "content"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.integer "visibility", default: 0, null: false
+    t.bigint "created_by_id"
   end
 
   create_table "captain_assistant_responses", force: :cascade do |t|
@@ -1669,6 +1683,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_172547) do
     t.boolean "archived", default: false
     t.bigint "channel_web_widget_id"
     t.jsonb "ssl_settings", default: {}, null: false
+    t.string "password_digest"
     t.index ["channel_web_widget_id"], name: "index_portals_on_channel_web_widget_id"
     t.index ["custom_domain"], name: "index_portals_on_custom_domain", unique: true
     t.index ["slug"], name: "index_portals_on_slug", unique: true

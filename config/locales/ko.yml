@@ -17,6 +17,12 @@
 #To learn more, please read the Rails Internationalization guide
 #available at https://guides.rubyonrails.org/i18n.html.
 ko:
+  mailers:
+    data_export:
+      subject: "Your %{type} export is ready"
+      types:
+        contacts: 연락처
+        conversations: 대화
   instagram:
     no_accounts: 'No Instagram accounts were shared. Connect again and select an Instagram professional account.'
     connection_expired: 'This Instagram connection has expired. Please start again.'
@@ -93,8 +99,11 @@ ko:
     sessions:
       cannot_revoke_current: You cannot revoke the current session.
   errors:
+    agents:
+      shared_name_update: 'This agent belongs to multiple accounts. Their name can only be changed from their profile.'
     installation_config:
       invalid_dpa_signing_url: 'DPA Signing URL must be an HTTPS link to %{host}.'
+      invalid_billing_help: 'Billing Help must be a JSON object of markdown by locale, e.g. {"en": "..."}.'
     bandwidth:
       token_request_failed: "Unable to reach Bandwidth authentication. Please try again later."
       invalid_configuration: 'Provide a valid Bandwidth account ID, application ID, client ID, and client secret.'
@@ -144,6 +153,7 @@ ko:
       not_found: 배정 정책을 찾을 수 없습니다
     attachments:
       invalid: 유효하지 않은 첨부 파일
+      too_many: 'cannot be more than %{limit}'
     upload:
       missing_input: 'No file or URL provided'
       invalid_url: 'Invalid URL provided'
@@ -173,6 +183,9 @@ ko:
         invalid: 유효하지 않은 데이터 유형
       csv:
         blank_format_marker: 'Record %{row_number} has a blank %{column} value. Keep %{version} in this column for every row. Import new contacts in a separate CSV without this column.'
+    contact_identity:
+      signing_key:
+        limit_reached: 'An inbox can have at most %{limit} signing keys'
     contacts:
       import:
         failed: 파일이 비어 있습니다
@@ -197,6 +210,9 @@ ko:
     messages:
       search:
         time_range_limit_exceeded: '검색은 최근 %{days}일로 제한됩니다'
+      message_type:
+        unsupported: 'Invalid message_type "%{message_type}". Use one of: outgoing, incoming.'
+        incoming_api_inbox_only: 'message_type "incoming" is only allowed in API inboxes.'
     categories:
       locale:
         unique: 카테고리와 포털에서 고유해야 합니다
@@ -216,6 +232,7 @@ ko:
         verification_failed: 'Could not verify Cloudflare RealtimeKit credentials right now. Please try again.'
     slack:
       invalid_channel_id: '유효하지 않은 Slack 채널입니다. 다시 시도하십시오'
+      invalid_oauth_state: 'The Slack connection attempt could not be verified. Click Connect to try again.'
     whatsapp:
       token_exchange_failed: '액세스 토큰 교환에 실패했습니다. 다시 시도하십시오.'
       invalid_token_permissions: '액세스 토큰에 WhatsApp에 필요한 권한이 없습니다.'
@@ -572,6 +589,8 @@ ko:
     upgrade: 'Captain AI를 활성화하려면 플랜을 업그레이드하십시오'
     disabled: '이 계정에서 Captain AI가 비활성화되어 있습니다.'
     api_key_missing: 'Captain AI API 키가 구성되지 않았습니다.'
+    reply_suggestion:
+      failed: 'Could not write a reply suggestion. Please try again.'
     copilot:
       using_tool: '도구 %{function_name} 사용 중'
       approval_superseded: 'The agent sent a new message instead of approving this change.'
