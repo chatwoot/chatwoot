@@ -70,6 +70,37 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
           expect(conversation.messages.outgoing.pluck(:content_type)).to eq(['input_select'])
         end
 
+        it 'counts a turn that ended with a refund prompt as a response' do
+          allow(mock_agent_runner_service).to receive(:generate_response) do
+            Captain::Stripe::RefundPrompt.new(conversation: conversation, assistant: assistant)
+                                         .confirm(Stripe::Charge.construct_from(id: 'ch_1', amount: 1200, amount_refunded: 0, currency: 'usd',
+                                                                                created: 1.day.ago.to_i, description: nil))
+            { 'response' => 'Please use the buttons', 'handoff_tool_called' => false }
+          end
+          expect(Captain::ConversationEvents).to receive(:response_completed)
+            .with(hash_including(message: have_attributes(content_type: 'input_select')))
+
+          described_class.perform_now(conversation, assistant, responding_to_message.id)
+
+          expect(account.reload.usage_limits[:captain][:responses][:consumed]).to eq(1)
+        end
+
+        it 'posts no text reply when the customer tapped the refund prompt, or an activity followed it, before the turn ended' do
+          allow(mock_agent_runner_service).to receive(:generate_response) do
+            charge = Stripe::Charge.construct_from(id: 'ch_1', amount: 1200, amount_refunded: 0, currency: 'usd', created: 1.day.ago.to_i,
+                                                   description: nil)
+            prompt = Captain::Stripe::RefundPrompt.new(conversation: conversation, assistant: assistant).confirm(charge)
+            prompt.update!(submitted_values: [{ title: 'anything', value: prompt.items.first['value'] }],
+                           additional_attributes: prompt.additional_attributes.merge(Captain::Stripe::RefundPrompt::ANSWERED => true))
+            create(:message, conversation: conversation, message_type: :activity, content: 'Label added')
+            { 'response' => 'Please use the buttons', 'handoff_tool_called' => false }
+          end
+
+          described_class.perform_now(conversation, assistant, responding_to_message.id)
+
+          expect(conversation.messages.outgoing.pluck(:content_type)).to eq(['input_select'])
+        end
+
         it 'posts no text reply when the turn ended with a refund question written by code' do
           allow(mock_agent_runner_service).to receive(:generate_response) do
             Captain::Stripe::RefundTextPrompt.new(conversation: conversation, assistant: assistant)

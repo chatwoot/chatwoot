@@ -112,6 +112,13 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
     expect(Stripe::Charge).not_to have_received(:retrieve)
   end
 
+  it 'refuses a payment ID that is not text, without raising' do
+    [12, { 'id' => 'ch_owned' }, ['ch_owned']].each do |payment_id|
+      expect(tool.perform(tool_context, payment_id: payment_id)).to eq(Captain::Stripe::Billing::NOT_OWNED)
+    end
+    expect(Stripe::Refund).not_to have_received(:create)
+  end
+
   it 'keeps only Stripe customers whose email is the verified one' do
     allow(Stripe::Customer).to receive(:list).and_return(stripe_list([Stripe::Customer.construct_from(id: 'cus_jane', email: 'other@example.com')]))
 
@@ -316,6 +323,42 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
       customer_replies
       tool.perform(tool_context, confirmed: true)
       expect(Stripe::Refund).to have_received(:create).once.with(hash_including(charge: 'ch_other', amount: 1200), anything)
+    end
+
+    it 'refunds nothing when the confirmation was used up before this call could take it' do
+      tool.perform(tool_context, payment_id: 'ch_owned')
+      customer_replies
+      # What Redis answers when the key changed or was deleted between the read and the delete
+      allow(Redis::Alfred).to receive(:delete_if_equals).and_return('OK')
+
+      expect(tool.perform(tool_context, payment_id: 'ch_owned', confirmed: true)).to eq(described_class::CONFIRMATION_SHOWN)
+      expect(Stripe::Refund).not_to have_received(:create)
+    end
+
+    it 'drops the confirmation when the customer then chooses none of the listed payments' do
+      tool.perform(tool_context)
+      customer_replies
+      tool.perform(tool_context, choice: 1)
+      customer_replies
+      expect(tool.perform(tool_context, choice: 3)).to eq(described_class::NONE_CHOSEN)
+      customer_replies
+
+      expect(tool.perform(tool_context, confirmed: true)).to eq(described_class::LIST_SHOWN)
+      expect(Stripe::Refund).not_to have_received(:create)
+    end
+
+    it 'asks again when Captain replied to something else after the confirmation' do
+      tool.perform(tool_context, payment_id: 'ch_owned')
+      customer_replies
+      create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :outgoing, sender: assistant,
+                       content: 'Other answer')
+      customer_replies
+
+      expect(tool.perform(tool_context, confirmed: true)).to eq(described_class::CONFIRMATION_SHOWN)
+      expect(Stripe::Refund).not_to have_received(:create)
+
+      customer_replies
+      expect(tool.perform(tool_context, confirmed: true)).to include('Refunded 29.00 USD')
     end
 
     context 'when the rules leave one payment out of two' do

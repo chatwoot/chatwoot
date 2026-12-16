@@ -36,14 +36,16 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob
   def generate_response_with_v2
     runner_service = v2_runner_service
     message_history = Captain::Conversation::MessageHistoryBuilderService.new(conversation: @conversation).perform
+    last_message_id = @conversation.messages.maximum(:id)
     @response = runner_service.generate_response(message_history: message_history)
     @run_result = runner_service.last_run_result
 
     @v2_handoff_tool_completed = runner_service.handoff_completed?
     return process_response if v2_handoff_tool_completed?
-    return if runner_service.response_discarded? || newer_customer_message_arrived? || refund_prompt_shown?
+    return if runner_service.response_discarded? || newer_customer_message_arrived?
 
-    process_response
+    refund_prompt = Conversation.uncached { Captain::Stripe::RefundPrompt.shown_after(@conversation, last_message_id) }
+    refund_prompt ? process_refund_prompt_response(refund_prompt) : process_response
   end
 
   def v2_runner_service
@@ -164,11 +166,14 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob
     error.class.name.underscore.tr('/', '_')
   end
 
-  # A refund prompt the tool posted in this turn is the reply. The customer answers it with a button, so the model's
-  # text after it is not posted.
-  def refund_prompt_shown?
-    last_message = Conversation.uncached { @conversation.messages.where(private: false).reorder(id: :desc).first }
-    last_message.present? && Captain::Stripe::RefundPrompt.open?(last_message)
+  # A refund question the tool posted in this turn is the reply, so the model's text after it is not posted. The
+  # turn is still counted and recorded like any other reply.
+  def process_refund_prompt_response(message)
+    return if v2_generation_errored?
+
+    account.increment_response_usage
+    capture_assistant_session(result_message: message, credits_consumed: 1.0)
+    record_v2_response_completed(message)
   end
 
   def newer_customer_message_arrived?

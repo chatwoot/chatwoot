@@ -42,10 +42,17 @@ class Captain::Stripe::RefundPromptJob < ApplicationJob
   rescue Captain::ParamSources::Unavailable
     Rails.logger.info("[Captain::Stripe] email verification expired before refund prompt tap for conversation #{@conversation.id}")
     choice.payment_id ? @prompt.say('verification_expired') : reply_with_captain
-  rescue Captain::Stripe::Refused, Integrations::Stripe::Connection::ReauthorizationRequired,
-         ::Stripe::StripeError, OAuth2::Error, Faraday::Error => e
-    Rails.logger.error("[Captain::Stripe] refund prompt failed for conversation #{@conversation.id}: #{e.class} - #{e.message.truncate(120)}")
-    # The refusal comes from code and names no payment, so the customer is never told about a payment they did not tap
+  rescue Captain::Stripe::Refused => e
+    refuse(choice, e)
+  rescue Integrations::Stripe::Connection::ReauthorizationRequired, ::Stripe::StripeError, OAuth2::Error, Faraday::Error => e
+    # A connection Stripe no longer accepts is marked, so the admin is asked to connect again, as the tools do
+    session.connection.prompt_reauthorization_if_needed(e)
+    refuse(choice, e)
+  end
+
+  # The refusal comes from code and names no payment, so the customer is never told about a payment they did not tap
+  def refuse(choice, error)
+    Rails.logger.error("[Captain::Stripe] refund prompt failed for conversation #{@conversation.id}: #{error.class} - #{error.message.truncate(120)}")
     choice.payment_id ? @prompt.say('refused') : reply_with_captain
   end
 

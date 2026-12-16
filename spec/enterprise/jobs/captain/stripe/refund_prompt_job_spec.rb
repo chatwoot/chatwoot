@@ -131,14 +131,36 @@ RSpec.describe Captain::Stripe::RefundPromptJob, type: :job do
   end
 
   it 'refunds nothing for malformed submitted values' do
-    tool.perform(tool_context, payment_id: 'ch_first')
-    message = prompt
-
     [[{ value: { nested: true } }], [{ value: 12 }], [[]], [{}]].each do |submitted|
+      tool.perform(tool_context, payment_id: 'ch_first')
+      message = prompt
       message.update!(submitted_values: submitted)
+
       expect { described_class.perform_now(message) }.not_to raise_error
+      expect(message.reload.additional_attributes).to include(Captain::Stripe::RefundPrompt::ANSWERED => true)
     end
     expect(Stripe::Refund).not_to have_received(:create)
+  end
+
+  it 'refunds nothing when the prompt was used up before this tap could take it' do
+    tool.perform(tool_context, payment_id: 'ch_first')
+    # What Redis answers when the key changed or was deleted between the read and the delete
+    allow(Redis::Alfred).to receive(:delete_if_equals).and_return('OK')
+
+    tap_button(prompt, title: 'Yes')
+
+    expect(Stripe::Refund).not_to have_received(:create)
+    expect(conversation.messages.last.content).to include('expired')
+  end
+
+  it 'asks the admin to reconnect Stripe when Stripe rejects the connection on a confirm tap' do
+    tool.perform(tool_context, payment_id: 'ch_first')
+    allow(Stripe::Refund).to receive(:create).and_raise(Stripe::AuthenticationError.new('revoked'))
+
+    tap_button(prompt, title: 'Yes')
+
+    expect(hook.reload).to be_reauthorization_required
+    expect(conversation.messages.last.content).to include('I cannot make that refund here')
   end
 
   it 'refunds once when the confirm button is tapped twice' do

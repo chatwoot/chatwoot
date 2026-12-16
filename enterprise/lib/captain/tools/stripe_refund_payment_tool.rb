@@ -68,12 +68,17 @@ class Captain::Tools::StripeRefundPaymentTool < Captain::Tools::StripeBaseTool
   def ask_in_text(session, limits, payment_id:, choice:, confirmed:)
     prompt = Captain::Stripe::RefundTextPrompt.new(conversation: session.conversation, assistant: @assistant)
     payment_id ||= prompt.chosen(choice)
-    return NONE_CHOSEN if payment_id == Captain::Stripe::RefundTextPrompt::NONE
+    return none_chosen(prompt) if payment_id == Captain::Stripe::RefundTextPrompt::NONE
 
     payment_id ||= prompt.pending_payment_id if confirmed
     return list_in_text(session, limits, prompt) unless payment_id
 
     confirm_or_refund(session, limits, prompt, payment_id, confirmed)
+  end
+
+  def none_chosen(prompt)
+    prompt.cancel_confirmation
+    NONE_CHOSEN
   end
 
   # The refund goes out only when a confirmation was asked for this payment, the customer wrote after it, and the model
@@ -105,7 +110,7 @@ class Captain::Tools::StripeRefundPaymentTool < Captain::Tools::StripeBaseTool
 
   # The payment when the rules allow a refund, or the result of a refund that was already requested for it
   def refundable_payment(session, limits, payment_id)
-    return Captain::Stripe::Billing::NOT_OWNED unless Captain::Stripe::Refund::PAYMENT_ID.match?(payment_id)
+    return Captain::Stripe::Billing::NOT_OWNED unless payment_id.is_a?(String) && Captain::Stripe::Refund::PAYMENT_ID.match?(payment_id)
 
     marker = Captain::Stripe::Refund.marker(session.conversation, payment_id)
     return marker.earlier_result || Captain::Stripe::Refund::REQUEST_PENDING if marker.taken?

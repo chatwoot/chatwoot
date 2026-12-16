@@ -19,10 +19,11 @@ class Captain::Stripe::RefundPrompt
     message.input_select? && message.additional_attributes.to_h.key?(MARKER)
   end
 
-  # A refund question, with buttons or in text, that the customer has not answered with a tap
-  def self.open?(message)
-    attributes = message.additional_attributes.to_h
-    attributes.key?(MARKER) && message.submitted_values.blank? && !attributes[ANSWERED]
+  # The last refund question, with buttons or in text, posted after the given message. A tap on it or a later
+  # activity message does not change the answer, so a turn can tell that it asked one.
+  def self.shown_after(conversation, message_id)
+    later = conversation.messages.outgoing.where(Message.arel_table[:id].gt(message_id.to_i)).reorder(id: :desc)
+    later.find { |message| message.additional_attributes.to_h.key?(MARKER) }
   end
 
   def initialize(conversation:, assistant:)
@@ -52,7 +53,7 @@ class Captain::Stripe::RefundPrompt
   def take_choice(message)
     key = self.class.key(message)
     stored = ::Redis::Alfred.get(key)
-    return unless stored && ::Redis::Alfred.delete_if_equals(key, stored)
+    return unless stored && ::Redis::Alfred.delete_if_equals(key, stored) == [1]
 
     state = JSON.parse(stored)
     value = message.submitted_values.first['value'] if self.class.answer(message)

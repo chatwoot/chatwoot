@@ -16,7 +16,7 @@ class Captain::Stripe::RefundTextPrompt
 
   # A new list ends the earlier confirmation, so a yes to the list cannot count as a yes to a payment asked before it
   def list(charges)
-    ::Redis::Alfred.delete(confirmation_key)
+    cancel_confirmation
     labels = Captain::Stripe::PaymentLabels.new(locale).for(charges)
     post(LIST, list_text(labels))
     payment_ids = charges.map(&:id)
@@ -44,14 +44,23 @@ class Captain::Stripe::RefundTextPrompt
   end
 
   # CONFIRMED when the customer answered the confirmation asked for this payment, which also uses the confirmation
-  # up. WAITING when it was asked and the customer has not written since. Nil when none was asked or it expired.
+  # up. WAITING when it was asked and the customer has not written since. Nil when none was asked, it expired, or
+  # Captain already replied to the customer's answer, so a later yes to something else cannot count as this yes.
   def confirmation(payment_id)
     stored = ::Redis::Alfred.get(confirmation_key)
     state = JSON.parse(stored) if stored
     return unless state && state['payment_id'] == payment_id
-    return WAITING unless @conversation.messages.incoming.exists?(['messages.id > ?', state['message_id']])
 
-    CONFIRMED if ::Redis::Alfred.delete_if_equals(confirmation_key, stored)
+    later = @conversation.messages.where(Message.arel_table[:id].gt(state['message_id']))
+    return WAITING unless later.incoming.exists?
+    return cancel_confirmation if later.outgoing.exists?(private: false)
+
+    CONFIRMED if ::Redis::Alfred.delete_if_equals(confirmation_key, stored) == [1]
+  end
+
+  def cancel_confirmation
+    ::Redis::Alfred.delete(confirmation_key)
+    nil
   end
 
   private
