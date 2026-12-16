@@ -6,14 +6,16 @@ class Api::V1::Accounts::Captain::StripeSettingsController < Api::V1::Accounts::
   before_action :set_hook
 
   def show
-    render json: Captain::Stripe::Settings.new(@hook)
+    render json: settings_json
   end
 
   def update
-    @hook.settings = @hook.settings.merge(Captain::Stripe::Settings::KEY => submitted_settings)
-    return render json: Captain::Stripe::Settings.new(@hook) if @hook.save
+    save_settings(submitted_settings, assistant_entries)
+  end
 
-    render_could_not_create_error(@hook.errors.full_messages.join(', '))
+  def update_assistant
+    assistant = Current.account.captain_assistants.find(params[:assistant_id])
+    save_settings(defaults, assistant_entries.merge(assistant.id.to_s => submitted_assistant_entry).compact)
   end
 
   private
@@ -24,6 +26,46 @@ class Api::V1::Accounts::Captain::StripeSettingsController < Api::V1::Accounts::
 
   def set_hook
     @hook = Current.account.hooks.find_by!(app_id: 'stripe', status: :enabled)
+  end
+
+  def save_settings(captain_settings, entries)
+    captain_settings = captain_settings.merge(Captain::Stripe::Settings::ASSISTANTS_KEY => entries) if entries.any?
+    @hook.settings = @hook.settings.merge(Captain::Stripe::Settings::KEY => captain_settings)
+    return render json: settings_json if @hook.save
+
+    render_could_not_create_error(@hook.errors.full_messages.join(', '))
+  end
+
+  def defaults
+    (@hook.settings[Captain::Stripe::Settings::KEY] || {}).except(Captain::Stripe::Settings::ASSISTANTS_KEY)
+  end
+
+  # Entries of assistants that still exist. An entry of a deleted assistant is dropped on the next save.
+  def assistant_entries
+    Captain::Stripe::Settings.new(@hook).assistant_entries.slice(*assistants.map { |assistant| assistant.id.to_s })
+  end
+
+  def assistants
+    @assistants ||= Current.account.captain_assistants.includes(:inboxes).order(:name).to_a
+  end
+
+  # nil removes the entry, so the assistant follows the account defaults again
+  def submitted_assistant_entry
+    access = plain(params[:access])
+    return if access == Captain::Stripe::Settings::DEFAULT_ACCESS
+
+    { 'access' => access, 'refund_limits' => plain(params[:refund_limits]) }.compact
+  end
+
+  def settings_json
+    entries = assistant_entries
+    Captain::Stripe::Settings.new(@hook).as_json.merge(assistants: assistants.map { |assistant| assistant_json(assistant, entries) })
+  end
+
+  def assistant_json(assistant, entries)
+    entry = entries[assistant.id.to_s] || {}
+    { id: assistant.id, name: assistant.name, inboxes: assistant.inboxes.map { |inbox| { id: inbox.id, name: inbox.name } },
+      access: entry['access'] || Captain::Stripe::Settings::DEFAULT_ACCESS, refund_limits: entry['refund_limits'] }
   end
 
   # The values are passed on as they were sent, without a permit list. permit drops a value of the wrong shape, which

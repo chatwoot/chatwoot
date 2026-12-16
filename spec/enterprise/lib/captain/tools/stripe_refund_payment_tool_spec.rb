@@ -118,6 +118,42 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
     end
   end
 
+  context 'when the assistant has its own access' do
+    def apply_access(entry)
+      hook.update!(settings: hook.settings.deep_merge('captain' => { 'assistants' => { assistant.id.to_s => entry } }))
+    end
+
+    it 'applies the limits of the assistant instead of the account defaults' do
+      apply_access('access' => 'custom', 'refund_limits' => limits.merge('max_amounts' => { 'usd' => 2000 }))
+
+      expect(refund_payment).to include(Captain::Stripe::RefundRules::REASONS.fetch(:amount), 'was not sent to Stripe')
+      expect(Stripe::Refund).not_to have_received(:create)
+
+      apply_access('access' => 'custom', 'refund_limits' => limits.merge('max_amounts' => { 'usd' => 3000 }))
+      expect(refund_payment).to include('Refunded 29.00 USD')
+    end
+
+    it 'counts refunds made through any assistant against its own maximum' do
+      earlier_refund = { id: 're_earlier', status: 'succeeded', created: 1.day.ago.to_i }
+      earlier = Stripe::Charge.construct_from(id: 'ch_earlier', amount_refunded: 100, created: 5.days.ago.to_i,
+                                              refunds: { data: [earlier_refund], has_more: false })
+      allow(Stripe::Charge).to receive(:list).and_return(stripe_list([charge, earlier]))
+      apply_access('access' => 'custom', 'refund_limits' => limits.merge('max_refunds' => 1))
+
+      expect(refund_payment).to include(Captain::Stripe::RefundRules::REASONS.fetch(:count))
+      expect(Stripe::Refund).not_to have_received(:create)
+    end
+
+    it 'makes no refund for an assistant that is billing only, and none without Stripe access' do
+      apply_access('access' => 'billing_only')
+      expect(refund_payment).to eq(described_class::REFUNDS_OFF)
+
+      apply_access('access' => 'none')
+      expect(refund_payment).to eq(Captain::Stripe::Session::NOT_CONNECTED)
+      expect(Stripe::Refund).not_to have_received(:create)
+    end
+  end
+
   shared_examples 'a refused refund' do |reason|
     it "refuses and sends nothing, and a later call checks the rules again (#{reason})" do
       expect(refund_payment).to include(Captain::Stripe::RefundRules::REASONS.fetch(reason), 'was not sent to Stripe')

@@ -6,13 +6,13 @@ class Captain::Stripe::Session
 
   attr_reader :conversation
 
-  def initialize(account:, conversation:)
-    @account = account
+  def initialize(assistant:, conversation:)
+    @assistant = assistant
     @conversation = conversation
   end
 
   def settings
-    @settings ||= Captain::Stripe::Settings.for(@account).tap do |settings|
+    @settings ||= Captain::Stripe::Settings.for(@assistant).tap do |settings|
       raise Captain::Stripe::Refused, NOT_CONNECTED unless settings&.enabled?
     end
   end

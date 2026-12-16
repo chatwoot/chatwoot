@@ -13,6 +13,10 @@ class CaptainStripeSettings extends ApiClient {
   update(data) {
     return axios.put(this.url, data);
   }
+
+  updateAssistant(assistantId, data) {
+    return axios.put(`${this.url}/assistants/${assistantId}`, data);
+  }
 }
 
 export default new CaptainStripeSettings();

@@ -58,7 +58,7 @@
     "NO_INVOICES": "No invoices found.",
     "CAPTAIN": {
       "TITLE": "Captain",
-      "NOTE": "These settings apply to all Captain assistants on this account. Customers must verify their email before Captain accesses Stripe.",
+      "NOTE": "These settings are the defaults for the Captain assistants on this account. Customers must verify their email before Captain accesses Stripe.",
       "BILLING": {
         "TITLE": "Billing questions",
         "NOTE": "Answer questions using read-only access to Stripe.",
@@ -128,6 +128,25 @@
           "ENABLE": "Enable refunds"
         },
         "DISABLE_NOTE": "Turning off billing or refunds clears the saved limits."
+      },
+      "ASSISTANTS": {
+        "TITLE": "Assistants",
+        "NOTE": "Choose what each assistant can do in Stripe. An assistant follows the account defaults until you change it here.",
+        "NO_INBOXES": "No inboxes connected",
+        "ACCESS_LABEL": "Stripe access for {name}",
+        "OPTIONS": {
+          "DEFAULT": "Account defaults",
+          "CUSTOM": "Custom limits",
+          "BILLING_ONLY": "Billing only",
+          "NONE": "No Stripe access"
+        },
+        "SUMMARY": {
+          "DEFAULT_REFUNDS": "Answers billing questions and issues refunds within the account limits.",
+          "DEFAULT_BILLING": "Answers billing questions. Refunds are off in the account defaults.",
+          "CUSTOM": "Answers billing questions and refunds up to {amounts} per payment. Each customer can receive up to {limit}.",
+          "BILLING_ONLY": "Answers billing questions and never issues refunds.",
+          "NONE": "Does not use Stripe."
+        }
       },
       "API": {
         "SUCCESS": "Captain settings for Stripe saved",

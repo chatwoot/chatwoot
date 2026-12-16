@@ -9,10 +9,27 @@
 # Amounts are in the currency's smallest unit, as Stripe sends them, so one limit is never applied to another currency.
 # Read tools are enabled by default once Captain is turned on, and an admin can disable individual ones.
 # Captain makes no refund until refund_limits is saved.
+#
+# These values are the account defaults. An assistant follows them unless it has an entry under 'assistants', keyed
+# by its ID:
+#
+#   'assistants' => { '12' => { 'access' => 'custom', 'refund_limits' => { ... } },
+#                     '13' => { 'access' => 'billing_only' },
+#                     '14' => { 'access' => 'none' } }
+#
+# An entry only narrows or replaces the refund part. With the defaults off, no assistant uses Stripe.
 class Captain::Stripe::Settings
   FEATURE_FLAG = 'captain_stripe'.freeze
   KEY = 'captain'.freeze
-  KEYS = %w[enabled disabled_tools refund_limits].freeze
+  KEYS = %w[enabled disabled_tools refund_limits assistants].freeze
+  ASSISTANTS_KEY = 'assistants'.freeze
+  ASSISTANT_ID = /\A[1-9]\d{0,18}\z/
+  ASSISTANT_KEYS = %w[access refund_limits].freeze
+  DEFAULT_ACCESS = 'default'.freeze
+  CUSTOM_ACCESS = 'custom'.freeze
+  BILLING_ONLY_ACCESS = 'billing_only'.freeze
+  NO_ACCESS = 'none'.freeze
+  ACCESS_CHOICES = [CUSTOM_ACCESS, BILLING_ONLY_ACCESS, NO_ACCESS].freeze
   READ_TOOL_IDS = %w[stripe_find_customer stripe_payment_list stripe_invoice_list stripe_subscription_list].freeze
   REFUND_TOOL_ID = 'stripe_refund_payment'.freeze
   LIMIT_KEYS = %w[max_amounts max_payment_age_days max_refunds refund_period_days].freeze
@@ -27,11 +44,13 @@ class Captain::Stripe::Settings
     account.feature_enabled?(FEATURE_FLAG)
   end
 
-  def self.for(account)
+  # What one assistant may do. Every Captain caller goes through here, so no caller reads the account defaults alone.
+  def self.for(assistant)
+    account = assistant.account
     return unless available?(account)
 
     hook = account.hooks.find_by(app_id: 'stripe', status: :enabled)
-    new(hook) if hook && Integrations::Stripe::Connection.new(hook).usable?
+    new(hook, assistant_id: assistant.id) if hook && Integrations::Stripe::Connection.new(hook).usable?
   end
 
   # Errors for a value an admin sent. Every value is checked for its exact type, so a string or a nested value is
@@ -45,7 +64,28 @@ class Captain::Stripe::Settings
     errors << 'enabled must be true or false' unless [true, false, nil].include?(value['enabled'])
     errors.concat(disabled_tool_errors(value['disabled_tools']))
     errors.concat(limit_errors(value['refund_limits']))
+    errors.concat(assistant_errors(value[ASSISTANTS_KEY]))
   end
+
+  def self.assistant_errors(assistants)
+    return [] if assistants.nil?
+    return ['assistants must be an object'] unless assistants.is_a?(Hash)
+    return ['assistants keys must be assistant IDs'] unless assistants.keys.all? { |id| ASSISTANT_ID.match?(id) }
+
+    assistants.flat_map { |id, entry| assistant_entry_errors(entry).map { |message| "assistants.#{id} #{message}" } }
+  end
+  private_class_method :assistant_errors
+
+  def self.assistant_entry_errors(entry)
+    return ['must be an object'] unless entry.is_a?(Hash)
+    return ["has unknown keys: #{(entry.keys - ASSISTANT_KEYS).join(', ')}"] if (entry.keys - ASSISTANT_KEYS).any?
+    return ["access must be one of: #{ACCESS_CHOICES.join(', ')}"] unless ACCESS_CHOICES.include?(entry['access'])
+    return entry.key?('refund_limits') ? ['refund_limits is allowed only with custom access'] : [] unless entry['access'] == CUSTOM_ACCESS
+    return ['refund_limits is required with custom access'] if entry['refund_limits'].nil?
+
+    limit_errors(entry['refund_limits'])
+  end
+  private_class_method :assistant_entry_errors
 
   def self.disabled_tool_errors(tools)
     return [] if tools.nil?
@@ -94,12 +134,23 @@ class Captain::Stripe::Settings
 
   attr_reader :hook
 
-  def initialize(hook)
+  # Without an assistant, this reads the account defaults
+  def initialize(hook, assistant_id: nil)
     @hook = hook
+    @assistant_id = assistant_id
   end
 
   def enabled?
-    stored['enabled'] == true
+    stored['enabled'] == true && access != NO_ACCESS
+  end
+
+  def access
+    assistant_entry['access'] || DEFAULT_ACCESS
+  end
+
+  def assistant_entries
+    entries = stored[ASSISTANTS_KEY]
+    entries.is_a?(Hash) ? entries : {}
   end
 
   def disabled_tools
@@ -119,7 +170,10 @@ class Captain::Stripe::Settings
 
   # nil until an admin saves the limits, which keeps refunds off
   def refund_limits
-    stored['refund_limits']
+    case access
+    when CUSTOM_ACCESS then assistant_entry['refund_limits']
+    when DEFAULT_ACCESS then stored['refund_limits']
+    end
   end
 
   def as_json(*)
@@ -130,5 +184,10 @@ class Captain::Stripe::Settings
 
   def stored
     @hook.settings[KEY] || {}
+  end
+
+  def assistant_entry
+    entry = @assistant_id && assistant_entries[@assistant_id.to_s]
+    entry.is_a?(Hash) ? entry : {}
   end
 end
