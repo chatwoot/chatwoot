@@ -44,6 +44,7 @@ export const FEATURE_FLAGS = {
   SHOPIFY: 'shopify_integration',
   SHOPIFY_CUSTOM_APPS: 'shopify_custom_apps',
   STRIPE: 'stripe_integration',
+  CAPTAIN_STRIPE: 'captain_stripe',
   CAPTAIN: 'captain_integration',
   CUSTOM_ROLES: 'custom_roles',
   CHATWOOT_V4: 'chatwoot_v4',
