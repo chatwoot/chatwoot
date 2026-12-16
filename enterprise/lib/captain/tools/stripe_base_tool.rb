@@ -12,7 +12,7 @@ class Captain::Tools::StripeBaseTool < Captain::Tools::BasePublicTool
     conversation = find_conversation(tool_context.state)
     return failure_result(NO_CONVERSATION, tool_context.state) unless conversation
 
-    @session = Captain::Stripe::Session.new(account: @assistant.account, conversation: conversation)
+    @session = Captain::Stripe::Session.new(assistant: @assistant, conversation: conversation)
     return disabled_message unless @session.settings.tool_enabled?(tool_id)
     return NO_CUSTOMER if @session.customers.empty?
 

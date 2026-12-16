@@ -32,7 +32,7 @@ RSpec.describe 'Captain Stripe settings API', type: :request do
   it 'starts with Captain off, no disabled tools and no refund limits' do
     get path, headers: admin.create_new_auth_token
 
-    expect(response.parsed_body).to eq('enabled' => false, 'disabled_tools' => [], 'refund_limits' => nil)
+    expect(response.parsed_body).to eq('enabled' => false, 'disabled_tools' => [], 'refund_limits' => nil, 'assistants' => [])
   end
 
   it 'saves disabled tools alongside the other Captain settings' do
@@ -40,7 +40,7 @@ RSpec.describe 'Captain Stripe settings API', type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to eq(
-      'enabled' => true, 'disabled_tools' => %w[stripe_invoice_list stripe_subscription_list], 'refund_limits' => nil
+      'enabled' => true, 'disabled_tools' => %w[stripe_invoice_list stripe_subscription_list], 'refund_limits' => nil, 'assistants' => []
     )
     expect(hook.reload.settings['captain']['disabled_tools']).to eq(%w[stripe_invoice_list stripe_subscription_list])
   end
@@ -122,6 +122,118 @@ RSpec.describe 'Captain Stripe settings API', type: :request do
 
       expect(response).to have_http_status(:unprocessable_entity)
       expect(hook.reload.settings).not_to have_key('captain')
+    end
+  end
+
+  describe 'access for one assistant' do
+    let!(:assistant) { create(:captain_assistant, account: account, name: 'Billing bot') }
+    let(:inbox) { create(:inbox, account: account, name: 'Website') }
+    let(:custom_limits) { { max_amounts: { usd: 2000 }, max_payment_age_days: 7, max_refunds: 1, refund_period_days: 30 } }
+
+    def save_access(params, assistant_id: assistant.id, user: admin)
+      put "#{path}/assistants/#{assistant_id}", params: params, headers: user.create_new_auth_token, as: :json
+    end
+
+    def saved_entries
+      hook.reload.settings.dig('captain', 'assistants')
+    end
+
+    it 'lists each assistant with its inboxes, following the account defaults until it has an entry' do
+      create(:captain_inbox, captain_assistant: assistant, inbox: inbox)
+
+      get path, headers: admin.create_new_auth_token
+
+      expect(response.parsed_body['assistants']).to eq(
+        [{ 'id' => assistant.id, 'name' => 'Billing bot', 'inboxes' => [{ 'id' => inbox.id, 'name' => 'Website' }],
+           'access' => 'default', 'refund_limits' => nil }]
+      )
+    end
+
+    it 'saves custom limits for the assistant, audits the change, and keeps them when the defaults are saved again' do
+      save({ enabled: true, refund_limits: limits })
+
+      expect { save_access({ access: 'custom', refund_limits: custom_limits }) }.to change(hook_audits, :count).by(1)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body['assistants'].first).to include('access' => 'custom', 'refund_limits' => custom_limits.deep_stringify_keys)
+      expect(saved_entries).to eq(assistant.id.to_s => { 'access' => 'custom', 'refund_limits' => custom_limits.deep_stringify_keys })
+
+      save({ enabled: true, refund_limits: nil })
+      expect(saved_entries.keys).to eq([assistant.id.to_s])
+      expect(hook.settings['captain']).to include('enabled' => true, 'refund_limits' => nil)
+    end
+
+    it 'saves billing only and no access without limits, and removes the entry for the account defaults' do
+      save_access({ access: 'billing_only' })
+      expect(saved_entries).to eq(assistant.id.to_s => { 'access' => 'billing_only' })
+
+      save_access({ access: 'none' })
+      expect(saved_entries).to eq(assistant.id.to_s => { 'access' => 'none' })
+
+      save_access({ access: 'default' })
+      expect(response).to have_http_status(:ok)
+      expect(hook.reload.settings['captain']).not_to have_key('assistants')
+    end
+
+    it 'drops the entry of a deleted assistant on the next save and still reads the settings' do
+      hook.update!(settings: hook.settings.merge('captain' => { 'enabled' => true, 'assistants' => { '999999' => { 'access' => 'none' } } }))
+
+      get path, headers: admin.create_new_auth_token
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body['assistants'].pluck('access')).to eq(['default'])
+
+      save_access({ access: 'billing_only' })
+      expect(saved_entries.keys).to eq([assistant.id.to_s])
+    end
+
+    it 'is not found for an assistant of another account, and for an account without the captain_stripe feature' do
+      save_access({ access: 'none' }, assistant_id: create(:captain_assistant).id)
+      expect(response).to have_http_status(:not_found)
+
+      account.disable_features!('captain_stripe')
+      save_access({ access: 'none' })
+      expect(response).to have_http_status(:not_found)
+      expect(hook.reload.settings).not_to have_key('captain')
+    end
+
+    it 'does not let an agent change the access' do
+      save_access({ access: 'none' }, user: agent)
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(hook.reload.settings).not_to have_key('captain')
+    end
+
+    [
+      ['no access value', {}],
+      ['an unknown access value', { access: 'everything' }],
+      ['an empty string for access', { access: '' }],
+      ['a number for access', { access: 1 }],
+      ['an array for access', { access: ['none'] }],
+      ['a nested object for access', { access: { value: 'none' } }],
+      ['custom access without limits', { access: 'custom' }],
+      ['an empty string for custom limits', { access: 'custom', refund_limits: '' }],
+      ['a number for custom limits', { access: 'custom', refund_limits: 5 }],
+      ['an array for custom limits', { access: 'custom', refund_limits: [1] }],
+      ['custom limits with a nested amount', { access: 'custom', refund_limits: { max_amounts: { usd: { value: 1 } }, max_payment_age_days: 7,
+                                                                                  max_refunds: 1, refund_period_days: 30 } }],
+      ['custom limits with a missing limit', { access: 'custom', refund_limits: { max_amounts: { usd: 2000 }, max_refunds: 1 } }],
+      ['limits sent with billing only', { access: 'billing_only', refund_limits: { max_amounts: { usd: 2000 }, max_payment_age_days: 7,
+                                                                                   max_refunds: 1, refund_period_days: 30 } }]
+    ].each do |name, params|
+      it "rejects #{name} with a 422 and saves nothing" do
+        save_access(params)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(hook.reload.settings).not_to have_key('captain')
+      end
+    end
+
+    it 'refuses a stored entry with an unknown key or a key that is not an assistant ID' do
+      [{ 'abc' => { 'access' => 'none' } }, { '1' => { 'access' => 'none', 'extra' => true } }, { '1' => 'none' }, ['none']].each do |entries|
+        hook.settings = { 'captain' => { 'enabled' => true, 'assistants' => entries } }
+
+        expect(hook).not_to be_valid
+      end
     end
   end
 end

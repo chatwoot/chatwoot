@@ -5,6 +5,7 @@ import { useAlert } from 'dashboard/composables';
 import CaptainStripeSettingsAPI from 'dashboard/api/captain/stripeSettings';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
+import StripeAssistantAccess from './StripeAssistantAccess.vue';
 import StripeRefundLimitsDialog from './StripeRefundLimitsDialog.vue';
 
 import { useRefundSummary } from './useRefundSummary';
@@ -41,6 +42,7 @@ const isBillingOn = ref(false);
 const isRefundsOn = ref(false);
 const disabledTools = ref([]);
 const refundLimits = ref(null);
+const assistants = ref([]);
 // Limits from the last save, kept so that turning refunds off and on again
 // opens the dialog with the earlier values.
 const lastLimits = ref(null);
@@ -48,6 +50,7 @@ const savedSettings = ref({
   enabled: false,
   disabled_tools: [],
   refund_limits: null,
+  assistants: [],
 });
 
 const { amounts, countLimit } = useRefundSummary(refundLimits);
@@ -81,12 +84,14 @@ const applySettings = settings => {
     enabled,
     disabled_tools: disabled = [],
     refund_limits: limits,
+    assistants: assistantList = [],
   } = settings;
   savedSettings.value = settings;
   isBillingOn.value = enabled;
   disabledTools.value = [...disabled];
   isRefundsOn.value = enabled && !!limits;
   refundLimits.value = limits;
+  assistants.value = assistantList;
   if (limits) lastLimits.value = limits;
 };
 
@@ -287,4 +292,10 @@ onMounted(async () => {
       @save="saveLimits"
     />
   </div>
+  <StripeAssistantAccess
+    v-if="isLoaded && isBillingOn && assistants.length"
+    :assistants="assistants"
+    :default-refund-limits="refundLimits"
+    @saved="applySettings"
+  />
 </template>
