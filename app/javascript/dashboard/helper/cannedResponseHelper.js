@@ -12,6 +12,11 @@ import {
   isFileTypeAllowedForChannel,
 } from 'shared/helpers/FileHelper';
 
+export const VISIBILITY = {
+  PERSONAL: 'personal',
+  SHARED: 'shared',
+};
+
 export const CHANGE_TYPES = {
   BOLD: 'bold',
   ITALIC: 'italic',

@@ -158,6 +158,7 @@ Rails.application.routes.draw do
           resource :saml_settings, only: [:show, :create, :update, :destroy] do
             post :refresh
           end
+          resource :billing_trial, only: [:create]
           resources :agent_bots, only: [:index, :create, :show, :update, :destroy] do
             delete :avatar, on: :member
             post :reset_access_token, on: :member
@@ -480,6 +481,7 @@ Rails.application.routes.draw do
             resource :slack, only: [:create, :update, :destroy], controller: 'slack' do
               member do
                 get :list_all_channels
+                post :auth
               end
             end
             resource :dyte, controller: 'dyte', only: [] do
@@ -537,6 +539,9 @@ Rails.application.routes.draw do
             resources :articles do
               post :reorder, on: :collection
               get :preview_token, on: :member
+              resources :versions, only: [:index, :show], controller: 'articles/versions' do
+                post :restore, on: :member
+              end
             end
           end
 
@@ -641,7 +646,6 @@ Rails.application.routes.draw do
               get :outgoing_messages_count
             end
           end
-          resource :year_in_review, only: [:show]
           resources :live_reports, only: [] do
             collection do
               get :conversation_metrics
@@ -733,6 +737,7 @@ Rails.application.routes.draw do
 
   get 'hc/:slug', to: 'public/api/v1/portals#show'
   get 'hc/:slug/sitemap.xml', to: 'public/api/v1/portals#sitemap'
+  post 'hc/:slug/unlock', to: 'public/api/v1/portals/access#create', as: :public_portal_unlock
   get 'hc/:slug/:locale', to: 'public/api/v1/portals#show', as: :public_portal_locale
   get 'hc/:slug/:locale/search', to: 'public/api/v1/portals/search#index', as: :portal_search
   get 'hc/:slug/:locale/articles', to: 'public/api/v1/portals/articles#index', as: :public_portal_articles

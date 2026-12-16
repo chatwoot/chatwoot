@@ -785,7 +785,7 @@
         ],
         "operationId": "get-account-canned-response",
         "summary": "List all Canned Responses in an Account",
-        "description": "Get Details of Canned Responses in an Account",
+        "description": "Get the shared Canned Responses in an Account and the personal ones of the authenticated user",
         "security": [
           {
             "userBearerAuth": []
@@ -9763,6 +9763,7 @@
           "account_id",
           "short_code",
           "content",
+          "visibility",
           "created_at",
           "updated_at",
           "files"
@@ -9783,6 +9784,14 @@
           "content": {
             "type": "string",
             "description": "Message content for canned response"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "shared",
+              "personal"
+            ],
+            "description": "Whether the canned response is shared with the account or personal to the user"
           },
           "created_at": {
             "type": "string",
@@ -12559,6 +12568,15 @@
             "type": "string",
             "description": "Short Code for quick access of the canned response",
             "example": "welcome"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "shared",
+              "personal"
+            ],
+            "description": "Who can use the canned response. A shared response is available to everyone in the account, a personal one only to the user who made it personal. New responses are shared unless this is set.",
+            "example": "personal"
           },
           "files": {
             "type": "array",

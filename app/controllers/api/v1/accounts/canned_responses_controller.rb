@@ -7,12 +7,14 @@ class Api::V1::Accounts::CannedResponsesController < Api::V1::Accounts::BaseCont
   end
 
   def create
-    @canned_response = Current.account.canned_responses.new(canned_response_params)
+    @canned_response = Current.account.canned_responses.new(canned_response_params.merge(created_by: Current.user))
     @canned_response.save!
   end
 
   def update
-    @canned_response.update!(canned_response_params)
+    @canned_response.assign_attributes(canned_response_params)
+    @canned_response.created_by = Current.user if @canned_response.visibility_changed?
+    @canned_response.save!
   end
 
   def destroy
@@ -23,7 +25,7 @@ class Api::V1::Accounts::CannedResponsesController < Api::V1::Accounts::BaseCont
   private
 
   def fetch_canned_response
-    @canned_response = Current.account.canned_responses.find(params[:id])
+    @canned_response = visible_canned_responses.find(params[:id])
   end
 
   def validate_files
@@ -34,7 +36,7 @@ class Api::V1::Accounts::CannedResponsesController < Api::V1::Accounts::BaseCont
   end
 
   def canned_response_params
-    permitted = params.require(:canned_response).permit(:short_code, :content)
+    permitted = params.require(:canned_response).permit(:short_code, :content, :visibility)
     params.key?(:files) ? permitted.merge(files: file_blobs) : permitted
   end
 
@@ -49,12 +51,16 @@ class Api::V1::Accounts::CannedResponsesController < Api::V1::Accounts::BaseCont
   def canned_responses
     if params[:search]
       search = params[:search].delete("\0")
-      Current.account.canned_responses
-             .where('short_code ILIKE :search OR content ILIKE :search', search: "%#{search}%")
-             .order_by_search(search)
+      visible_canned_responses
+        .where('short_code ILIKE :search OR content ILIKE :search', search: "%#{search}%")
+        .order_by_search(search)
 
     else
-      Current.account.canned_responses
+      visible_canned_responses
     end
+  end
+
+  def visible_canned_responses
+    Current.account.canned_responses.visible_to(Current.user)
   end
 end

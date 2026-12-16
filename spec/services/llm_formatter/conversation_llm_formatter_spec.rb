@@ -57,6 +57,51 @@ RSpec.describe LlmFormatter::ConversationLlmFormatter do
 
         expect(formatter.format).to eq(expected_output)
       end
+
+      it 'labels outgoing external echoes as Support Agent in the transcript and timing summary' do
+        create(:message, conversation: conversation, message_type: :incoming, content: 'Can you check?', created_at: 20.minutes.ago)
+        create(:message, conversation: conversation, message_type: :outgoing, sender: nil,
+                         content: 'Replied from native app', content_attributes: { external_echo: true }, created_at: 5.minutes.ago)
+
+        output = formatter.format(include_timestamps: true)
+
+        expect(output).to include('Latest Message: from Support Agent, 5 minutes ago')
+        expect(output).to include('Support Agent: Replied from native app')
+        expect(output).not_to include('Bot: Replied from native app')
+      end
+
+      it 'keeps failed outgoing messages by default for callers that do not exclude them' do
+        create(:message, conversation: conversation, message_type: :incoming, content: 'Still waiting', created_at: 20.minutes.ago)
+        create(:message, conversation: conversation, message_type: :outgoing, status: :failed,
+                         content: 'Unsent reply', created_at: 5.minutes.ago)
+
+        output = formatter.format
+
+        expect(output).to include('Support Agent: Unsent reply')
+      end
+
+      it 'ignores failed outgoing messages in both the transcript and timing summary when requested' do
+        create(:message, conversation: conversation, message_type: :incoming, content: 'Still waiting', created_at: 20.minutes.ago)
+        create(:message, conversation: conversation, message_type: :outgoing, status: :failed,
+                         content: 'Unsent reply', created_at: 5.minutes.ago)
+
+        output = formatter.format(include_timestamps: true, exclude_failed_messages: true)
+
+        expect(output).to include('Latest Message: from User, 20 minutes ago')
+        expect(output).not_to include('Unsent reply')
+      end
+
+      it 'labels campaign broadcasts with a user sender as Bot in timed transcripts' do
+        agent = create(:user, account: account)
+        create(:message, conversation: conversation, message_type: :incoming, content: 'Hello', created_at: 20.minutes.ago)
+        create(:message, conversation: conversation, message_type: :outgoing, sender: agent,
+                         content: 'Promo blast', additional_attributes: { campaign_id: 42 }, created_at: 5.minutes.ago)
+
+        output = formatter.format(include_timestamps: true, exclude_failed_messages: true)
+
+        expect(output).to include('Latest Message: from Bot, 5 minutes ago')
+        expect(output).to include('Bot: Promo blast')
+      end
     end
 
     context 'when include_contact_details is true' do
