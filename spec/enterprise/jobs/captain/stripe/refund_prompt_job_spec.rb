@@ -306,6 +306,37 @@ RSpec.describe Captain::Stripe::RefundPromptJob, type: :job do
     expect(Stripe::Refund).not_to have_received(:create)
   end
 
+  it 'still completes a confirmed refund tap after the last response credit was used' do
+    tool.perform(tool_context)
+    pick = prompt
+    account.update!(limits: { 'captain_responses' => 1 }, custom_attributes: { 'captain_responses_usage' => 1 })
+    expect(inbox.reload).not_to be_captain_active
+
+    tap_button(pick, title: '12.00 USD')
+    confirm = prompt
+    expect(confirm.content).to include('12.00 USD', 'cannot be undone')
+
+    tap_button(confirm, title: 'Yes, refund 12.00 USD')
+    expect(Stripe::Refund).to have_received(:create).once.with(hash_including(charge: 'ch_second', amount: 1200), anything)
+    expect(conversation.messages.where(private: false).last.content).to include('Your refund of 12.00 USD is on its way')
+  end
+
+  it 'hands off to an agent instead of silently stopping when declining a prompt with no response credits left' do
+    tool.perform(tool_context)
+    account.update!(limits: { 'captain_responses' => 1 }, custom_attributes: { 'captain_responses_usage' => 1 })
+    expect(inbox.reload).not_to be_captain_active
+    allow(Captain::ConversationEvents).to receive(:handed_off)
+
+    tap_button(prompt, title: 'None of these')
+
+    expect(Captain::Conversation::ResponseBuilderJob).not_to have_received(:perform_later)
+    expect(conversation.reload).to be_open
+    expect(conversation.messages.where(private: false).last.content).to include('Transferring to another agent')
+    expect(Captain::ConversationEvents).to have_received(:handed_off).with(
+      hash_including(conversation: conversation, assistant: assistant, reason_category: :usage_limit)
+    )
+  end
+
   it 'never includes raw Stripe payment IDs in StripePaymentListTool output' do
     result = JSON.parse(Captain::Tools::StripePaymentListTool.new(assistant).perform(tool_context))
 

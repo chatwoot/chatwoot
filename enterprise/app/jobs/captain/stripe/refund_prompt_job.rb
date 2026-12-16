@@ -31,7 +31,9 @@ class Captain::Stripe::RefundPromptJob < ApplicationJob
   end
 
   def captain_handling?
-    @conversation.reload.pending? && @conversation.inbox.captain_active?
+    @conversation.reload.pending? &&
+      @conversation.account.feature_enabled?('captain_integration') &&
+      @conversation.inbox.captain_assistant.present?
   end
 
   def act_on(choice)
@@ -86,6 +88,26 @@ class Captain::Stripe::RefundPromptJob < ApplicationJob
 
   # The customer's choice is part of the message history, so Captain answers it like a typed message
   def reply_with_captain
+    return handoff_for_usage_limit unless @conversation.inbox.captain_active?
+
     Captain::Conversation::ResponseBuilderJob.perform_later(@conversation, @assistant)
+  end
+
+  def handoff_for_usage_limit
+    Rails.logger.info("Captain limit exceeded, performing handoff on refund prompt tap for conversation: #{@conversation.id}")
+    @conversation.messages.create!(
+      message_type: :outgoing,
+      account_id: @conversation.account.id,
+      inbox_id: @conversation.inbox.id,
+      content: 'Transferring to another agent for further assistance.'
+    )
+    @conversation.bot_handoff!
+    Captain::ConversationEvents.handed_off(
+      conversation: @conversation,
+      assistant: @assistant,
+      source: Captain::ConversationEvents::Sources::USAGE_LIMIT,
+      reason_category: :usage_limit,
+      at: Time.current
+    )
   end
 end
