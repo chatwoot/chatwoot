@@ -39,7 +39,7 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
     it 'marks the session as verified' do
       identify(identity_token(claims))
 
-      expect(contact_inbox.reload.hmac_verified).to be(true)
+      expect(contact_inbox.reload).to be_verified
     end
 
     it 'writes custom attributes as ordinary values' do
@@ -148,13 +148,13 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
       Widget::TokenService.new(payload: { source_id: second_session.source_id, inbox_id: web_widget.inbox.id }).generate_token
     end
 
-    it 'clears the other verified sessions on the first token and keeps the session that sent it' do
+    it 'clears the HMAC sessions of the contact and verifies the session that sent the token' do
       second_session.update!(hmac_verified: true)
       other_inbox_session
 
       identify(identity_token(claims))
 
-      expect(contact_inbox.reload.hmac_verified).to be(true)
+      expect(contact_inbox.reload).to be_verified
       expect(second_session.reload.hmac_verified).to be(false)
       expect(other_inbox_session.reload.hmac_verified).to be(false)
     end
@@ -165,8 +165,8 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
       identify(identity_token(claims), widget_token: second_widget_token)
 
       expect(response).to have_http_status(:success)
-      expect(contact_inbox.reload.hmac_verified).to be(true)
-      expect(second_session.reload.hmac_verified).to be(true)
+      expect(contact_inbox.reload).to be_verified
+      expect(second_session.reload).to be_verified
     end
   end
 
@@ -187,7 +187,7 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
       expect { identify(identity_token(claims.merge(identifier: 'i' * 256))) }.not_to(change { contact.reload.attributes })
 
       expect(response).to have_http_status(:unprocessable_entity)
-      expect(contact_inbox.reload.hmac_verified).to be(false)
+      expect(contact_inbox.reload.verified_identifier).to be_nil
     end
 
     it 'keeps the session with its contact when the identify fails after the session would move' do
@@ -198,7 +198,7 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
 
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.parsed_body['widget_auth_token']).to be_nil
-      expect(contact_inbox.reload).to have_attributes(contact_id: contact.id, hmac_verified: false)
+      expect(contact_inbox.reload).to have_attributes(contact_id: contact.id, verified_identifier: nil)
     end
   end
 
@@ -211,7 +211,7 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
       identify(identity_token(claims))
 
       expect(response).to have_http_status(:unprocessable_entity)
-      expect(contact_inbox.reload.hmac_verified).to be(false)
+      expect(contact_inbox.reload.verified_identifier).to be_nil
       expect(contact.reload).to have_attributes(identifier: nil, verified_attributes: {})
     end
   end
@@ -280,7 +280,7 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
       new_session = ContactInbox.find_by!(contact_id: response.parsed_body['id'])
       session_payload = Widget::TokenService.new(token: response.parsed_body['widget_auth_token']).decode_token
       expect(session_payload[:source_id]).to eq(new_session.source_id)
-      expect(new_session.hmac_verified).to be(true)
+      expect(new_session).to be_verified
       expect(contact.reload).to have_attributes(identifier: 'user-0', name: 'Old Name', email: 'old@example.com', verified_attributes: {})
       expect(contact_inbox.reload).to have_attributes(contact_id: contact.id, hmac_verified: true)
     end
@@ -306,7 +306,7 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
       identify(identity_token(claims), widget_token: response.parsed_body['widget_auth_token'])
 
       sessions = Contact.find(first_user['id']).contact_inboxes
-      expect(sessions.pluck(:hmac_verified)).to eq([true, true])
+      expect(sessions.map(&:verified?)).to eq([true, true])
     end
   end
 
@@ -386,8 +386,9 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
       expect(contact.attribute_verified?(:identifier)).to be(true)
       expect(account.contacts.count).to eq(1)
       new_session_source_id = Widget::TokenService.new(token: response.parsed_body['widget_auth_token']).decode_token[:source_id]
-      expect(contact.contact_inboxes.find_by!(source_id: new_session_source_id).hmac_verified).to be(true)
-      expect(contact_inbox.reload).to have_attributes(contact_id: contact.id, hmac_verified: false)
+      expect(contact.contact_inboxes.find_by!(source_id: new_session_source_id)).to be_verified
+      # The contact has the identifier that its first session proved again, so that session counts again.
+      expect(contact_inbox.reload).to be_verified
     end
   end
 
@@ -395,7 +396,7 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
     def expect_unchanged_session
       expect(response).to have_http_status(:unauthorized)
       expect(response.parsed_body['error_code']).to eq('invalid_identity_token')
-      expect(contact_inbox.reload.hmac_verified).to be(false)
+      expect(contact_inbox.reload.verified_identifier).to be_nil
       expect(contact.reload).to have_attributes(identifier: nil, verified_attributes: {})
     end
 
@@ -445,7 +446,7 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
 
       expect(response).to have_http_status(:unauthorized)
       expect(response.parsed_body).to eq('error' => I18n.t('errors.contact_identity.invalid_token'), 'error_code' => 'invalid_identity_token')
-      expect(contact_inbox.reload.hmac_verified).to be(false)
+      expect(contact_inbox.reload.verified_identifier).to be_nil
     end
   end
 
