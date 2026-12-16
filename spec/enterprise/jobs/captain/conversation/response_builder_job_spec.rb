@@ -57,6 +57,33 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
           expect(account.reload.usage_limits[:captain][:responses][:consumed]).to eq(0)
         end
 
+        it 'posts no text reply when the turn ended with a refund prompt' do
+          allow(mock_agent_runner_service).to receive(:generate_response) do
+            Captain::Stripe::RefundPrompt.new(conversation: conversation, assistant: assistant)
+                                         .confirm(Stripe::Charge.construct_from(id: 'ch_1', amount: 1200, amount_refunded: 0, currency: 'usd',
+                                                                                created: 1.day.ago.to_i, description: nil))
+            { 'response' => 'Please use the buttons', 'handoff_tool_called' => false }
+          end
+
+          described_class.perform_now(conversation, assistant, responding_to_message.id)
+
+          expect(conversation.messages.outgoing.pluck(:content_type)).to eq(['input_select'])
+        end
+
+        it 'posts no text reply when the turn ended with a refund question written by code' do
+          allow(mock_agent_runner_service).to receive(:generate_response) do
+            Captain::Stripe::RefundTextPrompt.new(conversation: conversation, assistant: assistant)
+                                             .confirm(Stripe::Charge.construct_from(id: 'ch_1', amount: 1200, amount_refunded: 0, currency: 'usd',
+                                                                                    created: 1.day.ago.to_i, description: nil))
+            { 'response' => 'Please confirm', 'handoff_tool_called' => false }
+          end
+
+          described_class.perform_now(conversation, assistant, responding_to_message.id)
+
+          expect(conversation.messages.outgoing.count).to eq(1)
+          expect(conversation.messages.outgoing.last.content).to include('Reply yes to confirm')
+        end
+
         it 'checks freshness itself after generation' do
           allow(mock_agent_runner_service).to receive(:generate_response) do
             create(:message, conversation: conversation, content: 'New context', message_type: :incoming)

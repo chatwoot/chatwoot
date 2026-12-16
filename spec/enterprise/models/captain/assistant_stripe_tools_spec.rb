@@ -54,13 +54,18 @@ RSpec.describe Captain::Assistant do
     hook&.reauthorized!
   end
 
-  it 'respects disabled read tools' do
+  it 'respects disabled read tools and adds the refund tool only once refund limits are saved' do
+    limits = { 'max_amounts' => { 'usd' => 5000 }, 'max_payment_age_days' => 30, 'max_refunds' => 2, 'refund_period_days' => 30 }
     hook = create(:integrations_hook, app_id: 'stripe', account: account, reference_id: 'acct_sandbox',
                                       settings: { 'captain' => { 'enabled' => true,
                                                                  'disabled_tools' => %w[stripe_invoice_list stripe_subscription_list] } })
 
     expect(stripe_tool_names).to match_array(%w[stripe_find_customer stripe_payment_list].map { |id| "captain--tools--#{id}" })
     expect(stripe_tool_ids).to match_array(%w[stripe_find_customer stripe_payment_list])
+
+    hook.update!(settings: { 'captain' => { 'enabled' => true, 'disabled_tools' => ['stripe_invoice_list'], 'refund_limits' => limits } })
+    expect(stripe_tool_names).to match_array(%w[stripe_find_customer stripe_payment_list stripe_subscription_list stripe_refund_payment]
+                                               .map { |id| "captain--tools--#{id}" })
 
     hook.update!(settings: { 'captain' => { 'enabled' => true, 'disabled_tools' => Captain::Stripe::Settings::READ_TOOL_IDS } })
     expect(stripe_tool_names).to be_empty
