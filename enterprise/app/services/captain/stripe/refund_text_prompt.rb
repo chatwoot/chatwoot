@@ -14,7 +14,9 @@ class Captain::Stripe::RefundTextPrompt
     @assistant = assistant
   end
 
+  # A new list ends the earlier confirmation, so a yes to the list cannot count as a yes to a payment asked before it
   def list(charges)
+    ::Redis::Alfred.delete(confirmation_key)
     labels = Captain::Stripe::PaymentLabels.new(locale).for(charges)
     post(LIST, list_text(labels))
     payment_ids = charges.map(&:id)

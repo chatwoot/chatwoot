@@ -368,6 +368,16 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
       end
     end
 
+    it 'does not refund the payment of an earlier confirmation after a new list was shown' do
+      tool.perform(tool_context, payment_id: 'ch_owned')
+      customer_replies
+      expect(tool.perform(tool_context)).to eq(described_class::LIST_SHOWN)
+      customer_replies
+
+      expect(tool.perform(tool_context, confirmed: true)).to eq(described_class::LIST_SHOWN)
+      expect(Stripe::Refund).not_to have_received(:create)
+    end
+
     it 'shows the list again for a number that is not on it' do
       tool.perform(tool_context)
 
