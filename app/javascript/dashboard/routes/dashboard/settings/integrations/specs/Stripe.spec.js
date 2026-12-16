@@ -9,6 +9,8 @@ const mocks = vi.hoisted(() => ({
   enabled: true,
   query: {},
   installationName: undefined,
+  captainEnabled: false,
+  captainStripeEnabled: false,
 }));
 
 vi.mock('@vueuse/core', async importOriginal => {
@@ -47,7 +49,12 @@ vi.mock('dashboard/composables/store', async () => {
   };
 });
 vi.mock('dashboard/composables/useCaptain', () => ({
-  useCaptain: () => ({ captainEnabled: { value: false } }),
+  useCaptain: () => ({ captainEnabled: { value: mocks.captainEnabled } }),
+}));
+vi.mock('dashboard/composables/useAccount', () => ({
+  useAccount: () => ({
+    isCloudFeatureEnabled: () => mocks.captainStripeEnabled,
+  }),
 }));
 vi.mock('dashboard/api/integrations/stripe', () => ({
   default: { get: vi.fn(), connect: vi.fn(), disconnect: vi.fn() },
@@ -71,6 +78,8 @@ describe('Stripe integration settings', () => {
     mocks.enabled = true;
     mocks.query = {};
     mocks.installationName = undefined;
+    mocks.captainEnabled = false;
+    mocks.captainStripeEnabled = false;
     IntegrationsAPI.get.mockResolvedValue({
       data: { payload: [{ id: 'stripe', enabled: true }] },
     });
@@ -283,4 +292,39 @@ describe('Stripe integration settings', () => {
       expect(wrapper.find('[role="alert"]').exists()).toBe(false);
     }
   );
+
+  it('remounts Captain settings when the Stripe connection changes on focus', async () => {
+    mocks.captainEnabled = true;
+    mocks.captainStripeEnabled = true;
+    let mounts = 0;
+
+    wrapper = mount(Stripe, {
+      global: {
+        ...global,
+        stubs: {
+          ...global.stubs,
+          StripeCaptainSettings: {
+            mounted() {
+              mounts += 1;
+            },
+            template: '<div class="captain-settings-stub" />',
+          },
+        },
+      },
+    });
+    await flushPromises();
+    expect(mounts).toBe(1);
+
+    StripeAPI.get.mockResolvedValueOnce({
+      data: {
+        account_id: 'acct_live',
+        connected_at: '2026-09-11T00:00:00Z',
+        mode: 'live',
+      },
+    });
+    window.dispatchEvent(new Event('focus'));
+    await flushPromises();
+
+    expect(mounts).toBe(2);
+  });
 });
