@@ -47,14 +47,19 @@ namespace :year_in_review do
 end
 
 namespace :year_in_review do
-  desc "Print the count, low, percentiles, median, mean and high of each Wrapped metric. Usage: rake 'year_in_review:stats[2026]'"
+  desc 'Print the count, low, percentiles, median, mean and high of each Wrapped metric across the paid accounts. ' \
+       "Usage: rake 'year_in_review:stats[2026]'"
   task :stats, [:year] => :environment do |_task, args|
-    review_key = /\Ayear_in_review_\d+_#{Integer(args[:year])}\z/
+    review_key = /\Ayear_in_review_(\d+)_#{Integer(args[:year])}\z/
     ActiveRecord::Base.connection.execute("SET statement_timeout = '600s'")
+    paid_account_ids = accounts_to_build.call(nil).to_set(&:id)
 
     reviews = []
     User.find_each do |user|
-      (user.ui_settings || {}).each { |key, review| reviews << review if key.match?(review_key) && review.is_a?(Hash) }
+      (user.ui_settings || {}).each do |key, review|
+        account_id = key[review_key, 1]
+        reviews << review if account_id && paid_account_ids.include?(account_id.to_i) && review.is_a?(Hash)
+      end
     end
     puts "#{reviews.size} reviews for #{args[:year]}"
     percentile_ranks = [10, 25, 50, 75, 90, 99]
