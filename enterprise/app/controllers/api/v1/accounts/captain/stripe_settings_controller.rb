@@ -10,12 +10,14 @@ class Api::V1::Accounts::Captain::StripeSettingsController < Api::V1::Accounts::
   end
 
   def update
-    save_settings(submitted_settings, assistant_entries)
+    submitted = submitted_settings
+    save_settings { |_defaults, entries| [submitted, entries] }
   end
 
   def update_assistant
     assistant = Current.account.captain_assistants.find(params[:assistant_id])
-    save_settings(defaults, assistant_entries.merge(assistant.id.to_s => submitted_assistant_entry).compact)
+    entry = submitted_assistant_entry
+    save_settings { |defaults, entries| [defaults, entries.merge(assistant.id.to_s => entry).compact] }
   end
 
   private
@@ -28,10 +30,15 @@ class Api::V1::Accounts::Captain::StripeSettingsController < Api::V1::Accounts::
     @hook = Current.account.hooks.find_by!(app_id: 'stripe', status: :enabled)
   end
 
-  def save_settings(captain_settings, entries)
-    captain_settings = captain_settings.merge(Captain::Stripe::Settings::ASSISTANTS_KEY => entries) if entries.any?
-    @hook.settings = @hook.settings.merge(Captain::Stripe::Settings::KEY => captain_settings)
-    return render json: settings_json if @hook.save
+  # The lock reloads the hook, so the block gets the saved defaults and entries and two saves cannot erase each other
+  def save_settings
+    saved = @hook.with_lock do
+      captain_settings, entries = yield(defaults, assistant_entries)
+      captain_settings = captain_settings.merge(Captain::Stripe::Settings::ASSISTANTS_KEY => entries) if entries.any?
+      @hook.settings = @hook.settings.merge(Captain::Stripe::Settings::KEY => captain_settings)
+      @hook.save
+    end
+    return render json: settings_json if saved
 
     render_could_not_create_error(@hook.errors.full_messages.join(', '))
   end
