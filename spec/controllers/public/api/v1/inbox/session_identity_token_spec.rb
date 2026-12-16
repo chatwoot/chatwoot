@@ -134,7 +134,7 @@ RSpec.describe 'Public Inbox API session requests with a signed token', type: :r
     end
   end
 
-  describe 'the verified flag and the contact values' do
+  describe 'the proven identifier and the contact values' do
     let(:other_inbox) { create(:channel_api, account: account).inbox }
 
     %i[contact_show contact_update conversation_index].each do |request|
@@ -144,17 +144,17 @@ RSpec.describe 'Public Inbox API session requests with a signed token', type: :r
         send_session_request(request, session, token: valid_token)
 
         expect(response).to have_http_status(:success)
-        expect(session.reload.hmac_verified).to be(true)
+        expect(session.reload).to be_verified
       end
 
       it "keeps an unverified session unverified on the #{request} request" do
         session = identify_session
-        session.update!(hmac_verified: false)
+        session.update!(verified_identifier: nil)
 
         send_session_request(request, session, token: valid_token)
 
         expect(response).to have_http_status(:success)
-        expect(session.reload.hmac_verified).to be(false)
+        expect(session.reload).not_to be_verified
       end
     end
 
@@ -183,7 +183,7 @@ RSpec.describe 'Public Inbox API session requests with a signed token', type: :r
 
     it 'lets an unverified session list only the conversations of the session' do
       session = identify_session
-      session.update!(hmac_verified: false)
+      session.update!(verified_identifier: nil)
       contact = session.contact
       own_conversation = create(:conversation, account: account, inbox: inbox, contact: contact, contact_inbox: session)
       create(:conversation, account: account, inbox: other_inbox, contact: contact,
