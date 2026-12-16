@@ -704,6 +704,8 @@ en:
         decline: 'No, pick another payment'
         done: 'Your refund of %{amount} is on its way. It usually reaches you in 5 to 10 business days.'
         refused: 'I cannot make that refund here, so nothing was refunded. Tell me if you want to talk to a support agent.'
+        pending: 'I do not know yet whether this refund went through. A support agent can check it. Tell me if you want to talk to one.'
+        already_refunded: 'This payment was already refunded in this conversation. A refund usually reaches you in 5 to 10 business days.'
         expired: 'That request has expired, so nothing was refunded. Ask again if you still want a refund.'
         verification_expired: 'Your email verification has expired, so nothing was refunded. Ask again and I will send a new verification code.'
     custom_tool:

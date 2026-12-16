@@ -71,9 +71,10 @@ class Captain::Stripe::RefundPromptJob < ApplicationJob
   def refund(session, choice)
     result = Captain::Stripe::Refund.new(session: session, assistant: @assistant).perform(choice.payment_id)
     return @prompt.say('refused') if result.message == Captain::Stripe::Refund::REJECTED
-    return reply_with_captain unless result.refunded?
+    return @prompt.say('done', amount: Captain::Stripe::Money.format(result.refund.amount, result.refund.currency)) if result.refunded?
 
-    @prompt.say('done', amount: Captain::Stripe::Money.format(result.refund.amount, result.refund.currency))
+    # No refund from this tap: the result of the request is unknown, or an earlier request already refunded this payment
+    @prompt.say(result.message == Captain::Stripe::Refund::REQUEST_PENDING ? 'pending' : 'already_refunded')
   end
 
   # The customer's choice is part of the message history, so Captain answers it like a typed message

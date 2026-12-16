@@ -236,6 +236,29 @@ RSpec.describe Captain::Stripe::RefundPromptJob, type: :job do
     expect(Stripe::Refund).not_to have_received(:create)
   end
 
+  it 'tells the customer the result is unknown, without a reply from Captain, when Stripe does not answer the refund request' do
+    allow(Stripe::Refund).to receive(:create).and_raise(Stripe::APIConnectionError.new('timeout'))
+    tool.perform(tool_context, payment_id: 'ch_first')
+
+    tap_button(prompt, title: 'Yes')
+
+    expect(conversation.messages.last.content).to include('I do not know yet whether this refund went through')
+    expect(Captain::Conversation::ResponseBuilderJob).not_to have_received(:perform_later)
+  end
+
+  it 'says the payment was already refunded when the customer confirms it a second time' do
+    tool.perform(tool_context, payment_id: 'ch_first')
+    first = prompt
+    tap_button(first, title: 'Yes')
+    second = Captain::Stripe::RefundPrompt.new(conversation: conversation, assistant: assistant).confirm(charges.first)
+
+    tap_button(second, title: 'Yes')
+
+    expect(conversation.messages.last.content).to include('already refunded in this conversation')
+    expect(Stripe::Refund).to have_received(:create).once
+    expect(Captain::Conversation::ResponseBuilderJob).not_to have_received(:perform_later)
+  end
+
   it 'checks the refund rules again when the customer confirms' do
     tool.perform(tool_context, payment_id: 'ch_first')
     charges[0] = charge('ch_first', 2900, disputed: true)
