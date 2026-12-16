@@ -205,6 +205,24 @@ RSpec.describe Captain::Stripe::RefundPromptJob, type: :job do
     expect(Captain::Conversation::ResponseBuilderJob).to have_received(:perform_later).with(conversation, assistant)
   end
 
+  it 'applies the limits of the assistant of the inbox when the customer taps, not the account defaults' do
+    tool.perform(tool_context)
+    pick = prompt
+    captain = hook.settings['captain']
+    custom = { 'access' => 'custom', 'refund_limits' => limits.merge('max_amounts' => { 'usd' => 2000 }) }
+    hook.update!(settings: { 'captain' => captain.merge('assistants' => { assistant.id.to_s => custom }) })
+
+    tap_button(pick, title: '29.00 USD')
+    expect(conversation.messages.last.content).to include('I cannot make that refund here')
+
+    tool.perform(tool_context)
+    expect(prompt.items.pluck('title')).to eq(['Yes, refund 12.00 USD', 'No, pick another payment'])
+
+    hook.update!(settings: { 'captain' => captain.merge('assistants' => { assistant.id.to_s => { 'access' => 'billing_only' } }) })
+    tap_button(prompt, title: 'Yes')
+    expect(Stripe::Refund).not_to have_received(:create)
+  end
+
   it 'checks the refund rules again when the customer confirms' do
     tool.perform(tool_context, payment_id: 'ch_first')
     charges[0] = charge('ch_first', 2900, disputed: true)

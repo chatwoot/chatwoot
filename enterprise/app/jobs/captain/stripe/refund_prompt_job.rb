@@ -35,7 +35,7 @@ class Captain::Stripe::RefundPromptJob < ApplicationJob
   end
 
   def act_on(choice)
-    session = Captain::Stripe::Session.new(account: @conversation.account, conversation: @conversation)
+    session = Captain::Stripe::Session.new(assistant: @assistant, conversation: @conversation)
     return decline(session, choice) if choice.payment_id.nil?
 
     choice.kind == Captain::Stripe::RefundPrompt::CONFIRM ? refund(session, choice) : confirm(session, choice)

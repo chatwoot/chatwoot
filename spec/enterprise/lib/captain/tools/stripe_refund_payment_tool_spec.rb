@@ -156,7 +156,7 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
 
     it 'makes no refund for an assistant that is billing only, and none without Stripe access' do
       apply_access('access' => 'billing_only')
-      expect(refund_payment).to eq(described_class::REFUNDS_OFF)
+      expect(refund_payment).to eq(Captain::Stripe::Refund::REFUNDS_OFF)
 
       apply_access('access' => 'none')
       expect(refund_payment).to eq(Captain::Stripe::Session::NOT_CONNECTED)
