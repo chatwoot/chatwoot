@@ -56,14 +56,10 @@ RSpec.describe 'TikTok Authorization API', type: :request do
           expect(response).to have_http_status(:success)
           expect(response.parsed_body['success']).to be true
 
-          helper = Class.new do
-            include Tiktok::IntegrationHelper
-          end.new
-
-          expected_state = helper.generate_tiktok_token(account.id)
-          expected_url = Tiktok::AuthClient.authorize_url(state: expected_state)
-
-          expect(response.parsed_body['url']).to eq(expected_url)
+          state = Rack::Utils.parse_query(URI(response.parsed_body['url']).query).fetch('state')
+          expect(response.parsed_body['url']).to eq(Tiktok::AuthClient.authorize_url(state: state))
+          expect(JWT.decode(state, 'tiktok-app-secret', true, algorithm: 'HS256').first).to include('sub' => account.id)
+          expect(oauth_state_cookie('tiktok')).to eq(state)
         end
       end
     end
