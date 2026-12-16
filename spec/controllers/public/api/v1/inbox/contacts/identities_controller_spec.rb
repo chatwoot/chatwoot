@@ -34,7 +34,7 @@ RSpec.describe 'POST /public/api/v1/inboxes/{identifier}/contacts/identify', typ
       session = response_session
       expect(body).to include('source_id' => session.source_id, 'pubsub_token' => session.pubsub_token, 'id' => session.contact_id)
       expect(body).to include('name' => 'Priya', 'email' => 'priya@example.com', 'phone_number' => '+919999888877')
-      expect(session.hmac_verified).to be(true)
+      expect(session).to be_verified
       expect(verified_attribute_names(session.contact)).to contain_exactly('identifier', 'name', 'email', 'phone_number')
     end
 
@@ -44,7 +44,7 @@ RSpec.describe 'POST /public/api/v1/inboxes/{identifier}/contacts/identify', typ
       expect { identify(identity_token: identity_token(claims)) }.not_to change(account.contacts, :count)
 
       expect(response.parsed_body['id']).to eq(holder.id)
-      expect(response_session).to have_attributes(contact_id: holder.id, hmac_verified: true)
+      expect(response_session).to have_attributes(contact_id: holder.id, verified_identifier: 'user-1')
     end
 
     it 'treats an empty source id as none' do
@@ -52,7 +52,7 @@ RSpec.describe 'POST /public/api/v1/inboxes/{identifier}/contacts/identify', typ
 
       expect(response).to have_http_status(:success)
       expect(response.parsed_body['source_id']).to be_present
-      expect(response_session).to have_attributes(hmac_verified: true)
+      expect(response_session).to be_verified
     end
   end
 
@@ -64,7 +64,7 @@ RSpec.describe 'POST /public/api/v1/inboxes/{identifier}/contacts/identify', typ
       expect { identify(identity_token: identity_token(claims), source_id: contact_inbox.source_id) }.not_to change(account.contacts, :count)
 
       expect(response.parsed_body).to include('source_id' => contact_inbox.source_id, 'id' => contact.id)
-      expect(contact_inbox.reload.hmac_verified).to be(true)
+      expect(contact_inbox.reload).to be_verified
       expect(contact.reload.identifier).to eq('user-1')
     end
 
@@ -74,7 +74,7 @@ RSpec.describe 'POST /public/api/v1/inboxes/{identifier}/contacts/identify', typ
       identify(identity_token: identity_token(claims), source_id: contact_inbox.source_id)
 
       expect(response.parsed_body).to include('source_id' => contact_inbox.source_id, 'id' => contact.id)
-      expect(contact_inbox.reload.hmac_verified).to be(true)
+      expect(contact_inbox.reload).to be_verified
     end
 
     it 'returns a new session for a new contact when its contact has another identifier' do
@@ -86,7 +86,7 @@ RSpec.describe 'POST /public/api/v1/inboxes/{identifier}/contacts/identify', typ
       expect(response).to have_http_status(:success)
       expect(response.parsed_body['source_id']).not_to eq(contact_inbox.source_id)
       expect(response_session.contact).to have_attributes(identifier: 'user-1', email: 'priya@example.com')
-      expect(response_session.hmac_verified).to be(true)
+      expect(response_session).to be_verified
       expect(contact.reload).to have_attributes(identifier: 'user-0', name: 'Old Name', email: 'old@example.com', verified_attributes: {})
       expect(contact_inbox.reload).to have_attributes(contact_id: contact.id, hmac_verified: true)
     end
@@ -98,7 +98,7 @@ RSpec.describe 'POST /public/api/v1/inboxes/{identifier}/contacts/identify', typ
 
       expect(response.parsed_body['source_id']).to eq('client-session-1')
       expect(response_session.contact.identifier).to eq('user-1')
-      expect(response_session.hmac_verified).to be(true)
+      expect(response_session).to be_verified
     end
 
     it 'does not use the session of another inbox with that source id' do
@@ -110,7 +110,7 @@ RSpec.describe 'POST /public/api/v1/inboxes/{identifier}/contacts/identify', typ
       expect(response).to have_http_status(:success)
       expect(response_session.id).not_to eq(other_session.id)
       expect(response.parsed_body['id']).not_to eq(other_contact.id)
-      expect(other_session.reload).to have_attributes(contact_id: other_contact.id, hmac_verified: false)
+      expect(other_session.reload).to have_attributes(contact_id: other_contact.id, verified_identifier: nil)
       expect(other_contact.reload.identifier).to be_nil
     end
   end
@@ -121,13 +121,13 @@ RSpec.describe 'POST /public/api/v1/inboxes/{identifier}/contacts/identify', typ
     let(:second_session) { create(:contact_inbox, contact: contact, inbox: inbox) }
     let(:other_inbox_session) { create(:contact_inbox, contact: contact, inbox: create(:channel_api, account: account).inbox) }
 
-    it 'clears the other verified sessions on the first token and keeps the session that sent it' do
+    it 'clears the HMAC sessions of the contact and verifies the session that sent the token' do
       second_session.update!(hmac_verified: true)
       other_inbox_session.update!(hmac_verified: true)
 
       identify(identity_token: identity_token(claims), source_id: contact_inbox.source_id)
 
-      expect(contact_inbox.reload.hmac_verified).to be(true)
+      expect(contact_inbox.reload).to be_verified
       expect(second_session.reload.hmac_verified).to be(false)
       expect(other_inbox_session.reload.hmac_verified).to be(false)
     end
@@ -138,8 +138,8 @@ RSpec.describe 'POST /public/api/v1/inboxes/{identifier}/contacts/identify', typ
       identify(identity_token: identity_token(claims), source_id: second_session.source_id)
 
       expect(response).to have_http_status(:success)
-      expect(contact_inbox.reload.hmac_verified).to be(true)
-      expect(second_session.reload.hmac_verified).to be(true)
+      expect(contact_inbox.reload).to be_verified
+      expect(second_session.reload).to be_verified
     end
   end
 
@@ -233,7 +233,7 @@ RSpec.describe 'POST /public/api/v1/inboxes/{identifier}/contacts/identify', typ
       identify(identity_token: identity_token(claims))
 
       expect(response).to have_http_status(:success)
-      expect(response_session).to have_attributes(hmac_verified: true)
+      expect(response_session).to be_verified
       expect(response_session.contact.identifier).to eq('user-1')
     end
   end
