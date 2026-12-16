@@ -203,6 +203,7 @@ class Captain::Assistant < ApplicationRecord
     [
       self.class.resolve_tool_class('faq_lookup').new(self),
       self.class.resolve_tool_class('handoff').new(self),
+      *integration_agent_tools,
       *custom_tools.enabled.map { |custom_tool| custom_tool.tool(self) },
       *mcp_agent_tools.tools
     ]
