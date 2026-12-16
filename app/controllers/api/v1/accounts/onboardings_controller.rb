@@ -4,7 +4,8 @@ class Api::V1::Accounts::OnboardingsController < Api::V1::Accounts::BaseControll
   ONBOARDING_STEP_KEY = 'onboarding_step'.freeze
   STEP_ACCOUNT_DETAILS = 'account_details'.freeze
   STEP_INBOX_SETUP = 'inbox_setup'.freeze
-  ONBOARDING_STEPS = [STEP_ACCOUNT_DETAILS, STEP_INBOX_SETUP].freeze
+  STEP_QUESTIONS = 'questions'.freeze
+  ONBOARDING_STEPS = [STEP_ACCOUNT_DETAILS, STEP_INBOX_SETUP, STEP_QUESTIONS].freeze
 
   def update
     return render json: { error: 'Invalid onboarding step' }, status: :unprocessable_entity unless ONBOARDING_STEPS.include?(params[:onboarding_step])
@@ -43,10 +44,15 @@ class Api::V1::Accounts::OnboardingsController < Api::V1::Accounts::BaseControll
   end
 
   def complete_inbox_setup
-    # Only finalize while the cursor still points here, so a stale or out-of-order
-    # request can't end onboarding early. Replays are no-ops.
     return unless current_step == STEP_INBOX_SETUP
 
+    ChatwootApp.chatwoot_cloud? ? move_to_step(STEP_QUESTIONS) : finish_onboarding
+  end
+
+  def complete_questions
+    return unless ChatwootApp.chatwoot_cloud? && current_step == STEP_QUESTIONS
+
+    @account.custom_attributes.merge!(params.permit(:onboarding_conversation_management, :onboarding_goal))
     finish_onboarding
   end
 
@@ -73,7 +79,7 @@ class Api::V1::Accounts::OnboardingsController < Api::V1::Accounts::BaseControll
   end
 
   def custom_attributes_params
-    params.permit(:industry, :company_size, :timezone, :referral_source, :user_role, :website)
+    params.permit(:industry, :company_size, :timezone, :referral_source, :referral_source_details, :user_role, :website)
   end
 
   def help_center_generation_status

@@ -29,6 +29,21 @@ RSpec.describe 'Enterprise Onboarding API', type: :request do
     end
   end
 
+  describe 'completing channel setup' do
+    before do
+      allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+      account.update!(custom_attributes: { 'onboarding_step' => 'inbox_setup', 'help_center_generation_id' => 'generation-123' })
+    end
+
+    it 'clears the generation pointer and advances to the questions' do
+      patch "/api/v1/accounts/#{account.id}/onboarding",
+            params: { onboarding_step: 'inbox_setup' }, headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(account.reload.custom_attributes).to eq('onboarding_step' => 'questions')
+    end
+  end
+
   describe 'GET /api/v1/accounts/{account.id}/onboarding/help_center_generation' do
     context 'when help center generation is in progress' do
       let(:generation_id) { 'generation-123' }

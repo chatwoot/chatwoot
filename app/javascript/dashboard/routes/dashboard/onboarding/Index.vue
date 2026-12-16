@@ -16,13 +16,13 @@ import OnboardingLayout from './shared/OnboardingLayout.vue';
 import OnboardingSection from './shared/OnboardingSection.vue';
 import OnboardingFormRow from './account-details/OnboardingFormRow.vue';
 import OnboardingFormSelect from './account-details/OnboardingFormSelect.vue';
+import OnboardingReferralSource from './account-details/OnboardingReferralSource.vue';
 import { useAccountEnrichment } from './account-details/useAccountEnrichment';
 import InlineInput from 'dashboard/components-next/inline-input/InlineInput.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import {
   COMPANY_SIZE_OPTIONS,
   INDUSTRY_OPTIONS,
-  REFERRAL_SOURCE_OPTIONS,
   USER_ROLE_OPTIONS,
 } from './shared/constants';
 
@@ -33,7 +33,10 @@ const { accountId, currentAccount, finishOnboarding } = useAccount();
 
 // Where each onboarding cursor routes. The backend owns which steps run where;
 // the frontend just follows the cursor it advanced us to (no deployment checks).
-const STEP_ROUTES = { inbox_setup: 'onboarding_inbox_setup' };
+const STEP_ROUTES = {
+  inbox_setup: 'onboarding_inbox_setup',
+  questions: 'onboarding_questions',
+};
 const { enabledLanguages } = useConfig();
 const currentUser = useMapGetter('getCurrentUser');
 
@@ -44,6 +47,7 @@ const timezone = ref('');
 const companySize = ref('');
 const industry = ref('');
 const referralSource = ref('');
+const referralSourceDetails = ref('');
 const isSubmitting = ref(false);
 const isEditingWebsite = ref(false);
 const websiteInput = ref(null);
@@ -82,6 +86,7 @@ const { isEnriching, getChangedFields } = useAccountEnrichment({
   companySize,
   industry,
   referralSource,
+  referralSourceDetails,
 });
 
 const companyLogo = computed(() => {
@@ -167,6 +172,10 @@ const handleSubmit = async () => {
       company_size: companySize.value,
       timezone: timezone.value,
       referral_source: referralSource.value,
+      referral_source_details:
+        referralSource.value === 'other'
+          ? referralSourceDetails.value.trim() || null
+          : null,
       user_role: userRole.value,
       onboarding_step: 'account_details',
     });
@@ -242,6 +251,8 @@ const handleSubmit = async () => {
         >
           <OnboardingFormSelect
             v-model="userRole"
+            :aria-label="t('ONBOARDING_NEXT.FIELDS.YOUR_ROLE')"
+            :disabled="isSubmitting"
             :has-error="showErrorOnFields && v$.userRole.$error"
             :options="USER_ROLE_OPTIONS"
             :placeholder="t('ONBOARDING_NEXT.PLACEHOLDERS.SELECT_ROLE')"
@@ -307,6 +318,8 @@ const handleSubmit = async () => {
           >
             <OnboardingFormSelect
               v-model="locale"
+              :aria-label="t('ONBOARDING_NEXT.FIELDS.LANGUAGE')"
+              :disabled="isSubmitting"
               :has-error="showErrorOnFields && v$.locale.$error"
               :options="languageOptions"
             />
@@ -317,6 +330,8 @@ const handleSubmit = async () => {
           >
             <OnboardingFormSelect
               v-model="timezone"
+              :aria-label="t('ONBOARDING_NEXT.FIELDS.TIMEZONE')"
+              :disabled="isSubmitting"
               :has-error="showErrorOnFields && v$.timezone.$error"
               :options="timezoneOptions"
               :placeholder="t('ONBOARDING_NEXT.PLACEHOLDERS.SELECT_TIMEZONE')"
@@ -328,6 +343,8 @@ const handleSubmit = async () => {
           >
             <OnboardingFormSelect
               v-model="industry"
+              :aria-label="t('ONBOARDING_NEXT.FIELDS.INDUSTRY')"
+              :disabled="isSubmitting"
               :has-error="showErrorOnFields && v$.industry.$error"
               :options="INDUSTRY_OPTIONS"
               :placeholder="t('ONBOARDING_NEXT.PLACEHOLDERS.SELECT_INDUSTRY')"
@@ -339,6 +356,8 @@ const handleSubmit = async () => {
           >
             <OnboardingFormSelect
               v-model="companySize"
+              :aria-label="t('ONBOARDING_NEXT.FIELDS.COMPANY_SIZE')"
+              :disabled="isSubmitting"
               :has-error="showErrorOnFields && v$.companySize.$error"
               :options="COMPANY_SIZE_OPTIONS"
               :placeholder="
@@ -346,19 +365,11 @@ const handleSubmit = async () => {
               "
             />
           </OnboardingFormRow>
-          <OnboardingFormRow
-            :title="t('ONBOARDING_NEXT.FIELDS.REFERRAL_SOURCE')"
-            icon="i-lucide-megaphone"
-          >
-            <OnboardingFormSelect
-              v-model="referralSource"
-              :has-error="showErrorOnFields && v$.referralSource.$error"
-              :options="REFERRAL_SOURCE_OPTIONS"
-              :placeholder="
-                t('ONBOARDING_NEXT.PLACEHOLDERS.SELECT_REFERRAL_SOURCE')
-              "
-            />
-          </OnboardingFormRow>
+          <OnboardingReferralSource
+            v-model="referralSource"
+            v-model:details="referralSourceDetails"
+            :disabled="isSubmitting"
+          />
         </template>
       </OnboardingSection>
     </OnboardingLayout>

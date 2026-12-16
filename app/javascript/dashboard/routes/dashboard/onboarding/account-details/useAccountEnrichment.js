@@ -59,6 +59,7 @@ export function useAccountEnrichment(fields) {
       company_size: companySize,
       industry,
       referral_source: referralSource,
+      referral_source_details: referralSourceDetails,
       brand_info: brandInfo,
     } = currentAccount.value?.custom_attributes || {};
 
@@ -78,6 +79,7 @@ export function useAccountEnrichment(fields) {
       industry || brandInfo?.industries?.[0]?.industry
     );
     fillIfEmpty(fields.referralSource, referralSource);
+    fillIfEmpty(fields.referralSourceDetails, referralSourceDetails);
 
     snapshotInitialValues();
   };

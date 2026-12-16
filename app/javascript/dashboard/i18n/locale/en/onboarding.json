@@ -29,7 +29,12 @@
     "SAVING": "Saving...",
     "VALIDATION_ERROR": "Please fill in all required fields",
     "SUCCESS": "Details saved successfully",
-    "ERROR": "Could not save details. Please try again."
+    "ERROR": "Could not save details. Please try again.",
+    "REFERRAL_SOURCE": {
+      "OTHER_LABEL": "Other source (optional)",
+      "OTHER_PLACEHOLDER": "e.g. a community, event, or website",
+      "OTHER_AI_ASSISTANT": "Other AI assistant"
+    }
   },
   "ONBOARDING_INBOX_SETUP": {
     "GREETING": "Let's set up a few things",
@@ -87,6 +92,36 @@
       "FACEBOOK_LOADING": "Loading your Facebook Pages…",
       "FACEBOOK_NO_PAGES": "No connectable Pages found. All your Pages are already connected.",
       "FACEBOOK_ERROR": "Couldn't connect to Facebook. Please try again."
+    }
+  },
+  "ONBOARDING_QUESTIONS": {
+    "GREETING": "Tell us a little more",
+    "SUBTITLE": "Both questions are optional. Your answers help us guide your setup.",
+    "CONTINUE": "Continue",
+    "SKIP": "Skip",
+    "ERROR": "Could not save your answers. Please try again.",
+    "CURRENT_SETUP": {
+      "TITLE": "How are you managing customer conversations today?",
+      "OPTIONS": {
+        "another_platform": "Using another customer support platform",
+        "direct_channels": "Directly through WhatsApp, email or social media",
+        "multiple_tools": "Using multiple tools for different channels",
+        "internal_solution": "Using an internally built solution",
+        "first_setup": "Setting up customer support for the first time",
+        "other": "Something else"
+      }
+    },
+    "GOAL": {
+      "TITLE": "What’s your main goal with Chatwoot?",
+      "OPTIONS": {
+        "consolidate": "Manage all customer conversations in one place",
+        "respond_faster": "Respond to customers faster",
+        "no_missed_messages": "Make sure no customer message is missed",
+        "automate_with_ai": "Automate customer support with AI",
+        "scale_team": "Handle more conversations without growing the team",
+        "reduce_costs": "Reduce customer support costs",
+        "other": "Something else"
+      }
     }
   }
 }

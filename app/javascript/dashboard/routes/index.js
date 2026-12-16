@@ -14,11 +14,19 @@ import {
 } from 'v3/helpers/AuthHelper';
 import AnalyticsHelper from '../helper/AnalyticsHelper';
 
-const ONBOARDING_STEPS = ['account_details', 'enrichment', 'inbox_setup'];
+const ONBOARDING_STEPS = [
+  'account_details',
+  'enrichment',
+  'inbox_setup',
+  'questions',
+];
 const routes = [...dashboard.routes];
 
-const onboardingPath = step =>
-  step === 'inbox_setup' ? 'onboarding/inbox-setup' : 'onboarding';
+const onboardingPath = step => {
+  if (step === 'inbox_setup') return 'onboarding/inbox-setup';
+  if (step === 'questions') return 'onboarding/questions';
+  return 'onboarding';
+};
 
 const shopifyBillingRedirect = query => {
   const { plan_handle: planHandle, shop } = query || {};

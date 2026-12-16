@@ -54,6 +54,9 @@ export const REFERRAL_SOURCE_OPTIONS = [
   { value: 'friend', label: 'Friend/Colleague' },
   { value: 'blog', label: 'Blog/Article' },
   { value: 'github', label: 'GitHub' },
+  { value: 'chatgpt', label: 'ChatGPT' },
+  { value: 'claude', label: 'Claude' },
+  { value: 'ai_assistant', label: 'Other AI assistant' },
   { value: 'other', label: 'Other' },
 ];
 
@@ -66,3 +69,5 @@ export const USER_ROLE_OPTIONS = [
   { value: 'sales', label: 'Sales' },
   { value: 'other', label: 'Other' },
 ];
+
+export const REFERRAL_SOURCE_DETAILS_MAX_LENGTH = 500;

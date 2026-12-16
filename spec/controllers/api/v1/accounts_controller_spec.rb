@@ -592,6 +592,23 @@ RSpec.describe 'Accounts API', type: :request do
         end
       end
 
+      it 'persists and clears optional referral details through account updates' do
+        patch "/api/v1/accounts/#{account.id}",
+              params: { referral_source: 'other', referral_source_details: 'A Ruby meetup' },
+              headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(account.reload.custom_attributes).to include('referral_source' => 'other', 'referral_source_details' => 'A Ruby meetup')
+        expect(response.parsed_body['custom_attributes']).to include('referral_source_details' => 'A Ruby meetup')
+
+        patch "/api/v1/accounts/#{account.id}",
+              params: { referral_source: 'ai_assistant', referral_source_details: nil },
+              headers: admin.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(account.reload.custom_attributes).to include('referral_source' => 'ai_assistant', 'referral_source_details' => nil)
+      end
+
       it 'updates onboarding step to invite_team if onboarding step is present in account custom attributes' do
         account.update(custom_attributes: { onboarding_step: 'account_update' })
         patch "/api/v1/accounts/#{account.id}",

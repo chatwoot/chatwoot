@@ -191,6 +191,25 @@ describe('#validateAuthenticateRoutePermission', () => {
         );
       });
 
+      it('resumes the questions step when opening the dashboard', async () => {
+        store.getters.getCurrentUser.accounts[0].onboarding_step = 'questions';
+        await validateAuthenticateRoutePermission(
+          { name: 'home', params: { accountId: 1 }, query: {} },
+          next
+        );
+        expect(next).toHaveBeenCalledWith(
+          '/app/accounts/1/onboarding/questions'
+        );
+      });
+
+      it('allows reloading the questions page', async () => {
+        store.getters.getCurrentUser.accounts[0].onboarding_step = 'questions';
+        const route = router.resolve('/app/accounts/1/onboarding/questions');
+        await validateAuthenticateRoutePermission(route, next);
+        expect(route.name).toBe('onboarding_questions');
+        expect(next).toHaveBeenCalledWith();
+      });
+
       it('redirects a pending Shopify account to billing before onboarding', async () => {
         store.getters.getCurrentUser.accounts[0] = {
           ...store.getters.getCurrentUser.accounts[0],
