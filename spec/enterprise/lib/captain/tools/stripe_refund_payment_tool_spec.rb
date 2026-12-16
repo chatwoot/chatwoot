@@ -32,7 +32,7 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
   end
 
   before do
-    account.enable_features!('captain_stripe')
+    account.enable_features!('captain_stripe', 'stripe_integration')
     allow(Integrations::Stripe::Oauth).to receive(:livemode?).and_return(false)
     allow(Captain::ParamSources).to receive(:stored_verified_email).and_return(verified_email)
     customer = Stripe::Customer.construct_from(id: 'cus_jane', email: 'jane@example.com')

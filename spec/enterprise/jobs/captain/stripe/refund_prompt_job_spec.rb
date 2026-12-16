@@ -38,7 +38,7 @@ RSpec.describe Captain::Stripe::RefundPromptJob, type: :job do
   end
 
   before do
-    account.enable_features!('captain_stripe')
+    account.enable_features!('captain_stripe', 'stripe_integration')
     create(:captain_inbox, captain_assistant: assistant, inbox: inbox)
     account.enable_features!('captain_integration')
     allow(Integrations::Stripe::Oauth).to receive(:livemode?).and_return(false)
