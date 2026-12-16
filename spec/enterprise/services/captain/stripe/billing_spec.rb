@@ -67,18 +67,22 @@ RSpec.describe Captain::Stripe::Billing do
                                     refunded: false, disputed: false, created: 1_790_000_000, description: 'Extra seat')
     end
     let(:invoice) do
-      Stripe::Invoice.construct_from(id: 'in_123', number: 'INV-001', status: 'paid', total: 1200, amount_due: 0,
-                                     currency: 'usd', created: 1_790_000_000, hosted_invoice_url: 'https://invoice.stripe.com/i/123')
+      Stripe::Invoice.construct_from(id: 'in_123', number: 'INV-001', status: 'open', total: 10_000, amount_due: 10_000,
+                                     amount_paid: 4000, amount_remaining: 6000, currency: 'usd', created: 1_790_000_000,
+                                     hosted_invoice_url: 'https://invoice.stripe.com/i/123')
     end
 
-    it 'omits payment_id when include_id is false and omits raw invoice IDs' do
+    it 'omits payment_id when include_id is false and returns invoice amounts without raw invoice IDs' do
       allow(Stripe::Charge).to receive(:list).and_return(Stripe::ListObject.construct_from(data: [charge]))
       allow(Stripe::Invoice).to receive(:list).and_return(Stripe::ListObject.construct_from(data: [invoice]))
 
       expect(billing.payments(include_id: false).first).not_to have_key(:payment_id)
       expect(billing.payments(include_id: true).first[:payment_id]).to eq('ch_123')
       expect(billing.invoices.first).not_to have_key(:invoice_id)
-      expect(billing.invoices.first[:number]).to eq('INV-001')
+      expect(billing.invoices.first).to include(
+        number: 'INV-001', total: '100.00 USD', amount_due: '100.00 USD',
+        amount_paid: '40.00 USD', amount_remaining: '60.00 USD'
+      )
     end
   end
 end

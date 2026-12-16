@@ -53,8 +53,10 @@ class Captain::Stripe::Billing
   def invoice_details(invoice)
     {
       number: invoice.number, status: invoice.status, total: money(invoice.total, invoice.currency),
-      amount_due: money(invoice.amount_due, invoice.currency), created_on: date(invoice.created),
-      due_on: date(invoice.due_date), invoice_url: invoice.hosted_invoice_url
+      amount_due: money(invoice.amount_due, invoice.currency),
+      amount_paid: money(invoice.try(:amount_paid), invoice.currency),
+      amount_remaining: money(invoice.try(:amount_remaining), invoice.currency),
+      created_on: date(invoice.created), due_on: date(invoice.due_date), invoice_url: invoice.hosted_invoice_url
     }.compact
   end
 
@@ -80,7 +82,7 @@ class Captain::Stripe::Billing
   end
 
   def money(amount, currency)
-    Captain::Stripe::Money.format(amount, currency)
+    Captain::Stripe::Money.format(amount, currency) unless amount.nil?
   end
 
   def date(timestamp)
