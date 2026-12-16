@@ -23,7 +23,7 @@ The following external providers process data only when explicitly configured by
 | Meta (Facebook & Instagram) | Messenger & Instagram messaging channels | `FB_APP_ID`, `FB_APP_SECRET`, `FB_VERIFY_TOKEN`, `IG_VERIFY_TOKEN` |
 | X (Twitter) | Twitter / X channel integration | `TWITTER_APP_ID`, `TWITTER_CONSUMER_KEY`, `TWITTER_CONSUMER_SECRET`, `TWITTER_ENVIRONMENT` |
 | Slack | Workspace integration & OAuth | `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET`, `SLACK_SIGNING_SECRET` |
-| Google | OAuth authentication | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` |
-| Microsoft | Azure / Microsoft OAuth authentication | `AZURE_APP_ID`, `AZURE_APP_SECRET` |
+| Google | OAuth authentication and customer email ingestion/sending via Gmail API & IMAP/SMTP when the email channel is configured | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET` |
+| Microsoft | Azure / Microsoft OAuth authentication and customer email ingestion/sending via Microsoft IMAP/SMTP when the email channel is configured | `AZURE_APP_ID`, `AZURE_APP_SECRET` |
 | Inbound Email Providers (Mailgun, Mandrill, Postmark, SendGrid, Amazon SES) | Action Mailbox inbound email processing | `RAILS_INBOUND_EMAIL_SERVICE`, `MAILGUN_INGRESS_SIGNING_KEY`, `MANDRILL_INGRESS_API_KEY` |
 | APM & GeoIP (Elastic APM, Scout, New Relic, Datadog, MaxMind) | Optional telemetry, APM & IP geolocation | `ELASTIC_APM_SERVER_URL`, `SCOUT_KEY`, `NEW_RELIC_LICENSE_KEY`, `DD_TRACE_AGENT_URL`, `IP_LOOKUP_API_KEY` |
