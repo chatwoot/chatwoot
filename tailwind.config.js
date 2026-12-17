@@ -72,6 +72,7 @@ const tailwindConfig = {
         460: '460',
         520: '520',
         620: '620',
+        640: '640',
       },
       typography: {
         bubble: {
