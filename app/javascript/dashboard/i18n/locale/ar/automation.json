@@ -162,7 +162,12 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "اختيار فريق",
       "EMAIL_INPUT_PLACEHOLDER": "أدخل البريد الإلكتروني",
       "URL_INPUT_PLACEHOLDER": "أدخل رابط",
-      "INSERT_CONTACT_EMAIL": "Use contact's email"
+      "INSERT_CONTACT_EMAIL": "Use contact's email",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_LABEL": "WhatsApp inbox",
+        "INBOX_PLACEHOLDER": "حدد صندوق الوارد",
+        "INBOX_HELP": "The template is sent only on conversations in this inbox, even after the 24-hour reply window closes."
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "تفعيل قاعدة الأتمتة",
@@ -190,7 +195,8 @@
       "VALUE_MUST_BE_BETWEEN_1_AND_998": "القيمة يجب أن تكون بين 1 و 998",
       "ACTION_PARAMETERS_REQUIRED": "معلمات الإجراء مطلوبة",
       "ATLEAST_ONE_CONDITION_REQUIRED": "شرط واحد على الأقل مطلوب",
-      "ATLEAST_ONE_ACTION_REQUIRED": "إجراء واحد على الأقل مطلوب"
+      "ATLEAST_ONE_ACTION_REQUIRED": "إجراء واحد على الأقل مطلوب",
+      "WHATSAPP_TEMPLATE_INCOMPLETE": "Select an inbox and a template, and fill in every template value"
     },
     "NONE_OPTION": "لا شيء",
     "LAST_RESPONDING_AGENT": "آخر وكيل قام بالرد",
@@ -218,6 +224,7 @@
       "SEND_ATTACHMENT": "Send Attachment",
       "SEND_MESSAGE": "Send a Message",
       "ADD_PRIVATE_NOTE": "Add a Private Note",
+      "SEND_WHATSAPP_TEMPLATE": "Send a WhatsApp Template",
       "CHANGE_PRIORITY": "تغيير الأولوية",
       "ADD_SLA": "Add SLA",
       "OPEN_CONVERSATION": "فتح المحادثة",

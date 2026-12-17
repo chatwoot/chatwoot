@@ -88,6 +88,60 @@ describe('ArticleVersionHistoryPanel', () => {
     );
   });
 
+  it('shows what a version changed compared with the version before it', async () => {
+    const versionContent = {
+      2: { ...versions[0], content: '30 days' },
+      1: { ...versions[1], content: '14 days' },
+    };
+    ArticlesAPI.getVersion.mockImplementation(({ versionId }) =>
+      Promise.resolve({ data: { payload: versionContent[versionId] } })
+    );
+    const wrapper = mount(ArticleVersionHistoryPanel, {
+      props: { article },
+      global: { stubs },
+    });
+
+    wrapper.vm.open();
+    await flushPromises();
+    await wrapper.findAll('li button')[0].trigger('click');
+    await flushPromises();
+
+    expect(
+      wrapper.findComponent({ name: 'ArticleDiffContent' }).props()
+    ).toEqual({
+      fromTitle: 'Refunds',
+      fromContent: '14 days',
+      toTitle: 'Refund policy',
+      toContent: '30 days',
+    });
+  });
+
+  it('shows the oldest version as entirely added', async () => {
+    ArticlesAPI.getVersion.mockClear();
+    ArticlesAPI.getVersion.mockResolvedValue({
+      data: { payload: { ...versions[1], content: '14 days' } },
+    });
+    const wrapper = mount(ArticleVersionHistoryPanel, {
+      props: { article },
+      global: { stubs },
+    });
+
+    wrapper.vm.open();
+    await flushPromises();
+    await wrapper.findAll('li button')[1].trigger('click');
+    await flushPromises();
+
+    expect(ArticlesAPI.getVersion).toHaveBeenCalledTimes(1);
+    expect(
+      wrapper.findComponent({ name: 'ArticleDiffContent' }).props()
+    ).toEqual({
+      fromTitle: '',
+      fromContent: '',
+      toTitle: 'Refunds',
+      toContent: '14 days',
+    });
+  });
+
   it('shows the upgrade prompt without loading versions on plans without version history', async () => {
     showPaywall.value = true;
     const wrapper = mount(ArticleVersionHistoryPanel, {

@@ -37,6 +37,7 @@ const panelRef = ref(null);
 const versions = ref([]);
 const isLoadingVersions = ref(false);
 const selectedVersion = ref(null);
+const previousVersion = ref(null);
 const requestedVersionId = ref(null);
 const isLoadingVersion = ref(false);
 
@@ -63,6 +64,7 @@ const loadVersions = async () => {
 const open = () => {
   requestedVersionId.value = null;
   selectedVersion.value = null;
+  previousVersion.value = null;
   versions.value = [];
   panelRef.value?.open();
   if (showPaywall.value) return;
@@ -73,16 +75,27 @@ const close = () => panelRef.value?.close();
 
 defineExpose({ open, close });
 
+const fetchVersion = async versionId => {
+  const { data } = await ArticlesAPI.getVersion({
+    ...requestParams(),
+    versionId,
+  });
+  return data.payload;
+};
+
 const selectVersion = async version => {
   requestedVersionId.value = version.id;
   isLoadingVersion.value = true;
+  const olderVersion =
+    versions.value[versions.value.findIndex(({ id }) => id === version.id) + 1];
   try {
-    const { data } = await ArticlesAPI.getVersion({
-      ...requestParams(),
-      versionId: version.id,
-    });
+    const [selected, previous] = await Promise.all([
+      fetchVersion(version.id),
+      olderVersion ? fetchVersion(olderVersion.id) : null,
+    ]);
     if (requestedVersionId.value === version.id) {
-      selectedVersion.value = data.payload;
+      selectedVersion.value = selected;
+      previousVersion.value = previous;
     }
   } catch {
     useAlert(t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.LOAD_ERROR'));
@@ -93,6 +106,7 @@ const selectVersion = async version => {
 
 const showVersionList = () => {
   selectedVersion.value = null;
+  previousVersion.value = null;
 };
 
 const formatVersionDate = version =>
@@ -133,12 +147,6 @@ const isCurrentVersion = version =>
 
 const hasPendingChanges = computed(
   () => props.article?.draftTitle != null || props.article?.draftContent != null
-);
-
-const matchesLive = computed(
-  () =>
-    selectedVersion.value.title === liveTitle.value &&
-    rendersIdentically(selectedVersion.value.content, liveContent.value)
 );
 
 const matchesEditor = computed(() => {
@@ -201,20 +209,12 @@ const restoreSelectedVersion = () => {
         </div>
       </div>
 
-      <p v-if="matchesLive" class="mb-0 text-sm text-n-slate-11">
-        {{ t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.SAME_AS_LIVE') }}
-      </p>
-      <template v-else>
-        <p class="mb-0 text-sm text-n-slate-11">
-          {{ t('HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.DIFF_HINT') }}
-        </p>
-        <ArticleDiffContent
-          :from-title="liveTitle"
-          :from-content="liveContent"
-          :to-title="selectedVersion.title ?? ''"
-          :to-content="selectedVersion.content ?? ''"
-        />
-      </template>
+      <ArticleDiffContent
+        :from-title="previousVersion?.title ?? ''"
+        :from-content="previousVersion?.content ?? ''"
+        :to-title="selectedVersion.title ?? ''"
+        :to-content="selectedVersion.content ?? ''"
+      />
     </div>
 
     <p

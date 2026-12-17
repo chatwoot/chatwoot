@@ -162,7 +162,12 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "选择团队",
       "EMAIL_INPUT_PLACEHOLDER": "请输入电子邮件",
       "URL_INPUT_PLACEHOLDER": "请输入网址",
-      "INSERT_CONTACT_EMAIL": "Use contact's email"
+      "INSERT_CONTACT_EMAIL": "Use contact's email",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_LABEL": "WhatsApp inbox",
+        "INBOX_PLACEHOLDER": "选择一个收件箱",
+        "INBOX_HELP": "The template is sent only on conversations in this inbox, even after the 24-hour reply window closes."
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "激活自动化规则",
@@ -190,7 +195,8 @@
       "VALUE_MUST_BE_BETWEEN_1_AND_998": "值必须介于 1 到 998 之间。",
       "ACTION_PARAMETERS_REQUIRED": "需要操作参数",
       "ATLEAST_ONE_CONDITION_REQUIRED": "至少需要一个条件",
-      "ATLEAST_ONE_ACTION_REQUIRED": "至少需要一个动作"
+      "ATLEAST_ONE_ACTION_REQUIRED": "至少需要一个动作",
+      "WHATSAPP_TEMPLATE_INCOMPLETE": "Select an inbox and a template, and fill in every template value"
     },
     "NONE_OPTION": "无",
     "LAST_RESPONDING_AGENT": "最后响应的客服",
@@ -218,6 +224,7 @@
       "SEND_ATTACHMENT": "发送附件",
       "SEND_MESSAGE": "发送消息",
       "ADD_PRIVATE_NOTE": "添加私密注释",
+      "SEND_WHATSAPP_TEMPLATE": "Send a WhatsApp Template",
       "CHANGE_PRIORITY": "更改优先级",
       "ADD_SLA": "添加SLA",
       "OPEN_CONVERSATION": "打开对话",

@@ -244,6 +244,7 @@
       }
     },
     "SLACK": {
+      "CONNECTION_ERROR": "Could not connect Slack. Please try again.",
       "HEADER": "Slack",
       "DELETE": "Delete",
       "DELETE_CONFIRMATION": {
@@ -363,7 +364,11 @@
         "GENERATING": "Generating...",
         "CANCEL": "Cancel"
       },
-      "GENERATE_ERROR": "There was an error processing the content, please verify your OpenAI API key and try again"
+      "GENERATE_ERROR": "There was an error processing the content, please verify your OpenAI API key and try again",
+      "NO_REPLY_NEEDED": "No reply needed. {reason}",
+      "AGENT_NOTE_LABEL": "Note for you:",
+      "REPLY_SUGGESTION_TIMEOUT": "The reply suggestion is taking too long. Please try again.",
+      "REPLY_SUGGESTION_DISCONNECTED": "The connection was lost while writing the reply suggestion. Please try again."
     },
     "DELETE": {
       "BUTTON_TEXT": "Delete",
@@ -1024,6 +1029,19 @@
       "UPGRADE_PROMPT": "Upgrade your plan to get access to our assistants, copilot and more.",
       "UPGRADE_NOW": "Upgrade now",
       "CANCEL_ANYTIME": "You can change or cancel your plan anytime"
+    },
+    "TRIAL_PAYWALL": {
+      "BADGE": "Included in your trial",
+      "TITLE": "Unlock Captain AI",
+      "DESCRIPTION": "Captain is included in your trial. Add a payment method to try it for free.",
+      "FEATURES": [
+        "Answers customer questions from your help center and documents",
+        "Hands conversations to your team when it needs help",
+        "Assists your agents as a copilot"
+      ],
+      "BUTTON": "Add a payment method",
+      "NOTE": "You won't be charged until your trial ends. Cancel anytime from the billing portal.",
+      "ASK_ADMIN": "Ask an administrator to add a payment method to unlock Captain during your trial."
     },
     "ENTERPRISE_PAYWALL": {
       "AVAILABLE_ON": "Captain AI is only available in the Enterprise plans.",
@@ -1698,6 +1716,19 @@
         "UPGRADE_PROMPT": "",
         "UPGRADE_NOW": "Open billing",
         "CANCEL_ANYTIME": ""
+      },
+      "TRIAL_PAYWALL": {
+        "BADGE": "Included in your trial",
+        "TITLE": "Unlock Captain tools",
+        "DESCRIPTION": "Captain tools are included in your trial. Add a payment method to try them for free.",
+        "FEATURES": [
+          "Look up orders and account details in your own systems",
+          "Take actions for customers while Captain helps them",
+          "Connect any HTTP API without writing code"
+        ],
+        "BUTTON": "Add a payment method",
+        "NOTE": "You won't be charged until your trial ends. Cancel anytime from the billing portal.",
+        "ASK_ADMIN": "Ask an administrator to add a payment method to unlock Captain tools during your trial."
       },
       "ENTERPRISE_PAYWALL": {
         "AVAILABLE_ON": "Captain Tools are only available in the paid plans.",

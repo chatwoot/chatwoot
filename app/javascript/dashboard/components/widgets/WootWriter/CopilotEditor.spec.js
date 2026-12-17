@@ -2,6 +2,8 @@ import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import CopilotEditor from './CopilotEditor.vue';
 
+vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: key => key }) }));
+
 let view = null;
 
 // The component keeps its EditorView in a module local, so subclass it to
@@ -30,9 +32,9 @@ afterEach(() => {
   wrapper = null;
 });
 
-const mountEditor = () => {
+const mountEditor = (props = {}) => {
   wrapper = mount(CopilotEditor, {
-    props: { modelValue: 'make it shorter', autofocus: false },
+    props: { modelValue: 'make it shorter', autofocus: false, ...props },
     attachTo: document.body,
   });
 };
@@ -65,5 +67,27 @@ describe('CopilotEditor', () => {
     mountEditor();
     editorKeydown({ keyCode: 229 });
     expect(wrapper.emitted('send')).toBeUndefined();
+  });
+
+  it('shows agentNote separately from the generated draft when present', () => {
+    mountEditor({
+      generatedContent: 'Customer-facing draft',
+      agentNote: 'Check account billing first.',
+    });
+
+    const note = wrapper.find('[data-testid="copilot-agent-note"]');
+    expect(note.exists()).toBe(true);
+    expect(note.text()).toContain('Check account billing first.');
+    expect(wrapper.find('.copilot-suggestion').text()).not.toContain(
+      'Check account billing first.'
+    );
+  });
+
+  it('does not render the agent note banner when agentNote is empty', () => {
+    mountEditor({ generatedContent: 'Customer-facing draft' });
+
+    expect(wrapper.find('[data-testid="copilot-agent-note"]').exists()).toBe(
+      false
+    );
   });
 });

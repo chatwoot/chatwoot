@@ -619,7 +619,6 @@
         "CATEGORY_PLACEHOLDER": "Válassz kategóriát",
         "OPTIONAL": "(opcionális)",
         "CONFIRM": "Fordítás",
-        "SELECT_ALL": "Összes kijelölése ({count})",
         "SELECTED_COUNT": "{count} kijelölve",
         "CLEAR_SELECTION": "Kijelölés törlése",
         "TRANSLATE_BUTTON": "Fordítás",
@@ -638,6 +637,8 @@
         "TRANSLATE": "Fordítás",
         "MOVE_TO_CATEGORY": "Kategória",
         "DELETE": "Törlés",
+        "SELECT_ALL_MATCHING": "Select all {count} articles",
+        "ALL_IN_PROGRESS": "Working on {count} articles in the background. This may take a moment.",
         "STATUS_SUCCESS": "A bejegyzések sikeresen frissítve",
         "STATUS_ERROR": "Nem sikerült frissíteni a bejegyzéseket",
         "STATUS_SKIPPED": "1 cikk nem közzétett módosításokkal kimaradt — nyissa meg a közzétételhez vagy az elvetéshez. | {count} cikk nem közzétett módosításokkal kimaradt — nyissa meg őket a közzétételhez vagy az elvetéshez.",
@@ -840,6 +841,34 @@
         "DESCRIPTION": "Ehhez a cikkhez nem közzétett módosítások tartoznak. Alkalmazza őket az állapot módosítása előtt, vagy vesse el?",
         "APPLY": "Módosítások alkalmazása",
         "DISCARD": "Módosítások elvetése"
+      },
+      "VERSION_HISTORY": {
+        "TITLE": "Version history",
+        "EMPTY": "No versions yet. A copy is saved each time you publish.",
+        "LOAD_ERROR": "Couldn't load version history. Try again.",
+        "ALL_VERSIONS": "All versions",
+        "CURRENT": "Élő",
+        "PUBLISHED_BY": "Published by {name}",
+        "VERSION_META": "{name} · {title}",
+        "SAVED_BEFORE_HISTORY": "Saved before version history",
+        "RESTORE": "Restore this version",
+        "RESTORE_HINT": "Opens as a draft. Nothing goes live until you publish.",
+        "REPLACES_DRAFT": "Replaces your unpublished changes. Nothing goes live until you publish.",
+        "RESTORE_SUCCESS": "Version restored as a draft. Publish to make it live.",
+        "RESTORE_ERROR": "Couldn't restore this version. Try again.",
+        "RESTORE_IN_PROGRESS": "A version is still being restored. Add files again in a moment.",
+        "PAYWALL": {
+          "TITLE": "Unlock version history",
+          "AVAILABLE_ON": "Version history is available on Business and Enterprise plans.",
+          "UPGRADE_PROMPT": "Upgrade to see every published version of an article and restore an older one.",
+          "UPGRADE_NOW": "Upgrade now",
+          "CANCEL_ANYTIME": "Bármikor módosíthatja vagy lemondhatja csomagját."
+        },
+        "ENTERPRISE_PAYWALL": {
+          "AVAILABLE_ON": "Version history is available on paid self-hosted plans.",
+          "UPGRADE_PROMPT": "Upgrade your installation to see every published version of an article and restore an older one.",
+          "ASK_ADMIN": "Frissítésért forduljon a példány rendszergazdájához."
+        }
       },
       "DIFF_DIALOG": {
         "TITLE": "Nem közzétett módosítások",

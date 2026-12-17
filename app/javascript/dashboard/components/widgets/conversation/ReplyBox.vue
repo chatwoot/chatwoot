@@ -12,6 +12,7 @@ import { useTrack } from 'dashboard/composables';
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
 
 import ReplyToMessage from './ReplyToMessage.vue';
+import NextButton from 'dashboard/components-next/button/Button.vue';
 import AttachmentPreview from 'dashboard/components/widgets/AttachmentsPreview.vue';
 import ReplyTopPanel from 'dashboard/components/widgets/WootWriter/ReplyTopPanel.vue';
 import ReplyEmailHead from './ReplyEmailHead.vue';
@@ -80,6 +81,7 @@ export default {
     ReplyBoxBanner,
     EmojiIconPicker,
     MessageSignatureMissingAlert,
+    NextButton,
     ReplyBottomPanel,
     ReplyEmailHead,
     ReplyToMessage,
@@ -113,7 +115,23 @@ export default {
     const { proxy } = getCurrentInstance();
     useKeyboardEvents({
       Escape: {
-        action: () => proxy.hideEmojiPicker(),
+        action: e => {
+          if (proxy.showEmojiPicker) {
+            proxy.hideEmojiPicker();
+            return;
+          }
+          if (e?.defaultPrevented || !copilot.isGenerating.value) return;
+          if (
+            document.querySelector('.modal-mask, [role="dialog"], dialog[open]')
+          ) {
+            return;
+          }
+          if (copilot.generatedContent.value) {
+            copilot.cancelGeneration();
+          } else {
+            copilot.reset();
+          }
+        },
         allowOnFocusedInput: true,
       },
       Enter: {
@@ -934,6 +952,7 @@ export default {
 
         this.clearMessage();
         this.hideEmojiPicker();
+        this.copilot.dismissNoReplyReason();
       }
     },
     sendMessageAsMultipleMessages(message, copilotAcceptedMessage = null) {
@@ -1504,11 +1523,44 @@ export default {
           @play="recordingAudioState = 'playing'"
           @pause="recordingAudioState = 'paused'"
         />
+        <div
+          v-if="
+            copilot.noReplyReason.value !== null &&
+            !copilot.isActive.value &&
+            !showAudioRecorderEditor
+          "
+          class="mt-2 mb-1 flex items-start gap-2 rounded-lg bg-n-amber-3 ps-2.5 pe-1.5 py-2 text-xs leading-5 text-n-amber-11"
+          data-testid="copilot-no-reply-note"
+        >
+          <span class="flex h-5 shrink-0 items-center">
+            <span class="i-lucide-info size-3.5" />
+          </span>
+          <span dir="auto" class="flex-1 leading-5">
+            <span class="font-medium">
+              {{ $t('INTEGRATION_SETTINGS.OPEN_AI.AGENT_NOTE_LABEL') }}
+            </span>
+            {{
+              $t('INTEGRATION_SETTINGS.OPEN_AI.NO_REPLY_NEEDED', {
+                reason: copilot.noReplyReason.value,
+              }).trim()
+            }}
+          </span>
+          <NextButton
+            ghost
+            xs
+            amber
+            icon="i-lucide-x"
+            class="shrink-0 -my-0.5 text-n-amber-11"
+            :aria-label="$t('GENERAL.CLOSE')"
+            @click="copilot.dismissNoReplyReason()"
+          />
+        </div>
         <CopilotEditorSection
           v-if="copilot.isActive.value && !showAudioRecorderEditor"
           :show-copilot-editor="copilot.showEditor.value"
           :is-generating-content="copilot.isGenerating.value"
           :generated-content="copilot.generatedContent.value"
+          :agent-note="copilot.agentNote.value"
           :placeholder="$t('CONVERSATION.FOOTER.COPILOT_MSG_INPUT')"
           @focus="onFocus"
           @blur="onBlur"
@@ -1597,7 +1649,7 @@ export default {
         key="copilot-bottom-panel"
         :is-generating-content="copilot.isButtonDisabled.value"
         @submit="onSubmitCopilotReply"
-        @cancel="copilot.reset"
+        @cancel="() => copilot.reset()"
       />
       <ReplyBottomPanel
         v-else

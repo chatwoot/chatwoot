@@ -55,6 +55,17 @@ en:
         usage_html: '%{account_name} has used more than 80% of its AI response credits for the current billing period.'
         balance: '%{consumed} credits have been used, and %{remaining} credits remain.'
         action: 'View usage and add credits'
+    trial_ending:
+      subject: 'Your Chatwoot free trial ends on %{date}'
+      greeting: 'Hello there,'
+      ends_html: 'The free %{plan_name} trial for your Chatwoot account %{account_name} ends on %{date}.'
+      cancelled: "You cancelled this trial, so you won't be charged. Your account moves to the free %{free_plan_name} plan when it ends."
+      cancelled_action: 'Review your billing'
+      has_card_html: "Your %{plan_name} plan starts that day, and the first payment is charged to the card you added. If you don't want to continue, cancel before then and you won't be charged."
+      has_card_action: 'Review your plan or cancel'
+      no_card: "To keep %{plan_name}, add a card before then. You won't be charged until the trial ends. Without a card, your account moves to the free %{free_plan_name} plan and paid features switch off."
+      no_card_action: 'Add a card'
+      sign_off: '— The Chatwoot Team'
   inbox:
     reauthorization:
       success: 'Channel reauthorized successfully'
@@ -115,6 +126,8 @@ en:
       cannot_revoke_current: You cannot revoke the current session.
 
   errors:
+    agents:
+      shared_name_update: 'This agent belongs to multiple accounts. Their name can only be changed from their profile.'
     installation_config:
       invalid_dpa_signing_url: 'DPA Signing URL must be an HTTPS link to %{host}.'
       invalid_billing_help: 'Billing Help must be a JSON object of markdown by locale, e.g. {"en": "..."}.'
@@ -225,6 +238,9 @@ en:
     messages:
       search:
         time_range_limit_exceeded: 'Search is limited to the last %{days} days'
+      message_type:
+        unsupported: 'Invalid message_type "%{message_type}". Use one of: outgoing, incoming.'
+        incoming_api_inbox_only: 'message_type "incoming" is only allowed in API inboxes.'
     categories:
       locale:
         unique: should be unique in the category and portal
@@ -244,6 +260,7 @@ en:
         verification_failed: 'Could not verify Cloudflare RealtimeKit credentials right now. Please try again.'
     slack:
       invalid_channel_id: 'Invalid slack channel. Please try again'
+      invalid_oauth_state: 'The Slack connection attempt could not be verified. Click Connect to try again.'
     whatsapp:
       token_exchange_failed: 'Failed to exchange code for access token. Please try again.'
       invalid_token_permissions: 'The access token does not have the required permissions for WhatsApp.'
@@ -283,6 +300,8 @@ en:
       invalid_api_key: 'OpenAI API key is invalid or revoked. Please check your key in your OpenAI dashboard.'
     inboxes:
       bot_provider_conflict: 'Disconnect %{current_provider} before connecting %{requested_provider}'
+      portal:
+        password_protected: cannot be password protected
       imap:
         socket_error: Please check the network connection, IMAP address and try again.
         no_response_error: Please check the IMAP credentials and try again.
@@ -335,6 +354,8 @@ en:
       provider_action_unavailable: This billing action is not available for Shopify-billed accounts
       shopify_pricing_unavailable: Shopify App Pricing is not available right now
       shopify_verification_failed: Shopify billing could not be verified right now
+      trial:
+        not_eligible: A card can only be added here during a free trial
     topup:
       credits_required: Credits amount is required
       invalid_credits: Invalid credits amount
@@ -600,6 +621,8 @@ en:
     upgrade: 'Upgrade your plan to enable Captain AI'
     disabled: 'Captain AI is disabled for this account.'
     api_key_missing: 'Captain AI API key is not configured.'
+    reply_suggestion:
+      failed: 'Could not write a reply suggestion. Please try again.'
     copilot:
       using_tool: 'Using tool %{function_name}'
       approval_superseded: 'The agent sent a new message instead of approving this change.'
@@ -704,6 +727,12 @@ en:
       invalid_configuration: 'Invalid configuration'
       disabled: 'Installing tools from a manifest is not enabled'
   public_portal:
+    password:
+      title: This help center is password protected
+      description: Enter the password to continue.
+      placeholder: Password
+      submit: Continue
+      invalid: That password is incorrect. Try again.
     search:
       search_placeholder: Search for article by title or body...
       empty_placeholder: No results found.
@@ -829,6 +858,8 @@ en:
   agent_capacity_policy:
     inbox_already_assigned: 'Inbox has already been assigned to this policy'
   portals:
+    password_protected:
+      linked_to_inboxes: Remove this help center from its inboxes before password protecting it
     analytics:
       invalid_configuration: 'Invalid analytics configuration'
     articles:

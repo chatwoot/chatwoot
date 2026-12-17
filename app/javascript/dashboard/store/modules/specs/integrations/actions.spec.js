@@ -30,10 +30,12 @@ describe('#actions', () => {
   });
 
   describe('#connectSlack:', () => {
+    const authorization = { code: 'slack-code', state: 'oauth-state' };
+
     it('sends correct actions if API is success', async () => {
       let data = { hooks: [{ id: 'slack', enabled: false }] };
       axios.post.mockResolvedValue({ data: data });
-      await actions.connectSlack({ commit });
+      await actions.connectSlack({ commit }, authorization);
       expect(commit.mock.calls).toEqual([
         [types.SET_INTEGRATIONS_UI_FLAG, { isCreatingSlack: true }],
         [types.ADD_INTEGRATION, data],
@@ -42,7 +44,9 @@ describe('#actions', () => {
     });
     it('sends correct actions if API is error', async () => {
       axios.post.mockRejectedValue(errorMessage);
-      await expect(actions.connectSlack({ commit })).rejects.toThrow(Error);
+      await expect(
+        actions.connectSlack({ commit }, authorization)
+      ).rejects.toThrow(Error);
       expect(commit.mock.calls).toEqual([
         [types.SET_INTEGRATIONS_UI_FLAG, { isCreatingSlack: true }],
         [types.SET_INTEGRATIONS_UI_FLAG, { isCreatingSlack: false }],
