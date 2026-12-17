@@ -19,6 +19,9 @@ Rails.application.config.active_storage.variable_content_types -= %w[
   image/vnd.microsoft.icon
   image/vnd.adobe.photoshop
   image/tiff
+  image/avif
+  image/heic
+  image/heif
 ]
 
 require 'active_storage/vips'
