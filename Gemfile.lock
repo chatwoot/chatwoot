@@ -188,10 +188,10 @@ GEM
       activerecord (>= 5.a)
       database_cleaner-core (~> 2.0.0)
     database_cleaner-core (2.0.1)
-    datadog (2.47.0)
+    datadog (2.49.0)
       cgi
       datadog-ruby_core_source (~> 3.5, >= 3.5.6)
-      libdatadog (~> 46.1.0.1.1)
+      libdatadog (~> 48.0.0.1.1)
       libddwaf (~> 1.30.0.1.0)
       logger
       msgpack
@@ -312,10 +312,10 @@ GEM
     fcm (1.0.8)
       faraday (>= 1.0.0, < 3.0)
       googleauth (~> 1)
-    ffi (1.17.2)
-    ffi (1.17.2-arm64-darwin)
-    ffi (1.17.2-x86_64-darwin)
-    ffi (1.17.2-x86_64-linux-gnu)
+    ffi (1.17.4)
+    ffi (1.17.4-arm64-darwin)
+    ffi (1.17.4-x86_64-darwin)
+    ffi (1.17.4-x86_64-linux-gnu)
     ffi-compiler (1.0.1)
       ffi (>= 1.0.0)
       rake
@@ -497,9 +497,9 @@ GEM
       logger (~> 1.6)
     letter_opener (1.10.0)
       launchy (>= 2.2, < 4)
-    libdatadog (46.1.0.1.1)
-    libdatadog (46.1.0.1.1-arm64-darwin)
-    libdatadog (46.1.0.1.1-x86_64-linux)
+    libdatadog (48.0.0.1.1)
+    libdatadog (48.0.0.1.1-arm64-darwin)
+    libdatadog (48.0.0.1.1-x86_64-linux)
     libddwaf (1.30.0.1.0)
       ffi (~> 1.0)
     libddwaf (1.30.0.1.0-arm64-darwin)
@@ -1050,7 +1050,7 @@ DEPENDENCIES
   commonmarker
   csv-safe
   database_cleaner
-  datadog (~> 2.0)
+  datadog (~> 2.49)
   debug (~> 1.8)
   devise (>= 4.9.4)
   devise-secure_password (= 2.2.1)

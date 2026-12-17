@@ -244,6 +244,7 @@
       }
     },
     "SLACK": {
+      "CONNECTION_ERROR": "Could not connect Slack. Please try again.",
       "HEADER": "Slack",
       "DELETE": "Excluir",
       "DELETE_CONFIRMATION": {
@@ -363,7 +364,11 @@
         "GENERATING": "Gerando...",
         "CANCEL": "Cancelar"
       },
-      "GENERATE_ERROR": "Ocorreu um erro ao processar o conteúdo, por favor, tente novamente"
+      "GENERATE_ERROR": "Ocorreu um erro ao processar o conteúdo, por favor, tente novamente",
+      "NO_REPLY_NEEDED": "No reply needed. {reason}",
+      "AGENT_NOTE_LABEL": "Note for you:",
+      "REPLY_SUGGESTION_TIMEOUT": "The reply suggestion is taking too long. Please try again.",
+      "REPLY_SUGGESTION_DISCONNECTED": "The connection was lost while writing the reply suggestion. Please try again."
     },
     "DELETE": {
       "BUTTON_TEXT": "Excluir",
@@ -588,33 +593,37 @@
         "THIS_MONTH": "Este mês",
         "LAST_MONTH": "Último mês"
       },
+      "HINT_DETAILS_LABEL": "Como é calculado",
       "METRICS": {
         "HANDLED": {
           "LABEL": "Conversas atendidas",
-          "HINT": "Conversas em que o Captain respondeu ao cliente ou transferiu a conversa para o seu time."
+          "HINT": "Conversas em que o Captain respondeu ou que encaminhou ao seu time.",
+          "NOTE": "Cada conversa é contabilizada se o Captain respondeu ou a encaminhou ao seu time. Um encaminhamento por limite de uso só conta se o Captain tiver respondido antes. Se uma conversa for reaberta, ela conta novamente. Cada conversa é contabilizada no período em que começou."
         },
         "AUTO_RESOLUTION": {
           "LABEL": "Taxa de resolução automática",
-          "HINT": "A proporção de conversas atendidas que o Captain resolveu sem a ajuda do seu time. Quanto maior, mais conversas o Captain resolveu sozinho."
+          "HINT": "Proporção das conversas atendidas que o Captain resolveu por conta própria. Quanto maior, melhor.",
+          "NOTE": "Esta taxa é calculada dividindo o número de conversas que o Captain resolveu por conta própria pelo total de conversas que ele atendeu. Uma conversa só conta se o Captain tiver respondido, se ninguém a tiver encaminhado e se nenhum agente tiver respondido antes da resolução. Cada conversa é contabilizada no período em que começou."
         },
         "HANDOFF": {
           "LABEL": "Taxa de transferência para atendente",
-          "HINT": "A proporção de conversas atendidas que o Captain transferiu para o seu time. Quanto menor, menos conversas precisaram de um agente."
+          "HINT": "Proporção das conversas atendidas que o Captain encaminhou ao seu time. Quanto menor, melhor.",
+          "NOTE": "Esta taxa é calculada dividindo o número de conversas encaminhadas ao seu time pelo total de conversas que o Captain atendeu. Um encaminhamento por limite de uso só conta se o Captain tiver respondido antes. Cada conversa é contabilizada no período em que começou."
         },
         "HOURS_SAVED": {
           "LABEL": "Tempo economizado",
-          "HINT": "Uma estimativa de quanto tempo de resposta dos agentes o Captain economizou.",
-          "NOTE": "Com base em uma economia de dois minutos para cada resposta pública do Captain."
+          "HINT": "Estimativa do tempo de trabalho que o Captain poupou aos agentes. Quanto maior, melhor.",
+          "NOTE": "Cada resposta pública do Captain equivale a dois minutos economizados. Cada resposta é contabilizada no período em que o Captain a enviou."
         },
         "REOPEN": {
           "LABEL": "Taxa de reabertura",
-          "HINT": "A proporção de conversas resolvidas pelo Captain que os clientes retomaram posteriormente.",
-          "NOTE": "Quanto menor, mais conversas permaneceram resolvidas."
+          "HINT": "Proporção das conversas que o Captain resolveu por conta própria e que foram reabertas depois. Quanto menor, melhor.",
+          "NOTE": "Esta taxa é calculada dividindo o número de conversas que o Captain resolveu por conta própria e que foram reabertas depois pelo total de conversas que ele resolveu por conta própria. Cada conversa é contabilizada no período em que começou."
         },
         "DEPTH": {
           "LABEL": "Mensagens por conversa",
-          "HINT": "O número médio de respostas que o Captain enviou em cada conversa atendida.",
-          "NOTE": "Um número menor pode indicar respostas mais rápidas, mas perguntas complexas podem exigir mais respostas."
+          "HINT": "Número médio de respostas do Captain por conversa.",
+          "NOTE": "Esta média é calculada dividindo o número de respostas públicas do Captain pelo número de conversas em que ele respondeu. Cada resposta é contabilizada no período em que o Captain a enviou."
         }
       },
       "DRILLDOWN": {
@@ -656,7 +665,7 @@
           "STAYED_CLOSED": "Episódios resolvidos pelo Captain sem reabertura registrada em até sete dias. As resoluções recentes estão incluídas.",
           "HANDOFF_REASON": "Episódios transferidos pelo seguinte motivo: {reason}.",
           "COUNT": "Nenhum episódio | 1 episódio | {count} episódios",
-          "EPISODES_HINT": "Uma conversa pode aparecer mais de uma vez se o Captain a tiver atendido em episódios separados. Os episódios são agrupados pelo momento em que começaram.",
+          "EPISODES_HINT": "Uma conversa pode aparecer mais de uma vez se o Captain a atendeu em momentos diferentes. A lista agrupa os atendimentos pelo momento em que começaram.",
           "STARTED_AT": "Episódio iniciado em {time}",
           "RETRY": "Tentar novamente"
         },
@@ -679,14 +688,14 @@
           },
           "DURABLE": {
             "LABEL": "Resoluções do Captain que permaneceram encerradas",
-            "NOT_APPLICABLE_HINT": "Nenhuma resolução deste período completou sete dias de acompanhamento. A durabilidade está indisponível.",
-            "HINT": "A proporção de conversas resolvidas pelo Captain que permaneceram encerradas após sete dias.",
-            "NOTE": "Apenas resoluções com tempo suficiente para serem observadas por sete dias são incluídas."
+            "NOT_APPLICABLE_HINT": "Nenhuma conversa resolvida automaticamente pelo Captain neste período completou sete dias para ser reaberta.",
+            "HINT": "Proporção das conversas que o Captain resolveu por conta própria e que permaneceram fechadas por sete dias. Quanto maior, melhor.",
+            "NOTE": "Esta taxa considera apenas as conversas que o Captain resolveu por conta própria há pelo menos sete dias. O número de conversas que não foram reabertas em até sete dias é dividido pelo total dessas conversas. Cada conversa é contabilizada no período em que começou."
           },
           "MEDIAN_RESOLUTION": {
             "LABEL": "Tempo mediano de resolução",
-            "HINT": "O tempo típico desde o momento em que uma conversa chegou ao Captain até ser resolvida.",
-            "NOTE": "Menor valor significa que, geralmente, os clientes foram resolvidos mais rapidamente."
+            "HINT": "Tempo mediano para resolver uma conversa atendida pelo Captain. Quanto menor, melhor.",
+            "NOTE": "Este é o tempo mediano entre o momento em que uma conversa chegou ao Captain e sua resolução. Inclui conversas que sua equipe resolveu após uma transferência de atendimento. Não inclui conversas que ainda estão abertas."
           },
           "DEPTH": {
             "LABEL": "Mensagens por conversa"
@@ -720,8 +729,8 @@
         "RESOLUTION_TREND": {
           "TITLE": "Tendência de resolução",
           "COMPARISON_LABEL": "Comparação por dia da semana",
-          "COMPARISON_HINT": "Compare as taxas de resolução nos mesmos dias da semana, como segunda-feira com segunda-feira.",
-          "COMPARISON_NOTE": "O dia de hoje é comparado até o mesmo horário.",
+          "COMPARISON_HINT": "O gráfico compara cada dia com o mesmo dia da semana do período anterior.",
+          "COMPARISON_NOTE": "Na comparação de hoje, o gráfico considera apenas os dados até o horário atual.",
           "CONVERSATION_COUNT": "Quantidade de conversas",
           "RESOLUTION_RATE": "Taxa de resolução",
           "CURRENT_PERIOD": "Período atual",
@@ -734,9 +743,10 @@
         "CSAT": {
           "TITLE": "CSAT do Captain",
           "AUTONOMOUS": "Conversas resolvidas pelo Captain",
-          "AUTONOMOUS_HINT": "A avaliação média dos clientes nas conversas que o Captain resolveu sem a ajuda do seu time.",
+          "AUTONOMOUS_HINT": "Avaliação média das conversas que o Captain resolveu por conta própria. Quanto maior, melhor.",
           "ASSISTED": "Conversas assistidas pelo Captain",
-          "ASSISTED_HINT": "A avaliação média dos clientes quando o Captain ajudou antes de sua equipe resolver a conversa.",
+          "ASSISTED_HINT": "Avaliação média das conversas em que o Captain ajudou antes de seu time resolvê-las. Quanto maior, melhor.",
+          "HINT_NOTE": "Esta pontuação é a média das avaliações de satisfação dos clientes para essas conversas. A comparação usa avaliações do mesmo período. Só entram conversas sem participação de um assistente do Captain.",
           "VS_HUMANS": "{value} vs humanos"
         },
         "USAGE": {
@@ -1135,7 +1145,8 @@
           "ALLOW_CONVERSATION_FAQS": "Gerar perguntas frequentes a partir de conversas resolvidas",
           "ALLOW_MEMORIES": "Capture os principais detalhes como memórias de interações do cliente.",
           "ALLOW_CITATIONS": "Incluir fonte de citações nas respostas",
-          "ALLOW_CONTACT_ATTRIBUTES": "Permitir acesso às informações do contato"
+          "ALLOW_CONTACT_ATTRIBUTES": "Permitir acesso às informações do contato",
+          "ALLOW_DOCUMENT_AUTO_SYNC": "Atualizar automaticamente as páginas da web para manter as FAQs sempre atualizadas"
         },
         "AUDIENCE": {
           "EVERYONE": {
@@ -1565,10 +1576,10 @@
         "DESCRIPTION": "Conjuntos instalados pelo catálogo de ferramentas. Suas ferramentas são somente leitura, mas você pode ativar ou desativar cada uma.",
         "EMPTY": "Este assistente ainda não tem nenhum conjunto de ferramentas instalado.",
         "REMOVE": {
-          "BUTTON": "Excluir",
+          "BUTTON": "Remover",
           "TITLE": "Remover {name}?",
           "DESCRIPTION": "Isso remove todas as ferramentas do conjunto deste assistente. Os cenários que as usam deixarão de chamá-las. Você pode reinstalar o conjunto pelo catálogo de ferramentas.",
-          "CONFIRM": "Excluir",
+          "CONFIRM": "Remover",
           "SUCCESS": "{name} removido.",
           "ERROR": "Não foi possível remover o conjunto de ferramentas."
         }
@@ -1790,7 +1801,7 @@
           "MEDIUM": "Esta ferramenta pode retornar dados do cliente. Considere exigir a verificação de e-mail.",
           "HIGH": "Esta ferramenta parece ler ou alterar dados do cliente. Exija a verificação de e-mail para que apenas um cliente verificado possa usá-la.",
           "TITLE": "Salvar sem verificação de e-mail?",
-          "GO_BACK": "Voltar atrás",
+          "GO_BACK": "Voltar",
           "SAVE_ANYWAY": "Salvar mesmo assim",
           "EMAIL_PARAM": "Este e-mail não foi verificado. Um cliente pode informar o e-mail de outra pessoa.",
           "USE_VERIFIED_EMAIL": "Usar e-mail verificado"
@@ -1861,7 +1872,7 @@
       "DELETE": {
         "TITLE": "Remover {name}?",
         "DESCRIPTION": "O Captain deixará de usar as ferramentas deste servidor. Você pode reconectá-lo depois.",
-        "CONFIRM": "Excluir",
+        "CONFIRM": "Remover",
         "SUCCESS": "Servidor removido.",
         "ERROR": "Não foi possível remover o servidor."
       },
@@ -1916,7 +1927,7 @@
           "MODEL": "Captain",
           "VERIFIED_EMAIL": "e-mail verificado"
         },
-        "BACK": "Anterior",
+        "BACK": "Voltar",
         "CONTINUE": "Continuar",
         "SAVE": "Salvar",
         "SAVED": "Ferramentas salvas.",
@@ -1925,7 +1936,7 @@
         "TOOLS_ERROR": "Não foi possível carregar as ferramentas do servidor.",
         "FIXED_VALUE_MISSING": "Insira um valor fixo para {param} em {tool}.",
         "REVIEW_CHANGE": "Revisar alteração",
-        "APPROVED_VERSION": "Aceito",
+        "APPROVED_VERSION": "Aprovado",
         "LIVE_VERSION": "Versão atual no servidor",
         "APPROVED_PARAMETERS": "Parâmetros aprovados",
         "LIVE_PARAMETERS": "Parâmetros atuais no servidor",

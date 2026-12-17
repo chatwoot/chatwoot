@@ -44,6 +44,25 @@ RSpec.describe Category do
       expect(category.errors[:parent_category_id]).to include('is invalid')
       expect(category.errors[:associated_category_id]).to include('is invalid')
     end
+
+    it 'rejects parent and associated categories that do not exist' do
+      missing_id = described_class.maximum(:id).to_i + 1
+      category = build(:category, slug: 'child', locale: 'en', portal: portal,
+                                  parent_category_id: missing_id, associated_category_id: missing_id)
+
+      expect(category).not_to be_valid
+      expect(category.errors[:parent_category_id]).to include('is invalid')
+      expect(category.errors[:associated_category_id]).to include('is invalid')
+    end
+
+    it 'keeps a category editable after its parent and associated categories are deleted' do
+      parent = create(:category, slug: 'parent', locale: 'en', portal: portal)
+      category = create(:category, slug: 'child', locale: 'en', portal: portal,
+                                   parent_category_id: parent.id, associated_category_id: parent.id)
+      parent.delete
+
+      expect(category.reload.update(name: 'Invoices')).to be true
+    end
   end
 
   describe 'search' do

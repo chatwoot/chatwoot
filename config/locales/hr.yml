@@ -17,6 +17,12 @@
 #To learn more, please read the Rails Internationalization guide
 #available at https://guides.rubyonrails.org/i18n.html.
 hr:
+  mailers:
+    data_export:
+      subject: "Your %{type} export is ready"
+      types:
+        contacts: kontakt
+        conversations: razgovor
   instagram:
     no_accounts: 'Nije podijeljen nijedan Instagram račun. Ponovno se povežite i odaberite profesionalni Instagram račun.'
     connection_expired: 'Ova Instagram veza je istekla. Počnite ponovno.'
@@ -93,8 +99,11 @@ hr:
     sessions:
       cannot_revoke_current: Nije moguće opozvati trenutačnu sesiju.
   errors:
+    agents:
+      shared_name_update: 'This agent belongs to multiple accounts. Their name can only be changed from their profile.'
     installation_config:
       invalid_dpa_signing_url: 'DPA Signing URL must be an HTTPS link to %{host}.'
+      invalid_billing_help: 'Billing Help must be a JSON object of markdown by locale, e.g. {"en": "..."}.'
     bandwidth:
       token_request_failed: "Nije moguće pristupiti Bandwidth autentifikaciji. Pokušajte ponovno kasnije."
       invalid_configuration: 'Unesite valjani ID Bandwidth računa, ID aplikacije, ID klijenta i tajni ključ klijenta.'
@@ -144,6 +153,7 @@ hr:
       not_found: Assignment policy not found
     attachments:
       invalid: Invalid attachment
+      too_many: 'cannot be more than %{limit}'
     upload:
       missing_input: 'No file or URL provided'
       invalid_url: 'Invalid URL provided'
@@ -175,6 +185,9 @@ hr:
         invalid: Invalid data type
       csv:
         blank_format_marker: 'Zapis %{row_number} ima praznu vrijednost u stupcu %{column}. U svakom retku zadržite %{version} u tom stupcu. Nove kontakte uvezite zasebnom CSV datotekom bez tog stupca.'
+    contact_identity:
+      signing_key:
+        limit_reached: 'An inbox can have at most %{limit} signing keys'
     contacts:
       import:
         failed: File is blank
@@ -199,6 +212,9 @@ hr:
     messages:
       search:
         time_range_limit_exceeded: 'Search is limited to the last %{days} days'
+      message_type:
+        unsupported: 'Invalid message_type "%{message_type}". Use one of: outgoing, incoming.'
+        incoming_api_inbox_only: 'message_type "incoming" is only allowed in API inboxes.'
     categories:
       locale:
         unique: should be unique in the category and portal
@@ -218,6 +234,7 @@ hr:
         verification_failed: 'Trenutačno nije moguće provjeriti pristupne podatke za Cloudflare RealtimeKit. Pokušajte ponovno.'
     slack:
       invalid_channel_id: 'Invalid slack channel. Please try again'
+      invalid_oauth_state: 'The Slack connection attempt could not be verified. Click Connect to try again.'
     whatsapp:
       token_exchange_failed: 'Failed to exchange code for access token. Please try again.'
       invalid_token_permissions: 'The access token does not have the required permissions for WhatsApp.'
@@ -574,6 +591,8 @@ hr:
     upgrade: 'Nadogradite svoj plan da biste omogućili Captain AI'
     disabled: 'Captain AI je onemogućen za ovaj račun.'
     api_key_missing: 'Captain AI API ključ nije konfiguriran.'
+    reply_suggestion:
+      failed: 'Could not write a reply suggestion. Please try again.'
     copilot:
       using_tool: 'Koristi alat %{function_name}'
       approval_superseded: 'Agent je poslao novu poruku umjesto odobravanja ove promjene.'
