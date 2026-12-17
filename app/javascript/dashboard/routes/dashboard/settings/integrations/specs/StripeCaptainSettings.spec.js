@@ -82,11 +82,42 @@ describe('StripeCaptainSettings', () => {
     await flushPromises();
 
     expect(CaptainStripeSettingsAPI.update).toHaveBeenCalledWith({
-      enabled: true,
       disabled_tools: ['stripe_invoice_list'],
-      refund_limits: null,
     });
     expect(switches[3].attributes('aria-checked')).toBe('false');
+  });
+
+  it('sends only disabled_tools when toggling a billing tool so stale refund limits are never re-submitted', async () => {
+    await mountComponent({
+      enabled: true,
+      disabled_tools: [],
+      refund_limits: {
+        max_amounts: { usd: 5000 },
+        max_payment_age_days: 30,
+        max_refunds: 2,
+        refund_period_days: 30,
+      },
+    });
+
+    const switches = wrapper.findAll('[role="switch"]');
+    expect(switches[5].attributes('aria-checked')).toBe('true');
+
+    // Simulate another admin having disabled refunds before this toggle
+    CaptainStripeSettingsAPI.update.mockResolvedValueOnce({
+      data: {
+        enabled: true,
+        disabled_tools: ['stripe_invoice_list'],
+        refund_limits: null,
+      },
+    });
+
+    await switches[3].trigger('click');
+    await flushPromises();
+
+    expect(CaptainStripeSettingsAPI.update).toHaveBeenCalledWith({
+      disabled_tools: ['stripe_invoice_list'],
+    });
+    expect(switches[5].attributes('aria-checked')).toBe('false');
   });
 
   it('re-enables a disabled tool and rolls back on error', async () => {
@@ -119,9 +150,7 @@ describe('StripeCaptainSettings', () => {
     await flushPromises();
 
     expect(CaptainStripeSettingsAPI.update).toHaveBeenLastCalledWith({
-      enabled: true,
       disabled_tools: [],
-      refund_limits: null,
     });
     expect(switches[3].attributes('aria-checked')).toBe('true');
   });
