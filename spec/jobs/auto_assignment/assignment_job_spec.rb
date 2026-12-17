@@ -64,25 +64,38 @@ RSpec.describe AutoAssignment::AssignmentJob, type: :job do
           .and_return(instance_double(AutoAssignment::AssignmentService, perform_bulk_assignment: 0, locked_conversation_ids: locked_ids))
       end
 
-      it 'releases its in-flight marker and retries the inbox shortly' do
+      after { Redis::Alfred.delete(key) }
+
+      it 'retries the inbox and keeps its in-flight marker for the retry' do
         Redis::Alfred.set(key, 'own-token', ex: 300)
 
         expect { described_class.perform_now(inbox_id: inbox.id, token: 'own-token') }
           .to have_enqueued_job(described_class).with(inbox_id: inbox.id, token: 'own-token')
-        expect(Redis::Alfred.get(key)).to be_nil
+        expect(Redis::Alfred.get(key)).to eq('own-token')
       end
 
-      it 'gives up after three runs' do
-        perform_enqueued_jobs { described_class.perform_later(inbox_id: inbox.id) }
+      it 'coalesces a trigger that arrives while the retry waits' do
+        Redis::Alfred.set(key, 'own-token', ex: 300)
+        described_class.perform_now(inbox_id: inbox.id, token: 'own-token')
+
+        expect(described_class.enqueue_for_inbox(inbox.id)).to be(false)
+      end
+
+      it 'gives up after three runs and releases the in-flight marker' do
+        perform_enqueued_jobs { described_class.enqueue_for_inbox(inbox.id) }
 
         expect(AutoAssignment::AssignmentService).to have_received(:new).exactly(3).times
+        expect(Redis::Alfred.get(key)).to be_nil
       end
 
       context 'when no row was locked' do
         let(:locked_ids) { [] }
 
-        it 'does not retry' do
-          expect { described_class.perform_now(inbox_id: inbox.id) }.not_to have_enqueued_job(described_class)
+        it 'does not retry and releases its in-flight marker' do
+          Redis::Alfred.set(key, 'own-token', ex: 300)
+
+          expect { described_class.perform_now(inbox_id: inbox.id, token: 'own-token') }.not_to have_enqueued_job(described_class)
+          expect(Redis::Alfred.get(key)).to be_nil
         end
       end
     end
