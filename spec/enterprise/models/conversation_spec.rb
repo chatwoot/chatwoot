@@ -281,6 +281,31 @@ RSpec.describe Conversation, type: :model do
     end
   end
 
+  describe 'activity messages for changes made by a Captain assistant' do
+    let(:account) { create(:account) }
+    let(:assistant) { create(:captain_assistant, account: account) }
+    let(:conversation) { create(:conversation, account: account) }
+    let(:label) { create(:label, account: account) }
+
+    after { Current.reset }
+
+    it 'names the assistant when it adds a label' do
+      Current.executed_by = assistant
+
+      expect { conversation.add_labels([label.title]) }
+        .to have_enqueued_job(Conversations::ActivityMessageJob)
+        .with(conversation, hash_including(content: "#{assistant.name} added #{label.title}"))
+    end
+
+    it 'keeps the automation name for an automation rule' do
+      Current.executed_by = create(:automation_rule, account: account)
+
+      expect { conversation.add_labels([label.title]) }
+        .to have_enqueued_job(Conversations::ActivityMessageJob)
+        .with(conversation, hash_including(content: "Automation System added #{label.title}"))
+    end
+  end
+
   describe 'activity messages for changes made through Copilot' do
     let(:account) { create(:account) }
     let(:agent) { create(:user, account: account, role: :administrator) }
