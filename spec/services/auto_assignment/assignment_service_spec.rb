@@ -119,6 +119,46 @@ RSpec.describe AutoAssignment::AssignmentService do
         expect(agent_bot_conversation.assignee).to be_nil
       end
 
+      context 'when the locked claim finds no row' do
+        before { conversation.update!(assignee_id: nil) }
+
+        it 'records a conversation that is still open and unassigned as a locked skip' do
+          allow(service).to receive(:lock_unassigned_row).and_return(nil)
+
+          assigned_count = service.perform_bulk_assignment(limit: 1)
+
+          expect(assigned_count).to eq(0)
+          expect(service.locked_conversation_ids).to eq([conversation.id])
+          expect(conversation.reload.assignee).to be_nil
+        end
+
+        it 'does not record a conversation that was assigned meanwhile as a locked skip' do
+          allow(service).to receive(:lock_unassigned_row) do |claimed|
+            Conversation.find(claimed.id).update!(assignee: agent2)
+            nil
+          end
+
+          assigned_count = service.perform_bulk_assignment(limit: 1)
+
+          expect(assigned_count).to eq(0)
+          expect(service.locked_conversation_ids).to be_empty
+          expect(service.skipped).to eq(not_assignable: [conversation.id])
+        end
+      end
+
+      it 'records the conversations no agent could take' do
+        conversation.update!(assignee_id: nil)
+        allow(rate_limiter).to receive(:within_limit?).and_return(false)
+
+        expect(service.perform_bulk_assignment(limit: 1)).to eq(0)
+        expect(service.skipped).to eq(no_eligible_agent: [conversation.id])
+      end
+
+      it 'records that there was nothing to assign' do
+        expect(service.perform_bulk_assignment(limit: 1)).to eq(0)
+        expect(service.skipped).to eq(no_candidate_conversations: [])
+      end
+
       it 'dispatches assignee changed event' do
         conversation # ensure it exists
         conversation.update!(assignee_id: nil)

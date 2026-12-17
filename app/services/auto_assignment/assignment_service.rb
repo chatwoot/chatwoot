@@ -1,13 +1,17 @@
 class AutoAssignment::AssignmentService
   pattr_initialize [:inbox!]
 
+  # Why the last run left conversations unassigned: reason => conversation ids (empty for a run-level reason)
+  attr_reader :skipped
+
   def perform_bulk_assignment(limit: 100)
-    return 0 unless inbox.auto_assignment_v2_enabled?
-    return 0 unless inbox.enable_auto_assignment?
+    @skipped = {}
+    return skip_run(:assignment_disabled) unless inbox.auto_assignment_v2_enabled?
+    return skip_run(:assignment_disabled) unless inbox.enable_auto_assignment?
 
     conversations = unassigned_conversations(limit).to_a
-    return 0 if conversations.empty?
-    return 0 if inbox.available_agents.empty?
+    return skip_run(:no_candidate_conversations) if conversations.empty?
+    return skip_run(:no_available_agents) if inbox.available_agents.empty?
 
     assigned_count = 0
     conversations.each do |conversation|
@@ -16,15 +20,30 @@ class AutoAssignment::AssignmentService
     assigned_count
   end
 
+  # Conversations whose row another transaction held during the claim; worth another run shortly
+  def locked_conversation_ids
+    skipped.fetch(:row_locked, [])
+  end
+
   private
 
   def perform_for_conversation(conversation)
-    return false unless assignable?(conversation)
+    return skip_conversation(conversation, :not_assignable) unless assignable?(conversation)
 
     agent = find_available_agent(conversation)
-    return false unless agent
+    return skip_conversation(conversation, :no_eligible_agent) unless agent
 
     assign_conversation(conversation, agent)
+  end
+
+  def skip_run(reason)
+    @skipped[reason] = []
+    0
+  end
+
+  def skip_conversation(conversation, reason)
+    (@skipped[reason] ||= []) << conversation.id
+    false
   end
 
   def assignable?(conversation)
@@ -110,17 +129,28 @@ class AutoAssignment::AssignmentService
     Current.executed_by = inbox.assignment_policy || inbox
 
     Conversation.transaction do
-      locked = inbox.conversations
-                    .where(id: conversation.id).unassigned
-                    .lock('FOR UPDATE SKIP LOCKED')
-                    .first
-      next false unless locked
+      locked = lock_unassigned_row(conversation)
+      next skip_failed_claim(conversation) unless locked
 
       locked.update!(assignee: agent)
       true
     end
   ensure
     Current.executed_by = nil
+  end
+
+  def lock_unassigned_row(conversation)
+    inbox.conversations
+         .where(id: conversation.id).unassigned
+         .lock('FOR UPDATE SKIP LOCKED')
+         .first
+  end
+
+  # SKIP LOCKED returns nothing both for a row another transaction holds and for one that is no
+  # longer claimable; an unlocked read tells them apart so only the held row is retried.
+  def skip_failed_claim(conversation)
+    still_claimable = inbox.conversations.unassigned.open.exists?(id: conversation.id)
+    skip_conversation(conversation, still_claimable ? :row_locked : :not_assignable)
   end
 
   def dispatch_assignment_event(conversation, agent)

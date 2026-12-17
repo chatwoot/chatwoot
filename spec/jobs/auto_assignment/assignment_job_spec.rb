@@ -13,7 +13,7 @@ RSpec.describe AutoAssignment::AssignmentJob, type: :job do
     context 'when inbox exists' do
       context 'when auto assignment is enabled' do
         it 'calls the assignment service' do
-          service = instance_double(AutoAssignment::AssignmentService)
+          service = instance_double(AutoAssignment::AssignmentService, locked_conversation_ids: [])
           allow(AutoAssignment::AssignmentService).to receive(:new).with(inbox: inbox).and_return(service)
           expect(service).to receive(:perform_bulk_assignment).with(limit: 100).and_return(5)
 
@@ -21,7 +21,7 @@ RSpec.describe AutoAssignment::AssignmentJob, type: :job do
         end
 
         it 'logs the assignment count' do
-          service = instance_double(AutoAssignment::AssignmentService)
+          service = instance_double(AutoAssignment::AssignmentService, locked_conversation_ids: [])
           allow(AutoAssignment::AssignmentService).to receive(:new).and_return(service)
           allow(service).to receive(:perform_bulk_assignment).and_return(3)
           allow(Rails.logger).to receive(:info)
@@ -34,7 +34,7 @@ RSpec.describe AutoAssignment::AssignmentJob, type: :job do
         it 'uses custom bulk limit from environment' do
           allow(ENV).to receive(:fetch).with('AUTO_ASSIGNMENT_BULK_LIMIT', 100).and_return('50')
 
-          service = instance_double(AutoAssignment::AssignmentService)
+          service = instance_double(AutoAssignment::AssignmentService, locked_conversation_ids: [])
           allow(AutoAssignment::AssignmentService).to receive(:new).with(inbox: inbox).and_return(service)
           expect(service).to receive(:perform_bulk_assignment).with(limit: 50).and_return(2)
 
@@ -46,12 +46,77 @@ RSpec.describe AutoAssignment::AssignmentJob, type: :job do
         before { inbox.update!(enable_auto_assignment: false) }
 
         it 'calls the service which handles the disabled state' do
-          service = instance_double(AutoAssignment::AssignmentService)
+          service = instance_double(AutoAssignment::AssignmentService, skipped: { assignment_disabled: [] }, locked_conversation_ids: [])
           allow(AutoAssignment::AssignmentService).to receive(:new).with(inbox: inbox).and_return(service)
           expect(service).to receive(:perform_bulk_assignment).with(limit: 100).and_return(0)
 
           described_class.new.perform(inbox_id: inbox.id)
         end
+      end
+    end
+
+    context 'when nothing was assigned' do
+      let(:key) { format(Redis::Alfred::AUTO_ASSIGNMENT_IN_FLIGHT_KEY, inbox_id: inbox.id) }
+
+      def stub_service(skipped)
+        service = instance_double(AutoAssignment::AssignmentService, perform_bulk_assignment: 0, skipped: skipped,
+                                                                     locked_conversation_ids: skipped.fetch(:row_locked, []))
+        allow(AutoAssignment::AssignmentService).to receive(:new).and_return(service)
+      end
+
+      after { Redis::Alfred.delete(key) }
+
+      it 'logs the run-level reason' do
+        stub_service({ no_available_agents: [] })
+        allow(Rails.logger).to receive(:info)
+
+        described_class.new.perform(inbox_id: inbox.id)
+
+        expect(Rails.logger).to have_received(:info).with("Assigned 0 conversations for inbox #{inbox.id} (no_available_agents)")
+      end
+
+      it 'logs the conversations skipped for a locked row' do
+        stub_service({ row_locked: [42, 43], no_eligible_agent: [44] })
+        allow(Rails.logger).to receive(:info)
+
+        described_class.new.perform(inbox_id: inbox.id)
+
+        expect(Rails.logger).to have_received(:info)
+          .with("Assigned 0 conversations for inbox #{inbox.id} (row_locked: 42, 43; no_eligible_agent: 44)")
+      end
+
+      it 're-enqueues the inbox after releasing its own in-flight marker when a row was locked' do
+        stub_service({ row_locked: [42] })
+        Redis::Alfred.set(key, 'own-token', ex: 300)
+
+        freeze_time do
+          expect { described_class.new.perform(inbox_id: inbox.id, token: 'own-token') }
+            .to have_enqueued_job(described_class)
+            .with(inbox_id: inbox.id, token: kind_of(String), attempt: 1)
+            .at(5.seconds.from_now)
+        end
+        expect(Redis::Alfred.get(key)).to be_present
+        expect(Redis::Alfred.get(key)).not_to eq('own-token')
+      end
+
+      it 'carries the attempt forward on a retry' do
+        stub_service({ row_locked: [42] })
+
+        expect { described_class.new.perform(inbox_id: inbox.id, attempt: 2) }
+          .to have_enqueued_job(described_class).with(inbox_id: inbox.id, token: kind_of(String), attempt: 3)
+      end
+
+      it 'stops re-enqueueing at the attempt cap' do
+        stub_service({ row_locked: [42] })
+
+        expect { described_class.new.perform(inbox_id: inbox.id, attempt: described_class::LOCKED_ROW_MAX_RETRIES) }
+          .not_to have_enqueued_job(described_class)
+      end
+
+      it 'does not re-enqueue when no row was locked' do
+        stub_service({ no_eligible_agent: [44] })
+
+        expect { described_class.new.perform(inbox_id: inbox.id) }.not_to have_enqueued_job(described_class)
       end
     end
 
@@ -83,18 +148,26 @@ RSpec.describe AutoAssignment::AssignmentJob, type: :job do
     after { Redis::Alfred.delete(format(Redis::Alfred::AUTO_ASSIGNMENT_IN_FLIGHT_KEY, inbox_id: inbox.id)) }
 
     it 'enqueues one run per inbox and coalesces concurrent triggers' do
-      allow(described_class).to receive(:perform_later).and_return(true)
+      expect do
+        expect(described_class.enqueue_for_inbox(inbox.id)).to be(true)
+        expect(described_class.enqueue_for_inbox(inbox.id)).to be(false)
+      end.to have_enqueued_job(described_class).with(inbox_id: inbox.id, token: kind_of(String)).exactly(:once)
+    end
 
-      expect(described_class.enqueue_for_inbox(inbox.id)).to be(true)
+    it 'schedules the run after the given wait and keeps the gate' do
+      freeze_time do
+        expect { described_class.enqueue_for_inbox(inbox.id, wait: 5.seconds, attempt: 1) }
+          .to have_enqueued_job(described_class).with(inbox_id: inbox.id, token: kind_of(String), attempt: 1).at(5.seconds.from_now)
+      end
       expect(described_class.enqueue_for_inbox(inbox.id)).to be(false)
-      expect(described_class).to have_received(:perform_later).once
     end
 
     it 'does not release a newer run marker when its own token is stale' do
       key = format(Redis::Alfred::AUTO_ASSIGNMENT_IN_FLIGHT_KEY, inbox_id: inbox.id)
       Redis::Alfred.set(key, 'newer-token', ex: 300)
       allow(AutoAssignment::AssignmentService).to receive(:new)
-        .and_return(instance_double(AutoAssignment::AssignmentService, perform_bulk_assignment: 0))
+        .and_return(instance_double(AutoAssignment::AssignmentService, perform_bulk_assignment: 0, skipped: { no_candidate_conversations: [] },
+                                                                       locked_conversation_ids: []))
 
       described_class.new.perform(inbox_id: inbox.id, token: 'stale-token')
 
