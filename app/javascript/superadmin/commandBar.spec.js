@@ -159,4 +159,21 @@ describe('command bar', () => {
     );
     expect(bar.open).toBe(false);
   });
+
+  it('ignores AltGr+K on Windows, which types a character', () => {
+    vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32');
+    const altGrK = new KeyboardEvent('keydown', {
+      key: 'k',
+      ctrlKey: true,
+      altKey: true,
+      modifierAltGraph: true,
+      cancelable: true,
+    });
+
+    document.dispatchEvent(altGrK);
+
+    expect(bar.open).toBe(false);
+    expect(altGrK.defaultPrevented).toBe(false);
+    vi.restoreAllMocks();
+  });
 });
