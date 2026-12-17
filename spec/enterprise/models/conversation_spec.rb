@@ -297,6 +297,14 @@ RSpec.describe Conversation, type: :model do
         .with(conversation, hash_including(content: "#{assistant.name} added #{label.title}"))
     end
 
+    it 'names the assistant when it sets the priority' do
+      Current.executed_by = assistant
+
+      expect { conversation.update!(priority: :high) }
+        .to have_enqueued_job(Conversations::ActivityMessageJob)
+        .with(conversation, hash_including(content: "#{assistant.name} set the priority to high"))
+    end
+
     it 'keeps the automation name for an automation rule' do
       Current.executed_by = create(:automation_rule, account: account)
 
