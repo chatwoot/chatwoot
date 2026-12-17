@@ -109,7 +109,7 @@ onMounted(async () => {
     @click.self="emit('close')"
   >
     <div
-      class="flex flex-col w-full max-w-md gap-5 p-5 bg-n-solid-1 rounded-3xl text-n-slate-12"
+      class="flex flex-col w-full max-w-md max-h-full gap-5 p-5 overflow-y-auto bg-n-solid-1 rounded-3xl text-n-slate-12"
     >
       <div class="flex items-center justify-between">
         <h3 class="text-xl tracking-tight font-640">
