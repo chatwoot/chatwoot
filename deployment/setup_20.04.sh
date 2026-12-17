@@ -2,7 +2,7 @@
 
 # Description: Install and manage a Chatwoot installation.
 # OS: Ubuntu 20.04 LTS, 22.04 LTS, 24.04 LTS
-# Script Version: 3.5.2
+# Script Version: 3.5.4
 # Run this script as root
 
 set -eu -o errexit -o pipefail -o noclobber -o nounset
@@ -19,7 +19,7 @@ fi
 # option --output/-o requires 1 argument
 LONGOPTS=console,debug,help,install,Install:,logs:,restart,ssl,upgrade,Upgrade:,webserver,version,web-only,worker-only,convert:
 OPTIONS=cdhiI:l:rsuU:wvWK
-CWCTL_VERSION="3.5.2"
+CWCTL_VERSION="3.5.4"
 pg_pass=$(head /dev/urandom | tr -dc A-Za-z0-9 | head -c 15 ; echo '')
 CHATWOOT_HUB_URL="https://hub.2.chatwoot.com/events"
 
@@ -258,7 +258,7 @@ PY
 
 function install_libvips() (
   local vips_version=8.18.7 build_dir archive
-  local loader_config=/etc/ld.so.conf.d/00-chatwoot-libvips.conf minimum_version=
+  local loader_config=/etc/ld.so.conf.d/00-chatwoot-libvips.conf minimum_version=8.18.3
   # APT maintains distro packages. Apply the pin to the source build that cwctl activates.
   if [[ -f "$loader_config" ]]; then
     minimum_version="$vips_version"
@@ -274,7 +274,7 @@ function install_libvips() (
     return
   fi
 
-  # Ubuntu 20.04 and 22.04 package libvips versions below Rails' 8.13 minimum.
+  # Ubuntu packages older libvips releases. Build the pinned version from source.
   build_dir=$(mktemp -d)
   trap 'rm -rf -- "$build_dir"' EXIT
   archive="$build_dir/vips-$vips_version.tar.xz"
@@ -364,6 +364,7 @@ function install_webserver() {
 function create_cw_user() {
   if ! id -u "chatwoot"; then
     adduser --disabled-password --gecos "" chatwoot
+    chmod 750 /home/chatwoot
   fi
 }
 
@@ -398,8 +399,9 @@ function save_pgpass() {
   mkdir -p /opt/chatwoot/config
   file="/opt/chatwoot/config/.pg_pass"
   if ! test -f "$file"; then
-    echo $pg_pass > /opt/chatwoot/config/.pg_pass
+    (umask 077 && echo $pg_pass > /opt/chatwoot/config/.pg_pass)
   fi
+  chmod 600 "$file"
 }
 
 ##############################################################################
@@ -480,7 +482,7 @@ function setup_chatwoot() {
   bundle
   pnpm i
 
-  cp .env.example .env
+  install -m 600 .env.example .env
   sed -i -e "/SECRET_KEY_BASE/ s/=.*/=$secret/" .env
   sed -i -e '/REDIS_URL/ s/=.*/=redis:\/\/localhost:6379/' .env
   sed -i -e '/POSTGRES_HOST/ s/=.*/=localhost/' .env
@@ -1111,6 +1113,13 @@ EOF
       return 1
     fi
   fi
+
+  local secret_file
+  for secret_file in /home/chatwoot/chatwoot/.env /opt/chatwoot/config/.pg_pass; do
+    if [ -f "$secret_file" ]; then
+      chmod o-rwx "$secret_file"
+    fi
+  done
 
   upgrade_prereq
   install_libvips

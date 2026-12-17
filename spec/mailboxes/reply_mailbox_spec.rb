@@ -475,6 +475,26 @@ RSpec.describe ReplyMailbox do
       channel_email.save!
     end
 
+    it 'creates a conversation for mail forwarded through several hops' do
+      forwarded_mail = create_inbound_email_from_source(<<~MAIL)
+        X-Original-To: #{channel_email.forward_to_email}
+        X-Forwarded-For: care@example.com #{channel_email.forward_to_email}
+        X-Forwarded-For: mailbox@example.com care@example.com
+        From: Customer <customer@example.com>
+        To: mailbox@example.com
+        Subject: Forwarded twice
+        Message-ID: <forwarded-twice@example.com>
+        Content-Type: text/plain; charset=UTF-8
+
+        Hi there
+      MAIL
+
+      described_class.receive forwarded_mail
+
+      expect(forwarded_mail.reload.status).to eq('delivered')
+      expect(conversation.messages.last.content).to eq('Hi there')
+    end
+
     describe 'covers email address format' do
       before do
         described_class.receive support_in_reply_to_mail

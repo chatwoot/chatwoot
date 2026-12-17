@@ -27,7 +27,7 @@ class Api::V1::Accounts::Integrations::ShopifyController < Api::V1::Accounts::In
 
   def orders
     render json: { orders: Shopify::OrderLookup.new(hook: @hook, contact: contact).perform }
-  rescue Shopify::OrderLookup::ProviderError, ShopifyAPI::Errors::HttpResponseError => e
+  rescue Shopify::OrderLookup::ProviderError, Shopify::OfflineToken::Error, ShopifyAPI::Errors::HttpResponseError => e
     render json: { error: e.message }, status: :unprocessable_entity
   end
 
@@ -51,8 +51,9 @@ class Api::V1::Accounts::Integrations::ShopifyController < Api::V1::Accounts::In
   end
 
   def destroy
+    widget = shopify_widget_for_disconnect
     Current.account.with_lock do
-      destroy_integration_hook!
+      destroy_integration_hook!(widget: widget)
       Current.account.shopify_custom_app&.destroy!
     end
     head :ok

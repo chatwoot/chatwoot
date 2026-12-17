@@ -16,6 +16,7 @@ class ReportsAPI extends ApiClient {
     id,
     groupBy,
     businessHours,
+    signal,
   }) {
     return axios.get(`${this.url}`, {
       params: {
@@ -28,6 +29,7 @@ class ReportsAPI extends ApiClient {
         business_hours: businessHours,
         timezone_offset: getTimeOffset(),
       },
+      ...(signal && { signal }),
     });
   }
 
@@ -93,12 +95,6 @@ class ReportsAPI extends ApiClient {
 
   getAgentReports({ from: since, to: until, businessHours }) {
     return axios.get(`${this.url}/agents`, {
-      params: { since, until, business_hours: businessHours },
-    });
-  }
-
-  getConversationsSummaryReports({ from: since, to: until, businessHours }) {
-    return axios.get(`${this.url}/conversations_summary`, {
       params: { since, until, business_hours: businessHours },
     });
   }

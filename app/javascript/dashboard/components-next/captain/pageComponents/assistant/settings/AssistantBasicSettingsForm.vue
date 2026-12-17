@@ -3,6 +3,8 @@ import { reactive, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useVuelidate } from '@vuelidate/core';
 import { required, minLength } from '@vuelidate/validators';
+import { usePolicy } from 'dashboard/composables/usePolicy';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
@@ -20,6 +22,11 @@ const props = defineProps({
 const emit = defineEmits(['submit', 'uploadAvatar', 'deleteAvatar']);
 
 const { t } = useI18n();
+const { isFeatureFlagEnabled } = usePolicy();
+
+const isDocumentAutoSyncAvailable = computed(() =>
+  isFeatureFlagEnabled(FEATURE_FLAGS.CAPTAIN_DOCUMENT_AUTO_SYNC)
+);
 
 const initialState = {
   name: '',
@@ -30,6 +37,7 @@ const initialState = {
     memories: false,
     citations: false,
     contactAttributes: false,
+    documentAutoSync: true,
   },
 };
 
@@ -63,6 +71,7 @@ const updateStateFromAssistant = assistant => {
     memories: config.feature_memory || false,
     citations: config.feature_citation || false,
     contactAttributes: config.feature_contact_attributes || false,
+    documentAutoSync: config.feature_document_auto_sync ?? true,
   };
 };
 
@@ -84,6 +93,7 @@ const handleBasicInfoUpdate = async () => {
       feature_memory: state.features.memories,
       feature_citation: state.features.citations,
       feature_contact_attributes: state.features.contactAttributes,
+      feature_document_auto_sync: state.features.documentAutoSync,
     },
   };
 
@@ -171,6 +181,13 @@ watch(
         <label class="flex items-center gap-2">
           <input v-model="state.features.contactAttributes" type="checkbox" />
           {{ t('CAPTAIN.ASSISTANTS.FORM.FEATURES.ALLOW_CONTACT_ATTRIBUTES') }}
+        </label>
+        <label
+          v-if="isDocumentAutoSyncAvailable"
+          class="flex items-center gap-2"
+        >
+          <input v-model="state.features.documentAutoSync" type="checkbox" />
+          {{ t('CAPTAIN.ASSISTANTS.FORM.FEATURES.ALLOW_DOCUMENT_AUTO_SYNC') }}
         </label>
       </div>
     </div>

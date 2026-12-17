@@ -6,7 +6,18 @@ class Api::V1::Accounts::Integrations::SlackController < Api::V1::Accounts::Base
     @channels = channel_builder.fetch_channels
   end
 
+  def auth
+    app = Integrations::App.find(id: 'slack')
+    return head :not_found unless app.active?(Current.account)
+
+    render json: { url: oauth.authorize_url(app.params[:action]) }
+  end
+
   def create
+    unless oauth.consume_state(params[:state])
+      return render json: { error: I18n.t('errors.slack.invalid_oauth_state') }, status: :unprocessable_entity
+    end
+
     hook_builder = Integrations::Slack::HookBuilder.new(
       account: Current.account,
       code: params[:code],
@@ -28,6 +39,10 @@ class Api::V1::Accounts::Integrations::SlackController < Api::V1::Accounts::Base
   end
 
   private
+
+  def oauth
+    Integrations::Slack::Oauth.new(account: Current.account, user: Current.user)
+  end
 
   def fetch_hook
     @hook = Integrations::Hook.where(account: Current.account).find_by(app_id: 'slack')

@@ -3,6 +3,7 @@ import ActionCableConnector from '../actionCable';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import { emitter } from 'shared/helpers/mitt';
+import DashboardAudioNotificationHelper from '../AudioAlerts/DashboardAudioNotificationHelper';
 
 vi.mock('shared/helpers/mitt', () => ({
   emitter: {
@@ -125,6 +126,43 @@ describe('ActionCableConnector - Copilot Tests', () => {
       expect(emitter.emit).not.toHaveBeenCalledWith(
         BUS_EVENTS.MONITOR_UPDATED,
         expect.anything()
+      );
+    });
+  });
+
+  describe('article.bulk_action_completed', () => {
+    it('tells the article list that the background work is done', () => {
+      actionCable.onReceived({
+        event: 'article.bulk_action_completed',
+        data: { account_id: 1 },
+      });
+
+      expect(emitter.emit).toHaveBeenCalledWith(
+        BUS_EVENTS.ARTICLE_BULK_ACTION_COMPLETED
+      );
+    });
+  });
+
+  describe('notification.created', () => {
+    it('adds the notification to the inbox and hands it to the audio alerts', () => {
+      const data = {
+        account_id: 1,
+        notification: {
+          id: 5,
+          notification_type: 'conversation_assignment',
+          primary_actor: { id: 12 },
+        },
+      };
+      const onNewNotification = vi
+        .spyOn(DashboardAudioNotificationHelper, 'onNewNotification')
+        .mockImplementation(() => {});
+
+      actionCable.onReceived({ event: 'notification.created', data });
+
+      expect(onNewNotification).toHaveBeenCalledWith(data.notification);
+      expect(mockDispatch).toHaveBeenCalledWith(
+        'notifications/addNotification',
+        data
       );
     });
   });

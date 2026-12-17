@@ -15,10 +15,11 @@ class Captain::JevClient
     end
   end
 
-  def initialize(account_id:, feature:, conversation_id: nil)
+  def initialize(account_id:, feature:, conversation_id: nil, trace_sample_percent: 100)
     @account_id = account_id
     @conversation_id = conversation_id
     @feature = feature
+    @trace_sample_percent = trace_sample_percent
   end
 
   def self.request_body(model:, state:, questions:)
@@ -49,8 +50,32 @@ class Captain::JevClient
 
   def trace_jev_call(body, &)
     return yield unless ChatwootApp.otel_enabled?
+    return traced_jev_call(body, &) if trace_sampled?
 
-    traced_jev_call(body, &)
+    trace_failed_jev_call(body, &)
+  end
+
+  def trace_sampled?
+    return true if @trace_sample_percent >= 100
+
+    Zlib.crc32("#{@account_id}_#{@conversation_id}") % 100 < @trace_sample_percent
+  end
+
+  def trace_failed_jev_call(body)
+    started_at = Time.current
+    yield
+  rescue StandardError => e
+    record_failed_jev_call(body, e, started_at)
+    raise
+  end
+
+  def record_failed_jev_call(body, error, started_at)
+    OpentelemetryConfig.tracer.in_span("llm.jev.#{@feature}", kind: :client, start_timestamp: started_at) do |span|
+      set_request_attributes(span, body)
+      span.status = OpenTelemetry::Trace::Status.error(error.message)
+    end
+  rescue StandardError => e
+    ChatwootExceptionTracker.new(e).capture_exception
   end
 
   # Tracing is best-effort: a tracing failure must not block the Jev call or discard a response that already used provider credit.
@@ -84,6 +109,7 @@ class Captain::JevClient
     span.set_attribute(ATTR_LANGFUSE_USER_ID, @account_id.to_s)
     span.set_attribute(ATTR_LANGFUSE_TAGS, [@feature].to_json)
     span.set_attribute(ATTR_LANGFUSE_SESSION_ID, "#{@account_id}_#{@conversation_id}") if @conversation_id
+    span.set_attribute(format(ATTR_LANGFUSE_OBSERVATION_METADATA, 'trace_sample_percent'), @trace_sample_percent)
   end
 
   def set_response_attributes(span, result, request_model)

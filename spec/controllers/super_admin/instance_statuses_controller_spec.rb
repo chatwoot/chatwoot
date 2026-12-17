@@ -19,6 +19,13 @@ RSpec.describe 'Super Admin Instance status', type: :request do
         expect(response.body).to include('Chatwoot version')
         expect(response.body).to include(GIT_HASH)
       end
+
+      it 'flags a placeholder secret key base' do
+        allow(Rails.application).to receive(:secret_key_base).and_return('replace_with_lengthy_secure_hex')
+        sign_in(super_admin, scope: :super_admin)
+        get '/super_admin/instance_status'
+        expect(response.body).to include('Secret key base', 'Placeholder')
+      end
     end
   end
 end

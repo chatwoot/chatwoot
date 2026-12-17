@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Shopify::UninstallationService do
+  include_context 'with Shopify credential encryption'
+
   let(:account) do
     create(
       :account,
@@ -37,6 +39,7 @@ RSpec.describe Shopify::UninstallationService do
       :shopify,
       account: account,
       access_token: 'shopify-access-token',
+      shopify_refresh_token: 'shopify-refresh-token',
       settings: {
         'scope' => 'read_customers,read_orders',
         'connected_at' => '2026-07-29T09:00:00.000000Z',
@@ -76,6 +79,7 @@ RSpec.describe Shopify::UninstallationService do
     expect(hook.reload).to have_attributes(
       status: 'disabled',
       access_token: nil,
+      shopify_refresh_token: nil,
       settings: {}
     )
   end

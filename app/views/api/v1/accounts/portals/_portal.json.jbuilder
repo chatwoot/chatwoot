@@ -17,6 +17,7 @@ json.config do
   end
   json.default_locale portal.default_locale
   json.layout portal.layout
+  json.visibility portal.visibility
   json.social_profiles portal.social_profiles
   json.footer_text portal.config['footer_text']
   json.footer_columns portal.config['footer_columns'] || []

@@ -45,15 +45,19 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
 
       it 'keeps the agent details for an agent sender' do
         agent = create(:user, account: account)
-        create(:message, account: account, inbox: web_widget.inbox, conversation: conversation, message_type: :outgoing, sender: agent)
+        agent.avatar.attach(io: Rails.root.join('spec/assets/avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+        agent_message = create(:message, account: account, inbox: web_widget.inbox, conversation: conversation,
+                                         message_type: :outgoing, sender: agent)
 
         get api_v1_widget_messages_url,
             params: { website_token: web_widget.website_token },
             headers: { 'X-Auth-Token' => token },
             as: :json
 
-        senders = response.parsed_body['payload'].pluck('sender').compact
-        expect(senders).to include(hash_including('id' => agent.id, 'name' => agent.name, 'type' => 'user'))
+        sender = response.parsed_body['payload'].find { |message| message['id'] == agent_message.id }['sender']
+        expect(sender).to include('id' => agent.id, 'name' => agent.name, 'type' => 'user', 'availability_status' => nil)
+        expect(sender['thumbnail']).to be_present
+        expect(sender['thumbnail']).to eq(agent.avatar_url)
       end
 
       it 'returns empty messages', :skip_before do
@@ -317,7 +321,7 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
     context 'when put request submits a CSAT rating' do
       let(:sent_at) { Time.zone.local(2026, 11, 1, 23, 0, 0) }
       let(:csat_message) do
-        create(:message, content_type: 'input_csat', account: account, inbox: web_widget.inbox,
+        create(:message, content_type: 'input_csat', message_type: :template, account: account, inbox: web_widget.inbox,
                          conversation: conversation, created_at: sent_at)
       end
       let(:csat_params) do
@@ -394,13 +398,55 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
       end
     end
 
+    context 'when put request submits a selected option' do
+      it 'records the selection on the bot message' do
+        message = create(:message, message_type: :outgoing, content_type: 'input_select', account: account,
+                                   inbox: web_widget.inbox, conversation: conversation,
+                                   content_attributes: { items: [{ title: 'Sales', value: 'sales' }] })
+
+        put api_v1_widget_message_url(message.id),
+            params: { website_token: web_widget.website_token, message: { submitted_values: [{ title: 'Sales', value: 'sales' }] } },
+            headers: { 'X-Auth-Token' => token },
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(message.reload.submitted_values.first['value']).to eq('sales')
+      end
+    end
+
+    context 'when put request targets a message that does not ask for input' do
+      let(:submitted_params) do
+        { website_token: web_widget.website_token, message: { submitted_values: [{ name: 'note', title: 'note', value: 'changed' }] } }
+      end
+
+      it 'does not update the message', :aggregate_failures do
+        messages = [
+          create(:message, message_type: :outgoing, account: account, inbox: web_widget.inbox, conversation: conversation),
+          create(:message, message_type: :outgoing, private: true, account: account, inbox: web_widget.inbox, conversation: conversation),
+          create(:message, message_type: :outgoing, private: true, content_type: 'input_select', account: account,
+                           inbox: web_widget.inbox, conversation: conversation, content_attributes: { items: [{ title: 'Sales' }] }),
+          create(:message, message_type: :activity, content_type: 'input_select', account: account, inbox: web_widget.inbox,
+                           conversation: conversation, content_attributes: { items: [{ title: 'Sales' }] }),
+          create(:message, message_type: :incoming, content_type: 'input_select', sender: contact, account: account,
+                           inbox: web_widget.inbox, conversation: conversation, content_attributes: { items: [{ title: 'Sales' }] })
+        ]
+
+        messages.each do |message|
+          put api_v1_widget_message_url(message.id), params: submitted_params, headers: { 'X-Auth-Token' => token }, as: :json
+
+          expect(response).to have_http_status(:not_found)
+          expect(message.reload.submitted_values).to be_nil
+        end
+      end
+    end
+
     context 'when put request targets a message from another visitor in the same inbox' do
       it 'does not update the foreign message' do
         other_contact = create(:contact, account: account, email: nil)
         other_contact_inbox = create(:contact_inbox, contact: other_contact, inbox: web_widget.inbox)
         other_conversation = create(:conversation, contact: other_contact, account: account,
                                                    inbox: web_widget.inbox, contact_inbox: other_contact_inbox)
-        foreign_message = create(:message, content_type: 'input_email', account: account,
+        foreign_message = create(:message, content_type: 'input_email', message_type: :template, account: account,
                                            inbox: web_widget.inbox, conversation: other_conversation)
         original_email = foreign_message.submitted_email
 
@@ -416,7 +462,8 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
 
     context 'when put request is made with non existing email' do
       it 'updates message in conversation and creates a new contact' do
-        message = create(:message, content_type: 'input_email', account: account, inbox: web_widget.inbox, conversation: conversation)
+        message = create(:message, content_type: 'input_email', message_type: :template, account: account, inbox: web_widget.inbox,
+                                   conversation: conversation)
         email = Faker::Internet.email
         contact_params = { email: email }
         put api_v1_widget_message_url(message.id),
@@ -435,7 +482,8 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
     context 'when put request is made for a contact with stored details' do
       it 'returns presence flags instead of the stored contact details' do
         contact.update!(phone_number: '+15555550100', custom_attributes: { plan: 'pro' })
-        message = create(:message, content_type: 'input_email', account: account, inbox: web_widget.inbox, conversation: conversation)
+        message = create(:message, content_type: 'input_email', message_type: :template, account: account, inbox: web_widget.inbox,
+                                   conversation: conversation)
 
         put api_v1_widget_message_url(message.id),
             params: { website_token: web_widget.website_token, contact: { email: Faker::Internet.email } },
@@ -449,7 +497,8 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
 
     context 'when put request is made with the email of an identified contact' do
       it 'merges the visitor into the identified contact' do
-        message = create(:message, content_type: 'input_email', account: account, inbox: web_widget.inbox, conversation: conversation)
+        message = create(:message, content_type: 'input_email', message_type: :template, account: account, inbox: web_widget.inbox,
+                                   conversation: conversation)
         identified_contact = create(:contact, account: account, identifier: 'customer-1', email: 'customer@test.com')
 
         put api_v1_widget_message_url(message.id),
@@ -465,7 +514,8 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
 
     context 'when put request is made with invalid email' do
       it 'rescues the error' do
-        message = create(:message, account: account, content_type: 'input_email', inbox: web_widget.inbox, conversation: conversation)
+        message = create(:message, account: account, content_type: 'input_email', message_type: :template, inbox: web_widget.inbox,
+                                   conversation: conversation)
         contact_params = { email: nil }
         put api_v1_widget_message_url(message.id),
             params: { website_token: web_widget.website_token, contact: contact_params },
@@ -478,7 +528,8 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
 
     context 'when put request is made with existing email' do
       it 'updates message in conversation and deletes the current contact' do
-        message = create(:message, account: account, content_type: 'input_email', inbox: web_widget.inbox, conversation: conversation)
+        message = create(:message, account: account, content_type: 'input_email', message_type: :template, inbox: web_widget.inbox,
+                                   conversation: conversation)
         email = Faker::Internet.email
         existing_contact = create(:contact, account: account, email: email, name: 'John Doe')
         contact_params = { email: email }
@@ -494,7 +545,8 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
       end
 
       it 'returns the presence flags of the contact it merged into' do
-        message = create(:message, account: account, content_type: 'input_email', inbox: web_widget.inbox, conversation: conversation)
+        message = create(:message, account: account, content_type: 'input_email', message_type: :template, inbox: web_widget.inbox,
+                                   conversation: conversation)
         create(:contact, account: account, email: 'bob@acme.com', name: 'Bob')
 
         put api_v1_widget_message_url(message.id),
@@ -507,7 +559,8 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
       end
 
       it 'ignores the casing of email, updates message in conversation and deletes the current contact' do
-        message = create(:message, content_type: 'input_email', account: account, inbox: web_widget.inbox, conversation: conversation)
+        message = create(:message, content_type: 'input_email', message_type: :template, account: account, inbox: web_widget.inbox,
+                                   conversation: conversation)
         email = Faker::Internet.email
         create(:contact, account: account, email: email)
         contact_params = { email: email.upcase }

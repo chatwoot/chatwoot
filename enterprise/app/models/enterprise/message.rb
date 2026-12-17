@@ -3,9 +3,11 @@ module Enterprise::Message
   CALL_PAYLOAD_PRELOADS = { call: [:contact, :accepted_by_agent, { inbox: :channel, recording_attachment: :blob }] }.freeze
 
   module ClassMethods
-    def preload_payload(messages)
+    def preload_payload(messages, available_records: [])
       super
-      ActiveRecord::Associations::Preloader.new(records: messages, associations: CALL_PAYLOAD_PRELOADS).call
+      ActiveRecord::Associations::Preloader.new(
+        records: messages.select(&:voice_call?), associations: CALL_PAYLOAD_PRELOADS, available_records: available_records
+      ).call
     end
   end
 

@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import { useDropdownPosition } from 'dashboard/composables/useDropdownPosition';
 
 // Mock @vueuse/core — return reactive refs we can control per test
@@ -156,6 +156,60 @@ describe('useDropdownPosition', () => {
 
       expect(fixedPosition.value.style.bottom).toBeDefined();
       expect(fixedPosition.value.style.maxHeight).toBe('176px');
+    });
+
+    it('flips above when the content grows without lockPlacement', () => {
+      // Space below = 768 - 540 = 228. A 100px card fits below, a 300px one does not.
+      setTrigger({ top: 500, bottom: 540 });
+      setDropdown({ height: 100, width: 200 });
+
+      const { fixedPosition, updatePosition } = useDropdownPosition(
+        ref(null),
+        ref(null),
+        ref(true)
+      );
+      updatePosition();
+      setDropdown({ height: 300, width: 200 });
+
+      expect(fixedPosition.value.style.bottom).toBeDefined();
+    });
+
+    it('keeps the side chosen at updatePosition when lockPlacement is set', () => {
+      setTrigger({ top: 500, bottom: 540 });
+      setDropdown({ height: 100, width: 200 });
+
+      const { fixedPosition, updatePosition } = useDropdownPosition(
+        ref(null),
+        ref(null),
+        ref(true),
+        { lockPlacement: true }
+      );
+      updatePosition();
+      setDropdown({ height: 300, width: 200 });
+
+      expect(fixedPosition.value.style.top).toBe('548px');
+      expect(fixedPosition.value.style.bottom).toBeUndefined();
+    });
+
+    it('chooses the side again after closing and reopening with lockPlacement', async () => {
+      setTrigger({ top: 500, bottom: 540 });
+      setDropdown({ height: 100, width: 200 });
+      const enabled = ref(true);
+
+      const { fixedPosition, updatePosition } = useDropdownPosition(
+        ref(null),
+        ref(null),
+        enabled,
+        { lockPlacement: true }
+      );
+      updatePosition();
+      enabled.value = false;
+      await nextTick();
+      setDropdown({ height: 300, width: 200 });
+      enabled.value = true;
+      await nextTick();
+
+      expect(fixedPosition.value.style.bottom).toBeDefined();
     });
 
     it('returns defaults when disabled', () => {

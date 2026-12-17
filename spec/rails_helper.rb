@@ -76,6 +76,7 @@ RSpec.configure do |config|
   config.include CsvSpecHelpers
   config.include InstagramSpecHelpers
   config.include ConversationsUnreadCountsHelpers
+  config.include OauthStateSpecHelpers, type: :request
   config.include Devise::Test::IntegrationHelpers, type: :request
   config.include ActiveSupport::Testing::TimeHelpers
   config.include ActionCable::TestHelper
