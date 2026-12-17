@@ -71,6 +71,11 @@ describe('Stripe integration settings', () => {
         template: '<div><slot name="header"/><slot name="body"/></div>',
       },
       BaseSettingsHeader: true,
+      Dialog: {
+        template:
+          '<button data-test="confirm-disconnect" @click="$emit(\'confirm\')" />',
+        methods: { open() {}, close() {} },
+      },
     },
   };
 
@@ -156,6 +161,8 @@ describe('Stripe integration settings', () => {
     );
     IntegrationsAPI.get.mockResolvedValueOnce({ data: { payload: [] } });
     await wrapper.get('button').trigger('click');
+    expect(StripeAPI.disconnect).not.toHaveBeenCalled();
+    await wrapper.get('[data-test="confirm-disconnect"]').trigger('click');
     await flushPromises();
     expect(StripeAPI.disconnect).toHaveBeenCalled();
     expect(wrapper.find('button').exists()).toBe(false);
@@ -214,6 +221,7 @@ describe('Stripe integration settings', () => {
     IntegrationsAPI.get.mockRejectedValue(new Error('request failed'));
 
     await wrapper.get('button').trigger('click');
+    await wrapper.get('[data-test="confirm-disconnect"]').trigger('click');
     await flushPromises();
 
     expect(mocks.commit).toHaveBeenCalledWith(
@@ -236,6 +244,7 @@ describe('Stripe integration settings', () => {
     wrapper = mount(Stripe, { global });
     await flushPromises();
     await wrapper.get('button').trigger('click');
+    await wrapper.get('[data-test="confirm-disconnect"]').trigger('click');
     await flushPromises();
     expect(StripeAPI.disconnect).toHaveBeenCalledOnce();
     expect(mocks.commit).not.toHaveBeenCalledWith(
@@ -272,6 +281,7 @@ describe('Stripe integration settings', () => {
         data: { payload: [{ id: 'stripe', enabled: false }] },
       });
       await wrapper.get('button').trigger('click');
+      await wrapper.get('[data-test="confirm-disconnect"]').trigger('click');
       await flushPromises();
       mocks.commit.mockClear();
 
