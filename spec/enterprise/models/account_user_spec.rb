@@ -18,6 +18,37 @@ RSpec.describe AccountUser, type: :model do
     end
   end
 
+  describe 'custom role validation' do
+    let(:account) { create(:account) }
+    let(:account_user) { create(:account_user, account: account) }
+
+    it 'allows a custom role from the same account' do
+      account_user.custom_role = create(:custom_role, account: account)
+
+      expect(account_user).to be_valid
+    end
+
+    it 'rejects a custom role from another account' do
+      account_user.custom_role = create(:custom_role)
+
+      expect(account_user).not_to be_valid
+      expect(account_user.errors[:custom_role]).to be_present
+    end
+
+    it 'rejects moving a membership with a custom role to another account' do
+      account_user.update!(custom_role: create(:custom_role, account: account))
+      account_user.account = create(:account)
+
+      expect(account_user).not_to be_valid
+    end
+
+    it 'rejects a custom role id that does not exist' do
+      account_user.custom_role_id = 0
+
+      expect(account_user).not_to be_valid
+    end
+  end
+
   describe 'permissions' do
     context 'when custom role is assigned' do
       it 'returns permissions of the custom role along with `custom_role` permission' do
