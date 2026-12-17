@@ -16,6 +16,28 @@ RSpec.describe Licensing::Installation, :installation_license do
     expect { described_class.check!(:send_message) }.to raise_error(CustomExceptions::License::InstallationInvalid)
   end
 
+  describe 'bootstrapping the first account, before any license has ever been installed' do
+    it 'lets Installation::OnboardingController create the first account while provisioning' do
+      expect(status.state).to eq('missing')
+      expect { described_class.check!(:create_account) }.to raise_error(CustomExceptions::License::InstallationInvalid)
+
+      expect(described_class.provision { described_class.check!(:create_account) }).to be(true)
+    end
+
+    it 'still refuses every other action, and account creation outside provisioning' do
+      expect { described_class.check!(:add_agent) }.to raise_error(CustomExceptions::License::InstallationInvalid)
+      expect { described_class.check!(:create_account) }.to raise_error(CustomExceptions::License::InstallationInvalid)
+    end
+
+    it 'stops applying once a license has ever been installed, even if it is now broken' do
+      described_class.install!(sign_license('expires_at' => 1.hour.ago.iso8601, 'not_before' => 1.day.ago.iso8601, 'grace_days' => 0))
+      expect(status.state).to eq('expired')
+
+      expect { described_class.provision { described_class.check!(:create_account) } }
+        .to raise_error(CustomExceptions::License::InstallationInvalid)
+    end
+  end
+
   it 'installs a valid license and reports it active' do
     described_class.install!(sign_license)
     expect(status.state).to eq('active')

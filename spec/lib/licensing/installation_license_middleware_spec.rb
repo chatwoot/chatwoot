@@ -46,6 +46,17 @@ RSpec.describe InstallationLicenseMiddleware, :installation_license do
       end
     end
 
+    it 'still blocks "/" itself, but points a first-run install at onboarding instead of leaving it a dead end' do
+      _status, _headers, body = call('/')
+      expect(body).not_to include('Create the admin account') # no onboarding pending: no link
+
+      Redis::Alfred.set(Redis::Alfred::TEKOMI_INSTALLATION_ONBOARDING, true)
+      status, _headers, body = call('/')
+      expect(status).to eq(402) # "/" itself stays blocked...
+      expect(body).to include('/installation/onboarding', 'Create the admin account') # ...but points the way in
+      Redis::Alfred.delete(Redis::Alfred::TEKOMI_INSTALLATION_ONBOARDING)
+    end
+
     it 'does not let look-alike paths through' do
       expect(call('/super_admin_evil').first).to eq(402)
       expect(call('/healthz').first).to eq(402)

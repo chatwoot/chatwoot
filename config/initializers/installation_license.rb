@@ -40,9 +40,23 @@ class InstallationLicenseMiddleware
       html = '<!doctype html><meta charset="utf-8"><title>License required</title>' \
              '<body style="font-family:sans-serif;max-width:40rem;margin:4rem auto"><h1>License required</h1>' \
              "<p>This installation is not licensed (#{ERB::Util.h(status.state)}). Please contact your vendor.</p>" \
-             "<p>Installation ID: <code>#{ERB::Util.h(status.installation_id)}</code></p></body>"
+             "<p>Installation ID: <code>#{ERB::Util.h(status.installation_id)}</code></p>#{first_run_setup_link}</body>"
       [402, headers.merge('Content-Type' => 'text/html; charset=utf-8'), [html]]
     end
+  end
+
+  # / is deliberately blocked, same as everything else, once there is data to protect — but on a
+  # brand-new install (the vendor's db:seed sets this Redis flag) there is none yet, and the
+  # operator has no way to discover /installation/onboarding (DashboardController's own redirect
+  # from "/" to it never runs, since this middleware sits in front of all routing). Surface it
+  # here instead of adding "/" to ALLOWED_PREFIXES, so an installation with real tenants stays
+  # fully blocked once its license lapses.
+  def first_run_setup_link
+    return '' unless ::Redis::Alfred.get(::Redis::Alfred::TEKOMI_INSTALLATION_ONBOARDING)
+
+    '<p><a href="/installation/onboarding">Setting this installation up for the first time? Create the admin account →</a></p>'
+  rescue StandardError
+    ''
   end
 end
 

@@ -50,4 +50,30 @@ RSpec.describe 'Installation::Onboarding API', type: :request do
       end
     end
   end
+
+  # Caught live, in a real browser, against a real AccountBuilder: the test above mocks
+  # AccountBuilder entirely, so it never exercises Account#before_create's licensing hook and
+  # missed that the very first account could never actually be created on a licensed build with
+  # no license installed yet — the one case Installation::OnboardingController exists for.
+  describe 'POST /installation/onboarding end to end, with a real AccountBuilder', :installation_license do
+    before { enable_installation_licensing! }
+
+    it 'creates the first account although no license has been installed yet' do
+      Redis::Alfred.set(Redis::Alfred::TEKOMI_INSTALLATION_ONBOARDING, true)
+
+      post '/installation/onboarding', params: { user: { name: 'Admin', company: 'Acme', email: 'admin@acme.test', password: 'Password1!' } }
+
+      expect(response).to redirect_to('/')
+      expect(Account.sole.name).to eq('Acme')
+      expect(Redis::Alfred.get(Redis::Alfred::TEKOMI_INSTALLATION_ONBOARDING)).to be_nil
+    end
+
+    it 'refuses a second account the same way, once licensing is enabled and provisioning is over' do
+      Licensing::Installation.provision { create(:account) }
+
+      expect { Licensing::Installation.provision { create(:account) } }.not_to raise_error # still bootstrapping: no license yet
+      expect(Account.count).to eq(2)
+      expect { create(:account) }.to raise_error(CustomExceptions::License::InstallationInvalid) # outside provisioning
+    end
+  end
 end

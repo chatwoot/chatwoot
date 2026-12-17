@@ -133,7 +133,10 @@ module Licensing::Installation # rubocop:disable Metrics/ModuleLength
       return true unless enabled?
 
       current = status
-      raise CustomExceptions::License::InstallationInvalid.new(state: current.state, reason: current.reason) unless current.operational?
+      unless operational_or_bootstrapping?(current)
+        raise CustomExceptions::License::InstallationInvalid.new(state: current.state,
+                                                                 reason: current.reason)
+      end
 
       case action
       when :create_account then check_account!
@@ -192,6 +195,18 @@ module Licensing::Installation # rubocop:disable Metrics/ModuleLength
       InstallationLicenseEvent.record!('clock_rollback', license_id: state.license_id,
                                                          data: { system_time: now.iso8601, high_water: mark.iso8601 })
       Rails.logger.warn("[licensing:installation] clock moved back: system=#{now.iso8601} high_water=#{mark.iso8601}")
+    end
+
+    # Bootstrapping: before any license has ever been installed, the vendor's own onboarding flow
+    # (Installation::OnboardingController, wrapped in `provision`) still needs to create the first
+    # account AND its first admin AccountUser (AccountBuilder does both, so this covers
+    # :create_account and :add_agent alike) — there is nothing to protect yet, and the operator
+    # cannot get a license without first reaching this installation's id. Every other action
+    # (never run from inside `provision`, which only wraps account/agent provisioning) is
+    # unaffected. Once a license has existed (even one that is now expired, invalid or
+    # mismatched), this no longer applies and every action is blocked the same as always.
+    def operational_or_bootstrapping?(current)
+      current.operational? || (provisioning? && current.state == 'missing')
     end
 
     def reject_unless_installable!(state, payload)
