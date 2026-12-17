@@ -1,4 +1,4 @@
-import { sanitizeLabel } from '../sanitizeData';
+import { sanitizeLabel, sanitizePixelValue } from '../sanitizeData';
 
 describe('sanitizeLabel', () => {
   it('should return an empty string when given an empty string', () => {
@@ -40,5 +40,30 @@ describe('sanitizeLabel', () => {
     const sanitizedUndefinedLabel = sanitizeLabel(undefinedLabel);
     expect(sanitizedNullLabel).toEqual('');
     expect(sanitizedUndefinedLabel).toEqual('');
+  });
+});
+
+describe('sanitizePixelValue', () => {
+  it.each([
+    ['1px', '1px'],
+    ['300px', '300px'],
+    ['0300px', '300px'],
+    ['2000px', '2000px'],
+  ])('returns %s as %s', (value, expected) => {
+    expect(sanitizePixelValue(value)).toBe(expected);
+  });
+
+  it.each([
+    [null],
+    [''],
+    ['0px'],
+    ['2001px'],
+    ['300'],
+    ['1.5px'],
+    ['10em'],
+    ['auto'],
+    ['1px;position:fixed'],
+  ])('returns null for %s', value => {
+    expect(sanitizePixelValue(value)).toBeNull();
   });
 });

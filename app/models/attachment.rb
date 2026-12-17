@@ -43,6 +43,7 @@ class Attachment < ApplicationRecord
   has_one_attached :file
   before_save :set_extension
   validate :acceptable_file
+  validate :file_blob_within_account, if: -> { attachment_changes['file']&.attachable.is_a?(String) }
   validates :external_url, length: { maximum: Limits::URL_LENGTH_LIMIT }
   enum :file_type, { image: 0, audio: 1, video: 2, file: 3, location: 4, fallback: 5, share: 6, story_mention: 7,
                      contact: 8, ig_reel: 9, ig_post: 10, ig_story: 11, embed: 12 }
@@ -196,6 +197,10 @@ class Attachment < ApplicationRecord
 
     validate_file_size(file.byte_size)
     validate_file_content_type(file.content_type)
+  end
+
+  def file_blob_within_account
+    errors.add(:file, :invalid) unless AccountBlobFinder.new(account).accessible?(file.blob)
   end
 
   def validate_file_content_type(file_content_type)

@@ -28,6 +28,21 @@ RSpec.describe 'Contact manager data operations', type: :request do
     expect(response).to have_http_status(:unauthorized)
   end
 
+  it 'shows occupied account slots without revealing conversations to a contact manager' do
+    account.enable_features!('reports')
+    path = "/api/v1/accounts/#{account.id}/data_exports"
+    options = { data_type: 'conversations' }
+    entry = account.data_exports.create!(data_type: 'conversations', name: 'Conversations', export_options: { columns: ['conversation_display_id'] })
+    post path, headers: headers, params: options, as: :json
+    expect(response).to have_http_status(:unauthorized)
+    post "#{path}/preview", headers: headers, params: options, as: :json
+    expect(response).to have_http_status(:unauthorized)
+    get "#{path}/#{entry.id}/download", headers: headers
+    expect(response).to have_http_status(:unauthorized)
+    get path, headers: headers, params: { status: 'active' }
+    expect(response.parsed_body).to include('payload' => [], 'capacity' => { 'in_use' => 1, 'limit' => 2 })
+  end
+
   it 'reports permission loss when a custom role loses contact access during an export' do
     create(:contact, account: account, email: 'person@example.com')
     post "/api/v1/accounts/#{account.id}/data_exports", headers: headers, params: {}, as: :json

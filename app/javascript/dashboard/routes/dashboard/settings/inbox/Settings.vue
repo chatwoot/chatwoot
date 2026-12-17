@@ -19,6 +19,7 @@ import MicrosoftReauthorize from './channels/microsoft/Reauthorize.vue';
 import GoogleReauthorize from './channels/google/Reauthorize.vue';
 import WhatsappReauthorize from './channels/whatsapp/Reauthorize.vue';
 import InboxHealthAPI from 'dashboard/api/inboxHealth';
+import InboxesAPI from 'dashboard/api/inboxes';
 import PreChatFormSettings from './PreChatForm/Settings.vue';
 import WeeklyAvailability from './components/WeeklyAvailability.vue';
 import GreetingsEditor from 'shared/components/GreetingsEditor.vue';
@@ -127,6 +128,7 @@ export default {
       isLoadingHealth: false,
       healthError: null,
       isRegisteringWebhook: false,
+      isEnablingCalling: false,
       isTransferringWhatsAppToManual: false,
       widgetBubblePosition: 'right',
       widgetBubbleType: 'standard',
@@ -142,6 +144,11 @@ export default {
       uiFlags: 'inboxes/getUIFlags',
       portals: 'portals/allPortals',
     }),
+    widgetPortals() {
+      return this.portals.filter(
+        portal => portal.config?.visibility !== 'private_with_password'
+      );
+    },
     isInboundEmailEnabled() {
       return this.isFeatureEnabledonAccount(
         this.accountId,
@@ -227,8 +234,10 @@ export default {
         ];
       }
 
+      // A Twilio SMS or voice inbox's webhooks are checked on its Health tab; Twilio WhatsApp
+      // keeps this tab for template sync
       if (
-        this.isATwilioChannel ||
+        this.isATwilioWhatsAppChannel ||
         this.isBandwidthInbox ||
         this.isALineChannel ||
         this.isAPIInbox ||
@@ -289,7 +298,7 @@ export default {
           ...visibleToAllChannelTabs,
           {
             key: 'voice-configuration',
-            name: this.$t('INBOX_MGMT.TABS.VOICE'),
+            name: this.$t('INBOX_MGMT.TABS.CALLS'),
           },
         ];
       }
@@ -649,6 +658,20 @@ export default {
         );
       } finally {
         this.isRegisteringWebhook = false;
+      }
+    },
+    async enableWhatsappCalling() {
+      try {
+        this.isEnablingCalling = true;
+        await InboxesAPI.enableWhatsappCalling(this.inbox.id);
+        await this.fetchHealthData();
+      } catch (error) {
+        useAlert(
+          error.response?.data?.error ||
+            this.$t('INBOX_MGMT.EDIT.API.ERROR_MESSAGE')
+        );
+      } finally {
+        this.isEnablingCalling = false;
       }
     },
     handleFeatureFlag(e) {
@@ -1047,7 +1070,7 @@ export default {
                 :placeholder="$t('INBOX_MGMT.HELP_CENTER.PLACEHOLDER')"
                 :options="[
                   { value: '', label: $t('INBOX_MGMT.HELP_CENTER.NONE') },
-                  ...portals.map(p => ({ value: p.slug, label: p.name })),
+                  ...widgetPortals.map(p => ({ value: p.slug, label: p.name })),
                 ]"
               />
             </SettingsFieldSection>
@@ -1475,13 +1498,23 @@ export default {
           v-if="selectedTabKey === 'voice-configuration'"
           class="mx-6 max-w-4xl"
         >
-          <VoiceConfigurationPage :inbox="inbox" />
+          <VoiceConfigurationPage
+            :inbox="inbox"
+            @open-business-hours="
+              onTabChange(tabs.findIndex(tab => tab.key === 'business-hours'))
+            "
+          />
         </div>
         <div
           v-if="selectedTabKey === 'calls-configuration'"
           class="mx-6 max-w-4xl"
         >
-          <WhatsappCallingPage :inbox="inbox" />
+          <WhatsappCallingPage
+            :inbox="inbox"
+            @open-business-hours="
+              onTabChange(tabs.findIndex(tab => tab.key === 'business-hours'))
+            "
+          />
         </div>
         <div v-if="selectedTabKey === 'csat'">
           <CustomerSatisfactionPage :inbox="inbox" />
@@ -1501,8 +1534,10 @@ export default {
             :health-error="healthError"
             :is-embedded-signup="isEmbeddedSignupWhatsApp"
             :is-registering-webhook="isRegisteringWebhook"
+            :is-enabling-calling="isEnablingCalling"
             @register-webhook="registerWebhook"
             @go-to-configuration="goToWhatsAppConfiguration"
+            @enable-calling="enableWhatsappCalling"
           />
         </div>
         <div v-if="selectedTabKey === 'twilio-health'">

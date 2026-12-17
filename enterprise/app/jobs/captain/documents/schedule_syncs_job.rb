@@ -51,26 +51,24 @@ class Captain::Documents::ScheduleSyncsJob < ApplicationJob
   def process_due_document(document, interval, result)
     sync_execution_delay = sync_jitter(interval)
 
-    Captain::Documents::PerformSyncJob.set(queue: :purgable, wait: sync_execution_delay).perform_later(document)
+    Captain::Documents::PerformSyncJob.set(queue: :purgable, wait: sync_execution_delay).perform_later(document, scheduled: true)
     @remaining_global_capacity -= 1
     result[:enqueued] += 1
   end
 
   def due_documents(account, interval)
-    syncing = Captain::Document.sync_statuses[:syncing]
-    synced = Captain::Document.sync_statuses[:synced]
-    failed = Captain::Document.sync_statuses[:failed]
-    stale_cutoff = SYNC_STALE_TIMEOUT.ago
     # The scheduler runs at predictable plan windows. Use a wider due window so
     # jittered executions do not miss the next window just because they finished later.
     sync_due_before = due_window(interval).ago
 
-    documents = account.captain_documents.syncable.where(status: :available).where(
-      '(sync_status = ? AND last_synced_at < ?) OR (sync_status = ? AND last_sync_attempted_at < ?) OR ' \
-      '(sync_status = ? AND last_sync_attempted_at < ?)',
-      synced, sync_due_before, failed, sync_due_before, syncing, stale_cutoff
-    )
-    documents.order(Arel.sql('last_sync_attempted_at ASC NULLS FIRST'), :id)
+    account.captain_documents.syncable
+           .where(status: :available, assistant_id: auto_sync_assistant_ids(account))
+           .due_for_sync(sync_due_before, SYNC_STALE_TIMEOUT.ago)
+           .order(Captain::Document.arel_table[:last_sync_attempted_at].asc.nulls_first, :id)
+  end
+
+  def auto_sync_assistant_ids(account)
+    account.captain_assistants.select(&:feature_document_auto_sync).map(&:id)
   end
 
   def configured_sync_limit(config_key, default)

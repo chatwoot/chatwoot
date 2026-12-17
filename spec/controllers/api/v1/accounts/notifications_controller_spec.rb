@@ -32,6 +32,108 @@ RSpec.describe 'Notifications API', type: :request do
         expect(response_json['data']['payload'].first['primary_actor']).not_to be_nil
       end
     end
+
+    context 'when an agent can no longer access a conversation' do
+      let(:agent) { create(:user, account: account, role: :agent) }
+      let(:inbox) { create(:inbox, account: account) }
+      let(:other_inbox) { create(:inbox, account: account) }
+      let!(:notification) do
+        create(:notification, account: account, user: agent, primary_actor: create(:conversation, account: account, inbox: inbox))
+      end
+      let!(:other_notification) do
+        create(:notification, account: account, user: agent, primary_actor: create(:conversation, account: account, inbox: other_inbox))
+      end
+
+      before do
+        create(:inbox_member, user: agent, inbox: inbox)
+        create(:inbox_member, user: agent, inbox: other_inbox).destroy!
+      end
+
+      it 'keeps the notification in the list and counts' do
+        get "/api/v1/accounts/#{account.id}/notifications",
+            headers: agent.create_new_auth_token,
+            as: :json
+
+        response_json = response.parsed_body
+        expect(response).to have_http_status(:success)
+        expect(response_json['data']['payload'].pluck('id')).to contain_exactly(notification.id, other_notification.id)
+        expect(response_json['data']['meta']['unread_count']).to eq 2
+        expect(response_json['data']['meta']['count']).to eq 2
+      end
+
+      it 'returns conversation data only for the conversation the agent can access' do
+        get "/api/v1/accounts/#{account.id}/notifications",
+            headers: agent.create_new_auth_token,
+            as: :json
+
+        payload = response.parsed_body['data']['payload'].index_by { |item| item['id'] }
+        expect(payload[notification.id]['available']).to be(true)
+        expect(payload[notification.id]['primary_actor']['id']).to eq(notification.primary_actor.display_id)
+        expect(payload[notification.id]).to include('push_message_title', 'push_message_body', 'user', 'meta')
+
+        expect(payload[other_notification.id]).to include(
+          'available' => false,
+          'primary_actor_type' => 'Conversation',
+          'primary_actor_id' => other_notification.primary_actor_id
+        )
+        expect(payload[other_notification.id].keys).not_to include(
+          'primary_actor', 'push_message_title', 'push_message_body', 'secondary_actor', 'user', 'meta'
+        )
+      end
+
+      it 'includes the notification in the unread count' do
+        get "/api/v1/accounts/#{account.id}/notifications/unread_count",
+            headers: agent.create_new_auth_token,
+            as: :json
+
+        expect(response.parsed_body).to eq 2
+      end
+
+      it 'does not update, snooze or mark the notification as unread' do
+        other_notification.update!(read_at: 1.day.ago)
+        original_read_at = other_notification.reload.read_at
+
+        patch "/api/v1/accounts/#{account.id}/notifications/#{other_notification.id}",
+              headers: agent.create_new_auth_token,
+              as: :json
+        expect(response).to have_http_status(:not_found)
+
+        post "/api/v1/accounts/#{account.id}/notifications/#{other_notification.id}/snooze",
+             headers: agent.create_new_auth_token,
+             params: { snoozed_until: DateTime.now.utc + 1.day },
+             as: :json
+        expect(response).to have_http_status(:not_found)
+
+        post "/api/v1/accounts/#{account.id}/notifications/#{other_notification.id}/unread",
+             headers: agent.create_new_auth_token,
+             as: :json
+        expect(response).to have_http_status(:not_found)
+
+        other_notification.reload
+        expect(other_notification.read_at).to eq(original_read_at)
+        expect(other_notification.snoozed_until).to be_nil
+      end
+
+      it 'deletes the notification' do
+        delete "/api/v1/accounts/#{account.id}/notifications/#{other_notification.id}",
+               headers: agent.create_new_auth_token,
+               as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(Notification.exists?(other_notification.id)).to be(false)
+      end
+
+      it 'does not mark notifications as read for the conversation' do
+        post "/api/v1/accounts/#{account.id}/notifications/read_all",
+             headers: agent.create_new_auth_token,
+             params: { primary_actor_id: other_notification.primary_actor_id, primary_actor_type: 'Conversation' },
+             as: :json
+
+        expect(response).to have_http_status(:not_found)
+        expect(notification.reload.read_at).to be_nil
+        expect(other_notification.reload.read_at).to be_nil
+      end
+    end
   end
 
   describe 'POST /api/v1/accounts/{account.id}/notifications/read_all' do
@@ -71,6 +173,19 @@ RSpec.describe 'Notifications API', type: :request do
 
         expect(response).to have_http_status(:success)
         expect(notification1.reload.read_at).not_to eq('')
+        expect(notification2.reload.read_at).to be_nil
+      end
+
+      it 'does not mark notifications as read for a conversation from another account' do
+        other_conversation = create(:conversation, account: create(:account))
+
+        post "/api/v1/accounts/#{account.id}/notifications/read_all",
+             headers: admin.create_new_auth_token,
+             params: { primary_actor_id: other_conversation.id, primary_actor_type: 'Conversation' },
+             as: :json
+
+        expect(response).to have_http_status(:not_found)
+        expect(notification1.reload.read_at).to be_nil
         expect(notification2.reload.read_at).to be_nil
       end
     end

@@ -6,7 +6,13 @@ RSpec.describe Captain::Conversation::ContactMessageTranslationService do
   let(:conversation) { create(:conversation, account: account, inbox: inbox, additional_attributes: { 'conversation_language' => 'en' }) }
   let(:message) { create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :incoming, content: 'Bonjour') }
   let(:llm_service) { instance_double(Captain::Llm::MessageTranslationService, perform: { message: 'Hello' }) }
-  let(:detection) { instance_double(Captain::Llm::LanguageDetectionService, language: 'fr', failed?: false) }
+  let(:detection) do
+    instance_double(
+      Captain::Llm::LanguageDetectionService,
+      detect: { language: 'fr', translatable: true },
+      failed?: false
+    )
+  end
 
   before do
     allow(Captain::Llm::MessageTranslationService).to receive(:new).and_return(llm_service)
@@ -25,7 +31,16 @@ RSpec.describe Captain::Conversation::ContactMessageTranslationService do
   end
 
   it 'keeps the text of a message already in the target language without calling the translator' do
-    allow(detection).to receive(:language).and_return('en')
+    allow(detection).to receive(:detect).and_return(language: 'en', translatable: true)
+
+    described_class.new(message: message, target_language: 'en').perform
+
+    expect(Captain::Llm::MessageTranslationService).not_to have_received(:new)
+    expect(message.reload.translations).to eq('en' => 'Bonjour')
+  end
+
+  it 'keeps an entity-only message verbatim without calling the translator' do
+    allow(detection).to receive(:detect).and_return(language: nil, translatable: false)
 
     described_class.new(message: message, target_language: 'en').perform
 

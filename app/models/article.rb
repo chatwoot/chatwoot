@@ -37,6 +37,8 @@
 class Article < ApplicationRecord
   include PgSearch::Model
   include LlmFormattable
+  include ArticleEventDispatcher
+  include ArticleVersionable
 
   has_many :associated_articles,
            class_name: :Article,
@@ -64,15 +66,16 @@ class Article < ApplicationRecord
   SLUG_RANDOM_BYTES = 4
   PREVIEW_TOKEN_EXPIRY = 1.hour
 
-  validates :account_id, presence: true
-  validates :author_id, presence: true
+  validates :account_id, :author_id, presence: true
   validates :title, presence: true
+  validates :content, :draft_content, length: { maximum: 50_000 }
   validates :content, presence: true, if: :published?
   validates :slug, exclusion: { in: RESERVED_SLUGS }
   validates :slug, uniqueness: true, format: { with: /\A[a-zA-Z0-9_-]+\z/ }, if: :will_save_change_to_slug?
   validate :noindex_must_be_boolean
   validate :cannot_reassociate_with_translations, if: :will_save_change_to_associated_article_id?
   validate :unique_locale_in_family
+  validates :category_id, same_portal: { association: :category }, if: :will_save_change_to_category_id?
 
   # ensuring that the position is always set correctly
   before_create :add_position_to_article

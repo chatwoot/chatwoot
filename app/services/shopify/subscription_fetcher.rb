@@ -33,16 +33,20 @@ class Shopify::SubscriptionFetcher
   end
 
   def fetch_current_snapshot
+    # Commit token rotation before the transaction that serializes billing with disconnect.
+    Shopify::OfflineToken.new(hook: hook).access_token
     hook.with_lock do
       ensure_hook_enabled!
       verified_at = Time.current
       snapshot = Shopify::PartnerClient.new.subscription_snapshot(
-        shop_id: Shopify::ShopIdentity.new(hook: hook).shop_id,
+        shop_id: Shopify::ShopIdentity.new(hook: hook, refresh: false).shop_id,
         verified_at: verified_at
       )
       Rails.cache.write(cache_key, snapshot.to_h, expires_in: CACHE_TTL)
       snapshot
     end
+  rescue Shopify::OfflineToken::Error => e
+    raise Shopify::ShopIdentity::ProviderError, "Shopify Admin API shop lookup failed (#{e.class.name})"
   end
 
   def ensure_hook_enabled!

@@ -117,6 +117,7 @@
   "CSAT": {
     "TITLE": "Avalie sua conversa",
     "SUBMITTED_TITLE": "Obrigado por enviar a classificação",
+    "EXPIRED_TITLE": "Esta pesquisa expirou e não aceita mais avaliações",
     "PLACEHOLDER": "Conte-nos mais..."
   },
   "EMAIL_TRANSCRIPT": {
@@ -133,6 +134,7 @@
   "PORTAL": {
     "POPULAR_ARTICLES": "Artigos Populares",
     "VIEW_ALL_ARTICLES": "Ver todos os artigos",
+    "IFRAME_ERROR": "A URL está vazia ou é inválida. Não é possível exibir conteúdo.",
     "IFRAME_LOAD_ERROR": "Ocorreu um erro ao carregar o artigo. Por favor, atualize a página e tente novamente."
   },
   "ATTACHMENTS": {

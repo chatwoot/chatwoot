@@ -117,6 +117,7 @@
   "CSAT": {
     "TITLE": "به گفتگوی خود امتیاز دهید",
     "SUBMITTED_TITLE": "با تشکر از شما برای ثبت امتیاز",
+    "EXPIRED_TITLE": "This survey has expired and is no longer accepting ratings",
     "PLACEHOLDER": "بیشتر به ما بگویید..."
   },
   "EMAIL_TRANSCRIPT": {
@@ -133,6 +134,7 @@
   "PORTAL": {
     "POPULAR_ARTICLES": "مقالات محبوب",
     "VIEW_ALL_ARTICLES": "مشاهده همه مقالات",
+    "IFRAME_ERROR": "آدرس URL خالی یا نامعتبر است. امکان نمایش محتوا وجود ندارد.",
     "IFRAME_LOAD_ERROR": "در لود مقاله خطایی رخ داده است، لطفا\" صفحه را رفرش و دوباره تلاش نمایید."
   },
   "ATTACHMENTS": {

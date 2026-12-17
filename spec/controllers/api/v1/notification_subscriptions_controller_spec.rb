@@ -21,7 +21,7 @@ RSpec.describe 'Notifications Subscriptions API', type: :request do
                notification_subscription: {
                  subscription_type: 'browser_push',
                  'subscription_attributes': {
-                   endpoint: 'test',
+                   endpoint: 'https://fcm.googleapis.com/fcm/send/test',
                    p256dh: 'test',
                    auth: 'test'
                  }
@@ -36,14 +36,33 @@ RSpec.describe 'Notifications Subscriptions API', type: :request do
         expect(json_response['subscription_attributes']['auth']).to eq('test')
       end
 
-      it 'returns existing notification subscription if subscription exists' do
-        subscription = create(:notification_subscription, user: agent)
+      it 'rejects a browser push subscription with an unsupported endpoint' do
         post '/api/v1/notification_subscriptions',
              params: {
                notification_subscription: {
                  subscription_type: 'browser_push',
                  'subscription_attributes': {
-                   endpoint: 'test',
+                   endpoint: 'https://example.com/push',
+                   p256dh: 'test',
+                   auth: 'test'
+                 }
+               }
+             },
+             headers: agent.create_new_auth_token,
+             as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(NotificationSubscription.count).to eq(0)
+      end
+
+      it 'returns existing notification subscription if subscription exists' do
+        subscription = create(:notification_subscription, user: agent, identifier: 'https://fcm.googleapis.com/fcm/send/test')
+        post '/api/v1/notification_subscriptions',
+             params: {
+               notification_subscription: {
+                 subscription_type: 'browser_push',
+                 'subscription_attributes': {
+                   endpoint: 'https://fcm.googleapis.com/fcm/send/test',
                    p256dh: 'test',
                    auth: 'test'
                  }
@@ -58,13 +77,13 @@ RSpec.describe 'Notifications Subscriptions API', type: :request do
       end
 
       it 'move notification subscription to user if its of another user' do
-        subscription = create(:notification_subscription, user: create(:user))
+        subscription = create(:notification_subscription, user: create(:user), identifier: 'https://fcm.googleapis.com/fcm/send/test')
         post '/api/v1/notification_subscriptions',
              params: {
                notification_subscription: {
                  subscription_type: 'browser_push',
                  'subscription_attributes': {
-                   endpoint: 'test',
+                   endpoint: 'https://fcm.googleapis.com/fcm/send/test',
                    p256dh: 'test',
                    auth: 'test'
                  }

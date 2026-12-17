@@ -26,9 +26,14 @@ class Enterprise::Billing::TopupCheckoutService
 
   private
 
+  # Purchased credits would outlive a trial that ends without paying, so top-ups wait for the first successful payment.
+  def topup_not_eligible?
+    default_plan?(account) || account.custom_attributes['subscription_status'] == 'trialing' || account.in_cloud_trial?
+  end
+
   def validate_and_find_topup_option(credits)
     raise Error, I18n.t('errors.topup.invalid_credits') unless credits.to_i.positive?
-    raise Error, I18n.t('errors.topup.plan_not_eligible') if default_plan?(account)
+    raise Error, I18n.t('errors.topup.plan_not_eligible') if topup_not_eligible?
     raise Error, I18n.t('errors.topup.stripe_customer_not_configured') if stripe_customer_id.blank?
 
     topup_option = find_topup_option(credits)

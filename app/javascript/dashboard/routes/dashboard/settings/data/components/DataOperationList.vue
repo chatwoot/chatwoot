@@ -13,6 +13,15 @@ const props = defineProps({
 defineEmits(['open']);
 const { t } = useI18n();
 const isExport = computed(() => props.type === 'export');
+const exportScope = item => {
+  const options = item.export_options;
+  if (item.data_type === 'conversations') {
+    return Object.keys(options.filters).length
+      ? t('CONVERSATION_EXPORT.FILTERED')
+      : t('CONVERSATION_EXPORT.ALL');
+  }
+  return options.scope_name || options.label || t('DATA_EXPORTS.ALL_CONTACTS');
+};
 const rows = computed(() =>
   props.items.map(item => {
     const source = importSourceFor(item);
@@ -24,9 +33,7 @@ const rows = computed(() =>
       conversations: t('DATA_IMPORTS.TYPES.CONVERSATIONS'),
     };
     const subtitle = isExport.value
-      ? item.export_options.scope_name ||
-        item.export_options.label ||
-        t('DATA_EXPORTS.ALL_CONTACTS')
+      ? exportScope(item)
       : [
           source.label,
           types.map(type => typeLabels[type] || type).join(', '),

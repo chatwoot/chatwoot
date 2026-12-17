@@ -117,6 +117,7 @@
   "CSAT": {
     "TITLE": "Valora la teva conversa",
     "SUBMITTED_TITLE": "Gràcies per enviar la qualificació",
+    "EXPIRED_TITLE": "This survey has expired and is no longer accepting ratings",
     "PLACEHOLDER": "Explica'ns més..."
   },
   "EMAIL_TRANSCRIPT": {
@@ -133,6 +134,7 @@
   "PORTAL": {
     "POPULAR_ARTICLES": "Articles populars",
     "VIEW_ALL_ARTICLES": "Veure tots els articles",
+    "IFRAME_ERROR": "L'URL és buit o no és vàlid. No es pot mostrar el contingut.",
     "IFRAME_LOAD_ERROR": "S'ha produït un error en carregar l'article, actualitza la pàgina i torna-ho a provar."
   },
   "ATTACHMENTS": {

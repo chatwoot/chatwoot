@@ -7,14 +7,11 @@
 
 class ContactIdentifyAction
   include UrlHelper
-  pattr_initialize [:contact!, :params!, { retain_original_contact_name: false, discard_invalid_attrs: false }]
-
-  # Details the request sent that matched another identified contact, so they were not saved
-  attr_reader :unverified_matches
+  # contact_inbox is the session that sent the request. Its inbox decides whether details alone can merge contacts.
+  pattr_initialize [:contact!, :params!, :contact_inbox!, { retain_original_contact_name: false, discard_invalid_attrs: false }]
 
   def perform
     @attributes_to_update = [:identifier, :name, :email, :phone_number]
-    @unverified_matches = []
 
     ActiveRecord::Base.transaction do
       merge_if_existing_identified_contact
@@ -76,23 +73,35 @@ class ContactIdentifyAction
   def merge_contacts?(existing_contact, key)
     return if existing_contact.blank?
 
-    # Never merge into a contact that already owns an identifier unless the request
-    # supplies the matching one. This also covers the blank-identifier case: an
-    # unverified/anonymous request must not take over an identified contact just by
-    # matching its email or phone_number. Merges into non-identified contacts
-    # (anonymous dedup) are still allowed.
+    # A merge removes the contact of the session. Visitor input cannot remove a contact that has a verified value.
+    # The other contact keeps the value, so the request does not write it.
+    # The contact can change after each merge, so this asks the current one.
+    if @contact.any_attribute_verified?
+      @attributes_to_update.delete(key)
+      return false
+    end
+
+    return true if params[:identifier].blank? && anonymous_widget_visitor_on_open_inbox?
+
+    # we want to prevent merging contacts with different identifiers
     if existing_contact.identifier.present? && existing_contact.identifier != params[:identifier]
       # we will remove attribute from update list
       @attributes_to_update.delete(key)
-      unless existing_contact == @contact
-        @unverified_matches << { key: key, value: params[key], contact: existing_contact }
-        Rails.logger.info "[CONTACT_IDENTIFY] Held off merge on #{key}: contact #{@contact.id} matched identified contact #{existing_contact.id} " \
-                          "in account #{account.id}"
-      end
       return false
     end
 
     true
+  end
+
+  # An anonymous widget visitor can join an identified contact by entering its email or phone number.
+  # A contact that already has an identifier never joins a different one, and inboxes that require
+  # identity validation keep visitors apart until they pass it. A verified session never joins this way,
+  # because it would carry its verified flag to the matched contact. Client API responses return the
+  # contact's details to the session, so API inboxes never join an identified contact this way.
+  def anonymous_widget_visitor_on_open_inbox?
+    return false if contact_inbox.hmac_verified?
+
+    @contact.identifier.blank? && contact_inbox.inbox.web_widget? && !contact_inbox.inbox.channel.hmac_mandatory
   end
 
   # case: contact 1: email: 1@test.com, phone: 123456789
@@ -108,8 +117,14 @@ class ContactIdentifyAction
     true
   end
 
+  # A visitor cannot change a verified value. The contact can be another one after a merge,
+  # so this reads the marks of the contact that is written.
+  def unverified_params
+    params.reject { |attribute, _value| @contact.attribute_verified?(attribute) }
+  end
+
   def update_contact
-    @contact.attributes = params.slice(*@attributes_to_update).reject do |_k, v|
+    @contact.attributes = unverified_params.slice(*@attributes_to_update).reject do |_k, v|
       v.blank?
     end.merge({ custom_attributes: custom_attributes, additional_attributes: additional_attributes })
     # blank identifier or email will throw unique index error

@@ -13,7 +13,7 @@ class Conversations::EventDataPresenter < SimpleDelegator
       status: status,
       custom_attributes: custom_attributes,
       snoozed_until: snoozed_until,
-      unread_count: unread_incoming_messages.count,
+      unread_count: message_summary.unread_count,
       first_reply_created_at: first_reply_created_at,
       priority: priority,
       waiting_since: waiting_since.to_i,
@@ -62,7 +62,8 @@ class Conversations::EventDataPresenter < SimpleDelegator
       assignee: assigned_entity&.push_event_data,
       assignee_type: assignee_type,
       team: team&.push_event_data,
-      hmac_verified: contact_inbox&.hmac_verified
+      hmac_verified: contact_inbox&.hmac_verified,
+      participant_ids: conversation_participants.pluck(:user_id)
     }
   end
 
@@ -71,6 +72,7 @@ class Conversations::EventDataPresenter < SimpleDelegator
       agent_last_seen_at: agent_last_seen_at.to_i,
       contact_last_seen_at: contact_last_seen_at.to_i,
       last_activity_at: last_activity_at.to_i,
+      last_message_at: last_message_at&.to_f,
       timestamp: last_activity_at.to_i,
       created_at: created_at.to_i,
       updated_at: updated_at.to_f

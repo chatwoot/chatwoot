@@ -8,11 +8,26 @@
       "REPLIED_BELOW": "Kunden svarede nedenfor"
     },
     "SELECT_A_CONVERSATION": "Vælg venligst en samtale fra venstre rude",
+    "SELECT_OR_ASK_COPILOT": "Select a conversation, or ask Copilot",
     "CSAT_REPLY_MESSAGE": "Bedøm venligst samtalen",
     "404": "Beklager, vi kan ikke finde samtalen. Prøv igen",
     "SWITCH_VIEW_LAYOUT": "Skift layout",
     "DASHBOARD_APP_TAB_MESSAGES": "Beskeder",
-    "UNVERIFIED_SESSION": "Identiteten af denne bruger er ikke bekræftet",
+    "UNVERIFIED_VISITOR": {
+      "BADGE": "Unverified",
+      "TITLE": "Unverified visitor",
+      "DESCRIPTION": "Your website did not send a verified identity for this chat, so Chatwoot cannot confirm who this visitor is.",
+      "ADVICE": "Do not open links or log in from this chat. Confirm who the visitor is before you share account details."
+    },
+    "UNVERIFIED_LINK": {
+      "TITLE": "Open this link?",
+      "DESCRIPTION": "This link came from an unverified visitor. Check where it goes before you open it.",
+      "TEXT_MISMATCH": "The link text shows {shown}, but the link goes to {destination}.",
+      "CONFIRM": "Open {domain}",
+      "COPY": "Kopiér link",
+      "COPIED": "Link copied",
+      "DONT_ASK_AGAIN": "Don't ask again for {domain}"
+    },
     "NO_MESSAGE_1": "Åh oh! Det ser ud til, at der ikke er nogen beskeder fra kunder i din indbakke.",
     "NO_MESSAGE_2": " for at sende en besked til din side!",
     "NO_INBOX_1": "Hola! Det ser ud til, at du endnu ikke har tilføjet indbakker.",
@@ -52,6 +67,7 @@
     "CLICK_HERE": "Klik her",
     "LOADING_INBOXES": "Indlæser indbakker",
     "LOADING_CONVERSATIONS": "Indlæser Samtaler",
+    "ANONYMOUS_CALLER_CANNOT_REPLY": "Messages cannot be sent because this caller’s phone number is unavailable.",
     "CANNOT_REPLY": "Du kan ikke svare på grund af",
     "24_HOURS_WINDOW": "24 timers beskedvindue begrænsning",
     "48_HOURS_WINDOW": "48 timers beskedvindue begrænsning",
@@ -140,6 +156,8 @@
       "MISSED_CALL": "Missed call",
       "MISSED_CALL_INBOUND_SUBTEXT": "Ingen agent svarede",
       "MISSED_CALL_DECLINED_BY": "Afvist af {agentName}",
+      "MISSED_CALL_OUTSIDE_HOURS": "Outside business hours",
+      "MISSED_CALL_NOBODY_ONLINE": "Nobody was online",
       "CALL_ENDED": "Call ended",
       "HANDLED_BY": "Håndteret af {agentName}",
       "NOT_ANSWERED_YET": "Not answered yet",
@@ -150,7 +168,8 @@
       "JOIN_CALL": "Tilslut opkald",
       "CALL_BACK": "Ring tilbage",
       "TRANSCRIPT_SHOW_MORE": "Vis mere",
-      "TRANSCRIPT_SHOW_LESS": "Vis færre"
+      "TRANSCRIPT_SHOW_LESS": "Vis færre",
+      "DISMISS_FAILED": "Couldn't dismiss the call. It may keep ringing in your other tabs."
     },
     "HEADER": {
       "RESOLVE_ACTION": "Løs",
@@ -166,11 +185,20 @@
       "SNOOZED_UNTIL_NEXT_WEEK": "Udsat indtil næste uge",
       "SNOOZED_UNTIL_NEXT_REPLY": "Udsat indtil næste svar",
       "WHATSAPP_CALL": "Start WhatsApp opkald",
+      "WHATSAPP_CALL_CAN_CALL_BACK": "Can call back",
+      "WHATSAPP_CALL_CAN_CALL_BACK_UNTIL": "Can call back until {date}",
       "WHATSAPP_CALL_FAILED": "Kunne ikke starte WhatsApp opkaldet.",
       "VOICE_CALL": "Start opkald",
       "VOICE_CALL_FAILED": "Kunne ikke starte opkaldet.",
       "WHATSAPP_CALL_PERMISSION_REQUESTED": "Sendte en anmodning om opkaldstilladelse til kontakten. Prøv igen, når de accepterer.",
       "WHATSAPP_CALL_PERMISSION_PENDING": "Anmodning om opkaldstilladelse er allerede sendt for nylig. Prøv igen, når kontakten accepterer.",
+      "AUTO_TRANSLATE": {
+        "TURN_OFF": "Turn off auto-translate",
+        "TURN_ON": "Turn on auto-translate",
+        "TURNED_OFF": "Auto-translate is off for this conversation",
+        "TURNED_ON": "Auto-translate is on for this conversation",
+        "UPDATE_FAILED": "Could not change auto-translate for this conversation. Please try again."
+      },
       "SLA_STATUS": {
         "FRT": "FRT {status}",
         "NRT": "NRT {status}",
@@ -209,16 +237,7 @@
         "ACTION_COUNT": "1 handling | {count} handlinger"
       },
       "MENTION": {
-        "SEARCH_PLACEHOLDER": "Søg agenter og teams",
-        "FILTER": {
-          "ALL": "Alle"
-        },
-        "AVAILABILITY": "Tilgængelighed",
-        "ROLE": "Rolle",
-        "AUTO_ASSIGN": "Tildel automatisk",
-        "ENABLED": "Aktiveret",
-        "DISABLED": "Deaktiveret",
-        "YOU_ARE_A_MEMBER": "Du er medlem af dette team"
+        "SEARCH_PLACEHOLDER": "Søg agenter og teams"
       }
     },
     "CUSTOM_SNOOZE": {
@@ -438,6 +457,14 @@
       "END_CALL": "End call",
       "MUTE": "Lydløs mikrofon",
       "UNMUTE": "Aktiver mikrofon",
+      "SHOW_KEYPAD": "Show keypad",
+      "HIDE_KEYPAD": "Hide keypad",
+      "KEYPAD": "Call keypad",
+      "STAR": "Star",
+      "POUND": "Pound",
+      "KEYPAD_SEND_FAILED": "Could not send keypad tone",
+      "ON_HOLD": "On hold",
+      "HOLD_FAILED": "Couldn't update the hold. Please try again.",
       "VIEW_CHAT_HISTORY": "Se chathistorik",
       "GO_TO_CONVERSATION": "Gå til samtaletråden"
     }
@@ -531,11 +558,13 @@
         "PAID": "Paid",
         "PARTIALLY_REFUNDED": "Partially Refunded",
         "REFUNDED": "Refunded",
-        "VOIDED": "Voided"
+        "VOIDED": "Voided",
+        "EXPIRED": "Udløbet"
       },
       "FULFILLMENT_STATUS": {
         "FULFILLED": "Fulfilled",
         "PARTIALLY_FULFILLED": "Partially Fulfilled",
+        "RESTOCKED": "Restocked",
         "UNFULFILLED": "Unfulfilled"
       }
     }

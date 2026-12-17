@@ -33,6 +33,47 @@ RSpec.describe MailPresenter do
       expect(decorated_mail.number_of_attachments).to eq(2)
     end
 
+    context 'when the whole body of the mail is a file' do
+      let(:mail) { create_inbound_email_from_fixture('standalone_attachment.eml').mail }
+
+      it 'returns the body as an attachment' do
+        attachments = decorated_mail.attachments
+
+        expect(attachments.length).to eq(1)
+        expect(attachments.first[:blob].filename.to_s).to eq('Købsordre_1001.PDF')
+        expect(attachments.first[:blob].content_type).to eq('application/pdf')
+        expect(attachments.first[:blob].download).to eq(mail.decoded)
+        expect(decorated_mail.number_of_attachments).to eq(1)
+      end
+
+      it 'returns a file named only in the content disposition' do
+        mail.content_type = 'application/pdf'
+        mail.content_disposition = 'attachment; filename="order.pdf"'
+
+        expect(decorated_mail.attachments.first[:blob].filename.to_s).to eq('order.pdf')
+      end
+
+      it 'returns a file with multipart in its name' do
+        mail.content_type = 'application/pdf; name="multipart-order.pdf"'
+
+        expect(decorated_mail.number_of_attachments).to eq(1)
+      end
+
+      it 'does not return a text or html body that has a filename' do
+        ['text/plain; name="order.txt"', 'text/html; name="order.html"'].each do |content_type|
+          mail.content_type = content_type
+
+          expect(described_class.new(mail).number_of_attachments).to eq(0)
+        end
+      end
+
+      it 'does not return a multipart mail that has no parts' do
+        mail.content_type = 'multipart/mixed; name="order"; boundary="missing"'
+
+        expect(decorated_mail.number_of_attachments).to eq(0)
+      end
+    end
+
     it 'give the serialized data of the email to be stored in the message' do
       data = decorated_mail.serialized_data
       expect(data.keys).to eq([
@@ -92,6 +133,59 @@ RSpec.describe MailPresenter do
       data = described_class.new(mail_without_headers).serialized_data
 
       expect(data[:headers]).to be_nil
+    end
+
+    describe 'repeated headers' do
+      # The mail gem returns an Array of fields for a repeated header. The presenter reads the topmost copy.
+      let(:mail_with_repeated_headers) do
+        Mail.new(<<~MAIL)
+          From: Sender <sender@example.com>
+          Subject: Forwarded twice
+          X-Original-From: First Original <first.original@example.com>
+          X-Original-From: Second Original <second.original@example.com>
+          X-Original-Sender: first.sender@example.com
+          X-Original-Sender: second.sender@example.com
+          X-Forwarded-For: mailbox@example.com inbox@reply.example.com
+          X-Forwarded-For: alias@example.com mailbox@example.com
+          X-Failed-Recipients: first.failed@example.com
+          X-Failed-Recipients: second.failed@example.com
+          Auto-Submitted: auto-replied
+          Auto-Submitted: no
+
+          Hi
+        MAIL
+      end
+      let(:presenter) { described_class.new(mail_with_repeated_headers) }
+
+      it 'serializes the topmost value of each repeated forwarding header' do
+        expect(presenter.serialized_data[:headers]).to eq(
+          'x-original-from' => 'First Original <first.original@example.com>',
+          'x-original-sender' => 'first.sender@example.com',
+          'x-forwarded-for' => 'mailbox@example.com inbox@reply.example.com'
+        )
+      end
+
+      it 'uses the topmost X-Original-Sender as the original sender' do
+        expect(presenter.original_sender).to eq('first.sender@example.com')
+      end
+
+      it 'uses the topmost X-Forwarded-For as the receiver when To is missing' do
+        expect(presenter.mail_receiver).to eq(['mailbox@example.com inbox@reply.example.com'])
+      end
+
+      it 'treats the mail as bounced when X-Failed-Recipients is repeated' do
+        expect(presenter.bounced?).to be(true)
+      end
+
+      it 'uses the topmost Auto-Submitted to detect auto replies' do
+        expect(presenter.auto_reply?).to be(true)
+      end
+
+      it 'uses the topmost X-Autoreply to detect auto replies' do
+        mail = Mail.new("From: sender@example.com\nX-Autoreply: yes\nX-Autoreply: no\n\nHi")
+
+        expect(described_class.new(mail).auto_reply?).to be(true)
+      end
     end
 
     it 'give email from in downcased format' do

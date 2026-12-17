@@ -3,6 +3,11 @@ class DeviseOverrides::OmniauthCallbacksController < DeviseTokenAuth::OmniauthCa
 
   SHOPIFY_INSTALL_REDIRECT_PATTERN = %r{\Asettings/integrations/shopify\?shopify_pending_install=([0-9a-f]{32})\z}
 
+  def redirect_callbacks
+    super
+    keep_only_sign_in_fields_in_session if params[:provider] == 'google_oauth2'
+  end
+
   def omniauth_success
     get_resource_from_auth_hash
 
@@ -10,6 +15,16 @@ class DeviseOverrides::OmniauthCallbacksController < DeviseTokenAuth::OmniauthCa
   end
 
   private
+
+  # devise_token_auth carries Google's auth hash to omniauth_success in the cookie session.
+  # Its access token and profile fields can push that cookie past the browser's 4KB limit,
+  # which silently drops it. Signing in an existing user only reads the provider and email.
+  def keep_only_sign_in_fields_in_session
+    email = request.env['omniauth.auth'].dig('info', 'email')
+    return if resource_class.from_email(email).blank?
+
+    session['dta.omniauth.auth'] = { 'provider' => 'google_oauth2', 'info' => { 'email' => email } }
+  end
 
   def sign_in_user(redirect_url: nil, sso_account_id: nil)
     # Capture before skip_confirmation! sets confirmed_at, which would
@@ -82,26 +97,16 @@ class DeviseOverrides::OmniauthCallbacksController < DeviseTokenAuth::OmniauthCa
   end
 
   def oauth_context
-    @oauth_context ||= parse_google_oauth_context(params[:state].to_s)
+    @oauth_context ||= parse_google_oauth_context(omniauth_params.to_h)
   end
 
-  def get_redirect_route(devise_mapping)
-    route = super
-    return route unless params[:provider] == 'google_oauth2' && oauth_context.present?
-
-    # Keep the continuation on this callback's redirect instead of sharing it across tabs in the session.
-    "#{route}?#{URI.encode_www_form(state: oauth_context.to_json)}"
-  end
-
-  def parse_google_oauth_context(state)
-    context = state.start_with?('{') ? JSON.parse(state) : { 'redirect_url' => state }
+  def parse_google_oauth_context(request_params)
+    context = request_params.slice('redirect_url', 'sso_account_id')
     redirect_url = context['redirect_url']
     context.delete('redirect_url') unless redirect_url.is_a?(String) && allowed_google_oauth_redirect?(redirect_url)
     account_id = context['sso_account_id']
     context.delete('sso_account_id') unless account_id.is_a?(String) && account_id.match?(/\A[1-9]\d*\z/)
-    context.slice('redirect_url', 'sso_account_id')
-  rescue JSON::ParserError
-    {}
+    context
   end
 
   def allowed_google_oauth_redirect?(redirect_url)

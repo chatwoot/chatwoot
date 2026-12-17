@@ -26,6 +26,30 @@ module PortalConfigSchema
     'additionalProperties' => false
   }.freeze
 
+  FOOTER_COLUMN_LIMIT = 4
+  FOOTER_LINK_LIMIT = 8
+
+  FOOTER_LINK_SCHEMA = {
+    'type' => 'object',
+    'properties' => {
+      'label' => { 'type' => 'string', 'pattern' => '\S' },
+      # Rendered as an href on every public page, so only http(s) urls are accepted.
+      'url' => { 'type' => 'string', 'pattern' => '^https?://[^\s/?#]\S*$' }
+    },
+    'required' => %w[label url],
+    'additionalProperties' => false
+  }.freeze
+
+  FOOTER_COLUMN_SCHEMA = {
+    'type' => 'object',
+    'properties' => {
+      'name' => { 'type' => %w[string null] },
+      'links' => { 'type' => 'array', 'items' => FOOTER_LINK_SCHEMA, 'maxItems' => FOOTER_LINK_LIMIT }
+    },
+    'required' => ['links'],
+    'additionalProperties' => false
+  }.freeze
+
   CONFIG_PARAMS_SCHEMA = {
     'type' => 'object',
     'properties' => {
@@ -33,10 +57,13 @@ module PortalConfigSchema
       'default_locale' => { 'type' => %w[string null] },
       'draft_locales' => { 'type' => %w[array null], 'items' => { 'type' => 'string' } },
       'layout' => { 'type' => %w[string null], 'enum' => ['classic', 'documentation', nil] },
+      'visibility' => { 'type' => %w[string null], 'enum' => ['public', 'private_with_password', nil] },
       # TODO: unused reserved key; remove with a migration that scrubs it from existing portals' config
       'website_token' => { 'type' => %w[string null] },
       'social_profiles' => { 'type' => %w[object null] },
       'disable_search_indexing' => { 'type' => %w[boolean null] },
+      'footer_text' => { 'type' => %w[string null] },
+      'footer_columns' => { 'type' => %w[array null], 'items' => FOOTER_COLUMN_SCHEMA, 'maxItems' => FOOTER_COLUMN_LIMIT },
       'locale_translations' => {
         'type' => %w[object null],
         'additionalProperties' => LOCALE_TRANSLATION_SCHEMA

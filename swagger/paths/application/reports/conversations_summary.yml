@@ -1,0 +1,35 @@
+tags:
+  - Reports
+operationId: downloadConversationSummary
+summary: Download aggregate conversation metrics as CSV
+deprecated: true
+description: Use GET /api/v2/accounts/{account_id}/reports/summary with type=account for the aggregate metrics in JSON.
+security:
+  - userBearerAuth: []
+  - userApiKey: []
+parameters:
+  - in: query
+    name: since
+    required: true
+    description: Start of the reporting period in Unix seconds.
+    schema:
+      type: integer
+  - in: query
+    name: until
+    required: true
+    description: End of the reporting period in Unix seconds.
+    schema:
+      type: integer
+  - in: query
+    name: business_hours
+    schema:
+      type: boolean
+responses:
+  '200':
+    description: CSV attachment with one account summary row for the period.
+    content:
+      text/csv:
+        schema:
+          type: string
+  '401':
+    description: Authentication or reports permission required.

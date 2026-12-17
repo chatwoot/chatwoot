@@ -172,6 +172,25 @@ RSpec.describe 'Api::V1::Accounts::MacrosController', type: :request do
         expect(response.parsed_body['error']).to eq(I18n.t('errors.attachments.invalid'))
       end
 
+      it 'returns error for a blob attached in another account' do
+        other_macro = create(:macro, account: create(:account))
+        other_macro.files.attach(io: Rails.root.join('spec/assets/avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+
+        params[:actions] = [
+          {
+            'action_name': :send_attachment,
+            'action_params': [other_macro.files.first.blob.signed_id]
+          }
+        ]
+
+        post "/api/v1/accounts/#{account.id}/macros",
+             headers: administrator.create_new_auth_token,
+             params: params
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['error']).to eq(I18n.t('errors.attachments.invalid'))
+      end
+
       it 'stores the original blob_id in action_params after create' do
         blob = ActiveStorage::Blob.create_and_upload!(
           io: Rails.root.join('spec/assets/avatar.png').open,

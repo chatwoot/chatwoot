@@ -4,6 +4,7 @@ import { useTimeoutFn } from '@vueuse/core';
 import { onBeforeRouteLeave } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
+import { useMapGetter } from 'dashboard/composables/store.js';
 import { ARTICLE_EDITOR_MENU_OPTIONS } from 'dashboard/constants/editor';
 
 import HelpCenterLayout from 'dashboard/components-next/HelpCenter/HelpCenterLayout.vue';
@@ -12,6 +13,7 @@ import FullEditor from 'dashboard/components/widgets/WootWriter/FullEditor.vue';
 import ArticleEditorHeader from 'dashboard/components-next/HelpCenter/Pages/ArticleEditorPage/ArticleEditorHeader.vue';
 import ArticleEditorControls from 'dashboard/components-next/HelpCenter/Pages/ArticleEditorPage/ArticleEditorControls.vue';
 import ArticleDiffPanel from 'dashboard/components-next/HelpCenter/Pages/ArticleEditorPage/ArticleDiffPanel.vue';
+import ArticleVersionHistoryPanel from 'dashboard/components-next/HelpCenter/Pages/ArticleEditorPage/ArticleVersionHistoryPanel.vue';
 
 const props = defineProps({
   article: {
@@ -30,6 +32,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  isRestoring: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const emit = defineEmits([
@@ -40,6 +46,7 @@ const emit = defineEmits([
   'previewArticle',
   'createArticle',
   'reloadArticle',
+  'restoreVersion',
 ]);
 
 const { t } = useI18n();
@@ -61,17 +68,26 @@ const localTitle = ref(effectiveTitle());
 const localContent = ref(effectiveContent());
 
 const diffPanelRef = ref(null);
+const historyPanelRef = ref(null);
 const editorRef = useTemplateRef('editorRef');
+
+const articleUiFlags = useMapGetter('articles/uiFlags');
 
 const hasPendingUploads = () => !!editorRef.value?.hasPendingUploads();
 
 // Files picked between the create dispatch and its redirect would die with
 // this editor instance; hold them off for that window.
-const uploadsBlockedMessage = computed(() =>
-  isNewArticle.value && props.isUpdating
-    ? t('HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.CREATE_IN_PROGRESS')
-    : ''
-);
+const uploadsBlockedMessage = computed(() => {
+  if (isNewArticle.value && props.isUpdating) {
+    return t('HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.CREATE_IN_PROGRESS');
+  }
+  if (props.isRestoring) {
+    return t(
+      'HELP_CENTER.EDIT_ARTICLE_PAGE.VERSION_HISTORY.RESTORE_IN_PROGRESS'
+    );
+  }
+  return '';
+});
 
 onBeforeRouteLeave(() => {
   // Always let the post-create redirect through: blocking it strands a "new"
@@ -199,6 +215,22 @@ const reloadArticle = () => {
   emit('reloadArticle');
 };
 
+const restoreVersion = versionId => {
+  const isPublishingOrDiscarding = articleUiFlags.value(
+    props.article.id
+  ).isUpdating;
+  if (isSaving.value || props.isUpdating || isPublishingOrDiscarding) {
+    useAlert(t('HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.SAVE_IN_PROGRESS'));
+    return;
+  }
+  if (hasPendingUploads()) {
+    useAlert(t('HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.UPLOAD_IN_PROGRESS'));
+    return;
+  }
+  historyPanelRef.value?.close();
+  emit('restoreVersion', versionId);
+};
+
 const handleCreateArticle = event => {
   if (!isNewArticle.value) return;
   const title = event?.target?.value || '';
@@ -230,9 +262,15 @@ defineExpose({ syncLocalState });
         @go-back="onClickGoBack"
         @preview-article="previewArticle"
         @show-diff="diffPanelRef?.open()"
+        @show-history="historyPanelRef?.open()"
         @reload-article="reloadArticle"
       />
       <ArticleDiffPanel ref="diffPanelRef" :article="article" />
+      <ArticleVersionHistoryPanel
+        ref="historyPanelRef"
+        :article="article"
+        @restore="restoreVersion"
+      />
     </template>
     <template #content>
       <div class="flex flex-col gap-3 pl-4 mb-3 rtl:pr-3 rtl:pl-0">

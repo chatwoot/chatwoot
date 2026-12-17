@@ -21,6 +21,8 @@ import DataImportsAPI from 'dashboard/api/dataImports';
 import DataExportsAPI from 'dashboard/api/dataExports';
 import NewImportDialog from './NewImportDialog.vue';
 import NewExportDialog from './NewExportDialog.vue';
+import ExportTypeMenu from '../reports/conversationExports/ExportTypeMenu.vue';
+import { useConversationExportAccess } from '../reports/conversationExports/useConversationExportAccess';
 import { consumeExportDraft } from './exportDraft';
 import DataOperationList from './components/DataOperationList.vue';
 import { POLL_INTERVAL_MS, isActiveImport } from './importStatus';
@@ -28,6 +30,7 @@ import { POLL_INTERVAL_MS, isActiveImport } from './importStatus';
 const { t } = useI18n();
 const getters = useStoreGetters();
 const router = useRouter();
+const canExportConversations = useConversationExportAccess();
 const route = useRoute();
 
 const dataImports = ref([]);
@@ -206,10 +209,13 @@ const openExport = dataExportId => {
     params: { accountId: accountId.value, dataExportId },
   });
 };
-const newExport = () => {
-  exportSelection.value = {};
-  shortcutError.value = '';
-  showExportDialog.value = true;
+const chooseExportType = type => {
+  const conversations = type === 'conversations';
+  router.push({
+    name: conversations ? 'conversation_reports' : 'contacts_dashboard_index',
+    params: { accountId: accountId.value },
+    query: conversations ? { action: 'export' } : {},
+  });
 };
 const consumeAction = async () => {
   if (!route.query.action) return;
@@ -333,12 +339,10 @@ onBeforeUnmount(() => {
             :disabled="isLoading || canCreateImport === null"
             @click="openImportDrawer"
           />
-          <Button
-            v-if="activeTab === 'export'"
-            size="sm"
-            icon="i-lucide-plus"
-            :label="$t('DATA_EXPORTS.NEW')"
-            @click="newExport"
+          <ExportTypeMenu
+            v-if="isExport"
+            :conversations="canExportConversations"
+            @select="chooseExportType"
           />
         </template>
       </BaseSettingsHeader>
@@ -387,16 +391,18 @@ onBeforeUnmount(() => {
             }}
           </p>
         </div>
+        <ExportTypeMenu
+          v-if="isExport"
+          :conversations="canExportConversations"
+          @select="chooseExportType"
+        />
         <Button
+          v-else
           size="sm"
           icon="i-lucide-plus"
-          :label="
-            isExport
-              ? $t('DATA_EXPORTS.NEW')
-              : $t('DATA_IMPORTS.TABLE.NEW_IMPORT')
-          "
-          :disabled="!isExport && (isLoading || canCreateImport === null)"
-          @click="isExport ? newExport() : openImportDrawer()"
+          :label="$t('DATA_IMPORTS.TABLE.NEW_IMPORT')"
+          :disabled="isLoading || canCreateImport === null"
+          @click="openImportDrawer"
         />
       </div>
 
