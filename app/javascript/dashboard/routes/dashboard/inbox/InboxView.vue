@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch, onMounted, provide } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useTrack } from 'dashboard/composables';
 import { useUISettings } from 'dashboard/composables/useUISettings';
@@ -191,6 +191,10 @@ watch(
 
 onMounted(async () => {
   await store.dispatch('agents/get');
+});
+
+onBeforeRouteLeave(() => {
+  store.dispatch('clearSelectedState');
 });
 </script>
 

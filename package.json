@@ -91,7 +91,7 @@
     "papaparse": "5.7.0",
     "pinia": "^3.0.4",
     "qrcode": "^1.5.4",
-    "semver": "7.6.3",
+    "semver": "7.8.6",
     "snakecase-keys": "^8.0.1",
     "timezone-phone-codes": "^0.0.2",
     "tinykeys": "^3.0.0",
@@ -163,6 +163,7 @@
   },
   "pnpm": {
     "overrides": {
+      "@size-limit/file>semver@7.5.3": "$semver",
       "vite": "6.4.6",
       "vitest": "4.1.12",
       "@tailwindcss/typography>postcss-selector-parser@6.0.10": "6.1.6",
