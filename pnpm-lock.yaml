@@ -7,6 +7,7 @@ settings:
 overrides:
   vite: 6.4.6
   vitest: 4.1.12
+  '@tailwindcss/typography>postcss-selector-parser@6.0.10': 6.1.6
   minimatch@<4: 3.1.5
   minimatch@>=9.0.0 <9.0.7: 9.0.9
   rollup: '>=4.59.0'
@@ -94,7 +95,7 @@ importers:
         version: 2.17.0
       '@vitejs/plugin-vue':
         specifier: ^5.2.4
-        version: 5.2.4(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))(vue@3.5.47(typescript@5.6.2))
+        version: 5.2.4(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@5.6.2))
       '@vue/compiler-sfc':
         specifier: ^3.5.47
         version: 3.5.47
@@ -257,7 +258,7 @@ importers:
     devDependencies:
       '@chatwoot/showcase':
         specifier: ^0.1.0
-        version: 0.1.0(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))(vue@3.5.47(typescript@5.6.2))
+        version: 0.1.0(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@5.6.2))
       '@egoist/tailwindcss-icons':
         specifier: ^1.9.2
         version: 1.9.2(tailwindcss@3.4.19)
@@ -356,13 +357,13 @@ importers:
         version: 3.4.19
       vite:
         specifier: 6.4.6
-        version: 6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)
+        version: 6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-ruby:
         specifier: ^5.2.1
-        version: 5.2.1(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))
+        version: 5.2.1(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.51.4)(yaml@2.9.1))
       vitest:
         specifier: 4.1.12
-        version: 4.1.12(@types/node@22.7.0)(@vitest/coverage-v8@4.1.12)(jsdom@27.2.0)(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))
+        version: 4.1.12(@types/node@22.7.0)(@vitest/coverage-v8@4.1.12)(jsdom@27.2.0)(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.51.4)(yaml@2.9.1))
       vue-eslint-parser:
         specifier: ^10.5.1
         version: 10.5.1(eslint@8.57.0)
@@ -1898,11 +1899,6 @@ packages:
 
   cssdb@7.6.0:
     resolution: {integrity: sha512-Nna7rph8V0jC6+JBY4Vk4ndErUmfJfV6NJCaZdurL0omggabiy+QB2HCQtu5c/ACLZ0I7REv7A4QyPIoYzZx0w==}
-
-  cssesc@3.0.0:
-    resolution: {integrity: sha512-/Tb/JcjK111nNScGob5MNtsntNM1aCNUDipB/TkwZFhyDrrE47SOx/18wF2bbjgc3ZzCSKW1T5nt5EbFoAz/Vg==}
-    engines: {node: '>=4'}
-    hasBin: true
 
   cssstyle@5.3.3:
     resolution: {integrity: sha512-OytmFH+13/QXONJcC75QNdMtKpceNk3u8ThBjyyYjkEcy/ekBwR1mMAuNvi3gdBPW3N5TlCzQ0WZw8H0lN/bDw==}
@@ -3605,16 +3601,8 @@ packages:
     peerDependencies:
       postcss: ^8.4
 
-  postcss-selector-parser@6.0.10:
-    resolution: {integrity: sha512-IQ7TZdoaqbT+LCpShg46jnZVlhWD2w6iQYAcYXfHARZ7X1t/UGhhceQDs5X0cGqKvYlHNOuv7Oa1xmb0oQuA3w==}
-    engines: {node: '>=4'}
-
-  postcss-selector-parser@6.1.1:
-    resolution: {integrity: sha512-b4dlw/9V8A71rLIDsSwVmak9z2DuBUB7CA1/wSdelNEzqsjoSPeADTWNO09lpH49Diy3/JIZ2bSPB1dI3LJCHg==}
-    engines: {node: '>=4'}
-
-  postcss-selector-parser@6.1.2:
-    resolution: {integrity: sha512-Q8qQfPiZ+THO/3ZrOrO0cJJKfpYCagtMUkXbnEfmgUjwXg6z/WBeOyS9APBBPCTSiDV+s4SwQGu8yFsiMRIudg==}
+  postcss-selector-parser@6.1.6:
+    resolution: {integrity: sha512-BK87/Qgti3DIcgS2PaCVoteFIkjIFvCJBizZDIVSjdlFNg4Jv+SRqbN2JONb/qQUH4ZFqfXYF+izg15W2HVRvA==}
     engines: {node: '>=4'}
 
   postcss-value-parser@4.2.0:
@@ -4068,8 +4056,8 @@ packages:
     resolution: {integrity: sha512-flFL3m4wuixmf6IfhFJd1YPiLiMuxEc8uHRM1buzIeZPm22Au2pDqBJQgdo7n1WfPU1ONFGv7YDwpFBmHGF6lg==}
     engines: {node: '>=12'}
 
-  terser@5.33.0:
-    resolution: {integrity: sha512-JuPVaB7s1gdFKPKTelwUyRq5Sid2A3Gko2S0PncwdBq7kN9Ti9HPWDQ06MPsEDGsZeVESjKEnyGy68quBk1w6g==}
+  terser@5.51.4:
+    resolution: {integrity: sha512-VPi1CkDvCWLGUVIToctNBG+NdHbSXwOPjHJnQ3pdB0XknaldnI76wSkAFOGxV2ZdkzOP5d6gpQ5c58XvDghRvw==}
     engines: {node: '>=10'}
     hasBin: true
 
@@ -4559,16 +4547,6 @@ packages:
     resolution: {integrity: sha512-4wZWvE398hCP7O8n3nXKu/vdq1HcH01ixYlCREaJL5NUMwQ0g3MaGFUBNSlmBtKmhbtVG/Cm6lyYmSVTEVil8A==}
     engines: {node: ^14.17.0 || >=16.0.0}
 
-  yaml@2.5.1:
-    resolution: {integrity: sha512-bLQOjaX/ADgQ20isPJRvF0iRUHIxVhYvr53Of7wGcWlO2jvtUlH5m87DsmulFVxRpNLOnI4tB6p/oh8D7kpn9Q==}
-    engines: {node: '>= 14'}
-    hasBin: true
-
-  yaml@2.8.2:
-    resolution: {integrity: sha512-mplynKqc1C2hTVYxd0PU2xQAc22TI1vShAYGksCCfxbn/dFwnHTNi1bvYsBTkhdUNtGIf5xNOg938rrSSYvS9A==}
-    engines: {node: '>= 14.6'}
-    hasBin: true
-
   yaml@2.9.1:
     resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
     engines: {node: '>= 14.6'}
@@ -4743,10 +4721,10 @@ snapshots:
       prosemirror-utils: 1.2.2(prosemirror-model@1.25.13)(prosemirror-state@1.4.3)
       prosemirror-view: 1.44.3
 
-  '@chatwoot/showcase@0.1.0(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))(vue@3.5.47(typescript@5.6.2))':
+  '@chatwoot/showcase@0.1.0(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@5.6.2))':
     dependencies:
       marked: 18.4.1
-      vite: 6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)
+      vite: 6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.51.4)(yaml@2.9.1)
       vue: 3.5.47(typescript@5.6.2)
 
   '@chatwoot/utils@0.0.58':
@@ -4811,9 +4789,9 @@ snapshots:
 
   '@csstools/postcss-cascade-layers@3.0.1(postcss@8.5.23)':
     dependencies:
-      '@csstools/selector-specificity': 2.2.0(postcss-selector-parser@6.1.1)
+      '@csstools/selector-specificity': 2.2.0(postcss-selector-parser@6.1.6)
       postcss: 8.5.23
-      postcss-selector-parser: 6.1.1
+      postcss-selector-parser: 6.1.6
 
   '@csstools/postcss-color-function@2.2.3(postcss@8.5.23)':
     dependencies:
@@ -4859,9 +4837,9 @@ snapshots:
 
   '@csstools/postcss-is-pseudo-class@3.2.1(postcss@8.5.23)':
     dependencies:
-      '@csstools/selector-specificity': 2.2.0(postcss-selector-parser@6.1.1)
+      '@csstools/selector-specificity': 2.2.0(postcss-selector-parser@6.1.6)
       postcss: 8.5.23
-      postcss-selector-parser: 6.1.1
+      postcss-selector-parser: 6.1.6
 
   '@csstools/postcss-logical-float-and-clear@1.0.1(postcss@8.5.23)':
     dependencies:
@@ -4926,7 +4904,7 @@ snapshots:
   '@csstools/postcss-scope-pseudo-class@2.0.2(postcss@8.5.23)':
     dependencies:
       postcss: 8.5.23
-      postcss-selector-parser: 6.1.1
+      postcss-selector-parser: 6.1.6
 
   '@csstools/postcss-stepped-value-functions@2.1.1(postcss@8.5.23)':
     dependencies:
@@ -4952,9 +4930,9 @@ snapshots:
     dependencies:
       postcss: 8.5.23
 
-  '@csstools/selector-specificity@2.2.0(postcss-selector-parser@6.1.1)':
+  '@csstools/selector-specificity@2.2.0(postcss-selector-parser@6.1.6)':
     dependencies:
-      postcss-selector-parser: 6.1.1
+      postcss-selector-parser: 6.1.6
 
   '@egoist/tailwindcss-icons@1.9.2(tailwindcss@3.4.19)':
     dependencies:
@@ -5476,7 +5454,7 @@ snapshots:
 
   '@tailwindcss/typography@0.5.19(tailwindcss@3.4.19)':
     dependencies:
-      postcss-selector-parser: 6.0.10
+      postcss-selector-parser: 6.1.6
       tailwindcss: 3.4.19
 
   '@tanstack/table-core@8.20.5': {}
@@ -5548,9 +5526,9 @@ snapshots:
       global: 4.4.0
       is-function: 1.0.2
 
-  '@vitejs/plugin-vue@5.2.4(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))(vue@3.5.47(typescript@5.6.2))':
+  '@vitejs/plugin-vue@5.2.4(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript@5.6.2))':
     dependencies:
-      vite: 6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)
+      vite: 6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.51.4)(yaml@2.9.1)
       vue: 3.5.47(typescript@5.6.2)
 
   '@vitest/coverage-v8@4.1.12(vitest@4.1.12)':
@@ -5565,7 +5543,7 @@ snapshots:
       obug: 2.1.1
       std-env: 4.3.0
       tinyrainbow: 3.2.1
-      vitest: 4.1.12(@types/node@22.7.0)(@vitest/coverage-v8@4.1.12)(jsdom@27.2.0)(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))
+      vitest: 4.1.12(@types/node@22.7.0)(@vitest/coverage-v8@4.1.12)(jsdom@27.2.0)(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.51.4)(yaml@2.9.1))
 
   '@vitest/expect@4.1.12':
     dependencies:
@@ -5576,13 +5554,13 @@ snapshots:
       chai: 6.3.0
       tinyrainbow: 3.2.1
 
-  '@vitest/mocker@4.1.12(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))':
+  '@vitest/mocker@4.1.12(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)
+      vite: 6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.51.4)(yaml@2.9.1)
 
   '@vitest/pretty-format@4.1.12':
     dependencies:
@@ -6131,13 +6109,13 @@ snapshots:
   css-blank-pseudo@5.0.2(postcss@8.5.23):
     dependencies:
       postcss: 8.5.23
-      postcss-selector-parser: 6.1.1
+      postcss-selector-parser: 6.1.6
 
   css-has-pseudo@5.0.2(postcss@8.5.23):
     dependencies:
-      '@csstools/selector-specificity': 2.2.0(postcss-selector-parser@6.1.1)
+      '@csstools/selector-specificity': 2.2.0(postcss-selector-parser@6.1.6)
       postcss: 8.5.23
-      postcss-selector-parser: 6.1.1
+      postcss-selector-parser: 6.1.6
       postcss-value-parser: 4.2.0
 
   css-line-break@2.1.0:
@@ -6154,8 +6132,6 @@ snapshots:
       source-map-js: 1.3.0
 
   cssdb@7.6.0: {}
-
-  cssesc@3.0.0: {}
 
   cssstyle@5.3.3:
     dependencies:
@@ -6593,7 +6569,7 @@ snapshots:
       globals: 13.24.0
       natural-compare: 1.4.0
       nth-check: 2.1.1
-      postcss-selector-parser: 6.1.1
+      postcss-selector-parser: 6.1.6
       semver: 7.6.3
       vue-eslint-parser: 9.4.3(eslint@8.57.0)
       xml-name-validator: 4.0.0
@@ -7354,7 +7330,7 @@ snapshots:
       nano-spawn: 2.0.0
       pidtree: 0.6.0
       string-argv: 0.3.2
-      yaml: 2.8.2
+      yaml: 2.9.1
 
   listr2@9.0.5:
     dependencies:
@@ -7750,7 +7726,7 @@ snapshots:
   postcss-attribute-case-insensitive@6.0.2(postcss@8.5.23):
     dependencies:
       postcss: 8.5.23
-      postcss-selector-parser: 6.1.1
+      postcss-selector-parser: 6.1.6
 
   postcss-clamp@4.1.0(postcss@8.5.23):
     dependencies:
@@ -7795,12 +7771,12 @@ snapshots:
       '@csstools/css-parser-algorithms': 2.2.0(@csstools/css-tokenizer@2.1.1)
       '@csstools/css-tokenizer': 2.1.1
       postcss: 8.5.23
-      postcss-selector-parser: 6.1.1
+      postcss-selector-parser: 6.1.6
 
   postcss-dir-pseudo-class@7.0.2(postcss@8.5.23):
     dependencies:
       postcss: 8.5.23
-      postcss-selector-parser: 6.1.1
+      postcss-selector-parser: 6.1.6
 
   postcss-double-position-gradients@4.0.4(postcss@8.5.23):
     dependencies:
@@ -7811,12 +7787,12 @@ snapshots:
   postcss-focus-visible@8.0.2(postcss@8.5.23):
     dependencies:
       postcss: 8.5.23
-      postcss-selector-parser: 6.1.1
+      postcss-selector-parser: 6.1.6
 
   postcss-focus-within@7.0.2(postcss@8.5.23):
     dependencies:
       postcss: 8.5.23
-      postcss-selector-parser: 6.1.1
+      postcss-selector-parser: 6.1.6
 
   postcss-font-variant@5.0.0(postcss@8.5.23):
     dependencies:
@@ -7858,7 +7834,7 @@ snapshots:
   postcss-load-config@4.0.2(postcss@8.5.23):
     dependencies:
       lilconfig: 3.1.3
-      yaml: 2.5.1
+      yaml: 2.9.1
     optionalDependencies:
       postcss: 8.5.23
 
@@ -7870,13 +7846,13 @@ snapshots:
   postcss-nested@6.2.0(postcss@8.5.23):
     dependencies:
       postcss: 8.5.23
-      postcss-selector-parser: 6.1.2
+      postcss-selector-parser: 6.1.6
 
   postcss-nesting@11.3.0(postcss@8.5.23):
     dependencies:
-      '@csstools/selector-specificity': 2.2.0(postcss-selector-parser@6.1.1)
+      '@csstools/selector-specificity': 2.2.0(postcss-selector-parser@6.1.6)
       postcss: 8.5.23
-      postcss-selector-parser: 6.1.1
+      postcss-selector-parser: 6.1.6
 
   postcss-opacity-percentage@2.0.0(postcss@8.5.23):
     dependencies:
@@ -7959,7 +7935,7 @@ snapshots:
   postcss-pseudo-class-any-link@8.0.2(postcss@8.5.23):
     dependencies:
       postcss: 8.5.23
-      postcss-selector-parser: 6.1.1
+      postcss-selector-parser: 6.1.6
 
   postcss-replace-overflow-wrap@4.0.0(postcss@8.5.23):
     dependencies:
@@ -7968,21 +7944,10 @@ snapshots:
   postcss-selector-not@7.0.1(postcss@8.5.23):
     dependencies:
       postcss: 8.5.23
-      postcss-selector-parser: 6.1.1
+      postcss-selector-parser: 6.1.6
 
-  postcss-selector-parser@6.0.10:
+  postcss-selector-parser@6.1.6:
     dependencies:
-      cssesc: 3.0.0
-      util-deprecate: 1.0.2
-
-  postcss-selector-parser@6.1.1:
-    dependencies:
-      cssesc: 3.0.0
-      util-deprecate: 1.0.2
-
-  postcss-selector-parser@6.1.2:
-    dependencies:
-      cssesc: 3.0.0
       util-deprecate: 1.0.2
 
   postcss-value-parser@4.2.0: {}
@@ -8524,7 +8489,7 @@ snapshots:
       postcss-js: 4.0.1(postcss@8.5.23)
       postcss-load-config: 4.0.2(postcss@8.5.23)
       postcss-nested: 6.2.0(postcss@8.5.23)
-      postcss-selector-parser: 6.1.2
+      postcss-selector-parser: 6.1.6
       resolve: 1.22.8
       sucrase: 3.35.0
     transitivePeerDependencies:
@@ -8535,7 +8500,7 @@ snapshots:
       ansi-escapes: 5.0.0
       supports-hyperlinks: 2.3.0
 
-  terser@5.33.0:
+  terser@5.51.4:
     dependencies:
       '@jridgewell/source-map': 0.3.11
       acorn: 8.19.2
@@ -8754,13 +8719,13 @@ snapshots:
     optionalDependencies:
       vue: 3.5.47(typescript@5.6.2)
 
-  vite-plugin-ruby@5.2.1(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)):
+  vite-plugin-ruby@5.2.1(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
       obug: 2.1.1
       tinyglobby: 0.2.16
-      vite: 6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)
+      vite: 6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.51.4)(yaml@2.9.1)
 
-  vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1):
+  vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.51.4)(yaml@2.9.1):
     dependencies:
       esbuild: 0.25.12
       fdir: 6.5.0(picomatch@4.0.7)
@@ -8774,13 +8739,13 @@ snapshots:
       jiti: 1.21.7
       lightningcss: 1.32.0
       sass: 1.79.3
-      terser: 5.33.0
+      terser: 5.51.4
       yaml: 2.9.1
 
-  vitest@4.1.12(@types/node@22.7.0)(@vitest/coverage-v8@4.1.12)(jsdom@27.2.0)(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)):
+  vitest@4.1.12(@types/node@22.7.0)(@vitest/coverage-v8@4.1.12)(jsdom@27.2.0)(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1))
+      '@vitest/mocker': 4.1.12(vite@6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.51.4)(yaml@2.9.1))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -8797,7 +8762,7 @@ snapshots:
       tinyexec: 1.0.2
       tinyglobby: 0.2.16
       tinyrainbow: 3.2.1
-      vite: 6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.33.0)(yaml@2.9.1)
+      vite: 6.4.6(@types/node@22.7.0)(jiti@1.21.7)(lightningcss@1.32.0)(sass@1.79.3)(terser@5.51.4)(yaml@2.9.1)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 22.7.0
@@ -9013,10 +8978,6 @@ snapshots:
       eslint-visitor-keys: 3.4.3
       lodash: 4.18.1
       yaml: 2.9.1
-
-  yaml@2.5.1: {}
-
-  yaml@2.8.2: {}
 
   yaml@2.9.1: {}
 
