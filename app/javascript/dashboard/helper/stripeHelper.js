@@ -35,7 +35,6 @@ export const stripeCurrencyDigits = currency => {
   return 2;
 };
 
-// Stripe counts money in the smallest unit of a currency: 5000 is 50.00 USD and 5000 JPY.
 export const toStripeAmount = (amount, currency) =>
   Math.round(Number(amount) * 10 ** stripeCurrencyDigits(currency));
 
