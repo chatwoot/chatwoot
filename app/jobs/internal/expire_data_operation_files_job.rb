@@ -5,8 +5,8 @@ class Internal::ExpireDataOperationFilesJob < ApplicationJob
 
   def perform
     imports_to_expire.find_each { |record| expire_import(record) }
-    DataExport.where(status: [:completed, :failed], artifacts_expired_at: nil, completed_at: ...RETENTION.ago)
-              .find_each { |record| expire_export(record) }
+    DataExport.where(status: [:completed, :failed], artifacts_expired_at: nil, completed_at: ..DataExport::FILE_RETENTION.ago)
+              .select(:id).find_each { |record| DataExports::ExpireJob.perform_later(record.id) }
   end
 
   private
@@ -52,14 +52,5 @@ class Internal::ExpireDataOperationFilesJob < ApplicationJob
       batch.update_all(metadata: metadata, last_error_message: nil) # rubocop:disable Rails/SkipsModelValidations
     end
     record.import_errors.in_batches(of: CLEANUP_BATCH_SIZE).delete_all
-  end
-
-  def expire_export(record)
-    record.with_lock do
-      next unless record.completed? || record.failed?
-
-      record.update!(artifacts_expired_at: Time.current)
-      record.export_file.purge_later
-    end
   end
 end

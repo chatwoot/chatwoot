@@ -88,9 +88,9 @@
       "TITLE": "Add SLA",
       "DESC": "Friendly promises for great service!",
       "SUCCESS": {
-        "TITLE": "SLA created",
-        "DESC": "SLAs are applied to conversations through automation rules. Create an automation to start tracking this SLA.",
-        "LATER": "Later",
+        "TITLE": "SLA létrehozva",
+        "DESC": "Az SLA-k automatizálási szabályokon keresztül alkalmazhatók a beszélgetésekre. Hozzon létre egy automatizálást az SLA követésének megkezdéséhez.",
+        "LATER": "Később",
         "CREATE_AUTOMATION": "Automatizálás létrehozása"
       },
       "API": {

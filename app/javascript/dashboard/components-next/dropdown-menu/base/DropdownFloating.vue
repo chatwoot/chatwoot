@@ -10,6 +10,7 @@ const { trigger } = defineProps({
   },
 });
 
+const emit = defineEmits(['escape']);
 const menuRef = ref(null);
 
 const { fixedPosition } = useDropdownPosition(trigger, menuRef, true, {
@@ -24,6 +25,7 @@ const { fixedPosition } = useDropdownPosition(trigger, menuRef, true, {
       class="overflow-y-auto"
       :class="fixedPosition.class"
       :style="fixedPosition.style"
+      @keydown.esc="emit('escape', $event)"
     >
       <div ref="menuRef" class="[&>*]:!static">
         <slot />

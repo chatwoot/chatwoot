@@ -619,7 +619,6 @@
         "CATEGORY_PLACEHOLDER": "Seleziona una categoria",
         "OPTIONAL": "(opzionale)",
         "CONFIRM": "Traduci",
-        "SELECT_ALL": "Seleziona tutto ({count})",
         "SELECTED_COUNT": "{count} selezionate",
         "CLEAR_SELECTION": "Annulla selezione",
         "TRANSLATE_BUTTON": "Traduci",
@@ -638,6 +637,8 @@
         "TRANSLATE": "Traduci",
         "MOVE_TO_CATEGORY": "Categoria",
         "DELETE": "Elimina",
+        "SELECT_ALL_MATCHING": "Select all {count} articles",
+        "ALL_IN_PROGRESS": "Working on {count} articles in the background. This may take a moment.",
         "STATUS_SUCCESS": "Articoli aggiornati correttamente",
         "STATUS_ERROR": "Impossibile aggiornare gli articoli",
         "STATUS_SKIPPED": "1 articolo con modifiche non pubblicate è stato saltato — aprilo per pubblicarle o scartarle. | {count} articoli con modifiche non pubblicate sono stati saltati — aprili per pubblicarle o scartarle.",
@@ -841,6 +842,34 @@
         "APPLY": "Applica le modifiche",
         "DISCARD": "Scarta le modifiche"
       },
+      "VERSION_HISTORY": {
+        "TITLE": "Version history",
+        "EMPTY": "No versions yet. A copy is saved each time you publish.",
+        "LOAD_ERROR": "Couldn't load version history. Try again.",
+        "ALL_VERSIONS": "All versions",
+        "CURRENT": "Live",
+        "PUBLISHED_BY": "Published by {name}",
+        "VERSION_META": "{name} · {title}",
+        "SAVED_BEFORE_HISTORY": "Saved before version history",
+        "RESTORE": "Restore this version",
+        "RESTORE_HINT": "Opens as a draft. Nothing goes live until you publish.",
+        "REPLACES_DRAFT": "Replaces your unpublished changes. Nothing goes live until you publish.",
+        "RESTORE_SUCCESS": "Version restored as a draft. Publish to make it live.",
+        "RESTORE_ERROR": "Couldn't restore this version. Try again.",
+        "RESTORE_IN_PROGRESS": "A version is still being restored. Add files again in a moment.",
+        "PAYWALL": {
+          "TITLE": "Unlock version history",
+          "AVAILABLE_ON": "Version history is available on Business and Enterprise plans.",
+          "UPGRADE_PROMPT": "Upgrade to see every published version of an article and restore an older one.",
+          "UPGRADE_NOW": "Aggiorna ora",
+          "CANCEL_ANYTIME": "Puoi cambiare o disdire il piano in qualsiasi momento."
+        },
+        "ENTERPRISE_PAYWALL": {
+          "AVAILABLE_ON": "Version history is available on paid self-hosted plans.",
+          "UPGRADE_PROMPT": "Upgrade your installation to see every published version of an article and restore an older one.",
+          "ASK_ADMIN": "Contatta l'amministratore della tua istanza per aggiornare."
+        }
+      },
       "DIFF_DIALOG": {
         "TITLE": "Modifiche non pubblicate",
         "DESCRIPTION": "Confronta la bozza con la versione attualmente pubblicata.",
@@ -1011,6 +1040,24 @@
           "PLACEHOLDER": "handle",
           "ADD": "Aggiungi link social",
           "REMOVE": "Rimuovi"
+        },
+        "FOOTER": {
+          "HEADER": "Piè",
+          "DESCRIPTION": "Add a short note and links to pages such as your privacy policy or terms. Shown at the bottom of every help center page.",
+          "TEXT_PLACEHOLDER": "© Acme Inc. All rights reserved.",
+          "COLUMNS": {
+            "NAME_PLACEHOLDER": "Column name (optional)",
+            "ADD": "Add column",
+            "REMOVE": "Remove column"
+          },
+          "LINKS": {
+            "LABEL_PLACEHOLDER": "Etichetta",
+            "LABEL_ERROR": "Enter a label",
+            "URL_PLACEHOLDER": "https://example.com/privacy",
+            "URL_ERROR": "Enter a valid URL starting with http:// or https://",
+            "ADD": "Add link",
+            "REMOVE": "Rimuovi"
+          }
         },
         "SAVE": "Salva modifiche"
       },

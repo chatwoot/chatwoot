@@ -148,6 +148,18 @@ RSpec.describe Inbox do
         expect { new_inbox.save! }.to raise_error(CustomExceptions::Inbox::LimitExceeded, 'Account limit exceeded. Upgrade to a higher plan')
       end
 
+      it 'serializes inbox creation per account before checking the limit' do
+        other_account = create(:account)
+        queries = []
+        callback = ->(*, payload) { queries << payload[:sql] }
+
+        ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') do
+          build(:inbox, account: other_account).save!
+        end
+
+        expect(queries).to include("SELECT pg_advisory_xact_lock(#{Inbox::CREATE_LIMIT_LOCK_NAMESPACE}, #{other_account.id})")
+      end
+
       it 'does not block updates to existing inboxes when the account is at the limit' do
         inbox = account.inboxes.first
         inbox.name = 'Updated Inbox'

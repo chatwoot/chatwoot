@@ -16,6 +16,7 @@ export const FEATURE_FLAGS = {
   DATA_IMPORT: 'data_import',
   DELAYED_AUTOMATIONS: 'delayed_automations',
   API_AND_WEBHOOKS: 'api_and_webhooks',
+  ARTICLE_VERSION_HISTORY: 'article_version_history',
   INBOX_MANAGEMENT: 'inbox_management',
   INTEGRATIONS: 'integrations',
   LABELS: 'labels',
@@ -67,6 +68,7 @@ export const FEATURE_FLAGS = {
 
 export const PREMIUM_FEATURES = [
   FEATURE_FLAGS.CAMPAIGN_ANALYTICS,
+  FEATURE_FLAGS.ARTICLE_VERSION_HISTORY,
   FEATURE_FLAGS.SLA,
   FEATURE_FLAGS.CAPTAIN,
   FEATURE_FLAGS.CAPTAIN_CUSTOM_TOOLS,
@@ -81,3 +83,11 @@ export const PREMIUM_FEATURES = [
 
 // Paywalled on Chatwoot Cloud only; free on self-hosted installs.
 export const CLOUD_PAYWALLED_FEATURES = [FEATURE_FLAGS.COMPANIES];
+
+// Held back during a Cloud trial until a card is added (Enterprise::Billing::TrialService::CARD_REQUIRED_FEATURES);
+// their pages stay reachable so they can explain how to unlock them.
+export const TRIAL_CARD_REQUIRED_FEATURES = [
+  FEATURE_FLAGS.CAPTAIN,
+  FEATURE_FLAGS.CAPTAIN_CUSTOM_TOOLS,
+  FEATURE_FLAGS.CONVERSATION_MONITORS,
+];

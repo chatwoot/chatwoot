@@ -85,6 +85,50 @@ RSpec.describe Portal do
           expect(portal.config['locale_translations']).to eq({ 'es' => { 'name' => 'Centro' } })
         end
       end
+
+      context 'with footer settings' do
+        let(:footer_columns) { [{ name: 'Legal', links: [{ label: 'Imprint', url: 'https://example.com/imprint' }] }] }
+
+        it 'allows footer text and columns of http(s) links' do
+          portal.update(config: { footer_text: '© Acme GmbH', footer_columns: footer_columns })
+
+          expect(portal).to be_valid
+          expect(portal.config['footer_text']).to eq('© Acme GmbH')
+          expect(portal.config['footer_columns']).to eq(
+            [{ 'name' => 'Legal', 'links' => [{ 'label' => 'Imprint', 'url' => 'https://example.com/imprint' }] }]
+          )
+        end
+
+        it 'rejects a footer link whose url is not http(s)' do
+          portal.update(config: { footer_columns: [{ name: 'Legal', links: [{ label: 'Imprint', url: 'javascript:alert(1)' }] }] })
+          expect(portal).not_to be_valid
+
+          multiline_url = "javascript:alert(1)\nhttps://example.com"
+          portal.reload.update(config: { footer_columns: [{ name: 'Legal', links: [{ label: 'Imprint', url: multiline_url }] }] })
+          expect(portal).not_to be_valid
+        end
+
+        it 'rejects a footer link whose url has no host' do
+          portal.update(config: { footer_columns: [{ name: 'Legal', links: [{ label: 'Imprint', url: 'https://?' }] }] })
+
+          expect(portal).not_to be_valid
+        end
+
+        it 'rejects a footer link with a blank label' do
+          portal.update(config: { footer_columns: [{ name: 'Legal', links: [{ label: ' ', url: 'https://example.com/imprint' }] }] })
+
+          expect(portal).not_to be_valid
+        end
+
+        it 'rejects more columns or links than the limits' do
+          links = Array.new(PortalConfigSchema::FOOTER_LINK_LIMIT + 1) { |index| { label: "Link #{index}", url: "https://example.com/#{index}" } }
+          portal.update(config: { footer_columns: [{ name: 'Legal', links: links }] })
+          expect(portal).not_to be_valid
+
+          portal.reload.update(config: { footer_columns: Array.new(PortalConfigSchema::FOOTER_COLUMN_LIMIT + 1) { footer_columns.first } })
+          expect(portal).not_to be_valid
+        end
+      end
     end
   end
 
@@ -111,6 +155,66 @@ RSpec.describe Portal do
 
       expect(portal.reload.layout).to eq('classic')
       expect(portal.config).not_to have_key('layout')
+    end
+  end
+
+  describe '#widget_data' do
+    it 'exposes only the slug and allowed locales' do
+      portal = create(:portal, slug: 'docs', custom_domain: 'docs.example.com', config: { allowed_locales: %w[en es] })
+
+      expect(portal.widget_data).to eq(slug: 'docs', config: { allowed_locales: %w[en es] })
+    end
+  end
+
+  describe 'password protection' do
+    let(:portal) { create(:portal) }
+
+    it 'is public by default' do
+      expect(portal.visibility).to eq('public')
+      expect(portal.password_protected?).to be(false)
+    end
+
+    it 'requires a password to become password protected' do
+      portal.update(config: { visibility: 'private_with_password' })
+
+      expect(portal.errors[:password]).to include("can't be blank")
+    end
+
+    it 'rejects an unsupported visibility' do
+      portal.update(config: { visibility: 'secret' })
+
+      expect(portal).not_to be_valid
+    end
+
+    it 'cannot be password protected while linked to an inbox' do
+      create(:inbox, account: portal.account, portal: portal)
+
+      portal.update(config: { visibility: 'private_with_password' }, password: 'opensesame1')
+
+      expect(portal.errors[:base]).to include('Remove this help center from its inboxes before password protecting it')
+    end
+
+    context 'when password protected' do
+      before { portal.update!(config: { visibility: 'private_with_password' }, password: 'opensesame1') }
+
+      it 'authenticates the password' do
+        expect(portal.password_protected?).to be(true)
+        expect(portal.authenticate('opensesame1')).to eq(portal)
+        expect(portal.authenticate('wrong-password')).to be(false)
+      end
+
+      it 'keeps the password when other settings change' do
+        portal.reload.update!(name: 'Renamed', config: { layout: 'documentation' })
+
+        expect(portal.reload.password_protected?).to be(true)
+        expect(portal.authenticate('opensesame1')).to eq(portal)
+      end
+
+      it 'removes the password when made public' do
+        portal.update!(config: { visibility: 'public' })
+
+        expect(portal.reload.password_digest).to be_nil
+      end
     end
   end
 

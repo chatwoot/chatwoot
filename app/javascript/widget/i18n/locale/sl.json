@@ -117,6 +117,7 @@
   "CSAT": {
     "TITLE": "Ocenite svoj pogovor",
     "SUBMITTED_TITLE": "Hvala za oddano oceno",
+    "EXPIRED_TITLE": "This survey has expired and is no longer accepting ratings",
     "PLACEHOLDER": "Povejte nam več..."
   },
   "EMAIL_TRANSCRIPT": {

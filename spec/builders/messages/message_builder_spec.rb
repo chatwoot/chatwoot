@@ -100,7 +100,7 @@ describe Messages::MessageBuilder do
         let(:params) { ActionController::Parameters.new({ content: 'test', message_type: message_type }) }
 
         it 'raises without creating a message' do
-          expect { message_builder }.to raise_error('Message type is not supported')
+          expect { message_builder }.to raise_error("Invalid message_type \"#{message_type}\". Use one of: outgoing, incoming.")
           expect(conversation.messages.count).to eq(0)
         end
       end
@@ -117,7 +117,7 @@ describe Messages::MessageBuilder do
       end
 
       it 'creates throws error when channel is not api' do
-        expect { message_builder }.to raise_error 'Incoming messages are only allowed in Api inboxes'
+        expect { message_builder }.to raise_error 'message_type "incoming" is only allowed in API inboxes.'
       end
     end
 

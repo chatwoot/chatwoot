@@ -1,5 +1,10 @@
 <script>
-import { defineAsyncComponent, getCurrentInstance, useTemplateRef } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  getCurrentInstance,
+  useTemplateRef,
+} from 'vue';
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import { useUISettings } from 'dashboard/composables/useUISettings';
@@ -7,6 +12,7 @@ import { useTrack } from 'dashboard/composables';
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
 
 import ReplyToMessage from './ReplyToMessage.vue';
+import NextButton from 'dashboard/components-next/button/Button.vue';
 import AttachmentPreview from 'dashboard/components/widgets/AttachmentsPreview.vue';
 import ReplyTopPanel from 'dashboard/components/widgets/WootWriter/ReplyTopPanel.vue';
 import ReplyEmailHead from './ReplyEmailHead.vue';
@@ -48,6 +54,7 @@ import {
   getReplyVariables,
   stripUnsupportedMarkdown,
 } from 'dashboard/helper/editorHelper';
+import { adaptCannedResponse } from 'dashboard/helper/cannedResponseHelper';
 import { useCopilotReply } from 'dashboard/composables/useCopilotReply';
 import { useMacroExecution } from 'dashboard/composables/useMacroExecution';
 import ConversationResolveAttributesModal from 'dashboard/components-next/ConversationWorkflow/ConversationResolveAttributesModal.vue';
@@ -74,6 +81,7 @@ export default {
     ReplyBoxBanner,
     EmojiIconPicker,
     MessageSignatureMissingAlert,
+    NextButton,
     ReplyBottomPanel,
     ReplyEmailHead,
     ReplyToMessage,
@@ -87,6 +95,9 @@ export default {
     ConversationResolveAttributesModal,
   },
   mixins: [inboxMixin, fileUploadMixin],
+  provide() {
+    return { attachmentChannel: computed(() => this.attachmentChannel) };
+  },
   emits: ['toggleEditorSize'],
   setup() {
     const {
@@ -104,14 +115,22 @@ export default {
     const { proxy } = getCurrentInstance();
     useKeyboardEvents({
       Escape: {
-        action: () => proxy.hideEmojiPicker(),
-        allowOnFocusedInput: true,
-      },
-      '$mod+KeyK': {
         action: e => {
-          e.preventDefault();
-          // ninja-keys skips its own hotkey inside the editor; the v2 bar binds its own.
-          document.querySelector('ninja-keys')?.open();
+          if (proxy.showEmojiPicker) {
+            proxy.hideEmojiPicker();
+            return;
+          }
+          if (e?.defaultPrevented || !copilot.isGenerating.value) return;
+          if (
+            document.querySelector('.modal-mask, [role="dialog"], dialog[open]')
+          ) {
+            return;
+          }
+          if (copilot.generatedContent.value) {
+            copilot.cancelGeneration();
+          } else {
+            copilot.reset();
+          }
         },
         allowOnFocusedInput: true,
       },
@@ -406,6 +425,19 @@ export default {
         (this.isATiktokChannel && tiktokAttachmentSupported)
       );
     },
+    attachmentChannel() {
+      if (!this.showFileUpload && !this.isOnPrivateNote) return null;
+
+      return {
+        channelType: this.isOnPrivateNote
+          ? 'Context::PrivateNote'
+          : this.channelType,
+        medium: this.inbox?.medium,
+        conversationType: this.conversationType,
+        isInstagramChannel: this.isAnInstagramChannel,
+        isOnPrivateNote: this.isOnPrivateNote,
+      };
+    },
     replyButtonLabel() {
       let sendMessageText = this.$t('CONVERSATION.REPLYBOX.SEND');
       if (this.isPrivate) {
@@ -649,6 +681,7 @@ export default {
       BUS_EVENTS.INSERT_INTO_RICH_EDITOR,
       this.onInsertWhileCopilotActive
     );
+    emitter.on(BUS_EVENTS.ATTACH_CANNED_FILES, this.attachCannedFiles);
   },
   unmounted() {
     document.removeEventListener('paste', this.onPaste);
@@ -662,6 +695,7 @@ export default {
       BUS_EVENTS.INSERT_INTO_RICH_EDITOR,
       this.onInsertWhileCopilotActive
     );
+    emitter.off(BUS_EVENTS.ATTACH_CANNED_FILES, this.attachCannedFiles);
   },
   methods: {
     openContactInfoTemplateModal() {
@@ -918,6 +952,7 @@ export default {
 
         this.clearMessage();
         this.hideEmojiPicker();
+        this.copilot.dismissNoReplyReason();
       }
     },
     sendMessageAsMultipleMessages(message, copilotAcceptedMessage = null) {
@@ -1057,7 +1092,14 @@ export default {
       this.onFocus();
     },
     executeCopilotAction(action, data) {
-      this.copilot.execute(action, data);
+      this.copilot.execute(action, data, {
+        isPrivateNote: this.isOnPrivateNote,
+      });
+    },
+    sendCopilotFollowUp(message) {
+      this.copilot.sendFollowUp(message, {
+        isPrivateNote: this.isOnPrivateNote,
+      });
     },
     clearMessage() {
       this.message = '';
@@ -1168,6 +1210,24 @@ export default {
         });
       };
     },
+    // Canned response files are already uploaded, so they attach by signed id
+    attachCannedFiles(response) {
+      if (!this.attachmentChannel) return;
+
+      const { attachments } = adaptCannedResponse(
+        response,
+        this.attachmentChannel
+      );
+      attachments.forEach(file => {
+        this.attachedFiles.push({
+          currentChatId: this.currentChat.id,
+          resource: file,
+          isPrivate: this.isPrivate,
+          thumb: file.file_url,
+          blobSignedId: file.signed_id,
+        });
+      });
+    },
     removeAttachment(attachments) {
       this.attachedFiles = attachments;
     },
@@ -1191,9 +1251,8 @@ export default {
         let caption =
           this.isAnInstagramChannel || this.isATiktokChannel ? '' : message;
         this.attachedFiles.forEach(attachment => {
-          const attachedFile = this.globalConfig.directUploadsEnabled
-            ? attachment.blobSignedId
-            : attachment.resource.file;
+          const attachedFile =
+            attachment.blobSignedId || attachment.resource.file;
           let attachmentPayload = {
             conversationId: this.currentChat.id,
             files: [attachedFile],
@@ -1261,7 +1320,9 @@ export default {
               messagePayload.isVoiceMessage = true;
             }
           } else {
-            messagePayload.files.push(attachment.resource.file);
+            messagePayload.files.push(
+              attachment.blobSignedId || attachment.resource.file
+            );
           }
         });
       }
@@ -1462,18 +1523,51 @@ export default {
           @play="recordingAudioState = 'playing'"
           @pause="recordingAudioState = 'paused'"
         />
+        <div
+          v-if="
+            copilot.noReplyReason.value !== null &&
+            !copilot.isActive.value &&
+            !showAudioRecorderEditor
+          "
+          class="mt-2 mb-1 flex items-start gap-2 rounded-lg bg-n-amber-3 ps-2.5 pe-1.5 py-2 text-xs leading-5 text-n-amber-11"
+          data-testid="copilot-no-reply-note"
+        >
+          <span class="flex h-5 shrink-0 items-center">
+            <span class="i-lucide-info size-3.5" />
+          </span>
+          <span dir="auto" class="flex-1 leading-5">
+            <span class="font-medium">
+              {{ $t('INTEGRATION_SETTINGS.OPEN_AI.AGENT_NOTE_LABEL') }}
+            </span>
+            {{
+              $t('INTEGRATION_SETTINGS.OPEN_AI.NO_REPLY_NEEDED', {
+                reason: copilot.noReplyReason.value,
+              }).trim()
+            }}
+          </span>
+          <NextButton
+            ghost
+            xs
+            amber
+            icon="i-lucide-x"
+            class="shrink-0 -my-0.5 text-n-amber-11"
+            :aria-label="$t('GENERAL.CLOSE')"
+            @click="copilot.dismissNoReplyReason()"
+          />
+        </div>
         <CopilotEditorSection
           v-if="copilot.isActive.value && !showAudioRecorderEditor"
           :show-copilot-editor="copilot.showEditor.value"
           :is-generating-content="copilot.isGenerating.value"
           :generated-content="copilot.generatedContent.value"
+          :agent-note="copilot.agentNote.value"
           :placeholder="$t('CONVERSATION.FOOTER.COPILOT_MSG_INPUT')"
           @focus="onFocus"
           @blur="onBlur"
           @clear-selection="clearEditorSelection"
           @close="copilot.showEditor.value = false"
           @content-ready="copilot.setContentReady"
-          @send="copilot.sendFollowUp"
+          @send="sendCopilotFollowUp"
         />
         <WootMessageEditor
           v-else-if="!showAudioRecorderEditor"
@@ -1504,6 +1598,7 @@ export default {
           @toggle-variables-menu="toggleVariablesMenu"
           @toggle-macros-menu="toggleMacrosMenu"
           @execute-macro="onExecuteMacro"
+          @attach-canned-files="attachCannedFiles"
           @clear-selection="clearEditorSelection"
           @execute-copilot-action="executeCopilotAction"
         >
@@ -1554,7 +1649,7 @@ export default {
         key="copilot-bottom-panel"
         :is-generating-content="copilot.isButtonDisabled.value"
         @submit="onSubmitCopilotReply"
-        @cancel="copilot.reset"
+        @cancel="() => copilot.reset()"
       />
       <ReplyBottomPanel
         v-else

@@ -117,6 +117,7 @@
   "CSAT": {
     "TITLE": "قيم محادثتك",
     "SUBMITTED_TITLE": "شكرا لك على تقييم المحادثة",
+    "EXPIRED_TITLE": "This survey has expired and is no longer accepting ratings",
     "PLACEHOLDER": "أخبرنا المزيد..."
   },
   "EMAIL_TRANSCRIPT": {

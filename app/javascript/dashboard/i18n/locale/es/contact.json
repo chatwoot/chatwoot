@@ -30,7 +30,7 @@
     "CONVERSATIONS": {
       "NO_RECORDS_FOUND": "No hay conversaciones previas asociadas a este contacto.",
       "TITLE": "Conversaciones anteriores",
-      "VIEW_ALL": "View all conversations"
+      "VIEW_ALL": "Ver todas las conversaciones"
     },
     "LABELS": {
       "CONTACT": {
@@ -386,8 +386,8 @@
       },
       "TITLE": "Filtrar contactos",
       "EDIT_SEGMENT": "Editar segmento",
-      "INVALID_SEGMENT": "This segment has an invalid filter. Edit the segment to fix it.",
-      "LOAD_ERROR": "Could not load filtered contacts. Try again.",
+      "INVALID_SEGMENT": "Este segmento tiene un filtro no válido. Edite el segmento para arreglarlo.",
+      "LOAD_ERROR": "No se pudo cargar los contactos filtrados. Inténtelo de nuevo.",
       "SEGMENT": {
         "LABEL": "Nombre del segmento",
         "INPUT_PLACEHOLDER": "Introduzca el nombre del segmento"
