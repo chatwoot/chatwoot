@@ -261,4 +261,43 @@ describe('dashboard conversation assignment alerts', () => {
     helper.onNewNotification(notification);
     expect(helper.playAudioAlert).toHaveBeenCalledOnce();
   });
+
+  describe('when a bot handoff auto-assigns the conversation to me', () => {
+    let handoff;
+
+    beforeEach(() => {
+      helper.notificationConfig.audioAlertType = ['mine'];
+      handoff = {
+        id: 12,
+        meta: { assignee_type: 'User', assignee: { id: 7 } },
+      };
+      vi.spyOn(helper.store, 'hasConversationPermission').mockReturnValue(true);
+    });
+
+    it.each(['assignment first', 'handoff first'])(
+      'plays once with %s',
+      order => {
+        if (order === 'assignment first') {
+          helper.onNewNotification(notification);
+          vi.advanceTimersByTime(2000);
+          helper.onConversationBotHandoff(handoff);
+        } else {
+          helper.onConversationBotHandoff(handoff);
+          vi.advanceTimersByTime(2000);
+          helper.onNewNotification(notification);
+        }
+
+        expect(helper.playAudioAlert).toHaveBeenCalledOnce();
+      }
+    );
+
+    it('alerts again when the conversation is reassigned to me later', () => {
+      helper.onConversationBotHandoff(handoff);
+      helper.onNewNotification(notification);
+      vi.advanceTimersByTime(11000);
+      helper.onNewNotification(notification);
+
+      expect(helper.playAudioAlert).toHaveBeenCalledTimes(2);
+    });
+  });
 });

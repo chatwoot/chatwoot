@@ -19,6 +19,7 @@ const ALERT_PATH_PREFIX = '/audio/dashboard/';
 const DEFAULT_TONE = 'ding';
 const DEFAULT_ALERT_TYPE = ['none'];
 const CONVERSATION_ASSIGNMENT = 'conversation_assignment';
+const HANDOFF_AND_ASSIGNMENT_ALERT_WINDOW = 10000;
 
 export class DashboardAudioNotificationHelper {
   constructor(store) {
@@ -35,6 +36,7 @@ export class DashboardAudioNotificationHelper {
     };
 
     this.recurringNotificationTimer = null;
+    this.handoffAndAssignmentAlertTimes = new Map();
 
     this.audioConfig = {
       audio: null,
@@ -198,17 +200,30 @@ export class DashboardAudioNotificationHelper {
     this.playAudioEvery30Seconds();
   };
 
+  alertOnceForHandoffAndAssignment = conversationId => {
+    const lastAlertAt = this.handoffAndAssignmentAlertTimes.get(conversationId);
+    if (
+      lastAlertAt &&
+      Date.now() - lastAlertAt < HANDOFF_AND_ASSIGNMENT_ALERT_WINDOW
+    ) {
+      return;
+    }
+
+    this.handoffAndAssignmentAlertTimes.set(conversationId, Date.now());
+    this.alertForConversation(conversationId);
+  };
+
   onNewNotification = notification => {
     if (notification.notification_type !== CONVERSATION_ASSIGNMENT) return;
     if (!this.notificationConfig.alertOnConversationAssignment) return;
 
-    this.alertForConversation(notification.primary_actor.id);
+    this.alertOnceForHandoffAndAssignment(notification.primary_actor.id);
   };
 
   onConversationBotHandoff = conversation => {
     // Adapt the handoff once to the existing audio-filter contract. Bot IDs
     // must not be treated as human assignees, even when their IDs overlap.
-    this.triggerAlert({
+    const handoff = {
       conversation_id: conversation.id,
       conversation: {
         assignee_id:
@@ -216,7 +231,15 @@ export class DashboardAudioNotificationHelper {
             ? conversation.meta.assignee?.id
             : null,
       },
-    });
+    };
+    if (!this.store.hasConversationPermission(this.currentUser)) return;
+    if (!this.shouldNotifyOnMessage(handoff)) return;
+
+    if (!this.notificationConfig.alertOnConversationAssignment) {
+      this.alertForConversation(conversation.id);
+      return;
+    }
+    this.alertOnceForHandoffAndAssignment(conversation.id);
   };
 
   onNewMessage = message => {
