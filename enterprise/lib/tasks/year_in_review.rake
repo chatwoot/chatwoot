@@ -1,32 +1,39 @@
-accounts_to_build = lambda do |from_account_id|
-  puts from_account_id ? "Finding paid accounts from account #{from_account_id}..." : 'Finding paid accounts...'
+paid_accounts = lambda do |accounts|
   free_plan = InstallationConfig.find_by!(name: 'CHATWOOT_CLOUD_PLANS').value.first.fetch('name')
-  accounts = from_account_id ? Account.active.where(id: Integer(from_account_id)..) : Account.active
-  paid_accounts = accounts.find_each.select do |account|
+  accounts.find_each.select do |account|
     plan_name = account.custom_attributes['plan_name']
     account.billing_provider == 'shopify' ? plan_name.present? : plan_name.present? && plan_name != free_plan
   end
-  puts "Found #{paid_accounts.size} paid accounts"
-  paid_accounts
+end
+
+accounts_to_build = lambda do |from_account_id|
+  cloud = ENV['DEPLOYMENT_ENV'] == 'cloud'
+  scope = cloud ? 'paid accounts' : 'accounts'
+  puts from_account_id ? "Finding #{scope} from account #{from_account_id}..." : "Finding #{scope}..."
+  accounts = from_account_id ? Account.active.where(id: Integer(from_account_id)..) : Account.active
+  accounts = cloud ? paid_accounts.call(accounts) : accounts.to_a
+  puts "Found #{accounts.size} #{scope}"
+  accounts
 end
 
 namespace :year_in_review do
-  desc 'Build Wrapped for every member of the paid accounts, replacing any earlier build. Pass an account ID to resume ' \
-       "from it, skipping lower IDs. Usage: rake 'year_in_review:build[2026]' or rake 'year_in_review:build[2026,ACCOUNT_ID]'"
+  desc 'Build Wrapped for every member of the active accounts, replacing any earlier build. Set DEPLOYMENT_ENV=cloud to build only ' \
+       'paid accounts. Pass an account ID to resume from it, skipping lower IDs. ' \
+       "Usage: rake 'year_in_review:build[2026]' or DEPLOYMENT_ENV=cloud rake 'year_in_review:build[2026,ACCOUNT_ID]'"
   task :build, [:year, :from_account_id] => :environment do |_task, args|
     year = Integer(args[:year])
     $stdout.sync = true
     ActiveRecord::Base.connection.execute("SET statement_timeout = '600s'")
     started_at = Time.current
 
-    paid_accounts = accounts_to_build.call(args[:from_account_id])
+    accounts = accounts_to_build.call(args[:from_account_id])
 
     built = 0
     failures = []
-    paid_accounts.each.with_index(1) do |account, account_index|
+    accounts.each.with_index(1) do |account, account_index|
       key = "year_in_review_#{account.id}_#{year}"
       members = account.users.count
-      puts "[#{account_index}/#{paid_accounts.size}] account #{account.id}: #{members} members"
+      puts "[#{account_index}/#{accounts.size}] account #{account.id}: #{members} members"
 
       account.users.find_each.with_index(1) do |user, member_index|
         member_started_at = Time.current
