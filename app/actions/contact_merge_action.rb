@@ -11,12 +11,12 @@ class ContactMergeAction
       validate_contacts
       merge_conversations
       merge_messages
-      reload_contacts
-      clear_hmac_sessions_of_other_identity
       merge_contact_inboxes
       merge_contact_notes
       merge_calls
+      reload_contacts
       merge_and_remove_mergee_contact
+      clear_hmac_sessions_of_token_contact
     end
     @base_contact
   end
@@ -45,30 +45,19 @@ class ContactMergeAction
     Message.where(sender: @mergee_contact).update(sender: @base_contact)
   end
 
-  # A token can verify values after the caller loaded the contacts. The marks decide which values survive,
-  # so both contacts are read again before that decision.
-  def reload_contacts
-    base_contact.reload
-    mergee_contact.reload
-  end
-
-  # If the merged contact is token identified, HMAC sessions of the contact that did not bring the verified
-  # identifier lose their flag. The base keeps its verified identifier. Without one, it takes the one of the mergee.
-  # Token sessions need no change, because each one stores the identifier it proved.
-  def clear_hmac_sessions_of_other_identity
-    if base_contact.identity_verified?
-      mergee_contact.clear_hmac_sessions
-    elsif mergee_contact.identity_verified?
-      base_contact.clear_hmac_sessions
-    end
-  end
-
   def merge_contact_inboxes
     ContactInbox.where(contact_id: @mergee_contact.id).update(contact_id: @base_contact.id)
   end
 
   def merge_calls
     # overridden in enterprise/app/actions/enterprise/contact_merge_action.rb
+  end
+
+  # A token login can change a contact while the merge moves its records. The marks decide which values survive,
+  # so both contacts are read again just before that decision.
+  def reload_contacts
+    base_contact.reload
+    mergee_contact.reload
   end
 
   def merge_and_remove_mergee_contact
@@ -81,7 +70,7 @@ class ContactMergeAction
     merged_attributes['contact_type'] = higher_contact_type
     verified_mergee_values = verified_values_only_on_mergee
 
-    @mergee_contact.reload.destroy!
+    @mergee_contact.destroy!
     Rails.configuration.dispatcher.dispatch(CONTACT_MERGED, Time.zone.now, contact: @base_contact)
     @base_contact.drop_stale_marks
     @base_contact.assign_attributes(merged_attributes)
@@ -89,6 +78,11 @@ class ContactMergeAction
       @base_contact.assign_verified_attributes(values, source: source)
     end
     @base_contact.save!
+  end
+
+  # A token login clears these flags too. Token sessions need no change, because each one stores the identifier it proved.
+  def clear_hmac_sessions_of_token_contact
+    base_contact.clear_hmac_sessions if base_contact.identity_verified?
   end
 
   # A verified value of the mergee contact replaces an unverified value of the base contact.
