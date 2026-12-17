@@ -262,6 +262,14 @@ describe('dashboard conversation assignment alerts', () => {
     expect(helper.playAudioAlert).toHaveBeenCalledOnce();
   });
 
+  it('alerts for each assignment, even seconds apart', () => {
+    helper.onNewNotification(notification);
+    vi.advanceTimersByTime(5000);
+    helper.onNewNotification(notification);
+
+    expect(helper.playAudioAlert).toHaveBeenCalledTimes(2);
+  });
+
   describe('when a bot handoff auto-assigns the conversation to me', () => {
     let handoff;
 

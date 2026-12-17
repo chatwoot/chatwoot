@@ -19,6 +19,7 @@ const ALERT_PATH_PREFIX = '/audio/dashboard/';
 const DEFAULT_TONE = 'ding';
 const DEFAULT_ALERT_TYPE = ['none'];
 const CONVERSATION_ASSIGNMENT = 'conversation_assignment';
+const BOT_HANDOFF = 'bot_handoff';
 const HANDOFF_AND_ASSIGNMENT_ALERT_WINDOW = 10000;
 
 export class DashboardAudioNotificationHelper {
@@ -36,7 +37,7 @@ export class DashboardAudioNotificationHelper {
     };
 
     this.recurringNotificationTimer = null;
-    this.handoffAndAssignmentAlertTimes = new Map();
+    this.handoffAndAssignmentEvents = new Map();
 
     this.audioConfig = {
       audio: null,
@@ -200,16 +201,19 @@ export class DashboardAudioNotificationHelper {
     this.playAudioEvery30Seconds();
   };
 
-  alertOnceForHandoffAndAssignment = conversationId => {
-    const lastAlertAt = this.handoffAndAssignmentAlertTimes.get(conversationId);
-    if (
-      lastAlertAt &&
-      Date.now() - lastAlertAt < HANDOFF_AND_ASSIGNMENT_ALERT_WINDOW
-    ) {
-      return;
-    }
+  alertOnceForHandoffAndAssignment = (conversationId, event) => {
+    const lastEvent = this.handoffAndAssignmentEvents.get(conversationId);
+    this.handoffAndAssignmentEvents.set(conversationId, {
+      event,
+      at: Date.now(),
+    });
 
-    this.handoffAndAssignmentAlertTimes.set(conversationId, Date.now());
+    const isPairedWithLastEvent =
+      lastEvent &&
+      lastEvent.event !== event &&
+      Date.now() - lastEvent.at < HANDOFF_AND_ASSIGNMENT_ALERT_WINDOW;
+    if (isPairedWithLastEvent) return;
+
     this.alertForConversation(conversationId);
   };
 
@@ -217,7 +221,10 @@ export class DashboardAudioNotificationHelper {
     if (notification.notification_type !== CONVERSATION_ASSIGNMENT) return;
     if (!this.notificationConfig.alertOnConversationAssignment) return;
 
-    this.alertOnceForHandoffAndAssignment(notification.primary_actor.id);
+    this.alertOnceForHandoffAndAssignment(
+      notification.primary_actor.id,
+      CONVERSATION_ASSIGNMENT
+    );
   };
 
   onConversationBotHandoff = conversation => {
@@ -239,7 +246,7 @@ export class DashboardAudioNotificationHelper {
       this.alertForConversation(conversation.id);
       return;
     }
-    this.alertOnceForHandoffAndAssignment(conversation.id);
+    this.alertOnceForHandoffAndAssignment(conversation.id, BOT_HANDOFF);
   };
 
   onNewMessage = message => {
