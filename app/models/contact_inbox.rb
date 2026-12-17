@@ -62,12 +62,6 @@ class ContactInbox < ApplicationRecord
     hmac_verified?
   end
 
-  # Conversation webhooks and dashboard events send the whole session. They keep the hmac_verified field,
-  # which tells whether the session is verified, whatever proved it.
-  def serializable_hash(options = nil)
-    super.except('verified_identifier').merge('hmac_verified' => verified?)
-  end
-
   def webhook_data
     {
       id: id,

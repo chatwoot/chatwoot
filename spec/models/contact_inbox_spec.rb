@@ -57,14 +57,6 @@ RSpec.describe ContactInbox do
       expect(session).not_to be_verified
       expect(session.association(:contact)).not_to be_loaded
     end
-
-    it 'sends the computed answer and not the proven identifier in JSON' do
-      verify_identifier('user-1')
-
-      expect(described_class.find(token_session.id).as_json).to include('id' => token_session.id, 'hmac_verified' => true)
-      expect(described_class.find(hmac_session.id).as_json).to include('hmac_verified' => false)
-      expect(token_session.as_json).not_to have_key('verified_identifier')
-    end
   end
 
   describe 'pubsub_token' do

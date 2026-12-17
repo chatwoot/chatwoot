@@ -23,7 +23,7 @@ RSpec.describe Conversations::EventDataPresenter do
         labels: [],
         inbox_id: conversation.inbox_id,
         status: conversation.status,
-        contact_inbox: conversation.contact_inbox,
+        contact_inbox: conversation.contact_inbox.as_json(except: :verified_identifier),
         can_reply: conversation.can_reply?,
         channel: conversation.inbox.channel_type,
         timestamp: conversation.last_activity_at.to_i,
@@ -46,16 +46,30 @@ RSpec.describe Conversations::EventDataPresenter do
       expect(presenter.push_data.except(:applied_sla, :sla_events)).to include(expected_data)
     end
 
-    it 'sends the computed verification answer and not the proven identifier for a token session' do
-      conversation.contact.assign_verified_attributes({ identifier: 'user-1' }, source: 'jwt')
-      conversation.contact.save!
-      conversation.contact_inbox.update!(verified_identifier: 'user-1')
+    context 'with a token session' do
+      before do
+        conversation.contact.assign_verified_attributes({ identifier: 'user-1' }, source: 'jwt')
+        conversation.contact.save!
+        conversation.contact_inbox.update!(verified_identifier: 'user-1')
+      end
 
-      payload = JSON.parse(presenter.push_data.to_json)
+      it 'sends the computed verification answer and not the proven identifier' do
+        payload = JSON.parse(presenter.push_data.to_json)
 
-      expect(payload.dig('meta', 'hmac_verified')).to be(true)
-      expect(payload['contact_inbox']).to include('hmac_verified' => true)
-      expect(payload['contact_inbox']).not_to have_key('verified_identifier')
+        expect(payload.dig('meta', 'hmac_verified')).to be(true)
+        expect(payload['contact_inbox']).to include('id' => conversation.contact_inbox.id, 'hmac_verified' => true)
+        expect(payload['contact_inbox']).not_to have_key('verified_identifier')
+      end
+
+      it 'sends one verification answer when the identifier changes before the queued job runs' do
+        job_arguments = ActiveJob::Arguments.serialize([presenter.push_data])
+        conversation.contact.update!(identifier: 'crm-9981')
+
+        payload = JSON.parse(ActiveJob::Arguments.deserialize(job_arguments).first.to_json)
+
+        expect(payload.dig('meta', 'hmac_verified')).to be(true)
+        expect(payload.dig('contact_inbox', 'hmac_verified')).to be(true)
+      end
     end
 
     it 'lists the users participating in the conversation' do
