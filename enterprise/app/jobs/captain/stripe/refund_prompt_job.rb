@@ -78,12 +78,26 @@ class Captain::Stripe::RefundPromptJob < ApplicationJob
   end
 
   def refund(session, choice)
-    result = Captain::Stripe::Refund.new(session: session, assistant: @assistant).perform(choice.payment_id)
+    result = Captain::Stripe::Refund.new(session: session, assistant: @assistant).perform(
+      choice.payment_id, expected_amount: choice.amount, expected_currency: choice.currency
+    )
     return @prompt.say('refused') if result.message == Captain::Stripe::Refund::REJECTED
-    return @prompt.say('done', amount: Captain::Stripe::Money.format(result.refund.amount, result.refund.currency)) if result.refunded?
+    return say_refund_outcome(result.refund) if result.refund
 
     # No refund from this tap: the result of the request is unknown, or an earlier request already refunded this payment
     @prompt.say(result.message == Captain::Stripe::Refund::REQUEST_PENDING ? 'pending' : 'already_refunded')
+  rescue Captain::Stripe::Refund::AmountChanged => e
+    @prompt.confirm(e.charge, changed: true)
+  end
+
+  def say_refund_outcome(refund)
+    amount = Captain::Stripe::Money.format(refund.amount, refund.currency)
+    case refund.status
+    when 'succeeded' then @prompt.say('done', amount: amount)
+    when 'pending' then @prompt.say('refund_pending', amount: amount)
+    when 'requires_action' then @prompt.say('requires_action', amount: amount)
+    else @prompt.say('failed', amount: amount)
+    end
   end
 
   # The customer's choice is part of the message history, so Captain answers it like a typed message

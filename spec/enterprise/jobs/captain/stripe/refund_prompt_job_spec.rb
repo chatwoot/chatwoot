@@ -41,7 +41,7 @@ RSpec.describe Captain::Stripe::RefundPromptJob, type: :job do
     account.enable_features!('captain_stripe', 'stripe_integration')
     create(:captain_inbox, captain_assistant: assistant, inbox: inbox)
     account.enable_features!('captain_integration')
-    allow(Integrations::Stripe::Oauth).to receive(:livemode?).and_return(false)
+    allow(Integrations::Stripe::Oauth).to receive_messages(configured?: true, livemode?: false)
     allow(Captain::ParamSources).to receive(:stored_verified_email).and_return('jane@example.com')
     customer = Stripe::Customer.construct_from(id: 'cus_jane', email: 'jane@example.com')
     allow(Stripe::Customer).to receive_messages(list: stripe_list([customer]), search: stripe_list([]))
@@ -270,6 +270,47 @@ RSpec.describe Captain::Stripe::RefundPromptJob, type: :job do
     expect(Stripe::Refund).not_to have_received(:create)
     expect(conversation.messages.last.content).to include('I cannot make that refund here')
     expect(Captain::Conversation::ResponseBuilderJob).not_to have_received(:perform_later)
+  end
+
+  it 'asks for fresh confirmation instead of refunding when the refundable amount changes after confirmation' do
+    charges[0] = charge('ch_first', 2900, amount_refunded: 1000)
+    tool.perform(tool_context, payment_id: 'ch_first')
+    confirm = prompt
+    expect(confirm.content).to include('19.00 USD')
+
+    charges[0] = charge('ch_first', 2900, amount_refunded: 0)
+    tap_button(confirm, title: 'Yes, refund 19.00 USD')
+
+    expect(Stripe::Refund).not_to have_received(:create)
+    updated_confirm = prompt
+    expect(updated_confirm.id).not_to eq(confirm.id)
+    expect(updated_confirm.content).to include('changed to 29.00 USD')
+
+    tap_button(updated_confirm, title: 'Yes, refund 29.00 USD')
+    expect(Stripe::Refund).to have_received(:create).once.with(hash_including(charge: 'ch_first', amount: 2900), anything)
+  end
+
+  it 'reports non-succeeded Stripe refund statuses accurately instead of claiming money is on its way' do
+    {
+      'pending' => 'currently pending with Stripe',
+      'requires_action' => 'Stripe needs more information from you',
+      'failed' => 'could not complete your refund',
+      'canceled' => 'could not complete your refund'
+    }.each_with_index do |(status, expected_text), index|
+      payment_id = "ch_status#{index}"
+      charges.push(charge(payment_id, 1500))
+      allow(Stripe::Refund).to receive(:create).and_return(
+        Stripe::Refund.construct_from(id: "re_#{status}", amount: 1500, currency: 'usd', charge: payment_id, status: status)
+      )
+
+      tool.perform(tool_context, payment_id: payment_id)
+      tap_button(prompt, title: 'Yes, refund 15.00 USD')
+
+      customer_message = conversation.messages.where(private: false).last.content
+      expect(customer_message).to include(expected_text)
+      expect(customer_message).not_to include('is on its way')
+      expect(conversation.messages.where(private: true).last.content).to include(payment_id, "re_#{status}", "Status: #{status}")
+    end
   end
 
   it 'refuses from code, naming no payment, when the refund count is reached after the list was shown' do

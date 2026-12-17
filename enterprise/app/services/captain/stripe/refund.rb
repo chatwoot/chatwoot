@@ -16,9 +16,18 @@ class Captain::Stripe::Refund
   REJECTIONS = [::Stripe::InvalidRequestError, ::Stripe::CardError, ::Stripe::PermissionError,
                 ::Stripe::IdempotencyError, ::Stripe::RateLimitError].freeze
 
+  class AmountChanged < StandardError
+    attr_reader :charge
+
+    def initialize(charge)
+      @charge = charge
+      super('Refundable amount or currency changed after confirmation')
+    end
+  end
+
   Result = Struct.new(:message, :refund) do
     def refunded?
-      refund.present?
+      refund.present? && refund.status == 'succeeded'
     end
   end
 
@@ -31,8 +40,8 @@ class Captain::Stripe::Refund
     Captain::Stripe::RequestMarker.new(conversation_id: conversation.id, action: ACTION, object_id: payment_id)
   end
 
-  # A Result whose message is written for the model. Its refund is set only when this call made the refund.
-  def perform(payment_id)
+  # A Result whose message is written for the model. Its refund is set only when this call sent a refund to Stripe.
+  def perform(payment_id, expected_amount: nil, expected_currency: nil)
     limits = @session.settings.refund_limits
     raise Captain::Stripe::Refused, REFUNDS_OFF unless limits
     raise Captain::Stripe::Refused, Captain::Stripe::Billing::NOT_OWNED unless PAYMENT_ID.match?(payment_id.to_s)
@@ -40,7 +49,7 @@ class Captain::Stripe::Refund
     marker = self.class.marker(@session.conversation, payment_id)
     return Result.new(marker.earlier_result || REQUEST_PENDING) unless marker.take
 
-    refund = refund_once(limits, payment_id, marker)
+    refund = refund_once(limits, payment_id, marker, expected_amount: expected_amount, expected_currency: expected_currency)
     return Result.new(refund) if refund.is_a?(String)
 
     Result.new(record_refund(marker, refund), refund)
@@ -50,10 +59,10 @@ class Captain::Stripe::Refund
 
   # Nothing is sent until the rules pass, so any error before that releases the marker and a later call checks again.
   # Once the request is sent, only an answer from Stripe that it changed nothing releases the marker.
-  def refund_once(limits, payment_id, marker)
+  def refund_once(limits, payment_id, marker, expected_amount:, expected_currency:)
     sent = false
     with_customer_lock do
-      charge, amount = verify_refund!(limits, payment_id)
+      charge, amount = verify_refund!(limits, payment_id, expected_amount: expected_amount, expected_currency: expected_currency)
       sent = true
       create_refund(charge, amount)
     end
@@ -74,9 +83,13 @@ class Captain::Stripe::Refund
     raise
   end
 
-  def verify_refund!(limits, payment_id)
+  def verify_refund!(limits, payment_id, expected_amount:, expected_currency:)
     charge = @session.billing.owned_payment(payment_id)
     amount = Captain::Stripe::RefundRules.new(limits: limits, charge: charge, billing: @session.billing).check!
+    if expected_amount.present? && (amount != expected_amount || charge.currency.to_s.downcase != expected_currency.to_s.downcase)
+      raise AmountChanged, charge
+    end
+
     Rails.logger.info("[Captain::Stripe] refund rules passed for #{charge.id} in conversation #{@session.conversation.id}, sending the refund")
     [charge, amount]
   end
@@ -114,11 +127,39 @@ class Captain::Stripe::Refund
 
   def record_refund(marker, refund)
     amount = Captain::Stripe::Money.format(refund.amount, refund.currency)
-    result = "Refunded #{amount} for payment #{refund.charge}. Stripe refund ID: #{refund.id}, status: #{refund.status}. " \
-             'The money usually reaches the customer in 5 to 10 business days.'
+    result = refund_result_message(refund, amount)
     finish_marker(marker, result)
     add_refund_note(refund, amount)
     result
+  end
+
+  def refund_result_message(refund, amount)
+    case refund.status
+    when 'succeeded'
+      "Refunded #{amount} for payment #{refund.charge}. Stripe refund ID: #{refund.id}, status: succeeded. " \
+      'The money usually reaches the customer in 5 to 10 business days.'
+    when 'pending'
+      "Refund of #{amount} for payment #{refund.charge} was submitted to Stripe and is currently pending " \
+      "(Stripe refund ID: #{refund.id}, status: pending). Tell the customer the refund was submitted and is pending " \
+      'processing; do not say it has already completed.'
+    when 'requires_action'
+      "Refund of #{amount} for payment #{refund.charge} requires customer action before Stripe can send the money " \
+      "(Stripe refund ID: #{refund.id}, status: requires_action).#{next_action_details(refund)} Do not tell the " \
+      'customer the money is on its way. Tell them Stripe needs additional details from them (check their email from ' \
+      'Stripe) or offer to connect them with a support agent.'
+    else
+      "Stripe did not complete the refund of #{amount} for payment #{refund.charge} " \
+      "(Stripe refund ID: #{refund.id}, status: #{refund.status}). Do not tell the customer it was refunded. " \
+      'Offer to connect the customer with a support agent.'
+    end
+  end
+
+  def next_action_details(refund)
+    display_details = refund.try(:next_action)&.try(:display_details)
+    email = display_details&.try(:email_sent)&.try(:email_sent_to)
+    return " Stripe emailed instructions to #{email}." if email.present?
+
+    ''
   end
 
   def finish_marker(marker, result)
@@ -131,9 +172,10 @@ class Captain::Stripe::Refund
   # Stripe already made the refund, so a failure here is logged and the caller still gets the result.
   def add_refund_note(refund, amount)
     conversation = @session.conversation
+    note_key = refund.status == 'succeeded' ? 'captain.stripe.refund_note' : 'captain.stripe.refund_status_note'
     conversation.messages.create!(
       account: conversation.account, inbox: conversation.inbox, sender: @assistant, message_type: :outgoing, private: true,
-      content: I18n.t('captain.stripe.refund_note', amount: amount, payment_id: refund.charge, refund_id: refund.id, status: refund.status)
+      content: I18n.t(note_key, amount: amount, payment_id: refund.charge, refund_id: refund.id, status: refund.status)
     )
   rescue StandardError => e
     Rails.logger.error("[Captain::Stripe] refund note failed for conversation #{conversation.id}: #{e.class} - #{e.message}")

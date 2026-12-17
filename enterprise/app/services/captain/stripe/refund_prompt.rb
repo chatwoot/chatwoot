@@ -9,7 +9,7 @@ class Captain::Stripe::RefundPrompt
   CONFIRM = 'confirm'.freeze
   TTL = 15.minutes
 
-  Choice = Struct.new(:kind, :payment_id)
+  Choice = Struct.new(:kind, :payment_id, :amount, :currency)
 
   def self.supported?(conversation)
     conversation.inbox.channel_type == 'Channel::WebWidget'
@@ -40,12 +40,17 @@ class Captain::Stripe::RefundPrompt
   end
 
   # The label is the one the customer tapped, so a payment that got a time of day on the list keeps it here
-  def confirm(charge, label: nil)
-    amount = Captain::Stripe::Money.format(charge.amount - charge.amount_refunded, charge.currency)
+  def confirm(charge, label: nil, changed: false)
+    refundable_amount = charge.amount - charge.amount_refunded
+    currency = charge.currency.to_s.downcase
+    amount = Captain::Stripe::Money.format(refundable_amount, currency)
     accept = SecureRandom.hex(16)
     decline = SecureRandom.hex(16)
     items = [{ title: t('accept', amount: amount), value: accept }, { title: t('decline'), value: decline }]
-    post(CONFIRM, t('confirm', payment: label || labels.for([charge]).first), items, { accept => charge.id, decline => nil })
+    prompt_key = changed ? 'confirm_amount_changed' : 'confirm'
+    prompt_label = !changed && label&.start_with?(amount) ? label : labels.for([charge]).first
+    selection = { 'payment_id' => charge.id, 'amount' => refundable_amount, 'currency' => currency }
+    post(CONFIRM, t(prompt_key, payment: prompt_label), items, { accept => selection, decline => nil })
   end
 
   # The choice behind the button the visitor tapped, or nil when the prompt expired or the value is not one of its
@@ -59,7 +64,7 @@ class Captain::Stripe::RefundPrompt
     value = message.submitted_values.first['value'] if self.class.answer(message)
     return unless value && state['choices'].key?(value)
 
-    Choice.new(state['kind'], state['choices'][value])
+    build_choice(state['kind'], state['choices'][value])
   end
 
   def say(key, **)
@@ -80,6 +85,12 @@ class Captain::Stripe::RefundPrompt
   end
 
   private
+
+  def build_choice(kind, selected)
+    return Choice.new(kind, selected['payment_id'], selected['amount'], selected['currency']) if selected.is_a?(Hash)
+
+    Choice.new(kind, selected, nil, nil)
+  end
 
   def post(kind, content, items, choices)
     message = create_message(content: content, content_type: :input_select, content_attributes: { items: items },

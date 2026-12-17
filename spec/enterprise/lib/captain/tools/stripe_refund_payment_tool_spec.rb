@@ -33,7 +33,7 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
 
   before do
     account.enable_features!('captain_stripe', 'stripe_integration')
-    allow(Integrations::Stripe::Oauth).to receive(:livemode?).and_return(false)
+    allow(Integrations::Stripe::Oauth).to receive_messages(configured?: true, livemode?: false)
     allow(Captain::ParamSources).to receive(:stored_verified_email).and_return(verified_email)
     customer = Stripe::Customer.construct_from(id: 'cus_jane', email: 'jane@example.com')
     allow(Stripe::Customer).to receive_messages(list: stripe_list([customer]), search: stripe_list([]))
@@ -47,8 +47,8 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
     Redis::Alfred.scan_each(match: 'CAPTAIN::STRIPE::*') { |key| Redis::Alfred.delete(key) }
   end
 
-  def customer_replies
-    create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :incoming, content: 'ok')
+  def customer_replies(content = 'yes')
+    create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :incoming, content: content)
   end
 
   # The confirmation in text, the customer's answer, and the call that follows a yes
@@ -291,6 +291,71 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
 
       expect(tool.perform(tool_context, payment_id: 'ch_owned')).to eq(described_class::CONFIRMATION_SHOWN)
       expect(Stripe::Refund).not_to have_received(:create)
+    end
+
+    it 'refuses to refund when the customer declines or sends a non-affirmative reply even if the model passes confirmed' do
+      ['No, please cancel', 'no', 'Yes, wait no cancel', 'maybe later'].each do |reply|
+        tool.perform(tool_context, payment_id: 'ch_owned')
+        customer_replies(reply)
+
+        expect(tool.perform(tool_context, payment_id: 'ch_owned', confirmed: true)).to eq(described_class::NOT_CONFIRMED)
+      end
+
+      expect(Stripe::Refund).not_to have_received(:create)
+    end
+
+    it 'refuses to refund when the customer says yes and then immediately cancels before the tool runs' do
+      tool.perform(tool_context, payment_id: 'ch_owned')
+      customer_replies('yes')
+      customer_replies('No, please cancel')
+
+      expect(tool.perform(tool_context, payment_id: 'ch_owned', confirmed: true)).to eq(described_class::NOT_CONFIRMED)
+      expect(Stripe::Refund).not_to have_received(:create)
+    end
+
+    it 'asks for fresh confirmation when the refundable amount or currency changes after confirmation' do
+      partial_charge = Stripe::Charge.construct_from(charge.to_hash.merge(amount_refunded: 1000))
+      allow(Stripe::Charge).to receive(:retrieve).with('ch_owned', anything).and_return(partial_charge)
+      tool.perform(tool_context, payment_id: 'ch_owned')
+      expect(texts.last).to include('19.00 USD')
+      customer_replies('Yes!')
+
+      allow(Stripe::Charge).to receive(:retrieve).with('ch_owned', anything).and_return(charge)
+      expect(tool.perform(tool_context, payment_id: 'ch_owned', confirmed: true)).to eq(described_class::CONFIRMATION_SHOWN)
+      expect(texts.last).to include('changed to 29.00 USD')
+      expect(Stripe::Refund).not_to have_received(:create)
+
+      customer_replies('confirm')
+      expect(tool.perform(tool_context, payment_id: 'ch_owned', confirmed: true)).to include('Refunded 29.00 USD for payment ch_owned')
+      expect(Stripe::Refund).to have_received(:create).once.with(hash_including(charge: 'ch_owned', amount: 2900), anything)
+    end
+
+    it 'returns explicit non-success guidance for requires_action, pending, failed, and canceled Stripe refunds' do
+      requires_action_refund = Stripe::Refund.construct_from(
+        id: 're_action', amount: 2900, currency: 'usd', charge: 'ch_owned', status: 'requires_action',
+        next_action: { type: 'display_details', display_details: { email_sent: { email_sent_to: 'jane@example.com' } } }
+      )
+      allow(Stripe::Refund).to receive(:create).and_return(requires_action_refund)
+
+      result = refund_payment
+      expect(result).to include(
+        'requires customer action', 'status: requires_action', 'jane@example.com',
+        'Do not tell the customer the money is on its way'
+      )
+      expect(conversation.messages.where(private: true).last.content).to include('re_action', 'Status: requires_action')
+
+      { 'pending' => 'currently pending', 'failed' => 'did not complete', 'canceled' => 'did not complete' }.each_with_index do |(status, text), idx|
+        payment_id = "ch_status#{idx}"
+        status_charge = Stripe::Charge.construct_from(charge.to_hash.merge(id: payment_id))
+        allow(Stripe::Charge).to receive(:retrieve).with(payment_id, anything).and_return(status_charge)
+        allow(Stripe::Refund).to receive(:create).and_return(
+          Stripe::Refund.construct_from(id: "re_#{status}", amount: 2900, currency: 'usd', charge: payment_id, status: status)
+        )
+
+        status_result = refund_payment(payment_id)
+        expect(status_result).to include(text, "status: #{status}")
+        expect(status_result).not_to include('Refunded 29.00 USD')
+      end
     end
 
     it 'starts a new confirmation for a different payment' do

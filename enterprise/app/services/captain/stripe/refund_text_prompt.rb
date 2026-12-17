@@ -1,13 +1,16 @@
 # The refund questions Captain asks on channels that cannot send a button tap back to the server: a numbered list of
-# the payments that can be refunded, then one confirmation that restates the payment. Code writes both messages. The
-# model reads the customer's answer, because the words of a yes differ by language, and code checks the two facts it
-# can check: a confirmation was asked for this payment, and the customer sent a message after it.
+# the payments that can be refunded, then one confirmation that restates the payment. Code writes both messages and
+# verifies in Ruby that the customer's latest reply explicitly matches the confirmation word before refunding, while
+# binding the confirmation to the exact refundable amount and currency shown to the customer.
 class Captain::Stripe::RefundTextPrompt
   LIST = 'list'.freeze
   CONFIRM = 'text_confirm'.freeze
   NONE = :none
-  CONFIRMED = :confirmed
+  NOT_CONFIRMED = :not_confirmed
   WAITING = :waiting
+  AFFIRMATIVE_WORDS = ['yes', 'yes please', 'confirm'].freeze
+
+  Confirmation = Struct.new(:payment_id, :amount, :currency)
 
   def initialize(conversation:, assistant:)
     @conversation = conversation
@@ -33,29 +36,36 @@ class Captain::Stripe::RefundTextPrompt
     choices[key] || NONE
   end
 
-  def confirm(charge)
-    label = read(list_key)&.dig('labels', charge.id) || Captain::Stripe::PaymentLabels.new(locale).for([charge]).first
-    message = post(CONFIRM, t('text_confirm', payment: label))
-    save(confirmation_key, { payment_id: charge.id, message_id: message.id })
+  def confirm(charge, changed: false)
+    refundable_amount = charge.amount - charge.amount_refunded
+    currency = charge.currency.to_s.downcase
+    amount_text = Captain::Stripe::Money.format(refundable_amount, currency)
+    saved_label = read(list_key)&.dig('labels', charge.id)
+    label = !changed && saved_label&.start_with?(amount_text) ? saved_label : Captain::Stripe::PaymentLabels.new(locale).for([charge]).first
+    prompt_key = changed ? 'text_confirm_amount_changed' : 'text_confirm'
+    message = post(CONFIRM, t(prompt_key, payment: label))
+    save(confirmation_key, { payment_id: charge.id, amount: refundable_amount, currency: currency, message_id: message.id })
   end
 
   def pending_payment_id
     read(confirmation_key)&.fetch('payment_id')
   end
 
-  # CONFIRMED when the customer answered the confirmation asked for this payment, which also uses the confirmation
-  # up. WAITING when it was asked and the customer has not written since. Nil when none was asked, it expired, or
-  # Captain already replied to the customer's answer, so a later yes to something else cannot count as this yes.
-  def confirmation(payment_id)
-    stored = ::Redis::Alfred.get(confirmation_key)
-    state = JSON.parse(stored) if stored
-    return unless state && state['payment_id'] == payment_id
+  # Returns a Confirmation when the customer explicitly affirmed the confirmation asked for this payment (and consumes
+  # it when consume is true). Returns WAITING when the customer has not written since, NOT_CONFIRMED when the customer
+  # replied without an explicit affirmative (canceling the confirmation), or nil when none was asked, it expired, or
+  # Captain already replied to the customer's answer.
+  def confirmation(payment_id, consume: true)
+    stored, state = matching_confirmation(payment_id)
+    return unless state
 
     later = @conversation.messages.where(Message.arel_table[:id].gt(state['message_id']))
-    return WAITING unless later.incoming.exists?
+    latest_incoming = later.incoming.reorder(id: :desc).first
+    return WAITING unless latest_incoming
     return cancel_confirmation if later.outgoing.exists?(private: false)
+    return nil unless consume
 
-    CONFIRMED if ::Redis::Alfred.delete_if_equals(confirmation_key, stored) == [1]
+    consume_confirmation(stored, state, latest_incoming)
   end
 
   def cancel_confirmation
@@ -64,6 +74,38 @@ class Captain::Stripe::RefundTextPrompt
   end
 
   private
+
+  def matching_confirmation(payment_id)
+    stored = ::Redis::Alfred.get(confirmation_key)
+    state = JSON.parse(stored) if stored
+    return [stored, state] if state && state['payment_id'] == payment_id
+
+    [nil, nil]
+  end
+
+  def consume_confirmation(stored, state, latest_incoming)
+    unless affirmative_reply?(latest_incoming.content)
+      cancel_confirmation
+      return NOT_CONFIRMED
+    end
+
+    return unless ::Redis::Alfred.delete_if_equals(confirmation_key, stored) == [1]
+
+    Confirmation.new(state['payment_id'], state['amount'], state['currency'])
+  end
+
+  def affirmative_reply?(content)
+    return false unless content.is_a?(String)
+
+    normalized = content.strip.downcase.gsub(/[,!.?]+\z/, '').gsub(/[,\s]+/, ' ').strip
+    allowed_confirm_words.include?(normalized)
+  end
+
+  def allowed_confirm_words
+    localized = I18n.t('captain.stripe.refund_prompt.text_confirm_words', locale: locale, default: '')
+                    .to_s.split(',').map { |word| word.strip.downcase }.reject(&:blank?)
+    (AFFIRMATIVE_WORDS + localized).uniq
+  end
 
   def list_text(labels)
     lines = (labels + [t('text_none')]).each_with_index.map { |label, index| t('text_line', number: index + 1, payment: label) }

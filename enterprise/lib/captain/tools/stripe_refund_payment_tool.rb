@@ -17,6 +17,8 @@ class Captain::Tools::StripeRefundPaymentTool < Captain::Tools::StripeBaseTool
                        'any other answer, do not call it.'.freeze
   AWAITING_ANSWER = 'The customer has not answered the confirmation yet, so no refund has been made. Wait for their ' \
                     'answer.'.freeze
+  NOT_CONFIRMED = 'The customer did not reply with a clear yes to confirm the refund, so nothing was sent to Stripe. ' \
+                  'Do not retry the refund unless the customer asks again and explicitly replies yes.'.freeze
   NONE_CHOSEN = 'The customer chose none of the listed payments. No refund has been made. Ask how you can help, or offer ' \
                 'to connect them with a support agent.'.freeze
 
@@ -81,15 +83,21 @@ class Captain::Tools::StripeRefundPaymentTool < Captain::Tools::StripeBaseTool
     NONE_CHOSEN
   end
 
-  # The refund goes out only when a confirmation was asked for this payment, the customer wrote after it, and the model
-  # read that answer as a yes. Anything else asks for the confirmation.
+  # The refund goes out only when a confirmation was asked for this payment, the customer wrote an explicit yes after
+  # it, and the model passed confirmed: true. If the refundable amount changed in the meantime, ask to confirm again.
   def confirm_or_refund(session, limits, prompt, payment_id, confirmed)
-    answer = prompt.confirmation(payment_id)
+    answer = prompt.confirmation(payment_id, consume: confirmed)
     return AWAITING_ANSWER if answer == Captain::Stripe::RefundTextPrompt::WAITING
+    return NOT_CONFIRMED if answer == Captain::Stripe::RefundTextPrompt::NOT_CONFIRMED
     return ask_to_confirm(session, limits, prompt, payment_id) unless confirmed && answer
 
     Rails.logger.info("[Captain::Stripe] refund confirmed in text for conversation #{session.conversation.id}")
-    Captain::Stripe::Refund.new(session: session, assistant: @assistant).perform(payment_id).message
+    Captain::Stripe::Refund.new(session: session, assistant: @assistant).perform(
+      payment_id, expected_amount: answer.amount, expected_currency: answer.currency
+    ).message
+  rescue Captain::Stripe::Refund::AmountChanged => e
+    prompt.confirm(e.charge, changed: true)
+    CONFIRMATION_SHOWN
   end
 
   def list_in_text(session, limits, prompt)
