@@ -1,5 +1,6 @@
 class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
   before_action :validate_suspension_metadata, only: :update
+  before_action :block_tenant_creation, only: [:new, :create] # rubocop:disable Rails/LexicallyScopedActionFilter
 
   # Overwrite any of the RESTful controller actions to implement custom behavior
   # For example, you may want to send an email after a foo is updated.
@@ -106,6 +107,14 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
   end
 
   private
+
+  # On-prem partners cannot create tenants; the vendor provisions them (rake licensing:create_account).
+  def block_tenant_creation
+    return unless Licensing::Installation.enabled? && !Licensing::Installation.provisioning?
+
+    redirect_to super_admin_accounts_path,
+                alert: I18n.t('super_admin.accounts.creation_disabled', default: 'Tenants on this installation are provisioned by your vendor.')
+  end
 
   def validate_suspension_metadata
     return unless suspension_metadata_required?

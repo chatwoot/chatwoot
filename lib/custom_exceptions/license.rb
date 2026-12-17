@@ -60,4 +60,15 @@ module CustomExceptions::License
                                              default: "The license does not allow more #{@data[:channel]} inboxes.")
     end
   end
+
+  class InstallationInvalid < Base
+    def code
+      'installation_license_invalid'
+    end
+
+    def message
+      I18n.t('errors.license.installation_invalid', state: @data[:state],
+                                                    default: "This installation is not licensed for this action (#{@data[:state]}).")
+    end
+  end
 end

@@ -127,3 +127,6 @@ graphify-out/*
 # APNs signing key (secret)
 .apns-key/
 *.p8
+
+# vendor license signing keys must never be committed
+tools/license-issuer/keys/

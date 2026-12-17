@@ -42,7 +42,7 @@ as defined by the routes in the `admin/` namespace
       </li>
       <%= render partial: "nav_item", locals: { icon: 'icon-grid-line', url: super_admin_root_url, label: t('super_admin.navigation.dashboard') } %>
       <% Administrate::Namespace.new(namespace).resources.each do |resource| %>
-        <% next if ["account_users", "access_tokens", "installation_configs", "dashboard", "devise/sessions", "app_configs", "instance_statuses", "role_matrices", "settings", "push_diagnostics"].include?  resource.resource %>
+        <% next if ["account_users", "access_tokens", "installation_configs", "dashboard", "devise/sessions", "app_configs", "instance_statuses", "role_matrices", "settings", "push_diagnostics", "installation_licenses"].include?  resource.resource %>
         <% next if resource.resource == "platform_banners" && !ChatwootApp.chatwoot_cloud? %>
         <%= render partial: "nav_item", locals: {
             icon: sidebar_icons[resource.resource.to_sym],
@@ -64,6 +64,9 @@ as defined by the routes in the `admin/` namespace
       <%= render partial: "nav_item", locals: { icon: 'icon-health-book-line', url: super_admin_instance_status_url, label: t('super_admin.navigation.instance_health') } %>
       <%= render partial: "nav_item", locals: { icon: 'icon-lock-line', url: super_admin_role_matrix_url, label: t('super_admin.navigation.role_matrix') } %>
       <%= render partial: "nav_item", locals: { icon: 'icon-mail-send-fill', url: super_admin_push_diagnostics_url, label: t('super_admin.navigation.push_diagnostics') } %>
+      <% if Licensing::Installation.enabled? %>
+        <%= render partial: "nav_item", locals: { icon: 'icon-lock-line', url: super_admin_installation_license_url, label: t('super_admin.navigation.installation_license') } %>
+      <% end %>
       <%= render partial: "nav_item", locals: { icon: 'icon-dashboard-line', url: '/', label: t('super_admin.navigation.agent_dashboard') } %>
       <%= render partial: "nav_item", locals: { icon: 'icon-logout-circle-r-line', url: super_admin_logout_url, label: t('super_admin.navigation.logout') } %>
     </ul>

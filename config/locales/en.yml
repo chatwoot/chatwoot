@@ -989,6 +989,7 @@ en:
       instance_health: 'Instance Health'
       role_matrix: 'Role matrix'
       push_diagnostics: 'Push Diagnostics'
+      installation_license: 'License'
       agent_dashboard: 'Agent Dashboard'
       logout: 'Logout'
       group_core: 'Core'
@@ -1163,6 +1164,20 @@ en:
         category: 'Category'
         reason: 'Reason'
         empty: 'No suspension history recorded.'
+    installation_license:
+      title: 'Installation license'
+      description: 'Status of the license that activates this installation, and a form to install a renewed license file from your vendor.'
+      not_enabled: 'This build does not require an installation license.'
+      status: 'Current license'
+      upload: 'Install a new license'
+      install: 'Install license'
+      audit: 'Recent license events'
+      fingerprint_hint: 'Environment, if your vendor binds the license to it:'
+      installed: 'License installed (state: %{state}).'
+      rejected: 'License rejected: %{reason}'
+      banner_expiring: 'The installation license expires in %{days} days.'
+      banner_grace: 'The installation license has expired. The system will stop on %{date}.'
+      banner_link: 'Manage license'
     push_diagnostics:
       title: 'Push Diagnostics'
       description: "Send a test push notification to a specific user's registered devices to diagnose delivery issues. Results show the raw FCM / Web Push / relay response so you can see exactly what failed."

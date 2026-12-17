@@ -1,0 +1,9 @@
+<% if Licensing::Installation.enabled? %>
+  <% lic = Licensing::Installation.status %>
+  <% if %w[expiring grace].include?(lic.state) %>
+    <div class="px-8 py-2 text-sm font-medium <%= lic.state == 'grace' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800' %>">
+      <%= lic.state == 'grace' ? t('super_admin.installation_license.banner_grace', date: lic.grace_ends_at.to_date) : t('super_admin.installation_license.banner_expiring', days: lic.days_left) %>
+      <%= link_to t('super_admin.installation_license.banner_link'), super_admin_installation_license_path, class: 'underline' %>
+    </div>
+  <% end %>
+<% end %>

@@ -16,6 +16,7 @@ class Licensing::Guard
   end
 
   def check!(action, **opts)
+    Licensing::Installation.check!(action, **opts)
     return true unless licensed?
 
     error = violation_for(action, **opts)
@@ -38,6 +39,7 @@ class Licensing::Guard
 
   # Record metered usage once the action actually happened.
   def consume!(metric, amount = 1)
+    Licensing::Installation.consume!(metric, amount)
     return unless licensed?
 
     Licensing::Usage.record!(@account, metric, amount)

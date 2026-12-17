@@ -112,3 +112,9 @@ refresh_license_states_job:
   cron: '5 * * * *'
   class: 'Licensing::RefreshStatesJob'
   queue: scheduled_jobs
+
+# executed hourly to re-verify the on-prem installation license (and send the optional heartbeat)
+installation_license_check_job:
+  cron: '10 * * * *'
+  class: 'Licensing::InstallationCheckJob'
+  queue: scheduled_jobs

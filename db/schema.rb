@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_02_000000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_16_000000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -158,6 +158,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_02_000000) do
     t.jsonb "internal_attributes", default: {}, null: false
     t.jsonb "settings", default: {}
     t.bigint "feature_flags_ext_1", default: 0, null: false
+    t.string "subdomain"
+    t.index "lower((subdomain)::text)", name: "index_accounts_on_lower_subdomain", unique: true
     t.index ["status"], name: "index_accounts_on_status"
   end
 
@@ -1273,6 +1275,39 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_02_000000) do
     t.boolean "locked", default: true, null: false
     t.index ["name", "created_at"], name: "index_installation_configs_on_name_and_created_at", unique: true
     t.index ["name"], name: "index_installation_configs_on_name", unique: true
+  end
+
+  create_table "installation_license_events", force: :cascade do |t|
+    t.string "event_type", null: false
+    t.string "license_id"
+    t.jsonb "data", default: {}, null: false
+    t.string "prev_hash", null: false
+    t.string "event_hash", null: false
+    t.datetime "created_at", null: false
+    t.index ["event_hash"], name: "index_installation_license_events_on_event_hash", unique: true
+  end
+
+  create_table "installation_states", force: :cascade do |t|
+    t.string "installation_id", null: false
+    t.text "license_token"
+    t.string "license_id"
+    t.datetime "license_issued_at"
+    t.datetime "high_water_at"
+    t.datetime "rollback_detected_at"
+    t.datetime "last_heartbeat_at"
+    t.string "last_heartbeat_status"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["installation_id"], name: "index_installation_states_on_installation_id", unique: true
+  end
+
+  create_table "installation_usage_counters", force: :cascade do |t|
+    t.string "metric", null: false
+    t.date "period_start", null: false
+    t.bigint "used", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["metric", "period_start"], name: "index_installation_usage_on_metric_period", unique: true
   end
 
   create_table "integrations_hooks", force: :cascade do |t|

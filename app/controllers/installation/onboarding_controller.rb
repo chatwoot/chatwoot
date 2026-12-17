@@ -6,14 +6,18 @@ class Installation::OnboardingController < ApplicationController
 
   def create
     begin
-      AccountBuilder.new(
-        account_name: onboarding_params.dig(:user, :company),
-        user_full_name: onboarding_params.dig(:user, :name),
-        email: onboarding_params.dig(:user, :email),
-        user_password: params.dig(:user, :password),
-        super_admin: true,
-        confirmed: true
-      ).perform
+      # First-run setup of the installation (one account, bounded by the license limits).
+      Licensing::Installation.provision do
+        AccountBuilder.new(
+          account_name: onboarding_params.dig(:user, :company),
+          user_full_name: onboarding_params.dig(:user, :name),
+          email: onboarding_params.dig(:user, :email),
+          user_password: params.dig(:user, :password),
+          super_admin: true,
+          subdomain: request.host,
+          confirmed: true
+        ).perform
+      end
     rescue StandardError => e
       redirect_to '/', flash: { error: e.message } and return
     end

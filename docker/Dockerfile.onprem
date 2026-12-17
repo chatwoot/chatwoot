@@ -1,0 +1,35 @@
+# On-prem hardening layer. Build the normal image first, then wrap it:
+#
+#   docker build -f docker/Dockerfile -t tekomi-connect:base .
+#   docker build -f docker/Dockerfile.onprem \
+#       --build-arg BASE_IMAGE=tekomi-connect:base \
+#       --secret id=license_pubkey,src=./ed25519_public.pem \
+#       -t tekomi-connect:onprem .
+#
+# The vendor PUBLIC key is baked in here (its presence is what turns license enforcement on).
+# The private key and tools/license-issuer never enter the image (see .dockerignore).
+# NOTE: this file has not been built in CI yet; test it on a Docker host before shipping.
+ARG BASE_IMAGE=tekomi-connect:base
+FROM ${BASE_IMAGE}
+
+WORKDIR /app
+
+RUN --mount=type=secret,id=license_pubkey,required=true \
+    mkdir -p config/licensing \
+    && cp /run/secrets/license_pubkey config/licensing/ed25519_public.pem \
+    && grep -q "BEGIN PUBLIC KEY" config/licensing/ed25519_public.pem
+
+# Drop everything a partner has no need for: tests, vendor tooling, docs, source maps, VCS leftovers.
+RUN rm -rf spec test tools docs swagger .github .circleci .devcontainer .codex \
+           CLAUDE.md AGENTS.md CONTRIBUTING.md CODE_OF_CONDUCT.md \
+    && find public -name '*.map' -delete 2>/dev/null; true
+
+# Application code becomes read-only; only log/tmp/storage stay writable (mount them as volumes/tmpfs).
+RUN chmod -R a-w /app \
+    && mkdir -p log tmp storage \
+    && chmod -R u+w log tmp storage config/licensing
+
+# Optional heartbeat is OFF unless the operator sets LICENSE_HEARTBEAT_URL.
+# Hardware pinning is OFF unless the vendor issues a license with a `binding` block; if it does,
+# mount the host's /etc/machine-id read-only (see docker-compose.onprem.yaml).
+LABEL org.opencontainers.image.title="tekomi-connect-onprem"
