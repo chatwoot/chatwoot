@@ -11,6 +11,7 @@ import { useMapGetter, useStore } from 'dashboard/composables/store.js';
 import wootConstants from 'dashboard/constants/globals';
 import SelectMenu from 'dashboard/components-next/selectmenu/SelectMenu.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import Icon from 'dashboard/components-next/icon/Icon.vue';
 import {
   DropdownBody,
   DropdownContainer,
@@ -79,6 +80,7 @@ const chatSortSections = computed(() => {
   return [
     {
       title: t('CHAT_LIST.SORT_MENU.GROUPS.LAST_ACTIVITY'),
+      icon: 'i-lucide-activity',
       options: [
         { label: mostRecent, value: SORT_BY_TYPE.LAST_ACTIVITY_AT_DESC },
         { label: leastRecent, value: SORT_BY_TYPE.LAST_ACTIVITY_AT_ASC },
@@ -86,6 +88,7 @@ const chatSortSections = computed(() => {
     },
     {
       title: t('CHAT_LIST.SORT_MENU.GROUPS.LAST_MESSAGE'),
+      icon: 'i-lucide-message-square',
       options: [
         { label: mostRecent, value: SORT_BY_TYPE.LAST_MESSAGE_AT_DESC },
         { label: leastRecent, value: SORT_BY_TYPE.LAST_MESSAGE_AT_ASC },
@@ -93,6 +96,7 @@ const chatSortSections = computed(() => {
     },
     {
       title: t('CHAT_LIST.SORT_MENU.GROUPS.DATE_CREATED'),
+      icon: 'i-lucide-calendar',
       options: [
         {
           label: t('CHAT_LIST.SORT_MENU.ORDERS.NEWEST_CONVERSATION'),
@@ -106,6 +110,7 @@ const chatSortSections = computed(() => {
     },
     {
       title: t('CHAT_LIST.SORT_MENU.GROUPS.PRIORITY'),
+      icon: 'i-lucide-signal-high',
       options: [
         {
           label: t('CHAT_LIST.SORT_MENU.ORDERS.HIGHEST_PRIORITY'),
@@ -123,6 +128,7 @@ const chatSortSections = computed(() => {
     },
     {
       title: t('CHAT_LIST.SORT_MENU.GROUPS.UNREAD_COUNT'),
+      icon: 'i-lucide-message-square-dot',
       options: [
         {
           label: t('CHAT_LIST.SORT_MENU.ORDERS.HIGHEST_UNREAD'),
@@ -132,6 +138,7 @@ const chatSortSections = computed(() => {
     },
     {
       title: t('CHAT_LIST.SORT_MENU.GROUPS.PENDING_RESPONSE'),
+      icon: 'i-lucide-hourglass',
       options: [
         {
           label: t('CHAT_LIST.SORT_MENU.ORDERS.LONGEST_WAITING'),
@@ -144,9 +151,9 @@ const chatSortSections = computed(() => {
       ],
     },
   ]
-    .map(({ title, options }) => ({
-      title,
-      options: options.filter(option =>
+    .map(section => ({
+      ...section,
+      options: section.options.filter(option =>
         sortOptions.value.includes(option.value)
       ),
     }))
@@ -155,7 +162,7 @@ const chatSortSections = computed(() => {
 
 const activeChatStatusLabel = computed(
   () =>
-    chatStatusOptions.value.find(m => m.value === chatStatusFilter.value)
+    chatStatusOptions.value.find(m => m.value === currentStatusFilter.value)
       ?.label || ''
 );
 
@@ -198,13 +205,16 @@ useEmitter(CMD_SWITCH_SORT, handleSortChange);
         @click="toggle"
       />
     </template>
-    <DropdownBody class="w-72 max-w-[calc(100vw-2rem)]">
+    <DropdownBody class="w-72 [&>ul]:gap-0">
       <li
         v-if="showStatusFilter"
-        class="relative z-10 flex items-center justify-between gap-2 px-2"
+        class="relative z-10 flex items-center justify-between gap-2 px-2 pb-1"
       >
-        <span class="text-sm truncate text-n-slate-12">
-          {{ $t('CHAT_LIST.CHAT_SORT.STATUS') }}
+        <span
+          class="flex items-center min-w-0 gap-1.5 text-xs font-medium leading-4 tracking-[0.2px] uppercase text-n-slate-10"
+        >
+          <Icon icon="i-lucide-circle-dot" class="size-3.5 shrink-0" />
+          <span class="truncate">{{ t('CHAT_LIST.CHAT_SORT.STATUS') }}</span>
         </span>
         <SelectMenu
           :model-value="currentStatusFilter"
@@ -218,13 +228,14 @@ useEmitter(CMD_SWITCH_SORT, handleSortChange);
         v-for="(section, index) in chatSortSections"
         :key="section.title"
       >
-        <li v-if="index || showStatusFilter" role="presentation">
-          <DropdownSeparator />
+        <li v-if="index || showStatusFilter" role="presentation" class="py-1">
+          <DropdownSeparator class="!border-n-weak dark:!border-n-strong" />
         </li>
         <li>
           <DropdownSection
             :title="section.title"
-            class="[&>div]:mb-1 [&>div]:uppercase [&>ul]:gap-0"
+            :icon="section.icon"
+            class="[&>div]:my-1 [&>div]:uppercase [&>ul]:gap-0"
           >
             <DropdownItem
               v-for="option in section.options"
@@ -232,7 +243,7 @@ useEmitter(CMD_SWITCH_SORT, handleSortChange);
               :click="() => handleSortChange(option.value)"
               :aria-label="`${section.title} · ${option.label}`"
               :aria-pressed="currentSortBy === option.value"
-              class="justify-between gap-2 rounded-lg hover:bg-n-alpha-2"
+              class="justify-between gap-2 py-1.5 rounded-lg hover:bg-n-alpha-2"
               :class="{ 'bg-n-alpha-2': currentSortBy === option.value }"
             >
               <span>{{ option.label }}</span>
