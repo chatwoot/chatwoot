@@ -78,7 +78,21 @@ module ActiveStorageBareDirectUploadGuard
   end
 end
 
+module ActiveStorageRetiredRepresentation
+  extend ActiveSupport::Concern
+
+  included do
+    rescue_from ActiveStorage::UnrepresentableError do
+      head :not_found
+    end
+  end
+end
+
 Rails.application.config.to_prepare do
+  unless ActiveStorage::Representations::BaseController.include?(ActiveStorageRetiredRepresentation)
+    ActiveStorage::Representations::BaseController.include(ActiveStorageRetiredRepresentation)
+  end
+
   unless ActiveStorage::DirectUploadsController < ActiveStorageDirectUploadMetadataFilter
     ActiveStorage::DirectUploadsController.prepend(ActiveStorageDirectUploadMetadataFilter)
   end
