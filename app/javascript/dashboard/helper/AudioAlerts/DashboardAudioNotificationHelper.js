@@ -18,6 +18,7 @@ const ALERT_DURATION = 10000;
 const ALERT_PATH_PREFIX = '/audio/dashboard/';
 const DEFAULT_TONE = 'ding';
 const DEFAULT_ALERT_TYPE = ['none'];
+const CONVERSATION_ASSIGNMENT = 'conversation_assignment';
 
 export class DashboardAudioNotificationHelper {
   constructor(store) {
@@ -28,6 +29,7 @@ export class DashboardAudioNotificationHelper {
 
     this.notificationConfig = {
       audioAlertType: DEFAULT_ALERT_TYPE,
+      alertOnConversationAssignment: false,
       playAlertOnlyWhenHidden: true,
       alertIfUnreadConversationExist: false,
     };
@@ -70,12 +72,14 @@ export class DashboardAudioNotificationHelper {
     currentUser,
     alwaysPlayAudioAlert,
     alertIfUnreadConversationExist,
+    alertOnConversationAssignment,
     audioAlertType = DEFAULT_ALERT_TYPE,
     audioAlertTone = DEFAULT_TONE,
   }) => {
     this.notificationConfig = {
       ...this.notificationConfig,
       audioAlertType: audioAlertType.split('+').filter(Boolean),
+      alertOnConversationAssignment,
       playAlertOnlyWhenHidden: !alwaysPlayAudioAlert,
       alertIfUnreadConversationExist: alertIfUnreadConversationExist,
     };
@@ -127,11 +131,16 @@ export class DashboardAudioNotificationHelper {
   };
 
   playAudioEvery30Seconds = () => {
-    const { audioAlertType, alertIfUnreadConversationExist } =
-      this.notificationConfig;
+    const {
+      audioAlertType,
+      alertOnConversationAssignment,
+      alertIfUnreadConversationExist,
+    } = this.notificationConfig;
 
     //  Audio alert is disabled dismiss the timer
-    if (audioAlertType.includes('none')) return;
+    if (audioAlertType.includes('none') && !alertOnConversationAssignment) {
+      return;
+    }
 
     // If unread conversation flag is disabled, dismiss the timer
     if (!alertIfUnreadConversationExist) return;
@@ -171,14 +180,29 @@ export class DashboardAudioNotificationHelper {
   triggerAlert = message => {
     if (!this.store.hasConversationPermission(this.currentUser)) return;
     if (!this.shouldNotifyOnMessage(message)) return;
+
+    this.alertForConversation(message.conversation_id);
+  };
+
+  alertForConversation = conversationId => {
     if (WindowVisibilityHelper.isWindowVisible()) {
-      if (this.store.isMessageFromCurrentConversation(message)) return;
+      const isConversationOpen = this.store.isMessageFromCurrentConversation({
+        conversation_id: conversationId,
+      });
+      if (isConversationOpen) return;
       if (this.notificationConfig.playAlertOnlyWhenHidden) return;
     }
 
     this.playAudioAlert();
     showBadgeOnFavicon();
     this.playAudioEvery30Seconds();
+  };
+
+  onNewNotification = notification => {
+    if (notification.notification_type !== CONVERSATION_ASSIGNMENT) return;
+    if (!this.notificationConfig.alertOnConversationAssignment) return;
+
+    this.alertForConversation(notification.primary_actor.id);
   };
 
   onConversationBotHandoff = conversation => {
