@@ -8,7 +8,13 @@
 #
 # The vendor PUBLIC key is baked in here (its presence is what turns license enforcement on).
 # The private key and tools/license-issuer never enter the image (see .dockerignore).
-# NOTE: this file has not been built in CI yet; test it on a Docker host before shipping.
+#
+# This file itself has not been built with Docker yet (no Docker on the machine that wrote it);
+# verified instead by running the exact same steps (obfuscate app/lib/enterprise, then boot
+# RAILS_ENV=production with eager_load, then Sidekiq, then a real HTTP request) against a
+# throwaway copy of the app on its target Ruby build. Confirm it once more on an actual Docker
+# host before shipping to a partner — image layer caching, the final stage's different base, and
+# multi-stage COPY semantics are not exercised by that.
 ARG BASE_IMAGE=tekomi-connect:base
 FROM ${BASE_IMAGE}
 
@@ -19,8 +25,17 @@ RUN --mount=type=secret,id=license_pubkey,required=true \
     && cp /run/secrets/license_pubkey config/licensing/ed25519_public.pem \
     && grep -q "BEGIN PUBLIC KEY" config/licensing/ed25519_public.pem
 
+# Compile app/, lib/ and enterprise/ to bytecode and replace their source with a short notice (see
+# docker/obfuscate.rb and config/boot_obfuscation.rb). Must run with THIS stage's own `ruby` —
+# bytecode is tied to the exact Ruby build/platform it was compiled on — and before the image is
+# made read-only below. This is a deterrent (raises the bar from "open it in an editor" to
+# "disassemble bytecode"), not encryption: string/symbol literals and overall control flow are
+# still recoverable from the bytecode. config/, db/, bin/ and gems are untouched, so the image
+# stays debuggable at the infra level and migrations stay inspectable.
+RUN ruby docker/obfuscate.rb app lib enterprise
+
 # Drop everything a partner has no need for: tests, vendor tooling, docs, source maps, VCS leftovers.
-RUN rm -rf spec test tools docs swagger .github .circleci .devcontainer .codex \
+RUN rm -rf spec test tools docs swagger .github .circleci .devcontainer .codex docker/obfuscate.rb \
            CLAUDE.md AGENTS.md CONTRIBUTING.md CODE_OF_CONDUCT.md \
     && find public -name '*.map' -delete 2>/dev/null; true
 
