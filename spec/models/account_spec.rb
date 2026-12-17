@@ -70,7 +70,9 @@ RSpec.describe Account do
 
       expect(account).to be_feature_enabled('tekomi_integration')
       expect(account).to be_feature_enabled('tekomi_integration_v2')
-      expect(account.tekomi_models).to be_nil
+      # Per-account model overrides were removed in favour of llm_providers/llm_feature_models;
+      # see db/migrate/20260911000002_move_tekomi_llm_config_to_llm_providers.rb.
+      expect(account).not_to respond_to(:tekomi_models)
     end
   end
 
@@ -145,7 +147,10 @@ RSpec.describe Account do
 
     it 'configures the account feature flag extension column' do
       expect(described_class.flag_columns).to include('feature_flags', 'feature_flags_ext_1')
-      expect(described_class.flag_mapping['feature_flags_ext_1']).to eq(
+      # The first entries are pinned to specific bits for backwards compatibility with data already
+      # stored in the column. Later entries (added as the fork gained features) are not pinned here,
+      # since config/features.yml may append more over time; see MAX_FEATURES_PER_COLUMN for the cap.
+      expect(described_class.flag_mapping['feature_flags_ext_1']).to include(
         feature_whatsapp_manual_transfer: 1,
         feature_data_import: 1 << 1,
         feature_api_and_webhooks: 1 << 2,
@@ -160,7 +165,12 @@ RSpec.describe Account do
 
     it 'keeps existing feature flags on the original column' do
       expect(described_class.flag_mapping['feature_flags'][:feature_inbound_emails]).to eq(1)
-      expect(described_class.flag_mapping['feature_flags'][:feature_advanced_assignment]).to eq(1 << 62)
+      # feature_advanced_assignment's bit depends on how many feature_flags-column entries precede it
+      # in config/features.yml; pinning a literal here breaks every time one is added or removed.
+      advanced_assignment_position = Featurable::FEATURE_LIST
+                                     .select { |f| (f['column'].presence || Featurable::DEFAULT_FEATURE_FLAG_COLUMN) == 'feature_flags' }
+                                     .index { |f| f['name'] == 'advanced_assignment' }
+      expect(described_class.flag_mapping['feature_flags'][:feature_advanced_assignment]).to eq(1 << advanced_assignment_position)
     end
 
     it 'keeps bulk selected feature assignment compatible with existing feature names' do
@@ -424,82 +434,31 @@ RSpec.describe Account do
     end
   end
 
+  # Rewritten after db/migrate/20260911000002_move_tekomi_llm_config_to_llm_providers.rb removed
+  # account.tekomi_models and per-account model overrides (moved to llm_providers /
+  # llm_feature_models). TekomiFeaturable#tekomi_preferences now only reports feature toggles —
+  # model selection is no longer part of its result or of Account's validations.
   describe 'tekomi_preferences' do
     let(:account) { create(:account) }
 
-    describe 'with no saved preferences' do
-      before do
-        account.update!(tekomi_models: nil)
-      end
-
-      it 'returns defaults from llm.yml' do
-        prefs = account.tekomi_preferences
-
-        expect(prefs[:features].values).to all(be false)
-
-        Llm::Models.feature_keys.each do |feature|
-          expect(prefs[:models][feature]).to eq(Llm::Models.default_model_for(feature))
-        end
-      end
-
-      it 'returns GPT-5.2 for assistant when Tekomi V2 is enabled' do
-        account.enable_features!('tekomi_integration_v2')
-
-        expect(account.tekomi_preferences[:models]['assistant']).to eq('gpt-5.2')
-        expect(account.reload.tekomi_models).to be_nil
-      end
+    it 'defaults every toggle feature to false' do
+      expect(account.tekomi_preferences[:features].values).to all(be false)
+      expect(account.tekomi_preferences[:features].keys).to match_array(TekomiFeaturable::TOGGLE_FEATURE_KEYS)
     end
 
-    describe 'with saved model preferences' do
-      it 'returns saved preferences merged with defaults' do
-        account.update!(tekomi_models: { 'editor' => 'gpt-4.1-mini', 'assistant' => 'gpt-5.2' })
+    it 'returns saved feature states' do
+      account.update!(tekomi_features: { 'label_suggestion' => true, 'audio_transcription' => true })
 
-        prefs = account.tekomi_preferences
+      prefs = account.tekomi_preferences
 
-        expect(prefs[:models]['editor']).to eq('gpt-4.1-mini')
-        expect(prefs[:models]['assistant']).to eq('gpt-5.2')
-        expect(prefs[:models]['copilot']).to eq(Llm::Models.default_model_for('copilot'))
-      end
+      expect(prefs[:features]['label_suggestion']).to be true
+      expect(prefs[:features]['audio_transcription']).to be true
+      expect(prefs[:features]['help_center_search']).to be false
     end
 
-    describe 'with saved feature preferences' do
-      it 'returns saved feature states' do
-        account.update!(tekomi_features: { 'editor' => true, 'assistant' => true })
-
-        prefs = account.tekomi_preferences
-
-        expect(prefs[:features]['editor']).to be true
-        expect(prefs[:features]['assistant']).to be true
-        expect(prefs[:features]['copilot']).to be false
-      end
-    end
-
-    describe 'validation' do
-      it 'rejects invalid model for a feature' do
-        account.tekomi_models = { 'label_suggestion' => 'gpt-5.1' }
-
-        expect(account).not_to be_valid
-        expect(account.errors[:tekomi_models].first).to include('not a valid model for label_suggestion')
-      end
-
-      it 'accepts valid model for a feature' do
-        account.tekomi_models = { 'editor' => 'gpt-4.1-mini', 'label_suggestion' => 'gpt-4.1-nano' }
-
-        expect(account).to be_valid
-      end
-
-      it 'rejects unknown feature keys' do
-        account.tekomi_models = { 'unknown_feature' => 'gpt-4.1' }
-
-        expect(account).not_to be_valid
-        expect(account.errors[:tekomi_models]).to include("'unknown_feature' is not a known feature")
-      end
-
-      it 'removes blank model overrides before saving' do
-        account.update!(tekomi_models: { 'editor' => '', 'assistant' => 'gpt-5.2' })
-
-        expect(account.tekomi_models).to eq('assistant' => 'gpt-5.2')
-      end
+    it 'has no account-level model attribute to validate' do
+      expect(account).not_to respond_to(:tekomi_models)
+      expect(account).not_to respond_to(:tekomi_models=)
     end
   end
 end

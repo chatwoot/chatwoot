@@ -74,7 +74,7 @@ RSpec.describe 'Accounts API', type: :request do
       it 'returns the full response with account_id' do
         with_modified_env ENABLE_ACCOUNT_SIGNUP: 'true' do
           post api_v1_accounts_url,
-               params: { account_name: 'Second Account', email: existing_user.email,
+               params: { account_name: 'Second Account', email: existing_user.email, subdomain: 'second.example.test',
                          user_full_name: existing_user.name, password: 'Password1!' },
                headers: existing_user.create_new_auth_token,
                as: :json
@@ -111,7 +111,7 @@ RSpec.describe 'Accounts API', type: :request do
       end
 
       it 'responds 404 on requests' do
-        params = { account_name: 'test', email: email, user_full_name: user_full_name, password: 'Password1!' }
+        params = { account_name: 'test', email: email, user_full_name: user_full_name, password: 'Password1!', subdomain: 'test.example.test' }
 
         post api_v1_accounts_url,
              params: params,
@@ -133,7 +133,7 @@ RSpec.describe 'Accounts API', type: :request do
       end
 
       it 'returns auth headers and full response for api_only signup' do
-        params = { account_name: 'test', email: email, user_full_name: user_full_name, password: 'Password1!' }
+        params = { account_name: 'test', email: email, user_full_name: user_full_name, password: 'Password1!', subdomain: 'test.example.test' }
         with_modified_env ENABLE_ACCOUNT_SIGNUP: 'api_only' do
           post api_v1_accounts_url,
                params: params,
@@ -147,7 +147,7 @@ RSpec.describe 'Accounts API', type: :request do
 
     context 'when CW_API_ONLY_SERVER is true' do
       it 'returns auth headers and full response' do
-        params = { account_name: 'test', email: email, user_full_name: user_full_name, password: 'Password1!' }
+        params = { account_name: 'test', email: email, user_full_name: user_full_name, password: 'Password1!', subdomain: 'test.example.test' }
         with_modified_env ENABLE_ACCOUNT_SIGNUP: 'true', CW_API_ONLY_SERVER: 'true' do
           post api_v1_accounts_url,
                params: params,
@@ -198,7 +198,6 @@ RSpec.describe 'Accounts API', type: :request do
         expect(response.body).to include(account.support_email)
         expect(response.body).to include(account.locale)
       end
-
     end
 
     context 'when API and webhook access is disabled for the account' do
