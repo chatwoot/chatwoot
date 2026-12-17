@@ -241,6 +241,8 @@
     "EXPIRING": "Your license expires in {days} days.",
     "GRACE": "Your license has expired. Please renew now to avoid the account becoming read-only.",
     "RESTRICTED": "Your license has expired. The account is read-only: sending messages and calls are disabled until renewal.",
-    "SUSPENDED": "This account is suspended. Please contact support."
+    "SUSPENDED": "This account is suspended. Please contact support.",
+    "INSTALLATION_EXPIRING": "The system license expires in {days} days. Please contact your administrator to renew it.",
+    "INSTALLATION_GRACE": "The system license has expired. The system will stop on {date}. Contact your administrator now to renew it."
   }
 }

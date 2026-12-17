@@ -27,6 +27,17 @@ module InstallationLicenseHelper
   def sign_license(overrides = {})
     Licensing::Installation::Token.sign(license_payload(overrides), license_key)
   end
+
+  # A deterministically-corrupted token: flipping the LAST character of a base64 string is not
+  # safe (its low bits are often unused padding, so the decoded bytes can be unchanged — about a
+  # quarter of the time for a 64-byte Ed25519 signature). Flip a bit near the middle of the
+  # signature instead, which is always significant.
+  def forge_license(token = sign_license)
+    prefix, payload_b64, sig_b64 = token.strip.split('.', 3)
+    sig = Licensing::Installation::Token.unb64(sig_b64)
+    sig[sig.bytesize / 2] = (sig.getbyte(sig.bytesize / 2) ^ 0xFF).chr
+    [prefix, payload_b64, Licensing::Installation::Token.b64(sig)].join('.')
+  end
 end
 
 RSpec.configure do |config|

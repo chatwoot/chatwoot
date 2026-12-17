@@ -53,7 +53,7 @@ RSpec.describe 'Super Admin installation license', :installation_license, type: 
     end
 
     it 'rejects a forged license without changing the current one' do
-      post '/super_admin/installation_license', params: { license_text: sign_license.sub(/.\z/, 'x') }
+      post '/super_admin/installation_license', params: { license_text: forge_license }
       expect(flash[:alert]).to include('rejected')
       expect(Licensing::Installation.refresh_status!.state).to eq('missing')
     end

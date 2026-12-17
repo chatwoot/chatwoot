@@ -15,17 +15,25 @@ class Licensing::Installation::Token
     "#{body}.#{b64(private_key.sign(nil, body))}"
   end
 
-  # Returns the payload (string keys) when the signature and shape are valid, else raises Invalid.
-  def self.verify(token, public_key_pem)
+  # Returns the payload (string keys) when the signature verifies against ANY of the given public
+  # keys (one or many, so the vendor key can be rotated) and the shape is valid, else raises Invalid.
+  def self.verify(token, public_key_pems)
     prefix, payload_b64, sig_b64 = token.to_s.strip.split('.', 3)
     raise Invalid, 'malformed license' unless prefix == PREFIX && payload_b64.present? && sig_b64.present?
 
-    key = OpenSSL::PKey.read(public_key_pem)
-    raise Invalid, 'bad signature' unless key.verify(nil, unb64(sig_b64), "#{prefix}.#{payload_b64}")
+    signature = unb64(sig_b64)
+    body = "#{prefix}.#{payload_b64}"
+    raise Invalid, 'bad signature' unless Array(public_key_pems).any? { |pem| valid_signature?(pem, signature, body) }
 
     validate_shape!(JSON.parse(unb64(payload_b64)))
-  rescue OpenSSL::PKey::PKeyError, JSON::ParserError, ArgumentError
+  rescue JSON::ParserError, ArgumentError
     raise Invalid, 'malformed or tampered license'
+  end
+
+  def self.valid_signature?(pem, signature, body)
+    OpenSSL::PKey.read(pem).verify(nil, signature, body)
+  rescue OpenSSL::PKey::PKeyError
+    false
   end
 
   def self.validate_shape!(payload) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity

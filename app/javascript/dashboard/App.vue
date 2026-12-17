@@ -5,6 +5,7 @@ import NetworkNotification from './components/NetworkNotification.vue';
 import StatusBanner from './components/app/StatusBanner.vue';
 import PaymentPendingBanner from './components/app/PaymentPendingBanner.vue';
 import LicenseBanner from 'dashboard/components/app/LicenseBanner.vue';
+import InstallationLicenseBanner from 'dashboard/components/app/InstallationLicenseBanner.vue';
 import PendingEmailVerificationBanner from './components/app/PendingEmailVerificationBanner.vue';
 import LowBackupCodesBanner from './components/app/LowBackupCodesBanner.vue';
 import vueActionCable from './helper/actionCable';
@@ -31,6 +32,7 @@ export default {
     StatusBanner,
     PaymentPendingBanner,
     LicenseBanner,
+    InstallationLicenseBanner,
     WootSnackbarBox,
     PendingEmailVerificationBanner,
     LowBackupCodesBanner,
@@ -138,6 +140,7 @@ export default {
     :dir="isRTL ? 'rtl' : 'ltr'"
   >
     <StatusBanner />
+    <InstallationLicenseBanner />
     <template v-if="currentAccountId">
       <PendingEmailVerificationBanner v-if="hideOnOnboardingView" />
       <PaymentPendingBanner v-if="hideOnOnboardingView" />

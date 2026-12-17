@@ -7,7 +7,7 @@
 # Time handling: enforcement uses max(now, high_water_at); the high-water mark is persisted, so
 # winding the clock back never revives an expired license.
 module Licensing::Installation # rubocop:disable Metrics/ModuleLength
-  PUBLIC_KEY_PATH = Rails.root.join('config/licensing/ed25519_public.pem')
+  PUBLIC_KEYS_GLOB = Rails.root.join('config/licensing/*.pem').to_s
   CACHE_TTL = 60.seconds
   HIGH_WATER_WRITE_INTERVAL = 5.minutes
   ROLLBACK_TOLERANCE = 1.hour
@@ -19,22 +19,24 @@ module Licensing::Installation # rubocop:disable Metrics/ModuleLength
   }.freeze
 
   class << self
-    # Test hook; production reads the file shipped in the image (memoised, including "absent").
+    # Every *.pem under config/licensing is a trusted vendor public key (more than one allows key
+    # rotation: ship the new key next to the old one, then retire the old one in a later release).
+    def public_key_pems
+      unless @public_key_loaded
+        @public_key_pems = Dir[PUBLIC_KEYS_GLOB].map { |path| File.read(path) }
+        @public_key_loaded = true
+      end
+      @public_key_pems
+    end
+
+    # Test hook. Accepts one PEM, an array, or nil (no keys, enforcement off).
     def public_key_pem=(pem)
-      @public_key_pem = pem
+      @public_key_pems = Array(pem)
       @public_key_loaded = true
     end
 
-    def public_key_pem
-      unless @public_key_loaded
-        @public_key_pem = (File.read(PUBLIC_KEY_PATH) if PUBLIC_KEY_PATH.exist?)
-        @public_key_loaded = true
-      end
-      @public_key_pem
-    end
-
     def enabled?
-      public_key_pem.present?
+      public_key_pems.any?
     end
 
     def installation_id
@@ -58,6 +60,16 @@ module Licensing::Installation # rubocop:disable Metrics/ModuleLength
       @status = @status_at = nil
     end
 
+    # Small payload for the agent dashboard banner; nil when there is nothing to warn about.
+    def banner
+      return nil unless enabled?
+
+      current = status
+      return nil unless %w[expiring grace].include?(current.state)
+
+      { state: current.state, days_left: current.days_left, grace_ends_at: current.grace_ends_at&.to_date&.iso8601 }
+    end
+
     def operational?
       !enabled? || status.operational?
     end
@@ -75,7 +87,7 @@ module Licensing::Installation # rubocop:disable Metrics/ModuleLength
       raise Licensing::Installation::Token::Invalid, 'licensing is not enabled in this build' unless enabled?
 
       state = InstallationState.instance
-      payload = Licensing::Installation::Token.verify(token, public_key_pem)
+      payload = Licensing::Installation::Token.verify(token, public_key_pems)
       reject_unless_installable!(state, payload)
 
       state.update!(license_token: token.strip, license_id: payload['license_id'], license_issued_at: Time.iso8601(payload['issued_at']))
@@ -140,7 +152,7 @@ module Licensing::Installation # rubocop:disable Metrics/ModuleLength
       effective = track_clock!(state, now)
       return blocking('missing', state, effective, 'no license installed') if state.license_token.blank?
 
-      payload = Licensing::Installation::Token.verify(state.license_token, public_key_pem)
+      payload = Licensing::Installation::Token.verify(state.license_token, public_key_pems)
       unless payload['installation_id'] == state.installation_id
         return blocking('mismatch', state, effective,
                         'license issued for another installation')

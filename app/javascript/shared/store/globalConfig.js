@@ -30,6 +30,7 @@ const {
   DISABLE_META_MESSAGE_SENDING: disableMetaMessageSending,
   DEPLOYMENT_ENV: deploymentEnv,
   ACTIVE_PLATFORM_BANNERS: activePlatformBanners,
+  INSTALLATION_LICENSE: installationLicense,
 } = window.globalConfig || {};
 
 const state = {
@@ -61,6 +62,7 @@ const state = {
   widgetBrandURL,
   isEnterprise: parseBoolean(isEnterprise),
   activePlatformBanners: activePlatformBanners || [],
+  installationLicense: installationLicense || null,
 };
 
 export const getters = {

@@ -98,4 +98,41 @@ RSpec.describe Licensing::Installation, :installation_license do
   it 'disables public signup while licensing is enabled' do
     expect(GlobalConfigService.account_signup_enabled?).to be(false)
   end
+
+  describe 'key rotation' do
+    it 'accepts licenses signed by any trusted public key and rejects unknown ones' do
+      old_key = OpenSSL::PKey.generate_key('ED25519')
+      described_class.public_key_pem = [old_key.public_to_pem, license_key.public_to_pem]
+      described_class.reset_cache!
+
+      expect(described_class.install!(Licensing::Installation::Token.sign(license_payload, old_key)).state).to eq('active')
+      expect(described_class.install!(sign_license('issued_at' => 1.minute.from_now.iso8601)).state).to eq('active')
+
+      stranger = OpenSSL::PKey.generate_key('ED25519')
+      expect { described_class.install!(Licensing::Installation::Token.sign(license_payload('issued_at' => 2.minutes.from_now.iso8601), stranger)) }
+        .to raise_error(Licensing::Installation::Token::Invalid, /signature/)
+    end
+  end
+
+  describe '.banner' do
+    it 'is nil when licensing is off, healthy, or blocking' do
+      disable_installation_licensing!
+      expect(described_class.banner).to be_nil
+
+      enable_installation_licensing!
+      expect(described_class.banner).to be_nil # missing license: the middleware handles that, not a banner
+
+      described_class.install!(sign_license)
+      expect(described_class.banner).to be_nil
+    end
+
+    it 'warns before expiry and during grace' do
+      described_class.install!(sign_license('expires_at' => 5.days.from_now.iso8601))
+      expect(described_class.banner).to include(state: 'expiring', days_left: 5)
+
+      described_class.install!(sign_license('issued_at' => 1.minute.from_now.iso8601, 'not_before' => 40.days.ago.iso8601,
+                                            'expires_at' => 2.days.ago.iso8601))
+      expect(described_class.banner).to include(state: 'grace', grace_ends_at: 5.days.from_now.to_date.iso8601)
+    end
+  end
 end

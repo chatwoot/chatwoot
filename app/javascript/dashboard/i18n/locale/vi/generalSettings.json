@@ -273,6 +273,8 @@
     "EXPIRING": "Giấy phép sử dụng còn {days} ngày.",
     "GRACE": "Giấy phép đã hết hạn. Vui lòng gia hạn để tài khoản không chuyển sang chế độ chỉ đọc.",
     "RESTRICTED": "Giấy phép đã hết hạn. Tài khoản đang ở chế độ chỉ đọc: tạm khóa gửi tin nhắn và gọi điện cho đến khi gia hạn.",
-    "SUSPENDED": "Tài khoản đang bị tạm ngưng. Vui lòng liên hệ hỗ trợ."
+    "SUSPENDED": "Tài khoản đang bị tạm ngưng. Vui lòng liên hệ hỗ trợ.",
+    "INSTALLATION_EXPIRING": "Giấy phép của hệ thống còn {days} ngày. Vui lòng liên hệ quản trị viên để gia hạn.",
+    "INSTALLATION_GRACE": "Giấy phép của hệ thống đã hết hạn. Hệ thống sẽ ngừng hoạt động vào ngày {date}. Vui lòng liên hệ quản trị viên để gia hạn ngay."
   }
 }
