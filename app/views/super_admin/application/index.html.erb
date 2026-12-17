@@ -50,7 +50,7 @@ It renders the `_table` partial to display details about the resources.
         ),
         [:new, namespace, page.resource_path.to_sym],
         class: "inline-flex items-center px-3.5 py-2 text-sm font-semibold text-white whitespace-nowrap rounded-lg bg-woot-500 hover:bg-woot-600",
-      ) if accessible_action?(new_resource, :new) %>
+      ) if accessible_action?(new_resource, :new) && !(page.resource_name.to_s == 'account' && Licensing::Installation.enabled? && !Licensing::Installation.provisioning?) %>
     </div>
   </header>
 

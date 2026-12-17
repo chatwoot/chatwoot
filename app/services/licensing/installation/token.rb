@@ -24,8 +24,8 @@ class Licensing::Installation::Token
     raise Invalid, 'bad signature' unless key.verify(nil, unb64(sig_b64), "#{prefix}.#{payload_b64}")
 
     validate_shape!(JSON.parse(unb64(payload_b64)))
-  rescue OpenSSL::PKey::PKeyError, JSON::ParserError, ArgumentError => e
-    raise Invalid, "invalid license (#{e.class})"
+  rescue OpenSSL::PKey::PKeyError, JSON::ParserError, ArgumentError
+    raise Invalid, 'malformed or tampered license'
   end
 
   def self.validate_shape!(payload) # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity

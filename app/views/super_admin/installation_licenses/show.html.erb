@@ -18,7 +18,7 @@
         <dt class="text-slate-600">Customer</dt><dd><%= @status.customer %></dd>
         <dt class="text-slate-600">Plan</dt><dd><%= @status.plan %></dd>
         <dt class="text-slate-600">License ID</dt><dd><code><%= @status.license_id %></code></dd>
-        <dt class="text-slate-600">Expires</dt><dd><%= @status.expires_at&.to_date %> <%= "(#{@status.days_left} days)" if @status.days_left %></dd>
+        <dt class="text-slate-600">Expires</dt><dd><%= @status.expires_at&.to_date %> <%= @status.days_left.negative? ? "(expired #{-@status.days_left} days ago)" : "(#{@status.days_left} days left)" if @status.days_left %></dd>
         <dt class="text-slate-600">Grace ends</dt><dd><%= @status.grace_ends_at&.to_date %></dd>
         <dt class="text-slate-600">Installation ID</dt><dd><code><%= @status.installation_id %></code></dd>
       </dl>
@@ -26,7 +26,7 @@
         <thead><tr class="text-left text-slate-600"><th>Resource</th><th>Used</th><th>Limit</th></tr></thead>
         <tbody>
           <% %w[accounts agents inboxes messages].each do |key| %>
-            <tr><td><%= key %><%= ' (this month)' if key == 'messages' %></td><td><%= @usage[key.to_sym] %></td><td><%= @status.limit(key) || '∞' %></td></tr>
+            <tr><td><%= key %><%= ' (this month)' if key == 'messages' %></td><td><%= @usage[key.to_sym] %></td><td><%= @status.operational? ? (@status.limit(key) || '∞') : '—' %></td></tr>
           <% end %>
         </tbody>
       </table>

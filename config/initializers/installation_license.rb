@@ -4,7 +4,7 @@
 # autoloaded constants are safe to resolve. All licensing logic is looked up lazily per request.
 class InstallationLicenseMiddleware
   # Operators must still be able to sign in to Super Admin and install a renewed license.
-  ALLOWED_PREFIXES = %w[/health /super_admin /assets /packs /vite /brand-assets /installation /favicon].freeze
+  ALLOWED_PREFIXES = %w[/health /super_admin /assets /packs /vite /vite-dev /vite-test /brand-assets /installation /favicon].freeze
 
   def initialize(app)
     @app = app
