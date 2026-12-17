@@ -16,7 +16,10 @@ RSpec.describe 'Captain Stripe settings API', type: :request do
     put path, params: params, headers: user.create_new_auth_token, as: :json
   end
 
-  before { account.enable_features!('captain_stripe', 'stripe_integration') }
+  before do
+    account.enable_features!('captain_stripe', 'stripe_integration')
+    allow(Integrations::Stripe::Oauth).to receive(:configured?).and_return(true)
+  end
 
   it 'is not found and saves nothing for an account without the captain_stripe feature' do
     account.disable_features!('captain_stripe')
@@ -31,6 +34,17 @@ RSpec.describe 'Captain Stripe settings API', type: :request do
 
   it 'is not found and saves nothing when stripe_integration is disabled' do
     account.disable_features!('stripe_integration')
+
+    get path, headers: admin.create_new_auth_token
+    expect(response).to have_http_status(:not_found)
+
+    expect { save({ enabled: true, refund_limits: limits }) }.not_to change(hook_audits, :count)
+    expect(response).to have_http_status(:not_found)
+    expect(hook.reload.settings).not_to have_key('captain')
+  end
+
+  it 'is not found and saves nothing when Stripe OAuth is not configured' do
+    allow(Integrations::Stripe::Oauth).to receive(:configured?).and_return(false)
 
     get path, headers: admin.create_new_auth_token
     expect(response).to have_http_status(:not_found)
@@ -71,6 +85,30 @@ RSpec.describe 'Captain Stripe settings API', type: :request do
     save({ enabled: true, refund_limits: limits })
     save({ enabled: true, refund_limits: nil })
 
+    expect(Captain::Stripe::Settings.new(hook.reload).refund_limits).to be_nil
+  end
+
+  it 'merges partial updates so updating billing tools does not overwrite a concurrent refund change' do
+    save({ enabled: true, refund_limits: limits })
+    save({ refund_limits: nil })
+    save({ disabled_tools: ['stripe_invoice_list'] })
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to eq(
+      'enabled' => true, 'disabled_tools' => ['stripe_invoice_list'], 'refund_limits' => nil
+    )
+    expect(Captain::Stripe::Settings.new(hook.reload).refund_limits).to be_nil
+  end
+
+  it 'clears refund limits when billing access is turned off and rejects limits while billing is off' do
+    save({ enabled: true, refund_limits: limits })
+    save({ enabled: false })
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to eq('enabled' => false, 'disabled_tools' => [], 'refund_limits' => nil)
+
+    save({ refund_limits: limits })
+    expect(response).to have_http_status(:unprocessable_entity)
     expect(Captain::Stripe::Settings.new(hook.reload).refund_limits).to be_nil
   end
 
