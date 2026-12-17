@@ -73,6 +73,7 @@
 - Use Tailwind utilities; do not introduce custom/scoped CSS or inline styles. Refer to `tailwind.config.js` for colors and use existing typography utilities.
 - Use logical utilities (`ms`, `me`, `start`, `end`) for direction-aware layouts. Use `rem` for arbitrary CSS dimensions, preserving native numeric values required by chart/SVG APIs.
 - Extract repeated or domain-specific strings, thresholds, colors, and durations into named constants. Use shared request-cancellation utilities instead of local `AbortController` logic.
+- When you add a component or change one, add or update its story (`ComponentName.story.vue` next to the component) with variants for the relevant states, such as default, empty, loading, error, and long content. The story comes first; add a spec when the component has logic worth testing. Preview stories with `pnpm story:dev`.
 
 ## Translations and Branding
 
