@@ -17,6 +17,12 @@
 #To learn more, please read the Rails Internationalization guide
 #available at https://guides.rubyonrails.org/i18n.html.
 ar:
+  mailers:
+    data_export:
+      subject: "Your %{type} export is ready"
+      types:
+        contacts: جهات الاتصال
+        conversations: المحادثات
   instagram:
     no_accounts: 'No Instagram accounts were shared. Connect again and select an Instagram professional account.'
     connection_expired: 'This Instagram connection has expired. Please start again.'
@@ -93,8 +99,11 @@ ar:
     sessions:
       cannot_revoke_current: You cannot revoke the current session.
   errors:
+    agents:
+      shared_name_update: 'This agent belongs to multiple accounts. Their name can only be changed from their profile.'
     installation_config:
       invalid_dpa_signing_url: 'DPA Signing URL must be an HTTPS link to %{host}.'
+      invalid_billing_help: 'Billing Help must be a JSON object of markdown by locale, e.g. {"en": "..."}.'
     bandwidth:
       token_request_failed: "Unable to reach Bandwidth authentication. Please try again later."
       invalid_configuration: 'Provide a valid Bandwidth account ID, application ID, client ID, and client secret.'
@@ -144,6 +153,7 @@ ar:
       not_found: Assignment policy not found
     attachments:
       invalid: Invalid attachment
+      too_many: 'cannot be more than %{limit}'
     upload:
       missing_input: 'No file or URL provided'
       invalid_url: 'Invalid URL provided'
@@ -178,6 +188,9 @@ ar:
         invalid: نوع البيانات غير صالح
       csv:
         blank_format_marker: 'Record %{row_number} has a blank %{column} value. Keep %{version} in this column for every row. Import new contacts in a separate CSV without this column.'
+    contact_identity:
+      signing_key:
+        limit_reached: 'An inbox can have at most %{limit} signing keys'
     contacts:
       import:
         failed: الملف فارغ
@@ -202,6 +215,9 @@ ar:
     messages:
       search:
         time_range_limit_exceeded: 'Search is limited to the last %{days} days'
+      message_type:
+        unsupported: 'Invalid message_type "%{message_type}". Use one of: outgoing, incoming.'
+        incoming_api_inbox_only: 'message_type "incoming" is only allowed in API inboxes.'
     categories:
       locale:
         unique: يجب أن تكون فريدة من نوعها في الفئة والبوابة
@@ -221,6 +237,7 @@ ar:
         verification_failed: 'Could not verify Cloudflare RealtimeKit credentials right now. Please try again.'
     slack:
       invalid_channel_id: 'قناة Slack غير صحيحة. الرجاء المحاولة مرة أخرى'
+      invalid_oauth_state: 'The Slack connection attempt could not be verified. Click Connect to try again.'
     whatsapp:
       token_exchange_failed: 'Failed to exchange code for access token. Please try again.'
       invalid_token_permissions: 'The access token does not have the required permissions for WhatsApp.'
@@ -577,6 +594,8 @@ ar:
     upgrade: 'قم بترقية خطتك لتمكين Captain AI'
     disabled: 'تم تعطيل Captain AI لهذا الحساب.'
     api_key_missing: 'مفتاح API الخاص بـ Captain AI غير مضبوط.'
+    reply_suggestion:
+      failed: 'Could not write a reply suggestion. Please try again.'
     copilot:
       using_tool: 'جارٍ استخدام الأداة %{function_name}'
       approval_superseded: 'The agent sent a new message instead of approving this change.'

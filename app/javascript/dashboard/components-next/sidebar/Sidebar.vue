@@ -17,7 +17,9 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import SidebarGroup from './SidebarGroup.vue';
 import SidebarProfileMenu from './SidebarProfileMenu.vue';
 import SidebarChangelogCard from './SidebarChangelogCard.vue';
+import SidebarTrialCard from './SidebarTrialCard.vue';
 import SidebarChangelogButton from './SidebarChangelogButton.vue';
+import { useTrialStatus } from 'dashboard/composables/useTrialStatus';
 import ChannelLeaf from './ChannelLeaf.vue';
 import ChannelIcon from 'next/icon/ChannelIcon.vue';
 import EmojiIcon from 'next/emoji-icon-picker/EmojiIcon.vue';
@@ -46,6 +48,7 @@ const emit = defineEmits([
 ]);
 
 const { accountScopedRoute, isOnChatwootCloud } = useAccount();
+const { isTrialing, isTrialWithoutCard } = useTrialStatus();
 const { isEnterprise } = useConfig();
 const store = useStore();
 
@@ -61,6 +64,13 @@ const { t } = useI18n();
 const isACustomBrandedInstance = useMapGetter(
   'globalConfig/isACustomBrandedInstance'
 );
+// The trial card takes the changelog's place while an account is trialing.
+const showChangelog = computed(
+  () =>
+    isOnChatwootCloud.value &&
+    !isACustomBrandedInstance.value &&
+    !isTrialing.value
+);
 const isRTL = useMapGetter('accounts/isRTL');
 
 const { width: windowWidth } = useWindowSize();
@@ -72,13 +82,15 @@ const isFeatureEnabledonAccount = useMapGetter(
   'accounts/isFeatureEnabledonAccount'
 );
 
-const isMonitorsAvailable = computed(
-  () =>
-    (isOnChatwootCloud.value || isEnterprise) &&
-    [FEATURE_FLAGS.REPORTS, FEATURE_FLAGS.CONVERSATION_MONITORS].every(flag =>
-      isFeatureEnabledonAccount.value(accountId.value, flag)
-    )
-);
+const isMonitorsAvailable = computed(() => {
+  const isEnabled = flag =>
+    isFeatureEnabledonAccount.value(accountId.value, flag);
+  if (!(isOnChatwootCloud.value || isEnterprise)) return false;
+  if (!isEnabled(FEATURE_FLAGS.REPORTS)) return false;
+  return (
+    isEnabled(FEATURE_FLAGS.CONVERSATION_MONITORS) || isTrialWithoutCard.value
+  );
+});
 
 const hasAdvancedAssignment = computed(() => {
   return isFeatureEnabledonAccount.value(
@@ -1107,20 +1119,9 @@ const menuItems = computed(() => {
       <div
         class="pointer-events-none absolute inset-x-0 -top-[1.938rem] h-8 bg-gradient-to-t from-n-background to-transparent"
       />
-      <SidebarChangelogCard
-        v-if="
-          isOnChatwootCloud &&
-          !isACustomBrandedInstance &&
-          !isEffectivelyCollapsed
-        "
-      />
-      <SidebarChangelogButton
-        v-if="
-          isOnChatwootCloud &&
-          !isACustomBrandedInstance &&
-          isEffectivelyCollapsed
-        "
-      />
+      <SidebarTrialCard v-if="isOnChatwootCloud && !isEffectivelyCollapsed" />
+      <SidebarChangelogCard v-if="showChangelog && !isEffectivelyCollapsed" />
+      <SidebarChangelogButton v-if="showChangelog && isEffectivelyCollapsed" />
       <div
         class="px-1 py-1.5 flex-shrink-0 flex w-full z-50 gap-2 items-center border-t border-n-weak shadow-[0px_-2px_4px_0px_rgba(27,28,29,0.02)]"
         :class="isEffectivelyCollapsed ? 'justify-center' : 'justify-between'"
