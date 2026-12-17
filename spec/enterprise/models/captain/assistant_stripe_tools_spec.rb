@@ -12,7 +12,10 @@ RSpec.describe Captain::Assistant do
     described_class.find(assistant.id).available_tool_ids.grep(/stripe/)
   end
 
-  before { account.enable_features!('captain_stripe', 'stripe_integration') }
+  before do
+    account.enable_features!('captain_stripe', 'stripe_integration')
+    allow(Integrations::Stripe::Oauth).to receive_messages(configured?: true, livemode?: false)
+  end
 
   it 'has no Stripe tools for an account without the captain_stripe feature, even with saved Captain settings' do
     account.disable_features!('captain_stripe')
@@ -25,6 +28,15 @@ RSpec.describe Captain::Assistant do
 
   it 'has no Stripe tools when stripe_integration is disabled, even with captain_stripe and a saved hook' do
     account.disable_features!('stripe_integration')
+    create(:integrations_hook, app_id: 'stripe', account: account, reference_id: 'acct_sandbox',
+                               settings: { 'captain' => { 'enabled' => true } })
+
+    expect(stripe_tool_names).to be_empty
+    expect(stripe_tool_ids).to be_empty
+  end
+
+  it 'has no Stripe tools when Stripe OAuth is not configured, even with captain_stripe and a saved hook' do
+    allow(Integrations::Stripe::Oauth).to receive(:configured?).and_return(false)
     create(:integrations_hook, app_id: 'stripe', account: account, reference_id: 'acct_sandbox',
                                settings: { 'captain' => { 'enabled' => true } })
 

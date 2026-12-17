@@ -90,14 +90,10 @@ const applySettings = settings => {
   if (limits) lastLimits.value = limits;
 };
 
-const save = async ({ enabled, limits, disabled = disabledTools.value }) => {
+const save = async payload => {
   isSaving.value = true;
   try {
-    const { data } = await CaptainStripeSettingsAPI.update({
-      enabled,
-      disabled_tools: disabled,
-      refund_limits: enabled ? limits : null,
-    });
+    const { data } = await CaptainStripeSettingsAPI.update(payload);
     applySettings(data);
     useAlert(t('STRIPE_INTEGRATION.CAPTAIN.API.SUCCESS'));
     return true;
@@ -110,24 +106,19 @@ const save = async ({ enabled, limits, disabled = disabledTools.value }) => {
   }
 };
 
-const toggleBilling = () =>
-  save({ enabled: isBillingOn.value, limits: refundLimits.value });
+const toggleBilling = () => save({ enabled: isBillingOn.value });
 
 const toggleTool = (toolId, isEnabled) => {
   const nextDisabled = isEnabled
     ? disabledTools.value.filter(id => id !== toolId)
     : [...new Set([...disabledTools.value, toolId])];
   disabledTools.value = nextDisabled;
-  save({
-    enabled: true,
-    limits: refundLimits.value,
-    disabled: nextDisabled,
-  });
+  save({ disabled_tools: nextDisabled });
 };
 
 const toggleRefunds = () => {
   if (!isRefundsOn.value) {
-    save({ enabled: true, limits: null });
+    save({ refund_limits: null });
     return;
   }
 
@@ -138,7 +129,7 @@ const toggleRefunds = () => {
 };
 
 const saveLimits = async limits => {
-  const isSaved = await save({ enabled: true, limits });
+  const isSaved = await save({ refund_limits: limits });
   if (isSaved) limitsDialogRef.value.close();
 };
 
