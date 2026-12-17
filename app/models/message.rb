@@ -128,6 +128,10 @@ class Message < ApplicationRecord
   scope :today, -> { where("date_trunc('day', created_at) = ?", Date.current) }
   scope :not_forwarded, -> { where("(messages.content_attributes #>> '{}')::jsonb -> 'forwarded_message_id' IS NULL") }
   scope :voice_calls, -> { where(content_type: :voice_call) }
+  scope :awaiting_contact_input, lambda {
+    where(private: false, message_type: %i[outgoing template],
+          content_type: %i[input_text input_textarea input_email input_select form input_csat])
+  }
   scope :without_missed_call_messages, lambda {
     where(Arel::Nodes::InfixOperation.new('->>', arel_table[:additional_attributes], Arel::Nodes.build_quoted('missed_call_message')).eq(nil))
   }

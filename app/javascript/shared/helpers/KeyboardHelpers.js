@@ -41,6 +41,25 @@ export const hasPressedCommandAndEnter = e => hasPressedMod(e) && isEnter(e);
 // https://github.com/chatwoot/chatwoot/issues/9492
 export const keysToModifyInQWERTZ = new Set(['Alt+KeyP', 'Alt+KeyL']);
 
+/**
+ * True when AltGr was held for this keydown on Windows, which means the
+ * keystroke is typing a character and must not be matched as a shortcut.
+ *
+ * On Win32 tinykeys treats an AltGraph modifier state as satisfying both
+ * `Control` and `Alt`, so AltGr+<letter> matches `$mod+Alt+<letter>`: on a
+ * Polish layout "ą" (AltGr+A) fired "add attachment" and "ę" (AltGr+E) fired
+ * "resolve and next". Elsewhere tinykeys maps AltGraph to `Alt` only, and
+ * Firefox on macOS reports AltGraph for every Option keydown, so the guard is
+ * scoped to Win32 to leave Option shortcuts on macOS untouched.
+ *
+ * @param {KeyboardEvent} e - The keyboard event object.
+ * @returns {boolean} `true` when AltGr was held on Windows.
+ */
+export const isAltGraphEvent = e =>
+  navigator.platform === 'Win32' &&
+  typeof e.getModifierState === 'function' &&
+  e.getModifierState('AltGraph');
+
 export const LAYOUT_QWERTY = 'QWERTY';
 export const LAYOUT_QWERTZ = 'QWERTZ';
 export const LAYOUT_AZERTY = 'AZERTY';

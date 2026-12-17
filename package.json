@@ -1,6 +1,6 @@
 {
   "name": "@chatwoot/chatwoot",
-  "version": "4.20.3",
+  "version": "4.21.0",
   "license": "MIT",
   "scripts": {
     "eslint": "eslint app/**/*.{js,vue}",
@@ -91,7 +91,7 @@
     "papaparse": "5.7.0",
     "pinia": "^3.0.4",
     "qrcode": "^1.5.4",
-    "semver": "7.6.3",
+    "semver": "7.8.6",
     "snakecase-keys": "^8.0.1",
     "timezone-phone-codes": "^0.0.2",
     "tinykeys": "^3.0.0",
@@ -163,10 +163,15 @@
   },
   "pnpm": {
     "overrides": {
+      "@size-limit/file>semver@7.5.3": "$semver",
       "vite": "6.4.6",
       "vitest": "4.1.12",
+      "@tailwindcss/typography>postcss-selector-parser@6.0.10": "6.1.6",
       "minimatch@<4": "3.1.5",
-      "minimatch@>=9.0.0 <9.0.7": "9.0.9",
+      "editorconfig>minimatch@9.0.1": "11.0.13",
+      "file-entry-cache>flat-cache@3": "4.0.1",
+      "@intlify/eslint-plugin-vue-i18n>glob@10": "14.0.9",
+      "js-beautify>glob@10": "14.0.9",
       "rollup": ">=4.59.0",
       "cross-spawn@>=7.0.0 <7.1.1": "7.1.1",
       "shell-quote@<1.11.0": "1.11.0"

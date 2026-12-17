@@ -29,7 +29,7 @@
     "pg": "^8.16.3",
     "playwright": "^1.56.1",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.59.1",
+    "typescript-eslint": "^8.76.0",
     "uuid": "^14.0.0"
   },
   "pnpm": {
