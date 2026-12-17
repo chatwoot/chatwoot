@@ -51,6 +51,13 @@ RSpec.describe ContactInbox do
       expect(described_class.find(token_session.id)).not_to be_verified
     end
 
+    it 'does not load the contact of a session that holds no proof' do
+      session = described_class.find(create(:contact_inbox, contact: contact, inbox: inbox).id)
+
+      expect(session).not_to be_verified
+      expect(session.association(:contact)).not_to be_loaded
+    end
+
     it 'sends the computed answer and not the proven identifier in JSON' do
       verify_identifier('user-1')
 

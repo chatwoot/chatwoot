@@ -52,7 +52,11 @@ class ContactInbox < ApplicationRecord
   # On a token identified contact, only a session that proved the current identifier counts.
   # Pass the contact when it is already loaded, so a list does not query it for each conversation.
   # The contact is gone for a short time before its sessions are deleted.
-  def verified?(session_contact = contact)
+  def verified?(session_contact = nil)
+    # Most sessions hold no proof, so this skips the contact query for them.
+    return false if verified_identifier.blank? && !hmac_verified?
+
+    session_contact ||= contact
     return verified_identifier == session_contact.identifier if session_contact&.identity_verified?
 
     hmac_verified?
