@@ -47,6 +47,13 @@ RSpec.describe Article do
       expect(article.reload.category_id).to eq(category_1.id)
     end
 
+    it 'rejects a category that does not exist' do
+      article = build(:article, portal: portal_1, author: user, category_id: category_1.id + 1)
+
+      expect(article).not_to be_valid
+      expect(article.errors[:category_id]).to include('is invalid')
+    end
+
     it 'keeps existing articles editable when the category is unchanged' do
       other_category = create(:category, slug: 'other', locale: 'en', portal: create(:portal, account: account))
       article = create(:article, portal: portal_1, author: user)
