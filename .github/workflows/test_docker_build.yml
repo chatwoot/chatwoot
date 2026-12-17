@@ -7,6 +7,10 @@ on:
       - master
   workflow_dispatch:
 
+env:
+  # Layer cache written by the EE publish build on develop
+  BUILD_CACHE_REF: ghcr.io/chatwoot/chatwoot-build-cache
+
 permissions:
   contents: read
 
@@ -25,6 +29,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Prepare
+        run: |
+          platform=${{ matrix.platform }}
+          echo "PLATFORM_PAIR=${platform//\//-}" >> $GITHUB_ENV
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
 
@@ -39,5 +48,4 @@ jobs:
           platforms: ${{ matrix.platform }}
           push: false
           load: false
-          cache-from: type=gha,scope=${{ matrix.platform }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.platform }},ignore-error=true
+          cache-from: type=registry,ref=${{ env.BUILD_CACHE_REF }}:${{ env.PLATFORM_PAIR }}
