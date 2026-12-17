@@ -192,8 +192,8 @@ importers:
         specifier: ^1.5.4
         version: 1.5.4
       semver:
-        specifier: 7.6.3
-        version: 7.6.3
+        specifier: 7.8.6
+        version: 7.8.6
       snakecase-keys:
         specifier: ^8.0.1
         version: 8.0.1
@@ -3851,8 +3851,8 @@ packages:
   sdp@3.2.0:
     resolution: {integrity: sha512-d7wDPgDV3DDiqulJjKiV2865wKsJ34YI+NDREbm+FySq6WuKOikwyNQcm+doLAZ1O6ltdO0SeKle2xMpN3Brgw==}
 
-  semver@6.3.1:
-    resolution: {integrity: sha512-BR7VvDCVHO+q2xBEWskxS6DJE1qRnb7DxzUrogb71CWoSficBxYsiAGd+Kl0mmq/MprG9yArRkyrQxTO6XjMzA==}
+  semver@6.3.2:
+    resolution: {integrity: sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ==}
     hasBin: true
 
   semver@7.5.3:
@@ -3860,8 +3860,8 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  semver@7.6.3:
-    resolution: {integrity: sha512-oVekP1cKtI+CTDvHWYFUcMtsK/00wmAEfyqKfNdARm8u1wNVhSgaX7A8d4UuIlUI5e84iEwOhs7ZPYRmzU9U6A==}
+  semver@7.8.6:
+    resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
     engines: {node: '>=10'}
     hasBin: true
 
@@ -5234,7 +5234,7 @@ snapshots:
       json5: 2.2.3
       jsonc-eslint-parser: 2.4.0
       parse5: 7.1.2
-      semver: 7.6.3
+      semver: 7.8.6
       synckit: 0.11.13
       vue-eslint-parser: 10.5.1(eslint@8.57.0)
       yaml-eslint-parser: 1.2.3
@@ -6313,7 +6313,7 @@ snapshots:
       '@one-ini/wasm': 0.1.1
       commander: 10.0.1
       minimatch: 9.0.9
-      semver: 7.6.3
+      semver: 7.8.6
 
   electron-to-chromium@1.5.505: {}
 
@@ -6498,7 +6498,7 @@ snapshots:
   eslint-compat-utils@0.6.4(eslint@8.57.0):
     dependencies:
       eslint: 8.57.0
-      semver: 7.6.3
+      semver: 7.8.6
 
   eslint-config-airbnb-base@15.0.0(eslint-plugin-import@2.30.0(eslint@8.57.0))(eslint@8.57.0):
     dependencies:
@@ -6507,7 +6507,7 @@ snapshots:
       eslint-plugin-import: 2.30.0(eslint@8.57.0)
       object.assign: 4.1.4
       object.entries: 1.1.7
-      semver: 6.3.1
+      semver: 6.3.2
 
   eslint-config-prettier@9.1.0(eslint@8.57.0):
     dependencies:
@@ -6568,7 +6568,7 @@ snapshots:
       object.fromentries: 2.0.8
       object.groupby: 1.0.3
       object.values: 1.2.0
-      semver: 6.3.1
+      semver: 6.3.2
       tsconfig-paths: 3.15.0
     transitivePeerDependencies:
       - eslint-import-resolver-typescript
@@ -6594,7 +6594,7 @@ snapshots:
       natural-compare: 1.4.0
       nth-check: 2.1.1
       postcss-selector-parser: 6.1.1
-      semver: 7.6.3
+      semver: 7.8.6
       vue-eslint-parser: 9.4.3(eslint@8.57.0)
       xml-name-validator: 4.0.0
     transitivePeerDependencies:
@@ -7265,7 +7265,7 @@ snapshots:
       acorn: 8.19.2
       eslint-visitor-keys: 3.4.3
       espree: 9.6.1
-      semver: 7.6.3
+      semver: 7.8.6
 
   keycode@2.2.1: {}
 
@@ -7428,7 +7428,7 @@ snapshots:
 
   make-dir@4.0.0:
     dependencies:
-      semver: 7.6.3
+      semver: 7.8.6
 
   map-obj@4.3.0: {}
 
@@ -7637,7 +7637,7 @@ snapshots:
       log-symbols: 6.0.0
       stdin-discarder: 0.2.2
       string-width: 7.2.0
-      strip-ansi: 7.1.0
+      strip-ansi: 7.2.0
 
   orderedmap@2.1.1: {}
 
@@ -8273,13 +8273,13 @@ snapshots:
 
   sdp@3.2.0: {}
 
-  semver@6.3.1: {}
+  semver@6.3.2: {}
 
   semver@7.5.3:
     dependencies:
       lru-cache: 6.0.0
 
-  semver@7.6.3: {}
+  semver@7.8.6: {}
 
   set-blocking@2.0.0: {}
 
@@ -8830,7 +8830,7 @@ snapshots:
       eslint-visitor-keys: 4.2.0
       espree: 10.3.0
       esquery: 1.7.0
-      semver: 7.6.3
+      semver: 7.8.6
     transitivePeerDependencies:
       - supports-color
 
@@ -8843,7 +8843,7 @@ snapshots:
       espree: 9.6.1
       esquery: 1.5.0
       lodash: 4.18.1
-      semver: 7.6.3
+      semver: 7.8.6
     transitivePeerDependencies:
       - supports-color
 
