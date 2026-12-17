@@ -15,6 +15,8 @@ RSpec.describe 'Public Help Center search', type: :request do
     21 => 'Pronađen je 21 rezultat'
   }.freeze
 
+  frame_variants = [{}, { show_plain_layout: 'true' }].freeze
+
   %w[classic documentation].each do |portal_layout|
     context "with the #{portal_layout} layout" do
       let(:layout) { portal_layout }
@@ -49,6 +51,19 @@ RSpec.describe 'Public Help Center search', type: :request do
         expect(response).to have_http_status(:success)
         expect(response.body).to include('Nisu pronađeni rezultati')
         expect(response.body).not_to include('Pronađen je')
+      end
+
+      frame_variants.each do |frame_params|
+        it "shows the plain search heading without an empty result message for a blank query #{frame_params}" do
+          create(:article, account: account, portal: portal, author: author, locale: 'hr', title: 'matchingcase')
+
+          get "/hc/#{portal.slug}/hr/search", params: frame_params
+
+          expect(response).to have_http_status(:success)
+          expect(Nokogiri::HTML5(response.body).at_css('h1').text.strip).to eq(I18n.t('public_portal.search.results', locale: :hr))
+          expect(response.body).not_to include('Rezultati pretraživanja za')
+          expect(response.body).not_to include('Nisu pronađeni rezultati')
+        end
       end
     end
   end
