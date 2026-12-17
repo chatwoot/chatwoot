@@ -8,11 +8,11 @@ class Api::V1::Accounts::Contacts::NotesController < Api::V1::Accounts::Contacts
   def show; end
 
   def create
-    @note = @contact.notes.create!(note_params)
+    @note = @contact.notes.create!(note_params.merge(user_id: Current.user.id))
   end
 
   def update
-    @note.update(note_params)
+    @note.update!(note_params)
   end
 
   def destroy
@@ -27,6 +27,6 @@ class Api::V1::Accounts::Contacts::NotesController < Api::V1::Accounts::Contacts
   end
 
   def note_params
-    params.require(:note).permit(:content).merge({ contact_id: @contact.id, user_id: Current.user.id })
+    params.require(:note).permit(:content, :pinned)
   end
 end

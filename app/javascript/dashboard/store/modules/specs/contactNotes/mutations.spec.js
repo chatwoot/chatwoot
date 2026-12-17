@@ -24,6 +24,27 @@ describe('#mutations', () => {
       expect(state.records[1]).toEqual([allNotes[0], allNotes[1]]);
     });
   });
+  describe('#EDIT_CONTACT_NOTE', () => {
+    it('replaces the saved note and leaves the others untouched', () => {
+      const state = {
+        records: {
+          1: [
+            { id: 1, content: 'first', pinned: false },
+            { id: 2, content: 'second', pinned: false },
+          ],
+        },
+      };
+      mutations[types.EDIT_CONTACT_NOTE](state, {
+        contactId: 1,
+        data: { id: 2, content: 'second', pinned: true },
+      });
+      expect(state.records[1]).toEqual([
+        { id: 1, content: 'first', pinned: false },
+        { id: 2, content: 'second', pinned: true },
+      ]);
+    });
+  });
+
   describe('#DELETE_CONTACT_NOTE', () => {
     it('Delete existing note from records', () => {
       const state = { records: { 1: [{ id: 2 }] } };

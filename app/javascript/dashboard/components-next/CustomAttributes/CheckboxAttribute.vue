@@ -35,7 +35,7 @@ const handleChange = value => {
     <Switch v-model="attributeValue" @change="handleChange" />
     <Button
       v-if="isEditingView"
-      variant="faded"
+      variant="ghost"
       color="ruby"
       icon="i-lucide-trash"
       size="xs"

@@ -20,6 +20,11 @@ class ContactNotes extends ApiClient {
     return super.create({ content });
   }
 
+  update(contactId, id, data) {
+    this.contactId = contactId;
+    return super.update(id, data);
+  }
+
   delete(contactId, id) {
     this.contactId = contactId;
     return super.delete(id);

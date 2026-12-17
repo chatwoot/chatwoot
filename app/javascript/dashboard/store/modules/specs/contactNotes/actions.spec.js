@@ -29,6 +29,27 @@ describe('#actions', () => {
       ]);
     });
   });
+  describe('#update', () => {
+    it('saves the changed fields and commits the returned note', async () => {
+      const note = { id: 2, content: 'hi', pinned: true };
+      axios.patch.mockResolvedValue({ data: note });
+      await actions.update(
+        { commit },
+        { contactId: 1, noteId: 2, pinned: true }
+      );
+      expect(axios.patch.mock.calls[0][1]).toEqual({ pinned: true });
+      expect(commit.mock.calls).toEqual([
+        [types.default.EDIT_CONTACT_NOTE, { contactId: 1, data: note }],
+      ]);
+    });
+    it('rejects without committing when the API refuses the change', async () => {
+      axios.patch.mockRejectedValue({ message: 'Pinned limit reached' });
+      await expect(
+        actions.update({ commit }, { contactId: 1, noteId: 2, pinned: true })
+      ).rejects.toEqual({ message: 'Pinned limit reached' });
+      expect(commit).not.toHaveBeenCalled();
+    });
+  });
   describe('#create', () => {
     it('sends correct actions if API is success', async () => {
       axios.post.mockResolvedValue({ data: { id: 2, content: 'hi' } });

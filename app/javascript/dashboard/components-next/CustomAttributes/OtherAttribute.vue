@@ -2,6 +2,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useClipboard } from '@vueuse/core';
 import { useVuelidate } from '@vuelidate/core';
 import { required } from '@vuelidate/validators';
 import { isValidURL } from 'dashboard/helper/URLHelper.js';
@@ -25,6 +26,7 @@ const props = defineProps({
 const emit = defineEmits(['update', 'delete']);
 
 const { t } = useI18n();
+const { copy, copied } = useClipboard();
 const isEditingValue = ref(false);
 const editedValue = ref(props.attribute.value || '');
 
@@ -124,7 +126,7 @@ const handleInputUpdate = async () => {
 
 <template>
   <div
-    class="flex items-center w-full min-w-0 gap-2"
+    class="relative flex items-center w-full min-w-0 gap-2"
     :class="{
       'justify-start': isEditingView,
       'justify-end': !isEditingView,
@@ -136,9 +138,15 @@ const handleInputUpdate = async () => {
       :class="{
         'cursor-pointer text-n-slate-11 hover:text-n-slate-12 py-2 select-none font-medium':
           !isEditingView,
-        'text-n-slate-12 truncate': isEditingView && !isAttributeTypeLink,
+        truncate: isEditingView && !isAttributeTypeLink,
+        'text-n-slate-12':
+          isEditingView && !isAttributeTypeLink && attribute.value,
+        'text-n-slate-10':
+          isEditingView && !isAttributeTypeLink && !attribute.value,
         'truncate hover:text-n-brand text-n-blue-11':
           isEditingView && isAttributeTypeLink,
+        'flex-1 group-hover/attribute:[mask-image:linear-gradient(to_left,transparent_4.75rem,black_6.25rem)] rtl:group-hover/attribute:[mask-image:linear-gradient(to_right,transparent_4.75rem,black_6.25rem)]':
+          isEditingView,
       }"
       @click="toggleEditValue(!isEditingView)"
     >
@@ -160,12 +168,22 @@ const handleInputUpdate = async () => {
       </template>
     </span>
 
+    <!-- Laid over the row's end, not in its flow: hidden buttons would otherwise take room from the value. The value fades under them on hover. -->
     <div
       v-if="isEditingView && !isEditingValue"
-      class="flex items-center gap-1"
+      class="absolute inset-y-0 end-0 flex items-center gap-1 pointer-events-none group-hover/attribute:pointer-events-auto"
     >
       <Button
-        variant="faded"
+        v-if="attribute.value"
+        variant="ghost"
+        color="slate"
+        :icon="copied ? 'i-lucide-check' : 'i-lucide-copy'"
+        size="xs"
+        class="flex-shrink-0 opacity-0 group-hover/attribute:opacity-100 hover:no-underline"
+        @click="copy(attribute.value)"
+      />
+      <Button
+        variant="ghost"
         color="slate"
         icon="i-lucide-pencil"
         size="xs"
@@ -173,7 +191,7 @@ const handleInputUpdate = async () => {
         @click="toggleEditValue(true)"
       />
       <Button
-        variant="faded"
+        variant="ghost"
         color="ruby"
         icon="i-lucide-trash"
         size="xs"
@@ -191,7 +209,7 @@ const handleInputUpdate = async () => {
         v-model="editedValue"
         :placeholder="t('CONTACTS_LAYOUT.SIDEBAR.ATTRIBUTES.TRIGGER.INPUT')"
         :type="getInputType"
-        class="w-full [&>p]:absolute [&>p]:mt-0.5 [&>p]:top-8 ltr:[&>p]:left-0 rtl:[&>p]:right-0"
+        class="w-full [&>p]:absolute [&>p]:z-10 [&>p]:top-full [&>p]:start-0 [&>p]:max-w-full [&>p]:px-2 [&>p]:py-1 [&>p]:rounded-md [&>p]:bg-n-ruby-2 [&>p]:outline [&>p]:outline-1 [&>p]:-outline-offset-1 [&>p]:outline-n-ruby-4"
         autofocus
         :message="attributeErrorMessage"
         :message-type="hasError ? 'error' : 'info'"

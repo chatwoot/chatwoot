@@ -108,7 +108,7 @@ watch(
               </span>
             </div>
           </div>
-          <section class="flex flex-col gap-2 pt-3 border-t border-n-weak">
+          <section class="flex flex-col gap-2">
             <h4 class="m-0 text-xs font-medium text-n-slate-11">
               {{ $t('STRIPE_INTEGRATION.SUBSCRIPTIONS') }}
             </h4>
@@ -124,22 +124,22 @@ watch(
               :subscription="subscription"
             />
           </section>
-          <section class="flex flex-col pt-3 border-t border-n-weak">
+          <section class="flex flex-col gap-1">
             <h4 class="m-0 text-xs font-medium text-n-slate-11">
               {{ $t('STRIPE_INTEGRATION.INVOICES') }}
             </h4>
             <p
               v-if="!summary.invoices.length"
-              class="mt-2 mb-0 text-xs text-n-slate-11"
+              class="mt-1 mb-0 text-xs text-n-slate-11"
             >
               {{ $t('STRIPE_INTEGRATION.NO_INVOICES') }}
             </p>
             <div
               v-for="invoice in summary.invoices"
               :key="invoice.id"
-              class="flex items-center justify-between gap-3 py-2.5 border-b border-n-weak last:border-b-0 last:pb-0"
+              class="flex items-center justify-between gap-3 py-1.5"
             >
-              <div class="flex flex-col gap-1 min-w-0">
+              <div class="flex flex-col gap-0.5 min-w-0">
                 <span
                   class="text-sm font-medium truncate"
                   :title="invoice.number || invoice.id"
@@ -150,7 +150,7 @@ watch(
                   {{ dateFormat(invoice.created) }}
                 </span>
               </div>
-              <div class="flex flex-col items-end gap-1 shrink-0">
+              <div class="flex flex-col items-end gap-0.5 shrink-0">
                 <span class="text-sm font-medium tabular-nums">
                   {{ formatStripeAmount(invoice.total, invoice.currency) }}
                 </span>

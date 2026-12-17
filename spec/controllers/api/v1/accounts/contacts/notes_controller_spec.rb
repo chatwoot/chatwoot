@@ -25,6 +25,16 @@ RSpec.describe 'Notes API', type: :request do
         body = JSON.parse(response.body, symbolize_names: true)
         expect(body.first[:content]).to eq(note.content)
       end
+
+      it 'returns the pinned state of each note' do
+        note.update!(pinned: true)
+
+        get "/api/v1/accounts/#{account.id}/contacts/#{contact.id}/notes",
+            headers: agent.create_new_auth_token,
+            as: :json
+
+        expect(JSON.parse(response.body, symbolize_names: true).first[:pinned]).to be(true)
+      end
     end
   end
 
@@ -93,6 +103,41 @@ RSpec.describe 'Notes API', type: :request do
 
         expect(response).to have_http_status(:success)
         expect(JSON.parse(response.body, symbolize_names: true)[:content]).to eq('test message')
+      end
+
+      it 'pins the note' do
+        patch "/api/v1/accounts/#{account.id}/contacts/#{contact.id}/notes/#{note.id}",
+              params: { pinned: true },
+              headers: agent.create_new_auth_token,
+              as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(JSON.parse(response.body, symbolize_names: true)[:pinned]).to be(true)
+        expect(note.reload.pinned).to be(true)
+      end
+
+      it 'keeps the note author when another agent pins it' do
+        author = note.user
+
+        patch "/api/v1/accounts/#{account.id}/contacts/#{contact.id}/notes/#{note.id}",
+              params: { pinned: true },
+              headers: agent.create_new_auth_token,
+              as: :json
+
+        expect(note.reload.user).to eq(author)
+      end
+
+      it 'returns unprocessable entity when the contact already has three pinned notes' do
+        create_list(:note, 3, contact: contact, pinned: true)
+
+        patch "/api/v1/accounts/#{account.id}/contacts/#{contact.id}/notes/#{note.id}",
+              params: { pinned: true },
+              headers: agent.create_new_auth_token,
+              as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(JSON.parse(response.body, symbolize_names: true)[:message]).to eq('A contact can have up to 3 pinned notes')
+        expect(note.reload.pinned).to be(false)
       end
     end
   end
