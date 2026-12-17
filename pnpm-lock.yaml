@@ -950,9 +950,9 @@ packages:
   '@hotwired/turbo-rails@8.0.13':
     resolution: {integrity: sha512-6SCnnOSzhtaJ0pNkAjncZxjtKsK3sP/vPEkCnTXBXSHkr+vF7DTZkOlwjhms1DbbQNTsjCsBoKvzSMbh/omSCQ==}
 
-  '@hotwired/turbo@8.0.13':
-    resolution: {integrity: sha512-M7qXUqcGab6G5PKOiwhgbByTtrPgKPFCTMNQ52QhzUEXEqmp0/ApEguUesh/FPiUjrmFec+3lq98KsWnYY2C7g==}
-    engines: {node: '>= 14'}
+  '@hotwired/turbo@8.0.23':
+    resolution: {integrity: sha512-GZ7cijxEZ6Ig71u7rD6LHaRv/wcE/hNsc+nEfiWOkLNqUgLOwo5MNGWOy5ZV9ZUDSiQx1no7YxjTNnT4O6//cQ==}
+    engines: {node: '>= 18'}
 
   '@humanwhocodes/config-array@0.11.14':
     resolution: {integrity: sha512-3T8LkOmg45BV5FICb15QQMsyUSWrQ8AygVfC7ZG32zOalnqrilm018ZVCw0eapXux8FtA33q8PSRSstjee3jSg==}
@@ -5142,10 +5142,10 @@ snapshots:
 
   '@hotwired/turbo-rails@8.0.13':
     dependencies:
-      '@hotwired/turbo': 8.0.13
+      '@hotwired/turbo': 8.0.23
       '@rails/actioncable': 7.2.201
 
-  '@hotwired/turbo@8.0.13': {}
+  '@hotwired/turbo@8.0.23': {}
 
   '@humanwhocodes/config-array@0.11.14':
     dependencies:
