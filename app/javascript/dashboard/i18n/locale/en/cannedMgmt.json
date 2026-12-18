@@ -13,6 +13,7 @@
       "SHARED": "Shared",
       "ALL": "All"
     },
+    "SUGGESTED": "Suggested for this conversation",
     "VISIBILITY": {
       "LABEL": "Who can use this response",
       "PERSONAL": {
