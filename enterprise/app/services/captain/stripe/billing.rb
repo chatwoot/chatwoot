@@ -117,10 +117,12 @@ class Captain::Stripe::Billing
   end
 
   def payment_details(charge, include_id:)
+    captured_amount = charge.try(:amount_captured)
     {
       payment_id: (charge.id if include_id), status: charge.status, amount: money(charge.amount, charge.currency),
+      captured_amount: money(captured_amount, charge.currency), captured: charge.try(:captured),
       refunded_amount: money(charge.amount_refunded, charge.currency), fully_refunded: charge.refunded,
-      disputed: charge.disputed, paid_on: date(charge.created), description: charge.description,
+      disputed: charge.disputed, created_on: date(charge.created), description: charge.description,
       failure_message: charge.failure_message
     }.compact
   end

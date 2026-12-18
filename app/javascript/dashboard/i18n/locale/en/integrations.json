@@ -129,6 +129,7 @@
       "API": {
         "SUCCESS": "Captain settings for Stripe saved",
         "ERROR": "Could not save the Captain settings for Stripe. Check the limits and try again.",
+        "CONFLICT": "Captain settings for Stripe were updated elsewhere. Review the latest settings and try again.",
         "LOAD_ERROR": "Could not load the Captain settings for Stripe."
       }
     }

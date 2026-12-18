@@ -57,14 +57,15 @@ RSpec.describe 'Captain Stripe settings API', type: :request do
   it 'starts with Captain off, no disabled tools and no refund limits' do
     get path, headers: admin.create_new_auth_token
 
-    expect(response.parsed_body).to eq('enabled' => false, 'disabled_tools' => [], 'refund_limits' => nil)
+    expect(response.parsed_body).to include('enabled' => false, 'disabled_tools' => [], 'refund_limits' => nil)
+    expect(response.parsed_body['policy_revision']).to be_present
   end
 
   it 'saves disabled tools alongside the other Captain settings' do
     save({ enabled: true, disabled_tools: %w[stripe_invoice_list stripe_subscription_list], refund_limits: nil })
 
     expect(response).to have_http_status(:ok)
-    expect(response.parsed_body).to eq(
+    expect(response.parsed_body).to include(
       'enabled' => true, 'disabled_tools' => %w[stripe_invoice_list stripe_subscription_list], 'refund_limits' => nil
     )
     expect(hook.reload.settings['captain']['disabled_tools']).to eq(%w[stripe_invoice_list stripe_subscription_list])
@@ -94,9 +95,32 @@ RSpec.describe 'Captain Stripe settings API', type: :request do
     save({ disabled_tools: ['stripe_invoice_list'] })
 
     expect(response).to have_http_status(:ok)
-    expect(response.parsed_body).to eq(
+    expect(response.parsed_body).to include(
       'enabled' => true, 'disabled_tools' => ['stripe_invoice_list'], 'refund_limits' => nil
     )
+    expect(Captain::Stripe::Settings.new(hook.reload).refund_limits).to be_nil
+  end
+
+  it 'applies single-tool delta updates so concurrent admins disabling different tools keep both disabled' do
+    save({ enabled: true })
+    save({ tool: { id: 'stripe_payment_list', enabled: false } })
+    save({ tool: { id: 'stripe_invoice_list', enabled: false } })
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body['disabled_tools']).to contain_exactly('stripe_payment_list', 'stripe_invoice_list')
+    expect(hook.reload.settings['captain']['disabled_tools']).to contain_exactly('stripe_payment_list', 'stripe_invoice_list')
+  end
+
+  it 'rejects a stale edit of refund limits with 409 after another admin disabled refunds' do
+    save({ enabled: true, refund_limits: limits })
+    revision = response.parsed_body['policy_revision']
+    save({ refund_limits: nil })
+
+    expect do
+      save({ refund_limits: limits.merge(max_payment_age_days: 14), refund_limits_action: 'edit', expected_revision: revision })
+    end.not_to change(hook_audits, :count)
+    expect(response).to have_http_status(:conflict)
+    expect(response.parsed_body['settings']).to include('enabled' => true, 'refund_limits' => nil)
     expect(Captain::Stripe::Settings.new(hook.reload).refund_limits).to be_nil
   end
 
@@ -105,7 +129,7 @@ RSpec.describe 'Captain Stripe settings API', type: :request do
     save({ enabled: false })
 
     expect(response).to have_http_status(:ok)
-    expect(response.parsed_body).to eq('enabled' => false, 'disabled_tools' => [], 'refund_limits' => nil)
+    expect(response.parsed_body).to include('enabled' => false, 'disabled_tools' => [], 'refund_limits' => nil)
 
     save({ refund_limits: limits })
     expect(response).to have_http_status(:unprocessable_entity)
