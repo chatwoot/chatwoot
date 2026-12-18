@@ -1,8 +1,12 @@
 <script setup>
-import { computed, nextTick, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
+import { useMapGetter, useStore } from 'dashboard/composables/store';
 import CaptainStripeSettingsAPI from 'dashboard/api/captain/stripeSettings';
+import { provideDropdownTeleport } from 'dashboard/components-next/dropdown-menu/base/provider.js';
+import Icon from 'dashboard/components-next/icon/Icon.vue';
+import Input from 'dashboard/components-next/input/Input.vue';
 import SettingsToggleSection from 'dashboard/components-next/Settings/SettingsToggleSection.vue';
 import StripeAssistantAccessRow from './StripeAssistantAccessRow.vue';
 import StripeRefundLimitsDialog from './StripeRefundLimitsDialog.vue';
@@ -15,15 +19,45 @@ const props = defineProps({
 
 const emit = defineEmits(['saved', 'conflict']);
 
+const DEFAULT_ACCESS = 'default';
 const CUSTOM_ACCESS = 'custom';
 
 const { t } = useI18n();
+const store = useStore();
+const assistantRecords = useMapGetter('captainAssistants/getRecords');
+
+provideDropdownTeleport();
 
 const limitsDialogRef = ref(null);
 const isSaving = ref(false);
 const editingAssistantId = ref(null);
 const editingRevision = ref(null);
-const rowRefs = {};
+const searchQuery = ref('');
+
+const sortedAssistants = computed(() => [
+  ...props.assistants.filter(({ access }) => access !== DEFAULT_ACCESS),
+  ...props.assistants.filter(({ access }) => access === DEFAULT_ACCESS),
+]);
+
+const visibleAssistants = computed(() => {
+  const query = searchQuery.value.trim().toLowerCase();
+  if (!query) return sortedAssistants.value;
+
+  return sortedAssistants.value.filter(({ name, inboxes }) =>
+    [name, ...inboxes.map(inbox => inbox.name)].some(text =>
+      text.toLowerCase().includes(query)
+    )
+  );
+});
+
+const avatarUrls = computed(() =>
+  Object.fromEntries(
+    assistantRecords.value.map(({ id, avatar_url: avatarUrl }) => [
+      id,
+      avatarUrl,
+    ])
+  )
+);
 
 const limitsTitle = computed(() => {
   const assistant = props.assistants.find(
@@ -35,18 +69,6 @@ const limitsTitle = computed(() => {
       })
     : '';
 });
-
-const setRowRef = (assistantId, row) => {
-  if (row) rowRefs[assistantId] = row;
-  else delete rowRefs[assistantId];
-};
-
-// A select keeps the option the admin picked even when nothing was saved, so
-// that one row goes back to its saved value after a cancel or an error.
-const resetRow = async assistantId => {
-  await nextTick();
-  rowRefs[assistantId]?.reset();
-};
 
 const save = async (assistantId, access, limits, revision = null) => {
   isSaving.value = true;
@@ -87,10 +109,7 @@ const editLimits = assistant => {
   );
 };
 
-const changeAccess = async (assistant, access) => {
-  const result = await save(assistant.id, access);
-  if (result !== 'saved') resetRow(assistant.id);
-};
+const changeAccess = (assistant, access) => save(assistant.id, access);
 
 const saveLimits = async limits => {
   const result = await save(
@@ -104,11 +123,14 @@ const saveLimits = async limits => {
   }
 };
 
-const resetEditedRow = () => {
-  resetRow(editingAssistantId.value);
+const clearEditing = () => {
   editingAssistantId.value = null;
   editingRevision.value = null;
 };
+
+onMounted(() => {
+  if (!assistantRecords.value.length) store.dispatch('captainAssistants/get');
+});
 </script>
 
 <template>
@@ -120,17 +142,39 @@ const resetEditedRow = () => {
       compact
     >
       <template #editor>
-        <div class="flex flex-col divide-y divide-n-weak">
+        <div class="px-4 pt-3 pb-1.5">
+          <Input
+            v-model="searchQuery"
+            type="search"
+            size="sm"
+            custom-input-class="!ps-11"
+            :placeholder="t('STRIPE_INTEGRATION.CAPTAIN.ASSISTANTS.SEARCH')"
+          >
+            <template #prefix>
+              <Icon
+                icon="i-lucide-search"
+                class="absolute z-10 -translate-y-1/2 size-4 text-n-slate-10 top-1/2 start-2"
+              />
+            </template>
+          </Input>
+        </div>
+        <div class="flex overflow-y-auto flex-col pb-1.5 max-h-96">
           <StripeAssistantAccessRow
-            v-for="assistant in assistants"
+            v-for="assistant in visibleAssistants"
             :key="assistant.id"
-            :ref="row => setRowRef(assistant.id, row)"
             :assistant="assistant"
+            :avatar-url="avatarUrls[assistant.id]"
             :has-default-refunds="!!defaultRefundLimits"
             :disabled="isSaving"
             @change="changeAccess(assistant, $event)"
             @edit-limits="editLimits(assistant)"
           />
+          <p
+            v-if="!visibleAssistants.length"
+            class="px-4 py-1.5 mb-0 text-body-main text-n-slate-11"
+          >
+            {{ t('STRIPE_INTEGRATION.CAPTAIN.ASSISTANTS.NO_RESULTS') }}
+          </p>
         </div>
       </template>
     </SettingsToggleSection>
@@ -140,7 +184,7 @@ const resetEditedRow = () => {
       :is-saving="isSaving"
       :title="limitsTitle"
       @save="saveLimits"
-      @close="resetEditedRow"
+      @close="clearEditing"
     />
   </div>
 </template>

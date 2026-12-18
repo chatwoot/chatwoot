@@ -6,6 +6,8 @@ const mocks = vi.hoisted(() => ({
   alert: vi.fn(),
   openDialog: vi.fn(),
   closeDialog: vi.fn(),
+  dispatch: vi.fn(),
+  assistantRecords: [],
 }));
 
 vi.mock('vue-i18n', () => ({
@@ -15,6 +17,14 @@ vi.mock('vue-i18n', () => ({
 vi.mock('dashboard/composables', () => ({
   useAlert: mocks.alert,
 }));
+
+vi.mock('dashboard/composables/store', async () => {
+  const { computed } = await import('vue');
+  return {
+    useStore: () => ({ dispatch: mocks.dispatch }),
+    useMapGetter: () => computed(() => mocks.assistantRecords),
+  };
+});
 
 vi.mock('dashboard/api/captain/stripeSettings', () => ({
   default: { updateAssistant: vi.fn() },
@@ -52,6 +62,28 @@ const expectedConnection = {
   expected_mode: 'sandbox',
 };
 
+const AccessSelect = {
+  name: 'FilterSelect',
+  props: ['modelValue', 'options'],
+  emits: ['update:modelValue'],
+  template: `
+    <select
+      :value="modelValue"
+      @change="$emit('update:modelValue', $event.target.value)"
+    >
+      <option v-for="option in options" :key="option.value" :value="option.value">
+        {{ option.label }}
+      </option>
+    </select>
+  `,
+};
+
+const AssistantAvatar = {
+  name: 'Avatar',
+  props: ['src', 'name'],
+  template: '<span data-test="avatar" :data-src="src" />',
+};
+
 describe('StripeAssistantAccess', () => {
   let wrapper;
 
@@ -65,6 +97,8 @@ describe('StripeAssistantAccess', () => {
       },
       global: {
         stubs: {
+          FilterSelect: AccessSelect,
+          Avatar: AssistantAvatar,
           StripeRefundLimitsDialog: {
             props: ['title'],
             emits: ['save', 'close'],
@@ -76,12 +110,21 @@ describe('StripeAssistantAccess', () => {
     });
   };
 
+  const savedChoices = () =>
+    wrapper
+      .findAllComponents(AccessSelect)
+      .map(select => select.props('modelValue'));
+
   afterEach(() => {
     wrapper?.unmount();
+    mocks.assistantRecords = [];
     vi.clearAllMocks();
   });
 
-  it('shows each assistant with its inboxes and its saved choice', () => {
+  it('shows customized assistants first, then the ones on the account defaults', () => {
+    mocks.assistantRecords = [
+      { id: 8, avatar_url: 'https://example.test/sales-bot.png' },
+    ];
     mountComponent();
 
     expect(wrapper.text()).toContain('Billing bot');
@@ -89,17 +132,27 @@ describe('StripeAssistantAccess', () => {
     expect(wrapper.text()).toContain(
       'STRIPE_INTEGRATION.CAPTAIN.ASSISTANTS.NO_INBOXES'
     );
-    expect(
-      wrapper.findAll('select').map(select => select.element.value)
-    ).toEqual(['default', 'custom']);
+    expect(savedChoices()).toEqual(['custom', 'default']);
     expect(wrapper.findAll('button')).toHaveLength(1);
+    expect(
+      wrapper
+        .findAll('[data-test="avatar"]')
+        .map(avatar => avatar.attributes('data-src'))
+    ).toEqual(['https://example.test/sales-bot.png', '']);
+    expect(mocks.dispatch).not.toHaveBeenCalled();
+  });
+
+  it('loads the assistants when their avatars are not in the store yet', () => {
+    mountComponent();
+
+    expect(mocks.dispatch).toHaveBeenCalledWith('captainAssistants/get');
   });
 
   it('saves a choice that needs no limits right away with connection identity', async () => {
     CaptainStripeSettingsAPI.updateAssistant.mockResolvedValue({ data: {} });
     mountComponent();
 
-    await wrapper.findAll('select')[0].setValue('billing_only');
+    await wrapper.findAll('select')[1].setValue('billing_only');
     await flushPromises();
 
     expect(CaptainStripeSettingsAPI.updateAssistant).toHaveBeenCalledWith(7, {
@@ -111,29 +164,19 @@ describe('StripeAssistantAccess', () => {
     expect(wrapper.emitted('saved')).toHaveLength(1);
   });
 
-  it('opens no dialog when custom limits is chosen, and shows a button that opens it for that assistant', async () => {
+  it('opens the limits dialog for that assistant when custom limits is chosen, without saving', async () => {
     mountComponent();
 
-    await wrapper.findAll('select')[0].setValue('custom');
+    await wrapper.findAll('select')[1].setValue('custom');
     await flushPromises();
 
-    expect(mocks.openDialog).not.toHaveBeenCalled();
     expect(CaptainStripeSettingsAPI.updateAssistant).not.toHaveBeenCalled();
-    expect(wrapper.text()).toContain(
-      'STRIPE_INTEGRATION.CAPTAIN.ASSISTANTS.SUMMARY.CUSTOM_PENDING'
-    );
-
-    const [setLimits, editLimits] = wrapper.findAll('button');
-    expect(setLimits.text()).toContain(
-      'STRIPE_INTEGRATION.CAPTAIN.ASSISTANTS.SET_LIMITS'
-    );
-    await setLimits.trigger('click');
     expect(mocks.openDialog).toHaveBeenLastCalledWith(null);
     expect(wrapper.get('[data-test="limits-dialog"]').text()).toBe(
       'STRIPE_INTEGRATION.CAPTAIN.ASSISTANTS.LIMITS_TITLE'
     );
 
-    await editLimits.trigger('click');
+    await wrapper.get('button').trigger('click');
     expect(mocks.openDialog).toHaveBeenLastCalledWith(limits);
   });
 
@@ -166,30 +209,51 @@ describe('StripeAssistantAccess', () => {
     expect(wrapper.emitted('conflict')).toEqual([[conflictSettings]]);
   });
 
-  it('puts only the edited row back on its saved choice when the dialog closes, without drawing the rows again', async () => {
+  it('keeps the saved choice when the limits dialog is cancelled', async () => {
     mountComponent();
-    const selects = wrapper.findAll('select');
-    await selects[0].setValue('custom');
-    await wrapper.findAll('button')[0].trigger('click');
 
+    await wrapper.findAll('select')[1].setValue('custom');
     wrapper.findComponent('[data-test="limits-dialog"]').vm.$emit('close');
     await flushPromises();
 
-    expect(wrapper.findAll('select')[0].element).toBe(selects[0].element);
-    expect(selects[0].element.value).toBe('default');
-    expect(selects[1].element.value).toBe('custom');
-    expect(wrapper.findAll('button')).toHaveLength(1);
+    expect(CaptainStripeSettingsAPI.updateAssistant).not.toHaveBeenCalled();
+    expect(savedChoices()).toEqual(['custom', 'default']);
+    expect(wrapper.get('[data-test="limits-dialog"]').text()).toBe('');
   });
 
-  it('puts the row back on its saved choice when a save fails', async () => {
+  it('keeps the saved choice when a save fails', async () => {
     CaptainStripeSettingsAPI.updateAssistant.mockRejectedValue(new Error());
     mountComponent();
-    const select = wrapper.findAll('select')[0];
 
-    await select.setValue('none');
+    await wrapper.findAll('select')[1].setValue('none');
     await flushPromises();
 
-    expect(wrapper.findAll('select')[0].element).toBe(select.element);
-    expect(select.element.value).toBe('default');
+    expect(savedChoices()).toEqual(['custom', 'default']);
+    expect(mocks.alert).toHaveBeenCalledWith(
+      'STRIPE_INTEGRATION.CAPTAIN.API.ERROR'
+    );
+  });
+
+  it('filters the list by assistant or inbox name', async () => {
+    const manyAssistants = Array.from({ length: 7 }, (_, index) => ({
+      id: index + 1,
+      name: `Assistant ${index + 1}`,
+      inboxes: index === 4 ? [{ id: 9, name: 'Checkout widget' }] : [],
+      access: 'default',
+      refund_limits: null,
+    }));
+    mountComponent({ assistants: manyAssistants });
+
+    await wrapper.get('input[type="search"]').setValue('checkout');
+
+    expect(wrapper.findAll('select')).toHaveLength(1);
+    expect(wrapper.text()).toContain('Assistant 5');
+
+    await wrapper.get('input[type="search"]').setValue('no such assistant');
+
+    expect(wrapper.findAll('select')).toHaveLength(0);
+    expect(wrapper.text()).toContain(
+      'STRIPE_INTEGRATION.CAPTAIN.ASSISTANTS.NO_RESULTS'
+    );
   });
 });

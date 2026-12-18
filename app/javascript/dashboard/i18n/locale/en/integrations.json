@@ -131,8 +131,9 @@
         "NOTE": "Choose what each assistant can do in Stripe. An assistant follows the account defaults until you change it here.",
         "NO_INBOXES": "No inboxes connected",
         "ACCESS_LABEL": "Stripe access for {name}",
-        "SET_LIMITS": "Set limits",
         "LIMITS_TITLE": "Refund limits for {name}",
+        "SEARCH": "Search assistants",
+        "NO_RESULTS": "No assistants match your search.",
         "OPTIONS": {
           "DEFAULT": "Account defaults",
           "CUSTOM": "Custom limits",
@@ -143,7 +144,6 @@
           "DEFAULT_REFUNDS": "Answers billing questions and issues refunds within the account limits.",
           "DEFAULT_BILLING": "Answers billing questions. Refunds are off in the account defaults.",
           "CUSTOM": "Answers billing questions and refunds up to {amounts} per payment. Each customer can receive up to {limit}.",
-          "CUSTOM_PENDING": "Not saved yet. Set limits to give this assistant its own refund limits.",
           "BILLING_ONLY": "Answers billing questions and never issues refunds.",
           "NONE": "Does not use Stripe."
         }

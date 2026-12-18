@@ -14,6 +14,14 @@ vi.mock('dashboard/composables', () => ({
   useAlert: mocks.alert,
 }));
 
+vi.mock('dashboard/composables/store', async () => {
+  const { computed } = await import('vue');
+  return {
+    useStore: () => ({ dispatch: vi.fn() }),
+    useMapGetter: () => computed(() => []),
+  };
+});
+
 vi.mock('dashboard/api/captain/stripeSettings', () => ({
   default: { get: vi.fn(), update: vi.fn() },
 }));

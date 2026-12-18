@@ -1,13 +1,15 @@
 <script setup>
-import { computed, ref, toRef, watch } from 'vue';
+import { computed, toRef } from 'vue';
 import { useI18n } from 'vue-i18n';
+import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
-import Select from 'dashboard/components-next/select/Select.vue';
+import FilterSelect from 'dashboard/components-next/filter/inputs/FilterSelect.vue';
 
 import { useRefundSummary } from './useRefundSummary';
 
 const props = defineProps({
   assistant: { type: Object, required: true },
+  avatarUrl: { type: String, default: '' },
   hasDefaultRefunds: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
 });
@@ -45,29 +47,18 @@ const options = computed(() => [
   },
 ]);
 
-// Custom limits are saved from the limits dialog, so choosing the option only
-// shows the button that opens it. Every other option is saved right away.
-const selected = ref(props.assistant.access);
 const isCustom = computed(() => props.assistant.access === ACCESS.CUSTOM);
-const isCustomSelected = computed(() => selected.value === ACCESS.CUSTOM);
-const isCustomPending = computed(
-  () => isCustomSelected.value && !isCustom.value
+const isDefault = computed(() => props.assistant.access === ACCESS.DEFAULT);
+
+const accessLabel = computed(
+  () =>
+    options.value.find(({ value }) => value === props.assistant.access)?.label
 );
 
-const reset = () => {
-  selected.value = props.assistant.access;
-};
-
-watch(() => props.assistant.access, reset);
-
 const select = access => {
-  selected.value = access;
-  if (access !== ACCESS.CUSTOM && access !== props.assistant.access) {
-    emit('change', access);
-  }
+  if (access === ACCESS.CUSTOM) emit('editLimits');
+  else emit('change', access);
 };
-
-defineExpose({ reset });
 
 const inboxNames = computed(() =>
   props.assistant.inboxes.length
@@ -76,10 +67,6 @@ const inboxNames = computed(() =>
 );
 
 const summary = computed(() => {
-  if (isCustomPending.value) {
-    return t('STRIPE_INTEGRATION.CAPTAIN.ASSISTANTS.SUMMARY.CUSTOM_PENDING');
-  }
-
   switch (props.assistant.access) {
     case ACCESS.CUSTOM:
       return t('STRIPE_INTEGRATION.CAPTAIN.ASSISTANTS.SUMMARY.CUSTOM', {
@@ -100,39 +87,71 @@ const summary = computed(() => {
 
 <template>
   <div
-    class="flex flex-col gap-3 justify-between px-4 py-3 sm:flex-row sm:items-center"
+    class="flex flex-col gap-2 px-4 py-2.5 sm:flex-row sm:gap-3 sm:items-start"
   >
-    <div class="flex flex-col gap-0.5 min-w-0">
-      <span class="text-heading-3 text-n-slate-12">{{ assistant.name }}</span>
-      <span class="text-label-small text-n-slate-11">{{ inboxNames }}</span>
-      <span class="text-body-main text-n-slate-11">{{ summary }}</span>
+    <div class="flex flex-1 gap-3 items-start min-w-0">
+      <Avatar
+        :src="avatarUrl"
+        :name="assistant.name"
+        :size="32"
+        class="mt-1.5"
+      />
+      <div class="flex flex-col flex-1 min-w-0">
+        <div class="flex gap-2 min-w-0">
+          <span
+            class="max-w-full truncate shrink-0 text-heading-3 text-n-slate-12"
+          >
+            {{ assistant.name }}
+          </span>
+          <span
+            class="min-w-0 truncate text-body-main text-n-slate-11"
+            :title="inboxNames"
+          >
+            {{ inboxNames }}
+          </span>
+        </div>
+        <span class="text-body-main text-n-slate-11">{{ summary }}</span>
+      </div>
     </div>
-    <div class="flex flex-shrink-0 gap-2 items-center">
+    <div
+      role="group"
+      class="flex gap-2 items-center shrink-0 ps-11 sm:ps-0 sm:mt-1.5"
+      :aria-label="
+        t('STRIPE_INTEGRATION.CAPTAIN.ASSISTANTS.ACCESS_LABEL', {
+          name: assistant.name,
+        })
+      "
+    >
       <Button
-        v-if="isCustomSelected"
+        v-if="isCustom"
         sm
-        :faded="!isCustomPending"
-        :slate="!isCustomPending"
+        faded
+        slate
         icon="i-lucide-pencil"
         :disabled="disabled"
-        :label="
-          isCustomPending
-            ? t('STRIPE_INTEGRATION.CAPTAIN.ASSISTANTS.SET_LIMITS')
-            : t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.EDIT_LIMITS')
-        "
+        :label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.EDIT_LIMITS')"
         @click="emit('editLimits')"
       />
-      <Select
-        :model-value="selected"
+      <FilterSelect
+        :model-value="assistant.access"
         :options="options"
-        :disabled="disabled"
-        :aria-label="
-          t('STRIPE_INTEGRATION.CAPTAIN.ASSISTANTS.ACCESS_LABEL', {
-            name: assistant.name,
-          })
-        "
         @update:model-value="select"
-      />
+      >
+        <template #trigger="{ toggle, isOpen }">
+          <Button
+            sm
+            slate
+            trailing-icon
+            icon="i-lucide-chevron-down"
+            :variant="isDefault ? 'ghost' : 'faded'"
+            :class="{ '!text-n-slate-11': isDefault }"
+            :label="accessLabel"
+            :disabled="disabled"
+            :aria-expanded="isOpen"
+            @click="toggle"
+          />
+        </template>
+      </FilterSelect>
     </div>
   </div>
 </template>
