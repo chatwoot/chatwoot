@@ -5,6 +5,8 @@ import { useAlert } from 'dashboard/composables';
 import CaptainStripeSettingsAPI from 'dashboard/api/captain/stripeSettings';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
+import Icon from 'dashboard/components-next/icon/Icon.vue';
+import SettingsToggleSection from 'dashboard/components-next/Settings/SettingsToggleSection.vue';
 import StripeRefundLimitsDialog from './StripeRefundLimitsDialog.vue';
 
 import { useRefundSummary } from './useRefundSummary';
@@ -16,21 +18,25 @@ const billingTools = computed(() => [
     id: 'stripe_find_customer',
     title: t('STRIPE_INTEGRATION.CAPTAIN.TOOLS.FIND_CUSTOMER.TITLE'),
     note: t('STRIPE_INTEGRATION.CAPTAIN.TOOLS.FIND_CUSTOMER.NOTE'),
+    icon: 'i-lucide-user-round-search',
   },
   {
     id: 'stripe_payment_list',
     title: t('STRIPE_INTEGRATION.CAPTAIN.TOOLS.PAYMENT_LIST.TITLE'),
     note: t('STRIPE_INTEGRATION.CAPTAIN.TOOLS.PAYMENT_LIST.NOTE'),
+    icon: 'i-lucide-credit-card',
   },
   {
     id: 'stripe_invoice_list',
     title: t('STRIPE_INTEGRATION.CAPTAIN.TOOLS.INVOICE_LIST.TITLE'),
     note: t('STRIPE_INTEGRATION.CAPTAIN.TOOLS.INVOICE_LIST.NOTE'),
+    icon: 'i-lucide-receipt-text',
   },
   {
     id: 'stripe_subscription_list',
     title: t('STRIPE_INTEGRATION.CAPTAIN.TOOLS.SUBSCRIPTION_LIST.TITLE'),
     note: t('STRIPE_INTEGRATION.CAPTAIN.TOOLS.SUBSCRIPTION_LIST.NOTE'),
+    icon: 'i-lucide-repeat',
   },
 ]);
 
@@ -41,8 +47,6 @@ const isBillingOn = ref(false);
 const isRefundsOn = ref(false);
 const disabledTools = ref([]);
 const refundLimits = ref(null);
-// Limits from the last save, kept so that turning refunds off and on again
-// opens the dialog with the earlier values.
 const lastLimits = ref(null);
 const savedSettings = ref({
   enabled: false,
@@ -122,8 +126,6 @@ const toggleRefunds = () => {
     return;
   }
 
-  // The backend keeps refunds off until limits are saved, so the switch goes
-  // back to off here and turns on only after the dialog saves.
   isRefundsOn.value = false;
   limitsDialogRef.value.open(lastLimits.value, true);
 };
@@ -145,84 +147,92 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div
-    class="flex flex-col w-full outline-1 outline outline-n-container rounded-xl bg-n-solid-2 divide-y divide-n-weak"
-  >
-    <div class="flex flex-col gap-2 items-start px-5 py-4">
-      <h3 class="flex gap-2 items-center text-heading-2 text-n-slate-12">
-        <span class="i-woot-captain size-4" />
-        {{ t('STRIPE_INTEGRATION.CAPTAIN.TITLE') }}
-      </h3>
-      <p class="mb-0 text-body-para text-n-slate-11">
-        {{ t('STRIPE_INTEGRATION.CAPTAIN.NOTE') }}
-      </p>
-    </div>
-
-    <template v-if="isLoaded">
-      <div class="flex flex-col gap-3 px-5 py-4">
-        <div class="flex gap-4 justify-between items-center">
-          <div class="flex flex-col gap-0.5 min-w-0">
-            <span class="text-body-main text-n-slate-12">
-              {{ t('STRIPE_INTEGRATION.CAPTAIN.BILLING.TITLE') }}
-            </span>
-            <span class="text-body-main text-n-slate-11">
-              {{ t('STRIPE_INTEGRATION.CAPTAIN.BILLING.NOTE') }}
-            </span>
-          </div>
-          <Switch
-            v-model="isBillingOn"
-            :aria-label="t('STRIPE_INTEGRATION.CAPTAIN.BILLING.TITLE')"
-            :disabled="isSaving"
-            @change="toggleBilling"
-          />
-        </div>
-
-        <details v-if="isBillingOn" class="group rounded-lg bg-n-alpha-1">
-          <summary
-            class="flex flex-wrap items-center gap-2 px-4 py-3 cursor-pointer list-none text-body-main text-n-slate-12"
-          >
-            <span class="i-lucide-chevron-down size-4 group-open:rotate-180" />
-            {{ t('STRIPE_INTEGRATION.CAPTAIN.BILLING.ADVANCED') }}
-            <span class="ms-auto text-label-small text-n-slate-11">
-              {{
-                t('STRIPE_INTEGRATION.CAPTAIN.BILLING.ACCESS', {
-                  enabled: enabledCount,
-                  total: billingTools.length,
-                })
-              }}
-            </span>
-          </summary>
-          <div
-            v-for="tool in billingTools"
-            :key="tool.id"
-            class="flex gap-4 justify-between items-center px-4 py-3 border-t border-n-weak"
-          >
-            <div class="flex flex-col gap-0.5 min-w-0">
-              <span class="text-body-main text-n-slate-12">
-                {{ tool.title }}
+  <div class="w-full">
+    <SettingsToggleSection
+      :header="t('STRIPE_INTEGRATION.CAPTAIN.TITLE')"
+      :description="t('STRIPE_INTEGRATION.CAPTAIN.NOTE')"
+      hide-toggle
+      compact
+    >
+      <template v-if="isLoaded" #editor>
+        <div class="flex flex-col divide-y divide-n-weak">
+          <section class="flex flex-col gap-1 py-3">
+            <div class="flex gap-3 justify-between items-center px-4">
+              <span class="text-heading-3 text-n-slate-12">
+                {{ t('STRIPE_INTEGRATION.CAPTAIN.BILLING.TITLE') }}
               </span>
-              <span class="text-label-small text-n-slate-11">
-                {{ tool.note }}
-              </span>
+              <Switch
+                v-model="isBillingOn"
+                :aria-label="t('STRIPE_INTEGRATION.CAPTAIN.BILLING.TITLE')"
+                :disabled="isSaving"
+                @update:model-value="toggleBilling"
+              />
             </div>
-            <Switch
-              :aria-label="tool.title"
-              :model-value="!disabledTools.includes(tool.id)"
-              :disabled="isSaving"
-              @update:model-value="toggleTool(tool.id, $event)"
-            />
-          </div>
-        </details>
-      </div>
+            <p class="px-4 mb-0 text-body-main text-n-slate-11">
+              {{ t('STRIPE_INTEGRATION.CAPTAIN.BILLING.NOTE') }}
+            </p>
+            <details v-if="isBillingOn" class="group">
+              <summary
+                class="flex items-center gap-2 px-4 pt-2 cursor-pointer list-none group-open:pb-2 text-body-main text-n-slate-12"
+              >
+                <Icon
+                  icon="i-lucide-chevron-down"
+                  class="size-4 text-n-slate-11 group-open:rotate-180"
+                />
+                {{ t('STRIPE_INTEGRATION.CAPTAIN.BILLING.ADVANCED') }}
+                <span class="ms-auto text-label-small text-n-slate-11">
+                  {{
+                    t('STRIPE_INTEGRATION.CAPTAIN.BILLING.ACCESS', {
+                      enabled: enabledCount,
+                      total: billingTools.length,
+                    })
+                  }}
+                </span>
+              </summary>
+              <ul class="flex flex-col m-0 list-none">
+                <li
+                  v-for="tool in billingTools"
+                  :key="tool.id"
+                  class="flex gap-3 items-center py-1.5 px-4"
+                >
+                  <div
+                    class="flex justify-center items-center rounded-lg size-8 shrink-0 outline outline-1 -outline-offset-1 outline-n-weak"
+                  >
+                    <Icon :icon="tool.icon" class="size-4 text-n-slate-11" />
+                  </div>
+                  <div class="flex flex-col flex-1 min-w-0">
+                    <span class="text-heading-3 text-n-slate-12">
+                      {{ tool.title }}
+                    </span>
+                    <span class="text-body-main text-n-slate-11">
+                      {{ tool.note }}
+                    </span>
+                  </div>
+                  <Switch
+                    :aria-label="tool.title"
+                    :model-value="!disabledTools.includes(tool.id)"
+                    :disabled="isSaving"
+                    @update:model-value="toggleTool(tool.id, $event)"
+                  />
+                </li>
+              </ul>
+            </details>
+          </section>
 
-      <div class="flex flex-col gap-3 px-5 py-4">
-        <div class="flex gap-4 justify-between items-center">
-          <div class="flex flex-col gap-0.5 min-w-0">
-            <span class="text-body-main text-n-slate-12">
-              {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.TITLE') }}
-            </span>
-            <span
-              class="text-body-main"
+          <section class="flex flex-col gap-1 py-3">
+            <div class="flex gap-3 justify-between items-center px-4">
+              <span class="text-heading-3 text-n-slate-12">
+                {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.TITLE') }}
+              </span>
+              <Switch
+                v-model="isRefundsOn"
+                :aria-label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.TITLE')"
+                :disabled="!isBillingOn || isSaving"
+                @update:model-value="toggleRefunds"
+              />
+            </div>
+            <p
+              class="px-4 mb-0 text-body-main"
               :class="isBillingOn ? 'text-n-slate-11' : 'text-n-amber-11'"
             >
               {{
@@ -230,47 +240,42 @@ onMounted(async () => {
                   ? t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.NOTE')
                   : t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.LOCKED')
               }}
-            </span>
-          </div>
-          <Switch
-            v-model="isRefundsOn"
-            :aria-label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.TITLE')"
-            :disabled="!isBillingOn || isSaving"
-            @change="toggleRefunds"
-          />
-        </div>
-
-        <div
-          v-if="isRefundsOn"
-          class="flex flex-col gap-3 justify-between items-start px-4 py-3 rounded-lg sm:flex-row bg-n-alpha-1"
-        >
-          <dl class="flex flex-col gap-3 m-0 min-w-0 sm:gap-2 text-body-main">
-            <div
-              v-for="limit in limitSummary"
-              :key="limit.label"
-              class="flex flex-col gap-0.5 sm:flex-row sm:gap-6"
-            >
-              <dt class="flex-shrink-0 sm:w-52 text-n-slate-11">
-                {{ limit.label }}
-              </dt>
-              <dd class="m-0 text-n-slate-12">{{ limit.value }}</dd>
+            </p>
+            <div v-if="isRefundsOn" class="flex flex-col gap-2 px-4 pt-3">
+              <div class="flex flex-wrap gap-x-4 gap-y-3 items-center">
+                <dl
+                  class="grid flex-1 grid-cols-1 gap-4 m-0 min-w-0 sm:grid-cols-3"
+                >
+                  <div
+                    v-for="limit in limitSummary"
+                    :key="limit.label"
+                    class="flex flex-col gap-0.5 min-w-0"
+                  >
+                    <dt class="text-label-small text-n-slate-11">
+                      {{ limit.label }}
+                    </dt>
+                    <dd class="m-0 text-heading-3 text-n-slate-12">
+                      {{ limit.value }}
+                    </dd>
+                  </div>
+                </dl>
+                <Button
+                  sm
+                  faded
+                  slate
+                  icon="i-lucide-pencil"
+                  :label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.EDIT_LIMITS')"
+                  @click="limitsDialogRef.open(refundLimits)"
+                />
+              </div>
+              <p class="mb-0 text-label-small text-n-slate-11">
+                {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.DISABLE_NOTE') }}
+              </p>
             </div>
-          </dl>
-          <Button
-            sm
-            faded
-            slate
-            icon="i-lucide-pencil"
-            class="flex-shrink-0"
-            :label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.EDIT_LIMITS')"
-            @click="limitsDialogRef.open(refundLimits)"
-          />
+          </section>
         </div>
-        <p v-if="isRefundsOn" class="mb-0 text-label-small text-n-slate-11">
-          {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.DISABLE_NOTE') }}
-        </p>
-      </div>
-    </template>
+      </template>
+    </SettingsToggleSection>
 
     <StripeRefundLimitsDialog
       ref="limitsDialogRef"

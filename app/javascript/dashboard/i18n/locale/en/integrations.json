@@ -5,6 +5,7 @@
     "DESCRIPTION": "View customer details, subscriptions, and invoices alongside your conversations.",
     "CONNECT": "Connect",
     "DISCONNECT": "Disconnect from Chatwoot",
+    "DISCONNECT_TITLE": "Disconnect Stripe",
     "DISCONNECT_NOTE": "Disconnecting removes the saved credentials from Chatwoot. Uninstall the app in Stripe to revoke its access there.",
     "CONNECTED": "Connected",
     "RECONNECT": "Reconnect Stripe",
@@ -17,7 +18,6 @@
     "CONNECTED_ON": "Connected on",
     "OPEN_STRIPE": "Open Stripe dashboard",
     "SIDEBAR": {
-      "TITLE": "Conversation sidebar",
       "BILLING_CARD": {
         "TITLE": "Billing card for agents",
         "NOTE": "Agents see a customer's subscriptions and invoices next to the conversation.",
@@ -62,7 +62,7 @@
       "BILLING": {
         "TITLE": "Billing questions",
         "NOTE": "Answer questions using read-only access to Stripe.",
-        "ADVANCED": "Advanced settings",
+        "ADVANCED": "Permissions",
         "ACCESS": "{enabled} of {total} permissions enabled"
       },
       "TOOLS": {
@@ -89,7 +89,6 @@
         "LOCKED": "Turn on billing questions first.",
         "MAX_AMOUNT": {
           "TITLE": "Maximum refund per payment",
-          "NOTE": "Only listed currencies are eligible. Payments above the limit require an agent.",
           "CURRENCY": "Currency",
           "AMOUNT": "Maximum amount",
           "ADD": "Add currency",
@@ -97,13 +96,11 @@
         },
         "PAYMENT_AGE": {
           "TITLE": "Refund window",
-          "LABEL": "Payment age limit (days)",
-          "NOTE": "Count from the original payment date."
+          "AFTER": "day after the payment | days after the payment"
         },
         "COUNT": {
           "TITLE": "Refunds per customer",
           "PERIOD": "Refund period (days)",
-          "NOTE": "Refunds your team issues in Stripe also count.",
           "WITHIN": "refund in | refunds in",
           "DAYS": "day | days",
           "HEADING": "Limit per customer"
@@ -123,7 +120,7 @@
         },
         "DIALOG": {
           "TITLE": "Refund limits",
-          "NOTE": "Set when Captain can issue a full refund.",
+          "NOTE": "Captain refunds only listed currencies. Refunds your team issues in Stripe also count toward the limit.",
           "SAVE": "Save limits",
           "ENABLE": "Enable refunds"
         },

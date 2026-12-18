@@ -17,7 +17,7 @@ const props = defineProps({
   isSaving: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['save', 'close']);
+const emit = defineEmits(['save']);
 
 const currencies = Intl.supportedValuesOf('currency').map(code => ({
   value: code,
@@ -162,7 +162,6 @@ defineExpose({ open, close });
     :disable-confirm-button="!areLimitsValid"
     :is-loading="isSaving"
     @confirm="save"
-    @close="emit('close')"
   >
     <div class="flex flex-col gap-4">
       <div class="flex flex-col gap-2">
@@ -179,6 +178,7 @@ defineExpose({ open, close });
               v-model="row.currency"
               :options="currencyOptions(row.currency)"
               :display-label="row.currency"
+              class="[&>div>button]:bg-n-alpha-black2 [&>div>button]:outline-offset-[-1px]"
               :placeholder="
                 t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.MAX_AMOUNT.CURRENCY')
               "
@@ -221,22 +221,30 @@ defineExpose({ open, close });
           :label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.MAX_AMOUNT.ADD')"
           @click="addCurrency"
         />
-        <p class="mb-0 text-label-small text-n-slate-11">
-          {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.MAX_AMOUNT.NOTE') }}
-        </p>
       </div>
 
       <div class="flex flex-col gap-2">
-        <Input
-          v-model="maxPaymentAgeDays"
-          type="number"
-          min="1"
-          :max="MAX_DAYS"
-          :label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.PAYMENT_AGE.LABEL')"
-        />
-        <p class="mb-0 text-label-small text-n-slate-11">
-          {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.PAYMENT_AGE.NOTE') }}
-        </p>
+        <span class="text-heading-3 text-n-slate-12">
+          {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.PAYMENT_AGE.TITLE') }}
+        </span>
+        <div class="flex items-center gap-2 text-body-main text-n-slate-11">
+          <Input
+            v-model="maxPaymentAgeDays"
+            class="min-w-0 w-20"
+            type="number"
+            min="1"
+            :max="String(MAX_DAYS)"
+            :aria-label="
+              t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.PAYMENT_AGE.TITLE')
+            "
+          />
+          {{
+            t(
+              'STRIPE_INTEGRATION.CAPTAIN.REFUNDS.PAYMENT_AGE.AFTER',
+              maxPaymentAgeDays === 1 ? 1 : 2
+            )
+          }}
+        </div>
       </div>
 
       <div class="flex flex-col gap-2">
@@ -249,7 +257,7 @@ defineExpose({ open, close });
             class="min-w-0 w-20"
             type="number"
             min="1"
-            :max="MAX_REFUNDS"
+            :max="String(MAX_REFUNDS)"
             :aria-label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.COUNT.TITLE')"
           />
           {{
@@ -263,7 +271,7 @@ defineExpose({ open, close });
             class="min-w-0 w-20"
             type="number"
             min="1"
-            :max="MAX_DAYS"
+            :max="String(MAX_DAYS)"
             :aria-label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.COUNT.PERIOD')"
           />
           {{
@@ -273,15 +281,12 @@ defineExpose({ open, close });
             )
           }}
         </div>
-        <p class="mb-0 text-label-small text-n-slate-11">
-          {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.COUNT.NOTE') }}
-        </p>
       </div>
 
       <p
         v-if="areLimitsValid"
         aria-live="polite"
-        class="px-4 py-3 mb-0 rounded-lg bg-n-alpha-1 text-body-main text-n-slate-12"
+        class="mb-0 text-body-main text-n-slate-11"
       >
         {{ preview }}
       </p>
