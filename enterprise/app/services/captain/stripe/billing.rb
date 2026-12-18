@@ -2,6 +2,14 @@
 # per customer ID found for the verified email, so a record of another customer is never returned.
 class Captain::Stripe::Billing
   RECENT_LIMIT = 10
+  PAGE_SIZE = 100
+  # The refund count reads every payment across matching customers. Past these caps, it cannot be trusted in one call.
+  MAX_CUSTOMERS = 20
+  MAX_PAYMENTS = 1000
+  NOT_OWNED = 'No payment with that ID belongs to the customer who verified their email. Use only a payment ID that the ' \
+              'payment list returned in this conversation. Nothing was sent to Stripe.'.freeze
+  TOO_MANY_PAYMENTS = 'This customer has too many payments to check the refund rules here. Nothing was sent to Stripe. ' \
+                      'Offer to connect the customer with a support agent.'.freeze
 
   def initialize(session)
     @session = session
@@ -9,6 +17,17 @@ class Captain::Stripe::Billing
 
   def payments(include_id: true)
     recent_charges.map { |charge| payment_details(charge, include_id: include_id) }
+  end
+
+  # The recent payments Captain may refund under the limits. Raises when the customer reached the refund count.
+  def refundable_payments(limits)
+    Captain::Stripe::RefundRules.new(limits: limits, charge: nil, billing: self).check_count!
+    recent_charges.select do |charge|
+      Captain::Stripe::RefundRules.new(limits: limits, charge: charge, billing: self).check_payment!
+      true
+    rescue Captain::Stripe::Refused
+      false
+    end
   end
 
   def invoices
@@ -28,6 +47,38 @@ class Captain::Stripe::Billing
     { subscriptions: records.map { |subscription| subscription_details(subscription, products) }, has_more: has_more }
   end
 
+  # The payment, only when Stripe says it belongs to one of the verified customers. An ID the model invented, or one
+  # the customer pasted from another account, is refused the same way as an ID that does not exist.
+  def owned_payment(payment_id)
+    charge = ::Stripe::Charge.retrieve(payment_id, options)
+    customer_id = charge.customer.is_a?(String) ? charge.customer : charge.customer&.id
+    raise Captain::Stripe::Refused, NOT_OWNED unless customer_id.present? && @session.customer_ids.include?(customer_id)
+
+    charge
+  rescue ::Stripe::InvalidRequestError => e
+    raise unless e.code == 'resource_missing'
+
+    raise Captain::Stripe::Refused, NOT_OWNED
+  end
+
+  # Refunds made to the verified customer since the given time, counted by the date of the refund. A refund can be
+  # made on an old payment, so every payment is read, a page at a time, bounded across all matching customers.
+  def refunds_since(time)
+    raise Captain::Stripe::Refused, TOO_MANY_PAYMENTS if @session.customer_ids.size > MAX_CUSTOMERS
+
+    seen = 0
+    @session.customer_ids.sum do |customer_id|
+      count = 0
+      ::Stripe::Charge.list({ customer: customer_id, limit: PAGE_SIZE, expand: ['data.refunds'] }, options).auto_paging_each do |charge|
+        seen += 1
+        raise Captain::Stripe::Refused, TOO_MANY_PAYMENTS if seen > MAX_PAYMENTS
+
+        count += recent_refunds(charge, time) if charge.amount_refunded.positive?
+      end
+      count
+    end
+  end
+
   private
 
   def options
@@ -35,7 +86,10 @@ class Captain::Stripe::Billing
   end
 
   def recent_charges
-    each_customer { |customer_id| ::Stripe::Charge.list({ customer: customer_id, limit: RECENT_LIMIT }, options).data }
+    charges = each_customer { |customer_id| ::Stripe::Charge.list({ customer: customer_id, limit: RECENT_LIMIT }, options).data }
+    return charges unless @session.customer_ids.many?
+
+    charges.each_with_index.sort_by { |charge, index| [-charge.created.to_i, index] }.map(&:first)
   end
 
   def each_customer(&)
@@ -53,6 +107,13 @@ class Captain::Stripe::Billing
   def product_names_for(subscriptions)
     product_ids = subscriptions.flat_map { |subscription| subscription.items&.data || [] }.map { |item| item.price&.product }
     Integrations::Stripe::CustomerSummary.fetch_product_names(product_ids, options)
+  end
+
+  def recent_refunds(charge, time)
+    # Stripe returns the first refunds of a payment. A payment with more than that is counted as over any limit.
+    raise Captain::Stripe::Refused, TOO_MANY_PAYMENTS if charge.refunds.has_more
+
+    charge.refunds.data.count { |refund| %w[failed canceled].exclude?(refund.status) && refund.created >= time.to_i }
   end
 
   def payment_details(charge, include_id:)
