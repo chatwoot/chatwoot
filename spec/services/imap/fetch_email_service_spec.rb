@@ -4,6 +4,8 @@ RSpec.describe Imap::FetchEmailService do
   include ActionMailbox::TestHelper
   let(:logger) { instance_double(ActiveSupport::Logger, info: true, error: true) }
   let(:account) { create(:account) }
+  let(:header_fetch_attr) { Imap::BaseFetchEmailService::HEADER_FETCH_ATTR }
+  let(:header_response_key) { 'BODY[HEADER.FIELDS (MESSAGE-ID FROM REPLY-TO X-ORIGINAL-SENDER)]' }
   let(:imap_email_channel) { create(:channel_email, :imap_email, account: account) }
   let(:imap) { instance_double(Net::IMAP) }
   let(:eml_content_with_message_id) { Rails.root.join('spec/fixtures/files/only_text.eml').read }
@@ -80,11 +82,11 @@ RSpec.describe Imap::FetchEmailService do
       it 'fetches the emails and returns the emails that are not present in the db' do
         travel_to '26.10.2020 10:00'.to_datetime do
           email_object = create_inbound_email_from_fixture('only_text.eml')
-          email_header = Net::IMAP::FetchData.new(1, 'BODY[HEADER]' => eml_content_with_message_id)
+          email_header = Net::IMAP::FetchData.new(1, header_response_key => eml_content_with_message_id)
           imap_fetch_mail = Net::IMAP::FetchData.new(1, 'BODY[]' => eml_content_with_message_id)
 
           allow(imap).to receive(:search).with(%w[SINCE 25-Oct-2020]).and_return([1])
-          allow(imap).to receive(:fetch).with([1], 'BODY.PEEK[HEADER]').and_return([email_header])
+          allow(imap).to receive(:fetch).with([1], header_fetch_attr).and_return([email_header])
           allow(imap).to receive(:fetch).with(1, 'BODY.PEEK[]').and_return([imap_fetch_mail])
           allow(imap).to receive(:logout)
 
@@ -94,7 +96,7 @@ RSpec.describe Imap::FetchEmailService do
           expect(result.length).to eq 1
           expect(result[0].message_id).to eq email_object.message_id
           expect(imap).to have_received(:search).with(%w[SINCE 25-Oct-2020])
-          expect(imap).to have_received(:fetch).with([1], 'BODY.PEEK[HEADER]')
+          expect(imap).to have_received(:fetch).with([1], header_fetch_attr)
           expect(imap).to have_received(:fetch).with(1, 'BODY.PEEK[]')
           expect(logger).to have_received(:info).with("[IMAP::FETCH_EMAIL_SERVICE] Fetching mails from #{imap_email_channel.email}, found 1.")
           expect(imap).to have_received(:logout)
@@ -106,10 +108,10 @@ RSpec.describe Imap::FetchEmailService do
           email_object = create_inbound_email_from_fixture('only_text.eml')
           create(:message, source_id: email_object.message_id, account: account, inbox: imap_email_channel.inbox)
 
-          email_header = Net::IMAP::FetchData.new(1, 'BODY[HEADER]' => eml_content_with_message_id)
+          email_header = Net::IMAP::FetchData.new(1, header_response_key => eml_content_with_message_id)
 
           allow(imap).to receive(:search).with(%w[SINCE 25-Oct-2020]).and_return([1])
-          allow(imap).to receive(:fetch).with([1], 'BODY.PEEK[HEADER]').and_return([email_header])
+          allow(imap).to receive(:fetch).with([1], header_fetch_attr).and_return([email_header])
           allow(imap).to receive(:logout)
 
           result = []
@@ -117,7 +119,7 @@ RSpec.describe Imap::FetchEmailService do
 
           expect(result.length).to eq 0
           expect(imap).to have_received(:search).with(%w[SINCE 25-Oct-2020])
-          expect(imap).to have_received(:fetch).with([1], 'BODY.PEEK[HEADER]')
+          expect(imap).to have_received(:fetch).with([1], header_fetch_attr)
           expect(imap).not_to have_received(:fetch).with(1, 'BODY.PEEK[]')
         end
       end
@@ -125,14 +127,14 @@ RSpec.describe Imap::FetchEmailService do
       it 'does not return recently deleted emails' do
         travel_to '26.10.2020 10:00'.to_datetime do
           email_object = create_inbound_email_from_fixture('only_text.eml')
-          email_header = Net::IMAP::FetchData.new(1, 'BODY[HEADER]' => eml_content_with_message_id)
+          email_header = Net::IMAP::FetchData.new(1, header_response_key => eml_content_with_message_id)
           redis_key = format(Redis::RedisKeys::IMAP_DELETED_MESSAGE,
                              inbox_id: imap_email_channel.inbox.id,
                              message_id_digest: Digest::SHA256.hexdigest(email_object.message_id))
 
           Imap::DeletedMessageTracker.new(inbox: imap_email_channel.inbox).record([email_object.message_id])
           allow(imap).to receive(:search).with(%w[SINCE 25-Oct-2020]).and_return([1])
-          allow(imap).to receive(:fetch).with([1], 'BODY.PEEK[HEADER]').and_return([email_header])
+          allow(imap).to receive(:fetch).with([1], header_fetch_attr).and_return([email_header])
           allow(imap).to receive(:logout)
 
           result = []
@@ -145,6 +147,66 @@ RSpec.describe Imap::FetchEmailService do
         end
       end
 
+      it 'reads the header fields when the server spells the response section differently' do
+        travel_to '26.10.2020 10:00'.to_datetime do
+          email_object = create_inbound_email_from_fixture('only_text.eml')
+          email_header = Net::IMAP::FetchData.new(1, 'BODY[HEADER.FIELDS ("Message-ID" "From")]' => eml_content_with_message_id)
+          imap_fetch_mail = Net::IMAP::FetchData.new(1, 'BODY[]' => eml_content_with_message_id)
+
+          allow(imap).to receive(:search).with(%w[SINCE 25-Oct-2020]).and_return([1])
+          allow(imap).to receive(:fetch).with([1], header_fetch_attr).and_return([email_header])
+          allow(imap).to receive(:fetch).with(1, 'BODY.PEEK[]').and_return([imap_fetch_mail])
+          allow(imap).to receive(:logout)
+
+          result = []
+          described_class.new(channel: imap_email_channel).perform { |mail| result << mail }
+
+          expect(result.map(&:message_id)).to eq [email_object.message_id]
+        end
+      end
+
+      it 'checks a header batch for saved and deleted emails with one query and one Redis round trip' do
+        travel_to '26.10.2020 10:00'.to_datetime do
+          saved_eml, deleted_eml, new_eml = %w[saved deleted new].map do |name|
+            eml_content_with_message_id.sub(/^Message-ID:[^\r\n]*/, "Message-ID: <#{name}@example.com>")
+          end
+          create(:message, source_id: 'saved@example.com', account: account, inbox: imap_email_channel.inbox)
+          tracker = Imap::DeletedMessageTracker.new(inbox: imap_email_channel.inbox)
+          tracker.record(['deleted@example.com'])
+          headers = [saved_eml, deleted_eml, new_eml].each_with_index.map do |eml, index|
+            Net::IMAP::FetchData.new(index + 1, header_response_key => eml)
+          end
+
+          allow(imap).to receive(:search).with(%w[SINCE 25-Oct-2020]).and_return([1, 2, 3])
+          allow(imap).to receive(:fetch).with([1, 2, 3], header_fetch_attr).and_return(headers)
+          allow(imap).to receive(:fetch).with(3, 'BODY.PEEK[]').and_return([Net::IMAP::FetchData.new(3, 'BODY[]' => new_eml)])
+          allow(imap).to receive(:logout)
+          allow(Imap::DeletedMessageTracker).to receive(:new).and_return(tracker)
+          allow(tracker).to receive(:deleted_ids).and_call_original
+
+          source_id_queries = 0
+          count_queries = lambda do |*, payload|
+            source_id_queries += 1 if payload[:sql].include?('"messages"') && payload[:sql].include?('"source_id"')
+          end
+          result = []
+          ActiveSupport::Notifications.subscribed(count_queries, 'sql.active_record') do
+            described_class.new(channel: imap_email_channel).perform { |mail| result << mail }
+          end
+
+          expect(result.map(&:message_id)).to eq ['new@example.com']
+          # One query for the header batch, one re-check right before the body download.
+          expect(source_id_queries).to eq 2
+          expect(tracker).to have_received(:deleted_ids).with(%w[deleted@example.com new@example.com]).once
+          expect(imap).not_to have_received(:fetch).with(1, 'BODY.PEEK[]')
+          expect(imap).not_to have_received(:fetch).with(2, 'BODY.PEEK[]')
+        ensure
+          tracker&.instance_variable_get(:@inbox) && Redis::Alfred.delete(
+            format(Redis::RedisKeys::IMAP_DELETED_MESSAGE, inbox_id: imap_email_channel.inbox.id,
+                                                           message_id_digest: Digest::SHA256.hexdigest('deleted@example.com'))
+          )
+        end
+      end
+
       it 'does not count emails without message ids toward the sync limit' do
         travel_to '26.10.2020 10:00'.to_datetime do
           email_object = create_inbound_email_from_fixture('only_text.eml')
@@ -152,14 +214,14 @@ RSpec.describe Imap::FetchEmailService do
           empty_message_id_seq_nums = (1..max_messages_per_sync).to_a
           valid_message_seq_num = max_messages_per_sync + 1
           empty_message_id_headers = empty_message_id_seq_nums.map do |seq_num|
-            Net::IMAP::FetchData.new(seq_num, 'BODY[HEADER]' => eml_content_without_message_id)
+            Net::IMAP::FetchData.new(seq_num, header_response_key => eml_content_without_message_id)
           end
-          valid_email_header = Net::IMAP::FetchData.new(valid_message_seq_num, 'BODY[HEADER]' => eml_content_with_message_id)
+          valid_email_header = Net::IMAP::FetchData.new(valid_message_seq_num, header_response_key => eml_content_with_message_id)
           imap_fetch_mail = Net::IMAP::FetchData.new(valid_message_seq_num, 'BODY[]' => eml_content_with_message_id)
 
           allow(imap).to receive(:search).with(%w[SINCE 25-Oct-2020]).and_return(empty_message_id_seq_nums + [valid_message_seq_num])
-          allow(imap).to receive(:fetch).with(empty_message_id_seq_nums, 'BODY.PEEK[HEADER]').and_return(empty_message_id_headers)
-          allow(imap).to receive(:fetch).with([valid_message_seq_num], 'BODY.PEEK[HEADER]').and_return([valid_email_header])
+          allow(imap).to receive(:fetch).with(empty_message_id_seq_nums, header_fetch_attr).and_return(empty_message_id_headers)
+          allow(imap).to receive(:fetch).with([valid_message_seq_num], header_fetch_attr).and_return([valid_email_header])
           allow(imap).to receive(:fetch).with(valid_message_seq_num, 'BODY.PEEK[]').and_return([imap_fetch_mail])
           allow(imap).to receive(:logout)
 
@@ -168,8 +230,8 @@ RSpec.describe Imap::FetchEmailService do
 
           expect(result.length).to eq 1
           expect(result[0].message_id).to eq email_object.message_id
-          expect(imap).to have_received(:fetch).with(empty_message_id_seq_nums, 'BODY.PEEK[HEADER]')
-          expect(imap).to have_received(:fetch).with([valid_message_seq_num], 'BODY.PEEK[HEADER]')
+          expect(imap).to have_received(:fetch).with(empty_message_id_seq_nums, header_fetch_attr)
+          expect(imap).to have_received(:fetch).with([valid_message_seq_num], header_fetch_attr)
           expect(imap).to have_received(:fetch).with(valid_message_seq_num, 'BODY.PEEK[]')
         end
       end
@@ -179,13 +241,13 @@ RSpec.describe Imap::FetchEmailService do
           first_message_id = Mail.read_from_string(eml_content_with_message_id).message_id
           second_eml_content = eml_content_with_message_id.sub(/^Message-ID:[^\r\n]*/, 'Message-ID: <second-message@example.com>')
           headers = [
-            Net::IMAP::FetchData.new(1, 'BODY[HEADER]' => eml_content_with_message_id),
-            Net::IMAP::FetchData.new(2, 'BODY[HEADER]' => second_eml_content)
+            Net::IMAP::FetchData.new(1, header_response_key => eml_content_with_message_id),
+            Net::IMAP::FetchData.new(2, header_response_key => second_eml_content)
           ]
           events = []
 
           allow(imap).to receive(:search).with(%w[SINCE 25-Oct-2020]).and_return([1, 2])
-          allow(imap).to receive(:fetch).with([1, 2], 'BODY.PEEK[HEADER]').and_return(headers)
+          allow(imap).to receive(:fetch).with([1, 2], header_fetch_attr).and_return(headers)
           allow(imap).to receive(:fetch).with(1, 'BODY.PEEK[]') do
             events << 'fetched 1'
             [Net::IMAP::FetchData.new(1, 'BODY[]' => eml_content_with_message_id)]
