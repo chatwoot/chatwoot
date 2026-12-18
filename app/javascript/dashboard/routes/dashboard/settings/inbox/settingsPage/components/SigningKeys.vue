@@ -94,14 +94,18 @@ const confirmDelete = signingKey => {
 };
 
 const deleteSigningKey = async () => {
+  // The admin can open the dialog for another key while this request runs
+  const deletedKey = keyToDelete.value;
   isDeleting.value = true;
   try {
-    await InboxesAPI.deleteSigningKey(props.inbox.id, keyToDelete.value.id);
+    await InboxesAPI.deleteSigningKey(props.inbox.id, deletedKey.id);
     // A deleted key no longer signs anything, so its secret is not worth copying
-    if (newSigningKey.value?.id === keyToDelete.value.id) {
+    if (newSigningKey.value?.id === deletedKey.id) {
       newSigningKey.value = null;
     }
-    deleteDialogRef.value.close();
+    if (keyToDelete.value.id === deletedKey.id) {
+      deleteDialogRef.value.close();
+    }
     useAlert(t('INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.DELETE.SUCCESS'));
     await fetchSigningKeys();
   } catch (error) {

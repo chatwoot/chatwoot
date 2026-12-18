@@ -258,6 +258,49 @@ describe('SigningKeys', () => {
     expect(wrapper.text()).not.toContain('full-secret-wxyz');
   });
 
+  it('keeps the new secret and its delete dialog when an older key finishes deleting', async () => {
+    const newKey = { ...signingKey, id: 8, secret_suffix: 'abcd' };
+    InboxesAPI.createSigningKey.mockResolvedValue({
+      data: { ...newKey, secret: 'full-secret-abcd' },
+    });
+    InboxesAPI.getSigningKeys
+      .mockResolvedValueOnce({
+        data: { payload: [signingKey], meta: { max_keys: 2 } },
+      })
+      .mockResolvedValue({
+        data: { payload: [signingKey, newKey], meta: { max_keys: 2 } },
+      });
+    const wrapper = mountComponent();
+    await flushPromises();
+    await buttonWithLabel(
+      wrapper,
+      'INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.ADD.BUTTON'
+    ).trigger('click');
+    await flushPromises();
+
+    const deleteRequest = deferred();
+    InboxesAPI.deleteSigningKey.mockReturnValue(deleteRequest.promise);
+    const deleteButtons = () =>
+      wrapper
+        .findAll('button')
+        .filter(
+          button =>
+            button.text() ===
+            'INBOX_MGMT.SETTINGS_POPUP.SIGNED_IDENTITY.DELETE.BUTTON'
+        );
+    await deleteButtons()[0].trigger('click');
+    await wrapper.find('.dialog').trigger('click');
+    // The admin cancels the pending dialog and opens it for the new key
+    await deleteButtons()[1].trigger('click');
+    deleteRequest.resolve({});
+    await flushPromises();
+
+    expect(InboxesAPI.deleteSigningKey).toHaveBeenCalledWith(2, 7);
+    expect(wrapper.text()).toContain('full-secret-abcd');
+    const { close } = wrapper.findComponent('.dialog').vm.$options.methods;
+    expect(close).not.toHaveBeenCalled();
+  });
+
   it('loads the keys of another inbox when the admin opens it', async () => {
     InboxesAPI.createSigningKey.mockResolvedValue({
       data: { ...signingKey, secret: 'full-secret-wxyz' },
