@@ -7,6 +7,7 @@ import ChatArticle from './template/Article.vue';
 import EmailInput from './template/EmailInput.vue';
 import CustomerSatisfaction from 'shared/components/CustomerSatisfaction.vue';
 import IntegrationCard from './template/IntegrationCard.vue';
+import ChatBlocks from './template/ChatBlocks.vue';
 import TranslatingContent from './TranslatingContent.vue';
 
 export default {
@@ -20,6 +21,7 @@ export default {
     EmailInput,
     CustomerSatisfaction,
     IntegrationCard,
+    ChatBlocks,
   },
   props: {
     message: { type: String, default: null },
@@ -80,6 +82,11 @@ export default {
     },
     isIntegrations() {
       return this.contentType === 'integrations';
+    },
+    // Bots can attach generic blocks to a message; the text stays the fallback.
+    blocks() {
+      const blocks = this.messageContentAttributes?.blocks;
+      return Array.isArray(blocks) && blocks.length ? blocks : null;
     },
   },
   methods: {
@@ -146,6 +153,7 @@ export default {
         :meeting-data="messageContentAttributes.data"
       />
     </div>
+    <ChatBlocks v-if="blocks" :blocks="blocks" />
     <div v-if="isOptions">
       <ChatOptions
         :title="message"
