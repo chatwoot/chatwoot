@@ -1,5 +1,9 @@
 import { format, isValid as isValidDate, parseISO } from 'date-fns';
 import DOMPurify from 'dompurify';
+import { dashboardLocale, getDashboardI18n } from 'dashboard/i18n/runtime';
+import { dateFnsLocaleFor } from './dateFnsLocale';
+
+const DEFAULT_QUOTED_EMAIL_DATE_FORMAT = "EEE, MMM d, yyyy 'at' p";
 
 const NON_CONTENT_TAGS = new Set(['STYLE', 'SCRIPT', 'HEAD', 'TITLE']);
 const BLOCK_TAGS = new Set([
@@ -178,22 +182,55 @@ export const getEmailDate = lastEmail => {
   return null;
 };
 
+const quotedEmailDateFormat = () => {
+  const composer = getDashboardI18n()?.global;
+  if (!composer?.te('QUOTED_EMAIL.DATE_FORMAT')) {
+    return DEFAULT_QUOTED_EMAIL_DATE_FORMAT;
+  }
+
+  return composer.t('QUOTED_EMAIL.DATE_FORMAT');
+};
+
+const formatQuotedDate = (date, pattern) => {
+  const locale = dateFnsLocaleFor(dashboardLocale());
+  if (!locale) return format(date, pattern);
+  return format(date, pattern, { locale });
+};
+
+const quotedEmailHeader = (formattedDate, sender) => {
+  const composer = getDashboardI18n()?.global;
+  if (composer?.te('QUOTED_EMAIL.HEADER')) {
+    return composer.t('QUOTED_EMAIL.HEADER', {
+      date: formattedDate,
+      sender,
+    });
+  }
+
+  return `On ${formattedDate} ${sender} wrote:`;
+};
+
 /**
- * Formats date for quoted email header
+ * Formats date for the quoted email header in the agent's dashboard locale.
  * @param {Date} date - Date to format
  * @returns {string} Formatted date string
  */
 export const formatQuotedEmailDate = date => {
+  const pattern = quotedEmailDateFormat();
+
   try {
-    return format(date, "EEE, MMM d, yyyy 'at' p");
+    return formatQuotedDate(date, pattern);
   } catch (error) {
     const fallbackDate = new Date(date);
-    if (!Number.isNaN(fallbackDate.getTime())) {
-      return format(fallbackDate, "EEE, MMM d, yyyy 'at' p");
+    if (Number.isNaN(fallbackDate.getTime())) {
+      return '';
+    }
+
+    try {
+      return formatQuotedDate(fallbackDate, pattern);
+    } catch (patternError) {
+      return format(fallbackDate, DEFAULT_QUOTED_EMAIL_DATE_FORMAT);
     }
   }
-
-  return '';
 };
 
 /**
@@ -247,7 +284,7 @@ export const buildQuotedEmailHeaderFromContact = (lastEmail, contact) => {
     ? `${senderName} <${senderEmail}>`
     : `<${senderEmail}>`;
 
-  return `On ${formattedDate} ${contactLabel} wrote:`;
+  return quotedEmailHeader(formattedDate, contactLabel);
 };
 
 /**
@@ -279,7 +316,7 @@ export const buildQuotedEmailHeaderFromInbox = (lastEmail, inbox) => {
     ? `${inboxName} <${inboxEmail}>`
     : `<${inboxEmail}>`;
 
-  return `On ${formattedDate} ${inboxLabel} wrote:`;
+  return quotedEmailHeader(formattedDate, inboxLabel);
 };
 
 /**
