@@ -234,4 +234,50 @@ describe('StripeCaptainSettings', () => {
     const switches = wrapper.findAll('[role="switch"]');
     expect(switches[5].attributes('aria-checked')).toBe('false');
   });
+
+  it('sends expected connection identity on every write and emits conflict when Stripe was replaced', async () => {
+    await mountComponent({
+      enabled: false,
+      disabled_tools: [],
+      refund_limits: null,
+      policy_revision: 'rev-sandbox',
+      hook_id: 42,
+      stripe_account_id: 'acct_sandbox',
+      mode: 'sandbox',
+    });
+
+    CaptainStripeSettingsAPI.update.mockRejectedValueOnce({
+      response: {
+        status: 409,
+        data: {
+          error: 'Stripe connection changed in another session.',
+          settings: {
+            enabled: false,
+            disabled_tools: [],
+            refund_limits: null,
+            policy_revision: 'rev-new',
+            hook_id: 99,
+            stripe_account_id: 'acct_new',
+            mode: 'sandbox',
+          },
+        },
+      },
+    });
+
+    const switches = wrapper.findAll('[role="switch"]');
+    await switches[0].trigger('click');
+    await flushPromises();
+
+    expect(CaptainStripeSettingsAPI.update).toHaveBeenCalledWith({
+      enabled: true,
+      expected_hook_id: 42,
+      expected_stripe_account_id: 'acct_sandbox',
+      expected_mode: 'sandbox',
+    });
+    expect(wrapper.emitted('conflict')).toHaveLength(1);
+    expect(switches[0].attributes('aria-checked')).toBe('false');
+    expect(mocks.alert).toHaveBeenCalledWith(
+      'STRIPE_INTEGRATION.CAPTAIN.API.CONFLICT'
+    );
+  });
 });

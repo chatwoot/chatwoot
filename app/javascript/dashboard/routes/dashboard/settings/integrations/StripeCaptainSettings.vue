@@ -11,6 +11,7 @@ import StripeRefundLimitsDialog from './StripeRefundLimitsDialog.vue';
 
 import { useRefundSummary } from './useRefundSummary';
 
+const emit = defineEmits(['conflict']);
 const { t } = useI18n();
 
 const billingTools = computed(() => [
@@ -49,6 +50,7 @@ const disabledTools = ref([]);
 const refundLimits = ref(null);
 const lastLimits = ref(null);
 const policyRevision = ref(null);
+const expectedConnection = ref({});
 const limitsDialogAction = ref('enable');
 const limitsDialogRevision = ref(null);
 const savedSettings = ref({
@@ -90,6 +92,9 @@ const applySettings = settings => {
     disabled_tools: disabled = [],
     refund_limits: limits,
     policy_revision: revision = null,
+    hook_id: hookId,
+    stripe_account_id: stripeAccountId,
+    mode,
   } = settings;
   savedSettings.value = settings;
   isBillingOn.value = enabled;
@@ -97,6 +102,13 @@ const applySettings = settings => {
   isRefundsOn.value = enabled && !!limits;
   refundLimits.value = limits;
   policyRevision.value = revision;
+  expectedConnection.value = {
+    ...(hookId !== undefined && { expected_hook_id: hookId }),
+    ...(stripeAccountId !== undefined && {
+      expected_stripe_account_id: stripeAccountId,
+    }),
+    ...(mode !== undefined && { expected_mode: mode }),
+  };
   if (limits) lastLimits.value = limits;
 };
 
@@ -112,13 +124,17 @@ const handleConflict = async conflictSettings => {
     }
   }
   limitsDialogRef.value?.close?.();
+  emit('conflict');
   useAlert(t('STRIPE_INTEGRATION.CAPTAIN.API.CONFLICT'));
 };
 
 const save = async payload => {
   isSaving.value = true;
   try {
-    const { data } = await CaptainStripeSettingsAPI.update(payload);
+    const { data } = await CaptainStripeSettingsAPI.update({
+      ...expectedConnection.value,
+      ...payload,
+    });
     applySettings(data);
     useAlert(t('STRIPE_INTEGRATION.CAPTAIN.API.SUCCESS'));
     return true;

@@ -6,9 +6,10 @@ class Captain::Stripe::Session
 
   attr_reader :conversation
 
-  def initialize(account:, conversation:)
+  def initialize(account:, conversation:, tool_id: nil)
     @account = account
     @conversation = conversation
+    @tool_id = tool_id
   end
 
   def settings
@@ -26,7 +27,12 @@ class Captain::Stripe::Session
   end
 
   def options
-    @options ||= { api_key: connection.api_token }
+    @options ||= begin
+      expected_identity = connection_identity(hook)
+      token = connection.api_token
+      verify_connection!(expected_identity)
+      { api_key: token }
+    end
   end
 
   # Read from stored data on every call. Raises with a message that asks the model to verify the customer first.
@@ -44,5 +50,20 @@ class Captain::Stripe::Session
 
   def billing
     @billing ||= Captain::Stripe::Billing.new(self)
+  end
+
+  private
+
+  def connection_identity(target_hook)
+    [target_hook.id, target_hook.reference_id, target_hook.settings.fetch('livemode', false)]
+  end
+
+  def verify_connection!(expected_identity)
+    raise Captain::Stripe::Refused, NOT_CONNECTED unless connection_identity(hook) == expected_identity
+
+    fresh_settings = Captain::Stripe::Settings.new(hook)
+    allowed = hook.enabled? && !hook.reauthorization_required? && fresh_settings.enabled?
+    allowed &&= fresh_settings.tool_enabled?(@tool_id) if @tool_id.present?
+    raise Captain::Stripe::Refused, NOT_CONNECTED unless allowed
   end
 end

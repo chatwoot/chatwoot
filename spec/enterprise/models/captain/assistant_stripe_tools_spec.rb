@@ -185,4 +185,25 @@ RSpec.describe Captain::Assistant do
     expect(payload['has_more']).to be(true)
     expect(payload['note']).to be_present
   end
+
+  it 'refuses to call Stripe with a replacement account token when the hook is reconnected before credential reload' do
+    inbox = create(:inbox, account: account)
+    conversation = create(:conversation, account: account, inbox: inbox)
+    hook = create(:integrations_hook, app_id: 'stripe', account: account, reference_id: 'acct_a',
+                                      access_token: { access_token: 'tok_a', refresh_token: 'ref_a',
+                                                      expires_at: 30.seconds.from_now.to_i }.to_json,
+                                      settings: { 'livemode' => false, 'captain' => { 'enabled' => true } })
+    session = Captain::Stripe::Session.new(account: account, conversation: conversation, tool_id: 'stripe_invoice_list')
+    expect(session.settings.tool_enabled?('stripe_invoice_list')).to be(true)
+
+    hook.update!(
+      reference_id: 'acct_b',
+      access_token: { access_token: 'tok_b', refresh_token: 'ref_b', expires_at: 1.hour.from_now.to_i }.to_json,
+      settings: { 'livemode' => false }
+    )
+    allow(Stripe::Customer).to receive(:list)
+
+    expect { session.options }.to raise_error(Captain::Stripe::Refused, Captain::Stripe::Session::NOT_CONNECTED)
+    expect(Stripe::Customer).not_to have_received(:list)
+  end
 end
