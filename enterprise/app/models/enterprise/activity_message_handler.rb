@@ -12,6 +12,12 @@ module Enterprise::ActivityMessageHandler
 
   private
 
+  def activity_message_owner(user_name)
+    return Current.executed_by.name if user_name.blank? && Current.executed_by.instance_of?(Captain::Assistant)
+
+    super
+  end
+
   def create_activity
     super
     handle_auto_translate_change(determine_user_name)
