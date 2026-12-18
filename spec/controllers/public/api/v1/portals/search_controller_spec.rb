@@ -60,6 +60,7 @@ RSpec.describe 'Public Help Center search', type: :request do
           get "/hc/#{portal.slug}/hr/search", params: frame_params
 
           expect(response).to have_http_status(:success)
+          expect(Nokogiri::HTML5(response.body).at_css('title').text).to start_with("#{I18n.t('public_portal.search.results', locale: :hr)} |")
           expect(Nokogiri::HTML5(response.body).at_css('h1').text.strip).to eq(I18n.t('public_portal.search.results', locale: :hr))
           expect(response.body).not_to include('Rezultati pretraživanja za')
           expect(response.body).not_to include('Nisu pronađeni rezultati')

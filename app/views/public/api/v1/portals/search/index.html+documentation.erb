@@ -27,10 +27,12 @@
 
   <%= render 'public/api/v1/portals/search/search_handler' %>
 
-  <% if @query.present? && @articles.empty? %>
+  <% if @query.blank? %>
+    <%# nothing to show before a search %>
+  <% elsif @articles.empty? %>
     <%= render 'public/api/v1/portals/documentation_layout/empty_state',
                message: I18n.t('public_portal.search.no_results', query: @query) %>
-  <% elsif @articles.any? %>
+  <% else %>
     <p class="mb-6 text-sm text-n-slate-11">
       <%= I18n.t('public_portal.search.found_results', count: @articles.total_count) %>
     </p>
