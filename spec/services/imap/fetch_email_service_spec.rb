@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Imap::FetchEmailService do
   include ActionMailbox::TestHelper
-  let(:logger) { instance_double(ActiveSupport::Logger, info: true, error: true) }
+  let(:logger) { instance_double(ActiveSupport::Logger, info: true, warn: true, error: true) }
   let(:account) { create(:account) }
   let(:header_fetch_attr) { Imap::BaseFetchEmailService::HEADER_FETCH_ATTR }
   let(:header_response_key) { 'BODY[HEADER.FIELDS (MESSAGE-ID FROM REPLY-TO X-ORIGINAL-SENDER)]' }
@@ -162,6 +162,50 @@ RSpec.describe Imap::FetchEmailService do
           described_class.new(channel: imap_email_channel).perform { |mail| result << mail }
 
           expect(result.map(&:message_id)).to eq [email_object.message_id]
+        end
+      end
+
+      it 'refetches full headers only for emails whose header section came back empty' do
+        travel_to '26.10.2020 10:00'.to_datetime do
+          second_eml = eml_content_with_message_id.sub(/^Message-ID:[^\r\n]*/, 'Message-ID: <second@example.com>')
+          headers = [
+            Net::IMAP::FetchData.new(1, header_response_key => "\r\n"),
+            Net::IMAP::FetchData.new(2, header_response_key => second_eml)
+          ]
+          full_header = Net::IMAP::FetchData.new(1, 'BODY[HEADER]' => eml_content_with_message_id)
+
+          allow(imap).to receive(:search).with(%w[SINCE 25-Oct-2020]).and_return([1, 2])
+          allow(imap).to receive(:fetch).with([1, 2], header_fetch_attr).and_return(headers)
+          allow(imap).to receive(:fetch).with([1], 'BODY.PEEK[HEADER]').and_return([full_header])
+          allow(imap).to receive(:fetch).with(1, 'BODY.PEEK[]').and_return([Net::IMAP::FetchData.new(1, 'BODY[]' => eml_content_with_message_id)])
+          allow(imap).to receive(:fetch).with(2, 'BODY.PEEK[]').and_return([Net::IMAP::FetchData.new(2, 'BODY[]' => second_eml)])
+          allow(imap).to receive(:logout)
+
+          result = []
+          described_class.new(channel: imap_email_channel).perform { |mail| result << mail }
+
+          expect(result.map(&:message_id)).to eq [Mail.read_from_string(eml_content_with_message_id).message_id, 'second@example.com']
+          expect(imap).to have_received(:fetch).with([1], 'BODY.PEEK[HEADER]').once
+          expect(logger).to have_received(:warn).with(
+            "[IMAP::FETCH_EMAIL_SERVICE] Empty HEADER.FIELDS section for 1 of 2 emails from #{imap_email_channel.email} " \
+            "on #{imap_email_channel.imap_address}, fetching full headers."
+          )
+        end
+      end
+
+      it 'does not refetch full headers when every header section has content' do
+        travel_to '26.10.2020 10:00'.to_datetime do
+          email_header = Net::IMAP::FetchData.new(1, header_response_key => eml_content_with_message_id)
+
+          allow(imap).to receive(:search).with(%w[SINCE 25-Oct-2020]).and_return([1])
+          allow(imap).to receive(:fetch).with([1], header_fetch_attr).and_return([email_header])
+          allow(imap).to receive(:fetch).with(1, 'BODY.PEEK[]').and_return([Net::IMAP::FetchData.new(1, 'BODY[]' => eml_content_with_message_id)])
+          allow(imap).to receive(:logout)
+
+          described_class.new(channel: imap_email_channel).perform { |_mail| nil }
+
+          expect(imap).not_to have_received(:fetch).with(anything, 'BODY.PEEK[HEADER]')
+          expect(logger).not_to have_received(:warn)
         end
       end
 

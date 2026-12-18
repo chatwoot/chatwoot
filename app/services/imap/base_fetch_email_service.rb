@@ -9,6 +9,7 @@ class Imap::BaseFetchEmailService
   HEADER_FETCH_ATTR = "BODY.PEEK[HEADER.FIELDS (#{HEADER_FIELDS.join(' ')})]".freeze
   # Servers echo the section back in their own spelling and case, so match the response key by prefix.
   HEADER_RESPONSE_PREFIX = 'BODY[HEADER'.freeze
+  FULL_HEADER_FETCH_ATTR = 'BODY.PEEK[HEADER]'.freeze
 
   pattr_initialize [:channel!, :interval]
 
@@ -126,10 +127,22 @@ class Imap::BaseFetchEmailService
       return
     end
 
-    new_message_entries(batch_message_ids).each do |entry|
+    new_message_entries(with_full_headers_for_empty_sections(batch_message_ids)).each do |entry|
       message_ids_with_seq.push(entry)
       break if message_ids_with_seq.length >= MAX_MESSAGES_PER_SYNC
     end
+  end
+
+  # Some servers answer HEADER.FIELDS with an empty section (reported for DavMail and Tencent Exmail).
+  # Refetch only those emails with full headers, so their mail still imports, and log it to see which servers do this.
+  def with_full_headers_for_empty_sections(batch_message_ids)
+    empty_seqnos = batch_message_ids.select { |data| header_fields(data).blank? }.map(&:seqno)
+    return batch_message_ids if empty_seqnos.empty?
+
+    Rails.logger.warn "[IMAP::FETCH_EMAIL_SERVICE] Empty HEADER.FIELDS section for #{empty_seqnos.length} of " \
+                      "#{batch_message_ids.length} emails from #{channel.email} on #{channel.imap_address}, fetching full headers."
+    full_headers = imap_client.fetch(empty_seqnos, FULL_HEADER_FETCH_ATTR).to_a.index_by(&:seqno)
+    batch_message_ids.map { |data| full_headers.fetch(data.seqno, data) }
   end
 
   # Returns [seqno, message_id] pairs for emails in the batch that are not saved or recently deleted.
