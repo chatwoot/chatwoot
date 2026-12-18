@@ -5,7 +5,8 @@ class DeviseOverrides::ConfirmationsController < Devise::ConfirmationsController
   skip_before_action :authenticate_user!, raise: false
 
   def create
-    @confirmable = User.find_by(confirmation_token: params[:confirmation_token])
+    confirmation_token = params[:confirmation_token]
+    @confirmable = User.find_by(confirmation_token: confirmation_token) if confirmation_token.is_a?(String) && confirmation_token.present?
     render_confirmation_success and return if @confirmable&.confirm
 
     render_confirmation_error
