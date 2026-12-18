@@ -104,6 +104,10 @@
       "FIELD": "Invalid field"
     }
   },
+  "VERIFICATION_CODE": {
+    "NO_CODE": "Didn't get the code?",
+    "TYPE_MESSAGE": "Type a message"
+  },
   "EMOJI": {
     "PLACEHOLDER": "Search emojis",
     "NOT_FOUND": "No emoji match your search",
