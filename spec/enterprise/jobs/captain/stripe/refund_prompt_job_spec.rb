@@ -397,4 +397,40 @@ RSpec.describe Captain::Stripe::RefundPromptJob, type: :job do
     confirm.update!(submitted_values: [{ value: 'x' }])
     expect { listener.message_updated(event) }.to have_enqueued_job(described_class).with(confirm)
   end
+
+  it 'releases its claim on a transient Redis error before submission so a retry completes the refund' do
+    tool.perform(tool_context, payment_id: 'ch_first')
+    confirm = prompt
+    confirm_value = confirm.items.find { |item| item['title'].include?('Yes') }['value']
+    confirm.update!(submitted_values: [{ title: 'Yes', value: confirm_value }])
+
+    allow(Redis::Alfred).to receive(:get).and_raise(Redis::TimeoutError, 'timed out')
+    expect { described_class.perform_now(confirm) }.to raise_error(Redis::TimeoutError)
+    expect(confirm.reload.additional_attributes).not_to have_key(Captain::Stripe::RefundPrompt::ANSWERED)
+    expect(confirm.additional_attributes).not_to have_key(described_class::CLAIM)
+    expect(Stripe::Refund).not_to have_received(:create)
+
+    allow(Redis::Alfred).to receive(:get).and_call_original
+    described_class.perform_now(confirm.reload)
+
+    expect(confirm.reload.additional_attributes).to include(Captain::Stripe::RefundPrompt::ANSWERED => true)
+    expect(Stripe::Refund).to have_received(:create).once.with(hash_including(charge: 'ch_first', amount: 2900), anything)
+    expect(conversation.messages.where(private: false).last.content).to include('Your refund of 29.00 USD is on its way')
+  end
+
+  it 'does not double-refund when a retry runs after an unknown Stripe outcome' do
+    tool.perform(tool_context, payment_id: 'ch_first')
+    confirm = prompt
+    confirm_value = confirm.items.find { |item| item['title'].include?('Yes') }['value']
+    confirm.update!(submitted_values: [{ title: 'Yes', value: confirm_value }])
+
+    allow(Stripe::Refund).to receive(:create).and_raise(Faraday::TimeoutError, 'timeout')
+    described_class.perform_now(confirm)
+
+    expect(confirm.reload.additional_attributes).to include(Captain::Stripe::RefundPrompt::ANSWERED => true)
+    expect(conversation.messages.where(private: false).last.content).to include('do not know yet')
+
+    described_class.perform_now(confirm.reload)
+    expect(Stripe::Refund).to have_received(:create).once
+  end
 end

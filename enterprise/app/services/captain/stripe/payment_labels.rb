@@ -26,7 +26,7 @@ class Captain::Stripe::PaymentLabels
     paid_at = Time.at(charge.created).utc
     date = I18n.l(paid_at.to_date, format: :long, locale: @locale)
     date = t('date_with_time', date: date, time: paid_at.strftime(time_format)) if time_format
-    amount = Captain::Stripe::Money.format(charge.amount - charge.amount_refunded, charge.currency)
+    amount = Captain::Stripe::Money.format(Captain::Stripe::RefundRules.refundable_amount(charge), charge.currency)
     description = charge.description.to_s.squish.truncate(MAX_DESCRIPTION_LENGTH)
     return t('payment', amount: amount, date: date) if description.blank?
 

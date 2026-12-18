@@ -41,7 +41,7 @@ class Captain::Stripe::RefundPrompt
 
   # The label is the one the customer tapped, so a payment that got a time of day on the list keeps it here
   def confirm(charge, label: nil, changed: false)
-    refundable_amount = charge.amount - charge.amount_refunded
+    refundable_amount = Captain::Stripe::RefundRules.refundable_amount(charge)
     currency = charge.currency.to_s.downcase
     amount = Captain::Stripe::Money.format(refundable_amount, currency)
     accept = SecureRandom.hex(16)

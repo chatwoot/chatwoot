@@ -599,5 +599,56 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
         expect(tool.perform(tool_context, choice: none_number)).to eq(described_class::NONE_CHOSEN)
       end
     end
+
+    it 'uses amount_captured rather than authorized amount for partially captured payments' do
+      partial_capture = Stripe::Charge.construct_from(charge.to_hash.merge(amount: 6000, amount_captured: 3000, captured: true))
+      allow(Stripe::Charge).to receive(:retrieve).with('ch_owned', anything).and_return(partial_capture)
+      allow(Stripe::Refund).to receive(:create).and_return(
+        Stripe::Refund.construct_from(id: 're_partial', amount: 3000, currency: 'usd', charge: 'ch_owned', status: 'succeeded')
+      )
+
+      tool.perform(tool_context, payment_id: 'ch_owned')
+      expect(texts.last).to include('30.00 USD')
+      customer_replies('yes')
+
+      expect(tool.perform(tool_context, payment_id: 'ch_owned', confirmed: true)).to include('Refunded 30.00 USD')
+      expect(Stripe::Refund).to have_received(:create).once.with(hash_including(charge: 'ch_owned', amount: 3000), anything)
+    end
+
+    it 'aborts before calling Stripe::Refund.create if the customer cancels while Stripe::Charge.retrieve is running' do
+      tool.perform(tool_context, payment_id: 'ch_owned')
+      customer_replies('yes')
+      allow(Stripe::Charge).to receive(:retrieve).with('ch_owned', anything) do
+        customer_replies('Cancel it')
+        charge
+      end
+
+      expect(tool.perform(tool_context, payment_id: 'ch_owned', confirmed: true)).to eq(Captain::Stripe::Refund::STALE_AUTHORIZATION)
+      expect(Stripe::Refund).not_to have_received(:create)
+    end
+
+    it 'aborts before calling Stripe::Refund.create if a human takes over or an admin disables refunds during lookup' do
+      conversation.update!(status: :pending)
+      tool.perform(tool_context, payment_id: 'ch_owned')
+      customer_replies('yes')
+      allow(Stripe::Charge).to receive(:retrieve).with('ch_owned', anything) do
+        conversation.open!
+        charge
+      end
+
+      expect(tool.perform(tool_context, payment_id: 'ch_owned', confirmed: true)).to eq(Captain::Stripe::Refund::STALE_AUTHORIZATION)
+      expect(Stripe::Refund).not_to have_received(:create)
+
+      conversation.update!(status: :pending)
+      tool.perform(tool_context, payment_id: 'ch_owned')
+      customer_replies('yes')
+      allow(Stripe::Charge).to receive(:retrieve).with('ch_owned', anything) do
+        hook.update!(settings: hook.settings.merge('captain' => { 'enabled' => false, 'refund_limits' => nil }))
+        charge
+      end
+
+      expect(tool.perform(tool_context, payment_id: 'ch_owned', confirmed: true)).to eq(Captain::Stripe::Refund::STALE_AUTHORIZATION)
+      expect(Stripe::Refund).not_to have_received(:create)
+    end
   end
 end

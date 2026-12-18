@@ -93,7 +93,10 @@ class Captain::Tools::StripeRefundPaymentTool < Captain::Tools::StripeBaseTool
 
     Rails.logger.info("[Captain::Stripe] refund confirmed in text for conversation #{session.conversation.id}")
     Captain::Stripe::Refund.new(session: session, assistant: @assistant).perform(
-      payment_id, expected_amount: answer.amount, expected_currency: answer.currency
+      payment_id,
+      expected_amount: answer.amount,
+      expected_currency: answer.currency,
+      authorizing_message_id: answer.reply_message_id
     ).message
   rescue Captain::Stripe::Refund::AmountChanged => e
     prompt.confirm(e.charge, changed: true)

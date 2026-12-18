@@ -10,7 +10,7 @@ class Captain::Stripe::RefundTextPrompt
   WAITING = :waiting
   AFFIRMATIVE_WORDS = ['yes', 'yes please', 'confirm'].freeze
 
-  Confirmation = Struct.new(:payment_id, :amount, :currency)
+  Confirmation = Struct.new(:payment_id, :amount, :currency, :reply_message_id)
 
   def initialize(conversation:, assistant:)
     @conversation = conversation
@@ -39,7 +39,7 @@ class Captain::Stripe::RefundTextPrompt
 
   def confirm(charge, changed: false)
     ambiguous = ambiguous_confirmation?(charge)
-    refundable_amount = charge.amount - charge.amount_refunded
+    refundable_amount = Captain::Stripe::RefundRules.refundable_amount(charge)
     currency = charge.currency.to_s.downcase
     label = confirm_label(charge, Captain::Stripe::Money.format(refundable_amount, currency), changed: changed)
     prompt_key = changed ? 'text_confirm_amount_changed' : 'text_confirm'
@@ -109,7 +109,7 @@ class Captain::Stripe::RefundTextPrompt
 
     return unless ::Redis::Alfred.delete_if_equals(confirmation_key, stored) == [1]
 
-    Confirmation.new(state['payment_id'], state['amount'], state['currency'])
+    Confirmation.new(state['payment_id'], state['amount'], state['currency'], latest_incoming.id)
   end
 
   def cancel_with_not_confirmed
@@ -128,7 +128,7 @@ class Captain::Stripe::RefundTextPrompt
   def customer_replied_after?(message_id)
     return false if message_id.blank?
 
-    @conversation.messages.incoming.exists?(Message.arel_table[:id].gt(message_id))
+    @conversation.messages.incoming.where(Message.arel_table[:id].gt(message_id)).exists?
   end
 
   def reply_matches_prompt?(incoming, prompt_message)

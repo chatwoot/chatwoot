@@ -12,6 +12,8 @@ class Captain::Stripe::Refund
                        'payment. Offer to connect the customer with a support agent.'.freeze
   REJECTED = 'Stripe did not accept the refund, so nothing changed. Do not try this payment again. ' \
              'Offer to connect the customer with a support agent.'.freeze
+  STALE_AUTHORIZATION = 'The conversation or Stripe refund settings changed before the refund was sent. ' \
+                        'Nothing was sent to Stripe. Offer to connect the customer with a support agent.'.freeze
   # Stripe answers these before it changes anything
   REJECTIONS = [::Stripe::InvalidRequestError, ::Stripe::CardError, ::Stripe::PermissionError,
                 ::Stripe::IdempotencyError, ::Stripe::RateLimitError].freeze
@@ -41,7 +43,7 @@ class Captain::Stripe::Refund
   end
 
   # A Result whose message is written for the model. Its refund is set only when this call sent a refund to Stripe.
-  def perform(payment_id, expected_amount: nil, expected_currency: nil)
+  def perform(payment_id, expected_amount: nil, expected_currency: nil, authorizing_message_id: nil)
     limits = @session.settings.refund_limits
     raise Captain::Stripe::Refused, REFUNDS_OFF unless limits
     raise Captain::Stripe::Refused, Captain::Stripe::Billing::NOT_OWNED unless PAYMENT_ID.match?(payment_id.to_s)
@@ -49,7 +51,9 @@ class Captain::Stripe::Refund
     marker = self.class.marker(@session.conversation, payment_id)
     return Result.new(marker.earlier_result || REQUEST_PENDING) unless marker.take
 
-    refund = refund_once(limits, payment_id, marker, expected_amount: expected_amount, expected_currency: expected_currency)
+    authorization = Captain::Stripe::RefundAuthorization.new(session: @session, authorizing_message_id: authorizing_message_id)
+    expected = { amount: expected_amount, currency: expected_currency }
+    refund = refund_once(limits, payment_id, marker, expected: expected, authorization: authorization)
     return Result.new(refund) if refund.is_a?(String)
 
     Result.new(record_refund(marker, refund), refund)
@@ -59,10 +63,10 @@ class Captain::Stripe::Refund
 
   # Nothing is sent until the rules pass, so any error before that releases the marker and a later call checks again.
   # Once the request is sent, only an answer from Stripe that it changed nothing releases the marker.
-  def refund_once(limits, payment_id, marker, expected_amount:, expected_currency:)
+  def refund_once(limits, payment_id, marker, expected:, authorization:)
     sent = false
     with_customer_lock do
-      charge, amount = verify_refund!(limits, payment_id, expected_amount: expected_amount, expected_currency: expected_currency)
+      charge, amount = verify_refund!(limits, payment_id, expected: expected, authorization: authorization)
       sent = true
       create_refund(charge, amount)
     end
@@ -83,13 +87,14 @@ class Captain::Stripe::Refund
     raise
   end
 
-  def verify_refund!(limits, payment_id, expected_amount:, expected_currency:)
+  def verify_refund!(limits, payment_id, expected:, authorization:)
     charge = @session.billing.owned_payment(payment_id)
     amount = Captain::Stripe::RefundRules.new(limits: limits, charge: charge, billing: @session.billing).check!
-    if expected_amount.present? && (amount != expected_amount || charge.currency.to_s.downcase != expected_currency.to_s.downcase)
+    if expected[:amount].present? && (amount != expected[:amount] || charge.currency.to_s.downcase != expected[:currency].to_s.downcase)
       raise AmountChanged, charge
     end
 
+    authorization.recheck!(charge)
     Rails.logger.info("[Captain::Stripe] refund rules passed for #{charge.id} in conversation #{@session.conversation.id}, sending the refund")
     [charge, amount]
   end

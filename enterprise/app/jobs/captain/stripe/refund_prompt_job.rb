@@ -2,6 +2,10 @@
 # that sends a refund from the widget. A choice the code cannot act on gives the turn back to Captain, which reads the
 # customer's choice from the conversation and replies.
 class Captain::Stripe::RefundPromptJob < ApplicationJob
+  CLAIM = 'captain_stripe_refund_prompt_claim'.freeze
+  CHOICE = 'captain_stripe_refund_prompt_choice'.freeze
+  CLAIM_TTL = 2.minutes
+
   queue_as :default
 
   def perform(message)
@@ -11,22 +15,72 @@ class Captain::Stripe::RefundPromptJob < ApplicationJob
     return unless @assistant && claim_answer
 
     @prompt = Captain::Stripe::RefundPrompt.new(conversation: @conversation, assistant: @assistant)
-    choice = @prompt.take_choice(message)
-    return unless captain_handling?
-    return @prompt.say('expired') unless choice
+    choice = resolve_choice
+    return complete_answer unless captain_handling?
 
-    act_on(choice)
+    choice ? act_on(choice) : @prompt.say('expired')
+    complete_answer
+  rescue StandardError
+    release_claim
+    raise
   end
 
   private
 
-  # A prompt is answered once. Later taps, and updates replayed by the visitor, stop here.
   def claim_answer
     @message.with_lock do
       attributes = @message.additional_attributes.to_h
       next false if attributes[Captain::Stripe::RefundPrompt::ANSWERED]
+      next false if active_foreign_claim?(attributes[CLAIM])
 
+      @message.update!(additional_attributes: attributes.merge(CLAIM => { 'id' => job_id, 'at' => Time.current.iso8601 }))
+    end
+  end
+
+  def active_foreign_claim?(claim)
+    return false unless claim.is_a?(Hash) && claim['id'] != job_id
+
+    claimed_at = Time.zone.parse(claim['at'].to_s)
+    claimed_at.present? && claimed_at > CLAIM_TTL.ago
+  rescue ArgumentError
+    false
+  end
+
+  def resolve_choice
+    saved = @message.additional_attributes.to_h[CHOICE]
+    return build_saved_choice(saved) if saved.is_a?(Hash)
+
+    choice = @prompt.take_choice(@message)
+    persist_choice(choice) if choice
+    choice
+  end
+
+  def build_saved_choice(saved)
+    Captain::Stripe::RefundPrompt::Choice.new(saved['kind'], saved['payment_id'], saved['amount'], saved['currency'])
+  end
+
+  def persist_choice(choice)
+    @message.with_lock do
+      attributes = @message.additional_attributes.to_h
+      serialized = { 'kind' => choice.kind, 'payment_id' => choice.payment_id, 'amount' => choice.amount, 'currency' => choice.currency }
+      @message.update!(additional_attributes: attributes.merge(CHOICE => serialized))
+    end
+  end
+
+  def complete_answer
+    @message.with_lock do
+      attributes = @message.additional_attributes.to_h.except(CLAIM)
       @message.update!(additional_attributes: attributes.merge(Captain::Stripe::RefundPrompt::ANSWERED => true))
+    end
+  end
+
+  def release_claim
+    @message.with_lock do
+      attributes = @message.additional_attributes.to_h
+      next if attributes[Captain::Stripe::RefundPrompt::ANSWERED]
+      next unless attributes.dig(CLAIM, 'id') == job_id
+
+      @message.update!(additional_attributes: attributes.except(CLAIM))
     end
   end
 
@@ -79,7 +133,10 @@ class Captain::Stripe::RefundPromptJob < ApplicationJob
 
   def refund(session, choice)
     result = Captain::Stripe::Refund.new(session: session, assistant: @assistant).perform(
-      choice.payment_id, expected_amount: choice.amount, expected_currency: choice.currency
+      choice.payment_id,
+      expected_amount: choice.amount,
+      expected_currency: choice.currency,
+      authorizing_message_id: @message.id
     )
     return @prompt.say('refused') if result.message == Captain::Stripe::Refund::REJECTED
     return say_refund_outcome(result.refund) if result.refund

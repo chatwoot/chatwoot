@@ -13,6 +13,11 @@ class Captain::Stripe::RefundRules
     count: 'This customer has reached the number of refunds allowed for now.'
   }.freeze
 
+  def self.refundable_amount(charge)
+    captured = charge.try(:amount_captured)
+    (captured.nil? ? charge.amount : captured) - charge.amount_refunded
+  end
+
   def initialize(limits:, charge:, billing:, now: Time.current)
     @limits = limits
     @charge = charge
@@ -43,7 +48,7 @@ class Captain::Stripe::RefundRules
   private
 
   def refundable_amount
-    @charge.amount - @charge.amount_refunded
+    self.class.refundable_amount(@charge)
   end
 
   def check_payment_state!
