@@ -84,7 +84,13 @@ const handleBubbleToggle = newIsOpen => {
 
 export const onBubbleClick = (props = {}) => {
   const { toggleValue } = props;
-  const { isOpen } = window.$chatwoot;
+  const widget = window.$chatwoot;
+  if (!widget.hasLoaded) {
+    widget.openWhenLoaded = toggleValue ?? !widget.openWhenLoaded;
+    return;
+  }
+
+  const { isOpen } = widget;
   if (isOpen === toggleValue) return;
 
   const newIsOpen = toggleValue === undefined ? !isOpen : toggleValue;
