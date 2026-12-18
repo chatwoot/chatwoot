@@ -1,6 +1,7 @@
 import Cookies from 'js-cookie';
 import { IFrameHelper } from '../IFrameHelper';
 import { popoutChatWindow } from '../../widget/helpers/popoutHelper';
+import { SET_USER_ERROR } from '../../widget/constants/errorTypes';
 
 vi.mock('../../widget/helpers/popoutHelper', () => ({
   popoutChatWindow: vi.fn(),
@@ -94,6 +95,19 @@ describe('IFrameHelper', () => {
       postFrom(frameWindow, { event: 'closeChat' });
 
       expect(closeChat).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('events.error', () => {
+    it('removes the user cookie on the base domain after a set user error', () => {
+      window.$chatwoot.baseDomain = '.acme.com';
+      vi.spyOn(Cookies, 'remove').mockImplementation(() => {});
+
+      IFrameHelper.events.error({ errorType: SET_USER_ERROR, data: {} });
+
+      expect(Cookies.remove).toHaveBeenCalledWith('cw_user_website-token', {
+        domain: '.acme.com',
+      });
     });
   });
 
