@@ -708,6 +708,42 @@ RSpec.describe 'Public Articles API', type: :request do
     end
   end
 
+  describe 'shared caching' do
+    it 'lets a CDN cache a public article page' do
+      get "/hc/#{portal.slug}/articles/#{article.slug}"
+
+      expect(response.headers['CDN-Cache-Control']).to eq('public, s-maxage=300, stale-while-revalidate=86400')
+      expect(response.headers['Cache-Control']).to include('private')
+    end
+
+    it 'does not let a CDN cache a page requested with query parameters' do
+      get "/hc/#{portal.slug}/articles/#{article.slug}", params: { theme: 'dark' }
+
+      expect(response.headers['CDN-Cache-Control']).to be_nil
+    end
+
+    it 'does not let a CDN cache a preview of an unpublished article' do
+      draft_article = create(:article, category: category, status: :draft, portal: portal, author: agent)
+
+      get "/hc/#{portal.slug}/articles/#{draft_article.slug}", params: { preview_token: draft_article.preview_token }
+
+      expect(response.headers['CDN-Cache-Control']).to be_nil
+    end
+
+    it 'does not let a CDN cache the view-tracking pixel' do
+      get "/hc/#{portal.slug}/articles/#{article.slug}.png"
+
+      expect(response.headers['CDN-Cache-Control']).to be_nil
+    end
+
+    it 'does not let a CDN cache a missing article' do
+      get "/hc/#{portal.slug}/articles/missing-article"
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.headers['CDN-Cache-Control']).to be_nil
+    end
+  end
+
   describe 'documentation layout sidebar for a region-variant locale' do
     let!(:th_portal) do
       create(:portal, slug: 'th-portal', custom_domain: 'th.example.com',
