@@ -104,6 +104,22 @@ describe ActionCableListener do
       )
     end
 
+    it 'sends the widget payload only to sessions that proved the identifier of a token identified contact' do
+      conversation.contact.assign_verified_attributes({ identifier: 'user-1' }, source: 'jwt')
+      conversation.contact.save!
+      conversation.contact_inbox.update!(verified_identifier: 'user-1')
+      create(:contact_inbox, contact: conversation.contact, inbox: inbox, hmac_verified: true)
+      token_session = create(:contact_inbox, contact: conversation.contact, inbox: inbox, verified_identifier: 'user-1')
+      allow(ActionCableBroadcastJob).to receive(:perform_later)
+
+      listener.message_created(event)
+
+      expect(ActionCableBroadcastJob).to have_received(:perform_later).with(
+        anything, 'message.created', anything,
+        widget_members: a_collection_containing_exactly(conversation.contact_inbox.pubsub_token, token_session.pubsub_token), widget_data: anything
+      )
+    end
+
     it 'sends each verified session the payload of its own inbox' do
       conversation.contact_inbox.update(hmac_verified: true)
       api_inbox = create(:inbox, account: account, channel: create(:channel_api, account: account))

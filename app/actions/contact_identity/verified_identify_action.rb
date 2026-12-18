@@ -1,5 +1,5 @@
 # Writes the values a trusted source vouches for to the contact of the session that presented the proof,
-# and marks that session as verified. Returns the contact that survives any merge.
+# and stores the proven identifier on that session. Returns the contact that survives any merge.
 #
 # Provenance lives on each value. A contact counts as another token identity only while its identifier is verified.
 # A contact that keeps a verified email or phone number without a verified identifier is joined by the next token
@@ -79,7 +79,8 @@ class ContactIdentity::VerifiedIdentifyAction
   end
 
   # Proofs for one identity run one after the other, so the second sees what the first wrote.
-  # Without this, two first proofs at once each clear the session that the other verified.
+  # Without this, two first proofs at once can each write a contact with the same new identifier,
+  # or overwrite each other's marks.
   # It locks the identity and not the contact row, so a slow merge does not block other writers of the contact.
   def lock_identity
     Contact.advisory_transaction_lock(IDENTITY_LOCK_NAMESPACE, [account.id, @claims['identifier']].to_json)
@@ -93,8 +94,6 @@ class ContactIdentity::VerifiedIdentifyAction
 
   def join_identifier_holder
     holder = account.contacts.find_by(identifier: @claims['identifier'])
-    # Only the contact that holds the identifier can be token identified for it.
-    @identity_was_verified = holder.present? && holder.identity_verified?
     return if holder.blank? || holder.id == @contact.id
 
     @contact = merge(base: holder, mergee: @contact)
@@ -190,11 +189,9 @@ class ContactIdentity::VerifiedIdentifyAction
   end
 
   def verify_session
-    # The first token for the identity removes the verified flag from sessions that did not present it.
-    # A later token keeps the sessions that earlier tokens verified.
-    @contact.clear_verified_sessions(keep: contact_inbox) unless @identity_was_verified
-    # A merge moves the session in the database and can clear its flag, so it is read again first.
-    contact_inbox.reload.update!(hmac_verified: true)
+    @contact.clear_hmac_sessions
+    # A merge can move the session to another contact in the database, so it is read again first.
+    contact_inbox.reload.update!(verified_identifier: @contact.identifier)
   end
 
   def enqueue_avatar_job
