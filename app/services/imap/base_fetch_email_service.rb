@@ -2,6 +2,14 @@ require 'net/imap'
 
 class Imap::BaseFetchEmailService
   MAX_MESSAGES_PER_SYNC = 500
+  # The header pass reads only the Message-ID for dedupe and the sender fields that
+  # MailPresenter#notification_email_from_chatwoot? checks. Full headers also carry Received,
+  # DKIM and ARC blocks, which cost bandwidth and parse time on every sync.
+  HEADER_FIELDS = %w[MESSAGE-ID FROM REPLY-TO X-ORIGINAL-SENDER].freeze
+  HEADER_FETCH_ATTR = "BODY.PEEK[HEADER.FIELDS (#{HEADER_FIELDS.join(' ')})]".freeze
+  # Servers echo the section back in their own spelling and case, so match the response key by prefix.
+  HEADER_RESPONSE_PREFIX = 'BODY[HEADER'.freeze
+  FULL_HEADER_FETCH_ATTR = 'BODY.PEEK[HEADER]'.freeze
 
   pattr_initialize [:channel!, :interval]
 
@@ -40,9 +48,15 @@ class Imap::BaseFetchEmailService
       #{channel.provider} Email id: #{inbound_mail.from} - message_source_id: #{inbound_mail.message_id} - sequence id: #{seq_no}")
   end
 
-  def email_already_present?(channel, message_id)
-    # exists? avoids Message's default_scope ORDER BY, which full-scans large inboxes
-    channel.inbox.messages.exists?(source_id: message_id) || deleted_message_tracker.deleted?(message_id)
+  def email_already_present?(message_id)
+    already_present_message_ids([message_id]).include?(message_id)
+  end
+
+  # Checks a whole header batch with one query and one Redis round trip, instead of one of each per email.
+  # unscope(:order) drops Message's default_scope ORDER BY, which would full-scan large inboxes.
+  def already_present_message_ids(message_ids)
+    saved = channel.inbox.messages.unscope(:order).where(source_id: message_ids).distinct.pluck(:source_id)
+    saved.to_set | deleted_message_tracker.deleted_ids(message_ids - saved)
   end
 
   def deleted_message_tracker
@@ -64,7 +78,8 @@ class Imap::BaseFetchEmailService
       return
     end
 
-    return if email_already_present?(channel, message_id)
+    # Check again right before the download, because another fetch job may have saved this email since the header pass.
+    return if email_already_present?(message_id)
 
     # Fetch the original mail content using the sequence no.
     # BODY.PEEK[] avoids RFC822 parser failures seen with some IMAP servers.
@@ -102,7 +117,7 @@ class Imap::BaseFetchEmailService
   def append_message_ids_for_batch(batch, message_ids_with_seq)
     # Fetch only message-id only without mail body or contents.
     Rails.logger.info "[IMAP::FETCH_EMAIL_SERVICE] Starting header batch of #{batch.length} for #{channel.email}"
-    batch_message_ids = imap_client.fetch(batch, 'BODY.PEEK[HEADER]')
+    batch_message_ids = imap_client.fetch(batch, HEADER_FETCH_ATTR)
     Rails.logger.info "[IMAP::FETCH_EMAIL_SERVICE] Fetching the batch for #{channel.email}. Found #{batch_message_ids&.length} messages."
 
     # .fetch returns an array of Net::IMAP::FetchData or nil
@@ -112,24 +127,43 @@ class Imap::BaseFetchEmailService
       return
     end
 
-    batch_message_ids.each do |data|
-      entry = build_message_id_entry(data)
-      next if entry.nil?
-
+    new_message_entries(with_full_headers_for_empty_sections(batch_message_ids)).each do |entry|
       message_ids_with_seq.push(entry)
       break if message_ids_with_seq.length >= MAX_MESSAGES_PER_SYNC
     end
   end
 
+  # Some servers answer HEADER.FIELDS with an empty section (reported for DavMail and Tencent Exmail).
+  # Refetch only those emails with full headers, so their mail still imports, and log it to see which servers do this.
+  def with_full_headers_for_empty_sections(batch_message_ids)
+    empty_seqnos = batch_message_ids.select { |data| header_fields(data).blank? }.map(&:seqno)
+    return batch_message_ids if empty_seqnos.empty?
+
+    Rails.logger.warn "[IMAP::FETCH_EMAIL_SERVICE] Empty HEADER.FIELDS section for #{empty_seqnos.length} of " \
+                      "#{batch_message_ids.length} emails from #{channel.email} on #{channel.imap_address}, fetching full headers."
+    full_headers = imap_client.fetch(empty_seqnos, FULL_HEADER_FETCH_ATTR).to_a.index_by(&:seqno)
+    batch_message_ids.map { |data| full_headers.fetch(data.seqno, data) }
+  end
+
+  # Returns [seqno, message_id] pairs for emails in the batch that are not saved or recently deleted.
+  def new_message_entries(batch_message_ids)
+    entries = batch_message_ids.filter_map { |data| build_message_id_entry(data) }
+    present = already_present_message_ids(entries.map(&:last))
+    entries.reject { |_seqno, message_id| present.include?(message_id) }
+  end
+
   def build_message_id_entry(data)
-    mail = build_mail_from_string(data.attr['BODY[HEADER]'])
+    mail = build_mail_from_string(header_fields(data))
     return nil if MailPresenter.new(mail, channel.account).notification_email_from_chatwoot?
 
     message_id = mail.message_id
     return nil if message_id.blank?
-    return nil if email_already_present?(channel, message_id)
 
     [data.seqno, message_id]
+  end
+
+  def header_fields(data)
+    data.attr.find { |key, _value| key.to_s.upcase.start_with?(HEADER_RESPONSE_PREFIX) }&.last.to_s
   end
 
   # Sends a SEARCH command to search the mailbox for messages that were
