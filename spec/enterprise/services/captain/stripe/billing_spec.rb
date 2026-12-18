@@ -37,7 +37,9 @@ RSpec.describe Captain::Stripe::Billing do
       allow(Stripe::Product).to receive(:list).with({ ids: ['prod_pro'], limit: 100 }, { api_key: 'token' })
                                               .and_return(Stripe::ListObject.construct_from(data: [product]))
 
-      item = billing.subscriptions.first[:items].first
+      result = billing.subscriptions
+      item = result[:subscriptions].first[:items].first
+      expect(result[:has_more]).to be(false)
       expect(item).to include(
         plan: 'Support Pro',
         quantity: 2,
@@ -50,14 +52,51 @@ RSpec.describe Captain::Stripe::Billing do
     it 'falls back to price nickname when product_read permission is missing' do
       allow(Stripe::Product).to receive(:list).and_raise(Stripe::PermissionError.new('Missing product_read'))
 
-      item = billing.subscriptions.first[:items].first
+      item = billing.subscriptions[:subscriptions].first[:items].first
       expect(item[:plan]).to eq('Legacy Nickname')
     end
 
     it 'omits raw Stripe subscription IDs from the returned subscription payload' do
       allow(Stripe::Product).to receive(:list).and_return(Stripe::ListObject.construct_from(data: []))
 
-      expect(billing.subscriptions.first).not_to have_key(:subscription_id)
+      expect(billing.subscriptions[:subscriptions].first).not_to have_key(:subscription_id)
+    end
+
+    it 'surfaces an older active subscription ahead of ten newer canceled ones and preserves truncation flags' do
+      active_with_more_items = Stripe::Subscription.construct_from(
+        id: 'sub_active_old',
+        status: 'active',
+        current_period_end: 1_790_000_000,
+        items: {
+          has_more: true,
+          data: [
+            {
+              quantity: 1,
+              price: { product: 'prod_pro', nickname: 'Pro', unit_amount: 2000, currency: 'usd',
+                       recurring: { interval: 'month', interval_count: 1 } }
+            }
+          ]
+        }
+      )
+      canceled = Array.new(10) do |idx|
+        Stripe::Subscription.construct_from(
+          id: "sub_canceled_#{idx}",
+          status: 'canceled',
+          canceled_at: 1_790_000_000 + idx,
+          items: { data: [] }
+        )
+      end
+
+      allow(Stripe::Subscription).to receive(:list).with({ customer: 'cus_jane', limit: 10 }, { api_key: 'token' })
+                                                   .and_return(Stripe::ListObject.construct_from(data: [active_with_more_items], has_more: false))
+      allow(Stripe::Subscription).to receive(:list).with({ customer: 'cus_jane', status: 'all', limit: 10 }, { api_key: 'token' })
+                                                   .and_return(Stripe::ListObject.construct_from(data: canceled, has_more: true))
+      allow(Stripe::Product).to receive(:list).and_return(Stripe::ListObject.construct_from(data: []))
+
+      result = billing.subscriptions
+      expect(result[:has_more]).to be(true)
+      expect(result[:subscriptions].size).to eq(10)
+      expect(result[:subscriptions].first).to include(status: 'active', items_truncated: true)
     end
   end
 
@@ -69,16 +108,18 @@ RSpec.describe Captain::Stripe::Billing do
     let(:invoice) do
       Stripe::Invoice.construct_from(id: 'in_123', number: 'INV-001', status: 'open', total: 10_000, amount_due: 10_000,
                                      amount_paid: 4000, amount_remaining: 6000, currency: 'usd', created: 1_790_000_000,
-                                     hosted_invoice_url: 'https://invoice.stripe.com/i/123')
+                                     hosted_invoice_url: 'https://invoice.stripe.com/i/secret-marker-123')
     end
 
-    it 'omits payment_id when include_id is false and returns invoice amounts without raw invoice IDs' do
+    it 'omits payment_id when include_id is false and returns invoice amounts without raw invoice IDs or private hosted URLs' do
       allow(Stripe::Charge).to receive(:list).and_return(Stripe::ListObject.construct_from(data: [charge]))
       allow(Stripe::Invoice).to receive(:list).and_return(Stripe::ListObject.construct_from(data: [invoice]))
 
       expect(billing.payments(include_id: false).first).not_to have_key(:payment_id)
       expect(billing.payments(include_id: true).first[:payment_id]).to eq('ch_123')
       expect(billing.invoices.first).not_to have_key(:invoice_id)
+      expect(billing.invoices.first).not_to have_key(:invoice_url)
+      expect(billing.invoices.first.to_json).not_to include('secret-marker-123')
       expect(billing.invoices.first).to include(
         number: 'INV-001', total: '100.00 USD', amount_due: '100.00 USD',
         amount_paid: '40.00 USD', amount_remaining: '60.00 USD'

@@ -126,6 +126,35 @@ RSpec.describe 'Captain Stripe settings API', type: :request do
     expect(hook_audits.last.audited_changes['captain_stripe_settings']).to eq([saved_captain_settings, nil])
   end
 
+  it 'rejects unknown keys with 422 without changing permissions or creating an audit row' do
+    save({ enabled: true, disabled_tools: ['stripe_invoice_list'] })
+
+    expect { save({ enabled: true, disabled_tool: ['stripe_payment_list'] }) }.not_to change(hook_audits, :count)
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(hook.reload.settings['captain']).to eq('enabled' => true, 'disabled_tools' => ['stripe_invoice_list'])
+  end
+
+  it 'rejects null elements inside disabled_tools with 422 without clearing saved exclusions or creating an audit row' do
+    save({ enabled: true, disabled_tools: ['stripe_invoice_list'] })
+
+    expect do
+      put path, params: '{"disabled_tools":[null]}',
+                headers: admin.create_new_auth_token.merge('CONTENT_TYPE' => 'application/json')
+    end.not_to change(hook_audits, :count)
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(hook.reload.settings['captain']).to eq('enabled' => true, 'disabled_tools' => ['stripe_invoice_list'])
+  end
+
+  it 'rejects a non-object JSON payload with 422 without creating an audit row' do
+    save({ enabled: true, disabled_tools: ['stripe_invoice_list'] })
+
+    expect do
+      put path, params: '[]', headers: admin.create_new_auth_token.merge('CONTENT_TYPE' => 'application/json')
+    end.not_to change(hook_audits, :count)
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(hook.reload.settings['captain']).to eq('enabled' => true, 'disabled_tools' => ['stripe_invoice_list'])
+  end
+
   it 'does not let an agent read or change the settings' do
     get path, headers: agent.create_new_auth_token
     expect(response).to have_http_status(:unauthorized)
