@@ -209,6 +209,7 @@ onMounted(async () => {
             <StripeCaptainSettings
               v-if="!account.reauthorization_required"
               :key="`${account.account_id}-${account.connected_at}`"
+              @conflict="loadIntegration"
             />
           </template>
           <div v-else class="rounded-xl border border-n-weak bg-n-solid-1">
