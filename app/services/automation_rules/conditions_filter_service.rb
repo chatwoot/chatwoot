@@ -53,6 +53,10 @@ class AutomationRules::ConditionsFilterService < FilterService
     if query_hash[:filter_operator] == 'starts_with'
       @filter_values["value_#{current_index}"] = "#{string_filter_values(query_hash)}%"
       like_filter_string(query_hash[:filter_operator], current_index)
+    elsif query_hash[:filter_operator] == 'does_not_contain'
+      # NOT ILIKE ALL is NULL for a NULL value, so the rule was skipped; count NULL as not containing the value
+      @filter_values["value_#{current_index}"] = values_for_ilike(query_hash)
+      "ILIKE ANY (ARRAY[:value_#{current_index}]) IS NOT TRUE"
     else
       super
     end

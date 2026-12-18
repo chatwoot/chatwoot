@@ -63,6 +63,23 @@ RSpec.describe AutomationRules::ConditionsFilterService do
       end
     end
 
+    context 'when conditions based on filter_operator does_not_contain' do
+      before do
+        rule.conditions = [{ 'values': ['123'], 'attribute_key': 'phone_number', 'query_operator': nil, 'filter_operator': 'does_not_contain' }]
+        rule.save
+      end
+
+      it 'matches a contact without a phone number' do
+        conversation.contact.update!(phone_number: nil)
+        expect(described_class.new(rule, conversation, { changed_attributes: {} }).perform).to be(true)
+      end
+
+      it 'does not match a phone number that contains the value' do
+        conversation.contact.update!(phone_number: '+918481234567')
+        expect(described_class.new(rule, conversation, { changed_attributes: {} }).perform).to be(false)
+      end
+    end
+
     context 'when conditions check assignee presence' do
       let(:agent_bot) { create(:agent_bot, account: account) }
 
