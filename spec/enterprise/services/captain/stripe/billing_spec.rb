@@ -125,5 +125,27 @@ RSpec.describe Captain::Stripe::Billing do
         amount_paid: '40.00 USD', amount_remaining: '60.00 USD'
       )
     end
+
+    it 'distinguishes uncaptured holds, partial captures, full captures, and failed attempts using created_on' do
+      charges = [
+        Stripe::Charge.construct_from(id: 'ch_hold', status: 'succeeded', amount: 10_000, amount_captured: 0, captured: false,
+                                      amount_refunded: 0, currency: 'usd', refunded: false, disputed: false, created: 1_790_000_000),
+        Stripe::Charge.construct_from(id: 'ch_partial', status: 'succeeded', amount: 10_000, amount_captured: 4000, captured: true,
+                                      amount_refunded: 0, currency: 'usd', refunded: false, disputed: false, created: 1_790_000_000),
+        Stripe::Charge.construct_from(id: 'ch_full', status: 'succeeded', amount: 10_000, amount_captured: 10_000, captured: true,
+                                      amount_refunded: 0, currency: 'usd', refunded: false, disputed: false, created: 1_790_000_000),
+        Stripe::Charge.construct_from(id: 'ch_fail', status: 'failed', amount: 10_000, amount_captured: 0, captured: false,
+                                      amount_refunded: 0, currency: 'usd', refunded: false, disputed: false, created: 1_790_000_000,
+                                      failure_message: 'Card declined')
+      ]
+      allow(Stripe::Charge).to receive(:list).and_return(Stripe::ListObject.construct_from(data: charges))
+
+      results = billing.payments(include_id: true)
+      expect(results[0]).to include(amount: '100.00 USD', captured_amount: '0.00 USD', captured: false, created_on: '2026-09-21')
+      expect(results[1]).to include(amount: '100.00 USD', captured_amount: '40.00 USD', captured: true)
+      expect(results[2]).to include(amount: '100.00 USD', captured_amount: '100.00 USD', captured: true)
+      expect(results[3]).to include(status: 'failed', captured_amount: '0.00 USD', captured: false, failure_message: 'Card declined')
+      expect(results).to all(satisfy { |payment| !payment.key?(:paid_on) && payment.key?(:created_on) })
+    end
   end
 end
