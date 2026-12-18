@@ -15,6 +15,7 @@ class ContactMergeAction
       merge_contact_inboxes
       merge_contact_notes
       merge_calls
+      merge_labels
       merge_and_remove_mergee_contact
     end
     @base_contact
@@ -57,6 +58,10 @@ class ContactMergeAction
 
   def merge_contact_inboxes
     ContactInbox.where(contact_id: @mergee_contact.id).update(contact_id: @base_contact.id)
+  end
+
+  def merge_labels
+    @base_contact.label_list.add(@mergee_contact.label_list)
   end
 
   def merge_calls
