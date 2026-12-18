@@ -82,12 +82,12 @@ describe('StripeCaptainSettings', () => {
     await flushPromises();
 
     expect(CaptainStripeSettingsAPI.update).toHaveBeenCalledWith({
-      disabled_tools: ['stripe_invoice_list'],
+      tool: { id: 'stripe_invoice_list', enabled: false },
     });
     expect(switches[3].attributes('aria-checked')).toBe('false');
   });
 
-  it('sends only disabled_tools when toggling a billing tool so stale refund limits are never re-submitted', async () => {
+  it('sends a single-tool delta when toggling a billing tool so concurrent edits are preserved', async () => {
     await mountComponent({
       enabled: true,
       disabled_tools: [],
@@ -97,17 +97,19 @@ describe('StripeCaptainSettings', () => {
         max_refunds: 2,
         refund_period_days: 30,
       },
+      policy_revision: 'rev-1',
     });
 
     const switches = wrapper.findAll('[role="switch"]');
     expect(switches[5].attributes('aria-checked')).toBe('true');
 
-    // Simulate another admin having disabled refunds before this toggle
+    // Simulate another admin having disabled Payments and Refunds before this toggle
     CaptainStripeSettingsAPI.update.mockResolvedValueOnce({
       data: {
         enabled: true,
-        disabled_tools: ['stripe_invoice_list'],
+        disabled_tools: ['stripe_payment_list', 'stripe_invoice_list'],
         refund_limits: null,
+        policy_revision: 'rev-2',
       },
     });
 
@@ -115,8 +117,10 @@ describe('StripeCaptainSettings', () => {
     await flushPromises();
 
     expect(CaptainStripeSettingsAPI.update).toHaveBeenCalledWith({
-      disabled_tools: ['stripe_invoice_list'],
+      tool: { id: 'stripe_invoice_list', enabled: false },
     });
+    expect(switches[2].attributes('aria-checked')).toBe('false');
+    expect(switches[3].attributes('aria-checked')).toBe('false');
     expect(switches[5].attributes('aria-checked')).toBe('false');
   });
 
@@ -150,8 +154,84 @@ describe('StripeCaptainSettings', () => {
     await flushPromises();
 
     expect(CaptainStripeSettingsAPI.update).toHaveBeenLastCalledWith({
-      disabled_tools: [],
+      tool: { id: 'stripe_invoice_list', enabled: true },
     });
     expect(switches[3].attributes('aria-checked')).toBe('true');
+  });
+
+  it('sends edit action and revision when editing limits and reloads settings on 409 conflict', async () => {
+    const initialLimits = {
+      max_amounts: { usd: 5000 },
+      max_payment_age_days: 30,
+      max_refunds: 2,
+      refund_period_days: 30,
+    };
+    const dialogOpen = vi.fn();
+    const dialogClose = vi.fn();
+    CaptainStripeSettingsAPI.get.mockResolvedValue({
+      data: {
+        enabled: true,
+        disabled_tools: [],
+        refund_limits: initialLimits,
+        policy_revision: 'rev-open',
+      },
+    });
+    wrapper = mount(StripeCaptainSettings, {
+      global: {
+        stubs: {
+          StripeRefundLimitsDialog: {
+            name: 'StripeRefundLimitsDialog',
+            template: '<div class="dialog-stub" />',
+            emits: ['save'],
+            methods: {
+              open: dialogOpen,
+              close: dialogClose,
+            },
+          },
+        },
+      },
+    });
+    await flushPromises();
+
+    const editButton = wrapper
+      .findAll('button')
+      .find(btn =>
+        btn.text().includes('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.EDIT_LIMITS')
+      );
+    await editButton.trigger('click');
+    expect(dialogOpen).toHaveBeenCalledWith(initialLimits);
+
+    CaptainStripeSettingsAPI.update.mockRejectedValueOnce({
+      response: {
+        status: 409,
+        data: {
+          error: 'Refunds were disabled in another session.',
+          settings: {
+            enabled: true,
+            disabled_tools: [],
+            refund_limits: null,
+            policy_revision: 'rev-disabled',
+          },
+        },
+      },
+    });
+
+    const updatedLimits = { ...initialLimits, max_payment_age_days: 14 };
+    await wrapper
+      .findComponent({ name: 'StripeRefundLimitsDialog' })
+      .vm.$emit('save', updatedLimits);
+    await flushPromises();
+
+    expect(CaptainStripeSettingsAPI.update).toHaveBeenCalledWith({
+      refund_limits: updatedLimits,
+      refund_limits_action: 'edit',
+      expected_revision: 'rev-open',
+    });
+    expect(dialogClose).toHaveBeenCalledOnce();
+    expect(mocks.alert).toHaveBeenCalledWith(
+      'STRIPE_INTEGRATION.CAPTAIN.API.CONFLICT'
+    );
+    const switches = wrapper.findAll('[role="switch"]');
+    expect(switches[5].attributes('aria-checked')).toBe('false');
   });
 });

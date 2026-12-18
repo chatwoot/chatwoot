@@ -48,10 +48,14 @@ const isRefundsOn = ref(false);
 const disabledTools = ref([]);
 const refundLimits = ref(null);
 const lastLimits = ref(null);
+const policyRevision = ref(null);
+const limitsDialogAction = ref('enable');
+const limitsDialogRevision = ref(null);
 const savedSettings = ref({
   enabled: false,
   disabled_tools: [],
   refund_limits: null,
+  policy_revision: null,
 });
 
 const { amounts, countLimit } = useRefundSummary(refundLimits);
@@ -85,13 +89,30 @@ const applySettings = settings => {
     enabled,
     disabled_tools: disabled = [],
     refund_limits: limits,
+    policy_revision: revision = null,
   } = settings;
   savedSettings.value = settings;
   isBillingOn.value = enabled;
   disabledTools.value = [...disabled];
   isRefundsOn.value = enabled && !!limits;
   refundLimits.value = limits;
+  policyRevision.value = revision;
   if (limits) lastLimits.value = limits;
+};
+
+const handleConflict = async conflictSettings => {
+  if (conflictSettings) {
+    applySettings(conflictSettings);
+  } else {
+    try {
+      const { data } = await CaptainStripeSettingsAPI.get();
+      applySettings(data);
+    } catch {
+      applySettings(savedSettings.value);
+    }
+  }
+  limitsDialogRef.value?.close?.();
+  useAlert(t('STRIPE_INTEGRATION.CAPTAIN.API.CONFLICT'));
 };
 
 const save = async payload => {
@@ -101,7 +122,11 @@ const save = async payload => {
     applySettings(data);
     useAlert(t('STRIPE_INTEGRATION.CAPTAIN.API.SUCCESS'));
     return true;
-  } catch {
+  } catch (err) {
+    if (err?.response?.status === 409) {
+      await handleConflict(err.response.data?.settings);
+      return false;
+    }
     applySettings(savedSettings.value);
     useAlert(t('STRIPE_INTEGRATION.CAPTAIN.API.ERROR'));
     return false;
@@ -117,7 +142,13 @@ const toggleTool = (toolId, isEnabled) => {
     ? disabledTools.value.filter(id => id !== toolId)
     : [...new Set([...disabledTools.value, toolId])];
   disabledTools.value = nextDisabled;
-  save({ disabled_tools: nextDisabled });
+  save({ tool: { id: toolId, enabled: isEnabled } });
+};
+
+const openEditLimits = () => {
+  limitsDialogAction.value = 'edit';
+  limitsDialogRevision.value = policyRevision.value;
+  limitsDialogRef.value.open(refundLimits.value);
 };
 
 const toggleRefunds = () => {
@@ -127,11 +158,20 @@ const toggleRefunds = () => {
   }
 
   isRefundsOn.value = false;
+  limitsDialogAction.value = 'enable';
+  limitsDialogRevision.value = policyRevision.value;
   limitsDialogRef.value.open(lastLimits.value, true);
 };
 
 const saveLimits = async limits => {
-  const isSaved = await save({ refund_limits: limits });
+  const payload = {
+    refund_limits: limits,
+    refund_limits_action: limitsDialogAction.value,
+  };
+  if (limitsDialogAction.value === 'edit' && limitsDialogRevision.value) {
+    payload.expected_revision = limitsDialogRevision.value;
+  }
+  const isSaved = await save(payload);
   if (isSaved) limitsDialogRef.value.close();
 };
 
@@ -265,7 +305,7 @@ onMounted(async () => {
                   slate
                   icon="i-lucide-pencil"
                   :label="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.EDIT_LIMITS')"
-                  @click="limitsDialogRef.open(refundLimits)"
+                  @click="openEditLimits"
                 />
               </div>
               <p class="mb-0 text-label-small text-n-slate-11">
