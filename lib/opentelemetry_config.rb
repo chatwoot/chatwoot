@@ -3,6 +3,8 @@ require 'opentelemetry/exporter/otlp'
 require 'base64'
 
 module OpentelemetryConfig
+  SHUTDOWN_FLUSH_TIMEOUT_SECONDS = 5
+
   class << self
     def tracer
       initialize! unless initialized?
@@ -82,13 +84,29 @@ module OpentelemetryConfig
       config
     end
 
+    # Langfuse reads the release from resource attributes when a span does not set it,
+    # so every trace links to the deployed commit without each caller adding it.
+    def resource_attributes
+      return {} if GIT_HASH.blank? || GIT_HASH == 'unknown'
+
+      { 'langfuse.release' => GIT_HASH }
+    end
+
     def configure_opentelemetry
       OpenTelemetry::SDK.configure do |c|
         c.service_name = 'chatwoot'
+        c.resource = OpenTelemetry::SDK::Resources::Resource.create(resource_attributes)
         exporter = OpenTelemetry::Exporter::OTLP::Exporter.new(**exporter_config)
         c.add_span_processor(OpenTelemetry::SDK::Trace::Export::BatchSpanProcessor.new(exporter))
         Rails.logger.info 'OpenTelemetry initialized and configured to export to Langfuse'
       end
+      register_shutdown_flush
+    end
+
+    # The batch processor holds finished spans in memory and the SDK registers no exit hook,
+    # so without this a Sidekiq or Puma process that stops loses the spans it has not exported yet.
+    def register_shutdown_flush
+      at_exit { OpenTelemetry.tracer_provider.shutdown(timeout: SHUTDOWN_FLUSH_TIMEOUT_SECONDS) }
     end
   end
 end
