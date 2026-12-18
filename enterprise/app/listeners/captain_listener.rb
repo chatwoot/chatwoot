@@ -4,6 +4,7 @@ class CaptainListener < BaseListener
   def message_updated(event)
     message = event.data[:message]
     return answer_refund_prompt(message) if Captain::Stripe::RefundPrompt.prompt?(message)
+    return check_verification_code(message) if Captain::EmailVerification::Prompt.prompt?(message)
     return unless message.input_csat?
 
     response = CsatSurveyResponse.find_by(message: message)
@@ -30,6 +31,10 @@ class CaptainListener < BaseListener
     return if message.submitted_values.blank? || message.additional_attributes[Captain::Stripe::RefundPrompt::ANSWERED]
 
     Captain::Stripe::RefundPromptJob.perform_later(message)
+  end
+
+  def check_verification_code(message)
+    Captain::EmailVerification::PromptJob.perform_later(message) if message.submitted_values.present?
   end
 
   def tracker(conversation)

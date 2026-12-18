@@ -119,5 +119,20 @@ describe CaptainListener do
         csat_received_at: response.created_at
       )
     end
+
+    it 'checks a code the customer entered in the code box' do
+      box = Captain::EmailVerification::Prompt.show(conversation: conversation, assistant: assistant, email: 'maya@example.com')
+      box.update!(submitted_values: [{ name: 'code', value: '482913' }])
+
+      expect { listener.message_updated(Events::Base.new(:message_updated, Time.current, message: box)) }
+        .to have_enqueued_job(Captain::EmailVerification::PromptJob).with(box)
+    end
+
+    it 'waits for a code before checking the code box' do
+      box = Captain::EmailVerification::Prompt.show(conversation: conversation, assistant: assistant, email: 'maya@example.com')
+
+      expect { listener.message_updated(Events::Base.new(:message_updated, Time.current, message: box)) }
+        .not_to have_enqueued_job(Captain::EmailVerification::PromptJob)
+    end
   end
 end
