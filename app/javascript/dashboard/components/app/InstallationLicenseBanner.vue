@@ -29,13 +29,42 @@ const banner = computed(() => {
   }
   return null;
 });
+
+// Separate from expiry: warns as soon as any metric (accounts/agents/inboxes/messages) is close
+// to or at its license limit, regardless of how much time is left on the license itself. Shows
+// only the single worst metric at a time so agents never see a stack of these.
+const quotaBanner = computed(() => {
+  const quotas = globalConfig.value?.installationLicense?.quotas;
+  if (!quotas?.length) return null;
+
+  const worst = quotas.find(quota => quota.at_limit) || quotas[0];
+  const metric = t(`LICENSE.QUOTA_METRIC.${worst.metric}`);
+  return {
+    scheme: worst.at_limit ? 'alert' : 'warning',
+    message: t(
+      worst.at_limit ? 'LICENSE.QUOTA_AT_LIMIT' : 'LICENSE.QUOTA_NEAR_LIMIT',
+      {
+        metric,
+        used: worst.used,
+        limit: worst.limit,
+      }
+    ),
+  };
+});
 </script>
 
 <!-- eslint-disable-next-line vue/no-root-v-if -->
 <template>
-  <Banner
-    v-if="banner"
-    :color-scheme="banner.scheme"
-    :banner-message="banner.message"
-  />
+  <div v-if="banner || quotaBanner">
+    <Banner
+      v-if="banner"
+      :color-scheme="banner.scheme"
+      :banner-message="banner.message"
+    />
+    <Banner
+      v-if="quotaBanner"
+      :color-scheme="quotaBanner.scheme"
+      :banner-message="quotaBanner.message"
+    />
+  </div>
 </template>

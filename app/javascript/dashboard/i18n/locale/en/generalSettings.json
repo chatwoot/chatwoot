@@ -243,6 +243,14 @@
     "RESTRICTED": "Your license has expired. The account is read-only: sending messages and calls are disabled until renewal.",
     "SUSPENDED": "This account is suspended. Please contact support.",
     "INSTALLATION_EXPIRING": "The system license expires in {days} days. Please contact your administrator to renew it.",
-    "INSTALLATION_GRACE": "The system license has expired. The system will stop on {date}. Contact your administrator now to renew it."
+    "INSTALLATION_GRACE": "The system license has expired. The system will stop on {date}. Contact your administrator now to renew it.",
+    "QUOTA_AT_LIMIT": "This installation has reached its {metric} limit ({used}/{limit}). Contact your administrator to increase it.",
+    "QUOTA_NEAR_LIMIT": "This installation is close to its {metric} limit ({used}/{limit}).",
+    "QUOTA_METRIC": {
+      "accounts": "account",
+      "agents": "agent",
+      "inboxes": "inbox",
+      "messages": "message"
+    }
   }
 }

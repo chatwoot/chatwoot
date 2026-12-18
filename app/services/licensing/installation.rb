@@ -18,7 +18,13 @@ module Licensing::Installation # rubocop:disable Metrics/ModuleLength
     'zalo_personal' => 'channel_zalo_personal', 'phone' => 'channel_phone', 'voice' => 'channel_voice'
   }.freeze
 
-  class << self
+  # Metrics surfaced in the dashboard banner once usage gets close to (or hits) their license
+  # limit. Separate from `check!`, which already blocks the action itself — this only warns ahead
+  # of that, from account/agent/inbox creation and message sending, which never call `banner`.
+  QUOTA_METRICS = %w[accounts agents inboxes messages].freeze
+  QUOTA_WARN_RATIO = 0.9
+
+  class << self # rubocop:disable Metrics/ClassLength
     # Every *.pem under config/licensing is a trusted vendor public key (more than one allows key
     # rotation: ship the new key next to the old one, then retire the old one in a later release).
     def public_key_pems
@@ -65,9 +71,20 @@ module Licensing::Installation # rubocop:disable Metrics/ModuleLength
       return nil unless enabled?
 
       current = status
-      return nil unless %w[expiring grace].include?(current.state)
+      expiry = expiry_banner(current)
+      quotas = quota_alerts(current)
+      return nil if expiry.nil? && quotas.empty?
 
-      { state: current.state, days_left: current.days_left, grace_ends_at: current.grace_ends_at&.to_date&.iso8601 }
+      (expiry || {}).merge(quotas: quotas)
+    end
+
+    # Metrics at or near their license limit (QUOTA_WARN_RATIO), independent of expiry state.
+    # Unlimited metrics (nil limit) and a limit of 0 (fully disabled, not a "near limit" case —
+    # `check!` already blocks every attempt) are never included.
+    def quota_alerts(current = status)
+      return [] unless enabled? && current.operational?
+
+      QUOTA_METRICS.filter_map { |metric| quota_alert(metric, current) }
     end
 
     def operational?
@@ -148,6 +165,22 @@ module Licensing::Installation # rubocop:disable Metrics/ModuleLength
     end
 
     private
+
+    def expiry_banner(current)
+      return nil unless %w[expiring grace].include?(current.state)
+
+      { state: current.state, days_left: current.days_left, grace_ends_at: current.grace_ends_at&.to_date&.iso8601 }
+    end
+
+    def quota_alert(metric, current)
+      limit = current.limit(metric)
+      return nil if limit.nil? || limit <= 0
+
+      used = usage[metric.to_sym].to_i
+      return nil if used.to_f / limit < QUOTA_WARN_RATIO
+
+      { metric: metric, used: used, limit: limit, at_limit: used >= limit }
+    end
 
     def build_status # rubocop:disable Metrics/AbcSize
       now = Time.current

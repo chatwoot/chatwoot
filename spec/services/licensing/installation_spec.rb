@@ -156,5 +156,34 @@ RSpec.describe Licensing::Installation, :installation_license do
                                             'expires_at' => 2.days.ago.iso8601))
       expect(described_class.banner).to include(state: 'grace', grace_ends_at: 5.days.from_now.to_date.iso8601)
     end
+
+    # Default license limits (spec/support/installation_license_helper.rb): accounts 2, agents 5,
+    # inboxes 3, messages 10.
+    it 'warns once a metric is close to its limit, and flags it separately once at the limit' do
+      described_class.install!(sign_license)
+      allow(AccountUser).to receive(:count).and_return(4) # 4/5 = 80%, below the 90% threshold
+      described_class.consume!(:messages, 9) # 9/10 = 90%, right at the threshold
+
+      expect(described_class.banner[:quotas]).to contain_exactly(
+        { metric: 'messages', used: 9, limit: 10, at_limit: false }
+      )
+
+      allow(AccountUser).to receive(:count).and_return(5) # 5/5 = 100%
+      expect(described_class.banner[:quotas]).to include(
+        { metric: 'agents', used: 5, limit: 5, at_limit: true },
+        { metric: 'messages', used: 9, limit: 10, at_limit: false }
+      )
+    end
+
+    it 'never warns about an unlimited metric, and is silent while the license itself is blocking' do
+      described_class.install!(sign_license('limits' => { 'messages' => 10 })) # agents/inboxes/accounts left unlimited
+      allow(AccountUser).to receive(:count).and_return(10_000)
+      expect(described_class.quota_alerts).to eq([])
+
+      described_class.consume!(:messages, 10)
+      expect(described_class.quota_alerts).to contain_exactly(metric: 'messages', used: 10, limit: 10, at_limit: true)
+
+      travel_to(100.days.from_now) { expect(described_class.quota_alerts).to eq([]) } # expired: check! already blocks everything
+    end
   end
 end
