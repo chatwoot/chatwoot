@@ -327,4 +327,60 @@ describe('Stripe integration settings', () => {
 
     expect(mounts).toBe(2);
   });
+
+  it('hides Captain controls and sidebar status in cleanup_only mode on cold load and focus transition', async () => {
+    mocks.captainEnabled = true;
+    mocks.captainStripeEnabled = true;
+    let mounts = 0;
+    const stubbedGlobal = {
+      ...global,
+      stubs: {
+        ...global.stubs,
+        StripeCaptainSettings: {
+          mounted() {
+            mounts += 1;
+          },
+          template: '<div class="captain-settings-stub" />',
+        },
+      },
+    };
+
+    IntegrationsAPI.get.mockResolvedValueOnce({
+      data: { payload: [{ id: 'stripe', enabled: false, cleanup_only: true }] },
+    });
+    wrapper = mount(Stripe, { global: stubbedGlobal });
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('STRIPE_INTEGRATION.UNAVAILABLE');
+    expect(wrapper.text()).not.toContain(
+      'STRIPE_INTEGRATION.SIDEBAR.BILLING_CARD.VISIBLE'
+    );
+    expect(wrapper.find('.captain-settings-stub').exists()).toBe(false);
+    expect(wrapper.get('button').text()).toContain(
+      'STRIPE_INTEGRATION.DISCONNECT'
+    );
+    expect(mounts).toBe(0);
+    wrapper.unmount();
+
+    IntegrationsAPI.get.mockResolvedValueOnce({
+      data: { payload: [{ id: 'stripe', enabled: true }] },
+    });
+    wrapper = mount(Stripe, { global: stubbedGlobal });
+    await flushPromises();
+    expect(wrapper.find('.captain-settings-stub').exists()).toBe(true);
+    expect(mounts).toBe(1);
+
+    IntegrationsAPI.get.mockResolvedValueOnce({
+      data: { payload: [{ id: 'stripe', enabled: false, cleanup_only: true }] },
+    });
+    window.dispatchEvent(new Event('focus'));
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('STRIPE_INTEGRATION.UNAVAILABLE');
+    expect(wrapper.text()).not.toContain(
+      'STRIPE_INTEGRATION.SIDEBAR.BILLING_CARD.VISIBLE'
+    );
+    expect(wrapper.find('.captain-settings-stub').exists()).toBe(false);
+    expect(mounts).toBe(1);
+  });
 });
