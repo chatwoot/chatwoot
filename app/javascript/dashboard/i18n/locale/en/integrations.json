@@ -5,6 +5,7 @@
     "DESCRIPTION": "View customer details, subscriptions, and invoices alongside your conversations.",
     "CONNECT": "Connect",
     "DISCONNECT": "Disconnect from Chatwoot",
+    "DISCONNECT_TITLE": "Disconnect Stripe",
     "DISCONNECT_NOTE": "Disconnecting removes the saved credentials from Chatwoot. Uninstall the app in Stripe to revoke its access there.",
     "CONNECTED": "Connected",
     "RECONNECT": "Reconnect Stripe",
@@ -16,6 +17,13 @@
     "LIVE": "Live",
     "CONNECTED_ON": "Connected on",
     "OPEN_STRIPE": "Open Stripe dashboard",
+    "SIDEBAR": {
+      "BILLING_CARD": {
+        "TITLE": "Billing card for agents",
+        "NOTE": "Agents see a customer's subscriptions and invoices next to the conversation.",
+        "VISIBLE": "Visible"
+      }
+    },
     "ERROR": "Unable to load Stripe. Please try again or reconnect the integration.",
     "EMPTY": "No Stripe customer matches this contact's email.",
     "NO_EMAIL": "Add an email to this contact to look up Stripe customers.",
@@ -47,7 +55,84 @@
     "PRICE_NOTE": "Prices are per unit, before discounts and taxes. They are not an estimate of the next invoice.",
     "INVOICES": "Recent invoices",
     "NO_SUBSCRIPTIONS": "No subscriptions found.",
-    "NO_INVOICES": "No invoices found."
+    "NO_INVOICES": "No invoices found.",
+    "CAPTAIN": {
+      "TITLE": "Captain",
+      "NOTE": "These settings apply to all Captain assistants on this account. Customers must verify their email before Captain accesses Stripe.",
+      "BILLING": {
+        "TITLE": "Billing questions",
+        "NOTE": "Answer questions using read-only access to Stripe.",
+        "ADVANCED": "Permissions",
+        "ACCESS": "{enabled} of {total} permissions enabled"
+      },
+      "TOOLS": {
+        "FIND_CUSTOMER": {
+          "TITLE": "Customer details",
+          "NOTE": "Look up the customer's billing profile by their verified email."
+        },
+        "PAYMENT_LIST": {
+          "TITLE": "Payments",
+          "NOTE": "Read recent payments, amounts, dates and refund status."
+        },
+        "INVOICE_LIST": {
+          "TITLE": "Invoices",
+          "NOTE": "Read recent invoices, totals, amounts due and invoice links."
+        },
+        "SUBSCRIPTION_LIST": {
+          "TITLE": "Subscriptions",
+          "NOTE": "Read subscriptions, plans, prices and renewal dates."
+        }
+      },
+      "REFUNDS": {
+        "TITLE": "Issue refunds",
+        "NOTE": "Captain can issue full refunds within your limits. For other requests, Captain offers to connect the customer with an agent.",
+        "LOCKED": "Turn on billing questions first.",
+        "MAX_AMOUNT": {
+          "TITLE": "Maximum refund per payment",
+          "CURRENCY": "Currency",
+          "AMOUNT": "Maximum amount",
+          "ADD": "Add currency",
+          "REMOVE": "Remove currency"
+        },
+        "PAYMENT_AGE": {
+          "TITLE": "Refund window",
+          "AFTER": "day after the payment | days after the payment"
+        },
+        "COUNT": {
+          "TITLE": "Refunds per customer",
+          "PERIOD": "Refund period (days)",
+          "WITHIN": "refund in | refunds in",
+          "DAYS": "day | days",
+          "HEADING": "Limit per customer"
+        },
+        "INVALID_AMOUNT": "Enter a positive amount in {currency} with no more than {digits} decimal places, up to {maximum}.",
+        "INVALID_DAYS": "Enter a whole number from 1 to 365 for each time limit.",
+        "INVALID_COUNT": "Enter a whole number from 1 to 100 for refunds per customer.",
+        "EDIT_LIMITS": "Edit limits",
+        "SUMMARY": {
+          "PER_CUSTOMER": "Per customer",
+          "MORE_CURRENCIES": "{amounts} and {count} more currency | {amounts} and {count} more currencies",
+          "PAYMENT_AGE": "{count} day after the payment | {count} days after the payment",
+          "COUNT": "{refunds} in any {period}",
+          "DAYS": "{count} day | {count} days",
+          "REFUNDS": "{count} refund | {count} refunds",
+          "PREVIEW": "Captain can refund up to {amounts} per payment within {age} of purchase. Each customer can receive up to {limit}."
+        },
+        "DIALOG": {
+          "TITLE": "Refund limits",
+          "NOTE": "Captain refunds only listed currencies. Refunds your team issues in Stripe also count toward the limit.",
+          "SAVE": "Save limits",
+          "ENABLE": "Enable refunds"
+        },
+        "DISABLE_NOTE": "Turning off billing or refunds clears the saved limits."
+      },
+      "API": {
+        "SUCCESS": "Captain settings for Stripe saved",
+        "ERROR": "Could not save the Captain settings for Stripe. Check the limits and try again.",
+        "CONFLICT": "Captain settings for Stripe were updated elsewhere. Review the latest settings and try again.",
+        "LOAD_ERROR": "Could not load the Captain settings for Stripe."
+      }
+    }
   },
   "INTEGRATION_SETTINGS": {
     "SHOPIFY": {
