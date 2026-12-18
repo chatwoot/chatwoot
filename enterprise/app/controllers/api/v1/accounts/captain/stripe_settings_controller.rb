@@ -1,9 +1,10 @@
 # What Captain may do with the account's Stripe connection: whether it can use Stripe at all, and the refund limits.
 # The values are saved on the Stripe integration hook, and the hook validates them.
 class Api::V1::Accounts::Captain::StripeSettingsController < Api::V1::Accounts::BaseController
-  CONTROL_KEYS = %w[tool refund_limits_action expected_revision].freeze
+  CONTROL_KEYS = %w[tool refund_limits_action expected_revision expected_hook_id expected_stripe_account_id expected_mode].freeze
   REQUEST_KEYS = (Captain::Stripe::Settings::KEYS + CONTROL_KEYS).freeze
   REFUND_LIMIT_ACTIONS = %w[edit enable].freeze
+  CONNECTION_MODES = %w[live sandbox].freeze
 
   before_action :check_admin_authorization?
   before_action :ensure_captain_stripe_available
@@ -52,11 +53,32 @@ class Api::V1::Accounts::Captain::StripeSettingsController < Api::V1::Accounts::
   end
 
   def validate_control_fields(updates)
+    validate_expected_connection(updates) ||
+      validate_refund_and_tool_controls(updates)
+  end
+
+  def validate_expected_connection(updates)
     return 'expected_revision must be a string' if updates.key?('expected_revision') && !updates['expected_revision'].is_a?(String)
+    return 'expected_hook_id must be an integer' if updates.key?('expected_hook_id') && !updates['expected_hook_id'].is_a?(Integer)
+    return 'expected_stripe_account_id must be a string' if invalid_stripe_account_id?(updates)
+    return 'expected_mode must be live or sandbox' if invalid_mode?(updates)
+
+    nil
+  end
+
+  def validate_refund_and_tool_controls(updates)
     return 'refund_limits_action must be edit or enable' if invalid_refund_action?(updates)
     return 'tool cannot be combined with disabled_tools' if updates.key?('tool') && updates.key?('disabled_tools')
 
     validate_tool_delta(updates['tool']) if updates.key?('tool')
+  end
+
+  def invalid_stripe_account_id?(updates)
+    updates.key?('expected_stripe_account_id') && !updates['expected_stripe_account_id'].is_a?(String)
+  end
+
+  def invalid_mode?(updates)
+    updates.key?('expected_mode') && CONNECTION_MODES.exclude?(updates['expected_mode'])
   end
 
   def invalid_refund_action?(updates)
@@ -72,6 +94,8 @@ class Api::V1::Accounts::Captain::StripeSettingsController < Api::V1::Accounts::
   end
 
   def conflict_message(updates, current)
+    return connection_conflict_message if connection_mismatch?(updates, current)
+
     if updates.key?('expected_revision') && updates['expected_revision'] != current.policy_revision
       return 'Captain Stripe settings changed in another session. Review the latest settings and try again.'
     end
@@ -81,6 +105,16 @@ class Api::V1::Accounts::Captain::StripeSettingsController < Api::V1::Accounts::
     end
 
     nil
+  end
+
+  def connection_mismatch?(updates, current)
+    (updates.key?('expected_hook_id') && updates['expected_hook_id'] != current.hook.id) ||
+      (updates.key?('expected_stripe_account_id') && updates['expected_stripe_account_id'] != current.hook.reference_id) ||
+      (updates.key?('expected_mode') && updates['expected_mode'] != current.mode)
+  end
+
+  def connection_conflict_message
+    'Stripe connection changed in another session. Review the connected Stripe account and try again.'
   end
 
   def merged_settings(updates, current)
