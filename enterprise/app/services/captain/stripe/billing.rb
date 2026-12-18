@@ -36,9 +36,15 @@ class Captain::Stripe::Billing
   end
 
   def subscriptions
-    records = each_customer { |customer_id| ::Stripe::Subscription.list({ customer: customer_id, status: 'all', limit: RECENT_LIMIT }, options).data }
+    records = []
+    has_more = false
+    @session.customer_ids.each do |customer_id|
+      customer_records, customer_has_more = customer_subscriptions(customer_id)
+      records.concat(customer_records)
+      has_more ||= customer_has_more
+    end
     products = product_names_for(records)
-    records.map { |subscription| subscription_details(subscription, products) }
+    { subscriptions: records.map { |subscription| subscription_details(subscription, products) }, has_more: has_more }
   end
 
   # The payment, only when Stripe says it belongs to one of the verified customers. An ID the model invented, or one
@@ -87,6 +93,14 @@ class Captain::Stripe::Billing
     @session.customer_ids.flat_map(&)
   end
 
+  def customer_subscriptions(customer_id)
+    current_page = ::Stripe::Subscription.list({ customer: customer_id, limit: RECENT_LIMIT }, options)
+    all_page = ::Stripe::Subscription.list({ customer: customer_id, status: 'all', limit: RECENT_LIMIT }, options)
+    combined = (current_page.data + all_page.data).uniq(&:id)
+    has_more = current_page.try(:has_more) == true || all_page.try(:has_more) == true || combined.size > RECENT_LIMIT
+    [combined.first(RECENT_LIMIT), has_more]
+  end
+
   def product_names_for(subscriptions)
     product_ids = subscriptions.flat_map { |subscription| subscription.items&.data || [] }.map { |item| item.price&.product }
     Integrations::Stripe::CustomerSummary.fetch_product_names(product_ids, options)
@@ -114,7 +128,7 @@ class Captain::Stripe::Billing
       amount_due: money(invoice.amount_due, invoice.currency),
       amount_paid: money(invoice.try(:amount_paid), invoice.currency),
       amount_remaining: money(invoice.try(:amount_remaining), invoice.currency),
-      created_on: date(invoice.created), due_on: date(invoice.due_date), invoice_url: invoice.hosted_invoice_url
+      created_on: date(invoice.created), due_on: date(invoice.due_date)
     }.compact
   end
 
@@ -122,7 +136,8 @@ class Captain::Stripe::Billing
     {
       status: subscription.status, cancel_at_period_end: subscription.cancel_at_period_end,
       cancels_on: date(subscription.cancel_at), canceled_on: date(subscription.canceled_at), trial_ends_on: date(subscription.trial_end),
-      items: subscription.items.data.map { |item| subscription_item(item, subscription, products) }
+      items: subscription.items.data.map { |item| subscription_item(item, subscription, products) },
+      items_truncated: (true if subscription.items.try(:has_more) == true)
     }.compact
   end
 

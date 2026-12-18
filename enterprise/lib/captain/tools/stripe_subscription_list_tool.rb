@@ -9,6 +9,11 @@ class Captain::Tools::StripeSubscriptionListTool < Captain::Tools::StripeBaseToo
   private
 
   def stripe_result(session)
-    { subscriptions: session.billing.subscriptions }.to_json
+    result = session.billing.subscriptions
+    payload = { subscriptions: result[:subscriptions], has_more: result[:has_more] }
+    if result[:has_more] || result[:subscriptions].any? { |subscription| subscription[:items_truncated] }
+      payload[:note] = 'Only a subset of subscriptions or subscription items is shown. Do not claim no other subscriptions or items exist.'
+    end
+    payload.to_json
   end
 end

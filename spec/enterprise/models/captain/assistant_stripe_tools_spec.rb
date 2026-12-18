@@ -108,4 +108,81 @@ RSpec.describe Captain::Assistant do
     expect(result).to eq(Captain::Tools::StripeBaseTool::TOOL_DISABLED)
     expect(Stripe::Customer).not_to have_received(:list)
   end
+
+  it 'keeps private hosted invoice URLs out of invoice tool results, INFO logs, and captured agent sessions' do
+    inbox = create(:inbox, account: account)
+    conversation = create(:conversation, account: account, inbox: inbox)
+    result_message = create(:message, account: account, inbox: inbox, conversation: conversation, message_type: :outgoing, content: 'You owe $60.')
+    tool_context = Struct.new(:state).new({ conversation: { id: conversation.id } })
+    marker_url = 'https://invoice.stripe.com/i/private-marker-url-999'
+
+    create(:integrations_hook, app_id: 'stripe', account: account, reference_id: 'acct_sandbox',
+                               access_token: { access_token: 'token', refresh_token: 'refresh', expires_at: 1.hour.from_now.to_i }.to_json,
+                               settings: { 'captain' => { 'enabled' => true } })
+    allow(Captain::ParamSources).to receive(:verified_email).with(conversation).and_return('jane@example.com')
+    allow(Stripe::Customer).to receive_messages(
+      list: Stripe::ListObject.construct_from(data: [Stripe::Customer.construct_from(id: 'cus_jane', email: 'jane@example.com')]),
+      search: Stripe::ListObject.construct_from(data: [])
+    )
+    allow(Stripe::Invoice).to receive(:list).and_return(
+      Stripe::ListObject.construct_from(
+        data: [Stripe::Invoice.construct_from(id: 'in_1', number: 'INV-9', status: 'open', total: 6000, amount_due: 6000,
+                                              amount_paid: 0, amount_remaining: 6000, currency: 'usd', created: 1_790_000_000,
+                                              hosted_invoice_url: marker_url)]
+      )
+    )
+
+    tool_output = Captain::Tools::StripeInvoiceListTool.new(assistant).perform(tool_context)
+    expect(tool_output).not_to include(marker_url)
+
+    run_result = instance_double(
+      Agents::RunResult,
+      success?: true,
+      output: { 'response' => 'You owe $60.', 'response_parts' => [{ 'text' => 'You owe $60.', 'citation_indexes' => [] }] },
+      context: {
+        current_agent: 'Billing',
+        captain_v2_handoff_tool_called: false,
+        conversation_history: [
+          { role: 'user', content: 'How much do I owe?' },
+          { role: 'tool', content: tool_output },
+          { role: 'assistant', content: 'You owe $60.' }
+        ]
+      }
+    )
+
+    logged_messages = []
+    allow(Rails.logger).to receive(:info) { |msg| logged_messages << msg.to_s }
+
+    runner = Object.new.extend(Captain::Assistant::AgentRunResponse)
+    runner.instance_variable_set(:@assistant, assistant)
+    runner.send(:process_agent_result, run_result)
+    expect(logged_messages.join("\n")).not_to include(marker_url)
+    expect(logged_messages.join("\n")).not_to include('INV-9')
+
+    Captain::Assistant::SessionCaptureService.new(
+      assistant: assistant, conversation: conversation, run_result: run_result, result_message: result_message, credits_consumed: 1
+    ).capture
+    expect(Captain::AgentSession.last.run_context.to_json).not_to include(marker_url)
+  end
+
+  it 'includes truncation metadata and guidance in StripeSubscriptionListTool when more subscriptions exist' do
+    inbox = create(:inbox, account: account)
+    conversation = create(:conversation, account: account, inbox: inbox)
+    tool_context = Struct.new(:state).new({ conversation: { id: conversation.id } })
+    create(:integrations_hook, app_id: 'stripe', account: account, reference_id: 'acct_sandbox',
+                               access_token: { access_token: 'token', refresh_token: 'refresh', expires_at: 1.hour.from_now.to_i }.to_json,
+                               settings: { 'captain' => { 'enabled' => true } })
+    allow(Captain::ParamSources).to receive(:verified_email).with(conversation).and_return('jane@example.com')
+    allow(Stripe::Customer).to receive_messages(
+      list: Stripe::ListObject.construct_from(data: [Stripe::Customer.construct_from(id: 'cus_jane', email: 'jane@example.com')]),
+      search: Stripe::ListObject.construct_from(data: [])
+    )
+    allow(Stripe::Subscription).to receive(:list).and_return(
+      Stripe::ListObject.construct_from(data: [], has_more: true)
+    )
+
+    payload = JSON.parse(Captain::Tools::StripeSubscriptionListTool.new(assistant).perform(tool_context))
+    expect(payload['has_more']).to be(true)
+    expect(payload['note']).to be_present
+  end
 end

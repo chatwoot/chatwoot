@@ -144,7 +144,7 @@ onMounted(async () => {
             :disabled="busy"
             @click="connect"
           />
-          <template v-if="captainStripeEnabled">
+          <template v-if="available && captainStripeEnabled">
             <div
               class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 rounded-xl outline outline-1 outline-n-container bg-n-solid-2"
             >
