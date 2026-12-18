@@ -293,7 +293,7 @@ defineExpose({ open, close });
       <p
         v-else-if="validationMessage"
         role="alert"
-        class="mb-0 text-label-small text-n-amber-11"
+        class="mb-0 text-body-main text-n-amber-11"
       >
         {{ validationMessage }}
       </p>

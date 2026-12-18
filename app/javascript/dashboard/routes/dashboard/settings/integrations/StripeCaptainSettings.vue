@@ -236,7 +236,7 @@ onMounted(async () => {
                   class="size-4 text-n-slate-11 group-open:rotate-180"
                 />
                 {{ t('STRIPE_INTEGRATION.CAPTAIN.BILLING.ADVANCED') }}
-                <span class="ms-auto text-label-small text-n-slate-11">
+                <span class="ms-auto text-body-main text-n-slate-11">
                   {{
                     t('STRIPE_INTEGRATION.CAPTAIN.BILLING.ACCESS', {
                       enabled: enabledCount,
@@ -307,7 +307,7 @@ onMounted(async () => {
                     :key="limit.label"
                     class="flex flex-col gap-0.5 min-w-0"
                   >
-                    <dt class="text-label-small text-n-slate-11">
+                    <dt class="text-body-main text-n-slate-11">
                       {{ limit.label }}
                     </dt>
                     <dd class="m-0 text-heading-3 text-n-slate-12">
@@ -324,7 +324,7 @@ onMounted(async () => {
                   @click="openEditLimits"
                 />
               </div>
-              <p class="mb-0 text-label-small text-n-slate-11">
+              <p class="mb-0 text-body-main text-n-slate-11">
                 {{ t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.DISABLE_NOTE') }}
               </p>
             </div>
