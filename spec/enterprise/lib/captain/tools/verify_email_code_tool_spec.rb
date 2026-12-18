@@ -20,6 +20,15 @@ RSpec.describe Captain::Tools::VerifyEmailCodeTool, type: :model do
     expect(tool_context.state[:verified_email]).to eq('jane@example.com')
   end
 
+  it 'closes the code box when the customer typed the code as a message' do
+    allow(verification).to receive(:verify).with('482913').and_return(:verified)
+    box = Captain::EmailVerification::Prompt.show(conversation: conversation, assistant: assistant, email: 'jane@example.com')
+
+    tool.perform(tool_context, code: '482913')
+
+    expect(box.reload).to have_attributes(content_type: 'text', content: 'Email verified: jane@example.com')
+  end
+
   it 'reports a wrong code with the attempts left' do
     allow(verification).to receive(:verify).and_return(:invalid_code)
 
