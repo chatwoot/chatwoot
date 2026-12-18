@@ -9,7 +9,7 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
   include Api::V1::Accounts::Concerns::InboxSecretManagement
   include Api::V1::Accounts::Concerns::BandwidthConfiguration
   before_action :prepare_bandwidth_configuration, only: [:create, :update]
-  before_action :check_email_channel_connection, only: [:update]
+  before_action :check_email_channel_connection, only: [:create, :update]
 
   def index
     @inboxes = inbox_scope
@@ -37,12 +37,7 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
     ActiveRecord::Base.transaction do
       channel = create_channel
       @inbox = Current.account.inboxes.build(
-        {
-          name: inbox_name(channel),
-          channel: channel
-        }.merge(
-          permitted_params.except(:channel)
-        )
+        { name: inbox_name(channel), channel: channel }.merge(permitted_params.except(:channel))
       )
       @inbox.save!
     end
@@ -101,7 +96,8 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
   def create_channel
     return unless allowed_channel_types.include?(permitted_params[:channel][:type])
 
-    account_channels_method.create!(permitted_params(channel_type_from_params::EDITABLE_ATTRS)[:channel].except(:type))
+    attributes = permitted_params(channel_type_from_params::EDITABLE_ATTRS)[:channel].except(:type)
+    account_channels_method.create!(attributes) { |channel| defer_imap_fetch_for_setup(channel) }
   end
 
   def allowed_channel_types
@@ -124,11 +120,16 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
     permitted_params(get_channel_attributes(@inbox.channel_type))[:channel].present?
   end
 
-  # Runs before the update, so a failed check stores nothing and no transaction stays open during the remote calls
+  # Check credentials before opening the transaction so failed connections never change the inbox.
   def check_email_channel_connection
-    return unless @inbox.email? && channel_update_required?
+    if action_name == 'create'
+      return unless params.dig(:channel, :type) == 'email'
 
-    validate_email_channel(get_channel_attributes(@inbox.channel_type))
+      attributes = permitted_params(Channel::Email::EDITABLE_ATTRS)[:channel].except(:type)
+      validate_email_channel(Channel::Email.new(attributes).attributes.with_indifferent_access)
+    elsif @inbox.email? && channel_update_required?
+      validate_email_channel(permitted_params(get_channel_attributes(@inbox.channel_type))[:channel])
+    end
   rescue StandardError => e
     render json: { message: e }, status: :unprocessable_entity
   end

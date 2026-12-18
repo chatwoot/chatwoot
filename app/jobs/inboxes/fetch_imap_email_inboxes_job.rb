@@ -16,8 +16,7 @@ class Inboxes::FetchImapEmailInboxesJob < ApplicationJob
 
   def should_fetch_emails?(inbox)
     return false if inbox.account.suspended?
-    return false unless inbox.channel.imap_enabled
-    return false if inbox.channel.reauthorization_required?
+    return false unless inbox.channel.imap_fetchable?
 
     return true unless ChatwootApp.chatwoot_cloud?
     return false if default_plan?(inbox.account)
