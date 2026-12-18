@@ -174,6 +174,26 @@ RSpec.describe '/api/v1/widget/contacts', type: :request do
       end
     end
 
+    context 'when the identifier belongs to a token identified contact' do
+      let(:web_widget) { create(:channel_widget, account: account) }
+
+      it 'keeps the session on its own contact' do
+        victim.assign_verified_attributes({ identifier: 'victim-identifier' }, source: 'jwt')
+        victim.save!
+        contact_inbox.update!(hmac_verified: true)
+
+        patch '/api/v1/widget/contact',
+              params: { website_token: web_widget.website_token, identifier: 'victim-identifier', name: 'Visitor' },
+              headers: { 'X-Auth-Token' => token },
+              as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(contact_inbox.reload.contact_id).to eq(contact.id)
+        expect(contact.reload.identifier).to be_nil
+        expect(victim.reload).to have_attributes(name: 'Victim', identifier: 'victim-identifier')
+      end
+    end
+
     context 'when no identifier is supplied (anonymous prechat update)' do
       it 'allows updating name/email without an identifier_hash' do
         patch '/api/v1/widget/contact',
