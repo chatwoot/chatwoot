@@ -132,7 +132,8 @@ RSpec.describe 'POST /api/v1/widget/contact/identify', type: :request do
             headers: { 'X-Auth-Token' => widget_token },
             as: :json
 
-      expect(response).to have_http_status(:success)
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.parsed_body['error_code']).to eq(ContactIdentity::ErrorCodes::IDENTITY_TOKEN_REQUIRED)
       expect(contact_inbox.reload.contact_id).to eq(contact.id)
       expect(contact.reload.identifier).to eq('user-1')
       expect(other_contact.reload.identifier).to eq('user-9')
