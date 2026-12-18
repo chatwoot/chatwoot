@@ -86,7 +86,10 @@ class Captain::Stripe::Billing
   end
 
   def recent_charges
-    each_customer { |customer_id| ::Stripe::Charge.list({ customer: customer_id, limit: RECENT_LIMIT }, options).data }
+    charges = each_customer { |customer_id| ::Stripe::Charge.list({ customer: customer_id, limit: RECENT_LIMIT }, options).data }
+    return charges unless @session.customer_ids.many?
+
+    charges.each_with_index.sort_by { |charge, index| [-charge.created.to_i, index] }.map(&:first)
   end
 
   def each_customer(&)

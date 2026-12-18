@@ -471,5 +471,133 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
         expect(texts.last).to include(Time.at(paid_at.to_i + 1).utc.strftime('at %H:%M:%S UTC'))
       end
     end
+
+    it 'refuses to refund a different payment when yes replies via in_reply_to to an earlier confirmation prompt' do
+      tool.perform(tool_context, payment_id: 'ch_owned')
+      first_prompt = conversation.messages.outgoing.last
+      tool.perform(tool_context, payment_id: 'ch_other')
+
+      create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :incoming,
+                       content: 'yes', content_attributes: { in_reply_to: first_prompt.id })
+
+      expect(tool.perform(tool_context, confirmed: true)).to eq(described_class::NOT_CONFIRMED)
+      expect(Stripe::Refund).not_to have_received(:create)
+    end
+
+    it 'does not refund when the latest confirmation prompt failed to deliver or was deleted' do
+      tool.perform(tool_context, payment_id: 'ch_other')
+      conversation.messages.outgoing.last.update!(status: :failed)
+      customer_replies('yes')
+
+      expect(tool.perform(tool_context, confirmed: true)).to eq(described_class::LIST_SHOWN)
+      expect(Stripe::Refund).not_to have_received(:create)
+
+      tool.perform(tool_context, payment_id: 'ch_owned')
+      conversation.messages.outgoing.last.update!(content_attributes: { deleted: true })
+      customer_replies('yes')
+
+      expect(tool.perform(tool_context, payment_id: 'ch_owned', confirmed: true)).to eq(described_class::CONFIRMATION_SHOWN)
+      expect(Stripe::Refund).not_to have_received(:create)
+    end
+
+    it 'asks for unambiguous confirmation when a bare yes follows two unanswered prompts for different payments' do
+      tool.perform(tool_context, payment_id: 'ch_owned')
+      tool.perform(tool_context, payment_id: 'ch_other')
+      customer_replies('yes')
+
+      expect(tool.perform(tool_context, confirmed: true)).to eq(described_class::CONFIRMATION_SHOWN)
+      expect(Stripe::Refund).not_to have_received(:create)
+    end
+
+    context 'when replying over an email inbox with quoted replies' do
+      let(:inbox) { create(:channel_email, account: account).inbox }
+
+      it 'accepts a quoted plain-text email reply whose extracted customer reply is yes' do
+        tool.perform(tool_context, payment_id: 'ch_owned')
+        raw_mail = Mail.new(
+          from: 'jane@example.com',
+          to: 'support@example.com',
+          subject: 'Re: Refund confirmation',
+          content_type: 'text/plain; charset=UTF-8',
+          body: "Yes\n\nOn Thu, Dec 17, 2026 at 10:00 AM Support wrote:\n> Refund 29.00 USD? Reply yes to confirm."
+        )
+        presented = MailPresenter.new(raw_mail, account)
+        create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :incoming,
+                         content: presented.text_content[:full], content_attributes: { email: presented.serialized_data })
+
+        expect(tool.perform(tool_context, confirmed: true)).to include('Refunded 29.00 USD for payment ch_owned')
+        expect(Stripe::Refund).to have_received(:create).once.with(hash_including(charge: 'ch_owned', amount: 2900), anything)
+      end
+
+      it 'rejects an email reply where only the quoted text says yes and rejects email auto-replies' do
+        tool.perform(tool_context, payment_id: 'ch_owned')
+        raw_mail = Mail.new(
+          from: 'jane@example.com',
+          to: 'support@example.com',
+          subject: 'Re: Refund confirmation',
+          content_type: 'text/plain; charset=UTF-8',
+          body: "\n\nOn Thu, Dec 17, 2026 at 10:00 AM Support wrote:\n> Yes"
+        )
+        presented = MailPresenter.new(raw_mail, account)
+        create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :incoming,
+                         content: presented.text_content[:full], content_attributes: { email: presented.serialized_data })
+
+        expect(tool.perform(tool_context, confirmed: true)).to eq(described_class::NOT_CONFIRMED)
+        expect(Stripe::Refund).not_to have_received(:create)
+
+        tool.perform(tool_context, payment_id: 'ch_owned')
+        create(:message, conversation: conversation, account: account, inbox: inbox, message_type: :incoming,
+                         content: 'Yes', content_attributes: { email: { auto_reply: true } })
+
+        expect(tool.perform(tool_context, confirmed: true)).to eq(described_class::NOT_CONFIRMED)
+        expect(Stripe::Refund).not_to have_received(:create)
+      end
+    end
+
+    context 'when listing many charges on an SMS inbox across multiple Stripe customers' do
+      let(:inbox) { create(:channel_sms, account: account).inbox }
+
+      it 'fits the numbered payment list within the 320-character SMS limit and aligns choices with displayed rows' do
+        charges_one = Array.new(5) do |idx|
+          Stripe::Charge.construct_from(
+            id: "ch_smsa#{idx}", customer: 'cus_jane', status: 'succeeded', paid: true, amount: 2900, amount_refunded: 0,
+            currency: 'usd', refunded: false, disputed: false, created: (idx + 1).hours.ago.to_i, description: 'Monthly subscription'
+          )
+        end
+        charges_two = Array.new(5) do |idx|
+          Stripe::Charge.construct_from(
+            id: "ch_smsb#{idx}", customer: 'cus_jane_2', status: 'succeeded', paid: true, amount: 1900, amount_refunded: 0,
+            currency: 'usd', refunded: false, disputed: false, created: ((idx * 2) + 1).minutes.ago.to_i, description: 'Monthly subscription'
+          )
+        end
+
+        allow(Stripe::Customer).to receive(:list).and_return(
+          Stripe::ListObject.construct_from(
+            data: [
+              Stripe::Customer.construct_from(id: 'cus_jane', email: 'jane@example.com'),
+              Stripe::Customer.construct_from(id: 'cus_jane_2', email: 'jane@example.com')
+            ]
+          )
+        )
+        allow(Stripe::Charge).to receive(:list).with(hash_including(customer: 'cus_jane'), anything)
+                                               .and_return(Stripe::ListObject.construct_from(data: charges_one, has_more: false))
+        allow(Stripe::Charge).to receive(:list).with(hash_including(customer: 'cus_jane_2'), anything)
+                                               .and_return(Stripe::ListObject.construct_from(data: charges_two, has_more: false))
+        allow(Stripe::Charge).to receive(:retrieve).with('ch_smsb0', anything).and_return(charges_two.first)
+
+        expect(tool.perform(tool_context)).to eq(described_class::LIST_SHOWN)
+
+        posted = conversation.messages.outgoing.last
+        expect(posted.outgoing_content.length).to be <= Captain::MessageLengthLimit.for(conversation)
+        displayed_lines = posted.outgoing_content.lines.map(&:strip)
+        none_number = displayed_lines.size - 1
+        expect(displayed_lines.last).to eq("#{none_number}. None of these")
+        expect(displayed_lines[1]).to include('19.00 USD')
+
+        expect(tool.perform(tool_context, choice: 1)).to eq(described_class::CONFIRMATION_SHOWN)
+        expect(texts.last).to include('19.00 USD')
+        expect(tool.perform(tool_context, choice: none_number)).to eq(described_class::NONE_CHOSEN)
+      end
+    end
   end
 end

@@ -21,10 +21,11 @@ class Captain::Stripe::RefundTextPrompt
   def list(charges)
     cancel_confirmation
     labels = Captain::Stripe::PaymentLabels.new(locale).for(charges)
-    post(LIST, list_text(labels))
-    payment_ids = charges.map(&:id)
+    shown_charges, shown_labels = fit_within_limit(charges, labels)
+    post(LIST, list_text(shown_labels))
+    payment_ids = shown_charges.map(&:id)
     numbers = payment_ids.each_with_index.to_h { |payment_id, index| [(index + 1).to_s, payment_id] }
-    save(list_key, { choices: numbers.merge((charges.size + 1).to_s => nil), labels: payment_ids.zip(labels).to_h })
+    save(list_key, { choices: numbers.merge((shown_charges.size + 1).to_s => nil), labels: payment_ids.zip(shown_labels).to_h })
   end
 
   # The payment behind a number of the last list, NONE for its last line, or nil when there is no such line
@@ -37,18 +38,21 @@ class Captain::Stripe::RefundTextPrompt
   end
 
   def confirm(charge, changed: false)
+    ambiguous = ambiguous_confirmation?(charge)
     refundable_amount = charge.amount - charge.amount_refunded
     currency = charge.currency.to_s.downcase
-    amount_text = Captain::Stripe::Money.format(refundable_amount, currency)
-    saved_label = read(list_key)&.dig('labels', charge.id)
-    label = !changed && saved_label&.start_with?(amount_text) ? saved_label : Captain::Stripe::PaymentLabels.new(locale).for([charge]).first
+    label = confirm_label(charge, Captain::Stripe::Money.format(refundable_amount, currency), changed: changed)
     prompt_key = changed ? 'text_confirm_amount_changed' : 'text_confirm'
     message = post(CONFIRM, t(prompt_key, payment: label))
-    save(confirmation_key, { payment_id: charge.id, amount: refundable_amount, currency: currency, message_id: message.id })
+    save(confirmation_key, { payment_id: charge.id, amount: refundable_amount, currency: currency, message_id: message.id, ambiguous: ambiguous })
   end
 
   def pending_payment_id
-    read(confirmation_key)&.fetch('payment_id')
+    state = read(confirmation_key)
+    return unless state
+    return cancel_confirmation unless valid_prompt_message(state['message_id'])
+
+    state['payment_id']
   end
 
   # Returns a Confirmation when the customer explicitly affirmed the confirmation asked for this payment (and consumes
@@ -59,13 +63,16 @@ class Captain::Stripe::RefundTextPrompt
     stored, state = matching_confirmation(payment_id)
     return unless state
 
+    prompt_message = valid_prompt_message(state['message_id'])
+    return cancel_confirmation unless prompt_message
+
     later = @conversation.messages.where(Message.arel_table[:id].gt(state['message_id']))
     latest_incoming = later.incoming.reorder(id: :desc).first
     return WAITING unless latest_incoming
     return cancel_confirmation if later.outgoing.exists?(private: false)
     return nil unless consume
 
-    consume_confirmation(stored, state, latest_incoming)
+    consume_confirmation(stored, state, prompt_message, latest_incoming)
   end
 
   def cancel_confirmation
@@ -75,6 +82,18 @@ class Captain::Stripe::RefundTextPrompt
 
   private
 
+  def ambiguous_confirmation?(charge)
+    previous = read(confirmation_key)
+    previous.present? && previous['payment_id'] != charge.id && !customer_replied_after?(previous['message_id'])
+  end
+
+  def confirm_label(charge, amount_text, changed:)
+    saved_label = read(list_key)&.dig('labels', charge.id)
+    return saved_label if !changed && saved_label&.start_with?(amount_text)
+
+    Captain::Stripe::PaymentLabels.new(locale).for([charge]).first
+  end
+
   def matching_confirmation(payment_id)
     stored = ::Redis::Alfred.get(confirmation_key)
     state = JSON.parse(stored) if stored
@@ -83,15 +102,58 @@ class Captain::Stripe::RefundTextPrompt
     [nil, nil]
   end
 
-  def consume_confirmation(stored, state, latest_incoming)
-    unless affirmative_reply?(latest_incoming.content)
-      cancel_confirmation
-      return NOT_CONFIRMED
-    end
+  def consume_confirmation(stored, state, prompt_message, latest_incoming)
+    return cancel_with_not_confirmed unless reply_matches_prompt?(latest_incoming, prompt_message)
+    return cancel_confirmation if state['ambiguous'] && !explicit_reply_to_prompt?(latest_incoming, prompt_message)
+    return cancel_with_not_confirmed unless affirmative_reply?(reply_text_for(latest_incoming))
 
     return unless ::Redis::Alfred.delete_if_equals(confirmation_key, stored) == [1]
 
     Confirmation.new(state['payment_id'], state['amount'], state['currency'])
+  end
+
+  def cancel_with_not_confirmed
+    cancel_confirmation
+    NOT_CONFIRMED
+  end
+
+  def valid_prompt_message(message_id)
+    message = @conversation.messages.find_by(id: message_id)
+    return unless message
+    return if message.failed? || message.content_attributes['deleted']
+
+    message
+  end
+
+  def customer_replied_after?(message_id)
+    return false if message_id.blank?
+
+    @conversation.messages.incoming.exists?(Message.arel_table[:id].gt(message_id))
+  end
+
+  def reply_matches_prompt?(incoming, prompt_message)
+    reply_id = incoming.content_attributes['in_reply_to']
+    return reply_id.to_i == prompt_message.id if reply_id.present?
+
+    reply_external_id = incoming.content_attributes['in_reply_to_external_id']
+    return true if reply_external_id.blank?
+
+    prompt_message.source_id.present? && reply_external_id.to_s == prompt_message.source_id.to_s
+  end
+
+  def explicit_reply_to_prompt?(incoming, prompt_message)
+    reply_id = incoming.content_attributes['in_reply_to']
+    return reply_id.to_i == prompt_message.id if reply_id.present?
+
+    reply_external_id = incoming.content_attributes['in_reply_to_external_id']
+    reply_external_id.present? && prompt_message.source_id.present? && reply_external_id.to_s == prompt_message.source_id.to_s
+  end
+
+  def reply_text_for(message)
+    return message.content unless @conversation.inbox.email?
+    return nil if message.auto_reply_email? || message.content_attributes.dig('email', 'auto_reply') == true
+
+    message.processed_message_content
   end
 
   def affirmative_reply?(content)
@@ -105,6 +167,19 @@ class Captain::Stripe::RefundTextPrompt
     localized = I18n.t('captain.stripe.refund_prompt.text_confirm_words', locale: locale, default: '')
                     .to_s.split(',').map { |word| word.strip.downcase }.reject(&:blank?)
     (AFFIRMATIVE_WORDS + localized).uniq
+  end
+
+  def fit_within_limit(charges, labels)
+    limit = Captain::MessageLengthLimit.for(@conversation)
+    return [charges, labels] unless limit && list_text(labels).length > limit
+
+    charges.size.downto(1) do |count|
+      candidate_labels = labels.first(count)
+      return [charges.first(count), candidate_labels] if list_text(candidate_labels).length <= limit
+    end
+
+    available = [limit - list_text(['']).length, 1].max
+    [[charges.first], [labels.first.truncate(available)]]
   end
 
   def list_text(labels)
