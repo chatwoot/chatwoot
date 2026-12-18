@@ -18,11 +18,15 @@ module Llm::FeatureRouter
       }
     end
 
+    # The feature's effort when the model supports it, else the model's own. Ergo cannot turn reasoning off, so a feature
+    # that runs without reasoning gets Ergo's lowest effort.
     def reasoning_effort(feature:, model:)
-      return unless Llm::Models.provider_for(model) == 'openai' && standard_openai_endpoint?
+      provider = Llm::Models.provider_for(model)
+      return if provider.nil? || (provider == 'openai' && !standard_openai_endpoint?)
 
-      effort = Llm::Models.features.dig(feature.to_s, 'reasoning_effort') || Llm::Models.model_config(model)&.dig('reasoning_effort')
-      effort.to_sym if RubyLLM.models.find(model).reasoning_option_values(:effort).include?(effort)
+      supported = RubyLLM.models.find(model).reasoning_option_values(:effort)
+      efforts = [Llm::Models.features.dig(feature.to_s, 'reasoning_effort'), Llm::Models.model_config(model)&.dig('reasoning_effort')]
+      efforts.compact.find { |effort| supported.include?(effort) }&.to_sym
     end
 
     def standard_openai_endpoint?

@@ -17,8 +17,10 @@ module Captain::ChatHelper
     if options[:protocol] == :responses
       format = { type: 'json_schema', name: 'copilot_response', schema: { type: 'object', additionalProperties: true }, strict: false }
     end
-    provider_options = Captain::ResponsesConfig.json_format_options(protocol: options[:protocol], format: format)
-    llm_chat = llm_chat.with_provider_options(**provider_options)
+    if Llm::Models.json_format_with_tools?(@model)
+      provider_options = Captain::ResponsesConfig.json_format_options(protocol: options[:protocol], format: format)
+      llm_chat = llm_chat.with_provider_options(**provider_options)
+    end
 
     llm_chat = setup_system_instructions(llm_chat.with_tools(*Array(@tools)))
     setup_event_handlers(llm_chat)
