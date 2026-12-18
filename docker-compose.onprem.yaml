@@ -1,9 +1,13 @@
 # Example on-prem deployment (partner side). Adjust images, secrets and domain.
-# Untested template: validate on a Docker host before handing it to a partner.
+# Run for real (docker compose up, db:chatwoot_prepare, full license lifecycle over real HTTP) on
+# 2026-12-18 — see the dated note in docker/Dockerfile.onprem for what that covered and found.
 x-app: &app
   image: tekomi-connect:onprem
   read_only: true                      # application code is immutable
-  tmpfs: [/tmp]
+  # read_only applies to the whole rootfs regardless of file permissions, so every path Rails
+  # writes to at runtime (not just the container's own /tmp) needs its own mount: pid file,
+  # bootsnap/asset cache, and Rails.cache's file store all live under /app/tmp.
+  tmpfs: [/tmp, /app/tmp]
   security_opt: ["no-new-privileges:true"]
   cap_drop: [ALL]
   env_file: .env                       # FRONTEND_URL, SECRET_KEY_BASE, POSTGRES_*, REDIS_URL ...

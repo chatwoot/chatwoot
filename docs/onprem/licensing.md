@@ -26,7 +26,7 @@ ruby tools/license-issuer/license_tool.rb issue --key ~/keys/ed25519_private.pem
   [--bind-domain chat.acme.vn] [--bind-hostname h] [--bind-machine-id <id>] --out acme.lic
 ```
 
-Partner cài: Super Admin → License → upload file, hoặc `rake "licensing:install[/path/acme.lic]"`.
+Partner cài: Super Admin → License → upload file, hoặc `rake "licensing:install[/path/acme.lic]"`. Mỗi tiến trình Ruby (Puma, Sidekiq, rake) tự cache trạng thái license tối đa 60 giây (`CACHE_TTL`); cài license mới qua rake không làm các tiến trình Puma/Sidekiq đang chạy đổi trạng thái ngay lập tức — nếu đang bị khóa, hệ thống tự mở khóa trong vòng tối đa 60 giây sau, không cần khởi động lại.
 Kiểm tra: `rake licensing:status`. Vendor tạo tenant: `rake "licensing:create_account[Tên,sub.domain.vn,admin@x.vn,Tên Admin]"`.
 
 ## Trạng thái

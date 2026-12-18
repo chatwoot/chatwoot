@@ -9,12 +9,18 @@
 # The vendor PUBLIC key is baked in here (its presence is what turns license enforcement on).
 # The private key and tools/license-issuer never enter the image (see .dockerignore).
 #
-# This file itself has not been built with Docker yet (no Docker on the machine that wrote it);
-# verified instead by running the exact same steps (obfuscate app/lib/enterprise, then boot
-# RAILS_ENV=production with eager_load, then Sidekiq, then a real HTTP request) against a
-# throwaway copy of the app on its target Ruby build. Confirm it once more on an actual Docker
-# host before shipping to a partner — image layer caching, the final stage's different base, and
-# multi-stage COPY semantics are not exercised by that.
+# Built and run for real with `docker buildx build` + `docker compose -f docker-compose.onprem.yaml`
+# on 2026-12-18: this layer (secret-mounted pubkey, obfuscate 1560/1560 files, read-only rootfs),
+# then db:chatwoot_prepare, Puma and a real Sidekiq worker, all against Postgres/Redis containers
+# over the network (no shortcuts). Confirmed over real HTTP: no license -> 402; `rake
+# licensing:install` -> 401 (unlocked) once each process's own 60s status cache catches up (see
+# CACHE_TTL in installation.rb — a license installed from one process, e.g. the rake task, is
+# picked up by already-running Puma/Sidekiq within that window, not instantly); an already-expired
+# license -> 402 again; `/health` and `/super_admin` stay reachable; the audit chain still
+# verifies. Also caught and fixed a real bug this way: docker-compose.onprem.yaml's `read_only:
+# true` blocks writes to the WHOLE rootfs regardless of file permissions, and only /app/log and
+# /app/storage had a volume — /app/tmp (pid file, bootsnap/asset cache) did not, so Puma couldn't
+# boot at all until /app/tmp was added to `tmpfs`.
 ARG BASE_IMAGE=tekomi-connect:base
 FROM ${BASE_IMAGE}
 
