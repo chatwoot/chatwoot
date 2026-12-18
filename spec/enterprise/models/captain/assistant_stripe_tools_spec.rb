@@ -193,7 +193,7 @@ RSpec.describe Captain::Assistant do
                                       access_token: { access_token: 'tok_a', refresh_token: 'ref_a',
                                                       expires_at: 30.seconds.from_now.to_i }.to_json,
                                       settings: { 'livemode' => false, 'captain' => { 'enabled' => true } })
-    session = Captain::Stripe::Session.new(account: account, conversation: conversation, tool_id: 'stripe_invoice_list')
+    session = Captain::Stripe::Session.new(assistant: assistant, conversation: conversation, tool_id: 'stripe_invoice_list')
     expect(session.settings.tool_enabled?('stripe_invoice_list')).to be(true)
 
     hook.update!(
@@ -205,5 +205,79 @@ RSpec.describe Captain::Assistant do
 
     expect { session.options }.to raise_error(Captain::Stripe::Refused, Captain::Stripe::Session::NOT_CONNECTED)
     expect(Stripe::Customer).not_to have_received(:list)
+  end
+
+  it 'refuses to call Stripe when the assistant access is revoked before credential reload' do
+    inbox = create(:inbox, account: account)
+    conversation = create(:conversation, account: account, inbox: inbox)
+    hook = create(:integrations_hook, app_id: 'stripe', account: account, reference_id: 'acct_a',
+                                      access_token: { access_token: 'tok_a', refresh_token: 'ref_a',
+                                                      expires_at: 30.seconds.from_now.to_i }.to_json,
+                                      settings: { 'livemode' => false, 'captain' => { 'enabled' => true } })
+    session = Captain::Stripe::Session.new(assistant: assistant, conversation: conversation, tool_id: 'stripe_invoice_list')
+    expect(session.settings.tool_enabled?('stripe_invoice_list')).to be(true)
+
+    hook.update!(
+      access_token: { access_token: 'tok_a2', refresh_token: 'ref_a2', expires_at: 1.hour.from_now.to_i }.to_json,
+      settings: { 'livemode' => false, 'captain' => { 'enabled' => true, 'assistants' => { assistant.id.to_s => { 'access' => 'none' } } } }
+    )
+
+    expect { session.options }.to raise_error(Captain::Stripe::Refused, Captain::Stripe::Session::NOT_CONNECTED)
+  end
+
+  describe 'access set for one assistant' do
+    let(:limits) { { 'max_amounts' => { 'usd' => 5000 }, 'max_payment_age_days' => 30, 'max_refunds' => 2, 'refund_period_days' => 30 } }
+    let(:read_tools) { Captain::Stripe::Settings::READ_TOOL_IDS }
+    let(:custom) { create(:captain_assistant, account: account) }
+    let(:billing_only) { create(:captain_assistant, account: account) }
+    let(:no_access) { create(:captain_assistant, account: account) }
+    let(:entries) do
+      { custom.id.to_s => { 'access' => 'custom', 'refund_limits' => limits.merge('max_amounts' => { 'usd' => 2000 }) },
+        billing_only.id.to_s => { 'access' => 'billing_only' },
+        no_access.id.to_s => { 'access' => 'none' },
+        '999999' => { 'access' => 'none' } }
+    end
+
+    def tools_of(record)
+      described_class.find(record.id).available_tool_ids.grep(/stripe/)
+    end
+
+    def connect(defaults)
+      create(:integrations_hook, app_id: 'stripe', account: account, reference_id: 'acct_sandbox',
+                                 settings: { 'captain' => defaults.merge('assistants' => entries) })
+    end
+
+    it 'gives each assistant the tools of its own choice' do
+      connect('enabled' => true, 'disabled_tools' => ['stripe_invoice_list'], 'refund_limits' => limits)
+      enabled_read_tools = read_tools - ['stripe_invoice_list']
+
+      expect(tools_of(assistant)).to match_array(enabled_read_tools + ['stripe_refund_payment'])
+      expect(tools_of(custom)).to match_array(enabled_read_tools + ['stripe_refund_payment'])
+      expect(tools_of(billing_only)).to match_array(enabled_read_tools)
+      expect(tools_of(no_access)).to be_empty
+      expect(described_class.find(no_access.id).integration_tools_enabled?('stripe')).to be(false)
+      expect(Captain::Stripe::Settings.for(custom).refund_limits['max_amounts']).to eq('usd' => 2000)
+      expect(Captain::Stripe::Settings.for(assistant).refund_limits['max_amounts']).to eq('usd' => 5000)
+    end
+
+    it 'lets an assistant with custom limits refund when the account defaults have no limits' do
+      connect('enabled' => true)
+
+      expect(tools_of(assistant)).to match_array(read_tools)
+      expect(tools_of(custom)).to match_array(read_tools + ['stripe_refund_payment'])
+    end
+
+    it 'gives no assistant Stripe tools when the account defaults are off' do
+      connect('enabled' => false)
+
+      [assistant, custom, billing_only, no_access].each { |record| expect(tools_of(record)).to be_empty }
+    end
+
+    it 'gives no assistant Stripe tools for an account without the captain_stripe feature' do
+      connect('enabled' => true, 'refund_limits' => limits)
+      account.disable_features!('captain_stripe')
+
+      [assistant, custom, billing_only].each { |record| expect(tools_of(record)).to be_empty }
+    end
   end
 end
