@@ -223,6 +223,7 @@ en:
         invalid: Invalid email
       phone_number:
         invalid: should be in e164 format
+      duplicate: A contact with these details already exists
     companies:
       domain:
         invalid: must be a valid domain name
