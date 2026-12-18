@@ -176,8 +176,8 @@ importers:
         specifier: ^1.11.9
         version: 1.11.9
       markdown-it:
-        specifier: ^14.3.3
-        version: 14.3.3
+        specifier: ^14.3.4
+        version: 14.3.4
       markdown-it-link-attributes:
         specifier: ^4.0.1
         version: 4.0.1
@@ -3049,8 +3049,8 @@ packages:
   markdown-it-sup@2.0.0:
     resolution: {integrity: sha512-5VgmdKlkBd8sgXuoDoxMpiU+BiEt3I49GItBzzw7Mxq9CxvnhE/k09HFli09zgfFDRixDQDfDxi0mgBCXtaTvA==}
 
-  markdown-it@14.3.3:
-    resolution: {integrity: sha512-L//tDAkjTjJCU6pBUSBTgs3Kg4InVaZuUZog/b6V12UKhcDQ7S78877ibbCanRExwPuYP1CZD7Gd2dxSy1GXRg==}
+  markdown-it@14.3.4:
+    resolution: {integrity: sha512-vUEFS8bf/dNIJm63whqq0fMbyOBtNkzyaph7AGs3TD5Mv7NHxWNw6FnG7lpHozWUVlG4gHKnZSI9ldUPDaDPHw==}
     hasBin: true
 
   marked@18.4.1:
@@ -4639,7 +4639,7 @@ snapshots:
   '@chatwoot/prosemirror-schema@1.4.10':
     dependencies:
       linkify-it: 5.0.2
-      markdown-it: 14.3.3
+      markdown-it: 14.3.4
       markdown-it-sup: 2.0.0
       prosemirror-commands: 1.7.1
       prosemirror-dropcursor: 1.8.1
@@ -7298,7 +7298,7 @@ snapshots:
 
   markdown-it-sup@2.0.0: {}
 
-  markdown-it@14.3.3:
+  markdown-it@14.3.4:
     dependencies:
       argparse: 2.0.1
       entities: 4.5.0
@@ -7891,7 +7891,7 @@ snapshots:
 
   prosemirror-markdown@1.13.0:
     dependencies:
-      markdown-it: 14.3.3
+      markdown-it: 14.3.4
       prosemirror-model: 1.25.13
 
   prosemirror-menu@1.2.4:
