@@ -6,7 +6,10 @@ class Conversations::MessageWindowService
     @conversation = conversation
   end
 
+  # Instagram post/reel comment replies go through the Comments API, which has no
+  # 24h/7d messaging window, so they are not bound by the DM reply window.
   def can_reply?
+    return true if @conversation.instagram_comment?
     return true if messaging_window.blank?
 
     last_message_in_messaging_window?(messaging_window)

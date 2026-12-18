@@ -26,6 +26,8 @@ class Channel::Instagram < ApplicationRecord
   encrypts :access_token if Chatwoot.encryption_configured?
 
   AUTHORIZATION_ERROR_THRESHOLD = 1
+  MESSAGING_WEBHOOK_FIELDS = %w[messages message_reactions messaging_seen].freeze
+  COMMENT_WEBHOOK_FIELDS = %w[comments].freeze
 
   enum :auth_type, { instagram_login: 'instagram_login', unified_login: 'unified_login' }
 
@@ -57,20 +59,27 @@ class Channel::Instagram < ApplicationRecord
     true
   end
 
+  def self.comments_enabled?
+    ActiveModel::Type::Boolean.new.cast(GlobalConfigService.load('ENABLE_INSTAGRAM_CHANNEL_COMMENTS', false)) == true
+  end
+
+  # Tokens granted before comment management was requested cannot subscribe to `comments`.
+  # Fall back to the messaging fields so direct messages keep working; reauthorizing the
+  # inbox grants the new permission and resubscribes with comments.
   def subscribe!
-    return Instagram::UnifiedLoginService.new(access_token: access_token).subscribe(instagram_id) if unified_login?
+    return subscribe_webhook_fields!(MESSAGING_WEBHOOK_FIELDS) unless self.class.comments_enabled?
 
-    # ref https://developers.facebook.com/docs/instagram-platform/webhooks#enable-subscriptions
-    response = HTTParty.post(
-      "#{base_uri}/#{instagram_id}/subscribed_apps",
-      query: {
-        subscribed_fields: %w[messages message_reactions messaging_seen],
-        access_token: access_token
-      }
-    )
-    raise Instagram::ConnectionError, I18n.t('instagram.subscription_failed') unless response.success? && response.parsed_response['success'] == true
+    subscribe_comments!
+  rescue Instagram::ConnectionError, Instagram::UnifiedLoginService::Error => e
+    raise unless self.class.comments_enabled?
 
-    response
+    Rails.logger.warn("Instagram comments subscription unavailable for channel #{id}: #{e.message}")
+    subscribe_webhook_fields!(MESSAGING_WEBHOOK_FIELDS)
+  end
+
+  # Strict variant: raises when the `comments` field cannot be subscribed.
+  def subscribe_comments!
+    subscribe_webhook_fields!(MESSAGING_WEBHOOK_FIELDS + COMMENT_WEBHOOK_FIELDS)
   end
 
   def unsubscribe
@@ -110,5 +119,23 @@ class Channel::Instagram < ApplicationRecord
   def base_uri
     host = unified_login? ? 'graph.facebook.com' : 'graph.instagram.com'
     "https://#{host}/#{GlobalConfigService.load('INSTAGRAM_API_VERSION', 'v22.0')}"
+  end
+
+  private
+
+  # ref https://developers.facebook.com/docs/instagram-platform/webhooks#enable-subscriptions
+  def subscribe_webhook_fields!(fields)
+    return Instagram::UnifiedLoginService.new(access_token: access_token).subscribe(instagram_id, fields: fields) if unified_login?
+
+    response = HTTParty.post(
+      "#{base_uri}/#{instagram_id}/subscribed_apps",
+      query: {
+        subscribed_fields: fields,
+        access_token: access_token
+      }
+    )
+    raise Instagram::ConnectionError, I18n.t('instagram.subscription_failed') unless response.success? && response.parsed_response['success'] == true
+
+    response
   end
 end

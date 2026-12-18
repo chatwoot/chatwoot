@@ -545,6 +545,91 @@ RSpec.describe 'Conversation Messages API', type: :request do
         expect(message.content_attributes['external_error']).to be_nil
         expect(message.content_attributes['to_emails']).to eq(['vendor@example.com'])
       end
+
+      shared_context 'with a public Instagram comment reply' do
+        let(:instagram_channel) { create(:channel_instagram, account: account) }
+        let(:instagram_inbox) { instagram_channel.inbox }
+        let(:comment_conversation) do
+          create(:conversation, account: account, inbox: instagram_inbox,
+                                additional_attributes: { type: 'instagram_comment', instagram_media_id: 'media-1' })
+        end
+        let(:target_comment) do
+          create(:message, account: account, inbox: instagram_inbox, conversation: comment_conversation,
+                           source_id: 'comment-original', created_at: 2.minutes.ago,
+                           content_attributes: { type: 'instagram_comment', instagram_comment_id: 'comment-original',
+                                                 instagram_media_id: 'media-1' })
+        end
+        let(:message) do
+          create(:message, account: account, inbox: instagram_inbox, conversation: comment_conversation,
+                           message_type: :outgoing, status: :failed, content: 'A public reply',
+                           content_attributes: { in_reply_to: target_comment.id, external_error: 'Temporary failure' })
+        end
+      end
+
+      context 'when retrying a public Instagram comment reply' do
+        include_context 'with a public Instagram comment reply'
+
+        it 'preserves the original target and delivers the retry to that comment after a newer comment arrives' do
+          create(:message, account: account, inbox: instagram_inbox, conversation: comment_conversation,
+                           source_id: 'comment-newer', created_at: message.created_at + 1.second,
+                           content_attributes: { type: 'instagram_comment', instagram_comment_id: 'comment-newer',
+                                                 instagram_media_id: 'media-1' })
+          api_response = instance_double(HTTParty::Response, success?: true, parsed_response: { 'id' => 'retried-public-reply' })
+          allow(HTTParty).to receive(:post).and_return(api_response)
+          allow(SendReplyJob).to receive(:perform_later)
+
+          post "/api/v1/accounts/#{account.id}/conversations/#{message.conversation.display_id}/messages/#{message.id}/retry",
+               headers: agent.create_new_auth_token, as: :json
+
+          expect(response).to have_http_status(:success)
+          expect(message.reload.status).to eq('sent')
+          expect(message.content_attributes).to include('instagram_comment_id' => 'comment-original',
+                                                        'in_reply_to' => target_comment.id, 'in_reply_to_external_id' => 'comment-original')
+          expect(message.external_error).to be_nil
+          expect(SendReplyJob).to have_received(:perform_later).with(message.id)
+
+          SendReplyJob.perform_now(message.id)
+
+          expect(message.reload.source_id).to eq('retried-public-reply')
+          expect(HTTParty).to have_received(:post).with(
+            'https://graph.instagram.com/v22.0/comment-original/replies', hash_including(body: { message: message.outgoing_content })
+          ).once
+        end
+      end
+
+      context 'when the failed public reply is a template message' do
+        include_context 'with a public Instagram comment reply'
+
+        let(:message) do
+          create(:message, account: account, inbox: instagram_inbox, conversation: comment_conversation,
+                           message_type: :template, status: :failed, content: 'A public template reply',
+                           content_attributes: { in_reply_to: target_comment.id, external_error: 'Temporary failure',
+                                                 instagram_comment_id: 'comment-original',
+                                                 in_reply_to_external_id: 'comment-original' })
+        end
+
+        it 'preserves the original target for retry' do
+          create(:message, account: account, inbox: instagram_inbox, conversation: comment_conversation,
+                           source_id: 'comment-newer', created_at: message.created_at + 1.second,
+                           content_attributes: { type: 'instagram_comment', instagram_comment_id: 'comment-newer',
+                                                 instagram_media_id: 'media-1' })
+          api_response = instance_double(HTTParty::Response, success?: true, parsed_response: { 'id' => 'retried-template-reply' })
+          allow(HTTParty).to receive(:post).and_return(api_response)
+          allow(SendReplyJob).to receive(:perform_later)
+
+          post "/api/v1/accounts/#{account.id}/conversations/#{message.conversation.display_id}/messages/#{message.id}/retry",
+               headers: agent.create_new_auth_token, as: :json
+
+          expect(response).to have_http_status(:success)
+          expect(message.reload.content_attributes['instagram_comment_id']).to eq('comment-original')
+          SendReplyJob.perform_now(message.id)
+
+          expect(message.reload.source_id).to eq('retried-template-reply')
+          expect(HTTParty).to have_received(:post).with(
+            'https://graph.instagram.com/v22.0/comment-original/replies', hash_including(body: { message: message.outgoing_content })
+          ).once
+        end
+      end
     end
 
     context 'when the message id is invalid' do
