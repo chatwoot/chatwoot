@@ -1,7 +1,10 @@
 class AutoAssignment::AssignmentService
   pattr_initialize [:inbox!]
 
+  attr_reader :locked_conversation_ids
+
   def perform_bulk_assignment(limit: 100)
+    @locked_conversation_ids = []
     return 0 unless inbox.auto_assignment_v2_enabled?
     return 0 unless inbox.enable_auto_assignment?
 
@@ -110,17 +113,25 @@ class AutoAssignment::AssignmentService
     Current.executed_by = inbox.assignment_policy || inbox
 
     Conversation.transaction do
-      locked = inbox.conversations
-                    .where(id: conversation.id).unassigned
-                    .lock('FOR UPDATE SKIP LOCKED')
-                    .first
-      next false unless locked
+      locked = lock_unassigned_conversation(conversation)
+      unless locked
+        # SKIP LOCKED also skips a row another transaction is still writing; remember it so the job retries
+        locked_conversation_ids << conversation.id if inbox.conversations.unassigned.open.exists?(id: conversation.id)
+        next false
+      end
 
       locked.update!(assignee: agent)
       true
     end
   ensure
     Current.executed_by = nil
+  end
+
+  def lock_unassigned_conversation(conversation)
+    inbox.conversations
+         .where(id: conversation.id).unassigned
+         .lock('FOR UPDATE SKIP LOCKED')
+         .first
   end
 
   def dispatch_assignment_event(conversation, agent)
