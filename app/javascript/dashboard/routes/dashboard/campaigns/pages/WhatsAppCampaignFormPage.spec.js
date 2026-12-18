@@ -23,6 +23,8 @@ const mocks = vi.hoisted(() => ({
   replace: vi.fn(),
   route: { params: {} },
   getters: {},
+  t: vi.fn(key => key),
+  locale: { value: 'en' },
 }));
 vi.mock('dashboard/composables/store', () => ({
   useStore: () => ({ dispatch: mocks.dispatch }),
@@ -40,7 +42,7 @@ vi.mock('vue-router', () => ({
   useRouter: () => ({ push: vi.fn(), replace: mocks.replace }),
 }));
 vi.mock('vue-i18n', () => ({
-  useI18n: () => ({ t: key => key, te: () => false, locale: ref('en') }),
+  useI18n: () => ({ t: mocks.t, te: () => false, locale: mocks.locale }),
 }));
 
 const template = {
@@ -52,6 +54,8 @@ const template = {
 
 describe('WhatsAppCampaignFormPage', () => {
   beforeEach(() => {
+    mocks.locale.value = 'en';
+    mocks.t.mockClear();
     mocks.route = reactive({
       name: 'campaigns_whatsapp_edit',
       params: { campaignId: 1 },
@@ -78,6 +82,21 @@ describe('WhatsAppCampaignFormPage', () => {
       'campaigns/getUIFlags': ref({}),
     };
     mocks.health.mockResolvedValue({ data: {} });
+  });
+
+  it('formats the scheduled date for an underscore locale such as pt_BR', () => {
+    mocks.locale.value = 'pt_BR';
+    const wrapper = shallowMount(WhatsAppCampaignFormPage);
+    expect(wrapper.vm.scheduleButtonLabel).toBe(
+      'CAMPAIGN.WHATSAPP.FORM.SCHEDULED_FOR'
+    );
+    expect(mocks.t).toHaveBeenCalledWith(
+      'CAMPAIGN.WHATSAPP.FORM.SCHEDULED_FOR',
+      {
+        date: expect.stringMatching(/^\d{2} \/ \d{2} \/ \d{2}$/),
+      }
+    );
+    wrapper.unmount();
   });
 
   it('hydrates and selects templates without provider IDs', () => {
