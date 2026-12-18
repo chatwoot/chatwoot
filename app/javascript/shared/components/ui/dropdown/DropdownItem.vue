@@ -1,18 +1,31 @@
-<script>
-export default {
-  name: 'WootDropdownItem',
-  componentName: 'WootDropdownMenu',
-  props: {
-    disabled: {
-      type: Boolean,
-      default: false,
-    },
+<script setup>
+import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { useDropdownMenuContext } from './provider';
+
+defineProps({
+  disabled: {
+    type: Boolean,
+    default: false,
   },
+});
+
+const { registerItem, unregisterItem } = useDropdownMenuContext();
+
+const itemRef = ref(null);
+
+// The item's slot holds one focusable element, such as a button.
+const item = {
+  element: () => itemRef.value,
+  focus: () => itemRef.value.firstElementChild.focus(),
 };
+
+onMounted(() => registerItem(item));
+onBeforeUnmount(() => unregisterItem(item));
 </script>
 
 <template>
   <li
+    ref="itemRef"
     class="mb-1 list-none dropdown-menu__item"
     :class="{
       'is-disabled': disabled,
