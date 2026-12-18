@@ -22,8 +22,8 @@ RSpec.describe ContactIdentity::VerifiedIdentifyAction do
     verified_contact
   end
 
-  def create_session(session_contact, verified: false)
-    create(:contact_inbox, contact: session_contact, inbox: create(:inbox, account: account), hmac_verified: verified)
+  def create_session(session_contact, proof = {})
+    create(:contact_inbox, contact: session_contact, inbox: create(:inbox, account: account), **proof)
   end
 
   before { allow(Rails.logger).to receive(:info) }
@@ -35,7 +35,8 @@ RSpec.describe ContactIdentity::VerifiedIdentifyAction do
       expect(result).to eq(contact)
       expect(contact.reload).to have_attributes(identifier: 'user-1', name: 'Priya', email: 'priya@example.com', phone_number: '+919999888877')
       expect(verified_attribute_names(contact)).to contain_exactly('identifier', 'name', 'email', 'phone_number')
-      expect(contact_inbox.reload.hmac_verified).to be(true)
+      expect(contact_inbox.reload).to have_attributes(verified_identifier: 'user-1', hmac_verified: false)
+      expect(contact_inbox).to be_verified
     end
 
     it 'stores the email in the form the contact normalises it to' do
@@ -78,7 +79,7 @@ RSpec.describe ContactIdentity::VerifiedIdentifyAction do
   context 'with a bad identifier' do
     def expect_nothing_written
       expect(contact.reload).to have_attributes(identifier: nil, name: contact.name, email: nil, verified_attributes: {})
-      expect(contact_inbox.reload.hmac_verified).to be(false)
+      expect(contact_inbox.reload.verified_identifier).to be_nil
     end
 
     it 'raises for a blank identifier' do
@@ -105,7 +106,7 @@ RSpec.describe ContactIdentity::VerifiedIdentifyAction do
     expect { identify(claims, source: 'visitor') }.to raise_error(ArgumentError, /Unknown verification source/)
 
     expect(contact.reload).to have_attributes(identifier: nil, verified_attributes: {})
-    expect(contact_inbox.reload.hmac_verified).to be(false)
+    expect(contact_inbox.reload.verified_identifier).to be_nil
   end
 
   context 'when another contact holds the identifier' do
@@ -117,16 +118,17 @@ RSpec.describe ContactIdentity::VerifiedIdentifyAction do
       expect(result).to eq(holder)
       expect(Contact.exists?(contact.id)).to be(false)
       expect(verified_attribute_names(holder.reload)).to contain_exactly('identifier', 'name', 'email', 'phone_number')
-      expect(contact_inbox.reload).to have_attributes(contact_id: holder.id, hmac_verified: true)
+      expect(contact_inbox.reload).to have_attributes(contact_id: holder.id, verified_identifier: 'user-1')
     end
 
-    it 'keeps the session verified when the merge into a token identified holder clears it' do
+    it 'replaces the HMAC flag of the session with the proven identifier' do
       holder = create_verified_contact(identifier: 'user-1')
-      verified_session = create_session(contact, verified: true)
+      hmac_session = create_session(contact, hmac_verified: true)
 
-      identify(claims, session: verified_session)
+      identify(claims, session: hmac_session)
 
-      expect(verified_session.reload).to have_attributes(contact_id: holder.id, hmac_verified: true)
+      expect(hmac_session.reload).to have_attributes(contact_id: holder.id, verified_identifier: 'user-1', hmac_verified: false)
+      expect(hmac_session).to be_verified
     end
   end
 
@@ -161,7 +163,7 @@ RSpec.describe ContactIdentity::VerifiedIdentifyAction do
       expect(result).to eq(email_contact)
       expect(Contact.exists?(contact.id)).to be(false)
       expect(verified_attribute_names(email_contact.reload)).to contain_exactly('identifier', 'name', 'email', 'phone_number')
-      expect(contact_inbox.reload).to have_attributes(contact_id: email_contact.id, hmac_verified: true)
+      expect(contact_inbox.reload).to have_attributes(contact_id: email_contact.id, verified_identifier: 'user-1')
     end
 
     it 'merges the email contact into the contact that holds the identifier' do
@@ -277,7 +279,7 @@ RSpec.describe ContactIdentity::VerifiedIdentifyAction do
       expect(survivor.reload.identifier).to eq('user-1')
       expect(verified_attribute_names(survivor)).to include('identifier', attribute)
       expect(survivor.conversations.count).to eq(1)
-      expect(contact_inbox.reload).to have_attributes(contact_id: survivor.id, hmac_verified: true)
+      expect(contact_inbox.reload).to have_attributes(contact_id: survivor.id, verified_identifier: 'user-1')
     end
 
     it 'joins the contact with a verified email and a blank identifier' do
@@ -359,40 +361,44 @@ RSpec.describe ContactIdentity::VerifiedIdentifyAction do
 
     it 'joins the contact a session is on after the session moved to a new contact' do
       edited_contact = create_edited_contact({ email: 'priya@example.com' }, identifier: 'crm-9981')
-      old_session = create_session(edited_contact, verified: true)
+      old_session = create_session(edited_contact, verified_identifier: 'user-1')
+      hmac_session = create_session(edited_contact, hmac_verified: true)
+      expect(old_session).not_to be_verified
       moved_session = create_session(create(:contact, account: account))
 
       result = identify(claims, session: moved_session)
 
       expect(result).to eq(edited_contact)
       expect(edited_contact.reload.identifier).to eq('user-1')
-      expect(moved_session.reload).to have_attributes(contact_id: edited_contact.id, hmac_verified: true)
-      expect(old_session.reload).to have_attributes(contact_id: edited_contact.id, hmac_verified: false)
+      expect(moved_session.reload).to have_attributes(contact_id: edited_contact.id, verified_identifier: 'user-1')
+      # The contact has the identifier that the old session proved again.
+      expect(old_session.reload).to be_verified
+      expect(hmac_session.reload).to have_attributes(hmac_verified: false, 'verified?': false)
     end
 
     context 'with the sessions of both contacts' do
       it 'verifies only the session that sent the token' do
         edited_contact = create_edited_contact({ email: 'priya@example.com' }, identifier: nil)
-        edited_session = create_session(edited_contact, verified: true)
-        other_session = create_session(contact, verified: true)
+        edited_session = create_session(edited_contact, hmac_verified: true)
+        other_session = create_session(contact, hmac_verified: true)
 
         identify(claims)
 
-        expect(contact_inbox.reload).to have_attributes(contact_id: edited_contact.id, hmac_verified: true)
+        expect(contact_inbox.reload).to have_attributes(contact_id: edited_contact.id, verified_identifier: 'user-1')
         expect(edited_session.reload).to have_attributes(contact_id: edited_contact.id, hmac_verified: false)
         expect(other_session.reload).to have_attributes(contact_id: edited_contact.id, hmac_verified: false)
       end
 
       it 'keeps the sessions of a token identified holder and clears the sessions of the joined contact' do
         edited_contact = create_edited_contact({ email: 'priya@example.com' }, identifier: 'crm-9981')
-        edited_session = create_session(edited_contact, verified: true)
+        edited_session = create_session(edited_contact, hmac_verified: true)
         holder = create_verified_contact(identifier: 'user-1')
-        holder_session = create_session(holder, verified: true)
+        holder_session = create_session(holder, verified_identifier: 'user-1')
 
         identify(claims)
 
-        expect(contact_inbox.reload).to have_attributes(contact_id: holder.id, hmac_verified: true)
-        expect(holder_session.reload.hmac_verified).to be(true)
+        expect(contact_inbox.reload).to have_attributes(contact_id: holder.id, verified_identifier: 'user-1')
+        expect(holder_session.reload).to be_verified
         expect(edited_session.reload).to have_attributes(contact_id: holder.id, hmac_verified: false)
       end
     end
@@ -435,9 +441,9 @@ RSpec.describe ContactIdentity::VerifiedIdentifyAction do
   end
 
   context 'with the sessions of the contact' do
-    it 'clears the other verified sessions in every inbox on the first proof' do
+    it 'clears the HMAC sessions in every inbox' do
       contact.update!(identifier: 'user-1')
-      widget_session = create_session(contact, verified: true)
+      widget_session = create_session(contact, hmac_verified: true)
       api_inbox = create(:inbox, account: account, channel: create(:channel_api, account: account))
       api_session = create(:contact_inbox, contact: contact, inbox: api_inbox, hmac_verified: true)
 
@@ -445,7 +451,7 @@ RSpec.describe ContactIdentity::VerifiedIdentifyAction do
 
       expect(widget_session.reload.hmac_verified).to be(false)
       expect(api_session.reload.hmac_verified).to be(false)
-      expect(contact_inbox.reload.hmac_verified).to be(true)
+      expect(contact_inbox.reload).to be_verified
     end
 
     it 'keeps the first session verified when a later proof comes from a second session' do
@@ -454,8 +460,18 @@ RSpec.describe ContactIdentity::VerifiedIdentifyAction do
 
       identify(claims, session: second_session)
 
-      expect(contact_inbox.reload.hmac_verified).to be(true)
-      expect(second_session.reload).to have_attributes(contact_id: contact.id, hmac_verified: true)
+      expect(contact_inbox.reload).to be_verified
+      expect(second_session.reload).to be_verified
+      expect(second_session.contact_id).to eq(contact.id)
+    end
+
+    it 'clears an HMAC session that was verified after the first proof' do
+      identify(claims)
+      hmac_session = create_session(contact, hmac_verified: true)
+
+      identify(claims)
+
+      expect(hmac_session.reload.hmac_verified).to be(false)
     end
   end
 
@@ -469,7 +485,7 @@ RSpec.describe ContactIdentity::VerifiedIdentifyAction do
       expect { identify(claims) }.to raise_error(ActiveRecord::RecordInvalid)
 
       expect(Contact.exists?(contact.id)).to be(true)
-      expect(contact_inbox.reload).to have_attributes(contact_id: contact.id, hmac_verified: false)
+      expect(contact_inbox.reload).to have_attributes(contact_id: contact.id, verified_identifier: nil)
       expect(holder.reload.verified_attributes).to eq({})
     end
   end
@@ -495,8 +511,22 @@ RSpec.describe ContactIdentity::VerifiedIdentifyAction do
       identify({ identifier: 'user-1', name: 'Priya' }, session: sessions.first)
       identify({ identifier: 'user-1', email: 'priya@example.com' }, session: waiting_session)
 
-      expect(sessions.map { |session| session.reload.hmac_verified }).to eq([true, true])
+      expect(sessions.each(&:reload)).to all(be_verified)
       expect(verified_attribute_names(holder.reload)).to eq(%w[identifier name email])
     end
+  end
+
+  it 'does not verify the session on the other contact when a merge moves it before the proof is stored' do
+    other_contact = create_verified_contact(identifier: 'user-9')
+    action = described_class.new(contact_inbox: contact_inbox, source: 'jwt', **claims)
+    allow(action).to receive(:verify_session).and_wrap_original do |verify_session|
+      ContactMergeAction.new(account: account, base_contact: other_contact, mergee_contact: Contact.find(contact.id)).perform
+      verify_session.call
+    end
+
+    action.perform
+
+    expect(contact_inbox.reload.contact_id).to eq(other_contact.id)
+    expect(contact_inbox).not_to be_verified
   end
 end

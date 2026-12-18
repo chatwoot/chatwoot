@@ -42,6 +42,21 @@ RSpec.describe Captain::Documents::ResponseBuilderJob, type: :job do
       end
     end
 
+    context 'when the document is deleted while FAQs are being generated' do
+      before do
+        allow(faq_generator).to receive(:generate) do
+          Captain::Document.find(document.id).destroy!
+          faqs
+        end
+      end
+
+      it 'does not save FAQs for the deleted document' do
+        described_class.new.perform(document)
+
+        expect(Captain::AssistantResponse.where(documentable_type: 'Captain::Document', documentable_id: document.id)).to be_empty
+      end
+    end
+
     context 'with different locales' do
       let(:spanish_account) { create(:account, locale: 'pt') }
       let(:spanish_assistant) { create(:captain_assistant, account: spanish_account) }
