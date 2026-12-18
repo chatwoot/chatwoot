@@ -38,9 +38,13 @@ class Twilio::VoiceController < ApplicationController
     render xml: twiml.conference(call)
   end
 
-  # Fetched by Twilio for an inbound caller waiting in the conference
+  # Fetched by Twilio for an inbound caller waiting in the conference. Twilio sends no call
+  # parameters on waitUrl requests, so the caller's call SID rides in the signed URL itself.
   def wait_twiml
-    render xml: twiml.wait
+    call = find_inbound_call_for_wait
+    return render xml: twiml.wait_pause(call_sid: wait_call_sid) if call && Voice::RingingTimeoutService.end_overdue_wait(call)
+
+    render xml: twiml.wait(call_sid: wait_call_sid, include_greeting: params[:hold].blank?)
   end
 
   # Announced to a held caller to end the hold music the mute started
@@ -145,6 +149,16 @@ class Twilio::VoiceController < ApplicationController
     raise ArgumentError, 'call_sid is required for agent leg' if sid.blank?
 
     inbox.calls.twilio.find_by!(provider_call_id: sid)
+  end
+
+  def wait_call_sid
+    twilio_call_sid.presence || params[:call_sid].presence
+  end
+
+  def find_inbound_call_for_wait
+    return if wait_call_sid.blank?
+
+    inbox.calls.twilio.incoming.find_by(provider_call_id: wait_call_sid)
   end
 
   def sync_outbound_leg(call_sid:, direction:)
