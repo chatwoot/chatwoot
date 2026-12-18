@@ -39,14 +39,6 @@ class WhatsappCallsAPI extends ApiClient {
   terminate(callId) {
     return axios.post(`${this.url}/${callId}/terminate`).then(r => r.data);
   }
-
-  uploadRecording(callId, blob, filename = 'call-recording.webm') {
-    const formData = new FormData();
-    formData.append('recording', blob, filename);
-    return axios
-      .post(`${this.url}/${callId}/upload_recording`, formData)
-      .then(r => r.data);
-  }
 }
 
 export default new WhatsappCallsAPI();

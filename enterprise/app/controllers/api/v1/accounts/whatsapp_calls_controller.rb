@@ -1,11 +1,9 @@
 class Api::V1::Accounts::WhatsappCallsController < Api::V1::Accounts::BaseController
-  before_action :set_call, only: %i[show accept reject dismiss terminate upload_recording]
+  before_action :set_call, only: %i[show accept reject dismiss terminate]
   before_action :set_call_context, only: :initiate
   before_action :ensure_calling_enabled, only: :initiate
   before_action :ensure_sdp_offer, only: :initiate
   before_action :ensure_call_recipient, only: :initiate
-  before_action :ensure_recording_present, only: :upload_recording
-  before_action :ensure_recording_enabled, only: :upload_recording
 
   rescue_from Voice::CallErrors::NotRinging,
               Voice::CallErrors::CallFailed,
@@ -30,15 +28,6 @@ class Api::V1::Accounts::WhatsappCallsController < Api::V1::Accounts::BaseContro
 
   def terminate
     call_service.terminate
-  end
-
-  def upload_recording
-    @upload_status = @call.with_lock { attach_recording_idempotently }
-    return unless @upload_status == 'uploaded'
-
-    # As for a Twilio recording: rebroadcast the call bubble with its recording_url, then transcribe
-    @call.message&.send_update_event
-    Voice::CallTranscriptionJob.perform_later(@call.id)
   end
 
   def initiate
@@ -121,33 +110,12 @@ class Api::V1::Accounts::WhatsappCallsController < Api::V1::Accounts::BaseContro
     render_could_not_create_error(I18n.t('errors.whatsapp.calls.contact_phone_required'))
   end
 
-  def ensure_recording_present
-    return if params[:recording].present?
-
-    render_could_not_create_error(I18n.t('errors.whatsapp.calls.no_recording'))
-  end
-
-  # The browser gates on this too, but that gate ships in JS: a tab loaded before the setting
-  # changed still has the old bundle, so storage is refused here as well.
-  def ensure_recording_enabled
-    return if @call.recording_enabled?
-
-    render_could_not_create_error(I18n.t('errors.whatsapp.calls.recording_disabled'))
-  end
-
-  def attach_recording_idempotently
-    return 'already_uploaded' if @call.recording.attached?
-
-    @call.recording.attach(params[:recording])
-    'uploaded'
-  end
-
   def create_outbound_call
     # A reused thread unassigned at click time is claimed for the caller (wins over auto-assignment); a
     # fresh thread (@conversation nil until the dial succeeds) is created already assigned to the caller.
     claim_for_caller = @conversation.present? && @conversation.assigned_entity.nil?
 
-    result = provider_service.initiate_call(call_recipient, params[:sdp_offer])
+    result = provider_service.initiate_call(call_recipient, params[:sdp_offer], record: @inbox.channel.recording_enabled?)
     provider_call_id = result.dig('calls', 0, 'id') || result['call_id']
 
     @conversation = open_conversation!

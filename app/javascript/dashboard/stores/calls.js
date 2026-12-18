@@ -44,14 +44,6 @@ export const useCallsStore = defineStore('calls', {
         return;
       }
       delete this.pendingStatuses[callSid];
-
-      // WhatsApp recordings live in the in-memory recorder until voice_call.ended
-      // uploads them; tearing down here would race-wipe those chunks.
-      if (call?.provider === 'whatsapp') {
-        this.calls = this.calls.filter(c => c.callSid !== callSid);
-        return;
-      }
-
       this.removeCall(callSid);
     },
 
@@ -119,7 +111,7 @@ export const useCallsStore = defineStore('calls', {
       );
 
       // Tear down each active call via its own provider so a WhatsApp call
-      // gets cleanupWhatsappSession() (closes pc, stops recorder/mic) instead
+      // gets cleanupWhatsappSession() (closes pc, stops mic) instead
       // of the Twilio-only endClientCall() — otherwise mic stays open.
       callsToRemove.filter(call => call.isActive).forEach(teardownByProvider);
 

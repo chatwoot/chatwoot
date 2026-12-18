@@ -73,20 +73,6 @@ describe Whatsapp::IncomingCallService do
       )
     end
 
-    # The agent's browser is what records a WhatsApp call, so the ring payload has to carry the decision.
-    it 'tells the ringing agent not to record when the call was created with recording off' do
-      channel.update!(provider_config: channel.provider_config.merge('recording_enabled' => false))
-      allow(ActionCable.server).to receive(:broadcast)
-
-      params = call_payload(event: 'connect', session: { sdp: sdp_offer, sdp_type: 'offer' })
-      described_class.new(inbox: inbox, params: params).perform
-
-      expect(ActionCable.server).to have_received(:broadcast).with(
-        agent.pubsub_token,
-        hash_including(data: hash_including(recording_enabled: false))
-      )
-    end
-
     context 'when an inbox agent has turned calls off' do
       let!(:calls_off_agent) { create(:user, account: account) }
       let(:params) { call_payload(event: 'connect', session: { sdp: sdp_offer, sdp_type: 'offer' }) }
@@ -683,6 +669,47 @@ describe Whatsapp::IncomingCallService do
 
       expect { described_class.new(inbox: inbox, params: params).perform }.to change(Call, :count).by(2)
       expect(Call.where(provider_call_id: %w[wacid_a wacid_b]).pluck(:provider_call_id)).to contain_exactly('wacid_a', 'wacid_b')
+    end
+  end
+
+  context 'when Meta has a recording or transcript of a call' do
+    let(:call) do
+      conversation = create(:conversation, account: account, inbox: inbox)
+      create(:call, account: account, inbox: inbox, conversation: conversation, contact: conversation.contact,
+                    provider: :whatsapp, direction: :incoming, status: 'completed', provider_call_id: provider_call_id)
+    end
+
+    it 'queues the recording download by its media id' do
+      call
+      params = call_payload(event: 'call_recording_available',
+                            call_recording: { type: 'audio', audio: { id: 'media_audio', mime_type: 'audio/ogg; codecs=opus' } })
+
+      expect { described_class.new(inbox: inbox, params: params).perform }
+        .to have_enqueued_job(Whatsapp::CallCaptureJob).with(call.id, 'call_recording_available', 'media_audio')
+    end
+
+    it 'queues the transcript download by its media id' do
+      call
+      params = call_payload(event: 'call_transcript_available',
+                            call_transcript: { document: { id: 'media_transcript', mime_type: 'application/json' } })
+
+      expect { described_class.new(inbox: inbox, params: params).perform }
+        .to have_enqueued_job(Whatsapp::CallCaptureJob).with(call.id, 'call_transcript_available', 'media_transcript')
+    end
+
+    it 'still stores a recording that arrives after calling was turned off' do
+      call
+      channel.update!(provider_config: channel.provider_config.merge('calling_enabled' => false))
+      params = call_payload(event: 'call_recording_available', call_recording: { type: 'audio', audio: { id: 'media_audio' } })
+
+      expect { described_class.new(inbox: inbox, params: params).perform }
+        .to have_enqueued_job(Whatsapp::CallCaptureJob).with(call.id, 'call_recording_available', 'media_audio')
+    end
+
+    it 'ignores a recording for a call this inbox does not have' do
+      params = call_payload(event: 'call_recording_available', call_recording: { type: 'audio', audio: { id: 'media_audio' } })
+
+      expect { described_class.new(inbox: inbox, params: params).perform }.not_to have_enqueued_job(Whatsapp::CallCaptureJob)
     end
   end
 end
