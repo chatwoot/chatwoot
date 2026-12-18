@@ -64,6 +64,11 @@ const emit = defineEmits([
             <div v-if="!isLabelView && !isActiveView" class="relative">
               <Button
                 id="toggleContactsFilterButton"
+                :aria-label="
+                  isSegmentsView
+                    ? $t('CONTACTS_LAYOUT.FILTER.EDIT_SEGMENT')
+                    : $t('CONTACTS_LAYOUT.FILTER.TITLE')
+                "
                 :icon="
                   isSegmentsView ? 'i-lucide-pen-line' : 'i-lucide-list-filter'
                 "
@@ -87,6 +92,11 @@ const emit = defineEmits([
                 !isLabelView &&
                 !isActiveView
               "
+              :aria-label="
+                $t(
+                  'CONTACTS_LAYOUT.HEADER.ACTIONS.FILTERS.CREATE_SEGMENT.CONFIRM'
+                )
+              "
               icon="i-lucide-save"
               color="slate"
               size="sm"
@@ -95,6 +105,11 @@ const emit = defineEmits([
             />
             <Button
               v-if="isSegmentsView && !isLabelView && !isActiveView"
+              :aria-label="
+                $t(
+                  'CONTACTS_LAYOUT.HEADER.ACTIONS.FILTERS.DELETE_SEGMENT.BUTTON_LABEL'
+                )
+              "
               icon="i-lucide-trash"
               color="slate"
               size="sm"
