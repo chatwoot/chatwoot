@@ -143,6 +143,8 @@ const shouldGroupWithNext = (current, next) => {
 
   if (currentMessageType !== nextMessageType) return false;
 
+  if (current.private !== next.private) return false;
+
   // Check if messages are in the same minute by rounding down to nearest minute
   return Math.floor(next.createdAt / 60) === Math.floor(current.createdAt / 60);
 };
