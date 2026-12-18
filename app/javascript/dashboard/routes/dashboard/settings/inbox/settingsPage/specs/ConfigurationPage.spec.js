@@ -4,6 +4,7 @@ import ConfigurationPage from '../ConfigurationPage.vue';
 import SmtpSettings from '../../SmtpSettings.vue';
 import HmacSecretKey from '../components/HmacSecretKey.vue';
 import IdentityValidationMethods from '../components/IdentityValidationMethods.vue';
+import SettingsAccordion from 'dashboard/components-next/Settings/SettingsAccordion.vue';
 
 const isSignedIdentityEnabled = { value: false };
 
@@ -73,6 +74,14 @@ describe('ConfigurationPage', () => {
       true
     );
     expect(wrapper.findComponent(HmacSecretKey).exists()).toBe(false);
+  });
+
+  it('keeps identity validation mounted while its section is collapsed', () => {
+    const wrapper = mountComponent({ channel_type: 'Channel::WebWidget' });
+
+    expect(wrapper.findComponent(SettingsAccordion).props('keepMounted')).toBe(
+      true
+    );
   });
 
   it.each([false, true])(

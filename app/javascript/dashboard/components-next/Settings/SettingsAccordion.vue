@@ -10,6 +10,11 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  // Hides the content instead of removing it, so its local state survives a collapse
+  keepMounted: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const [isOpen, toggle] = useToggle(props.defaultOpen);
@@ -25,7 +30,11 @@ const [isOpen, toggle] = useToggle(props.defaultOpen);
       {{ title }}
     </span>
   </div>
-  <div v-if="isOpen" class="w-full space-y-4 pt-4 mb-4">
+  <div
+    v-if="keepMounted || isOpen"
+    v-show="isOpen"
+    class="w-full space-y-4 pt-4 mb-4"
+  >
     <slot />
   </div>
 </template>

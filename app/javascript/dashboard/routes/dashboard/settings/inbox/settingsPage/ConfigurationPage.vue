@@ -326,6 +326,7 @@ export default {
     <SettingsAccordion
       :title="$t('INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.TITLE')"
       class="mt-6"
+      keep-mounted
     >
       <SettingsToggleSection
         :header="$t('INBOX_MGMT.SETTINGS_POPUP.IDENTITY_VALIDATION.TITLE')"
