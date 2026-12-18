@@ -5,7 +5,9 @@
 
 <section class="max-w-5xl w-full mx-auto px-4 md:px-8 py-6 flex flex-col items-center justify-center flex-grow">
   <div class="w-full flex flex-col gap-6 flex-grow">
-    <% if @articles.empty? %>
+    <% if @query.blank? %>
+      <%# nothing to show before a search %>
+    <% elsif @articles.empty? %>
       <div class="h-full flex items-center justify-center bg-slate-50 dark:bg-slate-800 rounded-xl py-6">
         <p class="text-sm text-slate-500"><%= I18n.t('public_portal.search.no_results', query: @query) %></p>
       </div>
