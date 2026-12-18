@@ -20,7 +20,10 @@ import {
 import { useDarkMode } from 'widget/composables/useDarkMode';
 import { useRouter } from 'vue-router';
 import { useAvailability } from 'widget/composables/useAvailability';
-import { SDK_SET_BUBBLE_VISIBILITY } from '../shared/constants/sharedFrameEvents';
+import {
+  SDK_IDENTIFY,
+  SDK_SET_BUBBLE_VISIBILITY,
+} from '../shared/constants/sharedFrameEvents';
 import { emitter } from 'shared/helpers/mitt';
 
 export default {
@@ -303,7 +306,7 @@ export default {
           this.$store.dispatch('conversationLabels/destroy', message.label);
         } else if (message.event === 'set-user') {
           this.$store.dispatch('contacts/setUser', message);
-        } else if (message.event === 'identify') {
+        } else if (message.event === SDK_IDENTIFY) {
           this.$store.dispatch('contacts/identify', message);
         } else if (message.event === 'set-custom-attributes') {
           this.$store.dispatch(
