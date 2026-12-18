@@ -242,6 +242,21 @@ describe Contacts::FilterService do
 
         expect { filter_service.new(account, first_user, params).perform }.to raise_error(CustomExceptions::CustomFilter::InvalidQueryOperator)
       end
+
+      it 'rejects a non-string attribute key' do
+        params[:payload] = [
+          {
+            attribute_key: ['x:value_0', 'contact_additional_information'],
+            filter_operator: 'equal_to',
+            values: ['a'],
+            query_operator: nil
+          }.with_indifferent_access
+        ]
+
+        expect { filter_service.new(account, first_user, params).perform }.to raise_error do |error|
+          expect(error.class.name).to eq('CustomExceptions::CustomFilter::InvalidAttribute')
+        end
+      end
     end
 
     context 'with standard attributes - last_activity_at' do

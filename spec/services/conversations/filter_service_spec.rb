@@ -490,6 +490,22 @@ describe Conversations::FilterService do
 
         expect { filter_service.new(params, user_1, account).perform }.to raise_error(CustomExceptions::CustomFilter::InvalidQueryOperator)
       end
+
+      it 'rejects a non-string attribute key' do
+        params[:payload] = [
+          {
+            attribute_key: ['x:value_0', 'conversation_additional_information'],
+            filter_operator: 'equal_to',
+            values: ['a'],
+            query_operator: nil,
+            custom_attribute_type: ''
+          }.with_indifferent_access
+        ]
+
+        expect { filter_service.new(params, user_1, account).perform }.to raise_error do |error|
+          expect(error.class.name).to eq('CustomExceptions::CustomFilter::InvalidAttribute')
+        end
+      end
     end
   end
 
