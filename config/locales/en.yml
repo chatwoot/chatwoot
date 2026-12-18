@@ -683,6 +683,14 @@ en:
       heading: 'Your verification code'
       instructions: 'Enter this code in your chat with %{inbox_name} to confirm this email address. It expires in %{minutes} minutes.'
       ignore: 'If you did not ask for this code, you can ignore this email. Do not share the code with anyone else.'
+      prompt:
+        title: 'Enter the code we emailed you'
+        note: 'Sent to %{email}. It expires in %{minutes} minutes.'
+        wrong_code:
+          one: 'That code did not match. You have 1 try left.'
+          other: 'That code did not match. You have %{count} tries left.'
+        verified: 'Email verified: %{email}'
+        expired: 'That code no longer works. Ask me to send a new one.'
     stripe:
       refund_note: 'Captain refunded %{amount} in Stripe for payment %{payment_id}. Refund ID: %{refund_id}. Status: %{status}.'
       refund_status_note: 'Captain requested a refund of %{amount} in Stripe for payment %{payment_id}. Refund ID: %{refund_id}. Status: %{status}.'

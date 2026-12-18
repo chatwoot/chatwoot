@@ -65,6 +65,23 @@ RSpec.describe Captain::Stripe::RefundPromptJob, type: :job do
     expect(Stripe::Refund).not_to have_received(:create)
   end
 
+  it 'tells the widget how to draw each step, with the payments as rows' do
+    tool.perform(tool_context)
+    pick = prompt
+    expect(pick.content_attributes).to include('display_type' => 'payment_list')
+    expect(pick.content_attributes['payments']).to match(
+      [include('amount' => '29.00 USD', 'description' => 'Extra seat', 'title' => pick.items[0]['title'], 'value' => pick.items[0]['value']),
+       include('amount' => '12.00 USD', 'value' => pick.items[1]['value'])]
+    )
+
+    tap_button(pick, title: '12.00 USD')
+    confirm = prompt
+    expect(confirm.content_attributes).to include('display_type' => 'confirmation')
+
+    tap_button(confirm, title: 'Yes')
+    expect(conversation.messages.last.content_attributes).to eq('display_type' => 'success')
+  end
+
   it 'asks which payment, then asks to confirm, and refunds only on the confirm tap' do
     tool.perform(tool_context)
     pick = prompt
