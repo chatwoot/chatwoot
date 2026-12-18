@@ -7,7 +7,7 @@ import ImageBubble from 'widget/components/ImageBubble.vue';
 import VideoBubble from 'widget/components/VideoBubble.vue';
 import FileBubble from 'widget/components/FileBubble.vue';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
-import { MESSAGE_TYPE } from 'widget/helpers/constants';
+import { MESSAGE_TYPE, MESSAGE_DISPLAY_TYPE } from 'widget/helpers/constants';
 import { isAutoTranslatedReply } from 'widget/helpers/translations';
 import configMixin from '../mixins/configMixin';
 import messageMixin from '../mixins/messageMixin';
@@ -121,8 +121,14 @@ export default {
       }
       return '';
     },
+    isVerificationCode() {
+      return (
+        this.messageContentAttributes.display_type ===
+        MESSAGE_DISPLAY_TYPE.VERIFICATION_CODE
+      );
+    },
     isASubmittedForm() {
-      return isASubmittedFormMessage(this.message);
+      return isASubmittedFormMessage(this.message) && !this.isVerificationCode;
     },
     submittedFormValues() {
       return this.messageContentAttributes.submitted_values.map(
@@ -199,8 +205,9 @@ export default {
             class="space-y-2"
             :class="{
               'w-full':
-                contentType === 'form' &&
-                !messageContentAttributes?.submitted_values,
+                isVerificationCode ||
+                (contentType === 'form' &&
+                  !messageContentAttributes?.submitted_values),
             }"
           >
             <AgentMessageBubble

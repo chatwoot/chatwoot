@@ -4,10 +4,14 @@ import ChatCard from 'shared/components/ChatCard.vue';
 import ChatForm from 'shared/components/ChatForm.vue';
 import ChatOptions from 'shared/components/ChatOptions.vue';
 import ChatArticle from './template/Article.vue';
+import Confirmation from './template/Confirmation.vue';
 import EmailInput from './template/EmailInput.vue';
+import PaymentList from './template/PaymentList.vue';
+import VerificationCode from './template/VerificationCode.vue';
 import CustomerSatisfaction from 'shared/components/CustomerSatisfaction.vue';
 import IntegrationCard from './template/IntegrationCard.vue';
 import TranslatingContent from './TranslatingContent.vue';
+import { MESSAGE_DISPLAY_TYPE } from '../helpers/constants';
 
 export default {
   name: 'AgentMessageBubble',
@@ -17,9 +21,12 @@ export default {
     ChatCard,
     ChatForm,
     ChatOptions,
+    Confirmation,
     EmailInput,
     CustomerSatisfaction,
     IntegrationCard,
+    PaymentList,
+    VerificationCode,
   },
   props: {
     message: { type: String, default: null },
@@ -81,6 +88,40 @@ export default {
     isIntegrations() {
       return this.contentType === 'integrations';
     },
+    displayType() {
+      return this.messageContentAttributes?.display_type;
+    },
+    hasResponse() {
+      return !!this.messageContentAttributes?.submitted_values;
+    },
+    isPaymentList() {
+      return (
+        !this.hasResponse &&
+        this.displayType === MESSAGE_DISPLAY_TYPE.PAYMENT_LIST
+      );
+    },
+    isConfirmation() {
+      return (
+        !this.hasResponse &&
+        this.displayType === MESSAGE_DISPLAY_TYPE.CONFIRMATION
+      );
+    },
+    isVerificationCode() {
+      return (
+        this.isForm &&
+        this.displayType === MESSAGE_DISPLAY_TYPE.VERIFICATION_CODE
+      );
+    },
+    isSuccess() {
+      return this.displayType === MESSAGE_DISPLAY_TYPE.SUCCESS;
+    },
+    shouldFocusCode() {
+      const { getters } = this.$store;
+      return (
+        getters['appConfig/getIsWidgetOpen'] &&
+        getters['conversation/getLastMessage'].id === this.messageId
+      );
+    },
   },
   methods: {
     async onResponse(messageResponse) {
@@ -112,9 +153,38 @@ export default {
 
 <template>
   <div class="chat-bubble-wrap">
+    <Transition
+      mode="out-in"
+      enter-active-class="motion-safe:animate-pop-in"
+      leave-active-class="transition-opacity duration-150 motion-reduce:transition-none"
+      leave-to-class="opacity-0"
+    >
+      <div
+        v-if="isSuccess"
+        class="!inline-flex gap-2 items-start chat-bubble agent bg-n-background dark:bg-n-solid-3 text-n-slate-12"
+      >
+        <span
+          class="i-lucide-circle-check size-5 shrink-0 text-n-teal-11"
+          aria-hidden="true"
+        />
+        <div
+          v-dompurify-html="formatMessage(message, false)"
+          class="message-content text-n-slate-12"
+        />
+      </div>
+      <VerificationCode
+        v-else-if="isVerificationCode"
+        :title="messageContentAttributes.items[0].label"
+        :note="message"
+        :error="messageContentAttributes.error"
+        :is-checking="hasResponse"
+        :autofocus="shouldFocusCode"
+        @submit="onFormSubmit"
+      />
+    </Transition>
     <div
       v-if="
-        !isCards && !isOptions && !isForm && !isArticle && !isCards && !isCSAT
+        !isSuccess && !isCards && !isOptions && !isForm && !isArticle && !isCSAT
       "
       class="chat-bubble agent bg-n-background dark:bg-n-solid-3 text-n-slate-12"
     >
@@ -147,7 +217,21 @@ export default {
       />
     </div>
     <div v-if="isOptions">
+      <PaymentList
+        v-if="isPaymentList"
+        :title="message"
+        :payments="messageContentAttributes.payments"
+        :options="messageContentAttributes.items"
+        @option-select="onOptionSelect"
+      />
+      <Confirmation
+        v-else-if="isConfirmation"
+        :message="message"
+        :options="messageContentAttributes.items"
+        @option-select="onOptionSelect"
+      />
       <ChatOptions
+        v-else
         :title="message"
         :options="messageContentAttributes.items"
         :hide-fields="!!messageContentAttributes.submitted_values"
@@ -155,7 +239,11 @@ export default {
       />
     </div>
     <ChatForm
-      v-if="isForm && !messageContentAttributes.submitted_values"
+      v-if="
+        isForm &&
+        !isVerificationCode &&
+        !messageContentAttributes.submitted_values
+      "
       :items="messageContentAttributes.items"
       :button-label="messageContentAttributes.button_label"
       :submitted-values="messageContentAttributes.submitted_values"

@@ -47,11 +47,11 @@ export default {
     showStatusIndicator() {
       const { status } = this.conversationAttributes;
       const isConversationInPendingStatus = status === 'pending';
-      const isLastMessageIncoming =
-        this.lastMessage.message_type === MESSAGE_TYPE.INCOMING;
+      const isAwaitingReply =
+        this.lastMessage.message_type === MESSAGE_TYPE.INCOMING ||
+        !!this.lastMessage.content_attributes?.awaiting_reply;
       return (
-        this.isAgentTyping ||
-        (isConversationInPendingStatus && isLastMessageIncoming)
+        this.isAgentTyping || (isConversationInPendingStatus && isAwaitingReply)
       );
     },
   },
