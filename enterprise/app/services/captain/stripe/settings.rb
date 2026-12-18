@@ -119,6 +119,10 @@ class Captain::Stripe::Settings
     stored['refund_limits']
   end
 
+  def mode
+    @hook.settings.fetch('livemode', false) ? 'live' : 'sandbox'
+  end
+
   def policy_revision
     Digest::SHA256.hexdigest(
       [@hook.id, @hook.reference_id, @hook.settings['livemode'], enabled?, disabled_tools.sort, refund_limits].to_json
@@ -126,7 +130,15 @@ class Captain::Stripe::Settings
   end
 
   def as_json(*)
-    { enabled: enabled?, disabled_tools: disabled_tools, refund_limits: refund_limits, policy_revision: policy_revision }
+    {
+      enabled: enabled?,
+      disabled_tools: disabled_tools,
+      refund_limits: refund_limits,
+      policy_revision: policy_revision,
+      hook_id: @hook.id,
+      stripe_account_id: @hook.reference_id,
+      mode: mode
+    }
   end
 
   private

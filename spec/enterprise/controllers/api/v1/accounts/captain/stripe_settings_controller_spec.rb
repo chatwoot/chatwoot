@@ -124,6 +124,52 @@ RSpec.describe 'Captain Stripe settings API', type: :request do
     expect(Captain::Stripe::Settings.new(hook.reload).refund_limits).to be_nil
   end
 
+  it 'rejects a settings save targeting a previous Stripe connection with 409 and leaves the replacement disabled' do
+    get path, headers: admin.create_new_auth_token
+    stale_hook_id = response.parsed_body['hook_id']
+    stale_account_id = response.parsed_body['stripe_account_id']
+    stale_mode = response.parsed_body['mode']
+
+    hook.update!(reference_id: 'acct_replacement', settings: { 'livemode' => false, 'connected_at' => Time.current.iso8601 })
+
+    expect do
+      save({
+             enabled: true,
+             expected_hook_id: stale_hook_id,
+             expected_stripe_account_id: stale_account_id,
+             expected_mode: stale_mode
+           })
+    end.not_to change(hook_audits, :count)
+    expect(response).to have_http_status(:conflict)
+    expect(response.parsed_body['settings']).to include('enabled' => false, 'stripe_account_id' => 'acct_replacement')
+    expect(Captain::Stripe::Settings.new(hook.reload).enabled?).to be(false)
+  end
+
+  it 'locks the Stripe hook in the OAuth callback so a reconnect reads fresh disabled settings' do
+    save({ enabled: true })
+    save({ enabled: false })
+    expect(Captain::Stripe::Settings.new(hook.reload).enabled?).to be(false)
+
+    token = instance_double(
+      OAuth2::AccessToken,
+      token: 'tok_new',
+      refresh_token: 'ref_new',
+      params: { 'stripe_user_id' => 'acct_sandbox', 'livemode' => false }
+    )
+    controller = Stripe::CallbacksController.new
+    controller.instance_variable_set(:@account, account)
+    controller.instance_variable_set(:@livemode, false)
+    hooks_relation = account.hooks
+    allow(account).to receive(:hooks).and_return(hooks_relation)
+    allow(hooks_relation).to receive(:lock).and_call_original
+
+    controller.send(:save_connection, token)
+
+    expect(hooks_relation).to have_received(:lock)
+    expect(Captain::Stripe::Settings.new(hook.reload).enabled?).to be(false)
+    expect(hook_audits.last.audited_changes['captain_stripe_settings'].last['enabled']).to be(false)
+  end
+
   it 'clears refund limits when billing access is turned off and rejects limits while billing is off' do
     save({ enabled: true, refund_limits: limits })
     save({ enabled: false })
