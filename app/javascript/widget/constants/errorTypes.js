@@ -1,1 +1,2 @@
 export const SET_USER_ERROR = 'SET_USER_ERROR';
+export const IDENTIFY_ERROR = 'IDENTIFY_ERROR';
