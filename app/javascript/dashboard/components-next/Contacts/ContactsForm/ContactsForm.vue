@@ -39,7 +39,7 @@ const FORM_CONFIG = {
   EMAIL_ADDRESS: { field: 'email' },
   PHONE_NUMBER: { field: 'phoneNumber' },
   CITY: { field: 'additionalAttributes.city' },
-  COUNTRY: { field: 'additionalAttributes.countryCode' },
+  COUNTRY: { field: 'countryCode' },
   BIO: { field: 'additionalAttributes.description' },
   COMPANY_NAME: { field: 'additionalAttributes.companyName' },
 };
@@ -63,11 +63,10 @@ const defaultState = {
   firstName: '',
   lastName: '',
   phoneNumber: '',
+  countryCode: undefined,
   additionalAttributes: {
     description: '',
     companyName: '',
-    countryCode: '',
-    country: '',
     city: '',
     socialProfiles: {
       facebook: '',
@@ -83,6 +82,29 @@ const defaultState = {
 };
 
 const state = reactive({ ...defaultState });
+
+const savedCountryCode = computed(() => props.contactData?.countryCode ?? '');
+const selectedCountryCode = computed(
+  () => state.countryCode ?? savedCountryCode.value
+);
+
+const resetCountryCode = () => {
+  state.countryCode = undefined;
+};
+
+const handleCountrySelection = value => {
+  state.countryCode = value === savedCountryCode.value ? undefined : value;
+  emit('update', state);
+};
+
+const getUpdateParams = ({ additionalAttributes, ...contact }) => {
+  const { country, countryCode, ...attributes } = additionalAttributes || {};
+  return {
+    ...contact,
+    additionalAttributes: attributes,
+    countryCode: state.countryCode,
+  };
+};
 
 const validationRules = {
   firstName: { required },
@@ -123,8 +145,6 @@ const prepareStateBasedOnProps = () => {
   const {
     description = '',
     companyName = '',
-    countryCode = '',
-    country = '',
     city = '',
     socialTelegramUserName = '',
     socialWhatsappUserName = '',
@@ -137,6 +157,8 @@ const prepareStateBasedOnProps = () => {
     socialProfiles?.whatsapp || socialWhatsappUserName || ''
   );
 
+  if (state.id !== id) resetCountryCode();
+
   Object.assign(state, {
     id,
     name,
@@ -148,8 +170,6 @@ const prepareStateBasedOnProps = () => {
     additionalAttributes: {
       description,
       companyName,
-      countryCode,
-      country,
       city,
       socialProfiles: {
         ...socialProfiles,
@@ -238,12 +258,6 @@ const getMessageType = key => {
     : 'info';
 };
 
-const handleCountrySelection = value => {
-  const selectedCountry = countries.find(option => option.id === value);
-  state.additionalAttributes.country = selectedCountry?.name || '';
-  emit('update', state);
-};
-
 const handleCompanySelection = async ({ id, name }) => {
   state.companyId = id || '';
   state.additionalAttributes.companyName = name || '';
@@ -276,9 +290,15 @@ watch(
   { immediate: true }
 );
 
+watch(savedCountryCode, code => {
+  if (state.countryCode === code) resetCountryCode();
+});
+
 // Expose state to parent component for avatar upload
 defineExpose({
   state,
+  getUpdateParams,
+  resetCountryCode,
   resetValidation,
   isFormInvalid,
   resetForm,
@@ -295,7 +315,7 @@ defineExpose({
         <template v-for="item in editDetailsForm" :key="item.key">
           <ComboBox
             v-if="item.key === 'COUNTRY'"
-            v-model="state.additionalAttributes.countryCode"
+            :model-value="selectedCountryCode"
             :options="countryOptions"
             :placeholder="item.placeholder"
             class="[&>div>button]:h-8"
