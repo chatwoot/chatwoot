@@ -10,8 +10,9 @@ class Shopify::ShopIdentity
 
   class ProviderError < StandardError; end
 
-  def initialize(hook:)
+  def initialize(hook:, refresh: true)
     @hook = hook
+    @refresh = refresh
   end
 
   def shop_id
@@ -21,7 +22,7 @@ class Shopify::ShopIdentity
     shop.fetch('id')
   rescue ProviderError
     raise
-  rescue Shopify::ApiContext::ConfigurationError,
+  rescue Shopify::ApiContext::ConfigurationError, Shopify::OfflineToken::Error,
          ShopifyAPI::Errors::HttpResponseError, ShopifyAPI::Errors::MaxHttpRetriesExceededError,
          Net::OpenTimeout, Net::ReadTimeout, SocketError, Errno::ECONNRESET, Errno::ECONNREFUSED,
          JSON::ParserError, KeyError, NoMethodError, TypeError => e
@@ -41,9 +42,7 @@ class Shopify::ShopIdentity
   end
 
   def client
-    Shopify::ApiContext.setup!(custom_app: hook.shopify_custom_app)
-    session = ShopifyAPI::Auth::Session.new(shop: hook.reference_id, access_token: hook.access_token)
-    ShopifyAPI::Clients::Graphql::Admin.new(session: session, api_version: Shopify::ApiContext::API_VERSION)
+    Shopify::ApiContext.admin_client(hook: hook, refresh: @refresh)
   end
 
   def matching_shop?(shop)

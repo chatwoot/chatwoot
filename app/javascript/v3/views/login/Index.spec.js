@@ -128,3 +128,16 @@ describe('Shopify signup and password recovery', () => {
     });
   });
 });
+
+describe('auth error messages', () => {
+  it('shows a sign in message for access-denied', () => {
+    const context = { $t: key => key };
+
+    expect(
+      Login.methods.getTranslatedMessage.call(
+        context,
+        'LOGIN.OAUTH.SIGN_IN_FAILED'
+      )
+    ).toEqual('LOGIN.OAUTH.SIGN_IN_FAILED');
+  });
+});

@@ -89,7 +89,7 @@ class Api::V1::Accounts::ArticlesController < Api::V1::Accounts::BaseController
   end
 
   def portal
-    @portal ||= Current.account.portals.find_by!(slug: params[:portal_id])
+    @portal = Current.account.portals.find_by!(slug: params[:portal_id])
   end
 
   # Draft-only autosaves must not bump the public-facing updated_at, so write

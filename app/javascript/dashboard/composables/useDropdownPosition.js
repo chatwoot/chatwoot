@@ -1,4 +1,4 @@
-import { computed, unref, watch } from 'vue';
+import { computed, ref, unref, watch } from 'vue';
 import { useElementBounding, useWindowSize } from '@vueuse/core';
 
 const FALLBACK_SIZE = 200;
@@ -15,12 +15,20 @@ const GAP = 8;
  * @param {Ref}    [options.container] - Constraining container ref
  * @param {number} [options.margin=16] - Min distance from viewport/container edges
  * @param {string} [options.align='end'] - 'start' or 'end' (flips automatically for RTL)
+ * @param {boolean} [options.lockPlacement=false] - Fixed mode only. Keep the side chosen at the
+ *   last updatePosition call while the floating element changes size, so growing content does
+ *   not flip it to the other side of the trigger.
  */
 export function useDropdownPosition(
   triggerRef,
   dropdownRef,
   enabled,
-  { container = null, margin = SAFE_MARGIN, align = 'end' } = {}
+  {
+    container = null,
+    margin = SAFE_MARGIN,
+    align = 'end',
+    lockPlacement = false,
+  } = {}
 ) {
   const trigger = useElementBounding(triggerRef);
   const dropdown = useElementBounding(dropdownRef);
@@ -67,20 +75,28 @@ export function useDropdownPosition(
     return { class: verticalClass.value, style };
   });
 
+  // Vertical: prefer below, flip above only if it fits, else pick the larger side
+  const shouldPlaceAbove = () => {
+    const dh = dropdown.height.value || FALLBACK_SIZE;
+    const spaceBelow = winHeight.value - trigger.bottom.value;
+    const spaceAbove = trigger.top.value;
+    return (
+      spaceBelow < dh + margin &&
+      (spaceAbove >= dh + margin || spaceAbove > spaceBelow)
+    );
+  };
+
+  const lockedAbove = ref(null);
+
   // Fixed mode: styles for teleported popovers
   const fixedPosition = computed(() => {
     if (!unref(enabled)) return { class: 'fixed z-[9999]', style: {} };
 
-    const dh = dropdown.height.value || FALLBACK_SIZE;
     const dw = dropdown.width.value || FALLBACK_SIZE;
     const spaceBelow = winHeight.value - trigger.bottom.value;
-    const style = {};
-
-    // Vertical: prefer below, flip above only if it fits, else pick the larger side
     const spaceAbove = trigger.top.value;
-    const placeAbove =
-      spaceBelow < dh + margin &&
-      (spaceAbove >= dh + margin || spaceAbove > spaceBelow);
+    const style = {};
+    const placeAbove = lockedAbove.value ?? shouldPlaceAbove();
 
     if (placeAbove) {
       style.bottom = `${winHeight.value - trigger.top.value + GAP}px`;
@@ -114,6 +130,7 @@ export function useDropdownPosition(
     trigger.update();
     dropdown.update();
     if (container) bounds.update();
+    if (lockPlacement && unref(enabled)) lockedAbove.value = shouldPlaceAbove();
   };
 
   // Update position when dropdown opens to ensure RTL state is current
@@ -121,6 +138,7 @@ export function useDropdownPosition(
     () => unref(enabled),
     isEnabled => {
       if (isEnabled) updatePosition();
+      else lockedAbove.value = null;
     }
   );
 

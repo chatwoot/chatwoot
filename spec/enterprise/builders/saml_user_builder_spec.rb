@@ -271,6 +271,15 @@ RSpec.describe SamlUserBuilder do
           account_user = AccountUser.find_by(user: user, account: account)
           expect(account_user.custom_role_id).to be_nil
         end
+
+        it 'does not assign a mapped custom role from another account' do
+          account.enable_features!('custom_roles')
+          saml_settings.update!(role_mappings: { 'Administrators' => { 'custom_role_id' => create(:custom_role).id } })
+
+          user = builder.perform
+          account_user = AccountUser.find_by(user: user, account: account)
+          expect(account_user.custom_role_id).to be_nil
+        end
       end
 
       context 'when user is not in any mapped groups' do

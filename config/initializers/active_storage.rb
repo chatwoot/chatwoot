@@ -18,7 +18,14 @@ Rails.application.config.active_storage.variable_content_types -= %w[
   image/bmp
   image/vnd.microsoft.icon
   image/vnd.adobe.photoshop
+  image/tiff
+  image/avif
+  image/heic
+  image/heif
 ]
+
+require 'active_storage/vips'
+Vips.block('VipsForeignLoadTiff', true) if ActiveStorage::VIPS_AVAILABLE
 
 module ActiveStorageDirectUploadMetadataFilter
   INTERNAL_METADATA_KEYS = %w[identified analyzed composed].freeze
@@ -71,7 +78,21 @@ module ActiveStorageBareDirectUploadGuard
   end
 end
 
+module ActiveStorageRetiredRepresentation
+  extend ActiveSupport::Concern
+
+  included do
+    rescue_from ActiveStorage::UnrepresentableError do
+      head :not_found
+    end
+  end
+end
+
 Rails.application.config.to_prepare do
+  unless ActiveStorage::Representations::BaseController.include?(ActiveStorageRetiredRepresentation)
+    ActiveStorage::Representations::BaseController.include(ActiveStorageRetiredRepresentation)
+  end
+
   unless ActiveStorage::DirectUploadsController < ActiveStorageDirectUploadMetadataFilter
     ActiveStorage::DirectUploadsController.prepend(ActiveStorageDirectUploadMetadataFilter)
   end

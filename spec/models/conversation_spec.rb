@@ -718,7 +718,8 @@ RSpec.describe Conversation do
           assignee: conversation.assigned_entity&.push_event_data,
           assignee_type: conversation.assignee_type,
           team: conversation.team&.push_event_data,
-          hmac_verified: conversation.contact_inbox.hmac_verified
+          hmac_verified: conversation.contact_inbox.hmac_verified,
+          participant_ids: []
         },
         id: conversation.display_id,
         messages: [],
@@ -727,7 +728,7 @@ RSpec.describe Conversation do
         last_message_at: nil,
         inbox_id: conversation.inbox_id,
         status: conversation.status,
-        contact_inbox: conversation.contact_inbox,
+        contact_inbox: conversation.contact_inbox.as_json(except: :verified_identifier),
         timestamp: conversation.last_activity_at.to_i,
         anonymous_caller: false,
         can_reply: true,

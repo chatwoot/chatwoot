@@ -13,7 +13,7 @@ class Webhooks::LineEventsJob < ApplicationJob
       return
     end
 
-    Line::IncomingMessageService.new(inbox: @channel.inbox, params: @params['line'].with_indifferent_access).perform
+    Line::IncomingMessageService.new(inbox: @channel.inbox, params: JSON.parse(post_body).with_indifferent_access).perform
   end
 
   private

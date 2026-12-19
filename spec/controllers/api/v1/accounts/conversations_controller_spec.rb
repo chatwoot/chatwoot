@@ -36,6 +36,34 @@ RSpec.describe 'Conversations API', type: :request do
         expect(body[:data][:payload].first[:last_message_at]).to eq(message.reload.created_at.to_f)
       end
 
+      it 'shows whether each session is verified without a contact query for each conversation' do
+        conversations = [conversation, *create_list(:conversation, 2, account: account, inbox: conversation.inbox)]
+        conversation.contact.assign_verified_attributes({ identifier: 'user-1' }, source: 'jwt')
+        conversation.contact.save!
+        conversation.contact_inbox.update!(verified_identifier: 'user-1')
+        headers = agent.create_new_auth_token
+        contact_queries = []
+        subscriber = ->(*, payload) { contact_queries << payload[:sql] if payload[:sql].start_with?('SELECT "contacts".*') }
+
+        ActiveSupport::Notifications.subscribed(subscriber, 'sql.active_record') do
+          get "/api/v1/accounts/#{account.id}/conversations", headers: headers, as: :json
+        end
+
+        verified = response.parsed_body.dig('data', 'payload').to_h { |row| [row['id'], row.dig('meta', 'hmac_verified')] }
+        expect(verified).to eq(conversations.to_h { |row| [row.display_id, row == conversation] })
+        expect(contact_queries.size).to eq(1)
+      end
+
+      it 'lists the users participating in each conversation' do
+        create(:conversation_participant, conversation: conversation, account: account, user: agent)
+
+        get "/api/v1/accounts/#{account.id}/conversations", headers: agent.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:success)
+        payload = response.parsed_body.dig('data', 'payload')
+        expect(payload.first.dig('meta', 'participant_ids')).to eq([agent.id])
+      end
+
       it 'sorts by latest public message with empty conversations last' do
         account.enable_features!(:last_message_sort)
         first = create(:message, conversation: conversation, account: account, created_at: 1.hour.ago)

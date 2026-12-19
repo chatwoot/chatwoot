@@ -55,7 +55,8 @@ class Captain::Assistant < ApplicationRecord
                                     dependent: :nullify, inverse_of: :ai_assignee
 
   store_accessor :config, :temperature, :feature_faq, :feature_memory, :feature_contact_attributes, :product_name,
-                 :auto_resolve_mode, :auto_resolve_after, :send_inactivity_resolution_message, :response_window
+                 :auto_resolve_mode, :auto_resolve_after, :send_inactivity_resolution_message, :response_window,
+                 :feature_document_auto_sync
 
   before_validation :set_default_auto_resolve_mode, on: :create
   before_validation :normalize_auto_resolve_after
@@ -67,6 +68,7 @@ class Captain::Assistant < ApplicationRecord
   validate :validate_response_window
   validates :auto_resolve_mode, inclusion: { in: AUTO_RESOLVE_MODES }
   validates :send_inactivity_resolution_message, inclusion: { in: [true, false] }
+  validates :feature_document_auto_sync, inclusion: { in: [true, false] }
   validates :auto_resolve_after,
             numericality: {
               only_integer: true,
@@ -125,6 +127,11 @@ class Captain::Assistant < ApplicationRecord
 
   def send_inactivity_resolution_message?
     send_inactivity_resolution_message
+  end
+
+  # The account's plan decides whether auto-sync is available; this is the customer's own choice per assistant.
+  def feature_document_auto_sync
+    config.fetch('feature_document_auto_sync', true)
   end
 
   def push_event_data
