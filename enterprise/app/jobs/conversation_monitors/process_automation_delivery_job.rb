@@ -11,8 +11,8 @@ class ConversationMonitors::ProcessAutomationDeliveryJob < ApplicationJob
     conditions_match = conditions_match?(rule, conversation)
     return unless begin_execution(delivery, conditions_match)
 
-    AutomationRules::ActionService.new(rule, delivery.account, conversation).perform
-    delivery.update!(status: 'executed')
+    failed_actions = AutomationRules::ActionService.new(rule, delivery.account, conversation).perform
+    delivery.update!(status: failed_actions.empty? ? 'executed' : 'failed')
   rescue StandardError => e
     ChatwootExceptionTracker.new(e, account: delivery&.account).capture_exception
   end
