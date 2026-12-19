@@ -174,6 +174,49 @@ RSpec.describe Inbox do
       inbox.remove_members(non_members.map(&:id))
       expect(inbox.reload.inbox_members.size).to eq(3)
     end
+
+    it 'unassigns active conversations in the inbox assigned to removed members' do
+      conversation = FactoryBot.create(:conversation, inbox: inbox, account: inbox.account, assignee: users.first)
+      resolved_conversation = FactoryBot.create(
+        :conversation, inbox: inbox, account: inbox.account, assignee: users.first, status: :resolved
+      )
+
+      inbox.remove_members([users.first.id])
+
+      expect(conversation.reload.assignee_id).to be_nil
+      expect(resolved_conversation.reload.assignee_id).to eq(users.first.id)
+    end
+
+    it 'keeps conversations assigned to members who stay in the inbox' do
+      conversation = FactoryBot.create(:conversation, inbox: inbox, account: inbox.account, assignee: users.second)
+
+      inbox.remove_members([users.first.id])
+
+      expect(conversation.reload.assignee_id).to eq(users.second.id)
+    end
+
+    it 'keeps conversations in other inboxes assigned to the removed member' do
+      other_inbox = FactoryBot.create(:inbox, account: inbox.account)
+      conversation = FactoryBot.create(:conversation, inbox: other_inbox, account: inbox.account, assignee: users.first)
+
+      inbox.remove_members([users.first.id])
+
+      expect(conversation.reload.assignee_id).to eq(users.first.id)
+    end
+
+    it 'invalidates filtered unread counts when conversations are unassigned' do
+      invalidator = instance_double(
+        Conversations::UnreadCounts::FilteredCountInvalidator,
+        conversation_changed!: true,
+        user_visibility_changed!: true
+      )
+      allow(Conversations::UnreadCounts::FilteredCountInvalidator).to receive(:new).and_return(invalidator)
+      FactoryBot.create(:conversation, inbox: inbox, account: inbox.account, assignee: users.first)
+
+      inbox.remove_members([users.first.id])
+
+      expect(invalidator).to have_received(:conversation_changed!)
+    end
   end
 
   describe 'agent availability' do
