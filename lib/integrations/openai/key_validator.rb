@@ -1,8 +1,11 @@
 module Integrations::Openai::KeyValidator
   TIMEOUT_SECONDS = 5
 
-  def self.valid?(api_key)
-    return false if api_key.blank?
+  # Returns :valid, :invalid, or :unverified. A transient failure is reported as
+  # :unverified so callers that guard saves can stay permissive while callers
+  # that need a definite answer can tell it apart from a key that was accepted.
+  def self.status(api_key)
+    return :invalid if api_key.blank?
 
     connection = Faraday.new do |f|
       f.options.timeout = TIMEOUT_SECONDS
@@ -13,10 +16,14 @@ module Integrations::Openai::KeyValidator
       req.headers['Authorization'] = "Bearer #{api_key}"
     end
 
-    response.status != 401
+    response.status == 401 ? :invalid : :valid
   rescue Faraday::Error => e
     Rails.logger.warn("[openai-key-validator] #{e.class}: #{e.message}")
-    true
+    :unverified
+  end
+
+  def self.valid?(api_key)
+    status(api_key) != :invalid
   end
 
   def self.api_base
