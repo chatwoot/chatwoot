@@ -30,7 +30,18 @@ class Api::V1::Accounts::CsatSurveyResponsesController < Api::V1::Accounts::Base
   def set_total_sent_messages_count
     @csat_messages = Current.account.messages.input_csat
     @csat_messages = @csat_messages.where(created_at: range) if range.present?
+    @csat_messages = @csat_messages.where(inbox_id: params[:inbox_id]) if params[:inbox_id].present?
+    @csat_messages = filter_sent_messages_by_conversation(@csat_messages)
     @total_sent_messages_count = @csat_messages.count
+  end
+
+  def filter_sent_messages_by_conversation(messages)
+    conversation_filters = {}
+    conversation_filters[:team_id] = params[:team_id] if params[:team_id].present?
+    conversation_filters[:assignee_id] = params[:user_ids] if params[:user_ids].present?
+    return messages if conversation_filters.empty?
+
+    messages.joins(:conversation).where(conversations: conversation_filters)
   end
 
   def set_csat_survey_responses
