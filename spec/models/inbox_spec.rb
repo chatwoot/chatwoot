@@ -204,18 +204,17 @@ RSpec.describe Inbox do
       expect(conversation.reload.assignee_id).to eq(users.first.id)
     end
 
-    it 'invalidates filtered unread counts when conversations are unassigned' do
-      invalidator = instance_double(
-        Conversations::UnreadCounts::FilteredCountInvalidator,
-        conversation_changed!: true,
-        user_visibility_changed!: true
-      )
-      allow(Conversations::UnreadCounts::FilteredCountInvalidator).to receive(:new).and_return(invalidator)
-      FactoryBot.create(:conversation, inbox: inbox, account: inbox.account, assignee: users.first)
+    it 'emits an assignee changed event for each unassigned conversation' do
+      conversation = FactoryBot.create(:conversation, inbox: inbox, account: inbox.account, assignee: users.first)
 
       inbox.remove_members([users.first.id])
 
-      expect(invalidator).to have_received(:conversation_changed!)
+      expect(Rails.configuration.dispatcher).to have_received(:dispatch)
+        .with(
+          'assignee.changed',
+          kind_of(Time),
+          hash_including(conversation: conversation, changed_attributes: hash_including('assignee_id' => [users.first.id, nil]))
+        )
     end
   end
 

@@ -106,10 +106,7 @@ class Inbox < ApplicationRecord
   # @return [void]
   def remove_members(user_ids)
     removed_members = inbox_members.where(user_id: user_ids).destroy_all
-    return if removed_members.empty?
-
-    unassign_active_conversations(removed_members.map(&:user_id))
-    update_account_cache
+    ::Inboxes::RemoveMembers.new(self, removed_members).perform
   end
 
   # Sanitizes inbox name for balanced email provider compatibility
@@ -266,16 +263,6 @@ class Inbox < ApplicationRecord
 
   def delete_round_robin_agents
     ::AutoAssignment::InboxRoundRobinService.new(inbox: self).clear_queue
-  end
-
-  def unassign_active_conversations(user_ids)
-    # rubocop:disable Rails/SkipsModelValidations
-    unassigned_count = conversations.where(assignee_id: user_ids).where.not(status: :resolved).in_batches.update_all(assignee_id: nil)
-    # rubocop:enable Rails/SkipsModelValidations
-
-    return unless unassigned_count.positive?
-
-    ::Conversations::UnreadCounts::FilteredCountInvalidator.new(account).conversation_changed!
   end
 
   def capture_filtered_unread_count_user_ids
