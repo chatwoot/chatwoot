@@ -47,11 +47,16 @@ RSpec.describe Captain::Documents::ResponseBuilderJob, type: :job do
         allow(faq_generator).to receive(:generate).and_raise(Faraday::TimeoutError.new('execution expired'))
       end
 
-      it 're-raises the error so the job can retry without losing existing responses' do
-        existing_response = create(:captain_assistant_response, documentable: document)
+      it 're-raises the error and replaces existing responses only after a successful retry' do
+        existing_response = create(:captain_assistant_response, documentable: document, assistant: assistant, edited: false)
 
         expect { described_class.new.perform(document) }.to raise_error(Faraday::TimeoutError, 'execution expired')
-        expect(existing_response.reload).to be_persisted
+        expect(document.responses.reload).to contain_exactly(existing_response)
+
+        allow(faq_generator).to receive(:generate).and_return(faqs)
+        described_class.new.perform(document)
+
+        expect(document.responses.reload.pluck(:question, :answer)).to match_array(faqs.map { |faq| faq.values_at('question', 'answer') })
       end
     end
 
