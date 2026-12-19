@@ -4,6 +4,8 @@ class DataImports::Csv::ContactWriter
   STANDARD_FIELDS = %w[name email identifier phone_number].freeze
   COMPANY_FIELDS = %w[company_name company_domain].freeze
   DIAGNOSTIC_FIELDS = %w[errors].freeze
+  # Contact ids are local to this instance, so an exported id must never be matched or stored as a custom attribute.
+  IGNORED_FIELDS = %w[id].freeze
 
   def initialize(account)
     @account = account
@@ -56,7 +58,7 @@ class DataImports::Csv::ContactWriter
   end
 
   def custom_fields
-    fields = @fields.except(*STANDARD_FIELDS, *COMPANY_FIELDS, 'labels').compact_blank
+    fields = @fields.except(*STANDARD_FIELDS, *COMPANY_FIELDS, *IGNORED_FIELDS, 'labels').compact_blank
     fields['company_domain'] = @fields['company_domain'] if @fields['company_domain'].present? && preserve_company_domain?
     fields
   end
