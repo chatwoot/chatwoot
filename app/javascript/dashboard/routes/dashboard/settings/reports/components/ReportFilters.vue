@@ -138,22 +138,22 @@ const filterOptions = computed(() =>
 
 const filterPlaceholder = computed(() => {
   const placeholders = {
-    teams: 'TEAM_REPORTS.FILTERS.INPUT_PLACEHOLDER.TEAMS',
-    inboxes: 'INBOX_REPORTS.FILTERS.INPUT_PLACEHOLDER.INBOXES',
-    labels: 'LABEL_REPORTS.FILTERS.INPUT_PLACEHOLDER.LABELS',
-    agents: 'AGENT_REPORTS.FILTERS.INPUT_PLACEHOLDER.AGENTS',
+    teams: t('TEAM_REPORTS.FILTERS.INPUT_PLACEHOLDER.TEAMS'),
+    inboxes: t('INBOX_REPORTS.FILTERS.INPUT_PLACEHOLDER.INBOXES'),
+    labels: t('LABEL_REPORTS.FILTERS.INPUT_PLACEHOLDER.LABELS'),
+    agents: t('AGENT_REPORTS.FILTERS.INPUT_PLACEHOLDER.AGENTS'),
   };
-  return t(placeholders[props.filterType] || '');
+  return placeholders[props.filterType] || '';
 });
 
 const defaultFilterLabel = computed(() => {
-  const labelKeys = {
-    teams: 'TEAM_REPORTS.FILTER_DROPDOWN_LABEL',
-    inboxes: 'INBOX_REPORTS.FILTER_DROPDOWN_LABEL',
-    labels: 'LABEL_REPORTS.FILTER_DROPDOWN_LABEL',
-    agents: 'AGENT_REPORTS.FILTER_DROPDOWN_LABEL',
+  const labels = {
+    teams: t('TEAM_REPORTS.FILTER_DROPDOWN_LABEL'),
+    inboxes: t('INBOX_REPORTS.FILTER_DROPDOWN_LABEL'),
+    labels: t('LABEL_REPORTS.FILTER_DROPDOWN_LABEL'),
+    agents: t('AGENT_REPORTS.FILTER_DROPDOWN_LABEL'),
   };
-  return t(labelKeys[props.filterType] || 'FORMS.MULTISELECT.SELECT_ONE');
+  return labels[props.filterType] || t('FORMS.MULTISELECT.SELECT_ONE');
 });
 
 const selectedFilterName = computed(() => {
@@ -177,7 +177,13 @@ const updateURLParams = () => {
     range: selectedDateRange.value,
   });
 
-  router.replace({ query: { ...params } });
+  if (
+    route.name === 'conversation_reports' &&
+    route.query.action === 'export'
+  ) {
+    params.action = 'export';
+  }
+  router.replace({ query: params });
 };
 
 const emitChange = () => {

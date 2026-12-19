@@ -7,6 +7,7 @@
     "PLACEHOLDER": "Select an option...",
     "EMPTY_SEARCH_RESULTS": "No items found for the search term `{searchTerm}`",
     "EMPTY_STATE": "No results found.",
+    "LOADING": "Loading...",
     "SEARCH_PLACEHOLDER": "Search...",
     "MORE": "+{count} more"
   },
@@ -60,6 +61,7 @@
     "PLACEHOLDER": "Enter duration"
   },
   "CHANNEL_SELECTOR": {
+    "NEEDS_CARD": "Add a card",
     "COMING_SOON": "Coming Soon!"
   },
   "SLASH_COMMANDS": {

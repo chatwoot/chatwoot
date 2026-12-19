@@ -25,6 +25,34 @@ RSpec.describe Captain::Documents::PerformSyncJob, type: :job do
     allow(Captain::Documents::SinglePageFetcher).to receive(:new).and_return(fetcher)
   end
 
+  context 'when auto-sync is turned off after the sync was scheduled' do
+    before do
+      account.enable_features!('captain_document_auto_sync')
+      assistant.update!(feature_document_auto_sync: false)
+    end
+
+    it 'skips the scheduled sync' do
+      job = described_class.new
+      stub_lock(job)
+      stub_page_fetch
+
+      job.perform(document, scheduled: true)
+
+      expect(Captain::Documents::SinglePageFetcher).not_to have_received(:new)
+      expect(document.reload.content).not_to eq('Updated content')
+    end
+
+    it 'still runs a manual sync' do
+      job = described_class.new
+      stub_lock(job)
+      stub_page_fetch
+
+      job.perform(document)
+
+      expect(document.reload.content).to eq('Updated content')
+    end
+  end
+
   it 'syncs the document content' do
     travel_to Time.zone.local(2026, 5, 18, 10, 0, 0) do
       job = described_class.new

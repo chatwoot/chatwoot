@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useVuelidate } from '@vuelidate/core';
 import { required } from '@vuelidate/validators';
 import { isValidURL } from 'dashboard/helper/URLHelper.js';
+import { isSafeHttpLink } from 'shared/helpers/documentHelper';
 import { getRegexp } from 'shared/helpers/Validators';
 
 import Input from 'dashboard/components-next/input/Input.vue';
@@ -29,6 +30,10 @@ const editedValue = ref(props.attribute.value || '');
 
 const isAttributeTypeLink = computed(
   () => props.attribute.attributeDisplayType === 'link'
+);
+
+const isLinkValue = computed(
+  () => isAttributeTypeLink.value && isSafeHttpLink(props.attribute.value)
 );
 
 const isAttributeTypeText = computed(
@@ -138,7 +143,7 @@ const handleInputUpdate = async () => {
       @click="toggleEditValue(!isEditingView)"
     >
       <a
-        v-if="isAttributeTypeLink && attribute.value && isEditingView"
+        v-if="isLinkValue && isEditingView"
         :href="attribute.value"
         target="_blank"
         rel="noopener noreferrer"

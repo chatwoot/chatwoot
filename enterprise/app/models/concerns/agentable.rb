@@ -25,6 +25,8 @@ module Concerns::Agentable
         current_time: format_current_time(state[:timezone]),
         conversation: state[:conversation] || {},
         contact: config['feature_contact_attributes'].present? ? state[:contact] : nil,
+        can_verify_email: state[:can_verify_email],
+        verified_email: state[:verified_email],
         campaign: state[:campaign] || {},
         message_length_limit: state[:message_length_limit]
       )
@@ -65,7 +67,7 @@ module Concerns::Agentable
   end
 
   def agent_response_schema
-    Captain::ResponseSchema
+    Captain::HandoffResponseSchema
   end
 
   def format_current_time(timezone)

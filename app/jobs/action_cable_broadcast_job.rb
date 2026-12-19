@@ -1,5 +1,6 @@
 class ActionCableBroadcastJob < ApplicationJob
   queue_as :critical
+  self.log_arguments = false
   include Events::Types
 
   CONVERSATION_UPDATE_EVENTS = [
@@ -10,11 +11,13 @@ class ActionCableBroadcastJob < ApplicationJob
     CONVERSATION_STATUS_CHANGED
   ].freeze
 
-  def perform(members, event_name, data)
-    return if members.blank?
+  # widget_members are contact sessions. They get widget_data, or the widget payload of a refreshed conversation.
+  def perform(members, event_name, data, widget_members: [], widget_data: nil)
+    return if members.blank? && widget_members.blank?
 
-    broadcast_data = prepare_broadcast_data(event_name, data)
-    broadcast_to_members(members, event_name, broadcast_data)
+    conversation = latest_conversation(event_name, data)
+    broadcast_to_members(members, event_name, conversation ? refreshed_data(conversation, event_name, data) : data)
+    broadcast_to_members(widget_members, event_name, conversation ? refreshed_widget_data(conversation, data) : widget_data)
   end
 
   private
@@ -22,11 +25,13 @@ class ActionCableBroadcastJob < ApplicationJob
   # Ensures that only the latest available data is sent to prevent UI issues
   # caused by out-of-order events during high-traffic periods. This prevents
   # the conversation job from processing outdated data.
-  def prepare_broadcast_data(event_name, data)
-    return data unless CONVERSATION_UPDATE_EVENTS.include?(event_name)
+  def latest_conversation(event_name, data)
+    return unless CONVERSATION_UPDATE_EVENTS.include?(event_name)
 
-    account = Account.find(data[:account_id])
-    conversation = account.conversations.find_by!(display_id: data[:id])
+    Account.find(data[:account_id]).conversations.find_by!(display_id: data[:id])
+  end
+
+  def refreshed_data(conversation, event_name, data)
     broadcast_data = conversation.push_event_data.merge(account_id: data[:account_id])
     if event_name == ASSIGNEE_CHANGED
       # Keep the original assignment together even when the conversation is
@@ -40,6 +45,10 @@ class ActionCableBroadcastJob < ApplicationJob
       }
     end
     broadcast_data
+  end
+
+  def refreshed_widget_data(conversation, data)
+    conversation.widget_push_event_data.merge(account_id: data[:account_id])
   end
 
   def broadcast_to_members(members, event_name, broadcast_data)

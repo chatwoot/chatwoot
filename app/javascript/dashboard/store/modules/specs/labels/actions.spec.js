@@ -23,7 +23,7 @@ describe('#actions', () => {
 
       axios.get = mockedGet;
 
-      await actions.get({ commit });
+      await expect(actions.get({ commit })).resolves.toBe(true);
       expect(commit.mock.calls).toEqual([
         [types.default.SET_LABEL_UI_FLAG, { isFetching: true }],
         [types.default.SET_LABELS, labelsList],
@@ -32,7 +32,7 @@ describe('#actions', () => {
     });
     it('sends correct actions if API is error', async () => {
       axios.get.mockRejectedValue({ message: 'Incorrect header' });
-      await actions.get({ commit });
+      await expect(actions.get({ commit })).resolves.toBe(false);
       expect(commit.mock.calls).toEqual([
         [types.default.SET_LABEL_UI_FLAG, { isFetching: true }],
         [types.default.SET_LABEL_UI_FLAG, { isFetching: false }],

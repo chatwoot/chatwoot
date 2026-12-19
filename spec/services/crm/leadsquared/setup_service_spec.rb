@@ -79,6 +79,23 @@ RSpec.describe Crm::Leadsquared::SetupService do
         end
       end
 
+      context 'when the returned API host is not a LeadSquared host' do
+        let(:endpoint_response) do
+          { 'TimeZone' => 'Asia/Kolkata', 'LSQCommonServiceURLs' => { 'api' => 'example.com', 'app' => 'app.leadsquared.com' } }
+        end
+
+        before do
+          allow(activity_client).to receive(:fetch_activity_types)
+        end
+
+        it 'does not store the endpoint' do
+          service.setup
+
+          expect(hook.reload.settings['endpoint_url']).to eq('https://api.leadsquared.com/')
+          expect(activity_client).not_to have_received(:fetch_activity_types)
+        end
+      end
+
       context 'when activity type creation fails' do
         before do
           allow(activity_client).to receive(:fetch_activity_types)

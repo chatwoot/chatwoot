@@ -29,6 +29,17 @@ describe Notification::PushNotificationService do
         end
       end
 
+      it 'skips and removes a webpush subscription with an unsupported endpoint' do
+        with_modified_env VAPID_PUBLIC_KEY: 'test' do
+          subscription = create(:notification_subscription, user: notification.user)
+          subscription.update_columns(subscription_attributes: { endpoint: 'https://example.com/push', auth: 'test' }) # rubocop:disable Rails/SkipsModelValidations
+
+          described_class.new(notification: notification).perform
+          expect(WebPush).not_to have_received(:payload_send)
+          expect(NotificationSubscription.exists?(subscription.id)).to be(false)
+        end
+      end
+
       it 'sends a fcm notification for firebase subscription' do
         with_modified_env ENABLE_PUSH_RELAY_SERVER: 'false' do
           create(:notification_subscription, user: notification.user, subscription_type: 'fcm')

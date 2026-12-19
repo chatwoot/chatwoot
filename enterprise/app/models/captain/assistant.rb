@@ -29,6 +29,7 @@ class Captain::Assistant < ApplicationRecord
   include Avatarable
   include Concerns::CaptainToolsHelpers
   include Concerns::Agentable
+  include Concerns::AssistantToolCatalog
 
   self.table_name = 'captain_assistants'
 
@@ -45,6 +46,8 @@ class Captain::Assistant < ApplicationRecord
   has_many :messages, as: :sender, dependent: :nullify
   has_many :copilot_threads, dependent: :destroy_async
   has_many :custom_tools, class_name: 'Captain::CustomTool', dependent: :destroy_async
+  has_many :mcp_servers, class_name: 'Captain::McpServer', dependent: :destroy_async
+  has_many :mcp_tools, through: :mcp_servers, source: :tools
   has_many :scenarios, class_name: 'Captain::Scenario', dependent: :destroy_async
   has_many :agent_sessions, class_name: 'Captain::AgentSession', dependent: :destroy_async
   has_many :conversation_outcomes, dependent: :destroy_async
@@ -52,7 +55,8 @@ class Captain::Assistant < ApplicationRecord
                                     dependent: :nullify, inverse_of: :ai_assignee
 
   store_accessor :config, :temperature, :feature_faq, :feature_memory, :feature_contact_attributes, :product_name,
-                 :auto_resolve_mode, :auto_resolve_after, :send_inactivity_resolution_message, :response_window
+                 :auto_resolve_mode, :auto_resolve_after, :send_inactivity_resolution_message, :response_window,
+                 :feature_document_auto_sync
 
   before_validation :set_default_auto_resolve_mode, on: :create
   before_validation :normalize_auto_resolve_after
@@ -64,6 +68,7 @@ class Captain::Assistant < ApplicationRecord
   validate :validate_response_window
   validates :auto_resolve_mode, inclusion: { in: AUTO_RESOLVE_MODES }
   validates :send_inactivity_resolution_message, inclusion: { in: [true, false] }
+  validates :feature_document_auto_sync, inclusion: { in: [true, false] }
   validates :auto_resolve_after,
             numericality: {
               only_integer: true,
@@ -124,18 +129,9 @@ class Captain::Assistant < ApplicationRecord
     send_inactivity_resolution_message
   end
 
-  def available_agent_tools
-    tools = self.class.built_in_agent_tools.dup
-
-    tools.concat(custom_tools.enabled.map(&:to_tool_metadata))
-
-    tools
-  end
-
-  def available_tool_ids = available_agent_tools.pluck(:id)
-
-  def known_tool_ids
-    self.class.built_in_tool_ids + custom_tools.pluck(:slug)
+  # The account's plan decides whether auto-sync is available; this is the customer's own choice per assistant.
+  def feature_document_auto_sync
+    config.fetch('feature_document_auto_sync', true)
   end
 
   def push_event_data
@@ -207,7 +203,8 @@ class Captain::Assistant < ApplicationRecord
     [
       self.class.resolve_tool_class('faq_lookup').new(self),
       self.class.resolve_tool_class('handoff').new(self),
-      *custom_tools.enabled.map { |custom_tool| custom_tool.tool(self) }
+      *custom_tools.enabled.map { |custom_tool| custom_tool.tool(self) },
+      *mcp_agent_tools.tools
     ]
   end
 

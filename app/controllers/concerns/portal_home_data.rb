@@ -11,7 +11,7 @@ module PortalHomeData
 
     @visible_categories = @portal.categories
                                  .where(locale: @locale)
-                                 .joins(:articles).where(articles: { status: :published })
+                                 .joins(:articles).where(articles: { status: :published, portal_id: @portal.id })
                                  .order(position: :asc)
                                  .group('categories.id')
     @popular_topics = @recommended_categories.presence || @visible_categories.first(3)

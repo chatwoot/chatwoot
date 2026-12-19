@@ -47,8 +47,26 @@ RSpec.describe Captain::Documents::ResponseBuilderJob, type: :job do
         allow(faq_generator).to receive(:generate).and_raise(Faraday::TimeoutError.new('execution expired'))
       end
 
-      it 're-raises the error so the job can retry' do
+      it 're-raises the error so the job can retry without losing existing responses' do
+        existing_response = create(:captain_assistant_response, documentable: document)
+
         expect { described_class.new.perform(document) }.to raise_error(Faraday::TimeoutError, 'execution expired')
+        expect(existing_response.reload).to be_persisted
+      end
+    end
+
+    context 'when the document is deleted while FAQs are being generated' do
+      before do
+        allow(faq_generator).to receive(:generate) do
+          Captain::Document.find(document.id).destroy!
+          faqs
+        end
+      end
+
+      it 'does not save FAQs for the deleted document' do
+        described_class.new.perform(document)
+
+        expect(Captain::AssistantResponse.where(documentable_type: 'Captain::Document', documentable_id: document.id)).to be_empty
       end
     end
 

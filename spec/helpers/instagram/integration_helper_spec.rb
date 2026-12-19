@@ -3,6 +3,10 @@ require 'rails_helper'
 RSpec.describe Instagram::IntegrationHelper do
   include described_class
 
+  before do
+    allow(GlobalConfigService).to receive(:load).and_call_original
+  end
+
   describe '#generate_instagram_token' do
     let(:account_id) { 1 }
     let(:client_secret) { 'test_secret' }
@@ -55,6 +59,10 @@ RSpec.describe Instagram::IntegrationHelper do
       expect(payload).to be_a(Hash)
       expect(payload[:sub]).to eq(account_id)
       expect(payload[:iat]).to eq(current_time.to_i)
+    end
+
+    it 'returns a different nonce for each call' do
+      expect(token_payload(account_id)[:nonce]).not_to eq(token_payload(account_id)[:nonce])
     end
   end
 

@@ -33,6 +33,14 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  searchInEditor: {
+    type: Boolean,
+    default: false,
+  },
+  defaultSelectedIndex: {
+    type: Number,
+    default: 0,
+  },
 });
 
 const emit = defineEmits(['select', 'close', 'removeTrigger']);
@@ -54,7 +62,7 @@ const hasPreview = computed(() => Boolean(slots.preview));
 
 const caretAnchorRef = useTemplateRef('caretAnchorRef');
 const pickerRef = useTemplateRef('pickerRef');
-const selectedIndex = ref(0);
+const selectedIndex = ref(props.defaultSelectedIndex);
 
 const caretAnchor = useElementBounding(caretAnchorRef);
 const { width: windowWidth, height: windowHeight } = useWindowSize();
@@ -149,12 +157,12 @@ const withPicker = action => ({
 });
 
 useKeyboardEvents({
-  Tab: withPicker(moveSelectionDown),
+  Tab: withPicker(props.searchInEditor ? onSelect : moveSelectionDown),
   'Shift+Tab': withPicker(moveSelectionUp),
   Escape: withPicker(() => emit('close')),
   Backspace: {
     action: event => {
-      if (search.value) return;
+      if (props.searchInEditor || search.value) return;
       event.preventDefault();
       emit('removeTrigger');
     },
@@ -167,10 +175,16 @@ const onListItemSelection = index => {
   onSelect();
 };
 
-watch(items, () => {
-  selectedIndex.value = 0;
-  adjustScroll();
-});
+watch(
+  [
+    () => items.value.map(item => item.id).join(),
+    () => props.defaultSelectedIndex,
+  ],
+  () => {
+    selectedIndex.value = props.defaultSelectedIndex;
+    adjustScroll();
+  }
+);
 </script>
 
 <template>
@@ -189,14 +203,21 @@ watch(items, () => {
       :search-placeholder="searchPlaceholder"
       :empty-label="emptyLabel"
       :is-loading="isLoading"
+      :hide-search="searchInEditor"
       :preview-layout="previewLayout"
       data-popover-content
       class="fixed z-[9999]"
       :style="pickerStyle"
       @select="onListItemSelection"
     >
+      <template v-if="$slots.item" #item="slotProps">
+        <slot name="item" v-bind="slotProps" />
+      </template>
       <template v-if="$slots.leading" #leading="slotProps">
         <slot name="leading" v-bind="slotProps" />
+      </template>
+      <template v-if="$slots.trailing" #trailing="slotProps">
+        <slot name="trailing" v-bind="slotProps" />
       </template>
       <template v-if="$slots.filters" #filters>
         <slot name="filters" />

@@ -22,5 +22,20 @@ RSpec.describe Notification::ReopenSnoozedNotificationsJob do
       expect(snoozed_indefinitely.reload.read_at).to be_nil
       expect(snoozed_until).to eq(snoozed_till_5_minutes_ago.reload.meta['snoozed_until'])
     end
+
+    it 'reopens without broadcasting when the user can no longer open the conversation' do
+      account = create(:account)
+      agent = create(:user, account: account, role: :agent)
+      conversation = create(:conversation, account: account)
+      notification = create(:notification, account: account, user: agent, primary_actor: conversation,
+                                           snoozed_until: 5.minutes.ago, read_at: 1.hour.ago)
+
+      expect do
+        described_class.perform_now
+      end.not_to have_enqueued_job(ActionCableBroadcastJob).with([agent.pubsub_token], 'notification.updated', anything)
+      expect(notification.reload.snoozed_until).to be_nil
+      expect(notification.read_at).to be_nil
+      expect(notification.meta).to have_key('last_snoozed_at')
+    end
   end
 end

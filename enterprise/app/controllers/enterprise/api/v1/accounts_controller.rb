@@ -8,7 +8,7 @@ class Enterprise::Api::V1::AccountsController < Api::BaseController
   before_action :validate_token_api_access, if: :authenticate_by_access_token?
   before_action :check_account_mfa_enforcement, if: :authenticate_by_access_token?
   before_action :check_authorization
-  before_action :check_cloud_env, only: [:limits, :toggle_deletion, :topup_options]
+  before_action :check_cloud_env, only: [:limits, :toggle_deletion, :topup_options, :legal_compliance]
   before_action :ensure_shopify_billing_available, only: SHOPIFY_BILLING_ACTIONS
   before_action :ensure_stripe_billing_action, only: STRIPE_ONLY_BILLING_ACTIONS
 
@@ -29,9 +29,7 @@ class Enterprise::Api::V1::AccountsController < Api::BaseController
     return render_could_not_create_error(I18n.t('errors.billing.currency_locked')) if currency_locked?
     return render_could_not_create_error(I18n.t('errors.billing.invalid_currency')) unless @account.billing_currency_selection_required?
 
-    currency = Enterprise::Billing::Currencies.normalize(params[:currency])
-    return render_could_not_create_error(I18n.t('errors.billing.invalid_currency')) unless Enterprise::Billing::Currencies.supported?(currency)
-
+    currency = Enterprise::Billing::Currencies.normalize(params.require(:currency))
     @account.update!(custom_attributes: @account.custom_attributes.merge('billing_currency' => currency))
     ensure_stripe_customer
     head :no_content
@@ -101,6 +99,8 @@ class Enterprise::Api::V1::AccountsController < Api::BaseController
     service = Enterprise::Billing::TopupCheckoutService.new(account: @account)
     render json: { id: @account.id, currency: @account.billing_currency, options: service.available_options }
   end
+
+  def legal_compliance; end
 
   private
 

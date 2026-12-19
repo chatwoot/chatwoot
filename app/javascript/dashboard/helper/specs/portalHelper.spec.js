@@ -1,7 +1,9 @@
 import {
+  buildFooterColumns,
   buildLocaleMenuItems,
   buildPortalArticleURL,
   buildPortalURL,
+  isFooterLinkValid,
 } from '../portalHelper';
 
 describe('PortalHelper', () => {
@@ -70,6 +72,101 @@ describe('PortalHelper', () => {
       expect(
         buildPortalArticleURL('handbook', 'culture', 'fr', 'article-slug')
       ).toEqual('https://app.chatwoot.com/hc/handbook/articles/article-slug');
+    });
+  });
+
+  describe('buildFooterColumns', () => {
+    it('trims the column name and the label and url of each link', () => {
+      expect(
+        buildFooterColumns([
+          {
+            name: ' Legal ',
+            links: [
+              { label: ' Imprint ', url: ' https://example.com/imprint ' },
+            ],
+          },
+        ])
+      ).toEqual([
+        {
+          name: 'Legal',
+          links: [{ label: 'Imprint', url: 'https://example.com/imprint' }],
+        },
+      ]);
+    });
+
+    it('drops the link rows that were left empty', () => {
+      expect(
+        buildFooterColumns([
+          {
+            name: 'Legal',
+            links: [
+              { label: '', url: '  ' },
+              { label: 'Privacy', url: 'https://example.com/privacy' },
+            ],
+          },
+        ])
+      ).toEqual([
+        {
+          name: 'Legal',
+          links: [{ label: 'Privacy', url: 'https://example.com/privacy' }],
+        },
+      ]);
+    });
+
+    it('drops the columns that have no name and no links', () => {
+      expect(
+        buildFooterColumns([
+          { name: '', links: [{ label: '', url: '' }] },
+          { name: null, links: [] },
+        ])
+      ).toEqual([]);
+    });
+
+    it('keeps a half filled link so it can be flagged', () => {
+      expect(
+        buildFooterColumns([
+          { name: '', links: [{ label: 'Privacy', url: '' }] },
+        ])
+      ).toEqual([{ name: '', links: [{ label: 'Privacy', url: '' }] }]);
+    });
+  });
+
+  describe('isFooterLinkValid', () => {
+    it('accepts a link with a label and an http(s) url', () => {
+      expect(
+        isFooterLinkValid({ label: 'Terms', url: 'https://example.com/terms' })
+      ).toBe(true);
+    });
+
+    it('accepts a url with a long top-level domain or a non-ASCII path', () => {
+      expect(
+        isFooterLinkValid({ label: 'Terms', url: 'https://acme.solutions/agb' })
+      ).toBe(true);
+      expect(
+        isFooterLinkValid({ label: 'Terms', url: 'https://acme.de/über-uns' })
+      ).toBe(true);
+    });
+
+    it('rejects a url without a host', () => {
+      expect(isFooterLinkValid({ label: 'Terms', url: 'https://?' })).toBe(
+        false
+      );
+      expect(isFooterLinkValid({ label: 'Terms', url: 'https:///terms' })).toBe(
+        false
+      );
+    });
+
+    it('rejects a link without a label', () => {
+      expect(
+        isFooterLinkValid({ label: '', url: 'https://example.com/terms' })
+      ).toBe(false);
+    });
+
+    it('rejects a link whose url is not http(s)', () => {
+      expect(isFooterLinkValid({ label: 'Terms', url: 'example' })).toBe(false);
+      expect(
+        isFooterLinkValid({ label: 'Terms', url: 'ftp://example.com/terms' })
+      ).toBe(false);
     });
   });
 

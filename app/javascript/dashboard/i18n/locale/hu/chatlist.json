@@ -7,7 +7,7 @@
       "404": "Nincs aktív üzenetváltás ebben a csoportban."
     },
     "FAILED_TO_SEND": "Failed to send",
-    "FETCH_ERROR": "Couldn't load conversations. Please try again.",
+    "FETCH_ERROR": "Nem sikerült betölteni a beszélgetéseket. Próbálja meg újra.",
     "TAB_HEADING": "Beszélgetések",
     "MENTION_HEADING": "Megemlítések",
     "UNATTENDED_HEADING": "Figyelmen kívül hagyott",
@@ -58,6 +58,12 @@
       "last_activity_at_desc": {
         "TEXT": "Utolsó tevékenység: Legújabb először"
       },
+      "last_message_at_desc": {
+        "TEXT": "Last message: Newest first"
+      },
+      "last_message_at_asc": {
+        "TEXT": "Last message: Oldest first"
+      },
       "created_at_desc": {
         "TEXT": "Készült: Legújabb először"
       },
@@ -80,7 +86,7 @@
         "TEXT": "Priority: Highest first, Created: Oldest first"
       },
       "unread": {
-        "TEXT": "Unread Count: Highest first"
+        "TEXT": "Olvasatlan üzenetek száma: legtöbb elöl"
       }
     },
     "ATTACHMENTS": {

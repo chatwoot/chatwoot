@@ -48,7 +48,7 @@
         "UPLOAD_FAILED": "Falha no upload",
         "RATE_LIMITED": "Limite de uploads atingido. Tente novamente em alguns minutos.",
         "RETRY": "Tentar novamente",
-        "REMOVE": "Excluir",
+        "REMOVE": "Remover",
         "CANCEL": "Cancelar upload",
         "ERROR_FILE_SIZE": "O tamanho da imagem deve ser menor que {size}MB",
         "ERROR_ATTACHMENT_FILE_SIZE": "O tamanho do arquivo deve ser menor que {size}MB",
@@ -317,6 +317,11 @@
         }
       },
       "DELETE_LOCALE": {
+        "DIALOG": {
+          "TITLE": "Excluir {locale}?",
+          "DESCRIPTION": "Isso excluirá permanentemente {articles} e {categories} neste idioma. Esta ação não pode ser desfeita.",
+          "CONFIRM": "Excluir idioma"
+        },
         "API": {
           "SUCCESS_MESSAGE": "Localização removida do portal com sucesso",
           "ERROR_MESSAGE": "Não é possível remover a localidade do portal. Tente novamente."
@@ -554,10 +559,16 @@
       "ARTICLES_HEADER": {
         "TABS": {
           "ALL": "Todos os artigos",
-          "MINE": "Minhas",
           "DRAFT": "Rascunho",
           "PUBLISHED": "Publicado",
           "ARCHIVED": "Arquivado"
+        },
+        "AUTHOR": {
+          "LABEL": "Filtrar por autor: {author}",
+          "ALL": "Todos os autores",
+          "ME": "Eu",
+          "SELECTED": "Autor selecionado",
+          "SEARCH_PLACEHOLDER": "Buscar colegas de equipe..."
         },
         "CATEGORY": {
           "ALL": "Todas as categorias"
@@ -574,9 +585,9 @@
           "SUBTITLE": "Escreva um artigo rico, vamos começar!",
           "BUTTON_LABEL": "Novo artigo"
         },
-        "MINE": {
-          "TITLE": "Você não escreveu nenhum artigo aqui",
-          "SUBTITLE": "Todos os artigos escritos por você aparecem aqui para acesso rápido."
+        "AUTHOR": {
+          "TITLE": "Nenhum artigo correspondente",
+          "SUBTITLE": "Tente outro autor ou altere os filtros selecionados."
         },
         "DRAFT": {
           "TITLE": "Não há artigos nos rascunhos",
@@ -608,7 +619,6 @@
         "CATEGORY_PLACEHOLDER": "Selecione uma categoria",
         "OPTIONAL": "(opcional)",
         "CONFIRM": "Traduzir",
-        "SELECT_ALL": "Selecionar todos ({count})",
         "SELECTED_COUNT": "{count} selecionado",
         "CLEAR_SELECTION": "Limpar seleção",
         "TRANSLATE_BUTTON": "Traduzir",
@@ -627,6 +637,8 @@
         "TRANSLATE": "Traduzir",
         "MOVE_TO_CATEGORY": "Categoria",
         "DELETE": "Excluir",
+        "SELECT_ALL_MATCHING": "Selecionar todos os {count} artigos",
+        "ALL_IN_PROGRESS": "Processando {count} artigos em segundo plano. Isso pode levar alguns instantes.",
         "STATUS_SUCCESS": "Artigos atualizados com sucesso",
         "STATUS_ERROR": "Falha ao atualizar artigos",
         "STATUS_SKIPPED": "1 artigo com alterações não publicadas foi ignorado — abra-o para publicar ou descartar as alterações. | {count} artigos com alterações não publicadas foram ignorados — abra-os para publicar ou descartar as alterações.",
@@ -801,12 +813,15 @@
           "SAVED": "Salvo"
         },
         "PREVIEW": "Pré-visualizar",
+        "PREVIEW_ERROR": "Não foi possível abrir a prévia. Por favor, tente novamente.",
+        "PREVIEW_POPUP_BLOCKED": "Permita pop-ups para este site para abrir a prévia.",
         "PUBLISH": "Publicar",
         "PUBLISH_CHANGES": "Publicar alterações",
         "PUBLISH_CHANGES_SUCCESS": "Alterações publicadas com sucesso",
         "PUBLISH_CHANGES_ERROR": "Não foi possível publicar as alterações",
         "SAVE_IN_PROGRESS": "Ainda estamos salvando suas alterações mais recentes. Por favor, tente novamente em instantes.",
         "UPLOAD_IN_PROGRESS": "Há um upload de arquivo não concluído. Aguarde a conclusão ou remova-o primeiro.",
+        "CREATE_IN_PROGRESS": "O artigo ainda está sendo criado. Adicione os arquivos novamente em instantes.",
         "DISCARD_CHANGES": "Descartar alterações",
         "DISCARD_CHANGES_SUCCESS": "Alterações descartadas",
         "DISCARD_CHANGES_ERROR": "Não foi possível descartar as alterações",
@@ -816,11 +831,44 @@
         "ARCHIVE": "Arquivar",
         "BACK_TO_ARTICLES": "Voltar aos artigos"
       },
+      "NEWER_VERSION": {
+        "LABEL": "Carregar versão mais recente",
+        "TOOLTIP": "Este artigo foi alterado por um colega de equipe ou em outra aba. Clique para carregar a versão mais recente.",
+        "LOAD_ERROR": "Não foi possível carregar a versão mais recente. Tente novamente."
+      },
       "PENDING_CHANGES_POPOVER": {
         "TITLE": "Alterações não publicadas",
         "DESCRIPTION": "Este artigo possui alterações em rascunho que ainda não foram publicadas. Deseja aplicá-las antes de alterar o status ou descartá-las?",
         "APPLY": "Aplicar alterações",
         "DISCARD": "Descartar alterações"
+      },
+      "VERSION_HISTORY": {
+        "TITLE": "Histórico de versões",
+        "EMPTY": "Ainda não há versões. Uma cópia é salva a cada publicação.",
+        "LOAD_ERROR": "Não foi possível carregar o histórico de versões. Tente novamente.",
+        "ALL_VERSIONS": "Todas as versões",
+        "CURRENT": "Em tempo real",
+        "PUBLISHED_BY": "Publicado por {name}",
+        "VERSION_META": "{name} · {title}",
+        "SAVED_BEFORE_HISTORY": "Salvo antes do histórico de versões",
+        "RESTORE": "Restaurar esta versão",
+        "RESTORE_HINT": "Abre como rascunho. As alterações só entrarão em vigor após a publicação.",
+        "REPLACES_DRAFT": "Substitui suas alterações não publicadas. As alterações só entrarão em vigor após a publicação.",
+        "RESTORE_SUCCESS": "Versão restaurada como rascunho. Publique para disponibilizá-la.",
+        "RESTORE_ERROR": "Não foi possível restaurar esta versão. Tente novamente.",
+        "RESTORE_IN_PROGRESS": "Uma versão ainda está sendo restaurada. Tente adicionar os arquivos novamente em instantes.",
+        "PAYWALL": {
+          "TITLE": "Desbloquear o histórico de versões",
+          "AVAILABLE_ON": "O histórico de versões está disponível nos planos Business e Enterprise.",
+          "UPGRADE_PROMPT": "Faça upgrade para visualizar todas as versões publicadas de um artigo e restaurar uma versão anterior.",
+          "UPGRADE_NOW": "Atualizar agora",
+          "CANCEL_ANYTIME": "Altere ou cancele seu plano a qualquer momento."
+        },
+        "ENTERPRISE_PAYWALL": {
+          "AVAILABLE_ON": "O histórico de versões está disponível nos planos pagos com hospedagem própria.",
+          "UPGRADE_PROMPT": "Faça upgrade da sua instalação para ver todas as versões publicadas de um artigo e restaurar uma versão anterior.",
+          "ASK_ADMIN": "Entre em contato com o administrador da instância para fazer o upgrade."
+        }
       },
       "DIFF_DIALOG": {
         "TITLE": "Alterações não publicadas",
@@ -834,12 +882,26 @@
       },
       "ARTICLE_PROPERTIES": {
         "ARTICLE_PROPERTIES": "Propriedades do artigo",
+        "ORIGINAL_ARTICLE": "Artigo original",
+        "ORIGINAL_ARTICLE_PLACEHOLDER": "Este é o artigo original",
+        "ORIGINAL_ARTICLE_SEARCH": "Pesquisar artigos...",
+        "ORIGINAL_ARTICLE_EMPTY": "Nenhum artigo encontrado",
         "META_DESCRIPTION": "Meta descrição",
         "META_DESCRIPTION_PLACEHOLDER": "Adicionar meta descrição",
         "META_TITLE": "Meta título",
         "META_TITLE_PLACEHOLDER": "Adicionar meta título",
         "META_TAGS": "Meta tags",
-        "META_TAGS_PLACEHOLDER": "Adicionar meta tags"
+        "META_TAGS_PLACEHOLDER": "Adicionar meta tags",
+        "SEARCH_ENGINE_VISIBILITY": "Mostrar nos resultados de pesquisa",
+        "SEARCH_ENGINE_VISIBILITY_DESCRIPTION": "Desative esta opção para ocultar o artigo do Google e de outros mecanismos de busca. Ele continua publicado e visível na sua Central de Ajuda.",
+        "SEARCH_ENGINE_VISIBILITY_PORTAL_OVERRIDE": "Esta opção está desativada porque a Central de Ajuda está oculta nos resultados de pesquisa. Altere isso em Configurações → SEO.",
+        "SLUG": "Slug",
+        "SLUG_PLACEHOLDER": "Adicionar slug",
+        "SLUG_USE_TITLE": "Usar título como slug",
+        "SLUG_WARNING": "A URL atual deixará de funcionar, e os links existentes para ela deixarão de funcionar.",
+        "SLUG_UPDATE": "Atualizar",
+        "SLUG_UPDATED": "Slug atualizado. O artigo agora está disponível na nova URL.",
+        "SLUG_OPEN": "Abrir URL"
       },
       "API": {
         "ERROR": "Erro ao salvar artigo"
@@ -874,6 +936,9 @@
       "FORM": {
         "AVATAR": {
           "LABEL": "Logotipo",
+          "ADD_DARK_MODE": "Adicionar logotipo para o modo escuro",
+          "LIGHT_MODE": "Modo claro",
+          "DARK_MODE": "Modo escuro",
           "IMAGE_UPLOAD_ERROR": "Não foi possível fazer o upload da imagem! Tente novamente",
           "IMAGE_UPLOAD_SUCCESS": "Imagem adicionada com sucesso. Por favor, clique em salvar as alterações para salvar o logotipo",
           "IMAGE_DELETE_SUCCESS": "Logo deletada com sucesso",
@@ -976,7 +1041,33 @@
           "ADD": "Adicionar link social",
           "REMOVE": "Excluir"
         },
+        "FOOTER": {
+          "HEADER": "Rodapé",
+          "DESCRIPTION": "Adicione uma breve observação e links para páginas como sua política de privacidade ou seus termos de uso. Exibidos na parte inferior de todas as páginas da central de ajuda.",
+          "TEXT_PLACEHOLDER": "© Acme Inc. Todos os direitos reservados.",
+          "COLUMNS": {
+            "NAME_PLACEHOLDER": "Nome da coluna (opcional)",
+            "ADD": "Adicionar coluna",
+            "REMOVE": "Remover coluna"
+          },
+          "LINKS": {
+            "LABEL_PLACEHOLDER": "Rótulo",
+            "LABEL_ERROR": "Insira um rótulo",
+            "URL_PLACEHOLDER": "https://exemplo.com/privacidade",
+            "URL_ERROR": "Insira uma URL válida que comece com http:// ou https://",
+            "ADD": "Adicionar link",
+            "REMOVE": "Remover"
+          }
+        },
         "SAVE": "Salvar Alterações"
+      },
+      "SEO": {
+        "HEADER": "SEO",
+        "DESCRIPTION": "Controle como os mecanismos de busca encontram sua Central de Ajuda.",
+        "SEARCH_ENGINE_VISIBILITY": {
+          "LABEL": "Mostrar nos resultados de pesquisa",
+          "DESCRIPTION": "Permita que mecanismos de busca como o Google exibam esta Central de Ajuda. Se desativar a opção, a Central de Ajuda continuará funcionando normalmente para os visitantes. Ela deixará de aparecer nos resultados de pesquisa, o que pode levar alguns dias ou semanas."
+        }
       },
       "INTEGRATIONS": {
         "HEADER": "Integrações",
@@ -1042,6 +1133,7 @@
         "GENERAL": "Geral",
         "DOMAIN": "Domínio",
         "APPEARANCE": "Tema",
+        "SEO": "SEO",
         "INTEGRATIONS": "Integrações"
       },
       "API": {

@@ -4,6 +4,9 @@ import { nextTick } from 'vue';
 import { createStore } from 'vuex';
 import ReplyBox from '../ReplyBox.vue';
 import WhatsappTemplates from '../WhatsappTemplates/Modal.vue';
+import { emitter } from 'shared/helpers/mitt';
+import { BUS_EVENTS } from 'shared/constants/busEvents';
+import { appendSignature } from 'dashboard/helper/editorHelper';
 
 const CHANNELS = [
   { name: 'WhatsApp Cloud', inbox: { channel_type: 'Channel::Whatsapp' } },
@@ -41,6 +44,8 @@ const buildStore = ({
   inboxes,
   isMetaMessageSendingDisabled = false,
   uiSettings = {},
+  signature = '',
+  lastEmail = null,
 }) =>
   createStore({
     state: {
@@ -68,9 +73,9 @@ const buildStore = ({
       getSelectedChat: s => s.chat,
       getCurrentUser: () => ({ id: 7, name: 'Agent', accounts: [] }),
       getCurrentAccountId: () => 1,
-      getMessageSignature: () => '',
+      getMessageSignature: () => signature,
       getUISettings: () => uiSettings,
-      getLastEmailInSelectedChat: () => null,
+      getLastEmailInSelectedChat: () => lastEmail,
       'globalConfig/get': () => ({}),
       'globalConfig/isMetaMessageSendingDisabled': () =>
         isMetaMessageSendingDisabled,
@@ -97,6 +102,8 @@ const mountWith = ({
   inboxes,
   isMetaMessageSendingDisabled,
   uiSettings,
+  signature,
+  lastEmail,
 }) => {
   const store = buildStore({
     inbox,
@@ -106,6 +113,8 @@ const mountWith = ({
     inboxes,
     isMetaMessageSendingDisabled,
     uiSettings,
+    signature,
+    lastEmail,
   });
   const wrapper = shallowMount(ReplyBox, {
     global: {
@@ -474,6 +483,310 @@ describe('ReplyBox', () => {
       pressEnter({});
       expect(onSendReply).toHaveBeenCalledTimes(1);
 
+      wrapper.unmount();
+    });
+  });
+
+  describe('inserting content while a Copilot draft is open', () => {
+    it('dismisses the draft and appends the text to the reply', async () => {
+      const { wrapper } = mountWith({ chat: REPLIABLE });
+      await flushPromises();
+      wrapper.vm.message = 'Hello';
+      wrapper.vm.copilot.showEditor.value = true;
+
+      emitter.emit(BUS_EVENTS.INSERT_INTO_RICH_EDITOR, 'Thanks for writing');
+      await nextTick();
+
+      expect(wrapper.vm.copilot.isActive.value).toBe(false);
+      expect(wrapper.vm.message).toBe('Hello\nThanks for writing');
+      wrapper.unmount();
+    });
+
+    it('keeps the signature after the inserted text', async () => {
+      const signature = 'Regards, Agent';
+      const { wrapper } = mountWith({
+        chat: REPLIABLE,
+        inbox: { channel_type: 'Channel::WebWidget' },
+        uiSettings: { channel_webwidget_signature_enabled: true },
+        signature,
+      });
+      await flushPromises();
+      wrapper.vm.message = appendSignature(
+        'Hello',
+        signature,
+        'Channel::WebWidget'
+      );
+      wrapper.vm.copilot.showEditor.value = true;
+
+      emitter.emit(BUS_EVENTS.INSERT_INTO_RICH_EDITOR, 'Thanks for writing');
+      await nextTick();
+
+      expect(wrapper.vm.message).toBe(
+        appendSignature(
+          'Hello\nThanks for writing',
+          signature,
+          'Channel::WebWidget'
+        )
+      );
+      wrapper.unmount();
+    });
+
+    it('strips formatting the channel cannot carry', async () => {
+      const { wrapper } = mountWith({
+        chat: REPLIABLE,
+        inbox: { channel_type: 'Channel::Api' },
+      });
+      await flushPromises();
+      wrapper.vm.copilot.showEditor.value = true;
+
+      emitter.emit(
+        BUS_EVENTS.INSERT_INTO_RICH_EDITOR,
+        'See [the docs](https://example.com) for `details`'
+      );
+      await nextTick();
+
+      expect(wrapper.vm.message).toBe(
+        'See the docs: https://example.com for details'
+      );
+      wrapper.unmount();
+    });
+
+    it('leaves the reply alone when the editor is showing', async () => {
+      const { wrapper } = mountWith({ chat: REPLIABLE });
+      await flushPromises();
+      wrapper.vm.message = 'Hello';
+
+      emitter.emit(BUS_EVENTS.INSERT_INTO_RICH_EDITOR, 'Thanks for writing');
+      await nextTick();
+
+      expect(wrapper.vm.message).toBe('Hello');
+      wrapper.unmount();
+    });
+  });
+
+  describe('email quote flag', () => {
+    const EMAIL_INBOX = {
+      channel_type: 'Channel::Email',
+      email: 'support@acme.inc',
+    };
+    const LAST_EMAIL = {
+      id: 5,
+      message_type: 0,
+      content: 'Where is my order?',
+      created_at: 1700000000,
+      content_attributes: { email: { from: ['priya@example.com'] } },
+    };
+    const mountEmail = () =>
+      mountWith({ inbox: EMAIL_INBOX, chat: REPLIABLE, lastEmail: LAST_EMAIL });
+
+    it('flags a reply that ends with the appended thread', () => {
+      const { wrapper } = mountEmail();
+
+      const payload = wrapper.vm.getMessagePayload('It ships today.');
+
+      expect(payload.message).toContain('> Where is my order?');
+      expect(payload.contentAttributes).toEqual({ email_quote_appended: true });
+      wrapper.unmount();
+    });
+
+    it('marks the reply as unquoted when the agent removed the thread', () => {
+      const { wrapper } = mountEmail();
+      wrapper.vm.isQuoteRemoved = true;
+
+      const payload = wrapper.vm.getMessagePayload('It ships today.');
+
+      expect(payload.message).toBe('It ships today.');
+      expect(payload.contentAttributes).toEqual({
+        email_quote_appended: false,
+      });
+      wrapper.unmount();
+    });
+
+    it('sends no flag on a private note', async () => {
+      const { wrapper } = mountEmail();
+      wrapper
+        .findComponent({ name: 'ReplyTopPanel' })
+        .vm.$emit('setReplyMode', REPLY_EDITOR_MODES.NOTE);
+      await nextTick();
+
+      const payload = wrapper.vm.getMessagePayload('Internal note');
+
+      expect(payload.contentAttributes).toBeUndefined();
+      wrapper.unmount();
+    });
+  });
+
+  describe('cancelling a pending Copilot suggestion', () => {
+    it('cancels generation when Escape is pressed', async () => {
+      const { wrapper } = mountWith({ chat: REPLIABLE });
+      await flushPromises();
+      wrapper.vm.copilot.isGenerating.value = true;
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await nextTick();
+
+      expect(wrapper.vm.copilot.isGenerating.value).toBe(false);
+      expect(wrapper.vm.copilot.isActive.value).toBe(false);
+      wrapper.unmount();
+    });
+
+    it('keeps a finished Copilot draft when Escape is pressed', async () => {
+      const { wrapper } = mountWith({ chat: REPLIABLE });
+      await flushPromises();
+      wrapper.vm.copilot.showEditor.value = true;
+      wrapper.vm.copilot.generatedContent.value = 'Ready draft';
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await nextTick();
+
+      expect(wrapper.vm.copilot.showEditor.value).toBe(true);
+      expect(wrapper.vm.copilot.generatedContent.value).toBe('Ready draft');
+      wrapper.unmount();
+    });
+
+    it('cancels an in-flight follow-up without discarding the finished draft', async () => {
+      const { wrapper } = mountWith({ chat: REPLIABLE });
+      await flushPromises();
+      wrapper.vm.copilot.showEditor.value = true;
+      wrapper.vm.copilot.generatedContent.value = 'Ready draft';
+      wrapper.vm.copilot.isGenerating.value = true;
+      wrapper.vm.copilot.isContentReady.value = false;
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await nextTick();
+
+      expect(wrapper.vm.copilot.isGenerating.value).toBe(false);
+      expect(wrapper.vm.copilot.showEditor.value).toBe(true);
+      expect(wrapper.vm.copilot.generatedContent.value).toBe('Ready draft');
+      expect(wrapper.vm.copilot.isContentReady.value).toBe(true);
+      wrapper.unmount();
+    });
+
+    it('does not cancel generation when Escape closes the emoji picker or a modal', async () => {
+      const { wrapper } = mountWith({ chat: REPLIABLE });
+      await flushPromises();
+      wrapper.vm.copilot.isGenerating.value = true;
+      wrapper.vm.showEmojiPicker = true;
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await nextTick();
+
+      expect(wrapper.vm.showEmojiPicker).toBe(false);
+      expect(wrapper.vm.copilot.isGenerating.value).toBe(true);
+
+      const modal = document.createElement('div');
+      modal.className = 'modal-mask';
+      document.body.appendChild(modal);
+      try {
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        await nextTick();
+        expect(wrapper.vm.copilot.isGenerating.value).toBe(true);
+      } finally {
+        modal.remove();
+      }
+      wrapper.unmount();
+    });
+  });
+
+  describe('canned response files', () => {
+    const pdf = {
+      signed_id: 'signed-pdf',
+      filename: 'guide.pdf',
+      content_type: 'application/pdf',
+      byte_size: 1024,
+      file_url: '/guide.pdf',
+    };
+    const imageUrl =
+      'http://localhost:3000/rails/active_storage/blobs/redirect/signed-image/dashboard.png';
+    const content = `Here is the dashboard\n\n![](${imageUrl})`;
+
+    it('attaches the files of a response picked in the editor', async () => {
+      const { wrapper } = mountWith({
+        inbox: { channel_type: 'Channel::WebWidget' },
+      });
+      await flushPromises();
+
+      wrapper
+        .findComponent({ name: 'WootMessageEditor' })
+        .vm.$emit('attachCannedFiles', { content, files: [pdf] });
+
+      expect(wrapper.vm.attachedFiles).toEqual([
+        expect.objectContaining({
+          blobSignedId: 'signed-pdf',
+          thumb: '/guide.pdf',
+          resource: pdf,
+        }),
+      ]);
+      wrapper.unmount();
+    });
+
+    it('attaches the images of the text too where the channel cannot show them', async () => {
+      const { wrapper } = mountWith({
+        inbox: { channel_type: 'Channel::Whatsapp' },
+      });
+      await flushPromises();
+
+      emitter.emit(BUS_EVENTS.ATTACH_CANNED_FILES, { content, files: [pdf] });
+
+      expect(wrapper.vm.attachedFiles.map(file => file.blobSignedId)).toEqual([
+        'signed-image',
+        'signed-pdf',
+      ]);
+      wrapper.unmount();
+    });
+
+    it('has no attachment channel where the conversation cannot take files', async () => {
+      const web = mountWith({ inbox: { channel_type: 'Channel::WebWidget' } });
+      const tiktok = mountWith({
+        inbox: { channel_type: 'Channel::Tiktok' },
+        chat: {
+          additional_attributes: {
+            tiktok_capabilities: { image_send: false },
+          },
+        },
+      });
+      await flushPromises();
+
+      expect(web.wrapper.vm.attachmentChannel).toEqual(
+        expect.objectContaining({ channelType: 'Channel::WebWidget' })
+      );
+      expect(tiktok.wrapper.vm.attachmentChannel).toBeNull();
+      web.wrapper.unmount();
+      tiktok.wrapper.unmount();
+    });
+
+    it('sends an attached file by its signed id when direct uploads are off', async () => {
+      const { wrapper } = mountWith({
+        inbox: { channel_type: 'Channel::WebWidget' },
+      });
+      await flushPromises();
+
+      emitter.emit(BUS_EVENTS.ATTACH_CANNED_FILES, { content, files: [pdf] });
+
+      expect(wrapper.vm.getMessagePayload('Hello').files).toEqual([
+        'signed-pdf',
+      ]);
+      wrapper.unmount();
+    });
+  });
+
+  describe('inline no-reply note', () => {
+    it('shows the no-reply reason inside the reply box and dismisses it on close', async () => {
+      const { wrapper } = mountWith({ chat: REPLIABLE });
+      await flushPromises();
+
+      wrapper.vm.copilot.noReplyReason.value = 'You already answered.';
+      await nextTick();
+
+      const note = wrapper.find('[data-testid="copilot-no-reply-note"]');
+      expect(note.exists()).toBe(true);
+
+      await note.find('button').trigger('click');
+      await nextTick();
+
+      expect(
+        wrapper.find('[data-testid="copilot-no-reply-note"]').exists()
+      ).toBe(false);
       wrapper.unmount();
     });
   });

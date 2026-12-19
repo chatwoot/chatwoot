@@ -1,5 +1,5 @@
 class ConversationMonitors::Configuration
-  MODEL = 'typesafe/jev-1.13'.freeze
+  MODEL = Captain::JevClient::DEFAULT_MODEL
   ENDPOINT = Captain::JevClient::ENDPOINT
   THRESHOLD = 0.6
   MAX_MONITORS = 20
@@ -9,6 +9,7 @@ class ConversationMonitors::Configuration
   MAX_CUSTOMER_CONTEXT_BYTES = 4_000
   LIVE_MESSAGE_LIMIT = 5
   MAX_REQUEST_BYTES = 60_000
+  TRACE_SAMPLE_PERCENT = 5
 
   def self.enabled?(account)
     ChatwootApp.enterprise? && account.feature_enabled?('reports') && account.feature_enabled?('conversation_monitors')

@@ -16,8 +16,8 @@ import wootConstants from 'dashboard/constants/globals';
 import {
   generateDateSuggestions,
   parseDateFromText,
-} from 'dashboard/helper/snoozeDateParser';
-import { UNIT_MAP } from 'dashboard/helper/snoozeDateParser/tokenMaps';
+  UNIT_MAP,
+} from '@chatwoot/natural-date';
 
 const SNOOZE_OPTIONS = wootConstants.SNOOZE_OPTIONS;
 
