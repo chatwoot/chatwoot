@@ -71,14 +71,14 @@ export default {
       class="block w-full px-3 py-2 pr-6 mb-0 border-0 shadow-sm appearance-none rounded-xl select-caret leading-6"
       @input="onInput"
     >
-      <option value="" disabled selected class="hidden">
-        {{ placeholder }}
-      </option>
       <slot>
         <option v-for="opt in options" :key="opt.value" :value="opt.value">
           {{ opt.label }}
         </option>
       </slot>
+      <option value="" disabled class="hidden">
+        {{ placeholder }}
+      </option>
     </select>
   </WithLabel>
 </template>
