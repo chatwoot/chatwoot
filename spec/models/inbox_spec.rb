@@ -181,7 +181,7 @@ RSpec.describe Inbox do
       conversation = create(:conversation, inbox: inbox, account: inbox.account, assignee: users.first)
 
       expect do
-        Inbox.transaction do
+        described_class.transaction do
           inbox.remove_members([users.first.id, non_member.id])
           expect(job).not_to have_been_enqueued
         end
@@ -191,7 +191,7 @@ RSpec.describe Inbox do
 
     it 'does not enqueue cleanup if the removal rolls back' do
       expect do
-        Inbox.transaction do
+        described_class.transaction do
           inbox.remove_members([users.first.id])
           raise ActiveRecord::Rollback
         end
