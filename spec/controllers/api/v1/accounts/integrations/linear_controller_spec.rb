@@ -353,6 +353,17 @@ RSpec.describe 'Linear Integration API', type: :request do
     let(:term) { 'issue' }
 
     context 'when it is an authenticated user' do
+      context 'when the search term is missing' do
+        it 'returns an error message' do
+          get "/api/v1/accounts/#{account.id}/integrations/linear/search_issue",
+              headers: agent.create_new_auth_token,
+              as: :json
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response.body).to include('Specify search string with parameter q')
+        end
+      end
+
       context 'when search is successful' do
         let(:search_results) { { data: [{ 'id' => 'issue1', 'title' => 'Sample Issue' }] } }
 

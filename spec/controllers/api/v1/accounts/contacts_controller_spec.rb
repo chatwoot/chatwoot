@@ -322,6 +322,15 @@ RSpec.describe 'Contacts API', type: :request do
       let!(:contact1) { create(:contact, :with_email, account: account) }
       let!(:contact2) { create(:contact, :with_email, name: 'testcontact', account: account, email: 'test@test.com') }
 
+      it 'returns unprocessable entity when the search query is missing' do
+        get "/api/v1/accounts/#{account.id}/contacts/search",
+            headers: admin.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['error']).to eq('Specify search string with parameter q')
+      end
+
       it 'returns all resolved contacts with contact inboxes' do
         get "/api/v1/accounts/#{account.id}/contacts/search",
             params: { q: contact2.email },
