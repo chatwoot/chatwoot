@@ -90,10 +90,7 @@ class Api::V1::Accounts::Integrations::LinearController < Api::V1::Accounts::Int
   end
 
   def search_issue
-    if params[:q].blank?
-      return render json: { error: 'Specify search string with parameter q' },
-                    status: :unprocessable_entity
-    end
+    return render_could_not_create_error('Specify search string with parameter q') if params[:q].blank?
 
     term = params[:q]
     issues = linear_processor_service.search_issue(term)

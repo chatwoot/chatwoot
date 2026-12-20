@@ -360,7 +360,7 @@ RSpec.describe 'Linear Integration API', type: :request do
               as: :json
 
           expect(response).to have_http_status(:unprocessable_entity)
-          expect(response.body).to include('Specify search string with parameter q')
+          expect(response.parsed_body['error']).to eq('Specify search string with parameter q')
         end
       end
 
