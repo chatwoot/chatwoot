@@ -5,7 +5,6 @@ describe Labels::UpdateService do
   let(:conversation) { create(:conversation, account: account) }
   let(:label) { create(:label, account: account) }
   let(:contact) { conversation.contact }
-  let(:user) { create(:user, account: account) }
 
   before do
     conversation.label_list.add(label.title)
@@ -20,59 +19,56 @@ describe Labels::UpdateService do
       expect(conversation.label_list).to eq([label.title])
       expect(contact.label_list).to eq([label.title])
 
-      described_class.new(
-        new_label_title: 'updated-label-title',
-        old_label_title: label.title,
-        account_id: account.id
-      ).perform
+      rename_label
 
       expect(conversation.reload.label_list).to eq(['updated-label-title'])
       expect(contact.reload.label_list).to eq(['updated-label-title'])
     end
 
-    it 'updates label references in automation rules, macros and saved filters' do
-      old_title = label.title
-      automation_rule = create(
-        :automation_rule,
-        account: account,
-        conditions: [
-          { 'attribute_key' => 'labels', 'filter_operator' => 'equal_to', 'values' => [old_title], 'query_operator' => nil }
-        ],
-        actions: [{ 'action_name' => 'add_label', 'action_params' => [old_title] }]
-      )
-      macro = create(
-        :macro,
-        account: account,
-        actions: [{ 'action_name' => 'remove_label', 'action_params' => [old_title] }]
-      )
-      custom_filter = create(
-        :custom_filter,
-        account: account,
-        user: user,
-        query: {
-          'payload' => [
-            { 'attribute_key' => 'labels', 'filter_operator' => 'equal_to', 'values' => [old_title], 'query_operator' => nil }
-          ]
-        }
-      )
-      legacy_custom_filter = create(
-        :custom_filter,
-        account: account,
-        user: user,
-        query: { 'labels' => [old_title], 'status' => 'open' }
-      )
+    it 'renames only label conditions and actions in this account' do
+      condition = { 'attribute_key' => 'labels', 'filter_operator' => 'equal_to', 'values' => [label.title, 'other'] }
+      action = { 'action_name' => 'add_label', 'action_params' => [label.title] }
+      message = { 'action_name' => 'send_message', 'action_params' => [label.title] }
+      rule = create(:automation_rule, account: account, conditions: [condition], actions: [action, message])
+      macro = create(:macro, account: account, actions: [{ 'action_name' => 'remove_label', 'action_params' => [label.title] }])
+      other_macro = create(:macro, account: create(:account), actions: [action])
 
-      described_class.new(
-        new_label_title: 'updated-label-title',
-        old_label_title: old_title,
-        account_id: account.id
-      ).perform
+      rename_label
 
-      expect(automation_rule.reload.conditions.first['values']).to eq(['updated-label-title'])
-      expect(automation_rule.actions.first['action_params']).to eq(['updated-label-title'])
+      expect(rule.reload.conditions.first['values']).to eq(%w[updated-label-title other])
+      expect(rule.actions.first['action_params']).to eq(['updated-label-title'])
+      expect(rule.actions.last).to eq(message)
       expect(macro.reload.actions.first['action_params']).to eq(['updated-label-title'])
-      expect(custom_filter.reload.query['payload'].first['values']).to eq(['updated-label-title'])
-      expect(legacy_custom_filter.reload.query['labels']).to eq(['updated-label-title'])
+      expect(other_macro.reload.actions).to eq([action])
     end
+
+    it 'updates both filter formats without changing unrelated values' do
+      condition = { 'attribute_key' => 'labels', 'filter_operator' => 'equal_to', 'values' => [label.title] }
+      content = condition.merge('attribute_key' => 'content')
+      filter = create(:custom_filter, account: account, query: { payload: [condition, content] })
+      legacy = create(:custom_filter, account: account, query: { labels: [label.title], status: 'open' })
+
+      rename_label
+
+      expect(filter.reload.query['payload'].first['values']).to eq(['updated-label-title'])
+      expect(filter.query['payload'].last).to eq(content)
+      expect(legacy.reload.query).to eq('labels' => ['updated-label-title'], 'status' => 'open')
+    end
+
+    it 'invalidates the saved query at the filter limit without allowing another filter' do
+      account.enable_features!(:unread_count_for_filters)
+      stub_const('Limits::MAX_CUSTOM_FILTERS_PER_USER', 1)
+      user = create(:user, account: account)
+      filter = create(:custom_filter, account: account, user: user, query: { labels: [label.title] })
+      store = Conversations::UnreadCounts::FilteredCountStore
+
+      expect { rename_label }.to change { store.filter_version(account_id: account.id, filter_id: filter.id) }.by(1)
+      expect(filter.reload.query['labels']).to eq(['updated-label-title'])
+      expect(build(:custom_filter, account: account, user: user)).not_to be_valid
+    end
+  end
+
+  def rename_label
+    described_class.new(new_label_title: 'updated-label-title', old_label_title: label.title, account_id: account.id).perform
   end
 end

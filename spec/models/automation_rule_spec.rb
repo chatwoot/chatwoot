@@ -368,6 +368,15 @@ RSpec.describe AutomationRule do
 
     before { AutomationRulePendingExecution.schedule(rule: rule, conversation: conversation) }
 
+    it 'keeps scheduled executions when a label action follows a rename' do
+      pending_id = rule.pending_executions.pending.sole.id
+
+      Labels::UpdateService.new(old_label_title: 'stale', new_label_title: 'renamed', account_id: account.id).perform
+
+      expect(rule.reload.actions.first['action_params']).to eq(['renamed'])
+      expect(rule.pending_executions.pending.sole.id).to eq(pending_id)
+    end
+
     it 'discards armed rows when the actions change' do
       rule.update!(actions: [{ 'action_name' => 'add_label', 'action_params' => ['urgent'] }])
       expect(rule.pending_executions.pending).to be_empty
@@ -440,6 +449,18 @@ RSpec.describe AutomationRule do
       whatsapp_inbox.delete
 
       expect(rule.reload.update(active: false)).to be(true)
+    end
+
+    it 'renames a label action after the template inbox is deleted' do
+      rule.actions += [{ 'action_name' => 'add_label', 'action_params' => ['old'] }]
+      rule.save!
+      template = rule.reload.actions.first
+      whatsapp_inbox.delete
+
+      Labels::UpdateService.new(old_label_title: 'old', new_label_title: 'renamed', account_id: account.id).perform
+
+      expect(rule.reload.actions.first).to eq(template)
+      expect(rule.actions.last['action_params']).to eq(['renamed'])
     end
 
     it 'rejects a template that is not approved in the inbox for that language' do
