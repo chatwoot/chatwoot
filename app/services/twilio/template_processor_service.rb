@@ -1,4 +1,6 @@
 class Twilio::TemplateProcessorService
+  SESSION_ONLY_TEMPLATE_TYPES = %w[twilio/pay].freeze
+
   pattr_initialize [:channel!, :template_params, :message]
 
   def call
@@ -17,8 +19,16 @@ class Twilio::TemplateProcessorService
     channel.content_templates&.dig('templates')&.find do |template|
       template['friendly_name'] == template_params['name'] &&
         template['language'] == (template_params['language'] || 'en') &&
-        template['status'] == 'approved'
+        template_sendable?(template)
     end
+  end
+
+  def template_sendable?(template)
+    template['status'] == 'approved' || session_only_template?(template)
+  end
+
+  def session_only_template?(template)
+    template['types']&.keys&.intersect?(SESSION_ONLY_TEMPLATE_TYPES)
   end
 
   def build_content_variables(template)

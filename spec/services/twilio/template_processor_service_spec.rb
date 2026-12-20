@@ -522,6 +522,40 @@ RSpec.describe Twilio::TemplateProcessorService do
       end
     end
 
+    context 'with a session-only template that has no approval status' do
+      let(:template_params) do
+        {
+          'name' => 'payment_request',
+          'language' => 'en',
+          'processed_params' => { '1' => '10.00' }
+        }
+      end
+
+      before do
+        payment_template = {
+          'content_sid' => 'HX_PAYMENT',
+          'friendly_name' => 'payment_request',
+          'language' => 'en',
+          'status' => 'unsubmitted',
+          'template_type' => 'text',
+          'types' => { 'twilio/pay' => {} },
+          'variables' => { '1' => 'amount' },
+          'body' => 'Pay {{1}}'
+        }
+
+        twilio_channel.update!(
+          content_templates: { 'templates' => content_templates['templates'] + [payment_template] }
+        )
+      end
+
+      it 'finds the template because it can only be sent inside a session' do
+        content_sid, content_variables = processor_service.call
+
+        expect(content_sid).to eq('HX_PAYMENT')
+        expect(content_variables).to eq({ '1' => '10.00' })
+      end
+    end
+
     context 'with unknown template type' do
       let(:template_params) do
         {
