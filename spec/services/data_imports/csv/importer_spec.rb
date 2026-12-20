@@ -80,7 +80,8 @@ RSpec.describe DataImports::Csv::Importer do
 
   context 'when a contacts export is re-imported with its id column' do
     let!(:existing) { create(:contact, account: account, email: 'existing@example.com') }
-    let(:csv) { "id,name,email,phone_number,labels\n#{existing.id},Renamed,existing@example.com,,\n" }
+    let(:other) { create(:contact, account: account, name: 'Other') }
+    let(:csv) { "id,name,email,phone_number,labels\n#{other.id},Renamed,existing@example.com,,\n" }
 
     it 'updates the contact without storing the instance-local id as a custom attribute' do
       DataImports::Csv::PreparationJob.perform_now(data_import, run_id)
@@ -91,6 +92,7 @@ RSpec.describe DataImports::Csv::Importer do
 
       expect(existing.reload.name).to eq('Renamed')
       expect(existing.custom_attributes).to eq({})
+      expect(other.reload.name).to eq('Other')
       expect(data_import.reload).to be_completed
     end
   end
