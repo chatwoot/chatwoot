@@ -37,7 +37,6 @@ class Api::V1::Accounts::Conversations::MessagesController < Api::V1::Accounts::
 
   def translate
     return head :ok if already_translated_content_available?
-    return render_could_not_create_error(I18n.t('errors.google_translate.not_configured')) unless translation_hook
 
     translated_content = translate_message
 
@@ -62,12 +61,11 @@ class Api::V1::Accounts::Conversations::MessagesController < Api::V1::Accounts::
     'google_translate'
   end
 
-  def translation_hook
-    @translation_hook ||= Current.account.hooks.find_by(app_id: 'google_translate')
-  end
-
   def translate_message
-    service = Integrations::GoogleTranslate::ProcessorService.new(hook: translation_hook)
+    hook = Current.account.hooks.find_by(app_id: 'google_translate')
+    raise Integrations::GoogleTranslate::Client::InvalidCredentials, I18n.t('errors.google_translate.not_configured') unless hook
+
+    service = Integrations::GoogleTranslate::ProcessorService.new(hook: hook)
     service.translate_message(message, permitted_params[:target_language])
   end
 

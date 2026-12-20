@@ -21,6 +21,16 @@ RSpec.describe 'Auto translate messages API', type: :request do
     allow(Captain::Llm::MessageTranslationService).to receive(:new).and_return(llm_service)
   end
 
+  it 'translates a message with Captain without a Google Translate hook' do
+    path = translate_api_v1_account_conversation_message_url(account_id: account.id, conversation_id: conversation.display_id, id: message.id)
+
+    post path, params: { target_language: 'en' }, headers: agent.create_new_auth_token, as: :json
+
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body['content']).to eq(llm_response[:message])
+    expect(message.reload.translation_provider).to eq('captain')
+  end
+
   it 'returns unauthorized without a login' do
     post url, params: { message_ids: [message.id] }, as: :json
 
