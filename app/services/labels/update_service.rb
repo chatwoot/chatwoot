@@ -6,9 +6,9 @@ class Labels::UpdateService
   def perform
     update_automation_rules
     update_macros
-    update_custom_filters
     retag(account.conversations.tagged_with(old_label_title))
     retag(account.contacts.tagged_with(old_label_title))
+    update_custom_filters
   end
 
   private
@@ -39,17 +39,27 @@ class Labels::UpdateService
   end
 
   def update_custom_filters
-    rewrite_references(account.custom_filters) do |filter|
-      query = filter.query.dup
-      next unless query.is_a?(Hash)
+    changed = Hash.new { |hash, type| hash[type] = Set.new }
+    track_change = ->(filter) { changed[filter.filter_type] << filter.user_id unless filter.report? }
 
-      query['payload'] = rename_conditions(query['payload']) if query['payload'].is_a?(Array)
-      query['labels'] = rename_values(query['labels']) if query.key?('labels')
-      { query: query } if query != filter.query
+    rewrite_references(account.custom_filters, after_save: track_change) { |filter| custom_filter_changes(filter) }
+
+    changed.each do |type, user_ids|
+      members = account.users.where(id: user_ids.to_a).pluck(:pubsub_token)
+      ActionCableBroadcastJob.perform_later(members, 'custom_filters.updated', { account_id: account.id, filter_type: type })
     end
   end
 
-  def rewrite_references(records)
+  def custom_filter_changes(filter)
+    query = filter.query.dup
+    return unless query.is_a?(Hash)
+
+    query['payload'] = rename_conditions(query['payload']) if query['payload'].is_a?(Array)
+    query['labels'] = rename_values(query['labels']) if query.key?('labels')
+    { query: query } if query != filter.query
+  end
+
+  def rewrite_references(records, after_save: nil)
     records.find_each do |candidate|
       next unless yield(candidate)
 
@@ -58,7 +68,10 @@ class Labels::UpdateService
         next unless record
 
         changes = yield(record)
-        save_references(record, changes) if changes
+        next unless changes
+
+        save_references(record, changes)
+        after_save&.call(record)
       end
     end
   end

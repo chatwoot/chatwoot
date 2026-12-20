@@ -55,6 +55,24 @@ describe Labels::UpdateService do
       expect(legacy.reload.query).to eq('labels' => ['updated-label-title'], 'status' => 'open')
     end
 
+    it 'refreshes each affected folder type once for its owner' do
+      owner = create(:user, account: account)
+      other = create(:user, account: account)
+      query = { labels: [label.title] }
+      create_list(:custom_filter, 2, account: account, user: owner, query: query)
+      create(:custom_filter, account: account, user: owner, filter_type: :contact, query: query)
+      create(:custom_filter, account: account, user: other, query: { labels: ['other'] })
+      allow(ActionCableBroadcastJob).to receive(:perform_later)
+
+      rename_label
+
+      %w[conversation contact].each do |type|
+        expect(ActionCableBroadcastJob).to have_received(:perform_later).with(
+          [owner.pubsub_token], 'custom_filters.updated', { account_id: account.id, filter_type: type }
+        ).once
+      end
+    end
+
     it 'invalidates the saved query at the filter limit without allowing another filter' do
       account.enable_features!(:unread_count_for_filters)
       stub_const('Limits::MAX_CUSTOM_FILTERS_PER_USER', 1)
