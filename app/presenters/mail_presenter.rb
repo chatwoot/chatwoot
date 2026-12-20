@@ -220,14 +220,11 @@ class MailPresenter < SimpleDelegator
     header_value('X-Autoreply') == 'yes'
   end
 
-  # forcing the encoding of the content to UTF-8 so as to be compatible with database and serializers
   def encode_to_unicode(str)
-    return '' if str.blank?
+    return '' if str.nil?
 
-    return str if str.encoding == Encoding::UTF_8
-    return str.dup.force_encoding(Encoding::UTF_8).scrub('?') if str.encoding == Encoding::BINARY
-
-    str.encode(Encoding::UTF_8, invalid: :replace, undef: :replace, replace: '?')
+    str = str.dup.force_encoding(Encoding::UTF_8) if str.encoding == Encoding::BINARY
+    str.encode(Encoding::UTF_8, invalid: :replace, undef: :replace, replace: '?').presence || ''
   rescue StandardError
     ''
   end
