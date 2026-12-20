@@ -6,14 +6,10 @@ class Api::V1::Accounts::AssignableAgentsController < Api::V1::Accounts::BaseCon
     @include_ai_assignees = params[:include_ai_assignees].present?
     agent_ids = @inboxes.map do |inbox|
       authorize inbox, :show?
-      member_ids = inbox.members.pluck(:user_id)
-      member_ids
+      inbox.members.pluck(:user_id)
     end
-    agent_ids = agent_ids.inject(:&)
-    assignable_ids = (agent_ids.to_a + Current.account.administrators.pluck(:id)).uniq
-    @assignable_agents = Current.account.users
-                         .where(id: assignable_ids)
-                         .includes(:account_users, avatar_attachment: :blob)
+    agents = Current.account.users.where(id: agent_ids.reduce(:&))
+    @assignable_agents = agents.or(Current.account.administrators).preload(:account_users, avatar_attachment: :blob)
     @agent_bots = @include_ai_assignees ? AgentBot.accessible_to(Current.account) : []
   end
 
