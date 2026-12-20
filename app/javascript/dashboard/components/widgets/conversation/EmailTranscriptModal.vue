@@ -48,22 +48,23 @@ export default {
     sentToOtherEmailAddress() {
       return this.selectedType === 'other_email_address';
     },
+    assigneeEmail() {
+      const { assignee, assignee_type } = this.currentChat.meta;
+      return assignee_type === 'User' ? assignee?.email : null;
+    },
     isFormValid() {
-      if (this.selectedType) {
-        if (this.sentToOtherEmailAddress) {
-          return !!this.email && !this.v$.email.$error;
-        }
-        return !!this.selectedEmailAddress;
+      if (this.sentToOtherEmailAddress) {
+        return !!this.email && !this.v$.email.$error;
       }
-      return false;
+      return !!this.selectedEmailAddress;
     },
     selectedEmailAddress() {
       const { meta } = this.currentChat;
       switch (this.selectedType) {
         case 'contact':
-          return meta.sender.email;
+          return meta.sender?.email;
         case 'assignee':
-          return meta.assignee.email;
+          return this.assigneeEmail;
         case 'other_email_address':
           return this.email;
         default:
@@ -76,6 +77,7 @@ export default {
       this.$emit('cancel');
     },
     async onSubmit() {
+      if (!this.isFormValid) return;
       this.isSubmitting = false;
       try {
         await this.$store.dispatch('sendEmailTranscript', {
@@ -123,14 +125,7 @@ export default {
               $t('EMAIL_TRANSCRIPT.FORM.SEND_TO_CONTACT')
             }}</label>
           </div>
-          <div
-            v-if="
-              currentChat.meta.assignee &&
-              currentChat.meta.assignee.email &&
-              currentChat.meta.assignee_type === 'User'
-            "
-            class="flex items-center gap-2"
-          >
+          <div v-if="assigneeEmail" class="flex items-center gap-2">
             <input
               id="assignee"
               v-model="selectedType"
