@@ -53,7 +53,7 @@ export default {
         if (this.sentToOtherEmailAddress) {
           return !!this.email && !this.v$.email.$error;
         }
-        return true;
+        return !!this.selectedEmailAddress;
       }
       return false;
     },
@@ -126,6 +126,7 @@ export default {
           <div
             v-if="
               currentChat.meta.assignee &&
+              currentChat.meta.assignee.email &&
               currentChat.meta.assignee_type === 'User'
             "
             class="flex items-center gap-2"
