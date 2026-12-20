@@ -224,10 +224,10 @@ class MailPresenter < SimpleDelegator
   def encode_to_unicode(str)
     return '' if str.blank?
 
-    current_encoding = str.encoding.name
-    return str if current_encoding == 'UTF-8'
+    return str if str.encoding == Encoding::UTF_8
+    return str.dup.force_encoding(Encoding::UTF_8).scrub('?') if str.encoding == Encoding::BINARY
 
-    str.encode(current_encoding, 'UTF-8', invalid: :replace, undef: :replace, replace: '?')
+    str.encode(Encoding::UTF_8, invalid: :replace, undef: :replace, replace: '?')
   rescue StandardError
     ''
   end
