@@ -7,16 +7,10 @@ class Inboxes::RemoveMembers
   def perform
     return if @removed_members.empty?
 
-    unassign_active_conversations
-    @inbox.update_account_cache
-  end
-
-  private
-
-  def unassign_active_conversations
-    @inbox.conversations
-          .where(assignee_id: @removed_members.map(&:user_id))
-          .where.not(status: :resolved)
-          .find_each { |conversation| conversation.update!(assignee_id: nil) }
+    user_ids = @removed_members.map(&:user_id)
+    ActiveRecord.after_all_transactions_commit do
+      Inboxes::UnassignRemovedMembersJob.perform_later(@inbox, user_ids)
+      @inbox.update_account_cache
+    end
   end
 end

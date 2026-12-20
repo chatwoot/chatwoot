@@ -175,46 +175,28 @@ RSpec.describe Inbox do
       expect(inbox.reload.inbox_members.size).to eq(3)
     end
 
-    it 'unassigns active conversations in the inbox assigned to removed members' do
-      conversation = FactoryBot.create(:conversation, inbox: inbox, account: inbox.account, assignee: users.first)
-      resolved_conversation = FactoryBot.create(
-        :conversation, inbox: inbox, account: inbox.account, assignee: users.first, status: :resolved
-      )
+    it 'enqueues cleanup only for members actually removed after the transaction commits' do
+      job = Inboxes::UnassignRemovedMembersJob
+      non_member = create(:user)
+      conversation = create(:conversation, inbox: inbox, account: inbox.account, assignee: users.first)
 
-      inbox.remove_members([users.first.id])
-
-      expect(conversation.reload.assignee_id).to be_nil
-      expect(resolved_conversation.reload.assignee_id).to eq(users.first.id)
-    end
-
-    it 'keeps conversations assigned to members who stay in the inbox' do
-      conversation = FactoryBot.create(:conversation, inbox: inbox, account: inbox.account, assignee: users.second)
-
-      inbox.remove_members([users.first.id])
-
-      expect(conversation.reload.assignee_id).to eq(users.second.id)
-    end
-
-    it 'keeps conversations in other inboxes assigned to the removed member' do
-      other_inbox = FactoryBot.create(:inbox, account: inbox.account)
-      conversation = FactoryBot.create(:conversation, inbox: other_inbox, account: inbox.account, assignee: users.first)
-
-      inbox.remove_members([users.first.id])
-
+      expect do
+        Inbox.transaction do
+          inbox.remove_members([users.first.id, non_member.id])
+          expect(job).not_to have_been_enqueued
+        end
+      end.to have_enqueued_job(job).with(inbox, [users.first.id]).once
       expect(conversation.reload.assignee_id).to eq(users.first.id)
     end
 
-    it 'emits an assignee changed event for each unassigned conversation' do
-      conversation = FactoryBot.create(:conversation, inbox: inbox, account: inbox.account, assignee: users.first)
-
-      inbox.remove_members([users.first.id])
-
-      expect(Rails.configuration.dispatcher).to have_received(:dispatch)
-        .with(
-          'assignee.changed',
-          kind_of(Time),
-          hash_including(conversation: conversation, changed_attributes: hash_including('assignee_id' => [users.first.id, nil]))
-        )
+    it 'does not enqueue cleanup if the removal rolls back' do
+      expect do
+        Inbox.transaction do
+          inbox.remove_members([users.first.id])
+          raise ActiveRecord::Rollback
+        end
+      end.not_to have_enqueued_job(Inboxes::UnassignRemovedMembersJob)
+      expect(inbox.reload.members).to include(users.first)
     end
   end
 

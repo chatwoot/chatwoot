@@ -50,6 +50,21 @@ RSpec.describe Conversations::UnreadCounts::Counter do
     expect(store.assignment_ready?(account.id)).to be(true)
   end
 
+  it 'refreshes cached unassigned counts after an inbox member is removed' do
+    account.enable_features!(:conversation_unread_counts)
+    account_user.update!(custom_role: create(:custom_role, account: account, permissions: ['conversation_unassigned_manage']))
+    create(:inbox_member, user: other_agent, inbox: inbox)
+    create_unread_conversation(account: account, inbox: inbox, assignee: other_agent)
+    expect(described_class.new(account: account, user: agent).perform[:all_count]).to eq(0)
+    expect(store.assignment_ready?(account.id)).to be(true)
+
+    perform_enqueued_jobs(only: [Inboxes::UnassignRemovedMembersJob, EventDispatcherJob]) do
+      inbox.remove_members([other_agent.id])
+    end
+
+    expect(described_class.new(account: account, user: agent).perform[:all_count]).to eq(1)
+  end
+
   it 'counts only assigned conversations for conversation_participating_manage permission' do
     account_user.update!(custom_role: create(:custom_role, account: account, permissions: ['conversation_participating_manage']))
     create_unread_conversation(account: account, inbox: inbox, labels: [label.title], assignee: agent, team: team)
