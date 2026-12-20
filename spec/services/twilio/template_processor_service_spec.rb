@@ -548,11 +548,23 @@ RSpec.describe Twilio::TemplateProcessorService do
         )
       end
 
-      it 'finds the template because it can only be sent inside a session' do
-        content_sid, content_variables = processor_service.call
+      it 'accepts the template during an open WhatsApp session' do
+        allow(message.conversation).to receive(:can_reply?).and_return(true)
 
-        expect(content_sid).to eq('HX_PAYMENT')
-        expect(content_variables).to eq({ '1' => '10.00' })
+        expect(processor_service.call).to eq(['HX_PAYMENT', { '1' => '10.00' }])
+      end
+
+      it 'rejects the template outside the reply window' do
+        allow(message.conversation).to receive(:can_reply?).and_return(false)
+
+        expect(processor_service.call).to eq([nil, nil])
+      end
+
+      it 'does not override an explicit rejection during a session' do
+        allow(message.conversation).to receive(:can_reply?).and_return(true)
+        twilio_channel.content_templates['templates'].last['status'] = 'rejected'
+
+        expect(processor_service.call).to eq([nil, nil])
       end
     end
 
