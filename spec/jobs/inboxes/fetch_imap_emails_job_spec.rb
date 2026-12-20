@@ -129,15 +129,22 @@ RSpec.describe Inboxes::FetchImapEmailsJob do
         described_class.perform_now(imap_email_channel)
       end
 
-      it 'continues processing remaining emails when one email fails' do
-        allow(fetch_service).to receive(:perform).and_yield(inbound_mail).and_yield(second_inbound_mail)
-        allow(mailbox).to receive(:process).with(inbound_mail, imap_email_channel).and_raise(StandardError)
-        allow(mailbox).to receive(:process).with(second_inbound_mail, imap_email_channel)
-        allow(exception_tracker).to receive(:capture_exception)
+      [StandardError, SystemStackError].each do |error_class|
+        it "tracks a #{error_class} and continues processing the remaining emails" do
+          error = error_class.new('processing failed')
+          allow(fetch_service).to receive(:perform).and_yield(inbound_mail).and_yield(second_inbound_mail)
+          allow(mailbox).to receive(:process).with(inbound_mail, imap_email_channel).and_raise(error)
+          allow(mailbox).to receive(:process).with(second_inbound_mail, imap_email_channel)
+          allow(exception_tracker).to receive(:capture_exception)
+          allow(Rails.cache).to receive(:write).and_call_original
 
-        described_class.perform_now(imap_email_channel)
+          described_class.perform_now(imap_email_channel)
 
-        expect(mailbox).to have_received(:process).with(second_inbound_mail, imap_email_channel)
+          expect(Rails.cache).to have_received(:write).with(failure_cache_key, 1, expires_in: 6.hours)
+          expect(ChatwootExceptionTracker).to have_received(:new).with(error, account: account)
+          expect(exception_tracker).to have_received(:capture_exception)
+          expect(mailbox).to have_received(:process).with(second_inbound_mail, imap_email_channel)
+        end
       end
 
       it 'skips emails that have failed multiple times recently' do
