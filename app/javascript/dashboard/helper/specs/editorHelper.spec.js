@@ -1009,6 +1009,18 @@ describe('stripUnsupportedFormatting', () => {
     });
   });
 
+  describe('when the channel renders lists as text', () => {
+    const telegramSchema = buildMessageSchema(
+      FORMATTING['Channel::Telegram'].marks,
+      FORMATTING['Channel::Telegram'].nodes
+    );
+
+    it('keeps list markers for the Telegram editor', () => {
+      const content = '1. first\n2. second';
+      expect(stripUnsupportedFormatting(content, telegramSchema)).toBe(content);
+    });
+  });
+
   describe('when schema has no formatting support (eg:SMS channel)', () => {
     const emptySchema = {
       marks: {},
