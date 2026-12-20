@@ -146,6 +146,18 @@ describe('#actions', () => {
       ]);
     });
 
+    it('uploads an avatar without sending the contact form fields', async () => {
+      axios.patch.mockResolvedValue({ data: { payload: contactList[0] } });
+
+      await actions.update(
+        { commit },
+        { id: contactList[0].id, avatar: 'avatar-file', isFormData: true }
+      );
+
+      const formData = axios.patch.mock.lastCall[1];
+      expect([...formData.entries()]).toEqual([['avatar', 'avatar-file']]);
+    });
+
     it('preserves blank company_id when updating with form data', async () => {
       axios.patch.mockResolvedValue({ data: { payload: contactList[0] } });
 

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, onMounted } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
@@ -29,7 +29,6 @@ const store = useStore();
 
 const confirmDeleteContactDialogRef = ref(null);
 
-const avatarFile = ref(null);
 const avatarUrl = ref('');
 
 const contactsFormRef = ref(null);
@@ -41,14 +40,14 @@ const isFormInvalid = computed(() => contactsFormRef.value?.isFormInvalid);
 
 const contactData = ref({});
 
-const getInitialContactData = () => {
-  if (!props.selectedContact) return {};
-  return { ...props.selectedContact };
-};
-
-onMounted(() => {
-  Object.assign(contactData.value, getInitialContactData());
-});
+watch(
+  () => props.selectedContact?.id,
+  () => {
+    contactData.value = { ...props.selectedContact };
+    avatarUrl.value = '';
+  },
+  { immediate: true }
+);
 
 const createdAt = computed(() => {
   return contactData.value?.createdAt
@@ -66,29 +65,25 @@ const avatarSrc = computed(() => {
   return avatarUrl.value ? avatarUrl.value : contactData.value?.thumbnail;
 });
 
-const handleFormUpdate = updatedData => {
-  Object.assign(contactData.value, updatedData);
-};
-
 const updateContact = async () => {
+  const { id } = props.selectedContact;
   const changedFields = contactsFormRef.value?.getChangedFields();
   if (!changedFields || !Object.keys(changedFields).length) return;
 
   try {
     await store.dispatch('contacts/update', {
-      id: props.selectedContact.id,
+      id,
       ...changedFields,
       resolveLegacyCompany: true,
     });
+    if (props.selectedContact?.id !== id) return;
+
+    contactsFormRef.value?.markFieldsSaved(changedFields);
     Object.assign(
       contactData.value,
-      store.getters['contacts/getContactById'](props.selectedContact.id)
+      store.getters['contacts/getContactById'](id)
     );
-    contactsFormRef.value?.resetInitialState();
-    await store.dispatch(
-      'contacts/fetchContactableInbox',
-      props.selectedContact.id
-    );
+    await store.dispatch('contacts/fetchContactableInbox', id);
     useAlert(t('CONTACTS_LAYOUT.CARD.EDIT_DETAILS_FORM.SUCCESS_MESSAGE'));
   } catch (error) {
     useAlert(t('CONTACTS_LAYOUT.CARD.EDIT_DETAILS_FORM.ERROR_MESSAGE'));
@@ -100,12 +95,11 @@ const openConfirmDeleteContactDialog = () => {
 };
 
 const handleAvatarUpload = async ({ file, url }) => {
-  avatarFile.value = file;
   avatarUrl.value = url;
 
   try {
     await store.dispatch('contacts/update', {
-      ...contactsFormRef.value?.state,
+      id: props.selectedContact.id,
       avatar: file,
       isFormData: true,
     });
@@ -121,7 +115,6 @@ const handleAvatarDelete = async () => {
       await store.dispatch('contacts/deleteAvatar', props.selectedContact.id);
       useAlert(t('CONTACTS_LAYOUT.DETAILS.AVATAR.DELETE.SUCCESS_MESSAGE'));
     }
-    avatarFile.value = null;
     avatarUrl.value = '';
     contactData.value.thumbnail = null;
   } catch (error) {
@@ -195,7 +188,6 @@ const handleAvatarDelete = async () => {
         ref="contactsFormRef"
         :contact-data="contactData"
         is-details-view
-        @update="handleFormUpdate"
       />
       <Button
         :label="t('CONTACTS_LAYOUT.CARD.EDIT_DETAILS_FORM.UPDATE_BUTTON')"

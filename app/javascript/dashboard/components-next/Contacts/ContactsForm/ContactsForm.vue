@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive, toRaw, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { required, email } from '@vuelidate/validators';
 import { useVuelidate } from '@vuelidate/core';
@@ -85,7 +85,7 @@ const defaultState = {
 const state = reactive({ ...defaultState });
 let initialState = null;
 
-const cloneState = value => JSON.parse(JSON.stringify(value));
+const snapshot = () => structuredClone(toRaw(state));
 
 const isSameValue = (value, otherValue) => {
   if (value === otherValue) return true;
@@ -126,14 +126,14 @@ const emitContactUpdate = async () => {
 const getChangedFields = () => {
   if (!initialState) return {};
 
+  const current = snapshot();
   const changed = {};
-  Object.entries(state).forEach(([key, value]) => {
-    if (['additionalAttributes', 'firstName', 'lastName'].includes(key)) return;
-    if (!isSameValue(value, initialState[key])) changed[key] = value;
+  ['name', 'email', 'phoneNumber', 'companyId'].forEach(key => {
+    if (current[key] !== initialState[key]) changed[key] = current[key];
   });
 
   const changedAdditionalAttributes = {};
-  Object.entries(state.additionalAttributes).forEach(([key, value]) => {
+  Object.entries(current.additionalAttributes).forEach(([key, value]) => {
     if (!isSameValue(value, initialState.additionalAttributes?.[key])) {
       changedAdditionalAttributes[key] = value;
     }
@@ -145,14 +145,13 @@ const getChangedFields = () => {
   return changed;
 };
 
-const resetInitialState = () => {
-  initialState = cloneState(state);
+const markFieldsSaved = ({ additionalAttributes, ...fields }) => {
+  Object.assign(initialState, fields);
+  Object.assign(initialState.additionalAttributes, additionalAttributes);
 };
 
 const prepareStateBasedOnProps = () => {
-  if (props.isNewContact) {
-    return; // Added to prevent state update for new contact form
-  }
+  if (props.isNewContact) return;
 
   const {
     id,
@@ -201,7 +200,7 @@ const prepareStateBasedOnProps = () => {
       },
     },
   });
-  initialState = cloneState(state);
+  initialState = snapshot();
 };
 
 const countryOptions = computed(() =>
@@ -313,21 +312,20 @@ const resetForm = () => {
 };
 
 watch(
-  () => [props.contactData?.id, props.contactData?.companyId],
-  ([id]) => {
+  () => props.contactData?.id,
+  id => {
     if (id) prepareStateBasedOnProps();
   },
   { immediate: true }
 );
 
-// Expose state to parent component for avatar upload
 defineExpose({
   state,
   resetValidation,
   isFormInvalid,
   resetForm,
   getChangedFields,
-  resetInitialState,
+  markFieldsSaved,
 });
 </script>
 
