@@ -10,11 +10,9 @@ class Migration::ValidateOpenaiHooksJob < ApplicationJob
     stats = { checked: 0, destroyed: 0, unverified: 0 }
     scope.find_each { |hook| check_hook(hook, stats) }
 
-    Rails.logger.info("[openai-backfill] completed #{stats.inspect}")
-    # A hook we could not check is not a hook we validated. Fail so the job is
-    # retried instead of finishing as if every remaining hook had a good key.
     raise UnverifiedHooksError, "#{stats[:unverified]} OpenAI hooks could not be verified" if stats[:unverified].positive?
 
+    Rails.logger.info("[openai-backfill] completed #{stats.inspect}")
     stats
   end
 

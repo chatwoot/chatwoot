@@ -26,7 +26,7 @@ RSpec.describe Migration::ValidateOpenaiHooksJob do
     expect(valid_hook.reload).to be_enabled
     expect { invalid_hook.reload }.to raise_error(ActiveRecord::RecordNotFound)
     expect(AdministratorNotifications::IntegrationsNotificationMailer).to have_received(:with).with(account: account_b)
-    expect(result).to eq(checked: 2, destroyed: 1)
+    expect(result).to eq(checked: 2, destroyed: 1, unverified: 0)
   end
 
   it 'scopes to a specific account when provided' do
