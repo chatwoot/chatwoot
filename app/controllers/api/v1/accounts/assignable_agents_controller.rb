@@ -10,8 +10,10 @@ class Api::V1::Accounts::AssignableAgentsController < Api::V1::Accounts::BaseCon
       member_ids
     end
     agent_ids = agent_ids.inject(:&)
-    agents = Current.account.users.where(id: agent_ids)
-    @assignable_agents = (agents + Current.account.administrators).uniq
+    assignable_ids = (agent_ids.to_a + Current.account.administrators.pluck(:id)).uniq
+    @assignable_agents = Current.account.users
+                         .where(id: assignable_ids)
+                         .includes(:account_users, avatar_attachment: :blob)
     @agent_bots = @include_ai_assignees ? AgentBot.accessible_to(Current.account) : []
   end
 

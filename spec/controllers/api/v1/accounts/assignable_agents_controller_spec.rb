@@ -81,5 +81,44 @@ RSpec.describe 'Assignable Agents API', type: :request do
         end
       end
     end
+
+    context 'when the account has many assignable agents' do
+      def count_sql_queries
+        queries = []
+        subscriber = ActiveSupport::Notifications.subscribe('sql.active_record') do |_name, _started, _finished, _id, payload|
+          next if payload[:cached] || %w[SCHEMA TRANSACTION].include?(payload[:name])
+
+          queries << payload[:sql]
+        end
+        yield
+        queries.length
+      ensure
+        ActiveSupport::Notifications.unsubscribe(subscriber)
+      end
+
+      it 'does not run additional queries per assignable agent' do
+        headers = admin.create_new_auth_token
+        params = { inbox_ids: [inbox1.id] }
+
+        get "/api/v1/accounts/#{account.id}/assignable_agents", params: params, headers: headers, as: :json
+
+        few_agents_queries = count_sql_queries do
+          get "/api/v1/accounts/#{account.id}/assignable_agents", params: params, headers: headers, as: :json
+        end
+        expect(response).to have_http_status(:success)
+
+        create_list(:user, 10, account: account).each do |user|
+          create(:inbox_member, user: user, inbox: inbox1)
+        end
+
+        many_agents_queries = count_sql_queries do
+          get "/api/v1/accounts/#{account.id}/assignable_agents", params: params, headers: headers, as: :json
+        end
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['payload'].size).to be > 2
+
+        expect(many_agents_queries).to be <= few_agents_queries
+      end
+    end
   end
 end
