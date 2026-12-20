@@ -294,6 +294,7 @@ en:
       invalid_region: 'Select a supported Dialogflow region.'
     google_translate:
       invalid_credentials: 'This Google Cloud key is not working. Check the project ID and key file and try again.'
+      not_configured: 'Google Translate is not configured. Set it up in Settings -> Integrations.'
     leadsquared:
       invalid_endpoint_url: 'Endpoint URL must be a LeadSquared API URL.'
     openai:

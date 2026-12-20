@@ -28,6 +28,13 @@ RSpec.describe 'Conversation Messages API', type: :request do
       expect(message.reload.translations).to eq('fr' => 'Bonjour')
     end
 
+    it 'returns an error when the Google Translate integration is not configured' do
+      post path, params: { target_language: 'fr' }, headers: admin.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq(I18n.t('errors.google_translate.not_configured'))
+    end
+
     it 'rejects an unsupported token URL on a stored credential before opening the client' do
       credentials = hook.settings.fetch('credentials').merge('token_uri' => 'https://example.test/token')
       hook.update_columns(settings: hook.settings.merge('credentials' => credentials)) # rubocop:disable Rails/SkipsModelValidations
