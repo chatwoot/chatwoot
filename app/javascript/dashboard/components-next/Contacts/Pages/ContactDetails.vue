@@ -71,16 +71,20 @@ const handleFormUpdate = updatedData => {
 };
 
 const updateContact = async () => {
+  const changedFields = contactsFormRef.value?.getChangedFields();
+  if (!changedFields || !Object.keys(changedFields).length) return;
+
   try {
-    const { customAttributes, ...basicContactData } = contactData.value;
     await store.dispatch('contacts/update', {
-      ...basicContactData,
+      id: props.selectedContact.id,
+      ...changedFields,
       resolveLegacyCompany: true,
     });
     Object.assign(
       contactData.value,
       store.getters['contacts/getContactById'](props.selectedContact.id)
     );
+    contactsFormRef.value?.resetInitialState();
     await store.dispatch(
       'contacts/fetchContactableInbox',
       props.selectedContact.id

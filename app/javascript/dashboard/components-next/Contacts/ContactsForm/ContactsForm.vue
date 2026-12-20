@@ -83,6 +83,23 @@ const defaultState = {
 };
 
 const state = reactive({ ...defaultState });
+let initialState = null;
+
+const cloneState = value => JSON.parse(JSON.stringify(value));
+
+const isSameValue = (value, otherValue) => {
+  if (value === otherValue) return true;
+  if (
+    !value ||
+    !otherValue ||
+    typeof value !== 'object' ||
+    typeof otherValue !== 'object'
+  ) {
+    return false;
+  }
+  const keys = new Set([...Object.keys(value), ...Object.keys(otherValue)]);
+  return [...keys].every(key => value[key] === otherValue[key]);
+};
 
 const validationRules = {
   firstName: { required },
@@ -104,6 +121,32 @@ const emitContactUpdate = async () => {
 
   const { firstName, lastName, ...stateWithoutNames } = state;
   emit('update', stateWithoutNames);
+};
+
+const getChangedFields = () => {
+  if (!initialState) return {};
+
+  const changed = {};
+  Object.entries(state).forEach(([key, value]) => {
+    if (['additionalAttributes', 'firstName', 'lastName'].includes(key)) return;
+    if (!isSameValue(value, initialState[key])) changed[key] = value;
+  });
+
+  const changedAdditionalAttributes = {};
+  Object.entries(state.additionalAttributes).forEach(([key, value]) => {
+    if (!isSameValue(value, initialState.additionalAttributes?.[key])) {
+      changedAdditionalAttributes[key] = value;
+    }
+  });
+  if (Object.keys(changedAdditionalAttributes).length) {
+    changed.additionalAttributes = changedAdditionalAttributes;
+  }
+
+  return changed;
+};
+
+const resetInitialState = () => {
+  initialState = cloneState(state);
 };
 
 const prepareStateBasedOnProps = () => {
@@ -158,6 +201,7 @@ const prepareStateBasedOnProps = () => {
       },
     },
   });
+  initialState = cloneState(state);
 };
 
 const countryOptions = computed(() =>
@@ -282,6 +326,8 @@ defineExpose({
   resetValidation,
   isFormInvalid,
   resetForm,
+  getChangedFields,
+  resetInitialState,
 });
 </script>
 
