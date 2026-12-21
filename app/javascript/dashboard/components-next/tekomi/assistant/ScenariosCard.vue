@@ -1,5 +1,6 @@
 <script setup>
 import { computed, h, reactive, ref } from 'vue';
+import DOMPurify from 'dompurify';
 import { useI18n } from 'vue-i18n';
 import { useToggle, useElementSize } from '@vueuse/core';
 import { useVuelidate } from '@vuelidate/core';
@@ -119,7 +120,7 @@ const LINK_INSTRUCTION_CLASS =
 const renderInstruction = instruction => () =>
   h('p', {
     class: `text-sm text-n-slate-12 py-4 mb-0 prose prose-sm min-w-0 break-words max-w-none ${LINK_INSTRUCTION_CLASS}`,
-    innerHTML: instruction,
+    innerHTML: DOMPurify.sanitize(instruction),
   });
 </script>
 

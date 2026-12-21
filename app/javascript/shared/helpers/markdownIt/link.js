@@ -59,8 +59,11 @@ const buildMentionTokens = () => (state, silent) => {
   return true;
 };
 
-const renderMentions = () => (tokens, idx) => {
-  return `<span class="prosemirror-mention-node">${tokens[idx].content}</span>`;
+const renderMentions = md => (tokens, idx) => {
+  // tokens[idx].content is the raw, attacker-controllable label between `[` and `]`;
+  // markdown-it's own text rendering escapes this (html: false), so this custom
+  // renderer must do the same instead of concatenating it straight into the HTML string.
+  return `<span class="prosemirror-mention-node">${md.utils.escapeHtml(tokens[idx].content)}</span>`;
 };
 
 export default function mentionPlugin(md) {

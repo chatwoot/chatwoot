@@ -1,5 +1,6 @@
 <script setup>
 import { computed, h, ref, onMounted } from 'vue';
+import DOMPurify from 'dompurify';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { picoSearch } from '@chatwoot/pico-search';
@@ -36,7 +37,7 @@ const LINK_INSTRUCTION_CLASS =
 const renderInstruction = instruction => () =>
   h('span', {
     class: `text-sm text-n-slate-12 py-4 prose prose-sm min-w-0 break-words ${LINK_INSTRUCTION_CLASS}`,
-    innerHTML: instruction,
+    innerHTML: DOMPurify.sanitize(instruction),
   });
 
 // Suggested example scenarios for quick add
