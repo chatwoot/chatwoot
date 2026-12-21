@@ -65,12 +65,14 @@ class Article < ApplicationRecord
   validates :title, presence: true
   validates :content, presence: true, if: :published?
   validates :slug, exclusion: { in: RESERVED_SLUGS }
+  validate :category_belongs_to_same_portal
+  validate :root_article_belongs_to_same_portal
 
   # ensuring that the position is always set correctly
   before_create :add_position_to_article
   after_save :category_id_changed_action, if: :saved_change_to_category_id?
 
-  enum status: { draft: 0, published: 1, archived: 2 }
+  enum :status, { draft: 0, published: 1, archived: 2 }
 
   scope :search_by_category_slug, ->(category_slug) { where(categories: { slug: category_slug }) if category_slug.present? }
   scope :search_by_category_locale, ->(locale) { where(categories: { locale: locale }) if locale.present? }
@@ -224,6 +226,22 @@ class Article < ApplicationRecord
 
   def ensure_article_slug
     self.slug ||= "#{Time.now.utc.to_i}-#{title.underscore.parameterize(separator: '-')}" if title.present?
+  end
+
+  # category_id/associated_article_id are caller-supplied ids (see ArticlesController#article_params);
+  # without this, an article could reference another tenant's category/article, and that tenant's
+  # public help-center pages render content through those associations (category.articles.published,
+  # associated_articles) with no portal/account scoping of their own.
+  def category_belongs_to_same_portal
+    return if category.blank?
+
+    errors.add(:category_id, 'must belong to the same portal') if category.portal_id != portal_id
+  end
+
+  def root_article_belongs_to_same_portal
+    return if root_article.blank?
+
+    errors.add(:associated_article_id, 'must belong to the same portal') if root_article.portal_id != portal_id
   end
 end
 Article.include_mod_with('Concerns::Article')
