@@ -14,8 +14,12 @@ module Enterprise::Concerns::Message
 
   private
 
+  # Mirrors the channels' own deliverability check (Base::SendOnChannelService#outgoing_message?,
+  # Message#email_notifiable_message?): `template` messages are sent to the customer exactly like
+  # `outgoing` ones, so a caller-supplied message_type must not be able to pick an unmetered type
+  # for a message that will actually be delivered.
   def licensing_metered?
-    outgoing? && !private? && LICENSE_UNMETERED_CONTENT_TYPES.exclude?(content_type.to_s)
+    (outgoing? || template?) && !private? && LICENSE_UNMETERED_CONTENT_TYPES.exclude?(content_type.to_s)
   end
 
   def licensing_allows_send
