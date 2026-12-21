@@ -1,5 +1,5 @@
 class Tekomi::SummaryService < Tekomi::BaseTaskService
-  pattr_initialize [:account!, :conversation_display_id!]
+  pattr_initialize [:account!, :conversation_display_id!, :user!]
 
   def perform
     make_api_call(

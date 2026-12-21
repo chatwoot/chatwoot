@@ -1,5 +1,5 @@
 class Tekomi::FollowUpService < Tekomi::BaseTaskService
-  pattr_initialize [:account!, :follow_up_context!, :user_message!, { conversation_display_id: nil }]
+  pattr_initialize [:account!, :follow_up_context!, :user_message!, { conversation_display_id: nil, user: nil }]
 
   ALLOWED_EVENT_NAMES = %w[
     professional

@@ -18,7 +18,7 @@ class Tekomi::BaseTaskService
     subclass.prepend_mod_with('Tekomi::BaseTaskService')
   end
 
-  pattr_initialize [:account!, { conversation_display_id: nil }]
+  pattr_initialize [:account!, { conversation_display_id: nil, user: nil }]
 
   private
 
@@ -26,8 +26,18 @@ class Tekomi::BaseTaskService
     raise NotImplementedError, "#{self.class} must implement #event_name"
   end
 
+  # Scoped the same way the conversations API scopes conversation access
+  # (ConversationPolicy#show?, via Conversations::PermissionFilterService), so a
+  # caller-supplied conversation_display_id can't be used to read a conversation
+  # the acting user isn't a member of. Fails closed: no user, no conversation.
   def conversation
-    @conversation ||= account.conversations.find_by(display_id: conversation_display_id)
+    @conversation ||= accessible_conversations.find_by(display_id: conversation_display_id)
+  end
+
+  def accessible_conversations
+    return account.conversations.none if user.blank?
+
+    Conversations::PermissionFilterService.new(account.conversations, user, account).perform
   end
 
   def make_api_call(messages:, feature:, schema: nil, tools: [])

@@ -4,6 +4,7 @@ RSpec.describe Tekomi::FollowUpService do
   let(:account) { create(:account) }
   let(:inbox) { create(:inbox, account: account) }
   let(:conversation) { create(:conversation, account: account, inbox: inbox) }
+  let(:user) { create(:user, :administrator, account: account) }
   let(:user_message) { 'Make it more concise' }
   let(:follow_up_context) do
     {
@@ -21,7 +22,8 @@ RSpec.describe Tekomi::FollowUpService do
       account: account,
       follow_up_context: follow_up_context,
       user_message: user_message,
-      conversation_display_id: conversation.display_id
+      conversation_display_id: conversation.display_id,
+      user: user
     )
   end
 

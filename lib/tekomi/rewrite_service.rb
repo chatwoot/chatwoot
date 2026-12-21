@@ -1,5 +1,5 @@
 class Tekomi::RewriteService < Tekomi::BaseTaskService
-  pattr_initialize [:account!, :content!, :operation!, { conversation_display_id: nil }]
+  pattr_initialize [:account!, :content!, :operation!, :user!, { conversation_display_id: nil }]
 
   TONE_OPERATIONS = %i[casual professional friendly confident straightforward].freeze
   ALLOWED_OPERATIONS = (%i[fix_spelling_grammar improve] + TONE_OPERATIONS).freeze

@@ -1,5 +1,5 @@
 class Tekomi::LabelSuggestionService < Tekomi::BaseTaskService
-  pattr_initialize [:account!, :conversation_display_id!]
+  pattr_initialize [:account!, :conversation_display_id!, :user!]
 
   def perform
     # Check cache first

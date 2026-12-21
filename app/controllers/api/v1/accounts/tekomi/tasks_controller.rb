@@ -6,7 +6,8 @@ class Api::V1::Accounts::Tekomi::TasksController < Api::V1::Accounts::BaseContro
       account: Current.account,
       content: params[:content],
       operation: params[:operation],
-      conversation_display_id: params[:conversation_display_id]
+      conversation_display_id: params[:conversation_display_id],
+      user: Current.user
     ).perform
 
     render_result(result)
@@ -15,7 +16,8 @@ class Api::V1::Accounts::Tekomi::TasksController < Api::V1::Accounts::BaseContro
   def summarize
     result = Tekomi::SummaryService.new(
       account: Current.account,
-      conversation_display_id: params[:conversation_display_id]
+      conversation_display_id: params[:conversation_display_id],
+      user: Current.user
     ).perform
 
     render_result(result)
@@ -34,7 +36,8 @@ class Api::V1::Accounts::Tekomi::TasksController < Api::V1::Accounts::BaseContro
   def label_suggestion
     result = Tekomi::LabelSuggestionService.new(
       account: Current.account,
-      conversation_display_id: params[:conversation_display_id]
+      conversation_display_id: params[:conversation_display_id],
+      user: Current.user
     ).perform
 
     render_result(result)
@@ -45,7 +48,8 @@ class Api::V1::Accounts::Tekomi::TasksController < Api::V1::Accounts::BaseContro
       account: Current.account,
       follow_up_context: params[:follow_up_context]&.to_unsafe_h,
       user_message: params[:message],
-      conversation_display_id: params[:conversation_display_id]
+      conversation_display_id: params[:conversation_display_id],
+      user: Current.user
     ).perform
 
     render_result(result)
