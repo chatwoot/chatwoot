@@ -16,7 +16,12 @@ class Enterprise::Webhooks::FirecrawlController < ActionController::API
   end
 
   def validate_token
-    render json: { error: 'Invalid access_token' }, status: :unauthorized if assistant_token != permitted_params[:token]
+    supplied_token = permitted_params[:token]
+    expected_token = assistant_token
+
+    return if expected_token.present? && supplied_token.present? && ActiveSupport::SecurityUtils.secure_compare(expected_token, supplied_token)
+
+    render json: { error: 'Invalid access_token' }, status: :unauthorized
   end
 
   def assistant
