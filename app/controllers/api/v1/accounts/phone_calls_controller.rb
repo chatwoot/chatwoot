@@ -19,7 +19,7 @@ class Api::V1::Accounts::PhoneCallsController < Api::V1::Accounts::BaseControlle
   end
 
   def emotion_reports
-    phone_calls = PhoneCall.where(account: Current.account).left_joins(:emotion_report)
+    phone_calls = PhoneCall.where(account: Current.account, conversation: permitted_conversations).left_joins(:emotion_report)
     phone_calls = phone_calls.where(phone_calls: { status: params[:call_status] }) if params[:call_status].present?
     phone_calls = phone_calls.where(phone_calls: { direction: params[:direction] }) if params[:direction].present?
     if params[:status] == 'not_analyzed'
@@ -134,24 +134,35 @@ class Api::V1::Accounts::PhoneCallsController < Api::V1::Accounts::BaseControlle
   end
 
   def emotion_report_counts
-    calls = PhoneCall.where(account: Current.account)
+    calls = PhoneCall.where(account: Current.account, conversation: permitted_conversations)
     {
       total: calls.count,
       call_status: calls.group(:status).count,
       direction: calls.group(:direction).count,
       emotion: normalized_emotion_counts,
-      report_status: PhoneCallEmotionReport.where(account: Current.account).group(:status).count,
-      action_status: PhoneCallEmotionReport.where(account: Current.account).group(:action_status).count
+      report_status: permitted_emotion_reports.group(:status).count,
+      action_status: permitted_emotion_reports.group(:action_status).count
     }
   end
 
   def normalized_emotion_counts
-    raw_counts = PhoneCallEmotionReport.where(account: Current.account).group(:emotion).count
+    raw_counts = permitted_emotion_reports.group(:emotion).count
     raw_counts.each_with_object(Hash.new(0)) do |(emotion, count), normalized|
       next if emotion.blank?
 
       normalized[PhoneCallEmotionReport.normalize_emotion_label(emotion)] += count
     end
+  end
+
+  # Matches ConversationEmotionReportsController#permitted_reports: an agent with
+  # no inbox membership must not see (or be able to infer, via counts) call data
+  # for conversations they aren't authorized to view.
+  def permitted_conversations
+    @permitted_conversations ||= Conversations::PermissionFilterService.new(Current.account.conversations, Current.user, Current.account).perform
+  end
+
+  def permitted_emotion_reports
+    PhoneCallEmotionReport.where(account: Current.account, conversation: permitted_conversations)
   end
 
   def phone_call_report_data(phone_call)
