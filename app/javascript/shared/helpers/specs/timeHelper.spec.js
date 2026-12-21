@@ -266,3 +266,46 @@ describe('#hasOneDayPassed', () => {
     expect(hasOneDayPassed(crossYearTimestamp)).toBe(true);
   });
 });
+
+describe('Persian locale formatting', () => {
+  beforeEach(() => {
+    document.documentElement.lang = 'fa';
+  });
+
+  afterEach(() => {
+    document.documentElement.lang = 'en';
+  });
+
+  it('formats message time with the Persian 24-hour clock and digits', () => {
+    expect(messageStamp(1612971343)).toEqual('۱۵:۳۵');
+  });
+
+  it('formats timestamps with the Jalali calendar', () => {
+    expect(messageTimestamp(1612971343)).toEqual('۲۲ بهمن ۱۳۹۹، ۱۵:۳۵');
+    expect(dateFormat(1612971343)).toEqual('۲۲ بهمن ۱۳۹۹');
+    expect(dateFormat(1612971343, 'LLL d, yyyy')).toEqual('۲۲ بهمن ۱۳۹۹');
+  });
+
+  it('formats relative day timestamps in Persian', () => {
+    const toUnix = date => Math.floor(date / 1000);
+    const today = toUnix(Date.UTC(2023, 4, 5, 15, 35, 0));
+    const yesterday = toUnix(Date.UTC(2023, 4, 4, 9, 0, 0));
+    const earlierThisYear = toUnix(Date.UTC(2023, 1, 10, 12, 0, 0));
+    const lastYear = toUnix(Date.UTC(2021, 1, 10, 12, 0, 0));
+
+    expect(relativeDayTimestamp(today, 'دیروز')).toEqual('۱۵:۳۵');
+    expect(relativeDayTimestamp(yesterday, 'دیروز')).toEqual('دیروز');
+    expect(relativeDayTimestamp(earlierThisYear, 'دیروز')).toEqual(
+      '۲۱ بهمن ۱۴۰۱'
+    );
+    expect(relativeDayTimestamp(lastYear, 'دیروز')).toEqual('۲۲ بهمن ۱۳۹۹');
+  });
+
+  it('formats relative time and short timestamps in Persian', () => {
+    Date.now = vi.fn(() => new Date(Date.UTC(2023, 1, 14)).valueOf());
+    expect(dynamicTime(1612971343)).toEqual('حدود ۲ سال قبل');
+    expect(shortTimestamp('کمتر از یک دقیقه پیش')).toEqual('اکنون');
+    expect(shortTimestamp('حدود ۳ روز پیش')).toEqual('۳ روز');
+    expect(shortTimestamp('۳ ساعت پیش', true)).toEqual('۳ ساعت پیش');
+  });
+});

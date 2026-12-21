@@ -14,7 +14,7 @@ class Api::V1::Accounts::Companies::ContactsController < Api::V1::Accounts::Comp
 
   def index
     contacts = @company.contacts.order(:name, :id)
-    contacts = contacts.where(CONTACT_SEARCH_QUERY, search: "%#{params[:q].strip}%") if params[:q].present?
+    contacts = contacts.where(CONTACT_SEARCH_QUERY, search: PersianSearchPattern.build(params[:q])) if params[:q].present?
     @contacts = fetch_contacts(contacts)
     @contacts_count = @contacts.total_count
   end
@@ -59,7 +59,7 @@ class Api::V1::Accounts::Companies::ContactsController < Api::V1::Accounts::Comp
   def contact_search_scope
     Current.account.contacts
            .where('contacts.company_id IS NULL OR contacts.company_id != ?', @company.id)
-           .where(CONTACT_SEARCH_QUERY, search: "%#{params[:q].strip}%")
+           .where(CONTACT_SEARCH_QUERY, search: PersianSearchPattern.build(params[:q]))
            .order(:name, :id)
   end
 

@@ -6,6 +6,7 @@ import Icon from 'dashboard/components-next/icon/Icon.vue';
 import EmojiIcon from 'dashboard/components-next/emoji-icon-picker/EmojiIcon.vue';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import { includesPersianText } from 'shared/helpers/localeHelper';
 
 const props = defineProps({
   menuItems: {
@@ -76,7 +77,7 @@ const filteredMenuItems = computed(() => {
   if (!searchQuery.value) return flattenedMenuItems.value;
 
   return flattenedMenuItems.value.filter(item =>
-    item.label.toLowerCase().includes(searchQuery.value.toLowerCase())
+    includesPersianText(item.label, searchQuery.value)
   );
 });
 
@@ -89,12 +90,10 @@ const filteredMenuSections = computed(() => {
     return props.menuSections;
   }
 
-  const query = searchQuery.value.toLowerCase();
-
   return props.menuSections
     .map(section => {
       const filteredItems = (section.items || []).filter(item =>
-        item.label.toLowerCase().includes(query)
+        includesPersianText(item.label, searchQuery.value)
       );
 
       return {
@@ -140,9 +139,7 @@ onMounted(() => {
     class="bg-n-alpha-3 backdrop-blur-[100px] border-0 outline outline-1 outline-n-container absolute rounded-xl z-50 flex flex-col min-w-[136px] shadow-lg pt-2 overflow-hidden"
   >
     <div v-if="showSearch" class="relative shrink-0 px-2 mb-2">
-      <span
-        class="absolute i-lucide-search size-3.5 top-2 ltr:left-5 rtl:right-5"
-      />
+      <span class="absolute i-lucide-search size-3.5 top-2 start-5" />
       <input
         ref="searchInput"
         v-model="searchQuery"
@@ -150,7 +147,7 @@ onMounted(() => {
         :placeholder="
           searchPlaceholder || t('DROPDOWN_MENU.SEARCH_PLACEHOLDER')
         "
-        class="reset-base w-full h-8 py-2 ltr:pl-10 ltr:pr-2 rtl:pl-2 rtl:pr-10 text-sm focus:outline-none border-none rounded-lg bg-n-alpha-black2 dark:bg-n-solid-1 text-n-slate-12"
+        class="reset-base w-full h-8 py-2 ps-10 pe-2 text-sm focus:outline-none border-none rounded-lg bg-n-alpha-black2 dark:bg-n-solid-1 text-n-slate-12"
         @input="handleSearchInput"
       />
     </div>

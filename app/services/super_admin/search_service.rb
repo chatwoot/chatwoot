@@ -23,7 +23,7 @@ class SuperAdmin::SearchService
   end
 
   def search_pattern
-    "%#{ActiveRecord::Base.sanitize_sql_like(search_query)}%"
+    PersianSearchPattern.build(search_query)
   end
 
   # One more than shown tells the bar whether a "see all" link is worth offering.

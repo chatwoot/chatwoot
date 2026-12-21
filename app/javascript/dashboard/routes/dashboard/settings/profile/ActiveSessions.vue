@@ -9,6 +9,12 @@ import AnalyticsHelper from 'dashboard/helper/AnalyticsHelper';
 import { SESSION_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
+import {
+  getDocumentLocale,
+  isPersianLocale,
+  toPersianDigits,
+} from 'shared/helpers/localeHelper';
+import faIR from 'date-fns/locale/fa-IR';
 
 const { t } = useI18n();
 const exactTimestamp = useExactTimestamp();
@@ -17,6 +23,14 @@ const loading = ref(false);
 
 const relativeTime = dateStr => {
   if (!dateStr) return '';
+  if (isPersianLocale(getDocumentLocale())) {
+    return toPersianDigits(
+      formatDistanceToNow(parseISO(dateStr), {
+        addSuffix: true,
+        locale: faIR,
+      })
+    );
+  }
   return formatDistanceToNow(parseISO(dateStr), { addSuffix: true });
 };
 

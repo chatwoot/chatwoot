@@ -1,8 +1,11 @@
 <script setup>
 import { computed } from 'vue';
-import { format, getMonth, setMonth, startOfMonth } from 'date-fns';
+import { useI18n } from 'vue-i18n';
 import {
+  monthName,
   yearName,
+  setCalendarMonth,
+  getCalendarMonthIndex,
   CALENDAR_TYPES,
   CALENDAR_PERIODS,
 } from '../helpers/DatePickerHelper';
@@ -19,20 +22,25 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['selectMonth', 'prev', 'next', 'setView']);
+const { locale } = useI18n();
 const { START_CALENDAR } = CALENDAR_TYPES;
-const { MONTH, YEAR } = CALENDAR_PERIODS;
+const { YEAR } = CALENDAR_PERIODS;
 
-const months = Array.from({ length: 12 }, (_, index) =>
-  format(setMonth(startOfMonth(new Date()), index), 'MMM')
+const currentViewDate = computed(() =>
+  props.calendarType === START_CALENDAR
+    ? props.startCurrentDate
+    : props.endCurrentDate
 );
 
-const activeMonthIndex = computed(() => {
-  const date =
-    props.calendarType === START_CALENDAR
-      ? props.startCurrentDate
-      : props.endCurrentDate;
-  return getMonth(date);
-});
+const months = computed(() =>
+  Array.from({ length: 12 }, (_, index) =>
+    monthName(setCalendarMonth(new Date(), index, locale?.value), locale?.value)
+  )
+);
+
+const activeMonthIndex = computed(() =>
+  getCalendarMonthIndex(currentViewDate.value, locale?.value)
+);
 
 const setViewMode = (type, mode) => {
   emit('setView', type, mode);
@@ -56,12 +64,7 @@ const selectMonth = index => {
     <CalendarAction
       :view-mode="YEAR"
       :calendar-type="calendarType"
-      :button-label="
-        yearName(
-          calendarType === START_CALENDAR ? startCurrentDate : endCurrentDate,
-          MONTH
-        )
-      "
+      :button-label="yearName(currentViewDate, locale)"
       @set-view="setViewMode"
       @prev="onClickPrev"
       @next="onClickNext"

@@ -878,4 +878,30 @@ describe SearchService do
       end
     end
   end
+
+  context 'when Persian names use Arabic letter variants' do
+    let!(:arabic_contact) { create(:contact, account: account, name: 'ياس كريمي', email: 'yass@example.ir') }
+    let!(:arabic_conversation) { create(:conversation, contact: arabic_contact, inbox: inbox, account: account) }
+    let!(:arabic_message) do
+      create(:message, account: account, inbox: inbox, conversation: arabic_conversation, content: 'پیگیری سفارش ياس')
+    end
+
+    it 'finds contacts when the query uses Persian yeh and kaf' do
+      search = described_class.new(current_user: user, current_account: account, params: { q: 'یاس کریمی' }, search_type: 'Contact')
+
+      expect(search.perform[:contacts].map(&:id)).to include(arabic_contact.id)
+    end
+
+    it 'finds conversations when the query uses Persian yeh and kaf' do
+      search = described_class.new(current_user: user, current_account: account, params: { q: 'کریمی' }, search_type: 'Conversation')
+
+      expect(search.perform[:conversations].map(&:id)).to include(arabic_conversation.id)
+    end
+
+    it 'finds messages whose stored text uses Arabic yeh' do
+      search = described_class.new(current_user: user, current_account: account, params: { q: 'یاس' }, search_type: 'Message')
+
+      expect(search.perform[:messages].map(&:id)).to include(arabic_message.id)
+    end
+  end
 end

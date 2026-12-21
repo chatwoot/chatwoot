@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import FilterSelect from 'dashboard/components-next/filter/inputs/FilterSelect.vue';
+import { formatLocaleNumber } from 'shared/helpers/localeHelper';
 
 const props = defineProps({
   table: {
@@ -42,12 +43,10 @@ const pageSizeOptions = [
   },
 ];
 
-const getFormattedPages = (start, end) => {
-  const formatter = new Intl.NumberFormat(navigator.language);
-  return Array.from({ length: end - start + 1 }, (_, i) =>
-    formatter.format(start + i)
+const getFormattedPages = (start, end) =>
+  Array.from({ length: end - start + 1 }, (_, i) =>
+    formatLocaleNumber(start + i)
   );
-};
 
 const currentPage = computed(() => {
   return props.table.getState().pagination.pageIndex + 1;

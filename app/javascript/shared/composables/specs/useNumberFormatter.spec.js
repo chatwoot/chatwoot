@@ -75,6 +75,15 @@ describe('useNumberFormatter', () => {
       expect(formatCompactNumber(1500)).toBe('1k+');
     });
 
+    it('should format compact numbers with Persian units for fa', () => {
+      vi.mocked(useI18n).mockReturnValue({ locale: ref('fa') });
+      const { formatCompactNumber, formatFullNumber } = useNumberFormatter();
+      expect(formatCompactNumber(1500)).toContain('هزار');
+      expect(formatCompactNumber(1500)).not.toContain('k');
+      expect(formatCompactNumber(2500000)).toContain('میلیون');
+      expect(formatFullNumber(1234)).not.toMatch(/[0-9]/);
+    });
+
     it('should format with de-DE locale', () => {
       const mockLocale = ref('de-DE');
       vi.mocked(useI18n).mockReturnValue({ locale: mockLocale });

@@ -52,7 +52,7 @@ class Api::V1::Accounts::CannedResponsesController < Api::V1::Accounts::BaseCont
     if params[:search]
       search = params[:search].delete("\0")
       visible_canned_responses
-        .where('short_code ILIKE :search OR content ILIKE :search', search: "%#{search}%")
+        .where('short_code ILIKE :search OR content ILIKE :search', search: PersianSearchPattern.build(search))
         .order_by_search(search)
 
     else

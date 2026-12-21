@@ -3,9 +3,21 @@ import format from 'date-fns/format';
 import isToday from 'date-fns/isToday';
 import isYesterday from 'date-fns/isYesterday';
 import { endOfDay, getUnixTime, startOfDay } from 'date-fns';
+import {
+  formatLocaleDate,
+  getDocumentLocale,
+  isPersianLocale,
+} from './localeHelper';
 
 export const formatUnixDate = (date, dateFormat = 'MMM dd, yyyy') => {
   const unixDate = fromUnixTime(date);
+  if (isPersianLocale(getDocumentLocale())) {
+    return formatLocaleDate(unixDate, {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+  }
   return format(unixDate, dateFormat);
 };
 

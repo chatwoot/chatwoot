@@ -22,6 +22,7 @@ import { useRouter } from 'vue-router';
 import { useAvailability } from 'widget/composables/useAvailability';
 import { SDK_SET_BUBBLE_VISIBILITY } from '../shared/constants/sharedFrameEvents';
 import { emitter } from 'shared/helpers/mitt';
+import { normalizeLocale } from 'shared/helpers/localeHelper';
 
 export default {
   name: 'App',
@@ -61,9 +62,15 @@ export default {
     isRNWebView() {
       return RNHelper.isRNWebView();
     },
+    currentLocale() {
+      return this.$root.$i18n.locale || 'en';
+    },
+    documentLocale() {
+      return normalizeLocale(this.currentLocale);
+    },
     isRTL() {
-      return this.$root.$i18n.locale
-        ? getLanguageDirection(this.$root.$i18n.locale)
+      return this.currentLocale
+        ? getLanguageDirection(this.currentLocale.split(/[-_]/)[0])
         : false;
     },
     isUnreadOrCampaignView() {
@@ -82,10 +89,11 @@ export default {
     hideMessageBubble() {
       this.handleUnreadNotificationDot();
     },
-    isRTL: {
+    currentLocale: {
       immediate: true,
-      handler(value) {
-        document.documentElement.dir = value ? 'rtl' : 'ltr';
+      handler() {
+        document.documentElement.lang = this.documentLocale;
+        document.documentElement.dir = this.isRTL ? 'rtl' : 'ltr';
       },
     },
   },
@@ -381,6 +389,8 @@ export default {
   <div
     v-else
     class="flex flex-col justify-end h-full"
+    :dir="isRTL ? 'rtl' : 'ltr'"
+    :lang="documentLocale"
     :class="{
       'is-mobile': isMobile,
       'is-widget-right': isRightAligned,

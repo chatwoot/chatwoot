@@ -5,6 +5,7 @@ import { useMapGetter } from 'dashboard/composables/store';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 
 import ContactCustomAttributeItem from 'dashboard/components-next/Contacts/ContactsSidebar/ContactCustomAttributeItem.vue';
+import { includesPersianText } from 'shared/helpers/localeHelper';
 
 const props = defineProps({
   selectedContact: {
@@ -96,9 +97,7 @@ const unusedAttributes = computed(() => {
 
 const filteredUnusedAttributes = computed(() => {
   return unusedAttributes.value?.filter(attribute =>
-    attribute.attributeDisplayName
-      .toLowerCase()
-      .includes(searchQuery.value.toLowerCase())
+    includesPersianText(attribute.attributeDisplayName, searchQuery.value)
   );
 });
 
