@@ -779,8 +779,10 @@ Rails.application.routes.draw do
   get 'hc/:slug/articles/:article_slug', to: 'public/api/v1/portals/articles#show', as: :public_portal_article
 
   # ----------------------------------------------------------------------
-  # Used in mailer templates
-  resource :app, only: [:index] do
+  # Used in mailer templates: there is no AppsController, this singular
+  # resource only exists to namespace the nested route helpers below
+  # (app_account_conversation_url, etc.) under an `app_` prefix.
+  resource :app, only: [] do
     resources :accounts do
       resources :conversations, only: [:show]
     end

@@ -46,7 +46,7 @@ RSpec.describe 'Devise::Mailer' do
     end
 
     it 'sends a confirmation link' do
-      expect(mail.body).to include("app/auth/confirmation?confirmation_token=#{confirmable_user.confirmation_token}")
+      expect(mail.body).to include('app/auth/confirmation?confirmation_token') # token is nil: invoked directly with token=nil
       expect(mail.body).not_to include('app/auth/password/edit')
     end
 

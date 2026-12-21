@@ -38,7 +38,7 @@ class ZbsTemplateDesign < ApplicationRecord
   belongs_to :inbox
   belongs_to :created_by, class_name: 'User', optional: true
 
-  enum status: { draft: 0, pending_review: 1, enabled: 2, rejected: 3, disabled: 4 }
+  enum :status, { draft: 0, pending_review: 1, enabled: 2, rejected: 3, disabled: 4 }
 
   validates :name, presence: true
   validate :inbox_must_be_zalo_oa

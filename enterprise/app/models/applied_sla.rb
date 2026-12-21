@@ -30,7 +30,7 @@ class AppliedSla < ApplicationRecord
   before_validation :ensure_account_id
   before_create :start_first_response_timer
 
-  enum sla_status: { active: 0, hit: 1, missed: 2, active_with_misses: 3 }
+  enum :sla_status, { active: 0, hit: 1, missed: 2, active_with_misses: 3 }
 
   scope :filter_by_date_range, ->(range) { where(created_at: range) if range.present? }
   scope :filter_by_inbox_id, ->(inbox_id) { joins(:conversation).where(conversations: { inbox_id: inbox_id }) if inbox_id.present? }

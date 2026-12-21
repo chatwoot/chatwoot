@@ -28,7 +28,7 @@ class Tekomi::FaqSuggestion < ApplicationRecord
            class_name: 'Tekomi::FaqObservation',
            dependent: :delete_all,
            inverse_of: :faq_suggestion
-  enum status: { open: 0, approved: 1, dismissed: 2 }
+  enum :status, { open: 0, approved: 1, dismissed: 2 }
 
   validates :question, :answer, :language, presence: true
 

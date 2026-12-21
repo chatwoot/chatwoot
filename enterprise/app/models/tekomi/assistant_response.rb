@@ -42,7 +42,7 @@ class Tekomi::AssistantResponse < ApplicationRecord
   scope :by_assistant, ->(assistant_id) { where(assistant_id: assistant_id) }
   scope :with_document, ->(document_id) { where(document_id: document_id) }
 
-  enum status: { approved: 1 }
+  enum :status, { approved: 1 }
 
   def customer_visible_source_url
     documentable.customer_visible_source_url if documentable.is_a?(Tekomi::Document)
