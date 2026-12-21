@@ -244,7 +244,7 @@ describe Enterprise::Billing::HandleStripeEventService do
 
     it 'syncs the card of a trialing account from the customer as it is now' do
       account.update!(custom_attributes: account.custom_attributes.merge('card_on_file' => false))
-      allow(Stripe::Customer).to receive(:retrieve).with('cus_123').and_return(
+      allow(Stripe::Customer).to receive(:retrieve).with({ id: 'cus_123', expand: ['tax'] }).and_return(
         Stripe::Customer.construct_from(id: 'cus_123', invoice_settings: { default_payment_method: 'pm_123' })
       )
 
@@ -254,13 +254,33 @@ describe Enterprise::Billing::HandleStripeEventService do
       expect(account).to be_feature_enabled('captain_integration')
     end
 
-    it 'ignores customers whose account never had a trial' do
-      account.update!(custom_attributes: account.custom_attributes.except('trial_started_at'))
-      allow(Stripe::Customer).to receive(:retrieve)
+    it 'leaves the card of an account that never had a trial alone' do
+      account.update!(custom_attributes: account.custom_attributes.except('trial_started_at').merge('card_on_file' => false))
+      allow(Stripe::Customer).to receive(:retrieve).and_return(
+        Stripe::Customer.construct_from(id: 'cus_123', invoice_settings: { default_payment_method: 'pm_123' })
+      )
 
       described_class.new.perform(event: customer_event)
 
-      expect(Stripe::Customer).not_to have_received(:retrieve)
+      expect(account.reload.custom_attributes['card_on_file']).to be(false)
+    end
+
+    it 'turns tax on for the current subscriptions once Stripe can place the customer' do
+      allow(Stripe::Customer).to receive(:retrieve).and_return(
+        Stripe::Customer.construct_from(id: 'cus_123', tax: { automatic_tax: 'not_collecting' })
+      )
+      allow(Stripe::Subscription).to receive(:list).with(customer: 'cus_123', limit: 100).and_return(
+        Stripe::ListObject.construct_from(data: [
+                                            { id: 'sub_123', object: 'subscription', status: 'trialing', automatic_tax: { enabled: false } },
+                                            { id: 'sub_456', object: 'subscription', status: 'active', automatic_tax: { enabled: true } }
+                                          ])
+      )
+      allow(Stripe::Subscription).to receive(:update)
+
+      described_class.new.perform(event: customer_event)
+
+      expect(Stripe::Subscription).to have_received(:update).once
+      expect(Stripe::Subscription).to have_received(:update).with('sub_123', automatic_tax: { enabled: true })
     end
   end
 end

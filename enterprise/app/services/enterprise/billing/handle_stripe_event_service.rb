@@ -70,10 +70,14 @@ class Enterprise::Billing::HandleStripeEventService
   # features. Read the customer as it is now, since events arrive out of order.
   def process_customer_updated
     return unless stripe_billed_account?
-    return if account.cloud_trial_state.blank?
 
-    Enterprise::Billing::TrialService.new(account: account).sync_card(Stripe::Customer.retrieve(stripe_customer_id))
-    broadcast_billing_updated
+    customer = Enterprise::Billing::AutomaticTaxService.retrieve_customer(stripe_customer_id)
+    if account.cloud_trial_state.present?
+      Enterprise::Billing::TrialService.new(account: account).sync_card(customer)
+      broadcast_billing_updated
+    end
+    # An address or a card that Stripe can place arrives as a customer update, and makes the customer taxable.
+    Enterprise::Billing::AutomaticTaxService.new(customer: customer).enable_on_subscriptions
   end
 
   # Credits are settled by diffing the stored account against the current subscription, so the plan and
