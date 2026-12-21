@@ -22,7 +22,23 @@ const { t } = useI18n();
 
 const iframe = useTemplateRef('iframe');
 const isLoading = ref(true);
-const showEmptyState = ref(!props.url);
+
+// Only ever load http(s) or protocol-relative/relative URLs into the iframe.
+// `url` can come from untrusted input (e.g. a query parameter), so schemes
+// like `javascript:`, `data:` or `vbscript:` must be rejected: assigning one
+// to an iframe's `src` would execute script in this page's origin.
+const isSafeIframeUrl = value => {
+  if (!value) return false;
+  try {
+    const resolved = new URL(value, window.location.href);
+    return ['http:', 'https:'].includes(resolved.protocol);
+  } catch (e) {
+    return false;
+  }
+};
+
+const safeUrl = computed(() => (isSafeIframeUrl(props.url) ? props.url : ''));
+const showEmptyState = ref(!safeUrl.value);
 
 const direction = computed(() => (props.isRtl ? 'rtl' : 'ltr'));
 
@@ -57,9 +73,9 @@ const handleIframeError = () => {
 <template>
   <div class="relative overflow-hidden pb-1/2 h-full">
     <iframe
-      v-if="url"
+      v-if="safeUrl"
       ref="iframe"
-      :src="url"
+      :src="safeUrl"
       class="absolute w-full h-full top-0 left-0"
       @load="handleIframeLoad"
       @error="handleIframeError"
