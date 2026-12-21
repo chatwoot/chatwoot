@@ -26,8 +26,12 @@ class Api::V1::Widget::Integrations::DyteController < Api::V1::Widget::BaseContr
     Integrations::Dyte::ProcessorService.new(account: @web_widget.inbox.account, conversation: @conversation)
   end
 
+  # Scoped to the calling visitor's own conversations (the same scope
+  # Api::V1::Widget::BaseController#conversations uses for GET /widget/messages),
+  # not the whole inbox — otherwise any visitor could reference another visitor's
+  # message id and have the meeting participant issued for that other contact.
   def set_message
-    @message = @web_widget.inbox.messages.find(permitted_params[:message_id])
+    @message = Message.where(conversation_id: conversations.select(:id)).find(permitted_params[:message_id])
     @conversation = @message.conversation
   end
 
