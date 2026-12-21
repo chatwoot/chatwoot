@@ -84,6 +84,17 @@ RSpec.describe AutomationRules::ActionService do
         expect(WebhookJob).to receive(:perform_later)
         described_class.new(rule, account, conversation).perform
       end
+
+      it 'includes the message that triggered the rule' do
+        message = create(:message, account: account, conversation: conversation, content: 'Hi, I want to ask about pricing')
+        create(:message, account: account, conversation: conversation, content: 'Get notified by email')
+        allow(WebhookJob).to receive(:perform_later)
+
+        described_class.new(rule, account, conversation, message: message).perform
+
+        expect(WebhookJob).to have_received(:perform_later)
+          .with('https://example.com', hash_including(message: hash_including(id: message.id, content: 'Hi, I want to ask about pricing')))
+      end
     end
 
     describe '#perform with send_message action' do

@@ -26,7 +26,7 @@ describe AutomationRuleListener do
       it 'calls AutomationRules::ActionService if conditions match' do
         allow(condition_match).to receive(:present?).and_return(true)
         listener.conversation_created(event)
-        expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation)
+        expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation, message: nil)
       end
 
       it 'does not call AutomationRules::ActionService if conditions do not match' do
@@ -69,7 +69,7 @@ describe AutomationRuleListener do
       it 'calls AutomationRules::ActionService if conditions match' do
         allow(condition_match).to receive(:present?).and_return(true)
         listener.conversation_updated(event)
-        expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation)
+        expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation, message: nil)
       end
 
       it 'does not call AutomationRules::ActionService if conditions do not match' do
@@ -105,7 +105,7 @@ describe AutomationRuleListener do
       it 'calls AutomationRules::ActionService if conditions match' do
         allow(condition_match).to receive(:present?).and_return(true)
         listener.conversation_opened(event)
-        expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation)
+        expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation, message: nil)
       end
 
       it 'does not call AutomationRules::ActionService if conditions do not match' do
@@ -141,7 +141,7 @@ describe AutomationRuleListener do
       it 'calls AutomationRules::ActionService if conditions match' do
         allow(condition_match).to receive(:present?).and_return(true)
         listener.conversation_resolved(event)
-        expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation)
+        expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation, message: nil)
       end
 
       it 'does not call AutomationRules::ActionService if conditions do not match' do
@@ -178,7 +178,7 @@ describe AutomationRuleListener do
       it 'calls AutomationRules::ActionService if conditions match' do
         allow(condition_match).to receive(:present?).and_return(true)
         listener.message_created(event)
-        expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation)
+        expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation, message: message)
       end
 
       it 'does not call AutomationRules::ActionService if conditions do not match' do
@@ -226,7 +226,7 @@ describe AutomationRuleListener do
 
         listener.message_created(event)
 
-        expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation)
+        expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation, message: message)
       end
 
       it 'does not call AutomationRules::ActionService if conditions do not match based on content' do
@@ -264,7 +264,7 @@ describe AutomationRuleListener do
 
         expect(AutomationRules::ConditionsFilterService).to have_received(:new)
           .with(automation_rule, conversation, { message: message, changed_attributes: nil })
-        expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation)
+        expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation, message: message)
       end
     end
 
@@ -277,7 +277,7 @@ describe AutomationRuleListener do
       it 'runs the rule' do
         listener.message_created(event)
 
-        expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation)
+        expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation, message: message)
       end
     end
 
@@ -326,7 +326,7 @@ describe AutomationRuleListener do
         automation_rule.update!(execution_delay: nil)
 
         expect { listener.conversation_updated(event) }.not_to change(AutomationRulePendingExecution, :count)
-        expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation)
+        expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation, message: nil)
       end
     end
 
