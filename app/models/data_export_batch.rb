@@ -1,3 +1,27 @@
+# == Schema Information
+#
+# Table name: data_export_batches
+#
+#  id               :bigint           not null, primary key
+#  completed_at     :datetime
+#  conversation_ids :bigint           is an Array
+#  group_position   :integer          not null
+#  page_position    :integer          not null
+#  start_cursor     :jsonb
+#  storage_prefix   :string
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#  data_export_id   :bigint           not null
+#  run_id           :string           not null
+#
+# Indexes
+#
+#  index_data_export_batches_on_run_and_position  (data_export_id,run_id,group_position,page_position) UNIQUE
+#
+# Foreign Keys
+#
+#  fk_rails_...  (data_export_id => data_exports.id) ON DELETE => cascade
+#
 class DataExportBatch < ApplicationRecord
   belongs_to :data_export
 
