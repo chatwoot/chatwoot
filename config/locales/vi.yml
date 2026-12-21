@@ -1417,6 +1417,8 @@ vi:
       email: 'Địa chỉ email'
       email_placeholder: 'Email, ví dụ: someone@example.com'
       password: 'Mật khẩu'
+      otp_attempt: 'Mã xác thực hai lớp (nếu có bật)'
+      otp_attempt_placeholder: 'Mã ứng dụng xác thực hoặc mã dự phòng'
       login: 'Đăng nhập'
     account_suspension:
       categories:

@@ -1148,6 +1148,8 @@ en:
       email: 'Email Address'
       email_placeholder: 'Email eg: someone@example.com'
       password: 'Password'
+      otp_attempt: 'Two-factor code (if enabled)'
+      otp_attempt_placeholder: 'Authenticator code or backup code'
       login: 'Login'
     account_suspension:
       categories:

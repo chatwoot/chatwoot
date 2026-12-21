@@ -37,6 +37,14 @@
                   <%= f.password_field :password, autocomplete: "current-password",  placeholder: t('super_admin.sessions.password'), class: "block w-full rounded-md border-0 px-3 py-3 appearance-none shadow-sm ring-1 ring-inset text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-woot-500 sm:text-sm sm:leading-6 outline-none dark:bg-slate-700 dark:ring-slate-600 dark:focus:ring-woot-500 ring-slate-200" %>
                 </div>
               </div>
+              <div class="mb-5">
+                <label for="otp_attempt" class="flex justify-between text-sm font-medium leading-6 text-slate-900 dark:text-white">
+                  <%= t('super_admin.sessions.otp_attempt') %>
+                </label>
+                <div class="mt-1">
+                  <%= f.text_field :otp_attempt, autocomplete: "one-time-code", placeholder: t('super_admin.sessions.otp_attempt_placeholder'), class: "block w-full rounded-md border-0 px-3 py-3 appearance-none shadow-sm ring-1 ring-inset text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-woot-500 sm:text-sm sm:leading-6 outline-none dark:bg-slate-700 dark:ring-slate-600 dark:focus:ring-woot-500 ring-slate-200" %>
+                </div>
+              </div>
               <button type="submit" class="flex items-center w-full justify-center rounded-md bg-woot-500 py-3 px-3 text-base font-medium text-white shadow-sm hover:bg-woot-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-woot-500 cursor-pointer">
                 <span><%= t('super_admin.sessions.login') %></span>
               </button>
