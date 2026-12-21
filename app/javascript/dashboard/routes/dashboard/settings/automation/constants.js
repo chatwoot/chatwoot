@@ -176,6 +176,12 @@ export const AUTOMATIONS = {
         filterOperators: OPERATOR_TYPES_1,
       },
       {
+        key: 'content',
+        name: 'MESSAGE_CONTAINS',
+        inputType: 'multi_text',
+        filterOperators: OPERATOR_TYPES_2,
+      },
+      {
         key: 'browser_language',
         name: 'BROWSER_LANGUAGE',
         inputType: 'search_select',
