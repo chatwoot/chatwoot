@@ -18,11 +18,13 @@ unless Rails.env.production?
   GlobalConfig.clear_cache
 
   account = Account.create!(
-    name: 'miConnect'
+    name: 'miConnect',
+    subdomain: 'localhost'
   )
 
   secondary_account = Account.create!(
-    name: 'miConnect'
+    name: 'miConnect',
+    subdomain: 'localhost-secondary'
   )
 
   user = User.new(name: 'tekomi', email: 'admin@tekomi.com', password: '123@123aA', type: 'SuperAdmin')
