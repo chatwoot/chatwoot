@@ -33,8 +33,27 @@ class ConversationBuilder
       additional_attributes: additional_attributes,
       custom_attributes: custom_attributes,
       snoozed_until: params[:snoozed_until],
-      assignee_id: params[:assignee_id],
-      team_id: params[:team_id]
+      assignee_id: valid_assignee_id,
+      team_id: valid_team_id
     }.merge(status)
+  end
+
+  def account
+    @account ||= @contact_inbox.inbox.account
+  end
+
+  # A caller-supplied assignee_id/team_id must belong to this conversation's own
+  # account; otherwise the conversation (and its API response) ends up pointing at
+  # another tenant's user/team, including that team's supervisor identity.
+  def valid_assignee_id
+    return if params[:assignee_id].blank?
+
+    account.users.where(id: params[:assignee_id]).pick(:id)
+  end
+
+  def valid_team_id
+    return if params[:team_id].blank?
+
+    account.teams.where(id: params[:team_id]).pick(:id)
   end
 end
