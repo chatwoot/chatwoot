@@ -38,7 +38,9 @@ class Api::V1::Widget::ContactsController < Api::V1::Widget::BaseController
     contact_identify_action = ContactIdentifyAction.new(
       contact: contact,
       params: permitted_params.to_h.deep_symbolize_keys,
-      discard_invalid_attrs: true
+      discard_invalid_attrs: true,
+      hmac_mandatory: @web_widget.hmac_mandatory,
+      hmac_verified: should_verify_hmac? && valid_hmac?
     )
     @contact = contact_identify_action.perform
   end

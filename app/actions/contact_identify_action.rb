@@ -7,7 +7,10 @@
 
 class ContactIdentifyAction
   include UrlHelper
-  pattr_initialize [:contact!, :params!, { retain_original_contact_name: false, discard_invalid_attrs: false }]
+  pattr_initialize [:contact!, :params!, {
+    retain_original_contact_name: false, discard_invalid_attrs: false,
+    hmac_mandatory: false, hmac_verified: false
+  }]
 
   def perform
     @attributes_to_update = [:identifier, :name, :email, :phone_number]
@@ -73,6 +76,7 @@ class ContactIdentifyAction
 
   def merge_contacts?(existing_contact, key)
     return if existing_contact.blank?
+    return false if blocked_by_unverified_hmac?(existing_contact)
 
     return true if params[:identifier].blank?
 
@@ -84,6 +88,18 @@ class ContactIdentifyAction
     end
 
     true
+  end
+
+  # On an hmac_mandatory inbox, an unverified request (no valid identifier_hash) must not be able
+  # to adopt/merge into a contact that already carries an identifier, even when it only supplies
+  # that contact's email or phone number (not its identifier) — otherwise hmac_mandatory is
+  # trivially bypassed by matching the victim's email/phone instead of their identifier.
+  def blocked_by_unverified_hmac?(existing_contact)
+    return false unless hmac_mandatory
+    return false if hmac_verified
+    return false if existing_contact.id == contact.id
+
+    existing_contact.identifier.present?
   end
 
   # case: contact 1: email: 1@test.com, phone: 123456789
