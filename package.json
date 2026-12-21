@@ -145,7 +145,7 @@
     "prosemirror-model": "^1.22.3",
     "size-limit": "^8.2.4",
     "tailwindcss": "^3.4.19",
-    "vite": "6.4.2",
+    "vite": "6.4.6",
     "vite-plugin-ruby": "^5.2.1",
     "vitest": "3.0.5"
   },
@@ -160,11 +160,12 @@
   },
   "pnpm": {
     "overrides": {
-      "vite": "6.4.2",
+      "vite": "6.4.6",
       "vitest": "3.0.5",
       "minimatch@<4": "3.1.5",
       "minimatch@>=9.0.0 <9.0.7": "9.0.9",
-      "rollup": ">=4.59.0"
+      "rollup": ">=4.59.0",
+      "prosemirror-view": ">=1.42.3"
     }
   },
   "lint-staged": {
