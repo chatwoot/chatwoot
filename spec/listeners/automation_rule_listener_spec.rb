@@ -248,6 +248,63 @@ describe AutomationRuleListener do
     end
   end
 
+  describe 'first_message_created' do
+    let!(:automation_rule) { create(:automation_rule, event_name: 'first_message_created', account: account) }
+    let(:event) { Events::Base.new('message_created', Time.zone.now, { message: message }) }
+
+    before do
+      allow(condition_match).to receive(:present?).and_return(true)
+    end
+
+    context 'when the message is the first incoming message' do
+      let!(:message) { create(:message, account: account, conversation: conversation, message_type: :incoming) }
+
+      it 'checks the rule against that message and runs it' do
+        listener.message_created(event)
+
+        expect(AutomationRules::ConditionsFilterService).to have_received(:new)
+          .with(automation_rule, conversation, { message: message, changed_attributes: nil })
+        expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation)
+      end
+    end
+
+    context 'when a greeting was sent before the first incoming message' do
+      let(:message) do
+        create(:message, account: account, conversation: conversation, message_type: :outgoing, content: 'Hi, how can we help?')
+        create(:message, account: account, conversation: conversation, message_type: :incoming)
+      end
+
+      it 'runs the rule' do
+        listener.message_created(event)
+
+        expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation)
+      end
+    end
+
+    context 'when the conversation already has an incoming message' do
+      let(:message) do
+        create(:message, account: account, conversation: conversation, message_type: :incoming)
+        create(:message, account: account, conversation: conversation, message_type: :incoming)
+      end
+
+      it 'does not run the rule' do
+        listener.message_created(event)
+
+        expect(AutomationRules::ActionService).not_to have_received(:new)
+      end
+    end
+
+    context 'when the message is outgoing' do
+      let(:message) { create(:message, account: account, conversation: conversation, message_type: :outgoing) }
+
+      it 'does not run the rule' do
+        listener.message_created(event)
+
+        expect(AutomationRules::ActionService).not_to have_received(:new)
+      end
+    end
+  end
+
   describe 'delayed rules' do
     let!(:automation_rule) { create(:automation_rule, event_name: 'conversation_updated', account: account, execution_delay: 60) }
     let(:event) do

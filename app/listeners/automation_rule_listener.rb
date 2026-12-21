@@ -21,11 +21,10 @@ class AutomationRuleListener < BaseListener
     return if ignore_message_created_event?(event)
 
     account = message.try(:account)
+    return if account.blank?
+
     changed_attributes = event.data[:changed_attributes]
-
-    return unless rule_present?('message_created', account)
-
-    rules = current_account_rules('message_created', account)
+    rules = current_account_rules('message_created', account).to_a + first_message_rules(message, account)
 
     rules.each do |rule|
       conditions_match = ::AutomationRules::ConditionsFilterService.new(rule, message.conversation,
@@ -79,10 +78,14 @@ class AutomationRuleListener < BaseListener
     end
   end
 
-  def rule_present?(event_name, account)
-    return if account.blank?
+  def first_message_rules(message, account)
+    return [] unless message.incoming?
 
-    current_account_rules(event_name, account).any?
+    rules = current_account_rules('first_message_created', account).to_a
+    return [] if rules.empty?
+    return [] if message.conversation.messages.incoming.exists?(id: ...message.id)
+
+    rules
   end
 
   def current_account_rules(event_name, account)
