@@ -81,6 +81,7 @@ describe Enterprise::Billing::HandleStripeEventService do
     free_plan = { plan: { id: 'price_hacker', product: 'prod_hacker' }, quantity: 2, status: 'active',
                   current_period_end: period_end }.with_indifferent_access
     allow(Stripe::Subscription).to receive_messages(list: Struct.new(:data).new([]), create: free_plan)
+    allow(Stripe::Customer).to receive(:retrieve).and_return(Stripe::Customer.construct_from(tax: { automatic_tax: 'unrecognized_location' }))
 
     handle({ status: 'canceled' }, type: 'customer.subscription.deleted')
 

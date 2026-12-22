@@ -223,6 +223,8 @@ describe Enterprise::Billing::HandleStripeEventService do
       allow(Stripe::Subscription).to receive(:list).and_return(Struct.new(:data).new([]))
       free_subscription = subscription_on(:hacker, status: 'active', period_end: next_period_end).merge(id: 'sub_free', trial_end: nil)
       allow(Stripe::Subscription).to receive(:create).and_return(Stripe::Subscription.construct_from(free_subscription))
+      unlocated_customer = Stripe::Customer.construct_from(id: 'cus_123', tax: { automatic_tax: 'unrecognized_location' })
+      allow(Stripe::Customer).to receive(:retrieve).and_return(unlocated_customer)
       cancelled = subscription_on(:business, status: 'canceled', period_end: trial_end)
       event = Stripe::Event.construct_from(type: 'customer.subscription.deleted', api_version: '2024-06-20', data: { object: cancelled })
 

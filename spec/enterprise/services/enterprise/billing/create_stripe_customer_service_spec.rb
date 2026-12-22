@@ -64,6 +64,8 @@ describe Enterprise::Billing::CreateStripeCustomerService do
       account.update!(custom_attributes: { stripe_customer_id: 'cus_random_number' })
       allow(subscriptions_list).to receive(:data).and_return([])
       allow(Stripe::Customer).to receive(:create)
+      stripe_customer = Stripe::Customer.construct_from(id: 'cus_random_number', tax: { automatic_tax: 'unrecognized_location' })
+      allow(Stripe::Customer).to receive(:retrieve).with({ id: 'cus_random_number', expand: ['tax'] }).and_return(stripe_customer)
       allow(Stripe::Subscription).to receive(:list).and_return(subscriptions_list)
       allow(Stripe::Subscription).to receive(:create).and_return(created_subscription)
 
@@ -87,6 +89,21 @@ describe Enterprise::Billing::CreateStripeCustomerService do
           trial_ends_at: nil,
           billing_currency: 'usd'
         }.with_indifferent_access
+      )
+    end
+
+    it 'turns tax on for the free plan of a returning customer whose location Stripe recognizes' do
+      account.update!(custom_attributes: { stripe_customer_id: 'cus_random_number' })
+      allow(subscriptions_list).to receive(:data).and_return([])
+      allow(Stripe::Subscription).to receive(:list).and_return(subscriptions_list)
+      stripe_customer = Stripe::Customer.construct_from(id: 'cus_random_number', tax: { automatic_tax: 'not_collecting' })
+      allow(Stripe::Customer).to receive(:retrieve).with({ id: 'cus_random_number', expand: ['tax'] }).and_return(stripe_customer)
+      allow(Stripe::Subscription).to receive(:create).and_return(created_subscription)
+
+      create_stripe_customer_service.new(account: account).perform
+
+      expect(Stripe::Subscription).to have_received(:create).with(
+        { customer: 'cus_random_number', items: [{ price: 'price_hacker_random', quantity: 2 }], automatic_tax: { enabled: true } }
       )
     end
 
