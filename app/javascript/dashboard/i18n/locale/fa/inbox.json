@@ -1,97 +1,97 @@
 {
   "INBOX": {
     "LIST": {
-      "TITLE": "My Inbox",
+      "404": "در این گروه اعلان فعالی وجود ندارد.",
+      "TITLE": "صندوق ورودی من",
       "DISPLAY_DROPDOWN": "نمایش",
-      "LOADING": "در حال بارگیری اعلان ها",
-      "404": "هیچ اعلان فعالی در این گروه نیست.",
+      "LOADING": "در حال دریافت اعلان‌ها",
       "NO_NOTIFICATIONS": "اعلانی وجود ندارد",
-      "NOTE": "آگاه‌سازی‌ها از همه صندوق‌های ورودی مشترک",
-      "NO_MESSAGES_AVAILABLE": "اوه! قادر به دریافت پیام ها نیستم",
-      "CONVERSATION_UNAVAILABLE": "Conversation no longer available",
+      "NOTE": "اعلان‌ها از همه صندوق‌های ورودی مشترک‌شده",
+      "NO_MESSAGES_AVAILABLE": "اوه! دریافت پیام‌ها ممکن نیست",
+      "CONVERSATION_UNAVAILABLE": "گفتگو دیگر در دسترس نیست",
       "SNOOZED_UNTIL": "به تعویق افتاده تا",
-      "SNOOZED_UNTIL_TOMORROW": "تا فردا به تعویق افتاد",
-      "SNOOZED_UNTIL_NEXT_WEEK": "تا هفته آینده به تعویق افتاد"
+      "SNOOZED_UNTIL_TOMORROW": "به تعویق افتاده تا فردا",
+      "SNOOZED_UNTIL_NEXT_WEEK": "به تعویق افتاده تا هفته آینده"
     },
     "ACTION_HEADER": {
-      "SNOOZE": "به تعویق انداختن آگاه‌سازی",
-      "DELETE": "حذف آگاه‌سازی",
+      "SNOOZE": "به تعویق انداختن اعلان",
+      "DELETE": "حذف اعلان",
       "BACK": "بازگشت"
     },
     "TYPES": {
-      "CONVERSATION_MENTION": "به نام شما در یک گفتگو اشاره شده است",
-      "CONVERSATION_CREATION": "گفتگو ایجاد شد",
-      "CONVERSATION_ASSIGNMENT": "یک گفتگو به شما اختصاص داده شده",
-      "ASSIGNED_CONVERSATION_NEW_MESSAGE": "پیام جدید در یک گفتگوی اختصاص داده شده",
-      "PARTICIPATING_CONVERSATION_NEW_MESSAGE": "پیام جدید در گفتگویی که در آن شرکت داشته اید",
-      "SLA_MISSED_FIRST_RESPONSE": "سیاست SLA مربوط به اولین پاسخ در گفتگوی نقض شده",
-      "SLA_MISSED_NEXT_RESPONSE": "سیاست SLA مربوط به پاسخ بعدی در گفتگوی نقض شده",
-      "SLA_MISSED_RESOLUTION": "سیاست SLA مربوط به زمان حل موضوع در گفتگوی نقض شده",
-      "VOICE_CALL_MISSED": "Missed call"
+      "CONVERSATION_MENTION": "در یک گفتگو به شما اشاره شد",
+      "CONVERSATION_CREATION": "گفتگوی جدید ایجاد شد",
+      "CONVERSATION_ASSIGNMENT": "یک گفتگو به شما واگذار شده است",
+      "ASSIGNED_CONVERSATION_NEW_MESSAGE": "پیام جدید در گفتگوی واگذارشده",
+      "PARTICIPATING_CONVERSATION_NEW_MESSAGE": "پیام جدید در گفتگویی که در آن مشارکت دارید",
+      "SLA_MISSED_FIRST_RESPONSE": "هدف SLA برای پاسخ اول در گفتگو از دست رفت",
+      "SLA_MISSED_NEXT_RESPONSE": "هدف SLA برای پاسخ بعدی در گفتگو از دست رفت",
+      "SLA_MISSED_RESOLUTION": "هدف SLA برای حل در گفتگو از دست رفت",
+      "VOICE_CALL_MISSED": "تماس بی‌پاسخ"
     },
     "TYPES_NEXT": {
-      "CONVERSATION_MENTION": "Mentioned",
-      "CONVERSATION_ASSIGNMENT": "Assigned to you",
-      "CONVERSATION_CREATION": "New Conversation",
-      "SLA_MISSED_FIRST_RESPONSE": "SLA breach",
-      "SLA_MISSED_NEXT_RESPONSE": "SLA breach",
-      "SLA_MISSED_RESOLUTION": "SLA breach",
+      "CONVERSATION_MENTION": "اشاره‌شده",
+      "CONVERSATION_ASSIGNMENT": "به شما واگذار شد",
+      "CONVERSATION_CREATION": "گفتگوی جدید",
+      "SLA_MISSED_FIRST_RESPONSE": "نقض SLA",
+      "SLA_MISSED_NEXT_RESPONSE": "نقض SLA",
+      "SLA_MISSED_RESOLUTION": "نقض SLA",
       "PARTICIPATING_CONVERSATION_NEW_MESSAGE": "پیام جدید",
       "ASSIGNED_CONVERSATION_NEW_MESSAGE": "پیام جدید",
-      "VOICE_CALL_MISSED": "Missed call",
-      "SNOOZED_UNTIL": "Snoozed for {time}",
-      "SNOOZED_ENDS": "Snooze ended"
+      "VOICE_CALL_MISSED": "تماس بی‌پاسخ",
+      "SNOOZED_UNTIL": "به تعویق افتاده برای {time}",
+      "SNOOZED_ENDS": "به تعویق‌انداختن پایان یافت"
     },
-    "NO_CONTENT": "هیچ محتوایی موجود نیست",
+    "NO_CONTENT": "محتوایی موجود نیست",
     "MENU_ITEM": {
-      "MARK_AS_READ": "ثبت به عنوان خوانده شده",
-      "MARK_AS_UNREAD": "علامت گذاری به عنوان خوانده نشده",
+      "MARK_AS_READ": "علامت‌گذاری به‌عنوان خوانده‌شده",
+      "MARK_AS_UNREAD": "علامت‌گذاری به‌عنوان خوانده‌نشده",
       "SNOOZE": "به تعویق انداختن",
       "DELETE": "حذف",
-      "MARK_ALL_READ": "همه را به عنوان خوانده شده علامت بزن",
+      "MARK_ALL_READ": "علامت‌گذاری همه به‌عنوان خوانده‌شده",
       "DELETE_ALL": "حذف همه",
-      "DELETE_ALL_READ": "حذف همه خوانده شده"
+      "DELETE_ALL_READ": "حذف همه خوانده‌شده‌ها"
     },
     "DISPLAY_MENU": {
-      "SORT": "ترتیب",
-      "DISPLAY": "نمایش :",
+      "SORT": "مرتب‌سازی",
+      "DISPLAY": "نمایش",
       "SORT_OPTIONS": {
         "NEWEST": "جدیدترین",
-        "OLDEST": "قدیمی ترین",
+        "OLDEST": "قدیمی‌ترین",
         "PRIORITY": "اولویت"
       },
       "DISPLAY_OPTIONS": {
-        "SNOOZED": "به تعویق افتاد",
-        "READ": "خوانده شده",
+        "SNOOZED": "تعویق‌شده",
+        "READ": "خوانده‌شده",
         "LABELS": "برچسب‌ها",
         "CONVERSATION_ID": "شناسه گفتگو"
       }
     },
     "ALERTS": {
-      "MARK_AS_READ": "ثبت اعلان به عنوان خوانده شده",
-      "MARK_AS_UNREAD": "ثبت اعلان به عنوان خوانده نشده",
-      "SNOOZE": "اعلان به تعویق افتاده",
-      "DELETE": "اعلان حدف شده",
-      "MARK_ALL_READ": "ثبت همه اعلان ها به عنوان خوانده شده",
-      "DELETE_ALL": "حذف همه اعلان ها",
-      "DELETE_ALL_READ": "حذف همه اعلان های خوانده شده"
+      "MARK_AS_READ": "اعلان به‌عنوان خوانده‌شده علامت‌گذاری شد",
+      "MARK_AS_UNREAD": "اعلان به‌عنوان خوانده‌نشده علامت‌گذاری شد",
+      "SNOOZE": "اعلان به تعویق افتاد",
+      "DELETE": "اعلان حذف شد",
+      "MARK_ALL_READ": "همه اعلان‌ها به‌عنوان خوانده‌شده علامت‌گذاری شدند",
+      "DELETE_ALL": "همه اعلان‌ها حذف شدند",
+      "DELETE_ALL_READ": "همه اعلان‌های خوانده‌شده حذف شدند"
     },
     "REAUTHORIZE": {
-      "TITLE": "احراز هویت مجدد لازم است",
-      "DESCRIPTION": "اتصال واتساپ شما منقضی شده است. لطفا برای ادامه‌ی دریافت و ارسال پیام‌ها، مجدد متصل شوید.",
-      "BUTTON_TEXT": "اتصال مجدد واتساپ",
-      "LOADING_FACEBOOK": "درحال بارگزاری SDK فیسبوک...",
-      "SUCCESS": "واتساپ با موفقیت متصل شد",
-      "ERROR": "اتصال مجدد به واتساپ با شکست مواجه شد. لطفا مجدد امتحان کنید.",
-      "WHATSAPP_APP_ID_MISSING": "شناسه اپلیکیشن واتساپ پیکربندی نشده است. لطفا با مدیر خود تماس بگیرید.",
-      "WHATSAPP_CONFIG_ID_MISSING": "شناسه پیکربندی واتساپ تنظیم نشده است. لطفا با مدیر خود تماس بگیرید.",
-      "CONFIGURATION_ERROR": "خطای پیکربندی هنگام احراز هویت مجدد رخ داد.",
-      "FACEBOOK_LOAD_ERROR": "بارگزاری SDK فیسبوک با شکست مواجه شد. لطفا مجدد امتحان کنید.",
+      "TITLE": "نیاز به احراز هویت مجدد",
+      "DESCRIPTION": "اتصال واتس‌اپ شما منقضی شده است. برای ادامه دریافت و ارسال پیام، دوباره متصل شوید.",
+      "BUTTON_TEXT": "اتصال مجدد واتس‌اپ",
+      "LOADING_FACEBOOK": "در حال بارگذاری SDK فیسبوک...",
+      "SUCCESS": "واتس‌اپ با موفقیت دوباره متصل شد",
+      "ERROR": "اتصال مجدد واتس‌اپ ممکن نشد. لطفاً دوباره تلاش کنید.",
+      "WHATSAPP_APP_ID_MISSING": "شناسه برنامه واتس‌اپ پیکربندی نشده است. لطفاً با مدیر خود تماس بگیرید.",
+      "WHATSAPP_CONFIG_ID_MISSING": "شناسه پیکربندی واتس‌اپ پیکربندی نشده است. لطفاً با مدیر خود تماس بگیرید.",
+      "CONFIGURATION_ERROR": "هنگام احراز هویت مجدد خطای پیکربندی رخ داد.",
+      "FACEBOOK_LOAD_ERROR": "بارگذاری SDK فیسبوک ممکن نشد. لطفاً دوباره تلاش کنید.",
       "TROUBLESHOOTING": {
         "TITLE": "عیب‌یابی",
-        "POPUP_BLOCKED": "مطمئن شوید نمایش پاپ-آپ‌ها برای این سایت مجاز است",
+        "POPUP_BLOCKED": "مطمئن شوید پاپ‌آپ‌ها برای این سایت مجاز هستند",
         "COOKIES": "کوکی‌های شخص ثالث باید فعال باشند",
-        "ADMIN_ACCESS": "شما به دسترسی ادمین حساب کاربری واتساپ بیزینس نیاز دارد"
+        "ADMIN_ACCESS": "به دسترسی مدیر به حساب کاربری تجاری واتس‌اپ نیاز دارید"
       }
     }
   }

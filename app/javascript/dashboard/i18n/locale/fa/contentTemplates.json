@@ -1,34 +1,34 @@
 {
   "CONTENT_TEMPLATES": {
     "MODAL": {
-      "TITLE": "Twilio Templates",
-      "SUBTITLE": "Select the Twilio template you want to send",
-      "TEMPLATE_SELECTED_SUBTITLE": "Configure template: {templateName}"
+      "TITLE": "قالب‌های Twilio",
+      "SUBTITLE": "قالبی را که می‌خواهید ارسال کنید انتخاب کنید",
+      "TEMPLATE_SELECTED_SUBTITLE": "پیکربندی قالب: {templateName}"
     },
     "PICKER": {
-      "SEARCH_PLACEHOLDER": "جستجوی الگوها",
-      "NO_TEMPLATES_FOUND": "هیچ قالبی برای",
-      "NO_CONTENT": "فاقد محتوا",
-      "HEADER": "Header",
-      "BODY": "Body",
-      "FOOTER": "Footer",
-      "BUTTONS": "Buttons",
+      "SEARCH_PLACEHOLDER": "جستجوی قالب‌ها",
+      "NO_TEMPLATES_FOUND": "هیچ قالبی پیدا نشد برای",
+      "NO_CONTENT": "بدون محتوا",
+      "HEADER": "سرصفحه",
+      "BODY": "متن اصلی",
+      "FOOTER": "پاصفحه",
+      "BUTTONS": "دکمه‌ها",
       "CATEGORY": "دسته‌بندی",
-      "MEDIA_CONTENT": "Media Content",
-      "MEDIA_CONTENT_FALLBACK": "media content",
-      "NO_TEMPLATES_AVAILABLE": "No Twilio templates available. Click refresh to sync templates from Twilio.",
-      "REFRESH_BUTTON": "Refresh templates",
-      "REFRESH_SUCCESS": "Templates refresh initiated. It may take a couple of minutes to update.",
-      "REFRESH_ERROR": "Failed to refresh templates. Please try again.",
+      "MEDIA_CONTENT": "محتوای رسانه‌ای",
+      "MEDIA_CONTENT_FALLBACK": "محتوای رسانه‌ای",
+      "NO_TEMPLATES_AVAILABLE": "هیچ قالب Twilio‌ای در دسترس نیست. برای همگام‌سازی قالب‌ها از Twilio، روی تازه‌سازی کلیک کنید.",
+      "REFRESH_BUTTON": "تازه‌سازی قالب‌ها",
+      "REFRESH_SUCCESS": "تازه‌سازی قالب‌ها آغاز شد. ممکن است چند دقیقه طول بکشد تا به‌روزرسانی شود.",
+      "REFRESH_ERROR": "تازه‌سازی قالب‌ها ناموفق بود. لطفاً دوباره تلاش کنید.",
       "LABELS": {
         "LANGUAGE": "زبان",
-        "TEMPLATE_BODY": "بدنه الگو",
+        "TEMPLATE_BODY": "متن قالب",
         "CATEGORY": "دسته‌بندی"
       },
       "TYPES": {
-        "MEDIA": "Media",
-        "QUICK_REPLY": "Quick Reply",
-        "CALL_TO_ACTION": "Call to Action",
+        "MEDIA": "رسانه",
+        "QUICK_REPLY": "پاسخ سریع",
+        "CALL_TO_ACTION": "دعوت به اقدام",
         "TEXT": "متن"
       }
     },
@@ -39,9 +39,9 @@
       "VARIABLE_PLACEHOLDER": "مقدار {variable} را وارد کنید",
       "GO_BACK_LABEL": "بازگشت",
       "SEND_MESSAGE_LABEL": "ارسال پیام",
-      "FORM_ERROR_MESSAGE": "لطفا قبل از ارسال همه متغیرها را پر کنید",
-      "MEDIA_HEADER_LABEL": "{type} Header",
-      "MEDIA_URL_LABEL": "Enter full media URL",
+      "FORM_ERROR_MESSAGE": "لطفاً پیش از ارسال همه متغیرها را پر کنید",
+      "MEDIA_HEADER_LABEL": "سرصفحه {type}",
+      "MEDIA_URL_LABEL": "نشانی کامل رسانه را وارد کنید",
       "MEDIA_URL_PLACEHOLDER": "https://example.com/image.jpg"
     },
     "FORM": {

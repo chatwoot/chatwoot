@@ -1,328 +1,341 @@
 {
   "CONVERSATION_EXPORT": {
-    "TITLE": "Download conversation report",
-    "FILTERS": "Conversation filters",
-    "SELECT_COLUMNS": "Export columns ({count})",
-    "HISTORY": "Full message history",
-    "REQUIRED_COLUMN": "ضروری",
-    "SEARCH_COLUMNS": "Search columns",
-    "NO_MATCHING_COLUMNS": "No matching columns",
-    "CSV": "CSV with one row per conversation.",
-    "ZIP": "ZIP with the conversation CSV, all messages including activity and private notes, and a manifest.",
-    "PREVIEW": "Preview · up to 5 conversations",
-    "NO_VALUE": "No recorded value for this conversation",
-    "INCOMPLETE_FILTER": "Complete or remove each filter to preview these conversations.",
-    "REMOVE_FILTER": "Remove {field} filter",
-    "LOADING": "Loading preview…",
-    "PREVIEW_ERROR": "Could not load the preview.",
-    "EMPTY": "No conversations match these filters.",
-    "EDIT_FILTERS": "Edit filters",
-    "UTC": "All exported timestamps are in UTC. Conversations are selected when the export runs.",
-    "PREVIOUS": "View previous exports in Settings → Data → Exports",
-    "ACTIVE_ERROR": "Could not check exports in progress.",
-    "ACTIVE": "Exports in progress",
-    "COUNTS": "{done} of {total}",
-    "LIMIT": "All {count} export slots are in use. You can start an export when a slot becomes available.",
-    "EXPORT": "خروجی گرفتن",
-    "EXPORT_ALL": "Export all conversations",
-    "DATE": "Filter date",
-    "END_DATE": "End date",
-    "UNASSIGNED": "تخصیص داده نشده",
-    "NO_TEAM": "No team",
-    "NO_LABEL": "Unlabeled",
-    "NO_PRIORITY": "No priority",
-    "CHOICES_ERROR": "Could not load export filter options.",
-    "FILTERED": "Filtered conversations",
-    "ALL": "All conversations",
+    "TITLE": "دانلود گزارش گفتگوها",
+    "FILTERS": "فیلترهای گفتگو",
+    "SELECT_COLUMNS": "ستون‌های خروجی ({count})",
+    "HISTORY": "تاریخچه کامل پیام‌ها",
+    "REQUIRED_COLUMN": "الزامی",
+    "SEARCH_COLUMNS": "جستجوی ستون‌ها",
+    "NO_MATCHING_COLUMNS": "ستون مطابقی وجود ندارد",
+    "CSV": "CSV با یک ردیف برای هر گفتگو.",
+    "ZIP": "ZIP شامل CSV گفتگوها، همه پیام‌ها شامل فعالیت‌ها و یادداشت‌های خصوصی، و یک فهرست.",
+    "PREVIEW": "پیش‌نمایش · حداکثر ۵ گفتگو",
+    "NO_VALUE": "مقداری برای این گفتگو ثبت نشده است",
+    "INCOMPLETE_FILTER": "هر فیلتر را کامل کنید یا حذف کنید تا این گفتگوها پیش‌نمایش شوند.",
+    "REMOVE_FILTER": "حذف فیلتر {field}",
+    "LOADING": "در حال بارگذاری پیش‌نمایش…",
+    "PREVIEW_ERROR": "پیش‌نمایش بارگذاری نشد.",
+    "EMPTY": "هیچ گفتگویی با این فیلترها مطابقت ندارد.",
+    "EDIT_FILTERS": "ویرایش فیلترها",
+    "UTC": "همه زمان‌های ثبت‌شده خروجی به UTC هستند. گفتگوها هنگام اجرای خروجی انتخاب می‌شوند.",
+    "PREVIOUS": "خروجی‌های قبلی را در تنظیمات ← داده ← خروجی‌ها ببینید",
+    "ACTIVE_ERROR": "بررسی خروجی‌های در حال اجرا ممکن نشد.",
+    "ACTIVE": "خروجی‌های در حال اجرا",
+    "COUNTS": "{done} از {total}",
+    "LIMIT": "همه {count} اسلات خروجی در حال استفاده است. وقتی اسلاتی آزاد شد می‌توانید خروجی بگیرید.",
+    "EXPORT": "خروجی",
+    "EXPORT_ALL": "خروجی همه گفتگوها",
+    "DATE": "تاریخ فیلتر",
+    "END_DATE": "تاریخ پایان",
+    "UNASSIGNED": "بدون واگذاری",
+    "NO_TEAM": "بدون تیم",
+    "NO_LABEL": "بدون برچسب",
+    "NO_PRIORITY": "بدون اولویت",
+    "CHOICES_ERROR": "گزینه‌های فیلتر خروجی بارگذاری نشدند.",
+    "FILTERED": "گفتگوهای فیلترشده",
+    "ALL": "همه گفتگوها",
     "MODES": {
-      "before": "Before",
-      "after": "After",
-      "between": "Between"
+      "before": "قبل از",
+      "after": "بعد از",
+      "between": "بین"
     },
     "FIELDS": {
-      "created_at": "Conversation created at",
-      "assignee_ids": "مسئول",
-      "team_ids": "تیم‌",
+      "created_at": "زمان ایجاد گفتگو",
+      "assignee_ids": "کارشناس واگذارشده",
+      "team_ids": "تیم",
       "inbox_ids": "صندوق ورودی",
       "label_ids": "برچسب‌ها",
       "statuses": "وضعیت",
       "priorities": "اولویت"
     },
     "COLUMNS": {
-      "conversation_display_id": "Conversation display ID",
-      "created_at": "ایجاد شده در",
-      "last_activity_at": "آخرین فعالیت در",
-      "last_resolved_at": "Resolved at",
+      "conversation_display_id": "شناسه نمایشی گفتگو",
+      "created_at": "زمان ایجاد",
+      "last_activity_at": "آخرین زمان فعالیت",
+      "last_resolved_at": "زمان حل",
       "inbox_name": "صندوق ورودی",
-      "team_name": "تیم‌",
-      "assignee_name": "مسئول",
-      "contact_name": "Contact name",
+      "team_name": "تیم",
+      "assignee_name": "کارشناس واگذارشده",
+      "contact_name": "نام مخاطب",
       "status": "وضعیت",
       "priority": "اولویت",
       "labels": "برچسب‌ها",
-      "contact_id": "Contact ID",
-      "channel": "Channel",
-      "contact_phone_number": "Contact phone",
-      "contact_email": "Contact email",
-      "contact_country": "Contact country",
-      "first_reply_at": "First reply at",
-      "first_response_time_seconds": "First response time (seconds)",
-      "resolution_time_seconds": "Resolution time (seconds)",
-      "avg_next_response_time_seconds": "Average next response time (seconds)",
-      "last_captain_handoff_at": "Handed off from Captain at",
-      "sla_policy_name": "SLA policy",
-      "sla_status": "SLA status"
+      "contact_id": "شناسه مخاطب",
+      "channel": "کانال",
+      "contact_phone_number": "تلفن مخاطب",
+      "contact_email": "ایمیل مخاطب",
+      "contact_country": "کشور مخاطب",
+      "first_reply_at": "زمان اولین پاسخ",
+      "first_response_time_seconds": "زمان اولین پاسخ (ثانیه)",
+      "resolution_time_seconds": "زمان حل (ثانیه)",
+      "avg_next_response_time_seconds": "میانگین زمان پاسخ بعدی (ثانیه)",
+      "last_captain_handoff_at": "واگذارشده از Captain در",
+      "sla_policy_name": "سیاست SLA",
+      "sla_status": "وضعیت SLA"
     }
   },
   "MONITORS": {
-    "TITLE": "Monitors",
+    "TITLE": "مانیتورها",
+    "TRIAL_PAYWALL": {
+      "BADGE": "گنجانده‌شده در دوره آزمایشی شما",
+      "TITLE": "باز کردن مانیتورها",
+      "DESCRIPTION": "مانیتورها در دوره آزمایشی شما گنجانده شده‌اند. برای امتحان رایگان آن‌ها، یک روش پرداخت اضافه کنید.",
+      "FEATURES": [
+        "کل گفتگوهایی را که برای لحظه‌های مورد علاقه‌تان اهمیت دارند زیر نظر بگیرید",
+        "وقتی گفتگویی مطابق شد، در Slack هشدار دریافت کنید",
+        "وقتی مانیتوری مطابقتی پیدا کرد، اتوماسیون‌ها را اجرا کنید"
+      ],
+      "BUTTON": "افزودن روش پرداخت",
+      "NOTE": "تا پایان دوره آزمایشی از شما هزینه‌ای دریافت نمی‌شود. هر زمان از پورتال صورتحساب لغو کنید.",
+      "ASK_ADMIN": "از یک مدیر بخواهید برای باز کردن مانیتورها در دوره آزمایشی، یک روش پرداخت اضافه کند."
+    },
     "SLACK_ALERT": {
-      "TITLE": "Slack alerts",
-      "DESCRIPTION": "Post to a Slack channel when this monitor first matches a conversation from new live activity.",
-      "NONE": "Don't send alerts",
+      "TITLE": "هشدارهای Slack",
+      "DESCRIPTION": "وقتی این مانیتور برای اولین بار با گفتگویی از فعالیت زنده جدید مطابقت کند، در یک کانال Slack پست کن.",
+      "NONE": "هشدار ارسال نکن",
       "PLACEHOLDER": "یک کانال انتخاب کنید",
-      "LOADING": "Loading channels…",
-      "CONNECT": "Connect Slack",
-      "ON": "On",
-      "OFF": "Off",
-      "SAVED": "Slack alerts updated.",
-      "FETCH_FAILED": "Could not load channels. Open to retry.",
-      "SAVE_FAILED": "Could not update Slack alerts. Try again."
+      "LOADING": "در حال بارگذاری کانال‌ها…",
+      "CONNECT": "اتصال Slack",
+      "ON": "روشن",
+      "OFF": "خاموش",
+      "SAVED": "هشدارهای Slack به‌روزرسانی شدند.",
+      "FETCH_FAILED": "کانال‌ها بارگذاری نشدند. برای تلاش دوباره باز کنید.",
+      "SAVE_FAILED": "هشدارهای Slack به‌روزرسانی نشدند. دوباره تلاش کنید."
     },
     "AUTOMATIONS": {
-      "TITLE": "اتوماسیون ها",
-      "DESCRIPTION": "Run actions when this monitor first matches a conversation from new live activity.",
-      "CREATE": "Create automation",
-      "EMPTY": "No automations are linked to this monitor yet.",
+      "TITLE": "اتوماسیون‌ها",
+      "DESCRIPTION": "وقتی این مانیتور برای اولین بار با گفتگویی از فعالیت زنده جدید مطابقت کند، اقداماتی را اجرا کنید.",
+      "CREATE": "ایجاد اتوماسیون",
+      "EMPTY": "هنوز هیچ اتوماسیونی به این مانیتور متصل نیست.",
       "ACTIVE": "فعال",
-      "DISABLED": "غیرفعال شد",
-      "FETCH_FAILED": "Could not load linked automations."
+      "DISABLED": "غیرفعال",
+      "FETCH_FAILED": "اتوماسیون‌های متصل بارگذاری نشدند."
     },
     "LIST": {
-      "CONVERSATIONS_COUNT": "{count} conversation | {count} conversations",
-      "CONVERSATIONS_HELP": "Count of conversations matching this monitor in the last 7 days.",
-      "RUNNING": "Running",
-      "FETCH_FAILED": "Could not load monitors. Please try again.",
-      "PAGINATION": "Showing {startItem} – {endItem} of {totalItems} monitor | Showing {startItem} – {endItem} of {totalItems} monitors"
+      "CONVERSATIONS_COUNT": "{count} گفتگو | {count} گفتگو",
+      "CONVERSATIONS_HELP": "تعداد گفتگوهایی که در ۷ روز اخیر با این مانیتور مطابقت داشته‌اند.",
+      "RUNNING": "در حال اجرا",
+      "FETCH_FAILED": "مانیتورها بارگذاری نشدند. لطفاً دوباره تلاش کنید.",
+      "PAGINATION": "نمایش {startItem} – {endItem} از {totalItems} مانیتور | نمایش {startItem} – {endItem} از {totalItems} مانیتور"
     },
-    "DESCRIPTION": "Follow the themes that matter across your customer conversations. Describe a topic in plain English, and a monitor charts matching conversations as new customer messages arrive.",
-    "CREATE": "Create monitor",
-    "PREVIEW": "Preview matches",
-    "PREVIEW_COOLDOWN": "You can preview again in {count} second. | You can preview again in {count} seconds.",
-    "PREVIEW_FAILED": "Could not preview matches. Please try again.",
-    "PREVIEW_HELP": "{count} match in a sample of {sampled} recent conversations ({excluded} without usable context). This sample does not represent a complete scan. | {count} matches in a sample of {sampled} recent conversations ({excluded} without usable context). This sample does not represent a complete scan.",
+    "DESCRIPTION": "موضوعاتی را که در گفتگوهای مشتریان شما اهمیت دارند دنبال کنید. موضوعی را به زبان ساده توصیف کنید و یک مانیتور، با رسیدن پیام‌های جدید مشتریان، گفتگوهای مطابق را نمودارسازی می‌کند.",
+    "CREATE": "ایجاد مانیتور",
+    "PREVIEW": "پیش‌نمایش مطابقت‌ها",
+    "PREVIEW_COOLDOWN": "می‌توانید {count} ثانیه دیگر دوباره پیش‌نمایش کنید. | می‌توانید {count} ثانیه دیگر دوباره پیش‌نمایش کنید.",
+    "PREVIEW_FAILED": "مطابقت‌ها پیش‌نمایش نشدند. لطفاً دوباره تلاش کنید.",
+    "PREVIEW_HELP": "{count} مطابقت در نمونه‌ای از {sampled} گفتگوی اخیر ({excluded} بدون زمینه قابل استفاده). این نمونه یک اسکن کامل را نشان نمی‌دهد. | {count} مطابقت در نمونه‌ای از {sampled} گفتگوی اخیر ({excluded} بدون زمینه قابل استفاده). این نمونه یک اسکن کامل را نشان نمی‌دهد.",
     "NAME": "نام",
-    "NAME_PLACEHOLDER": "Refund conversations",
-    "CHOOSE_ICON": "Choose icon or emoji",
-    "CONDITION": "Which conversations should this monitor find?",
-    "CONDITION_PLACEHOLDER": "All conversations mentioning refunds",
-    "CREATE_HELP": "We will check conversations created in the last seven days, then keep checking new customer messages. Public replies and configured customer attributes provide context. Private notes are excluded.",
+    "NAME_PLACEHOLDER": "بازپرداخت‌ها",
+    "CHOOSE_ICON": "شکلک یا ایموجی را انتخاب کنید",
+    "CONDITION": "کدام گفتگوها را این مانیتور باید پیدا کند؟",
+    "CONDITION_PLACEHOLDER": "همه گفتگوهایی که از بازپرداخت صحبت می‌کنند",
+    "CREATE_HELP": "ما گفتگوهایی را که در ۷ روز اخیر ساخته شده‌اند بررسی می‌کنیم و سپس پیام‌های جدید مشتریان را بررسی می‌کنیم. پاسخ‌های عمومی و ویژگی‌های مشتری پیکربندی‌شده زمینه را فراهم می‌کنند. یادداشت‌های خصوصی حذف می‌شوند.",
     "SECTIONS": {
-      "YOUR_MONITORS": "Your monitors",
-      "TEMPLATES": "Templates"
+      "YOUR_MONITORS": "مانیتورهای شما",
+      "TEMPLATES": "الگوها"
     },
     "TEMPLATES": {
-      "TITLE": "Start with a template",
-      "USE_NAMED": "Use {name} template",
-      "EDIT_HINT": "From {name} template. Edit anything before creating.",
-      "ADMIN_HELP": "Ask an administrator to create a monitor from a template.",
+      "TITLE": "با یک الگو شروع کنید",
+      "USE_NAMED": "استفاده از الگوی {name}",
+      "EDIT_HINT": "از الگوی {name}. پیش از ساخت، هر چیزی را ویرایش کنید.",
+      "ADMIN_HELP": "از یک مدیر بخواهید از روی یک الگو مانیتور بسازد.",
       "LOGIN_PROBLEMS": {
-        "NAME": "Login problems",
-        "AUDIENCE": "For support teams",
-        "SUMMARY": "See when login complaints start increasing.",
-        "CONDITION": "A customer says they cannot sign in to their account, including failed password resets and verification codes that never arrive. Exclude questions about changing a password while already signed in."
+        "NAME": "مشکلات ورود",
+        "AUDIENCE": "برای تیم‌های پشتیبانی",
+        "SUMMARY": "ببینید شکایت‌های ورود از کی شروع به افزایش می‌کنند.",
+        "CONDITION": "مشتری می‌گوید نمی‌تواند وارد حساب کاربری خود شود، از جمله بازنشانی‌های ناموفق گذرواژه و کدهای تأیید که هرگز نمی‌رسند. پرسش‌هایی درباره تغییر گذرواژه هنگامی که از قبل وارد شده‌اند را مستثنی کنید."
       },
       "MISSING_ORDER_UPDATES": {
-        "NAME": "Missing order updates",
-        "AUDIENCE": "For operations teams",
-        "SUMMARY": "Track recurring delivery communication problems.",
-        "CONDITION": "A customer says an order confirmation, shipping update, or delivery notice did not arrive, or arrived for the wrong order. Exclude customers asking where a parcel is when they did receive the tracking email."
+        "NAME": "به‌روزرسانی سفارش‌های گمشده",
+        "AUDIENCE": "برای تیم‌های عملیات",
+        "SUMMARY": "مشکلات تکراری ارتباطات تحویل را پیگیری کنید.",
+        "CONDITION": "مشتری می‌گوید تأییدیه سفارش، به‌روزرسانی ارسال یا اعلان تحویل نرسیده، یا برای سفارش اشتباهی رسیده است. مشتریانی را که می‌پرسند بسته‌شان کجاست مستثنی کنید، وقتی که ایمیل رهگیری را دریافت کرده‌اند."
       },
       "COMPETITOR_MENTIONS": {
-        "NAME": "Competitor mentions",
-        "AUDIENCE": "For founders and sales teams",
-        "SUMMARY": "Find conversations worth following up on.",
-        "CONDITION": "A customer compares us with a competing product, says they are evaluating one, or mentions they may switch. Exclude customers who moved to us from a competitor and are asking how to import their data."
+        "NAME": "اشاره به رقبا",
+        "AUDIENCE": "برای بنیان‌گذاران و تیم‌های فروش",
+        "SUMMARY": "گفتگوهایی را پیدا کنید که ارزش پیگیری دارند.",
+        "CONDITION": "مشتری ما را با یک محصول رقیب مقایسه می‌کند، می‌گوید در حال ارزیابی یکی است، یا اشاره می‌کند ممکن است تغییر دهد. مشتریانی را که از یک رقیب به ما آمده‌اند و می‌پرسند چطور داده‌هایشان را وارد کنند مستثنی کنید."
       },
       "FEATURE_REQUESTS": {
-        "NAME": "Feature requests",
-        "AUDIENCE": "For product teams",
-        "SUMMARY": "Keep a running count of conversations about unmet needs.",
-        "CONDITION": "A customer asks for a capability the product does not currently offer, or asks whether something is possible and it is not. Exclude questions about how to use a feature that already exists."
+        "NAME": "درخواست‌های ویژگی",
+        "AUDIENCE": "برای تیم‌های محصول",
+        "SUMMARY": "شمارش جاری گفتگوهای مربوط به نیازهای برآورده‌نشده را نگه دارید.",
+        "CONDITION": "مشتری قابلیتی را می‌خواهد که محصول فعلاً ارائه نمی‌دهد، یا می‌پرسد آیا کاری ممکن است که نیست. پرسش‌هایی درباره نحوه استفاده از یک ویژگی موجود را مستثنی کنید."
       },
       "REFUND_REQUESTS": {
-        "NAME": "Refund requests",
-        "AUDIENCE": "For finance teams",
-        "SUMMARY": "Bring a consistent definition to your weekly refund request count.",
-        "CONDITION": "A customer asks for money back on a payment they already made, including duplicate charges and refunds after cancelling. Exclude questions about the refund policy and requests for a discount."
+        "NAME": "درخواست‌های بازپرداخت",
+        "AUDIENCE": "برای تیم‌های مالی",
+        "SUMMARY": "یک تعریف یکدست برای شمارش هفتگی درخواست‌های بازپرداخت داشته باشید.",
+        "CONDITION": "مشتری پولی را که قبلاً پرداخته پس می‌خواهد، از جمله شارژهای تکراری و بازپرداخت پس از لغو. پرسش‌هایی درباره سیاست بازپرداخت و درخواست تخفیف را مستثنی کنید."
       },
       "CANCELLATION_INTENT": {
-        "NAME": "Cancellation intent",
-        "AUDIENCE": "For account managers",
-        "SUMMARY": "Find customers who may need a conversation before they leave.",
-        "CONDITION": "A customer says they intend to cancel, will not renew, or plan to stop using the product. Exclude requests to reduce seats or downgrade, and cancellations the customer takes back in the same conversation."
+        "NAME": "قصد لغو",
+        "AUDIENCE": "برای مدیران حساب",
+        "SUMMARY": "مشتریانی را پیدا کنید که ممکن است پیش از ترک، نیاز به یک گفتگو داشته باشند.",
+        "CONDITION": "مشتری می‌گوید قصد لغو دارد، تمدید نمی‌کند، یا برنامه دارد استفاده از محصول را متوقف کند. درخواست‌های کاهش صندلی یا تنزل سطح و لغوهایی را که مشتری در همان گفتگو پس می‌گیرد مستثنی کنید."
       },
       "PAYMENT_FAILURES": {
-        "NAME": "Payment failures",
-        "AUDIENCE": "For billing and support teams",
-        "SUMMARY": "Spot customers who are blocked from paying.",
-        "CONDITION": "A customer says a payment, checkout, or invoice payment failed, or their card was declined. Exclude refund requests, disputes about completed charges, and general questions about payment methods."
+        "NAME": "خرابی پرداخت‌ها",
+        "AUDIENCE": "برای تیم‌های صورتحساب و پشتیبانی",
+        "SUMMARY": "مشتریانی را شناسایی کنید که از پرداخت بازمانده‌اند.",
+        "CONDITION": "مشتری می‌گوید پرداخت، تسویه یا پرداخت فاکتور ناموفق بوده، یا کارتش رد شده است. درخواست‌های بازپرداخت، اختلاف‌ها درباره شارژهای انجام‌شده و پرسش‌های کلی درباره روش‌های پرداخت را مستثنی کنید."
       },
       "PRODUCT_ERRORS": {
-        "NAME": "Product errors",
-        "AUDIENCE": "For support and engineering teams",
-        "SUMMARY": "See when errors and crashes start spreading.",
-        "CONDITION": "A customer reports an error, crash, unavailable service, or severe slowness that prevents them from completing a task. Exclude sign-in problems and questions about how to use a working feature."
+        "NAME": "خطاهای محصول",
+        "AUDIENCE": "برای تیم‌های پشتیبانی و مهندسی",
+        "SUMMARY": "ببینید خطاها و کرش‌ها کی شروع به گسترش می‌کنند.",
+        "CONDITION": "مشتری خطا، کرش، سرویس در دسترس‌نبودن یا کندی شدید را گزارش می‌کند که مانع انجام کار او می‌شود. مشکلات ورود و پرسش‌هایی درباره نحوه استفاده از یک ویژگی کارآمد را مستثنی کنید."
       },
       "ISSUE_STILL_UNRESOLVED": {
-        "NAME": "Issue still unresolved",
-        "AUDIENCE": "For support leads",
-        "SUMMARY": "Find conversations that need another pass.",
-        "CONDITION": "A customer says a suggested fix did not work, the same problem returned, or their issue remains after support said it was resolved. Exclude first-time reports and requests only asking for a status update."
+        "NAME": "مشکل هنوز حل نشده",
+        "AUDIENCE": "برای سرپرستان پشتیبانی",
+        "SUMMARY": "گفتگوهایی را پیدا کنید که به یک بررسی مجدد نیاز دارند.",
+        "CONDITION": "مشتری می‌گوید راه‌حل پیشنهادی جواب نداده، همان مشکل برگشته، یا پس از اینکه پشتیبانی گفته حل شده، مشکلش باقی است. گزارش‌های اولین‌بار و درخواست‌هایی را که فقط درخواست به‌روزرسانی وضعیت دارند مستثنی کنید."
       },
       "ESCALATION_REQUESTS": {
-        "NAME": "Escalation requests",
-        "AUDIENCE": "For support leads",
-        "SUMMARY": "Surface requests that need prompt attention.",
-        "CONDITION": "A customer explicitly asks for a human agent, manager, specialist, or higher support tier because their issue has not been resolved. Exclude routine transfers and sales requests."
+        "NAME": "درخواست‌های ارجاع",
+        "AUDIENCE": "برای سرپرستان پشتیبانی",
+        "SUMMARY": "درخواست‌هایی را که به توجه سریع نیاز دارند نمایان کنید.",
+        "CONDITION": "مشتری صریحاً کارشناس انسانی، مدیر، متخصص یا سطح بالاتر پشتیبانی را می‌خواهد، چون مشکلش حل نشده است. انتقال‌های روزمره و درخواست‌های فروش را مستثنی کنید."
       }
     },
-    "MATCHING_CONVERSATIONS": "Matching conversations created",
-    "LAST_DAYS": "Last {count} day | Last {count} days",
-    "LAST_DAYS_BEFORE_PAUSE": "{count} day before pause | {count} days before pause",
-    "GROUP_BY": "Group by {interval}",
+    "MATCHING_CONVERSATIONS": "گفتگوهای جدید مطابق ایجادشده",
+    "LAST_DAYS": "{count} روز گذشته | {count} روز گذشته",
+    "LAST_DAYS_BEFORE_PAUSE": "{count} روز پیش از توقف | {count} روز پیش از توقف",
+    "GROUP_BY": "گروه‌بندی بر اساس {interval}",
     "INTERVALS": {
-      "HOUR": "1 hour",
-      "SIX_HOURS": "6 hours",
-      "DAY": "1 day"
+      "HOUR": "۱ ساعت",
+      "SIX_HOURS": "۶ ساعت",
+      "DAY": "۱ روز"
     },
     "EDIT": "ویرایش",
-    "UPDATE": "اعمال شود",
+    "UPDATE": "به‌روزرسانی",
     "MONITOR_DESCRIPTION": "توضیحات",
-    "EDIT_HELP": "The description defines which conversations match. Changing it clears existing matches and rechecks previously checked conversations. Skipped periods stay skipped. If paused, rechecking starts when you resume.",
-    "DUPLICATE": "Duplicate",
-    "PAUSE": "Pause",
-    "RESUME": "Resume",
-    "RESUME_HELP": "Choose where this monitor should pick up. Existing results will stay available.",
-    "RESUME_CATCH_UP": "Check the paused period",
-    "RESUME_CATCH_UP_HELP": "Check conversations created and customer messages received from when the monitor was paused until now, then continue live updates.",
-    "RESUME_FROM_NOW": "Start from now",
-    "RESUME_FROM_NOW_HELP": "Only check new customer messages and conversations from now on. Do not scan the paused period.",
+    "EDIT_HELP": "توضیحات تعیین می‌کند کدام گفتگوها مطابقت دارند. تغییر آن مطابقت‌های موجود را پاک می‌کند و گفتگوهایی را که پیش‌تر بررسی شده‌اند دوباره بررسی می‌کند. دوره‌های ردشده ردشده باقی می‌مانند. اگر متوقف باشد، بررسی مجدد با ازسرگیری آغاز می‌شود.",
+    "DUPLICATE": "تکرار",
+    "PAUSE": "توقف",
+    "RESUME": "ازسرگیری",
+    "RESUME_HELP": "گزینه ازسرگیری را انتخاب کنید. نتایج موجود همچنان در دسترس خواهند بود.",
+    "RESUME_CATCH_UP": "بررسی دوره متوقف‌شده",
+    "RESUME_CATCH_UP_HELP": "گفتگوهای ایجادشده و پیام‌های مشتری دریافت‌شده از زمان توقف مانیتور تا اکنون را بررسی کنید، سپس به‌روزرسانی‌های زنده را ادامه دهید.",
+    "RESUME_FROM_NOW": "شروع از الان",
+    "RESUME_FROM_NOW_HELP": "فقط پیام‌ها و گفتگوهای جدید مشتری را از الان به بعد بررسی کنید. دوره متوقف‌شده را اسکن نکنید.",
     "DELETE": "حذف",
-    "DELETE_HELP": "Delete this monitor and its results? This does not delete the conversations.",
-    "PAUSE_HELP": "Pause this monitor? Its results will remain available, and it will stop checking messages and conversations.",
-    "PAUSED_HELP": "Paused on {time}. Historical results remain available. New messages and conversations are not being checked.",
-    "COLLECTED_UNTIL": "Results collected until {time}.",
-    "RETRY": "Retry",
-    "RESULTS_UPDATED": "New results are available. The chart has been refreshed; select a bar to view its updated conversations.",
-    "TIME_BASIS_HELP": "Each conversation counts once, on the date it was created. A new match can update an earlier bar.",
-    "COVERAGE_HELP": "This range includes periods that were not fully checked. Counts may be incomplete.",
-    "REFRESHED": "Last refreshed at {time}. Updates appear automatically.",
+    "DELETE_HELP": "این مانیتور و نتایج آن حذف شوند؟ این کار گفتگوها را حذف نمی‌کند.",
+    "PAUSE_HELP": "این مانیتور متوقف شود؟ نتایج آن در دسترس می‌ماند، و دیگر پیام‌ها و گفتگوها را بررسی نمی‌کند.",
+    "PAUSED_HELP": "متوقف‌شده در {time}. نتایج تاریخی در دسترس می‌ماند. پیام‌ها و گفتگوهای جدید بررسی نمی‌شوند.",
+    "COLLECTED_UNTIL": "نتایج جمع‌آوری‌شده تا {time}.",
+    "RETRY": "تلاش مجدد",
+    "RESULTS_UPDATED": "نتایج جدید در دسترس است. نمودار تازه‌سازی شده است؛ برای دیدن گفتگوهای به‌روزشده، یک ستون را انتخاب کنید.",
+    "TIME_BASIS_HELP": "هر گفتگو یک بار، در تاریخ ایجادش شمرده می‌شود. یک مطابقت جدید می‌تواند یک ستون قبلی را به‌روز کند.",
+    "COVERAGE_HELP": "این بازه شامل دوره‌هایی است که به‌طور کامل بررسی نشده‌اند. شمارش‌ها ممکن است ناقص باشند.",
+    "REFRESHED": "آخرین تازه‌سازی در {time}. به‌روزرسانی‌ها خودکار ظاهر می‌شوند.",
     "USAGE": {
-      "LIMIT_REACHED": "This account has used its {limit} AI classification calls for this month. Monitors, automation Captain conditions, and label and priority suggestions share this allowance.",
-      "RESETS": "Monitor evaluations and previews, automation Captain conditions, and label and priority suggestions are unavailable until {time}. Existing results remain available.",
-      "REACHED_AT": "Limit reached on {time}."
+      "LIMIT_REACHED": "این حساب کاربری سهمیه طبقه‌بندی AI ماهانه خود، یعنی {limit} فراخوانی، را برای این ماه مصرف کرده است. مانیتورها، شرط‌های Captain در اتوماسیون، و پیشنهادهای برچسب و اولویت این سهمیه را مشترک دارند.",
+      "RESETS": "ارزیابی مانیتورها و پیش‌نمایش‌ها، شرط‌های Captain در اتوماسیون، و پیشنهادهای برچسب و اولویت تا {time} در دسترس نیستند. نتایج موجود در دسترس می‌مانند.",
+      "REACHED_AT": "محدودیت در {time} رسید."
     },
     "STATES": {
-      "SCANNING": "Checking recent conversations",
-      "PROCESSING": "Checking conversations",
-      "RECHECKING": "Rechecking conversations with the updated description",
-      "LIVE": "Up to date",
-      "DELAYED": "Updates are delayed",
-      "NEEDS_ATTENTION": "Needs attention",
-      "PAUSED": "Paused",
-      "CATCHING_UP": "Checking the paused period"
+      "SCANNING": "بررسی گفتگوهای اخیر",
+      "PROCESSING": "بررسی گفتگوها",
+      "RECHECKING": "بررسی گفتگوها با توضیح به‌روزشده",
+      "LIVE": "به‌روز",
+      "DELAYED": "به‌روزرسانی‌ها به تأخیر افتاده‌اند",
+      "NEEDS_ATTENTION": "نیاز به توجه",
+      "PAUSED": "متوقف‌شده",
+      "CATCHING_UP": "بررسی دوره متوقف‌شده"
     },
     "ERRORS": {
-      "FETCH_FAILED": "Could not load this monitor. Refresh to try again.",
-      "SAVE_FAILED": "Could not save the monitor. Check the name and condition, then try again.",
-      "NOT_CONFIGURED": "Configure the OpenRouter connection, then click Retry.",
-      "CREDENTIALS_INVALID": "The OpenRouter connection needs attention. Ask your installation administrator to check its credentials.",
-      "PROVIDER_CREDITS_EXHAUSTED": "The OpenRouter account has insufficient credits. Ask your installation administrator to check its balance, then retry.",
-      "INVALID_REQUEST": "The evaluation request needs attention. Contact your installation administrator.",
-      "INVALID_RESPONSE": "The evaluation provider returned an incomplete result. Affected conversations have not been counted.",
-      "PROVIDER_BUSY": "The evaluation provider is busy. Pending conversations need another evaluation.",
-      "PROVIDER_UNAVAILABLE": "The evaluation provider is temporarily unavailable. Updates may be delayed.",
-      "BUDGET_LIMIT": "The daily evaluation allowance has been reached. Pending work will resume after it resets.",
-      "MONTHLY_LIMIT": "This account has reached its shared monthly AI classification allowance. Pending evaluations will resume next month.",
-      "CONTEXT_LIMIT": "Some conversations are too long to evaluate completely. They are excluded from the results.",
-      "INVALID_PARAMETERS": "Check the name, condition, date range, and interval.",
-      "TOO_MANY_BUCKETS": "Choose a shorter date range or a larger interval. A chart can show up to 744 bars.",
-      "MONITOR_LIMIT": "This account has reached its active monitor limit. Pause a monitor before creating another.",
-      "MONITOR_PAUSED": "This monitor is paused and no longer checks conversations.",
-      "MONITOR_CHANGED": "This monitor changed in another session. Its current state has been refreshed. Try again."
+      "FETCH_FAILED": "این مانیتور بارگذاری نشد. برای تلاش دوباره صفحه را تازه‌سازی کنید.",
+      "SAVE_FAILED": "مانیتور ذخیره نشد. نام و شرط را بررسی کنید، سپس دوباره تلاش کنید.",
+      "NOT_CONFIGURED": "اتصال OpenRouter را پیکربندی کنید، سپس روی تلاش مجدد کلیک کنید.",
+      "CREDENTIALS_INVALID": "اتصال OpenRouter نیاز به توجه دارد. از مدیر نصب خود بخواهید اعتبارنامه‌های آن را بررسی کند.",
+      "PROVIDER_CREDITS_EXHAUSTED": "حساب OpenRouter اعتبار کافی ندارد. از مدیر نصب خود بخواهید موجودی آن را بررسی کند، سپس دوباره تلاش کنید.",
+      "INVALID_REQUEST": "درخواست ارزیابی نیاز به توجه دارد. با مدیر نصب خود تماس بگیرید.",
+      "INVALID_RESPONSE": "ارائه‌دهنده ارزیابی نتیجه ناقصی برگرداند. گفتگوهای تحت تأثیر شمرده نشده‌اند.",
+      "PROVIDER_BUSY": "ارائه‌دهنده ارزیابی مشغول است. گفتگوهای در انتظار به ارزیابی دیگری نیاز دارند.",
+      "PROVIDER_UNAVAILABLE": "ارائه‌دهنده ارزیابی موقتاً در دسترس نیست. به‌روزرسانی‌ها ممکن است به تأخیر بیفتند.",
+      "BUDGET_LIMIT": "سهمیه روزانه ارزیابی به پایان رسیده است. کارهای در انتظار پس از بازنشانی ادامه می‌یابند.",
+      "MONTHLY_LIMIT": "این حساب کاربری سهمیه مشترک ماهانه طبقه‌بندی AI خود را به پایان رسانده است. ارزیابی‌های در انتظار ماه آینده ادامه می‌یابند.",
+      "CONTEXT_LIMIT": "برخی گفتگوها برای ارزیابی کامل بیش از حد طولانی هستند. آن‌ها از نتایج حذف شده‌اند.",
+      "INVALID_PARAMETERS": "نام، شرط، بازه تاریخی و فاصله را بررسی کنید.",
+      "TOO_MANY_BUCKETS": "بازه تاریخی کوتاه‌تری یا فاصله بزرگ‌تری را انتخاب کنید. یک نمودار می‌تواند تا ۷۴۴ ستون را نشان دهد.",
+      "MONITOR_LIMIT": "این حساب کاربری به حد مجاز مانیتورهای فعال خود رسیده است. پیش از ساختن مانیتور دیگر، یکی را متوقف کنید.",
+      "MONITOR_PAUSED": "این مانیتور متوقف است و دیگر گفتگوها را بررسی نمی‌کند.",
+      "MONITOR_CHANGED": "این مانیتور در جلسه دیگری تغییر کرده است. وضعیت فعلی آن تازه‌سازی شده است. دوباره تلاش کنید."
     }
   },
   "REPORT": {
     "HEADER": "گفتگوها",
-    "LOADING_CHART": "در حال دریافت اطلاعات...",
-    "NO_ENOUGH_DATA": "متاسفانه اطلاعات کافی دریافت نشد، لطفا بعدا دوباره امتحان کنید",
-    "DOWNLOAD_CONVERSATION_REPORTS": "Download conversation reports",
-    "DATA_FETCHING_FAILED": "خطا در دریافت اطلاعات، لطفا بعدا دوباره تلاش کنید.",
-    "SUMMARY_FETCHING_FAILED": "خطا در دریافت خلاصه، لطفا بعدا دوباره تلاش کنید.",
+    "LOADING_CHART": "در حال بارگذاری داده‌های نمودار...",
+    "NO_ENOUGH_DATA": "برای تولید گزارش به نقاط داده کافی نرسیده‌ایم، لطفاً بعداً دوباره تلاش کنید.",
+    "DOWNLOAD_CONVERSATION_REPORTS": "دانلود گزارش‌های گفتگو",
+    "DATA_FETCHING_FAILED": "داده‌ها بارگذاری نشدند، لطفاً بعداً دوباره تلاش کنید.",
+    "SUMMARY_FETCHING_FAILED": "خلاصه بارگذاری نشد، لطفاً بعداً دوباره تلاش کنید.",
     "METRICS": {
       "CONVERSATIONS": {
         "NAME": "گفتگوها",
-        "DESC": "( جمع کل )"
+        "DESC": "( مجموع )"
       },
       "INCOMING_MESSAGES": {
-        "NAME": "پیام‌های ورودی",
-        "DESC": "( جمع کل )"
+        "NAME": "پیام‌های دریافتی",
+        "DESC": "( مجموع )"
       },
       "OUTGOING_MESSAGES": {
-        "NAME": "پیام‌های خروجی",
-        "DESC": "( جمع کل )"
+        "NAME": "پیام‌های ارسالی",
+        "DESC": "( مجموع )"
       },
       "FIRST_RESPONSE_TIME": {
-        "NAME": "اولین زمان پاسخگویی",
+        "NAME": "زمان اولین پاسخ",
         "DESC": "( میانگین )",
-        "INFO_TEXT": "تعداد کل مکالمات مورد استفاده برای محاسبه:",
-        "TOOLTIP_DESCRIPTION": "Based on {count} conversation | Based on {count} conversations",
-        "TOOLTIP_TEXT": "زمان پاسخ اول {metricValue} (بر اساس {conversationCount} گفتگو)"
+        "INFO_TEXT": "تعداد گفتگوهای استفاده‌شده برای محاسبه:",
+        "TOOLTIP_DESCRIPTION": "بر اساس {count} گفتگو | بر اساس {count} گفتگو",
+        "TOOLTIP_TEXT": "زمان اولین پاسخ {metricValue} است (بر اساس {conversationCount} گفتگو)"
       },
       "RESOLUTION_TIME": {
-        "NAME": "زمان تا حل شدن مساله",
+        "NAME": "زمان حل",
         "DESC": "( میانگین )",
-        "INFO_TEXT": "تعداد کل مکالمات مورد استفاده برای محاسبه:",
-        "TOOLTIP_DESCRIPTION": "Based on {count} conversation | Based on {count} conversations",
-        "TOOLTIP_TEXT": "زمان اتمام گفتگو {metricValue} (بر اساس {conversationCount} گفتگو)"
+        "INFO_TEXT": "تعداد گفتگوهای استفاده‌شده برای محاسبه:",
+        "TOOLTIP_DESCRIPTION": "بر اساس {count} گفتگو | بر اساس {count} گفتگو",
+        "TOOLTIP_TEXT": "زمان حل {metricValue} است (بر اساس {conversationCount} گفتگو)"
       },
       "RESOLUTION_COUNT": {
-        "NAME": "تعداد مسائل حل شده",
-        "DESC": "( جمع کل )"
+        "NAME": "تعداد حل",
+        "DESC": "( مجموع )"
       },
       "BOT_RESOLUTION_COUNT": {
-        "NAME": "تعداد مسائل حل شده",
-        "DESC": "( جمع کل )"
+        "NAME": "تعداد حل",
+        "DESC": "( مجموع )"
       },
       "BOT_HANDOFF_COUNT": {
-        "NAME": "تعداد پاسخ های رباتی",
-        "DESC": "( جمع کل )"
+        "NAME": "تعداد واگذاری",
+        "DESC": "( مجموع )"
       },
       "REPLY_TIME": {
         "NAME": "زمان انتظار مشتری",
-        "TOOLTIP_LABEL": "Waiting time",
-        "TOOLTIP_DESCRIPTION": "Based on {count} reply | Based on {count} replies",
-        "TOOLTIP_TEXT": "زمان انتظار {metricValue} (بر اساس {conversationCount} پاسخ)",
+        "TOOLTIP_LABEL": "زمان انتظار",
+        "TOOLTIP_DESCRIPTION": "بر اساس {count} پاسخ | بر اساس {count} پاسخ",
+        "TOOLTIP_TEXT": "زمان انتظار {metricValue} است (بر اساس {conversationCount} پاسخ)",
         "DESC": ""
       }
     },
     "DATE_RANGE_OPTIONS": {
-      "LAST_7_DAYS": "در ۷ روز گذشته",
-      "LAST_14_DAYS": "Last 14 days",
-      "LAST_30_DAYS": "در ۳۰ روز گذشته",
-      "THIS_MONTH": "This month",
-      "LAST_MONTH": "Last month",
+      "LAST_7_DAYS": "۷ روز گذشته",
+      "LAST_14_DAYS": "۱۴ روز گذشته",
+      "LAST_30_DAYS": "۳۰ روز گذشته",
+      "THIS_MONTH": "این ماه",
+      "LAST_MONTH": "ماه گذشته",
       "LAST_3_MONTHS": "۳ ماه گذشته",
       "LAST_6_MONTHS": "۶ ماه گذشته",
-      "LAST_YEAR": "پارسال",
-      "CUSTOM_DATE_RANGE": "محدوده تاریخ سفارشی"
+      "LAST_YEAR": "سال گذشته",
+      "CUSTOM_DATE_RANGE": "بازه تاریخی سفارشی"
     },
     "CUSTOM_DATE_RANGE": {
-      "CONFIRM": "درخواست دادن",
-      "PLACEHOLDER": "محدوده تاریخ را انتخاب کنید"
+      "CONFIRM": "اعمال",
+      "PLACEHOLDER": "انتخاب بازه تاریخی"
     },
-    "GROUP_BY_FILTER_DROPDOWN_LABEL": "دسته بندی بر اساس",
+    "GROUP_BY_FILTER_DROPDOWN_LABEL": "گروه‌بندی بر اساس",
     "DURATION_FILTER_LABEL": "مدت زمان",
     "GROUPING_OPTIONS": {
       "DAY": "روز",
@@ -342,7 +355,7 @@
         "groupBy": "روز"
       },
       {
-        "id": 0,
+        "id": 2,
         "groupBy": "هفته"
       }
     ],
@@ -352,430 +365,430 @@
         "groupBy": "روز"
       },
       {
-        "id": 0,
+        "id": 2,
         "groupBy": "هفته"
       },
       {
-        "id": 0,
+        "id": 3,
         "groupBy": "ماه"
       }
     ],
     "GROUP_BY_YEAR_OPTIONS": [
       {
-        "id": 1,
-        "groupBy": "روز"
-      },
-      {
-        "id": 0,
+        "id": 2,
         "groupBy": "هفته"
       },
       {
-        "id": 0,
+        "id": 3,
         "groupBy": "ماه"
+      },
+      {
+        "id": 4,
+        "groupBy": "سال"
       }
     ],
-    "BUSINESS_HOURS": "ساعت کاری",
+    "BUSINESS_HOURS": "ساعات کاری",
     "FILTER_ACTIONS": {
       "CLEAR_FILTER": "پاک کردن فیلتر",
-      "EMPTY_LIST": "نتیجه‌ای یافت نشد"
+      "EMPTY_LIST": "هیچ نتیجه‌ای پیدا نشد"
     },
     "DRILLDOWN": {
-      "TITLE": "{metric} details",
-      "RESULT_COUNT_CONVERSATION": "{count} conversation | {count} conversations",
-      "RESULT_COUNT_MESSAGE": "{count} message | {count} messages",
-      "EMPTY": "No records found for this bar.",
-      "ERROR": "Could not load records. Please try again.",
-      "ADMIN_ONLY": "Only administrators can drill down into report records.",
-      "LOAD_MORE": "Load more",
-      "PREVIOUS_BUCKET": "Previous bar",
-      "NEXT_BUCKET": "Next bar",
+      "TITLE": "جزئیات {metric}",
+      "RESULT_COUNT_CONVERSATION": "{count} گفتگو | {count} گفتگو",
+      "RESULT_COUNT_MESSAGE": "{count} پیام | {count} پیام",
+      "EMPTY": "برای این ستون هیچ رکوردی پیدا نشد.",
+      "ERROR": "رکوردها بارگذاری نشدند. لطفاً دوباره تلاش کنید.",
+      "ADMIN_ONLY": "فقط مدیران می‌توانند برای جزئیات رکوردهای گزارش وارد جزئیات شوند.",
+      "LOAD_MORE": "بارگذاری بیشتر",
+      "PREVIOUS_BUCKET": "ستون قبلی",
+      "NEXT_BUCKET": "ستون بعدی",
       "VIEW_ALL": "مشاهده همه",
-      "UNKNOWN_CONTACT": "Unknown contact",
-      "UNKNOWN_INBOX": "Unknown inbox",
-      "UNASSIGNED_AGENT": "تخصیص داده نشده",
-      "NO_MESSAGE_CONTENT": "No message content",
-      "MESSAGE_CREATED_AT": "Message created at {time}",
-      "EVENT_OCCURRED_AT": "Event occurred at {time}",
-      "INCOMING_MESSAGE": "Incoming message",
-      "OUTGOING_MESSAGE": "Outgoing message"
+      "UNKNOWN_CONTACT": "مخاطب ناشناس",
+      "UNKNOWN_INBOX": "صندوق ورودی ناشناس",
+      "UNASSIGNED_AGENT": "واگذارنشده",
+      "NO_MESSAGE_CONTENT": "محتوای پیامی وجود ندارد",
+      "MESSAGE_CREATED_AT": "پیام در {time} ایجاد شد",
+      "EVENT_OCCURRED_AT": "رویداد در {time} رخ داد",
+      "INCOMING_MESSAGE": "پیام ورودی",
+      "OUTGOING_MESSAGE": "پیام خروجی"
     },
     "PAGINATION": {
-      "RESULTS": "Showing {start} to {end} of {total} results",
-      "PER_PAGE_TEMPLATE": "{size} / page"
+      "RESULTS": "نمایش {start} تا {end} از {total} نتیجه",
+      "PER_PAGE_TEMPLATE": "{size} / صفحه"
     }
   },
   "AGENT_REPORTS": {
-    "HEADER": "نمای کلی اپراتور ها",
-    "DESCRIPTION": "Easily track agent performance with key metrics such as conversations, response times, resolution times, and resolved cases. Click an agent's name to learn more.",
-    "LOADING_CHART": "در حال دریافت اطلاعات...",
-    "NO_ENOUGH_DATA": "متاسفانه اطلاعات کافی دریافت نشد، لطفا بعدا دوباره امتحان کنید",
-    "DOWNLOAD_AGENT_REPORTS": "دانلود گزارش ایجنت",
-    "FILTER_DROPDOWN_LABEL": "انتخاب ایجنت",
+    "HEADER": "نمای کلی کارشناسان",
+    "DESCRIPTION": "با معیارهای کلیدی مانند گفتگوها، زمان‌های پاسخ، زمان‌های حل و موارد حل‌شده، عملکرد کارشناسان را به‌راحتی پیگیری کنید. برای اطلاعات بیشتر روی نام کارشناس کلیک کنید.",
+    "LOADING_CHART": "در حال بارگذاری داده‌های نمودار...",
+    "NO_ENOUGH_DATA": "داده‌های کافی برای تولید گزارش دریافت نشده است، لطفاً بعداً دوباره تلاش کنید.",
+    "DOWNLOAD_AGENT_REPORTS": "دانلود گزارش‌های کارشناسان",
+    "FILTER_DROPDOWN_LABEL": "انتخاب کارشناس",
     "FILTERS": {
       "INPUT_PLACEHOLDER": {
-        "AGENTS": "جستجوی اپراتور"
+        "AGENTS": "جستجوی کارشناسان"
       }
     },
     "METRICS": {
       "CONVERSATIONS": {
         "NAME": "گفتگوها",
-        "DESC": "( جمع کل )"
+        "DESC": "( مجموع )"
       },
       "INCOMING_MESSAGES": {
         "NAME": "پیام‌های ورودی",
-        "DESC": "( جمع کل )"
+        "DESC": "( مجموع )"
       },
       "OUTGOING_MESSAGES": {
         "NAME": "پیام‌های خروجی",
-        "DESC": "( جمع کل )"
+        "DESC": "( مجموع )"
       },
       "FIRST_RESPONSE_TIME": {
-        "NAME": "اولین زمان پاسخگویی",
-        "DESC": "« میانگین »",
-        "INFO_TEXT": "تعداد کل مکالمات مورد استفاده برای محاسبه:",
-        "TOOLTIP_TEXT": "زمان پاسخ اول {metricValue} (بر اساس {conversationCount} گفتگو)"
+        "NAME": "زمان اولین پاسخ",
+        "DESC": "( میانگین )",
+        "INFO_TEXT": "تعداد گفتگوهای استفاده‌شده برای محاسبه:",
+        "TOOLTIP_TEXT": "زمان اولین پاسخ {metricValue} است (بر اساس {conversationCount} گفتگو)"
       },
       "RESOLUTION_TIME": {
-        "NAME": "زمان تا حل شدن مساله",
-        "DESC": "« میانگین »",
-        "INFO_TEXT": "تعداد کل مکالمات مورد استفاده برای محاسبه:",
-        "TOOLTIP_TEXT": "زمان اتمام گفتگو {metricValue} (بر اساس {conversationCount} گفتگو)"
+        "NAME": "زمان حل",
+        "DESC": "( میانگین )",
+        "INFO_TEXT": "تعداد گفتگوهای استفاده‌شده برای محاسبه:",
+        "TOOLTIP_TEXT": "زمان حل {metricValue} است (بر اساس {conversationCount} گفتگو)"
       },
       "RESOLUTION_COUNT": {
-        "NAME": "تعداد مسائل حل شده",
-        "DESC": "( جمع کل )"
+        "NAME": "تعداد حل",
+        "DESC": "( مجموع )"
       }
     },
     "DATE_RANGE": [
       {
         "id": 0,
-        "name": "در ۷ روز گذشته"
+        "name": "۷ روز گذشته"
       },
       {
         "id": 1,
-        "name": "در ۳۰ روز گذشته"
+        "name": "۳۰ روز گذشته"
       },
       {
-        "id": 0,
+        "id": 2,
         "name": "۳ ماه گذشته"
       },
       {
-        "id": 0,
+        "id": 3,
         "name": "۶ ماه گذشته"
       },
       {
-        "id": 0,
-        "name": "پارسال"
+        "id": 4,
+        "name": "سال گذشته"
       },
       {
-        "id": 0,
-        "name": "محدوده تاریخ سفارشی"
+        "id": 5,
+        "name": "بازه تاریخی سفارشی"
       }
     ],
     "CUSTOM_DATE_RANGE": {
-      "CONFIRM": "درخواست دادن",
-      "PLACEHOLDER": "محدوده تاریخ را انتخاب کنید"
+      "CONFIRM": "اعمال",
+      "PLACEHOLDER": "انتخاب بازه تاریخی"
     }
   },
   "LABEL_REPORTS": {
-    "HEADER": "نمای کلی برچسب ها",
-    "DESCRIPTION": "Track label performance with key metrics including conversations, response times, resolution times, and resolved cases. Click a label name for detailed insights.",
-    "LOADING_CHART": "در حال دریافت اطلاعات...",
-    "NO_ENOUGH_DATA": "متاسفانه اطلاعات کافی دریافت نشد، لطفا بعدا دوباره امتحان کنید",
-    "DOWNLOAD_LABEL_REPORTS": "دانلود گزارش برچسب ها",
-    "FILTER_DROPDOWN_LABEL": "برچسب را انتخاب کنید",
+    "HEADER": "نمای کلی برچسب‌ها",
+    "DESCRIPTION": "با معیارهای کلیدی شامل گفتگوها، زمان‌های پاسخ، زمان‌های حل و موارد حل‌شده، عملکرد برچسب‌ها را پیگیری کنید. برای جزئیات بیشتر روی نام برچسب کلیک کنید.",
+    "LOADING_CHART": "در حال بارگذاری داده‌های نمودار...",
+    "NO_ENOUGH_DATA": "داده‌های کافی برای تولید گزارش دریافت نشده است، لطفاً بعداً دوباره تلاش کنید.",
+    "DOWNLOAD_LABEL_REPORTS": "دانلود گزارش‌های برچسب",
+    "FILTER_DROPDOWN_LABEL": "انتخاب برچسب",
     "FILTERS": {
       "INPUT_PLACEHOLDER": {
-        "LABELS": "جستجو برچسب‌ها"
+        "LABELS": "جستجوی برچسب‌ها"
       }
     },
     "METRICS": {
       "CONVERSATIONS": {
         "NAME": "گفتگوها",
-        "DESC": "( جمع کل )"
+        "DESC": "( مجموع )"
       },
       "INCOMING_MESSAGES": {
         "NAME": "پیام‌های ورودی",
-        "DESC": "( جمع کل )"
+        "DESC": "( مجموع )"
       },
       "OUTGOING_MESSAGES": {
         "NAME": "پیام‌های خروجی",
-        "DESC": "( جمع کل )"
+        "DESC": "( مجموع )"
       },
       "FIRST_RESPONSE_TIME": {
-        "NAME": "اولین زمان پاسخگویی",
+        "NAME": "زمان اولین پاسخ",
         "DESC": "( میانگین )",
-        "INFO_TEXT": "تعداد کل مکالمات مورد استفاده برای محاسبه:",
-        "TOOLTIP_TEXT": "زمان پاسخ اول {metricValue} (بر اساس {conversationCount} گفتگو)"
+        "INFO_TEXT": "تعداد گفتگوهای استفاده‌شده برای محاسبه:",
+        "TOOLTIP_TEXT": "زمان اولین پاسخ {metricValue} است (بر اساس {conversationCount} گفتگو)"
       },
       "RESOLUTION_TIME": {
-        "NAME": "زمان تا حل شدن مساله",
+        "NAME": "زمان حل",
         "DESC": "( میانگین )",
-        "INFO_TEXT": "تعداد کل مکالمات مورد استفاده برای محاسبه:",
-        "TOOLTIP_TEXT": "زمان اتمام گفتگو {metricValue} (بر اساس {conversationCount} گفتگو)"
+        "INFO_TEXT": "تعداد گفتگوهای استفاده‌شده برای محاسبه:",
+        "TOOLTIP_TEXT": "زمان حل {metricValue} است (بر اساس {conversationCount} گفتگو)"
       },
       "RESOLUTION_COUNT": {
-        "NAME": "تعداد مسائل حل شده",
-        "DESC": "( جمع کل )"
+        "NAME": "تعداد حل",
+        "DESC": "( مجموع )"
       }
     },
     "DATE_RANGE": [
       {
         "id": 0,
-        "name": "در ۷ روز گذشته"
+        "name": "۷ روز گذشته"
       },
       {
         "id": 1,
-        "name": "در ۳۰ روز گذشته"
+        "name": "۳۰ روز گذشته"
       },
       {
-        "id": 0,
+        "id": 2,
         "name": "۳ ماه گذشته"
       },
       {
-        "id": 0,
+        "id": 3,
         "name": "۶ ماه گذشته"
       },
       {
-        "id": 0,
-        "name": "پارسال"
+        "id": 4,
+        "name": "سال گذشته"
       },
       {
-        "id": 0,
-        "name": "محدوده تاریخ سفارشی"
+        "id": 5,
+        "name": "بازه تاریخی سفارشی"
       }
     ],
     "CUSTOM_DATE_RANGE": {
-      "CONFIRM": "درخواست دادن",
-      "PLACEHOLDER": "محدوده تاریخ را انتخاب کنید"
+      "CONFIRM": "اعمال",
+      "PLACEHOLDER": "انتخاب بازه تاریخی"
     }
   },
   "INBOX_REPORTS": {
     "HEADER": "نمای کلی صندوق ورودی",
-    "DESCRIPTION": "Quickly view your inbox performance with key metrics like conversations, response times, resolution times, and resolved cases—all in one place. Click an inbox name for more details.",
-    "LOADING_CHART": "در حال دریافت اطلاعات...",
-    "NO_ENOUGH_DATA": "متاسفانه اطلاعات کافی دریافت نشد، لطفا بعدا دوباره امتحان کنید",
-    "DOWNLOAD_INBOX_REPORTS": "دانلود گزارش های صندوق ورودی",
+    "DESCRIPTION": "عملکرد صندوق ورودی خود را سریع با معیارهای کلیدی مانند گفتگوها، زمان‌های پاسخ، زمان‌های حل و موارد حل‌شده ببینید؛ همه در یک جا. برای جزئیات بیشتر روی نام صندوق ورودی کلیک کنید.",
+    "LOADING_CHART": "در حال بارگذاری داده‌های نمودار...",
+    "NO_ENOUGH_DATA": "داده‌های کافی برای تولید گزارش دریافت نشده است، لطفاً بعداً دوباره تلاش کنید.",
+    "DOWNLOAD_INBOX_REPORTS": "دانلود گزارش‌های صندوق ورودی",
     "FILTER_DROPDOWN_LABEL": "انتخاب صندوق ورودی",
-    "ALL_INBOXES": "All Inboxes",
-    "SEARCH_INBOX": "Search Inbox",
+    "ALL_INBOXES": "همه صندوق‌های ورودی",
+    "SEARCH_INBOX": "جستجوی صندوق ورودی",
     "FILTERS": {
       "INPUT_PLACEHOLDER": {
-        "INBOXES": "Search inboxes"
+        "INBOXES": "جستجوی صندوق‌های ورودی"
       }
     },
     "METRICS": {
       "CONVERSATIONS": {
         "NAME": "گفتگوها",
-        "DESC": "( جمع کل )"
+        "DESC": "( مجموع )"
       },
       "INCOMING_MESSAGES": {
         "NAME": "پیام‌های ورودی",
-        "DESC": "( جمع کل )"
+        "DESC": "( مجموع )"
       },
       "OUTGOING_MESSAGES": {
         "NAME": "پیام‌های خروجی",
-        "DESC": "( جمع کل )"
+        "DESC": "( مجموع )"
       },
       "FIRST_RESPONSE_TIME": {
-        "NAME": "اولین زمان پاسخگویی",
-        "DESC": "« میانگین »",
-        "INFO_TEXT": "تعداد کل مکالمات مورد استفاده برای محاسبه:",
-        "TOOLTIP_TEXT": "زمان پاسخ اول {metricValue} (بر اساس {conversationCount} گفتگو)"
+        "NAME": "زمان اولین پاسخ",
+        "DESC": "( میانگین )",
+        "INFO_TEXT": "تعداد گفتگوهای استفاده‌شده برای محاسبه:",
+        "TOOLTIP_TEXT": "زمان اولین پاسخ {metricValue} است (بر اساس {conversationCount} گفتگو)"
       },
       "RESOLUTION_TIME": {
-        "NAME": "زمان تا حل شدن مساله",
-        "DESC": "« میانگین »",
-        "INFO_TEXT": "تعداد کل مکالمات مورد استفاده برای محاسبه:",
-        "TOOLTIP_TEXT": "زمان اتمام گفتگو {metricValue} (بر اساس {conversationCount} گفتگو)"
+        "NAME": "زمان حل",
+        "DESC": "( میانگین )",
+        "INFO_TEXT": "تعداد گفتگوهای استفاده‌شده برای محاسبه:",
+        "TOOLTIP_TEXT": "زمان حل {metricValue} است (بر اساس {conversationCount} گفتگو)"
       },
       "RESOLUTION_COUNT": {
-        "NAME": "تعداد مسائل حل شده",
-        "DESC": "( جمع کل )"
+        "NAME": "تعداد حل",
+        "DESC": "( مجموع )"
       }
     },
     "DATE_RANGE": [
       {
         "id": 0,
-        "name": "در ۷ روز گذشته"
+        "name": "۷ روز گذشته"
       },
       {
-        "id": "۱",
-        "name": "در ۳۰ روز گذشته"
+        "id": 1,
+        "name": "۳۰ روز گذشته"
       },
       {
-        "id": 0,
+        "id": 2,
         "name": "۳ ماه گذشته"
       },
       {
-        "id": 0,
+        "id": 3,
         "name": "۶ ماه گذشته"
       },
       {
-        "id": 0,
-        "name": "پارسال"
+        "id": 4,
+        "name": "سال گذشته"
       },
       {
-        "id": 0,
-        "name": "محدوده تاریخ سفارشی"
+        "id": 5,
+        "name": "بازه تاریخی سفارشی"
       }
     ],
     "CUSTOM_DATE_RANGE": {
-      "CONFIRM": "درخواست دادن",
-      "PLACEHOLDER": "محدوده تاریخ را انتخاب کنید"
+      "CONFIRM": "اعمال",
+      "PLACEHOLDER": "انتخاب بازه تاریخی"
     }
   },
   "TEAM_REPORTS": {
     "HEADER": "نمای کلی تیم",
-    "DESCRIPTION": "Get a snapshot of your team's performance with essential metrics, including conversations, response times, resolution times, and resolved cases. Click a team name for more details.",
-    "LOADING_CHART": "در حال دریافت اطلاعات...",
-    "NO_ENOUGH_DATA": "متاسفانه اطلاعات کافی دریافت نشد، لطفا بعدا دوباره امتحان کنید",
-    "DOWNLOAD_TEAM_REPORTS": "دانلود گزارشات تیم",
-    "FILTER_DROPDOWN_LABEL": "تیم را انتخاب کنید",
+    "DESCRIPTION": "خلاصه‌ای از عملکرد تیم خود را با معیارهای ضروری شامل گفتگوها، زمان‌های پاسخ، زمان‌های حل و موارد حل‌شده ببینید. برای جزئیات بیشتر روی نام تیم کلیک کنید.",
+    "LOADING_CHART": "در حال بارگذاری داده‌های نمودار...",
+    "NO_ENOUGH_DATA": "داده‌های کافی برای تولید گزارش دریافت نشده است، لطفاً بعداً دوباره تلاش کنید.",
+    "DOWNLOAD_TEAM_REPORTS": "دانلود گزارش‌های تیم",
+    "FILTER_DROPDOWN_LABEL": "انتخاب تیم",
     "FILTERS": {
       "ADD_FILTER": "افزودن فیلتر",
-      "CLEAR_ALL": "حذف همه",
-      "NO_FILTER": "هیچ فیلتری موجود نیست",
+      "CLEAR_ALL": "پاک کردن همه",
+      "NO_FILTER": "فیلتری موجود نیست",
       "INPUT_PLACEHOLDER": {
-        "TEAMS": "جستجوی تیم"
+        "TEAMS": "جستجوی تیم‌ها"
       }
     },
     "METRICS": {
       "CONVERSATIONS": {
         "NAME": "گفتگوها",
-        "DESC": "( جمع کل )"
+        "DESC": "( مجموع )"
       },
       "INCOMING_MESSAGES": {
         "NAME": "پیام‌های ورودی",
-        "DESC": "( جمع کل )"
+        "DESC": "( مجموع )"
       },
       "OUTGOING_MESSAGES": {
         "NAME": "پیام‌های خروجی",
-        "DESC": "( جمع کل )"
+        "DESC": "( مجموع )"
       },
       "FIRST_RESPONSE_TIME": {
-        "NAME": "اولین زمان پاسخگویی",
-        "DESC": "« میانگین »",
-        "INFO_TEXT": "تعداد کل مکالمات مورد استفاده برای محاسبه:",
-        "TOOLTIP_TEXT": "زمان پاسخ اول {metricValue} (بر اساس {conversationCount} گفتگو)"
+        "NAME": "زمان اولین پاسخ",
+        "DESC": "( میانگین )",
+        "INFO_TEXT": "تعداد گفتگوهای استفاده‌شده برای محاسبه:",
+        "TOOLTIP_TEXT": "زمان اولین پاسخ {metricValue} است (بر اساس {conversationCount} گفتگو)"
       },
       "RESOLUTION_TIME": {
-        "NAME": "زمان تا حل شدن مساله",
-        "DESC": "« میانگین »",
-        "INFO_TEXT": "تعداد کل مکالمات مورد استفاده برای محاسبه:",
-        "TOOLTIP_TEXT": "زمان اتمام گفتگو {metricValue} (بر اساس {conversationCount} گفتگو)"
+        "NAME": "زمان حل",
+        "DESC": "( میانگین )",
+        "INFO_TEXT": "تعداد گفتگوهای استفاده‌شده برای محاسبه:",
+        "TOOLTIP_TEXT": "زمان حل {metricValue} است (بر اساس {conversationCount} گفتگو)"
       },
       "RESOLUTION_COUNT": {
-        "NAME": "تعداد مسائل حل شده",
-        "DESC": "( جمع کل )"
+        "NAME": "تعداد حل",
+        "DESC": "( مجموع )"
       }
     },
     "DATE_RANGE": [
       {
         "id": 0,
-        "name": "در ۷ روز گذشته"
+        "name": "۷ روز گذشته"
       },
       {
-        "id": "۱",
-        "name": "در ۳۰ روز گذشته"
+        "id": 1,
+        "name": "۳۰ روز گذشته"
       },
       {
-        "id": 0,
+        "id": 2,
         "name": "۳ ماه گذشته"
       },
       {
-        "id": 0,
+        "id": 3,
         "name": "۶ ماه گذشته"
       },
       {
-        "id": 0,
-        "name": "پارسال"
+        "id": 4,
+        "name": "سال گذشته"
       },
       {
-        "id": 0,
-        "name": "محدوده تاریخ سفارشی"
+        "id": 5,
+        "name": "بازه تاریخی سفارشی"
       }
     ],
     "CUSTOM_DATE_RANGE": {
-      "CONFIRM": "درخواست دادن",
-      "PLACEHOLDER": "محدوده تاریخ را انتخاب کنید"
+      "CONFIRM": "اعمال",
+      "PLACEHOLDER": "انتخاب بازه تاریخی"
     }
   },
   "CSAT_REPORTS": {
-    "HEADER": "گزارشات رضایت مشتری",
-    "NO_RECORDS": "No responses yet",
-    "NO_RECORDS_DESCRIPTION": "CSAT survey responses will appear here once customers start providing feedback.",
-    "DOWNLOAD": "دانلود گزارش CSAT",
-    "DOWNLOAD_FAILED": "خطا در دانلود گزارش های CSAT",
+    "HEADER": "گزارش‌های CSAT",
+    "NO_RECORDS": "هنوز پاسخی وجود ندارد",
+    "NO_RECORDS_DESCRIPTION": "پاسخ‌های نظرسنجی CSAT اینجا ظاهر می‌شوند وقتی مشتریان شروع به ارائه بازخورد کنند.",
+    "DOWNLOAD": "دانلود گزارش‌های CSAT",
+    "DOWNLOAD_FAILED": "دانلود گزارش‌های CSAT ناموفق بود",
     "FILTERS": {
       "ADD_FILTER": "افزودن فیلتر",
-      "CLEAR_ALL": "حذف همه",
-      "NO_FILTER": "هیچ فیلتری موجود نیست",
+      "CLEAR_ALL": "پاک کردن همه",
+      "NO_FILTER": "فیلتری موجود نیست",
       "INPUT_PLACEHOLDER": {
-        "AGENTS": "جستجوی اپراتور",
-        "INBOXES": "Search inboxes",
-        "TEAMS": "جستجوی تیم",
-        "RATINGS": "Search ratings"
+        "AGENTS": "جستجوی کارشناسان",
+        "INBOXES": "جستجوی صندوق‌های ورودی",
+        "TEAMS": "جستجوی تیم‌ها",
+        "RATINGS": "جستجوی امتیازها"
       },
       "AGENTS": {
-        "LABEL": "ایجنت"
+        "LABEL": "کارشناس"
       },
       "INBOXES": {
         "LABEL": "صندوق ورودی"
       },
       "TEAMS": {
-        "LABEL": "تیم‌"
+        "LABEL": "تیم"
       },
       "RATINGS": {
-        "LABEL": "رتبه"
+        "LABEL": "امتیاز"
       }
     },
     "TABLE": {
       "HEADER": {
         "CONTACT_NAME": "مخاطب",
-        "AGENT_NAME": "ایجنت",
-        "RATING": "رتبه",
-        "FEEDBACK_TEXT": "نظر ثبت شده",
+        "AGENT_NAME": "کارشناس",
+        "RATING": "امتیاز",
+        "FEEDBACK_TEXT": "نظر بازخورد",
         "CONVERSATION": "گفتگو",
-        "CUSTOMER": "Customer",
-        "RESPONSE": "Response",
-        "HANDLED_BY": "Handled by"
+        "CUSTOMER": "مشتری",
+        "RESPONSE": "پاسخ",
+        "HANDLED_BY": "مدیریت‌شده توسط"
       },
-      "UNKNOWN_CUSTOMER": "Unknown customer"
+      "UNKNOWN_CUSTOMER": "مشتری ناشناس"
     },
-    "NO_AGENT": "No assigned agent",
-    "NO_FEEDBACK": "No feedback provided",
+    "NO_AGENT": "کارشناس واگذارنشده",
+    "NO_FEEDBACK": "بازخوردی ارائه نشده است",
     "METRIC": {
       "TOTAL_RESPONSES": {
-        "LABEL": "مجموع پاسخ ها",
-        "TOOLTIP": "تعداد کل پاسخهای جمع آوری شده"
+        "LABEL": "کل پاسخ‌ها",
+        "TOOLTIP": "مجموع پاسخ‌های جمع‌آوری‌شده"
       },
       "SATISFACTION_SCORE": {
-        "LABEL": "نمره رضایت",
-        "TOOLTIP": "تعداد کل پاسخ های مثبت / تعداد کل پاسخ ها از 100"
+        "LABEL": "امتیاز رضایت",
+        "TOOLTIP": "مجموع پاسخ‌های مثبت / مجموع پاسخ‌ها × ۱۰۰"
       },
       "RESPONSE_RATE": {
         "LABEL": "نرخ پاسخ",
-        "TOOLTIP": "تعداد کل پاسخ ها / تعداد کل پیام های نظرسنجی رضایت مشتری ارسال شده از 100"
+        "TOOLTIP": "مجموع پاسخ‌ها / مجموع پیام‌های نظرسنجی CSAT ارسال‌شده × ۱۰۰"
       },
-      "RATING_DISTRIBUTION": "Rating distribution"
+      "RATING_DISTRIBUTION": "توزیع امتیاز"
     },
     "REVIEW_NOTES": {
-      "TITLE": "Review notes",
-      "PLACEHOLDER": "Add review notes about this rating...",
+      "TITLE": "یادداشت‌های بررسی",
+      "PLACEHOLDER": "یادداشت‌های بازبینی را درباره این امتیاز اضافه کنید...",
       "SAVE": "ذخیره",
-      "CANCEL": "انصراف",
+      "CANCEL": "لغو",
       "SAVING": "در حال ذخیره...",
-      "SAVED": "Notes saved successfully",
-      "SAVE_ERROR": "Failed to save notes",
-      "UPDATED_BY": "Updated by {name} {time}",
-      "UPDATED_BY_LABEL": "Updated by",
+      "SAVED": "یادداشت‌ها با موفقیت ذخیره شدند",
+      "SAVE_ERROR": "ذخیره یادداشت‌ها ناموفق بود",
+      "UPDATED_BY": "به‌روزرسانی توسط {name} {time}",
+      "UPDATED_BY_LABEL": "به‌روزرسانی توسط",
       "PAYWALL": {
-        "TITLE": "Upgrade to add review notes",
-        "AVAILABLE_ON": "The review notes feature is only available in the Business and Enterprise plans.",
-        "UPGRADE_PROMPT": "Add internal context to every CSAT response with review notes. Capture what really happened, spot patterns faster, and make better decisions from your feedback.",
-        "UPGRADE_NOW": "حالا ارتقا دهید",
-        "CANCEL_ANYTIME": "You can change or cancel your plan anytime"
+        "TITLE": "برای افزودن یادداشت‌های بازبینی، ارتقا دهید",
+        "AVAILABLE_ON": "ویژگی یادداشت‌های بازبینی فقط در طرح‌های Business و Enterprise در دسترس است.",
+        "UPGRADE_PROMPT": "با یادداشت‌های بازبینی، زمینه داخلی را به هر پاسخ CSAT اضافه کنید. آنچه واقعاً رخ داده را ثبت کنید، الگوها را سریع‌تر تشخیص دهید و از بازخوردهای خود تصمیم‌های بهتری بگیرید.",
+        "UPGRADE_NOW": "ارتقای همین حالا",
+        "CANCEL_ANYTIME": "می‌توانید طرح خود را هر زمان تغییر یا لغو کنید"
       }
     }
   },
@@ -784,146 +797,146 @@
     "METRIC": {
       "TOTAL_CONVERSATIONS": {
         "LABEL": "تعداد گفتگوها",
-        "TOOLTIP": "تعداد کل گفتگوهای رسیدگی شده توسط ربات"
+        "TOOLTIP": "تعداد گفتگوهایی که ربات مدیریت کرده است"
       },
       "TOTAL_RESPONSES": {
-        "LABEL": "مجموع پاسخ ها",
-        "TOOLTIP": "تعداد کل پاسخ های ارسال شده توسط ربات"
+        "LABEL": "کل پاسخ‌ها",
+        "TOOLTIP": "تعداد کل پاسخ‌هایی که ربات ارسال کرده است"
       },
       "RESOLUTION_RATE": {
-        "LABEL": "نرخ حل شدن مساله",
-        "TOOLTIP": "تعداد کل گفتگوهای حل شده توسط ربات / تعداد کل گفتگو های رسیدگی شده توسط ربات * ۱۰۰"
+        "LABEL": "نرخ حل",
+        "TOOLTIP": "تعداد گفتگوهای حل‌شده توسط ربات / تعداد گفتگوهای مدیریت‌شده توسط ربات × ۱۰۰"
       },
       "HANDOFF_RATE": {
-        "LABEL": "نرخ پاسخ ربات",
-        "TOOLTIP": "تعداد کل گفتگوهایی که به اپراتور ها اختصاص داده شده / تعداد کل گفتگوهایی که توسط ربات رسیدگی شده * ۱۰۰"
+        "LABEL": "نرخ واگذاری",
+        "TOOLTIP": "تعداد گفتگوهای واگذارشده به کارشناسان / تعداد گفتگوهای مدیریت‌شده توسط ربات × ۱۰۰"
       }
     }
   },
   "OVERVIEW_REPORTS": {
-    "HEADER": "بررسی اجمالی",
+    "HEADER": "نمای کلی",
     "LIVE": "زنده",
-    "HEATMAP_ARIA_LABEL": "{metric} by day and hour",
+    "HEATMAP_ARIA_LABEL": "{metric} بر حسب روز و ساعت",
     "ACCOUNT_CONVERSATIONS": {
-      "HEADER": "گفتگوها را باز کنید",
-      "LOADING_MESSAGE": "در حال بارگیری معیارهای مکالمه...",
+      "HEADER": "گفتگوهای باز",
+      "LOADING_MESSAGE": "در حال بارگذاری معیارهای گفتگو...",
       "OPEN": "باز",
-      "UNATTENDED": "بی سرپرست",
-      "UNASSIGNED": "تخصیص داده نشده",
+      "UNATTENDED": "بی‌سرپرست",
+      "UNASSIGNED": "واگذارنشده",
       "PENDING": "در انتظار"
     },
     "CONVERSATION_HEATMAP": {
       "HEADER": "ترافیک گفتگو",
-      "NO_CONVERSATIONS": "بدون هیچ گفتگویی",
+      "NO_CONVERSATIONS": "گفتگویی وجود ندارد",
       "CONVERSATION": "{count} گفتگو",
       "CONVERSATIONS": "{count} گفتگو",
-      "DOWNLOAD_REPORT": "Download report"
+      "DOWNLOAD_REPORT": "دانلود گزارش"
     },
     "RESOLUTION_HEATMAP": {
-      "HEADER": "Resolutions",
-      "NO_CONVERSATIONS": "بدون هیچ گفتگویی",
+      "HEADER": "حل‌ها",
+      "NO_CONVERSATIONS": "گفتگویی وجود ندارد",
       "CONVERSATION": "{count} گفتگو",
       "CONVERSATIONS": "{count} گفتگو",
-      "DOWNLOAD_REPORT": "Download report"
+      "DOWNLOAD_REPORT": "دانلود گزارش"
     },
     "AGENT_CONVERSATIONS": {
-      "HEADER": "گفتگوهای اپراتور ها",
-      "LOADING_MESSAGE": "در حال بارگیری معیارهای اپراتور...",
-      "NO_AGENTS": "هیچ مکالمه ای توسط اپراتور ها وجود ندارد",
+      "HEADER": "گفتگوهای کارشناسان",
+      "LOADING_MESSAGE": "در حال بارگذاری معیارهای کارشناسان...",
+      "NO_AGENTS": "گفتگوی کارشناسی وجود ندارد",
       "TABLE_HEADER": {
-        "AGENT": "ایجنت",
+        "AGENT": "کارشناس",
         "OPEN": "باز",
-        "UNATTENDED": "بی سرپرست",
+        "UNATTENDED": "بی‌سرپرست",
         "STATUS": "وضعیت"
       }
     },
     "TEAM_CONVERSATIONS": {
-      "ALL_TEAMS": "All Teams",
-      "HEADER": "Conversations by teams",
-      "LOADING_MESSAGE": "Loading team metrics...",
-      "NO_TEAMS": "There is no data available",
+      "ALL_TEAMS": "همه تیم‌ها",
+      "HEADER": "گفتگوهای تیم‌ها",
+      "LOADING_MESSAGE": "در حال بارگذاری معیارهای تیم...",
+      "NO_TEAMS": "داده‌ای موجود نیست",
       "TABLE_HEADER": {
-        "TEAM": "تیم‌",
+        "TEAM": "تیم",
         "OPEN": "باز",
-        "UNATTENDED": "بی سرپرست",
+        "UNATTENDED": "بی‌سرپرست",
         "STATUS": "وضعیت"
       }
     },
     "AGENT_STATUS": {
-      "HEADER": "وضعیت اپراتور",
+      "HEADER": "وضعیت کارشناس",
       "ONLINE": "آنلاین",
       "BUSY": "مشغول",
       "OFFLINE": "آفلاین"
     }
   },
   "DAYS_OF_WEEK": {
-    "SUNDAY": "یک‌شنبه",
+    "SUNDAY": "یکشنبه",
     "MONDAY": "دوشنبه",
     "TUESDAY": "سه‌شنبه",
     "WEDNESDAY": "چهارشنبه",
-    "THURSDAY": "پنج‌شنبه",
+    "THURSDAY": "پنجشنبه",
     "FRIDAY": "جمعه",
     "SATURDAY": "شنبه"
   },
   "SLA_REPORTS": {
     "HEADER": "گزارش‌های SLA",
-    "NO_RECORDS": "گفتگویی که SLA در آن اعمال شده باشد در دسترس نیست.",
-    "LOADING": "در حال دریافت اطلاعات SLA...",
-    "DOWNLOAD_SLA_REPORTS": "دانلود گزارش SLA",
-    "DOWNLOAD_FAILED": "خطا در دانلود گزارش های SLA",
+    "NO_RECORDS": "گفتگوهای دارای SLA در دسترس نیستند.",
+    "LOADING": "در حال بارگذاری داده‌های SLA...",
+    "DOWNLOAD_SLA_REPORTS": "دانلود گزارش‌های SLA",
+    "DOWNLOAD_FAILED": "دانلود گزارش‌های SLA ناموفق بود",
     "DROPDOWN": {
       "ADD_FIlTER": "افزودن فیلتر",
-      "CLEAR_ALL": "حذف همه",
+      "CLEAR_ALL": "پاک کردن همه",
       "CLEAR_FILTER": "پاک کردن فیلتر",
-      "EMPTY_LIST": "نتیجه‌ای یافت نشد",
-      "NO_FILTER": "هیچ فیلتری موجود نیست",
-      "SEARCH": "فیلتر جستجو",
+      "EMPTY_LIST": "نتیجه‌ای پیدا نشد",
+      "NO_FILTER": "فیلتری موجود نیست",
+      "SEARCH": "جستجوی فیلتر",
       "INPUT_PLACEHOLDER": {
         "SLA": "نام SLA",
-        "AGENTS": "اسم ایجنت",
+        "AGENTS": "نام کارشناس",
         "INBOXES": "نام صندوق ورودی",
         "LABELS": "نام برچسب",
         "TEAMS": "نام تیم"
       },
       "SLA": "سیاست SLA",
       "INBOXES": "صندوق ورودی",
-      "AGENTS": "ایجنت",
+      "AGENTS": "کارشناس",
       "LABELS": "برچسب",
-      "TEAMS": "تیم‌"
+      "TEAMS": "تیم"
     },
-    "WITH": "with",
+    "WITH": "با",
     "METRICS": {
       "HIT_RATE": {
-        "LABEL": "نرخ برخورد",
-        "TOOLTIP": "درصد SLA های ایجاد شده که با موفقیت رعایت شده"
+        "LABEL": "نرخ تحقق",
+        "TOOLTIP": "درصد SLAهای ایجادشده که با موفقیت تکمیل شده‌اند"
       },
       "NO_OF_MISSES": {
-        "LABEL": "تعداد از دست رفته",
-        "TOOLTIP": "تعداد SLA های نقض شده در یک بازه زمانی"
+        "LABEL": "تعداد نقض‌ها",
+        "TOOLTIP": "مجموع نقض‌های SLA در یک دوره مشخص"
       },
       "NO_OF_CONVERSATIONS": {
         "LABEL": "تعداد گفتگوها",
-        "TOOLTIP": "تعداد گفتگوهای مطابق با SLA"
+        "TOOLTIP": "مجموع گفتگوهای دارای SLA"
       }
     },
     "TABLE": {
       "HEADER": {
         "POLICY": "سیاست",
         "CONVERSATION": "گفتگو",
-        "AGENT": "ایجنت"
+        "AGENT": "کارشناس"
       },
       "VIEW_DETAILS": "مشاهده جزئیات"
     }
   },
   "SUMMARY_REPORTS": {
     "INBOX": "صندوق ورودی",
-    "AGENT": "ایجنت",
-    "TEAM": "تیم‌",
+    "AGENT": "کارشناس",
+    "TEAM": "تیم",
     "LABEL": "برچسب",
-    "AVG_RESOLUTION_TIME": "Avg. Resolution Time",
-    "AVG_FIRST_RESPONSE_TIME": "Avg. First Response Time",
-    "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
-    "RESOLUTION_COUNT": "تعداد مسائل حل شده",
+    "AVG_RESOLUTION_TIME": "میانگین زمان حل",
+    "AVG_FIRST_RESPONSE_TIME": "میانگین زمان اولین پاسخ",
+    "AVG_REPLY_TIME": "میانگین زمان انتظار مشتری",
+    "RESOLUTION_COUNT": "تعداد حل",
     "CONVERSATIONS": "تعداد گفتگوها"
   }
 }

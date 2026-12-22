@@ -1,12 +1,12 @@
 {
   "SESSION_LIMIT": {
-    "TITLE": "Active session limit reached",
-    "DESCRIPTION": "You have reached your limit of active sessions. Please end a session before logging in.",
-    "END": "End",
-    "END_ALL": "End all sessions",
-    "LOG_IN": "Log in",
-    "CANCEL": "Back to login",
-    "UNKNOWN_DEVICE": "Unknown device",
-    "STARTED": "Started"
+    "TITLE": "به حد مجاز نشست‌های فعال رسیده‌اید",
+    "DESCRIPTION": "به حد مجاز نشست‌های فعال خود رسیده‌اید. پیش از ورود، یک نشست را پایان دهید.",
+    "END": "پایان",
+    "END_ALL": "پایان همه نشست‌ها",
+    "LOG_IN": "ورود",
+    "CANCEL": "بازگشت به ورود",
+    "UNKNOWN_DEVICE": "دستگاه ناشناس",
+    "STARTED": "شروع شده"
   }
 }

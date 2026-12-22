@@ -1,24 +1,31 @@
 {
   "DATE_PICKER": {
-    "PREVIOUS_PERIOD": "Previous period",
-    "NEXT_PERIOD": "Next period",
-    "WEEK_NUMBER": "Week #{weekNumber}",
-    "APPLY_BUTTON": "درخواست دادن",
+    "PREVIOUS_PERIOD": "دوره قبلی",
+    "NEXT_PERIOD": "دوره بعدی",
+    "WEEK_NUMBER": "هفته #{weekNumber}",
+    "APPLY_BUTTON": "اعمال",
     "CLEAR_BUTTON": "پاک کردن",
+    "SELECT_DATE_RANGE": "یک بازه تاریخی انتخاب کنید",
+    "ERRORS": {
+      "INVALID_FORMAT": "لطفاً تاریخ را با قالب معتبر وارد کنید: {format}",
+      "START_BEFORE_END": "تاریخ شروع باید قبل از تاریخ پایان باشد.",
+      "END_AFTER_START": "تاریخ پایان باید بعد از تاریخ شروع باشد.",
+      "SELECT_VALID_RANGE": "لطفاً یک بازه زمانی معتبر انتخاب کنید"
+    },
     "DATE_RANGE_INPUT": {
       "START": "تاریخ شروع",
       "END": "تاریخ پایان"
     },
     "DATE_RANGE_OPTIONS": {
-      "TITLE": "محدوده زمانی",
-      "LAST_7_DAYS": "در ۷ روز گذشته",
-      "LAST_30_DAYS": "در ۳۰ روز گذشته",
+      "TITLE": "بازه تاریخی",
+      "LAST_7_DAYS": "۷ روز گذشته",
+      "LAST_30_DAYS": "۳۰ روز گذشته",
       "LAST_3_MONTHS": "۳ ماه گذشته",
       "LAST_6_MONTHS": "۶ ماه گذشته",
-      "LAST_YEAR": "پارسال",
-      "THIS_WEEK": "This week",
-      "MONTH_TO_DATE": "This month",
-      "CUSTOM_RANGE": "محدوده تاریخ سفارشی"
+      "LAST_YEAR": "سال گذشته",
+      "THIS_WEEK": "این هفته",
+      "MONTH_TO_DATE": "این ماه",
+      "CUSTOM_RANGE": "بازه تاریخی سفارشی"
     }
   }
 }

@@ -1,61 +1,61 @@
 {
   "REGISTER": {
     "TRY_WOOT": "ایجاد حساب کاربری",
-    "GET_STARTED": "Get started with Chatwoot",
-    "TITLE": "ثبت نام",
-    "TESTIMONIAL_HEADER": "تنها چیزی که لازم است یک قدم برای حرکت به جلو است",
-    "TESTIMONIAL_CONTENT": "شما یک قدم تا جذب مشتریان خود، حفظ آنها و یافتن مشتریان جدید فاصله دارید.",
-    "TERMS_ACCEPT": "با ایجاد یک حساب کاربری، با <a href=\"https://www.chatwoot.com/terms\">T & C</a> و <a href=\"https://www.chatwoot.com/ ما موافقت می کنید privacy-policy\">خط مشی رازداری</a>",
+    "GET_STARTED": "شروع با Chatwoot",
+    "TITLE": "ثبت‌نام",
+    "TESTIMONIAL_HEADER": "تنها یک قدم تا پیشروی باقی مانده است",
+    "TESTIMONIAL_CONTENT": "شما یک قدم با تعامل با مشتریان، حفظ آن‌ها و یافتن مشتریان جدید فاصله دارید.",
+    "TERMS_ACCEPT": "با ساخت حساب کاربری، شما با <a href=\"https://www.chatwoot.com/terms\">شرایط و ضوابط</a> و <a href=\"https://www.chatwoot.com/privacy-policy\">سیاست حریم خصوصی</a> ما موافقت می‌کنید",
     "OAUTH": {
-      "GOOGLE_SIGNUP": "با گوگل ثبت نام کنید"
+      "GOOGLE_SIGNUP": "ثبت‌نام با Google"
     },
     "SHOPIFY": {
-      "TITLE": "Set up Chatwoot for your Shopify store",
-      "DESCRIPTION": "Create your account to continue to Shopify App Pricing and choose a plan."
+      "TITLE": "Chatwoot را برای فروشگاه Shopify خود راه‌اندازی کنید",
+      "DESCRIPTION": "حساب کاربری خود را بسازید تا به قیمت‌گذاری برنامه Shopify ادامه دهید و یک طرح انتخاب کنید."
     },
     "COMPANY_NAME": {
       "LABEL": "نام شرکت",
-      "PLACEHOLDER": "نام شرکت خود را وارد کنید. به عنوان مثال: شرکت وین",
-      "ERROR": "نام شرکت خیلی کوتاه است"
+      "PLACEHOLDER": "نام شرکت خود را وارد کنید. مثلاً Wayne Enterprises",
+      "ERROR": "نام شرکت خیلی کوتاه است."
     },
     "FULL_NAME": {
       "LABEL": "نام کامل",
-      "PLACEHOLDER": "نام کامل خود را وارد کنید به عنوان مثال: گودرز جعفری",
-      "ERROR": "نام کامل خیلی کوتاه است"
+      "PLACEHOLDER": "نام کامل خود را وارد کنید. مثلاً Bruce Wayne",
+      "ERROR": "نام کامل خیلی کوتاه است."
     },
     "EMAIL": {
       "LABEL": "ایمیل کاری",
-      "PLACEHOLDER": "Enter your work email address. E.g., bruce{'@'}wayne{'.'}enterprises",
-      "ERROR": "لطفا یک آدرس ایمیل کاری معتبر وارد کنید"
+      "PLACEHOLDER": "نشانی ایمیل کاری خود را وارد کنید. مثلاً bruce{'@'}wayne{'.'}enterprises",
+      "ERROR": "لطفاً یک نشانی ایمیل کاری معتبر وارد کنید."
     },
     "PASSWORD": {
-      "LABEL": "رمز عبور",
-      "PLACEHOLDER": "رمز عبور",
-      "ERROR": "رمز عبور خیلی کوتاه است",
-      "IS_INVALID_PASSWORD": "رمز عبور باید شامل حداقل ۱ حرف بزرگ، ۱ حرف کوچک، ۱ عدد و ۱ کاراکتر خاص باشد",
-      "REQUIREMENTS_LENGTH": "At least 6 characters long",
-      "REQUIREMENTS_UPPERCASE": "At least one uppercase letter",
-      "REQUIREMENTS_LOWERCASE": "At least one lowercase letter",
-      "REQUIREMENTS_NUMBER": "At least one number",
-      "REQUIREMENTS_SPECIAL": "At least one special character"
+      "LABEL": "گذرواژه",
+      "PLACEHOLDER": "گذرواژه",
+      "ERROR": "گذرواژه خیلی کوتاه است.",
+      "IS_INVALID_PASSWORD": "گذرواژه باید حداقل یک حرف بزرگ، یک حرف کوچک، یک عدد و یک نماد خاص داشته باشد.",
+      "REQUIREMENTS_LENGTH": "حداقل ۶ نویسه",
+      "REQUIREMENTS_UPPERCASE": "حداقل یک حرف بزرگ",
+      "REQUIREMENTS_LOWERCASE": "حداقل یک حرف کوچک",
+      "REQUIREMENTS_NUMBER": "حداقل یک عدد",
+      "REQUIREMENTS_SPECIAL": "حداقل یک نماد خاص"
     },
     "CONFIRM_PASSWORD": {
-      "LABEL": "تکرار رمز عبور",
-      "PLACEHOLDER": "تکرار رمز عبور",
-      "ERROR": "تکرار رمز عبور می‌بایست با رمز عبور یکسان باشد."
+      "LABEL": "تأیید گذرواژه",
+      "PLACEHOLDER": "تأیید گذرواژه",
+      "ERROR": "گذرواژه‌ها یکسان نیستند."
     },
     "API": {
-      "SUCCESS_MESSAGE": "Registration Successful",
-      "ERROR_MESSAGE": "ارتباط با سرور برقرار نشد، لطفا بعدا امتحان کنید"
+      "SUCCESS_MESSAGE": "ثبت‌نام با موفقیت انجام شد",
+      "ERROR_MESSAGE": "اتصال به سرور Woot برقرار نشد. لطفاً دوباره تلاش کنید."
     },
     "SUBMIT": "ایجاد حساب کاربری",
-    "HAVE_AN_ACCOUNT": "از قبل حساب‌کاربری دارید؟",
+    "HAVE_AN_ACCOUNT": "حساب کاربری از قبل دارید؟",
     "VERIFY_EMAIL": {
-      "TITLE": "Check your inbox",
-      "DESCRIPTION": "We sent a verification link to {email}. Click the link to verify your email and get started.",
-      "RESEND": "ارسال مجدد ایمیل تایید",
-      "RESEND_SUCCESS": "Verification email sent. Please check your inbox.",
-      "RESEND_ERROR": "Could not send verification email. Please try again."
+      "TITLE": "صندوق ورودی خود را بررسی کنید",
+      "DESCRIPTION": "ما یک لینک تأیید به {email} فرستادیم. روی لینک کلیک کنید تا ایمیل خود را تأیید کنید و شروع کنید.",
+      "RESEND": "ارسال دوباره ایمیل تأیید",
+      "RESEND_SUCCESS": "ایمیل تأیید ارسال شد. لطفاً صندوق ورودی خود را بررسی کنید.",
+      "RESEND_ERROR": "ارسال ایمیل تأیید ناموفق بود. لطفاً دوباره تلاش کنید."
     }
   }
 }

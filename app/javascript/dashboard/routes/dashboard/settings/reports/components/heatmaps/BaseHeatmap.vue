@@ -111,19 +111,12 @@ const chartData = computed(() => {
       label: dayLabels.value[getDay(date)],
       description: formatDate(dateKey),
       data: columns.value.map(({ id }) => valuesByHour.get(id) ?? null),
-      // Used only to put Saturday first for Persian readers.
-      weekday: (date.getDay() + 1) % 7,
     };
   });
 
-  if (isPersian.value) {
-    rows.sort((first, second) => first.weekday - second.weekday);
-  }
-
-  return {
-    columns: columns.value,
-    rows: rows.map(({ weekday, ...row }) => row),
-  };
+  // Keep the chronological order returned by the API: the heatmap is a rolling
+  // window, so regrouping by weekday would make dates jump across week edges.
+  return { columns: columns.value, rows };
 });
 
 const heatmapColors = computed(() => COLOR_SCHEMES[props.colorScheme]);

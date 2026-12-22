@@ -1,64 +1,113 @@
 {
   "YEAR_IN_REVIEW": {
-    "TITLE": "Year in Review",
-    "LOADING": "Loading your year in review...",
-    "ERROR": "Failed to load year in review",
+    "TITLE": "سال {year} شما، خلاصه شد",
     "CLOSE": "بستن",
+    "INTRO": {
+      "LEAD": "سلام {name}، این است",
+      "LEAD_WITHOUT_NAME": "سلام، این است",
+      "UNIT": "سال شما، خلاصه شد",
+      "REMARK": "بیایید به سال خود در گفتگوها نگاهی بیندازیم."
+    },
     "CONVERSATIONS": {
-      "TITLE": "You have handled",
-      "SUBTITLE": "گفتگوها",
-      "FALLBACK": "This year wasn't about the numbers. It was about showing up.",
-      "COMPARISON": {
-        "0_50": "You showed up, and that's how every good inbox begins.",
-        "50_100": "You kept the replies flowing and the conversations alive.",
-        "100_500": "You handled serious volume and kept everything on track.",
-        "500_2000": "You kept things moving while the volume kept climbing.",
-        "2000_10000": "You ran high traffic through your inbox without breaking a sweat.",
-        "10000_PLUS": "That's a full city of customers knocking on your door. You made it look effortless."
+      "LEAD": "امسال شما به‌عنوان مسئول تخصیص داده شدید",
+      "UNIT": "گفتگو | گفتگو",
+      "REMARKS": {
+        "0_50": "هر صندوق ورودی با یک پاسخ اول آغاز می‌شود. شما حضور داشتید.",
+        "50_100": "همین قدر کافی است که بیشتر مشتریان همیشگی‌تان را با نام بشناسید.",
+        "100_500": "این یک صندوق ورودی شلوغ است و شما آن را در حرکت نگه داشتید.",
+        "500_2000": "حجم گفتگوها همچنان بالا می‌رفت. شما هم همین‌طور.",
+        "2000_10000": "این تعداد مشتری به اندازه یک شهر کوچک است.",
+        "10000_PLUS": "این یعنی یک شهر کامل پشت در شما ایستاده است."
       }
+    },
+    "REPLIES": {
+      "LEAD": "شما پاسخ فرستادید",
+      "UNIT": "پاسخ | پاسخ",
+      "PER_DAY": "این تقریباً {count} پاسخ برای هر روز سال است."
+    },
+    "PRIVATE_NOTES": {
+      "LEAD": "پشت صحنه، شما یادداشت خصوصی بر جا گذاشتید",
+      "UNIT": "یادداشت خصوصی | یادداشت خصوصی",
+      "REMARKS": {
+        "FEW": "هر یک، یک سؤال را از همکاری پس از تیم‌تان کم کرد.",
+        "SOME": "این حجم زیادی از زمینه است که تیم شما مجبور نبود درخواست کند.",
+        "MANY": "تقریباً یک صندوق ورودی دوم است که فقط برای تیم شما نوشته شده است."
+      }
+    },
+    "RESOLVED": {
+      "LEAD": "شما حل کردید",
+      "REMARK": "هر کدام یک مشتری است که با پاسخ رفته است."
     },
     "BUSIEST_DAY": {
-      "TITLE": "Your busiest day was",
-      "MESSAGE": "{count} conversations that day.",
-      "COMPARISON": {
-        "0_5": "A warm-up lap that barely woke the inbox.",
-        "5_10": "Enough action to justify a second cup of coffee.",
-        "10_25": "Things got busy and the inbox stayed on its toes.",
-        "25_50": "A proper rush that barely broke a sweat.",
-        "50_100": "Controlled chaos, handled like a normal Tuesday.",
-        "100_500": "Absolute dumpster fire, somehow still shipping replies.",
-        "500_PLUS": "The inbox lost all chill and never slowed down."
+      "LEAD": "شلوغ‌ترین روز شما",
+      "UNIT": "{count} گفتگو | {count} گفتگو",
+      "PEAK_HOUR": "بیشتر پاسخ‌های شما حوالی {hour} ارسال شد."
+    },
+    "FIRST_RESPONSE": {
+      "LEAD": "مشتریان از شما در مدت",
+      "UNIT": "به‌طور میانگین {unit}",
+      "UNITS": {
+        "SECONDS": "ثانیه | ثانیه",
+        "MINUTES": "دقیقه | دقیقه",
+        "HOURS": "ساعت | ساعت",
+        "DAYS": "روز | روز"
+      },
+      "REMARKS": {
+        "UNDER_2_MINUTES": "سریع‌تر از بیشتر اعلان‌ها.",
+        "UNDER_15_MINUTES": "مشتریان فرصت نداشتند تعجب کنند.",
+        "UNDER_2_HOURS": "سرعتی پایدار، با زمان برای درست انجام دادن.",
+        "LONGER": "شما وقت گذاشتید تا درست انجام دهید."
       }
     },
-    "PERSONALITY": {
-      "TITLE": "Your support personality is",
-      "MESSAGES": {
-        "SWIFT_HELPER": "You replied in {time} on average. Faster than most notifications.",
-        "QUICK_RESPONDER": "You replied in {time} on average. The inbox barely waited.",
-        "STEADY_SUPPORT": "You replied in {time} on average. Calm pace, solid replies.",
-        "THOUGHTFUL_ADVISOR": "You replied in {time} on average. Took the time to get it right."
+    "CSAT": {
+      "LEAD": "مشتریان شما را رتبه‌بندی کردند",
+      "UNIT": "از ۵",
+      "FIVE_STARS": "{count} مشتری به شما ۵ ستاره داد. | {count} مشتری به شما ۵ ستاره دادند.",
+      "TOTAL": "از {count} امتیاز. | از {count} امتیاز."
+    },
+    "SUMMARY": {
+      "LEAD": "این پایان سال شما بود",
+      "PER_DAY": "این تقریباً {count} در هر روز است",
+      "THANKS": "از همه پاسخ‌ها متشکریم، {name}.",
+      "THANKS_WITHOUT_NAME": "از همه پاسخ‌ها متشکریم.",
+      "SEE_YOU": "تا سال {nextYear} می‌بینمت.",
+      "SHARE_CTA": "سال من را به اشتراک بگذار",
+      "LABELS": {
+        "CONVERSATIONS": "گفتگوها",
+        "REPLIES": "پاسخ‌های ارسال‌شده",
+        "PRIVATE_NOTES": "یادداشت‌های خصوصی",
+        "RESOLVED": "حل‌شده",
+        "BUSIEST_DAY": "شلوغ‌ترین روز",
+        "FIRST_RESPONSE": "زمان اولین پاسخ",
+        "CSAT": "امتیاز مشتری"
       }
     },
-    "THANK_YOU": {
-      "TITLE": "Congratulations on surviving the inbox of {year}.",
-      "MESSAGE": "Thank you for your incredible dedication to supporting customers throughout this year. Your hard work has made a real difference, and we're grateful to have you on this journey. Here's to making {nextYear} even better together!"
+    "SHARE_CARD": {
+      "LEAD": "سال {name} در Chatwoot",
+      "LEAD_WITHOUT_NAME": "سال من در Chatwoot",
+      "TAG": "{year} خلاصه‌شده",
+      "THANKS": "از همه پاسخ‌ها متشکریم.\nتا سال {nextYear} می‌بینمت."
     },
     "SHARE_MODAL": {
-      "TITLE": "Share Your Year in Review",
-      "PREPARING": "Preparing your image...",
-      "DOWNLOAD": "دانلود",
-      "SHARE_TITLE": "My {year} Year in Review",
-      "SHARE_TEXT": "Check out my {year} Year in Review with Chatwoot!",
-      "BRANDING": "Made with Chatwoot"
+      "TITLE": "سال خود را به اشتراک بگذارید",
+      "PREPARING": "در حال آماده‌سازی تصویر شما…",
+      "DOWNLOAD": "دانلود تصویر",
+      "SHARE": "اشتراک‌گذاری",
+      "SHARE_TITLE": "سال من، خلاصه‌شده {year}",
+      "SHARE_TEXT": "این سال {year} من در Chatwoot است.",
+      "FAILED": "ما نتوانستیم تصویر را بسازیم. دوباره تلاش کنید."
     },
     "BANNER": {
-      "TITLE": "Your {year} Year in Review is here",
-      "BUTTON": "See your impact"
+      "TITLE": "سال {year} شما، خلاصه شد",
+      "DESCRIPTION": "سال شما در Chatwoot آماده است.",
+      "BUTTON": "باز کردن سال {year} من",
+      "DISMISS": "رد کردن"
     },
     "NAVIGATION": {
-      "PREVIOUS": "Previous",
-      "NEXT": "Next",
-      "SHARE": "اشتراک گذاری گفتگو"
+      "PREVIOUS": "قبلی",
+      "NEXT": "بعدی",
+      "SHARE": "اشتراک‌گذاری",
+      "GO_TO_SLIDE": "رفتن به اسلاید {number}"
     }
   }
 }

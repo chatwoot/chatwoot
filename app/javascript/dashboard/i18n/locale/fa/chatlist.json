@@ -1,23 +1,23 @@
 {
   "CHAT_LIST": {
     "LOADING": "در حال دریافت گفتگوها",
-    "LOAD_MORE_CONVERSATIONS": "دریافت گفتگوهای بیشتر",
-    "EOF": "همه گفتگوها دریافت شدند 🎉",
+    "LOAD_MORE_CONVERSATIONS": "بارگذاری گفتگوهای بیشتر",
+    "EOF": "همه گفتگوها بارگذاری شدند 🎉",
     "LIST": {
-      "404": "هیچ گفتگوی فعالی در این گروه نیست."
+      "404": "هیچ گفتگوی فعالی در این گروه وجود ندارد."
     },
-    "FAILED_TO_SEND": "ارسال با خطا مواجه شد",
-    "FETCH_ERROR": "Couldn't load conversations. Please try again.",
+    "FAILED_TO_SEND": "ارسال ناموفق بود",
+    "FETCH_ERROR": "بارگذاری گفتگوها ممکن نشد. لطفاً دوباره تلاش کنید.",
     "TAB_HEADING": "گفتگوها",
-    "MENTION_HEADING": "اشاره",
-    "UNATTENDED_HEADING": "بی سرپرست",
+    "MENTION_HEADING": "اشاره‌ها",
+    "UNATTENDED_HEADING": "بی‌سرپرست",
     "SEARCH": {
-      "INPUT": "پیدا کردن افراد، گفتگوها و پاسخ‌های از پیش نوشته شده..."
+      "INPUT": "جستجوی افراد، گفتگوها، پاسخ‌های ذخیره‌شده .."
     },
     "FILTER_ALL": "همه",
     "ASSIGNEE_TYPE_TABS": {
       "me": "من",
-      "unassigned": "تخصیص داده نشده",
+      "unassigned": "بی‌سرپرست",
       "all": "همه"
     },
     "CHAT_STATUS_FILTER_ITEMS": {
@@ -25,13 +25,13 @@
         "TEXT": "باز"
       },
       "resolved": {
-        "TEXT": "حل شده"
+        "TEXT": "حل‌شده"
       },
       "pending": {
         "TEXT": "در انتظار"
       },
       "snoozed": {
-        "TEXT": "به تعویق افتاد"
+        "TEXT": "به تعویق‌افتاده"
       },
       "all": {
         "TEXT": "همه"
@@ -40,8 +40,29 @@
     "VIEW_FILTER": "نمایش",
     "SORT_TOOLTIP_LABEL": "مرتب‌سازی گفتگوها",
     "CHAT_SORT": {
-      "STATUS": "وضعیت",
-      "ORDER_BY": "مرتب بر اساس"
+      "STATUS": "وضعیت"
+    },
+    "SORT_MENU": {
+      "GROUPS": {
+        "LAST_ACTIVITY": "آخرین فعالیت",
+        "LAST_MESSAGE": "آخرین پیام",
+        "DATE_CREATED": "تاریخ ایجاد",
+        "PRIORITY": "اولویت",
+        "UNREAD_COUNT": "تعداد خوانده‌نشده",
+        "PENDING_RESPONSE": "در انتظار پاسخ"
+      },
+      "ORDERS": {
+        "MOST_RECENT": "جدیدترین اول",
+        "LEAST_RECENT": "قدیمی‌ترین اول",
+        "NEWEST_CONVERSATION": "جدیدترین گفتگو اول",
+        "OLDEST_CONVERSATION": "قدیمی‌ترین گفتگو اول",
+        "HIGHEST_PRIORITY": "بالاترین اولویت اول",
+        "LOWEST_PRIORITY": "پایین‌ترین اولویت اول",
+        "PRIORITY_THEN_AGE": "بالاترین اولویت، سپس قدیمی‌ترین",
+        "HIGHEST_UNREAD": "بیشترین اول",
+        "LONGEST_WAITING": "طولانی‌ترین انتظار اول",
+        "SHORTEST_WAITING": "کوتاه‌ترین انتظار اول"
+      }
     },
     "CHAT_TIME_STAMP": {
       "CREATED": {
@@ -53,40 +74,40 @@
     },
     "SORT_ORDER_ITEMS": {
       "last_activity_at_asc": {
-        "TEXT": "آخرین فعالیت: قدیمی ترین اول"
+        "TEXT": "آخرین فعالیت: قدیمی‌ترین اول"
       },
       "last_activity_at_desc": {
-        "TEXT": "آخرین فعالیت: جدید ترین اول"
+        "TEXT": "آخرین فعالیت: جدیدترین اول"
       },
       "last_message_at_desc": {
-        "TEXT": "Last message: Newest first"
+        "TEXT": "آخرین پیام: جدیدترین اول"
       },
       "last_message_at_asc": {
-        "TEXT": "Last message: Oldest first"
+        "TEXT": "آخرین پیام: قدیمی‌ترین اول"
       },
       "created_at_desc": {
-        "TEXT": "زمان ایجاد: جدیدترین اول"
+        "TEXT": "ایجاد شده در: جدیدترین اول"
       },
       "created_at_asc": {
-        "TEXT": "زمان ایجاد: قدیمی ترین اول"
+        "TEXT": "ایجاد شده در: قدیمی‌ترین اول"
       },
       "priority_desc": {
         "TEXT": "اولویت: بالاترین اول"
       },
       "priority_asc": {
-        "TEXT": "اولویت: پایین ترین اول"
+        "TEXT": "اولویت: پایین‌ترین اول"
       },
       "waiting_since_asc": {
-        "TEXT": "در انتظار پاسخ: بیشترین اول"
+        "TEXT": "در انتظار پاسخ: طولانی‌ترین اول"
       },
       "waiting_since_desc": {
-        "TEXT": "در انتظار پاسخ: کم‌ترین اول"
+        "TEXT": "در انتظار پاسخ: کوتاه‌ترین اول"
       },
       "priority_desc_created_at_asc": {
-        "TEXT": "Priority: Highest first, Created: Oldest first"
+        "TEXT": "اولویت: بالاترین اول، ایجاد شده: قدیمی‌ترین اول"
       },
       "unread": {
-        "TEXT": "Unread Count: Highest first"
+        "TEXT": "تعداد خوانده‌نشده: بیشترین اول"
       }
     },
     "ATTACHMENTS": {
@@ -100,27 +121,27 @@
         "CONTENT": "پیام ویدیویی"
       },
       "file": {
-        "CONTENT": "فایل الصاقی"
+        "CONTENT": "پیوست فایل"
       },
       "location": {
-        "CONTENT": "مکان"
+        "CONTENT": "موقعیت مکانی"
       },
       "ig_reel": {
-        "CONTENT": "Instagram Reel"
+        "CONTENT": "ریل اینستاگرام"
       },
       "fallback": {
-        "CONTENT": "یک آدرس URL به اشتراک گذاشته شده"
+        "CONTENT": "یک نشانی وب به اشتراک گذاشته است"
       },
       "contact": {
-        "CONTENT": "Shared contact"
+        "CONTENT": "مخاطب به اشتراک گذاشته شده"
       },
       "embed": {
-        "CONTENT": "Embedded content"
+        "CONTENT": "محتوای جاساز‌شده"
       }
     },
     "CHAT_SORT_BY_FILTER": {
       "TITLE": "مرتب‌سازی گفتگو",
-      "DROPDOWN_TITLE": "مرتب‌سازی براساس",
+      "DROPDOWN_TITLE": "مرتب‌سازی بر اساس",
       "ITEMS": {
         "LATEST": {
           "NAME": "آخرین فعالیت در",
@@ -136,19 +157,19 @@
         }
       }
     },
-    "RECEIVED_VIA_EMAIL": "از طریق ایمیل دریافت شد",
+    "RECEIVED_VIA_EMAIL": "دریافت‌شده از طریق ایمیل",
     "VIEW_TWEET_IN_TWITTER": "مشاهده توییت در توییتر",
     "REPLY_TO_TWEET": "پاسخ به این توییت",
-    "LINK_TO_STORY": "برو به داستان اینستاگرام",
+    "LINK_TO_STORY": "رفتن به استوری اینستاگرام",
     "SENT": "با موفقیت ارسال شد",
     "READ": "با موفقیت خوانده شد",
     "DELIVERED": "با موفقیت تحویل داده شد",
-    "NO_MESSAGES": "هیچ پیامی وجود ندارد",
-    "NO_CONTENT": "هیچ محتوایی موجود نیست",
-    "HIDE_QUOTED_TEXT": "مخفی کردن متن نقل قول شده",
-    "SHOW_QUOTED_TEXT": "نمایش متن نقل قول",
-    "MESSAGE_READ": "خوانده شده",
+    "NO_MESSAGES": "پیامی وجود ندارد",
+    "NO_CONTENT": "محتوایی در دسترس نیست",
+    "HIDE_QUOTED_TEXT": "پنهان کردن متن نقل‌قول‌شده",
+    "SHOW_QUOTED_TEXT": "نمایش متن نقل‌قول‌شده",
+    "MESSAGE_READ": "خوانده شد",
     "SENDING": "در حال ارسال",
-    "UNREAD_COUNT_OVERFLOW": "9+"
+    "UNREAD_COUNT_OVERFLOW": "۹+"
   }
 }
