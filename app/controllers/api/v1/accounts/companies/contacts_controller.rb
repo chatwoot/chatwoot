@@ -1,10 +1,10 @@
 class Api::V1::Accounts::Companies::ContactsController < Api::V1::Accounts::Companies::BaseController
   RESULTS_PER_PAGE = 25
   CONTACT_SEARCH_QUERY = [
-    'contacts.name ILIKE :search',
-    'contacts.email ILIKE :search',
-    'contacts.phone_number ILIKE :search',
-    'contacts.identifier ILIKE :search'
+    'contacts.name ~* :search',
+    'contacts.email ~* :search',
+    'contacts.phone_number ~* :search',
+    'contacts.identifier ~* :search'
   ].join(' OR ')
 
   before_action :authorize_company_read!, only: [:index, :search]

@@ -19,7 +19,11 @@ import getUnixTime from 'date-fns/getUnixTime';
 import startOfDay from 'date-fns/startOfDay';
 import startOfMonth from 'date-fns/startOfMonth';
 import subDays from 'date-fns/subDays';
-import { formatLocaleByPattern } from 'shared/helpers/localeHelper';
+import {
+  formatLocaleByPattern,
+  isPersianLocale,
+} from 'shared/helpers/localeHelper';
+import { startOfJalaliMonth } from 'shared/helpers/jalaliDateHelper';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import { useI18n } from 'vue-i18n';
@@ -49,7 +53,7 @@ const props = defineProps({
 });
 
 const store = useStore();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const inboxes = useMapGetter('inboxes/getInboxes');
 const { isAdmin } = useAdmin();
@@ -143,7 +147,11 @@ const formatHeatmapValue = value => {
 const resolveActiveRange = () => {
   if (isMonthFilter.value && currentMonthOffset.value === 0) {
     const now = new Date();
-    const monthStart = startOfMonth(now);
+    // Keep the live "this month" refresh aligned with the calendar the
+    // selector displays: Jalali for Persian, Gregorian otherwise.
+    const monthStart = isPersianLocale(locale.value)
+      ? startOfJalaliMonth(now)
+      : startOfMonth(now);
     return {
       from: startOfDay(monthStart),
       to: endOfDay(now),

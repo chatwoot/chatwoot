@@ -319,8 +319,13 @@ export const isHoveringNextDayInRange = (
   return false;
 };
 
+// Week starts on Saturday in Iran and Monday for Gregorian selections.
+export const getWeekStartsOn = locale => (isJalaliCalendar(locale) ? 6 : 1);
+
 // Helper func to determine active date ranges based on user selection
-export const getActiveDateRange = (range, currentDate) => {
+export const getActiveDateRange = (range, currentDate, locale) => {
+  const weekStartsOn = getWeekStartsOn(locale);
+  const jalali = isJalaliCalendar(locale);
   const ranges = {
     last7days: () => ({
       start: startOfDay(subDays(currentDate, 6)),
@@ -343,11 +348,13 @@ export const getActiveDateRange = (range, currentDate) => {
       end: endOfDay(currentDate),
     }),
     thisWeek: () => ({
-      start: startOfDay(startOfWeek(currentDate, { weekStartsOn: 1 })),
+      start: startOfDay(startOfWeek(currentDate, { weekStartsOn })),
       end: endOfDay(currentDate),
     }),
     monthToDate: () => ({
-      start: startOfDay(startOfMonth(currentDate)),
+      start: startOfDay(
+        jalali ? startOfJalaliMonth(currentDate) : startOfMonth(currentDate)
+      ),
       end: endOfDay(currentDate),
     }),
     custom: () => ({ start: currentDate, end: currentDate }),
@@ -362,29 +369,40 @@ export const isNavigableRange = rangeType =>
   rangeType === DATE_RANGE_TYPES.MONTH_TO_DATE ||
   rangeType === DATE_RANGE_TYPES.THIS_WEEK;
 
-const WEEK_START = 1; // Monday
-
-const getWeekRangeAtOffset = (offset, currentDate) => {
+const getWeekRangeAtOffset = (offset, currentDate, locale) => {
+  const weekStartsOn = getWeekStartsOn(locale);
   if (offset === 0) {
     return {
-      start: startOfDay(startOfWeek(currentDate, { weekStartsOn: WEEK_START })),
+      start: startOfDay(startOfWeek(currentDate, { weekStartsOn })),
       end: endOfDay(currentDate),
     };
   }
   const targetWeek = addWeeks(currentDate, offset);
   return {
-    start: startOfDay(startOfWeek(targetWeek, { weekStartsOn: WEEK_START })),
-    end: endOfDay(endOfWeek(targetWeek, { weekStartsOn: WEEK_START })),
+    start: startOfDay(startOfWeek(targetWeek, { weekStartsOn })),
+    end: endOfDay(endOfWeek(targetWeek, { weekStartsOn })),
   };
 };
 
-const getMonthRangeAtOffset = (offset, currentDate) => {
+const getMonthRangeAtOffset = (offset, currentDate, locale) => {
+  const jalali = isJalaliCalendar(locale);
   if (offset === 0) {
     return {
-      start: startOfDay(startOfMonth(currentDate)),
+      start: startOfDay(
+        jalali ? startOfJalaliMonth(currentDate) : startOfMonth(currentDate)
+      ),
       end: endOfDay(currentDate),
     };
   }
+
+  if (jalali) {
+    const targetMonth = addJalaliMonths(currentDate, offset);
+    return {
+      start: startOfDay(targetMonth),
+      end: endOfDay(subDays(addJalaliMonths(targetMonth, 1), 1)),
+    };
+  }
+
   const targetMonth = addMonths(currentDate, offset);
   return {
     start: startOfDay(startOfMonth(targetMonth)),
@@ -392,13 +410,10 @@ const getMonthRangeAtOffset = (offset, currentDate) => {
   };
 };
 
-export const getRangeAtOffset = (
-  rangeType,
-  offset,
-  currentDate = new Date()
-) => {
+export const getRangeAtOffset = (rangeType, offset, currentDate, locale) => {
+  const referenceDate = currentDate || new Date();
   if (rangeType === DATE_RANGE_TYPES.THIS_WEEK) {
-    return getWeekRangeAtOffset(offset, currentDate);
+    return getWeekRangeAtOffset(offset, referenceDate, locale);
   }
-  return getMonthRangeAtOffset(offset, currentDate);
+  return getMonthRangeAtOffset(offset, referenceDate, locale);
 };

@@ -278,12 +278,28 @@ describe('Persian locale formatting', () => {
 
   it('formats message time with the Persian 24-hour clock and digits', () => {
     expect(messageStamp(1612971343)).toEqual('۱۵:۳۵');
+    expect(messageStamp(1612971343, 'LLL d yyyy, h:mm a')).toEqual(
+      '۲۲ بهمن ۱۳۹۹ ساعت ۱۵:۳۵'
+    );
   });
 
   it('formats timestamps with the Jalali calendar', () => {
-    expect(messageTimestamp(1612971343)).toEqual('۲۲ بهمن ۱۳۹۹، ۱۵:۳۵');
+    expect(messageTimestamp(1612971343)).toEqual('۲۲ بهمن ۱۳۹۹');
     expect(dateFormat(1612971343)).toEqual('۲۲ بهمن ۱۳۹۹');
     expect(dateFormat(1612971343, 'LLL d, yyyy')).toEqual('۲۲ بهمن ۱۳۹۹');
+  });
+
+  it('keeps requested time fields in Persian timestamps', () => {
+    // Another Jalali year: the requested time is kept and the year is added.
+    expect(messageTimestamp(1612971343, 'LLL d, h:mm a')).toEqual(
+      '۲۲ بهمن ۱۳۹۹ ساعت ۱۵:۳۵'
+    );
+
+    // Same Jalali year (1402): date plus the requested time, without the year.
+    expect(messageTimestamp(1680777464, 'LLL d, h:mm a')).toEqual(
+      '۱۷ فروردین ساعت ۱۰:۳۷'
+    );
+    expect(messageTimestamp(1680777464)).toEqual('۱۷ فروردین ۱۴۰۲');
   });
 
   it('formats relative day timestamps in Persian', () => {

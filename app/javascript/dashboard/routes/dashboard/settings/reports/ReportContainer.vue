@@ -141,7 +141,13 @@ export default {
           const week_first_date = new Date(week_date.setDate(first_day));
           const week_last_date = new Date(week_date.setDate(last_day));
           if (isPersian) {
-            const dayMonth = { day: 'numeric', month: 'short' };
+            // Reports aggregate week/month/year buckets on Gregorian boundaries,
+            // so only localize the wording; do not relabel them as Jalali periods.
+            const dayMonth = {
+              day: 'numeric',
+              month: 'short',
+              calendar: 'gregory',
+            };
             return `${formatLocaleDate(week_first_date, dayMonth)} – ${formatLocaleDate(week_last_date, dayMonth)}`;
           }
           return `${format(week_first_date, 'dd-MMM')} - ${format(
@@ -151,11 +157,20 @@ export default {
         }
         const date = fromUnixTime(element.timestamp);
         if (isPersian) {
+          // Gregorian buckets keep explicit Gregorian labels; day buckets are
+          // exact dates and can safely use the Jalali calendar.
           if (this.groupBy?.period === GROUP_BY_FILTER[3].period) {
-            return formatLocaleDate(date, { month: 'short', year: 'numeric' });
+            return formatLocaleDate(date, {
+              month: 'short',
+              year: 'numeric',
+              calendar: 'gregory',
+            });
           }
           if (this.groupBy?.period === GROUP_BY_FILTER[4].period) {
-            return formatLocaleDate(date, { year: 'numeric' });
+            return formatLocaleDate(date, {
+              year: 'numeric',
+              calendar: 'gregory',
+            });
           }
           return formatLocaleDate(date, { day: 'numeric', month: 'short' });
         }

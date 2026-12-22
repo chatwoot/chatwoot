@@ -31,13 +31,13 @@ class SuperAdmin::SearchService
     accounts = Account.order(id: :desc).limit(RESULTS_LIMIT + 1)
     return accounts.where(id: search_query) if search_by_id?
 
-    accounts.where('name ILIKE :search', search: search_pattern)
+    accounts.where('name ~* :search', search: search_pattern)
   end
 
   def filter_users
     users = User.order(id: :desc).limit(RESULTS_LIMIT + 1)
     return users.where(id: search_query) if search_by_id?
 
-    users.where('name ILIKE :search OR email ILIKE :search', search: search_pattern)
+    users.where('name ~* :search OR email ~* :search', search: search_pattern)
   end
 end

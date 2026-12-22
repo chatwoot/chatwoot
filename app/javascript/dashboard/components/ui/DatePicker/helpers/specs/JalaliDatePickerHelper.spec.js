@@ -3,8 +3,11 @@ import {
   formatCalendarYearLabel,
   getCalendarMonthIndex,
   getCalendarWeekLabels,
+  getActiveDateRange,
   getCalendarYear,
+  getRangeAtOffset,
   getWeeksForMonth,
+  getWeekStartsOn,
   isJalaliCalendar,
   isSameCalendarMonth,
   monthName,
@@ -98,6 +101,60 @@ describe('Jalali calendar support in DatePickerHelper', () => {
       jm: 12,
       jd: 1,
     });
+  });
+
+  it('uses Jalali month-to-date and Saturday weeks for Persian presets', () => {
+    const april5 = new Date(2026, 3, 5, 12); // 16 Farvardin 1405
+    const monthToDate = getActiveDateRange('monthToDate', april5, 'fa');
+
+    expect(getJalaliParts(monthToDate.start)).toEqual({
+      jy: 1405,
+      jm: 1,
+      jd: 1,
+    });
+    expect(monthToDate.start.getHours()).toBe(0);
+    expect(monthToDate.end.getTime()).toBeGreaterThanOrEqual(april5.getTime());
+
+    expect(getWeekStartsOn('fa')).toBe(6);
+    const thisWeek = getActiveDateRange('thisWeek', april5, 'fa');
+    expect(thisWeek.start.getDay()).toBe(6); // Saturday
+    expect(getJalaliParts(thisWeek.start)).toEqual({
+      jy: 1405,
+      jm: 1,
+      jd: 15,
+    });
+  });
+
+  it('navigates Persian month and week ranges by calendar boundaries', () => {
+    const april5 = new Date(2026, 3, 5, 12);
+    const previousMonth = getRangeAtOffset('monthToDate', -1, april5, 'fa');
+
+    expect(getJalaliParts(previousMonth.start)).toEqual({
+      jy: 1404,
+      jm: 12,
+      jd: 1,
+    });
+    expect(getJalaliParts(previousMonth.end)).toEqual({
+      jy: 1404,
+      jm: 12,
+      jd: 29,
+    });
+
+    const previousWeek = getRangeAtOffset('thisWeek', -1, april5, 'fa');
+    expect(previousWeek.start.getDay()).toBe(6); // Saturday
+    expect(previousWeek.end.getDay()).toBe(5); // Friday
+    expect(getJalaliParts(previousWeek.start)).toEqual({
+      jy: 1405,
+      jm: 1,
+      jd: 8,
+    });
+  });
+
+  it('keeps Gregorian month-to-date for non-Persian locales', () => {
+    const april5 = new Date(2026, 3, 5, 12);
+    const monthToDate = getActiveDateRange('monthToDate', april5, 'en');
+    expect(monthToDate.start).toEqual(new Date(2026, 3, 1, 0, 0, 0, 0));
+    expect(getWeekStartsOn('en')).toBe(1);
   });
 
   it('keeps Gregorian behavior for non-Persian locales', () => {

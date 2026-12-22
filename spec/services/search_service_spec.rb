@@ -903,5 +903,16 @@ describe SearchService do
 
       expect(search.perform[:messages].map(&:id)).to include(arabic_message.id)
     end
+
+    it 'does not match unrelated characters when searching Persian digits' do
+      persian_digits = create(:contact, account: account, name: 'سفارش ۱۲۳', email: 'order@example.ir')
+      latin_letters = create(:contact, account: account, name: 'ABC 456', email: 'letters@example.ir')
+
+      search = described_class.new(current_user: user, current_account: account, params: { q: '۱۲۳' }, search_type: 'Contact')
+      results = search.perform[:contacts].map(&:id)
+
+      expect(results).to include(persian_digits.id)
+      expect(results).not_to include(latin_letters.id)
+    end
   end
 end

@@ -12,7 +12,6 @@ import faIR from 'date-fns/locale/fa-IR';
 import {
   formatLocaleByPattern,
   formatLocaleDate,
-  formatLocaleDateTime,
   formatLocaleTime,
   getDocumentLocale,
   isPersianLocale,
@@ -22,6 +21,9 @@ import { getJalaliYear } from './jalaliDateHelper';
 
 const isPersian = () => isPersianLocale(getDocumentLocale());
 
+const hasYearToken = pattern =>
+  /(^|[^A-Za-z])(yyyy|yy|y)(?=$|[^A-Za-z])/.test(pattern);
+
 /**
  * Formats a Unix timestamp into a human-readable time format.
  * @param {number} time - Unix timestamp.
@@ -30,7 +32,11 @@ const isPersian = () => isPersianLocale(getDocumentLocale());
  */
 export const messageStamp = (time, dateFormat = 'h:mm a') => {
   const unixTime = fromUnixTime(time);
-  if (isPersian()) return formatLocaleTime(unixTime);
+  if (isPersian()) {
+    return (
+      formatLocaleByPattern(unixTime, dateFormat) || formatLocaleTime(unixTime)
+    );
+  }
   return format(unixTime, dateFormat);
 };
 
@@ -45,12 +51,14 @@ export const messageTimestamp = (time, dateFormat = 'MMM d, yyyy') => {
   const now = new Date();
   if (isPersian()) {
     const sameJalaliYear = getJalaliYear(messageTime) === getJalaliYear(now);
-    return sameJalaliYear
-      ? formatLocaleDate(messageTime, { month: 'long', day: 'numeric' })
-      : formatLocaleDateTime(messageTime, {
-          dateStyle: 'medium',
-          timeStyle: 'short',
-        });
+    // Keep the fields the caller asked for (some callers request a date plus
+    // time). Add the year only when the timestamp falls in another Jalali year
+    // and the requested format did not already include it.
+    const pattern =
+      sameJalaliYear || hasYearToken(dateFormat)
+        ? dateFormat
+        : `yyyy ${dateFormat}`;
+    return formatLocaleByPattern(messageTime, pattern) || dateFormat;
   }
   const messageDate = format(messageTime, dateFormat);
   if (!isSameYear(messageTime, now)) {

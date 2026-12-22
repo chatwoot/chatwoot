@@ -25,7 +25,11 @@ import {
   getWeek,
 } from 'date-fns';
 import { useAlert } from 'dashboard/composables';
-import { getJalaliWeekNumber } from 'shared/helpers/jalaliDateHelper';
+import {
+  getJalaliMonth,
+  getJalaliWeekNumber,
+  getJalaliYear,
+} from 'shared/helpers/jalaliDateHelper';
 import { isPersianLocale, toPersianDigits } from 'shared/helpers/localeHelper';
 import DatePickerButton from './components/DatePickerButton.vue';
 import CalendarDateInput from './components/CalendarDateInput.vue';
@@ -102,7 +106,8 @@ const canNavigateNext = computed(() => {
   // Compare selected start to the current period's start to determine if we're in the past
   const currentRange = getActiveDateRange(
     selectedRange.value,
-    currentDate.value
+    currentDate.value,
+    currentLocale.value
   );
   return selectedStartDate.value < currentRange.start;
 });
@@ -116,7 +121,11 @@ const navigationLabel = computed(() => {
     }).format(selectedStartDate.value);
   }
   if (range === DATE_RANGE_TYPES.THIS_WEEK) {
-    const currentWeekRange = getActiveDateRange(range, currentDate.value);
+    const currentWeekRange = getActiveDateRange(
+      range,
+      currentDate.value,
+      currentLocale.value
+    );
     const isCurrentWeek =
       selectedStartDate.value.getTime() === currentWeekRange.start.getTime();
     if (isCurrentWeek) return null;
@@ -145,7 +154,11 @@ watch(
 
       // If rangeType changes without dateRange, recompute dates from the range
       if (!newDateRange && newRangeType !== CUSTOM_RANGE) {
-        const activeDates = getActiveDateRange(newRangeType, currentDate.value);
+        const activeDates = getActiveDateRange(
+          newRangeType,
+          currentDate.value,
+          currentLocale.value
+        );
         if (activeDates) {
           selectedStartDate.value = startOfDay(activeDates.start);
           selectedEndDate.value = endOfDay(activeDates.end);
@@ -180,14 +193,20 @@ watch(
       if (isNavigableRange(selectedRange.value)) {
         const current = getActiveDateRange(
           selectedRange.value,
-          currentDate.value
+          currentDate.value,
+          currentLocale.value
         );
         if (selectedRange.value === DATE_RANGE_TYPES.THIS_WEEK) {
           monthOffset.value = differenceInCalendarWeeks(
             newDateRange[0],
             current.start,
-            { weekStartsOn: 1 }
+            { weekStartsOn: isPersian.value ? 6 : 1 }
           );
+        } else if (isPersian.value) {
+          monthOffset.value =
+            (getJalaliYear(newDateRange[0]) - getJalaliYear(current.start)) *
+              12 +
+            (getJalaliMonth(newDateRange[0]) - getJalaliMonth(current.start));
         } else {
           monthOffset.value = differenceInCalendarMonths(
             newDateRange[0],
@@ -216,7 +235,11 @@ watch(
 const setDateRange = range => {
   selectedRange.value = range.value;
   monthOffset.value = 0;
-  const { start, end } = getActiveDateRange(range.value, currentDate.value);
+  const { start, end } = getActiveDateRange(
+    range.value,
+    currentDate.value,
+    currentLocale.value
+  );
   selectedStartDate.value = start;
   selectedEndDate.value = end;
 
@@ -234,7 +257,8 @@ const navigateMonth = direction => {
   const { start, end } = getRangeAtOffset(
     selectedRange.value,
     monthOffset.value,
-    currentDate.value
+    currentDate.value,
+    currentLocale.value
   );
   selectedStartDate.value = start;
   selectedEndDate.value = end;
