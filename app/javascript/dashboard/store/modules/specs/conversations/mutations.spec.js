@@ -555,8 +555,8 @@ describe('#mutations', () => {
     });
   });
 
-  describe('#SET_INBOX_CAPTAIN_ASSISTANT', () => {
-    it('set inbox captain assistant', () => {
+  describe('#SET_INBOX_TEKOMI_ASSISTANT', () => {
+    it('set inbox tekomi assistant', () => {
       const state = { copilotAssistant: {} };
       const data = {
         assistant: {
@@ -565,7 +565,7 @@ describe('#mutations', () => {
           description: 'Assistant description',
         },
       };
-      mutations[types.SET_INBOX_CAPTAIN_ASSISTANT](state, data);
+      mutations[types.SET_INBOX_TEKOMI_ASSISTANT](state, data);
       expect(state.copilotAssistant).toEqual(data.assistant);
     });
   });
@@ -848,7 +848,7 @@ describe('#mutations', () => {
     it('should not add conversation if not found on participating view', () => {
       const state = {
         allConversations: [],
-        conversationFilters: { conversationType: 'participating' },
+        conversationFilters: { filter: 'participating' },
       };
 
       const conversation = {
@@ -863,7 +863,7 @@ describe('#mutations', () => {
     it('should not add conversation if not found on mention view', () => {
       const state = {
         allConversations: [],
-        conversationFilters: { conversationType: 'mention' },
+        conversationFilters: { filter: 'mention' },
       };
 
       const conversation = {
@@ -878,7 +878,7 @@ describe('#mutations', () => {
     it('should add conversation if not found on unattended view', () => {
       const state = {
         allConversations: [],
-        conversationFilters: { conversationType: 'unattended' },
+        conversationFilters: { filter: 'unattended' },
       };
 
       const conversation = {

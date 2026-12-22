@@ -5,6 +5,7 @@ FactoryBot.define do
     sequence(:name) { |n| "Account #{n}" }
     status { 'active' }
     domain { 'test.com' }
+    sequence(:subdomain) { |n| "account-#{n}.test.local" }
     support_email { 'support@test.com' }
   end
 end

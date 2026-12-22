@@ -1,0 +1,44 @@
+# Example on-prem deployment (partner side). Adjust images, secrets and domain.
+# Run for real (docker compose up, db:chatwoot_prepare, full license lifecycle over real HTTP) on
+# 2026-12-18 — see the dated note in docker/Dockerfile.onprem for what that covered and found.
+x-app: &app
+  image: tekomi-connect:onprem
+  read_only: true                      # application code is immutable
+  # read_only applies to the whole rootfs regardless of file permissions, so every path Rails
+  # writes to at runtime (not just the container's own /tmp) needs its own mount: pid file,
+  # bootsnap/asset cache, and Rails.cache's file store all live under /app/tmp.
+  tmpfs: [/tmp, /app/tmp]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  env_file: .env                       # FRONTEND_URL, SECRET_KEY_BASE, POSTGRES_*, REDIS_URL ...
+  environment:
+    # LICENSE_HEARTBEAT_URL: https://license.example-vendor.com/heartbeat   # optional; omit when air-gapped
+    MACHINE_ID_PATH: /host-machine-id
+  volumes:
+    - /etc/machine-id:/host-machine-id:ro   # only needed when the license is machine-bound
+    - app_log:/app/log
+    - app_storage:/app/storage
+  depends_on: [postgres, redis]
+
+services:
+  rails:
+    <<: *app
+    entrypoint: docker/entrypoints/rails.sh
+    command: ['bundle', 'exec', 'rails', 's', '-p', '3000', '-b', '0.0.0.0']
+  sidekiq:
+    <<: *app
+    command: ['bundle', 'exec', 'sidekiq', '-C', 'config/sidekiq.yml']
+  postgres:
+    image: pgvector/pgvector:pg16
+    env_file: .env
+    volumes: [pg_data:/var/lib/postgresql/data]
+    # Do not publish the DB port: the partner must not have a route to the license tables.
+  redis:
+    image: redis:7-alpine
+    volumes: [redis_data:/data]
+
+volumes:
+  app_log:
+  app_storage:
+  pg_data:
+  redis_data:

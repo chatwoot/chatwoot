@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1456" height="816" viewBox="0 0 1456 816" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B1F4D"/><stop offset=".55" stop-color="#08345A"/><stop offset="1" stop-color="#056A80"/></linearGradient>
+    <radialGradient id="glow" cx=".78" cy=".25" r=".55"><stop offset="0" stop-color="#00A9BD" stop-opacity=".45"/><stop offset="1" stop-color="#00A9BD" stop-opacity="0"/></radialGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#fff" fill-opacity=".08"/></pattern>
+  </defs>
+  <rect width="1456" height="816" fill="url(#bg)"/>
+  <rect width="1456" height="816" fill="url(#glow)"/>
+  <rect width="1456" height="816" fill="url(#dots)"/>
+  <!-- large brand bubbles -->
+  <g opacity=".18">
+    <circle cx="250" cy="600" r="260" fill="#00A9BD"/>
+    <path d="M60 760l-40 120 130-60z" fill="#00A9BD"/>
+  </g>
+  <g opacity=".14">
+    <circle cx="1180" cy="210" r="230" fill="#fff"/>
+    <path d="M1360 330l50 120-140-55z" fill="#fff"/>
+  </g>
+  <g opacity=".22">
+    <circle cx="1300" cy="640" r="120" fill="#00A9BD"/>
+    <circle cx="160" cy="140" r="70" fill="#fff" fill-opacity=".5"/>
+  </g>
+</svg>

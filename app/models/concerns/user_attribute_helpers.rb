@@ -39,15 +39,15 @@ module UserAttributeHelpers
     current_account_user&.agent?
   end
 
-  def role
-    current_account_user&.role
+  def supervisor?
+    current_account_user&.supervisor?
   end
 
-  # Used internally for Chatwoot in Chatwoot
-  def hmac_identifier
-    hmac_key = GlobalConfig.get('CHATWOOT_INBOX_HMAC_KEY')['CHATWOOT_INBOX_HMAC_KEY']
-    return OpenSSL::HMAC.hexdigest('sha256', hmac_key, email) if hmac_key.present?
+  def full_conversation_access?
+    current_account_user&.full_conversation_access?
+  end
 
-    ''
+  def role
+    current_account_user&.role
   end
 end

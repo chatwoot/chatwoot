@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400" font-family="Inter, 'Segoe UI', Roboto, Arial, sans-serif">
+  <defs><filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0B1F4D" flood-opacity=".16"/></filter></defs>
+  <g filter="url(#sh)" font-size="62" font-weight="700" fill="#fff" text-anchor="middle">
+    <circle cx="220" cy="180" r="76" fill="#00A9BD" stroke="#fff" stroke-width="8"/><text x="220" y="202">L</text>
+    <circle cx="340" cy="180" r="76" fill="#0B1F4D" stroke="#fff" stroke-width="8"/><text x="340" y="202">M</text>
+    <circle cx="460" cy="180" r="76" fill="#F59E0B" stroke="#fff" stroke-width="8"/><text x="460" y="202">H</text>
+    <circle cx="580" cy="180" r="76" fill="#056A80" stroke="#fff" stroke-width="8"/><text x="580" y="202">T</text>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="200" y="290" width="400" height="60" rx="30" fill="#fff"/>
+    <circle cx="236" cy="320" r="10" fill="#22C55E"/>
+    <text x="258" y="330" font-size="28" font-weight="600" fill="#0B1F4D">Nhóm CSKH · 4 người</text>
+  </g>
+  <path d="M120 70l38 92 12-38 38-12z" fill="#00A9BD" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M690 288l-40-90-10 38-38 14z" fill="#0B1F4D" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+</svg>

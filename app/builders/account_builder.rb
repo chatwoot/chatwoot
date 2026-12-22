@@ -2,7 +2,7 @@
 
 class AccountBuilder
   include CustomExceptions::Account
-  pattr_initialize [:account_name, :email!, :confirmed, :user, :user_full_name, :user_password, :super_admin, :locale]
+  pattr_initialize [:account_name, :email!, :confirmed, :user, :user_full_name, :user_password, :super_admin, :locale, :subdomain]
 
   def perform
     if @user.nil?
@@ -46,6 +46,7 @@ class AccountBuilder
   def create_account
     @account = Account.create!(
       name: account_name,
+      subdomain: @subdomain,
       locale: I18n.locale,
       custom_attributes: { 'onboarding_step' => 'account_details' }
     )

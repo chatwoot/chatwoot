@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400" font-family="Inter, 'Segoe UI', Roboto, Arial, sans-serif">
+  <defs><filter id="sh" x="-20%" y="-40%" width="140%" height="200%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0B1F4D" flood-opacity=".14"/></filter></defs>
+  <g transform="rotate(-8 220 104)" filter="url(#sh)">
+    <rect x="70" y="60" width="300" height="88" rx="44" fill="#CCF2F6"/>
+    <circle cx="116" cy="104" r="12" fill="#056A80"/>
+    <text x="144" y="120" font-size="46" font-weight="700" fill="#056A80">#bao-gia</text>
+  </g>
+  <g transform="rotate(5 580 114)" filter="url(#sh)">
+    <rect x="420" y="70" width="320" height="88" rx="44" fill="#FEE2E2"/>
+    <circle cx="466" cy="114" r="12" fill="#B91C1C"/>
+    <text x="494" y="130" font-size="46" font-weight="700" fill="#B91C1C">#khieu-nai</text>
+  </g>
+  <g transform="rotate(6 265 274)" filter="url(#sh)">
+    <rect x="110" y="230" width="310" height="88" rx="44" fill="#EDE9FE"/>
+    <circle cx="156" cy="274" r="12" fill="#6D28D9"/>
+    <text x="184" y="290" font-size="46" font-weight="700" fill="#6D28D9">#ky-thuat</text>
+  </g>
+  <g transform="rotate(-10 580 274)" filter="url(#sh)">
+    <rect x="480" y="230" width="200" height="88" rx="44" fill="#FEF3C7"/>
+    <circle cx="526" cy="274" r="12" fill="#B45309"/>
+    <text x="554" y="290" font-size="46" font-weight="700" fill="#B45309">#vip</text>
+  </g>
+</svg>

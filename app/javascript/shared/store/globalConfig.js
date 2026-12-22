@@ -7,7 +7,7 @@ const {
   APP_VERSION: appVersion,
   AZURE_APP_ID: azureAppId,
   BRAND_NAME: brandName,
-  CHATWOOT_INBOX_TOKEN: chatwootInboxToken,
+  BRAND_TAGLINE: brandTagline,
   CREATE_NEW_ACCOUNT_FROM_DASHBOARD: createNewAccountFromDashboard,
   DIRECT_UPLOADS_ENABLED: directUploadsEnabled,
   DISPLAY_MANIFEST: displayManifest,
@@ -18,6 +18,9 @@ const {
   LOGO_THUMBNAIL: logoThumbnail,
   LOGO: logo,
   LOGO_DARK: logoDark,
+  TENANT_BRANDING_ACCOUNT_ID: tenantBrandingAccountId,
+  SIDEBAR_COLOR_RGB: sidebarColorRgb,
+  SIDEBAR_TEXT_COLOR_RGB: sidebarTextColorRgb,
   PRIVACY_URL: privacyURL,
   IS_ENTERPRISE: isEnterprise,
   TERMS_URL: termsURL,
@@ -27,6 +30,7 @@ const {
   DISABLE_META_MESSAGE_SENDING: disableMetaMessageSending,
   DEPLOYMENT_ENV: deploymentEnv,
   ACTIVE_PLATFORM_BANNERS: activePlatformBanners,
+  INSTALLATION_LICENSE: installationLicense,
 } = window.globalConfig || {};
 
 const state = {
@@ -35,7 +39,7 @@ const state = {
   appVersion,
   azureAppId,
   brandName,
-  chatwootInboxToken,
+  brandTagline,
   deploymentEnv,
   createNewAccountFromDashboard,
   directUploadsEnabled: parseBoolean(directUploadsEnabled),
@@ -50,11 +54,15 @@ const state = {
   logo,
   logoDark,
   logoThumbnail,
+  tenantBrandingAccountId,
+  sidebarColorRgb,
+  sidebarTextColorRgb,
   privacyURL,
   termsURL,
   widgetBrandURL,
   isEnterprise: parseBoolean(isEnterprise),
   activePlatformBanners: activePlatformBanners || [],
+  installationLicense: installationLicense || null,
 };
 
 export const getters = {

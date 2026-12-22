@@ -54,6 +54,20 @@ class AutomationRules::ActionService < ActionService
     Messages::MessageBuilder.new(nil, @conversation.reload, params).perform
   end
 
+  # Sends an approved ZBS template from the chosen Zalo OA inbox to the conversation's contact.
+  # Parameter values may use liquid, e.g. {{contact.name}} or {{conversation.display_id}}.
+  def send_zbs_template(params)
+    zbs = params[0].with_indifferent_access
+    contact = @conversation.contact
+    drops = { 'contact' => ContactDrop.new(contact), 'conversation' => ConversationDrop.new(@conversation) }
+    ZaloOa::Zbs::SendTemplateService.new(
+      inbox: @account.inboxes.where(channel_type: 'Channel::ZaloOa').find(zbs[:inbox_id]),
+      contact: contact,
+      template_id: zbs[:template_id],
+      template_data: zbs[:template_data].to_h.transform_values { |value| Liquid::Template.parse(value.to_s).render(drops) }
+    ).perform
+  end
+
   def send_email_to_team(params)
     teams = Team.where(id: params[0][:team_ids])
 

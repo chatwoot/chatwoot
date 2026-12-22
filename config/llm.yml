@@ -1,200 +1,251 @@
 providers:
-  openai:
-    display_name: 'OpenAI'
-  anthropic:
-    display_name: 'Anthropic'
-  gemini:
-    display_name: 'Gemini'
+  openrouter:
+    label: OpenRouter
+    supports_reasoning: true
 
-models:
-  gpt-4.1:
-    provider: openai
-    display_name: 'GPT-4.1'
-    credit_multiplier: 3
-  gpt-4.1-mini:
-    provider: openai
-    display_name: 'GPT-4.1 Mini'
-    credit_multiplier: 1
-  gpt-4.1-nano:
-    provider: openai
-    display_name: 'GPT-4.1 Nano'
-    credit_multiplier: 1
-  gpt-5.1:
-    provider: openai
-    display_name: 'GPT-5.1'
-    credit_multiplier: 2
-  gpt-5-mini:
-    provider: openai
-    display_name: 'GPT-5 Mini'
-    credit_multiplier: 1
-  gpt-5-nano:
-    provider: openai
-    display_name: 'GPT-5 Nano'
-    credit_multiplier: 1
-  gpt-5.2:
-    provider: openai
-    display_name: 'GPT-5.2'
-    credit_multiplier: 3
-  claude-haiku-4.5:
-    provider: anthropic
-    display_name: 'Claude Haiku 4.5'
-    coming_soon: true
-    credit_multiplier: 2
-  claude-sonnet-4.5:
-    provider: anthropic
-    display_name: 'Claude Sonnet 4.5'
-    coming_soon: true
-    credit_multiplier: 3
-  gemini-3-flash:
-    provider: gemini
-    display_name: 'Gemini 3 Flash'
-    coming_soon: true
-    credit_multiplier: 1
-  gemini-3-pro:
-    provider: gemini
-    display_name: 'Gemini 3 Pro'
-    coming_soon: true
-    credit_multiplier: 3
-  whisper-1:
-    provider: openai
-    display_name: 'Whisper'
-    credit_multiplier: 1
-  gpt-4o-mini-transcribe:
-    provider: openai
-    display_name: 'GPT-4o Mini Transcribe'
-    credit_multiplier: 1
-  text-embedding-3-small:
-    provider: openai
-    display_name: 'Text Embedding 3 Small'
-    credit_multiplier: 1
+services:
+  firecrawl:
+    label: FireCrawl
 
 features:
-  conversation_completion:
-    models:
-      [
-        gpt-4.1-mini,
-        gpt-5-mini,
-        gpt-4.1,
-        gpt-5.1,
-        gpt-5.2,
-      ]
-    default: gpt-4.1
-    internal: true
-  editor:
-    models:
-      [
-        gpt-4.1-mini,
-        gpt-4.1-nano,
-        gpt-5-mini,
-        gpt-4.1,
-        gpt-5.1,
-        gpt-5.2,
-        claude-haiku-4.5,
-        gemini-3-flash,
-        gemini-3-pro,
-      ]
-    default: gpt-4.1-mini
-  assistant:
-    models:
-      [
-        gpt-4.1-mini,
-        gpt-5-mini,
-        gpt-4.1,
-        gpt-5.1,
-        gpt-5.2,
-        claude-haiku-4.5,
-        claude-sonnet-4.5,
-        gemini-3-flash,
-        gemini-3-pro,
-      ]
-    default: gpt-4.1
+  reply_suggestion:
+    group: editor
+    suggested_model: gpt-4.1-mini
+  summary:
+    group: editor
+    suggested_model: gpt-4.1-mini
+  rewrite:
+    group: editor
+    suggested_model: gpt-4.1-mini
+  follow_up:
+    group: editor
+    suggested_model: gpt-4.1-mini
+  overview_summary:
+    group: editor
+    suggested_model: gpt-4.1-mini
+  csat_analysis:
+    group: editor
+    suggested_model: gpt-4.1-mini
   copilot:
-    models:
-      [
-        gpt-4.1-mini,
-        gpt-5-mini,
-        gpt-4.1,
-        gpt-5.1,
-        gpt-5.2,
-        claude-haiku-4.5,
-        claude-sonnet-4.5,
-        gemini-3-flash,
-        gemini-3-pro,
-      ]
-    default: gpt-4.1
+    group: copilot
+    suggested_model: gpt-4.1
+  deal_assistant:
+    group: deals
+    suggested_model: gpt-4.1
+  deal_suggestion:
+    group: deals
+    suggested_model: gpt-4.1-mini
+  deal_summary:
+    group: deals
+    suggested_model: gpt-4.1-mini
+  deal_next_step:
+    group: deals
+    suggested_model: gpt-4.1-mini
+  deal_field_extraction:
+    group: deals
+    suggested_model: gpt-4.1-mini
+  assistant:
+    group: assistant
+    suggested_model: gpt-5.2
+  false_promise_detection:
+    group: assistant
+    suggested_model: gpt-5.2
+  instruction_migration:
+    group: assistant
+    suggested_model: gpt-5.2
   label_suggestion:
-    models:
-      [gpt-4.1-nano, gpt-4.1-mini, gpt-5-mini, gemini-3-flash, claude-haiku-4.5]
-    default: gpt-4.1-mini
+    group: conversation
+    suggested_model: gpt-4.1-mini
+  conversation_completion:
+    group: conversation
+    suggested_model: gpt-4.1
+  conversation_analysis:
+    group: conversation
+    suggested_model: gpt-4.1-mini
+  call_emotion_analysis:
+    group: conversation
+    provider_type: openrouter
+    model: typesafe/jev-1.13
+  care_suggestion:
+    group: conversation
+    suggested_model: gpt-4.1-mini
   document_faq_generation:
-    models:
-      [
-        gpt-4.1-mini,
-        gpt-5-mini,
-        gpt-4.1,
-        gpt-5.1,
-        gpt-5.2,
-        claude-haiku-4.5,
-        claude-sonnet-4.5,
-        gemini-3-flash,
-        gemini-3-pro,
-      ]
-    default: gpt-4.1-mini
-  conversation_faq_generation:
-    models:
-      [
-        gpt-4.1-mini,
-        gpt-5-mini,
-        gpt-4.1,
-        gpt-5.1,
-        gpt-5.2,
-        claude-haiku-4.5,
-        claude-sonnet-4.5,
-        gemini-3-flash,
-        gemini-3-pro,
-      ]
-    default: gpt-5.2
-  conversation_faq_matching:
-    models:
-      [
-        gpt-4.1-mini,
-        gpt-5-mini,
-        gpt-4.1,
-        gpt-5.1,
-        gpt-5.2,
-        claude-haiku-4.5,
-        claude-sonnet-4.5,
-        gemini-3-flash,
-        gemini-3-pro,
-      ]
-    default: gpt-4.1-mini
+    group: faq
+    suggested_model: gpt-4.1-mini
   pdf_faq_generation:
-    models: [gpt-4.1-mini, gpt-5-mini, gpt-4.1, gpt-5.1, gpt-5.2]
-    default: gpt-4.1-mini
+    group: faq
+    suggested_model: gpt-4.1-mini
+  conversation_faq_generation:
+    group: faq
+    suggested_model: gpt-5.2
+  conversation_faq_matching:
+    group: faq
+    suggested_model: gpt-4.1-mini
   help_center_article_generation:
-    models:
-      [
-        gpt-4.1-mini,
-        gpt-5-mini,
-        gpt-4.1,
-        gpt-5.1,
-        gpt-5.2,
-        claude-haiku-4.5,
-        claude-sonnet-4.5,
-        gemini-3-flash,
-        gemini-3-pro,
-      ]
-    default: gpt-5.2
-  onboarding_content_generation:
-    models:
-      [gpt-4.1, gpt-4.1-mini, gpt-5-mini, gpt-5.1, gpt-5.2]
-    default: gpt-4.1
+    group: help_center
+    suggested_model: gpt-5.2
   help_center_query_translation:
-    models: [gpt-4.1-nano, gpt-4.1-mini, gpt-5-mini]
-    default: gpt-4.1-nano
+    group: help_center
+    suggested_model: gpt-4.1-nano
+  help_center_curation:
+    group: help_center
+    suggested_model: gpt-4.1
+  article_search_terms:
+    group: help_center
+    suggested_model: gpt-4o
+  onboarding_content_generation:
+    group: onboarding
+    suggested_model: gpt-4.1
   audio_transcription:
-    models: [gpt-4o-mini-transcribe, whisper-1]
-    default: gpt-4o-mini-transcribe
-  help_center_search:
-    models: [text-embedding-3-small]
-    default: text-embedding-3-small
+    group: audio
+    provider_type: openrouter
+    model: openai/gpt-4o-mini-transcribe
+
+prompts:
+  assistant:
+    group: assistant
+    path: enterprise/lib/tekomi/prompts/assistant.liquid
+  assistant_action_classifier:
+    group: assistant
+    path: enterprise/lib/tekomi/prompts/assistant_action_classifier.liquid
+  assistant_false_promise_detector:
+    group: assistant
+    path: enterprise/lib/tekomi/prompts/assistant_false_promise_detector.liquid
+  assistant_v1:
+    group: assistant
+    path: enterprise/lib/tekomi/prompts/assistant_v1.liquid
+  assistant_overview_summary:
+    group: assistant
+    path: enterprise/lib/tekomi/prompts/assistant_overview_summary.liquid
+  instruction_auditor:
+    group: assistant
+    path: enterprise/lib/tekomi/prompts/instruction_auditor.liquid
+  instruction_classifier:
+    group: assistant
+    path: enterprise/lib/tekomi/prompts/instruction_classifier.liquid
+  campaign:
+    group: assistant
+    path: enterprise/lib/tekomi/prompts/snippets/campaign.liquid
+  contact:
+    group: assistant
+    path: enterprise/lib/tekomi/prompts/snippets/contact.liquid
+  contact_notes:
+    group: assistant
+    path: enterprise/lib/tekomi/prompts/contact_notes.liquid
+  contact_attributes:
+    group: assistant
+    path: enterprise/lib/tekomi/prompts/contact_attributes.liquid
+  conversation:
+    group: assistant
+    path: enterprise/lib/tekomi/prompts/snippets/conversation.liquid
+  current_time:
+    group: assistant
+    path: enterprise/lib/tekomi/prompts/snippets/current_time.liquid
+  core_rules:
+    group: assistant
+    path: enterprise/lib/tekomi/prompts/snippets/core_rules.liquid
+  information_sources:
+    group: assistant
+    path: enterprise/lib/tekomi/prompts/snippets/information_sources.liquid
+  scenario:
+    group: assistant
+    path: enterprise/lib/tekomi/prompts/scenario.liquid
+  copilot:
+    group: copilot
+    path: enterprise/lib/tekomi/prompts/copilot.liquid
+  copilot_reply_suggestion:
+    group: copilot
+    path: enterprise/lib/tekomi/prompts/copilot_reply_suggestion.liquid
+  reply:
+    group: editor
+    path: lib/integrations/openai/openai_prompts/reply.liquid
+  improve:
+    group: editor
+    path: lib/integrations/openai/openai_prompts/improve.liquid
+  fix_spelling_grammar:
+    group: editor
+    path: lib/integrations/openai/openai_prompts/fix_spelling_grammar.liquid
+  tone_rewrite:
+    group: editor
+    path: lib/integrations/openai/openai_prompts/tone_rewrite.liquid
+  summary:
+    group: editor
+    path: lib/integrations/openai/openai_prompts/summary.liquid
+  follow_up:
+    group: editor
+    path: lib/integrations/openai/openai_prompts/follow_up.liquid
+  label_suggestion:
+    group: editor
+    path: lib/integrations/openai/openai_prompts/label_suggestion.liquid
+  tekomi_overview_summary:
+    group: editor
+    path: lib/integrations/openai/openai_prompts/tekomi_overview_summary.liquid
+  deal_assistant:
+    group: deals
+    path: enterprise/lib/tekomi/prompts/deal_assistant.liquid
+  deal_summary:
+    group: deals
+    path: enterprise/lib/tekomi/prompts/deal_summary.liquid
+  deal_suggestion:
+    group: deals
+    path: enterprise/lib/tekomi/prompts/deal_suggestion.liquid
+  deal_next_step:
+    group: deals
+    path: enterprise/lib/tekomi/prompts/deal_next_step.liquid
+  deal_field_extraction:
+    group: deals
+    path: enterprise/lib/tekomi/prompts/deal_field_extraction.liquid
+  conversation_analysis:
+    group: conversation
+    path: enterprise/lib/tekomi/prompts/conversation_analysis.liquid
+  care_suggestion:
+    group: conversation
+    path: enterprise/lib/tekomi/prompts/care_suggestion.liquid
+  call_emotion_analysis:
+    group: conversation
+    path: enterprise/lib/tekomi/prompts/call_emotion_analysis.liquid
+  conversation_completion:
+    group: conversation
+    path: enterprise/lib/tekomi/prompts/conversation_completion.liquid
+  csat_utility_analysis:
+    group: conversation
+    path: lib/integrations/openai/openai_prompts/csat_utility_analysis.liquid
+  document_faq:
+    group: faq
+    path: enterprise/lib/tekomi/prompts/document_faq.liquid
+  pdf_faq:
+    group: faq
+    path: enterprise/lib/tekomi/prompts/pdf_faq.liquid
+  conversation_faq:
+    group: faq
+    path: enterprise/lib/tekomi/prompts/conversation_faq.liquid
+  conversation_faq_matching:
+    group: faq
+    path: enterprise/lib/tekomi/prompts/conversation_faq_matching.liquid
+  article_content_translation:
+    group: help_center
+    path: enterprise/lib/tekomi/prompts/article_content_translation.liquid
+  article_search_terms:
+    group: help_center
+    path: enterprise/lib/tekomi/prompts/article_search_terms.liquid
+  article_title_translation:
+    group: help_center
+    path: enterprise/lib/tekomi/prompts/article_title_translation.liquid
+  article_writer:
+    group: help_center
+    path: enterprise/lib/tekomi/prompts/article_writer.liquid
+  help_center_curation:
+    group: help_center
+    path: enterprise/lib/tekomi/prompts/help_center_curation.liquid
+  help_center_query_translation:
+    group: help_center
+    path: enterprise/lib/tekomi/prompts/help_center_query_translation.liquid
+  website_analyzer:
+    group: onboarding
+    path: enterprise/lib/tekomi/prompts/website_analyzer.liquid
+  widget_tagline:
+    group: onboarding
+    path: enterprise/lib/tekomi/prompts/widget_tagline.liquid
+  citations:
+    group: assistant
+    path: enterprise/lib/tekomi/prompts/snippets/citations.liquid

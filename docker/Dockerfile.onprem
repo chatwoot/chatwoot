@@ -1,0 +1,56 @@
+# On-prem hardening layer. Build the normal image first, then wrap it:
+#
+#   docker build -f docker/Dockerfile -t tekomi-connect:base .
+#   docker build -f docker/Dockerfile.onprem \
+#       --build-arg BASE_IMAGE=tekomi-connect:base \
+#       --secret id=license_pubkey,src=./ed25519_public.pem \
+#       -t tekomi-connect:onprem .
+#
+# The vendor PUBLIC key is baked in here (its presence is what turns license enforcement on).
+# The private key and tools/license-issuer never enter the image (see .dockerignore).
+#
+# Built and run for real with `docker buildx build` + `docker compose -f docker-compose.onprem.yaml`
+# on 2026-12-18: this layer (secret-mounted pubkey, obfuscate 1560/1560 files, read-only rootfs),
+# then db:chatwoot_prepare, Puma and a real Sidekiq worker, all against Postgres/Redis containers
+# over the network (no shortcuts). Confirmed over real HTTP: no license -> 402; `rake
+# licensing:install` -> 401 (unlocked) once each process's own 60s status cache catches up (see
+# CACHE_TTL in installation.rb — a license installed from one process, e.g. the rake task, is
+# picked up by already-running Puma/Sidekiq within that window, not instantly); an already-expired
+# license -> 402 again; `/health` and `/super_admin` stay reachable; the audit chain still
+# verifies. Also caught and fixed a real bug this way: docker-compose.onprem.yaml's `read_only:
+# true` blocks writes to the WHOLE rootfs regardless of file permissions, and only /app/log and
+# /app/storage had a volume — /app/tmp (pid file, bootsnap/asset cache) did not, so Puma couldn't
+# boot at all until /app/tmp was added to `tmpfs`.
+ARG BASE_IMAGE=tekomi-connect:base
+FROM ${BASE_IMAGE}
+
+WORKDIR /app
+
+RUN --mount=type=secret,id=license_pubkey,required=true \
+    mkdir -p config/licensing \
+    && cp /run/secrets/license_pubkey config/licensing/ed25519_public.pem \
+    && grep -q "BEGIN PUBLIC KEY" config/licensing/ed25519_public.pem
+
+# Compile app/, lib/ and enterprise/ to bytecode and replace their source with a short notice (see
+# docker/obfuscate.rb and config/boot_obfuscation.rb). Must run with THIS stage's own `ruby` —
+# bytecode is tied to the exact Ruby build/platform it was compiled on — and before the image is
+# made read-only below. This is a deterrent (raises the bar from "open it in an editor" to
+# "disassemble bytecode"), not encryption: string/symbol literals and overall control flow are
+# still recoverable from the bytecode. config/, db/, bin/ and gems are untouched, so the image
+# stays debuggable at the infra level and migrations stay inspectable.
+RUN ruby docker/obfuscate.rb app lib enterprise
+
+# Drop everything a partner has no need for: tests, vendor tooling, docs, source maps, VCS leftovers.
+RUN rm -rf spec test tools docs swagger .github .circleci .devcontainer .codex docker/obfuscate.rb \
+           CLAUDE.md AGENTS.md CONTRIBUTING.md CODE_OF_CONDUCT.md \
+    && find public -name '*.map' -delete 2>/dev/null; true
+
+# Application code becomes read-only; only log/tmp/storage stay writable (mount them as volumes/tmpfs).
+RUN chmod -R a-w /app \
+    && mkdir -p log tmp storage \
+    && chmod -R u+w log tmp storage config/licensing
+
+# Optional heartbeat is OFF unless the operator sets LICENSE_HEARTBEAT_URL.
+# Hardware pinning is OFF unless the vendor issues a license with a `binding` block; if it does,
+# mount the host's /etc/machine-id read-only (see docker-compose.onprem.yaml).
+LABEL org.opencontainers.image.title="tekomi-connect-onprem"

@@ -45,7 +45,7 @@ const greetingMessage = computed(() => {
       </p>
     </div>
     <OnboardingFeatureCard
-      image-src="/dashboard/images/onboarding/omnichannel-inbox.png"
+      image-src="/dashboard/images/onboarding/omnichannel-inbox.svg"
       image-alt="Omnichannel"
       to="settings_inbox_new"
       :title="$t('ONBOARDING.ALL_CONVERSATION.TITLE')"
@@ -53,7 +53,7 @@ const greetingMessage = computed(() => {
       :link-text="$t('ONBOARDING.ALL_CONVERSATION.NEW_LINK')"
     />
     <OnboardingFeatureCard
-      image-src="/dashboard/images/onboarding/teams.png"
+      image-src="/dashboard/images/onboarding/teams.svg"
       image-alt="Teams"
       to="settings_teams_new"
       :title="$t('ONBOARDING.TEAM_MEMBERS.TITLE')"
@@ -61,7 +61,7 @@ const greetingMessage = computed(() => {
       :link-text="$t('ONBOARDING.TEAM_MEMBERS.NEW_LINK')"
     />
     <OnboardingFeatureCard
-      image-src="/dashboard/images/onboarding/canned-responses.png"
+      image-src="/dashboard/images/onboarding/canned-responses.svg"
       image-alt="Canned responses"
       to="canned_list"
       :title="$t('ONBOARDING.CANNED_RESPONSES.TITLE')"
@@ -69,7 +69,7 @@ const greetingMessage = computed(() => {
       :link-text="$t('ONBOARDING.CANNED_RESPONSES.NEW_LINK')"
     />
     <OnboardingFeatureCard
-      image-src="/dashboard/images/onboarding/labels.png"
+      image-src="/dashboard/images/onboarding/labels.svg"
       image-alt="Labels"
       to="labels_list"
       :title="$t('ONBOARDING.LABELS.TITLE')"

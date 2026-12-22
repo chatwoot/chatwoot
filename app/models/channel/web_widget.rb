@@ -15,7 +15,7 @@
 #  website_url           :string
 #  welcome_tagline       :string
 #  welcome_title         :string
-#  widget_color          :string           default("#1f93ff")
+#  widget_color          :string           default("#11B8C8")
 #  created_at            :datetime         not null
 #  updated_at            :datetime         not null
 #  account_id            :integer
@@ -55,7 +55,7 @@ class Channel::WebWidget < ApplicationRecord
             :column => 'feature_flags',
             :check_for_column => false
 
-  enum reply_time: { in_a_few_minutes: 0, in_a_few_hours: 1, in_a_day: 2 }
+  enum :reply_time, { in_a_few_minutes: 0, in_a_few_hours: 1, in_a_day: 2 }
 
   def name
     'Website'

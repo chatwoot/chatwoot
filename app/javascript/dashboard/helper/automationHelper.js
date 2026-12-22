@@ -99,6 +99,7 @@ const ACTION_ICONS = {
   add_private_note: 'i-lucide-sticky-note',
   send_attachment: 'i-lucide-paperclip',
   send_webhook_event: 'i-lucide-webhook',
+  send_zbs_template: 'i-ph-paper-plane-tilt',
   mute_conversation: 'i-lucide-bell-off',
   snooze_conversation: 'i-lucide-clock',
   open_conversation: 'i-lucide-circle-dot',

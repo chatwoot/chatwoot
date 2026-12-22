@@ -17,10 +17,15 @@ import conversation from './conversation.json';
 import csatMgmt from './csatMgmt.json';
 import customRole from './customRole.json';
 import datePicker from './datePicker.json';
+import deals from './deals.json';
+import teamMonitoring from './teamMonitoring.json';
+import tickets from './tickets.json';
+import ticketSources from './ticketSources.json';
 import emoji from './emoji.json';
 import general from './general.json';
 import generalSettings from './generalSettings.json';
 import helpCenter from './helpCenter.json';
+import home from './home.json';
 import inbox from './inbox.json';
 import inboxMgmt from './inboxMgmt.json';
 import integrationApps from './integrationApps.json';
@@ -43,7 +48,8 @@ import contentTemplates from './contentTemplates.json';
 import mfa from './mfa.json';
 import onboarding from './onboarding.json';
 import sessionLimit from './sessionLimit.json';
-import yearInReview from './yearInReview.json';
+import zbsTemplates from './zbsTemplates.json';
+import zaloCalls from './zaloCalls.json';
 
 export default {
   ...advancedFilters,
@@ -65,10 +71,15 @@ export default {
   ...csatMgmt,
   ...customRole,
   ...datePicker,
+  ...deals,
+  ...teamMonitoring,
+  ...tickets,
+  ...ticketSources,
   ...emoji,
   ...general,
   ...generalSettings,
   ...helpCenter,
+  ...home,
   ...inbox,
   ...inboxMgmt,
   ...integrationApps,
@@ -91,5 +102,6 @@ export default {
   ...mfa,
   ...onboarding,
   ...sessionLimit,
-  ...yearInReview,
+  ...zbsTemplates,
+  ...zaloCalls,
 };

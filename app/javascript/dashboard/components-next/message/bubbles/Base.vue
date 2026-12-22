@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 
 import MessageMeta from '../MessageMeta.vue';
-import CaptainGenerationDetails from '../CaptainGenerationDetails.vue';
+import TekomiGenerationDetails from '../TekomiGenerationDetails.vue';
 
 import { emitter } from 'shared/helpers/mitt';
 import { useMessageContext } from '../provider.js';
@@ -11,6 +11,7 @@ import { useI18n } from 'vue-i18n';
 import MessageFormatter from 'shared/helpers/MessageFormatter.js';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import { MESSAGE_VARIANTS, ORIENTATION, SENDER_TYPES } from '../constants';
+import { SENDER_KINDS } from '../helpers/senderKind';
 
 const props = defineProps({
   hideMeta: { type: Boolean, default: false },
@@ -24,32 +25,35 @@ const {
   id,
   sender,
   senderType,
+  senderKind,
 } = useMessageContext();
 const { t } = useI18n();
 
-const isCaptainMessage = computed(
+const isTekomiMessage = computed(
   () =>
-    (sender.value?.type ?? senderType.value) === SENDER_TYPES.CAPTAIN_ASSISTANT
+    (sender.value?.type ?? senderType.value) === SENDER_TYPES.TEKOMI_ASSISTANT
 );
 
-const metaColorClass = computed(() =>
-  variant.value === MESSAGE_VARIANTS.PRIVATE
-    ? 'text-n-amber-12/50'
-    : 'text-n-slate-11'
-);
+const metaColorClass = computed(() => {
+  if (variant.value === MESSAGE_VARIANTS.PRIVATE) return 'text-n-amber-12/50';
+  return 'text-n-slate-11';
+});
 
 const emailMetaClass = computed(() =>
   variant.value === MESSAGE_VARIANTS.EMAIL ? 'px-3 pb-3' : ''
 );
 
 const varaintBaseMap = {
-  [MESSAGE_VARIANTS.AGENT]: 'bg-n-solid-blue text-n-slate-12',
+  [MESSAGE_VARIANTS.AGENT]:
+    'bg-n-blue-3 text-n-blue-12 shadow-[0_1px_2px_rgba(15,23,42,0.06)] [&_a]:underline',
   [MESSAGE_VARIANTS.PRIVATE]:
-    'bg-n-solid-amber text-n-amber-12 [&_.prosemirror-mention-node]:font-semibold',
-  [MESSAGE_VARIANTS.USER]: 'bg-n-slate-4 text-n-slate-12',
+    'bg-n-solid-amber border border-n-amber-6 text-n-amber-12 shadow-sm [&_.prosemirror-mention-node]:font-semibold',
+  [MESSAGE_VARIANTS.USER]: 'bg-n-slate-3 text-n-slate-12',
   [MESSAGE_VARIANTS.ACTIVITY]: 'bg-n-alpha-1 text-n-slate-11 text-sm',
-  [MESSAGE_VARIANTS.BOT]: 'bg-n-solid-iris text-n-slate-12',
-  [MESSAGE_VARIANTS.TEMPLATE]: 'bg-n-solid-iris text-n-slate-12',
+  [MESSAGE_VARIANTS.BOT]:
+    'bg-white border border-n-weak text-n-slate-12 shadow-[0_1px_2px_rgba(16,24,40,0.06)]',
+  [MESSAGE_VARIANTS.TEMPLATE]:
+    'bg-white border border-n-weak text-n-slate-12 shadow-[0_1px_2px_rgba(16,24,40,0.06)]',
   [MESSAGE_VARIANTS.ERROR]: 'bg-n-ruby-4 text-n-ruby-12',
   [MESSAGE_VARIANTS.EMAIL]: 'w-full',
   [MESSAGE_VARIANTS.UNSUPPORTED]:
@@ -58,10 +62,10 @@ const varaintBaseMap = {
 
 const orientationMap = {
   [ORIENTATION.LEFT]:
-    'left-bubble rounded-xl ltr:rounded-bl-sm rtl:rounded-br-sm',
+    'left-bubble rounded-2xl ltr:rounded-bl-md rtl:rounded-br-md',
   [ORIENTATION.RIGHT]:
-    'right-bubble rounded-xl ltr:rounded-br-sm rtl:rounded-bl-sm',
-  [ORIENTATION.CENTER]: 'rounded-md',
+    'right-bubble rounded-2xl ltr:rounded-br-md rtl:rounded-bl-md',
+  [ORIENTATION.CENTER]: 'rounded-lg',
 };
 
 const flexOrientationClass = computed(() => {
@@ -75,7 +79,12 @@ const flexOrientationClass = computed(() => {
 });
 
 const messageClass = computed(() => {
-  const classToApply = [varaintBaseMap[variant.value]];
+  const isAiReply =
+    variant.value === MESSAGE_VARIANTS.BOT &&
+    senderKind.value === SENDER_KINDS.AI;
+  const classToApply = [
+    varaintBaseMap[isAiReply ? MESSAGE_VARIANTS.AGENT : variant.value],
+  ];
 
   if (variant.value !== MESSAGE_VARIANTS.ACTIVITY) {
     classToApply.push(orientationMap[orientation.value]);
@@ -138,15 +147,15 @@ const replyToPreview = computed(() => {
     </div>
     <slot />
     <template v-if="shouldShowMeta">
-      <CaptainGenerationDetails
-        v-if="isCaptainMessage"
+      <TekomiGenerationDetails
+        v-if="isTekomiMessage"
         :message-id="id"
         class="mt-2"
       >
         <template #meta>
           <MessageMeta :class="[emailMetaClass, metaColorClass]" />
         </template>
-      </CaptainGenerationDetails>
+      </TekomiGenerationDetails>
       <MessageMeta
         v-else
         :class="[flexOrientationClass, emailMetaClass, metaColorClass]"

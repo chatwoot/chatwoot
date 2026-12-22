@@ -1,4 +1,7 @@
 class ConversationFinder
+  include ConversationFinder::Stages
+  include ConversationFinder::QuickFilters
+
   attr_reader :current_user, :current_account, :params
 
   DEFAULT_STATUS = 'open'.freeze
@@ -41,10 +44,12 @@ class ConversationFinder
   def perform
     set_up
 
-    mine_count, unassigned_count, all_count = set_count_for_all_conversations
+    mine_count, unassigned_count, all_count, vip_count = set_count_for_all_conversations
     assigned_count = all_count - unassigned_count
+    counts_by_stage = stage_counts
 
     filter_by_assignee_type
+    filter_by_stage
 
     {
       conversations: conversations,
@@ -52,15 +57,16 @@ class ConversationFinder
         mine_count: mine_count,
         assigned_count: assigned_count,
         unassigned_count: unassigned_count,
-        all_count: all_count
-      }
+        all_count: all_count,
+        vip_count: vip_count
+      }.merge(counts_by_stage)
     }
   end
 
   def perform_meta_only
     set_up
 
-    mine_count, unassigned_count, all_count, = set_count_for_all_conversations
+    mine_count, unassigned_count, all_count, vip_count = set_count_for_all_conversations
     assigned_count = all_count - unassigned_count
 
     {
@@ -68,8 +74,9 @@ class ConversationFinder
         mine_count: mine_count,
         assigned_count: assigned_count,
         unassigned_count: unassigned_count,
-        all_count: all_count
-      }
+        all_count: all_count,
+        vip_count: vip_count
+      }.merge(stage_counts)
     }
   end
 
@@ -81,11 +88,12 @@ class ConversationFinder
     set_assignee_type
 
     find_all_conversations
-    filter_by_status unless params[:q]
+    filter_by_status unless params[:q] || stage_requested?
     filter_by_team
     filter_by_labels
     filter_by_query
     filter_by_source_id
+    filter_by_quick_filter
   end
 
   def set_inboxes
@@ -132,22 +140,29 @@ class ConversationFinder
       @conversations = @conversations.unassigned
     when 'assigned'
       @conversations = @conversations.assigned
+    when 'vip'
+      @conversations = @conversations.where(contact_id: vip_contacts)
     end
     @conversations
   end
 
   def filter_by_conversation_type
-    case @params[:conversation_type]
+    @conversations = scoped_by_conversation_type(@conversations, @params[:conversation_type])
+  end
+
+  def scoped_by_conversation_type(scope, conversation_type)
+    case conversation_type
     when 'mention'
-      conversation_ids = current_account.mentions.where(user: current_user).pluck(:conversation_id)
-      @conversations = @conversations.where(id: conversation_ids)
+      scope.where(id: current_account.mentions.where(user: current_user).pluck(:conversation_id))
     when 'participating'
-      participant_conversation_ids = ConversationParticipant.where(account_id: current_account.id, user_id: current_user.id).select(:conversation_id)
-      @conversations = @conversations.where(id: participant_conversation_ids)
+      scope.where(id: ConversationParticipant.where(account_id: current_account.id, user_id: current_user.id).select(:conversation_id))
     when 'unattended'
-      @conversations = @conversations.unattended
+      scope.unattended
+    when 'mine'
+      scope.assigned_to(current_user)
+    else
+      scope
     end
-    @conversations
   end
 
   def filter_by_query
@@ -191,17 +206,27 @@ class ConversationFinder
     counts = @conversations.unscope(:order).pick(
       Arel.sql("COUNT(*) FILTER (WHERE assignee_id = #{current_user.id})"),
       Arel.sql('COUNT(*) FILTER (WHERE assignee_id IS NULL AND assignee_agent_bot_id IS NULL)'),
-      Arel.sql('COUNT(*)')
+      Arel.sql('COUNT(*)'),
+      Arel.sql("COUNT(*) FILTER (WHERE #{vip_condition_sql})")
     )
-    counts || [0, 0, 0]
+    counts || [0, 0, 0, 0]
   end
 
   def legacy_count_for_all_conversations
     [
       @conversations.assigned_to(current_user).count,
       @conversations.unassigned.count,
-      @conversations.count
+      @conversations.count,
+      @conversations.where(contact_id: vip_contacts).count
     ]
+  end
+
+  def vip_contacts
+    current_account.contacts.where(vip: true).select(:id)
+  end
+
+  def vip_condition_sql
+    "conversations.contact_id IN (#{vip_contacts.to_sql})"
   end
 
   def current_page
@@ -210,7 +235,8 @@ class ConversationFinder
 
   def conversations_base_query
     @conversations.includes(
-      :taggings, :inbox, { assignee: { avatar_attachment: [:blob] } }, { contact: { avatar_attachment: [:blob] } }, :team, :contact_inbox
+      :taggings, :inbox, { assignee: { avatar_attachment: [:blob] } }, { contact: { avatar_attachment: [:blob] } }, :team, :contact_inbox,
+      :conversation_pins
     )
   end
 
@@ -218,7 +244,8 @@ class ConversationFinder
     @conversations = conversations_base_query
 
     sort_by, sort_order = SORT_OPTIONS[params[:sort_by]] || SORT_OPTIONS['last_activity_at_desc']
-    @conversations = @conversations.send(sort_by, sort_order)
+    @conversations = @conversations.order(Arel.sql("(#{vip_condition_sql} AND conversations.waiting_since IS NOT NULL) DESC"))
+                                   .send(sort_by, sort_order)
 
     if params[:updated_within].present?
       @conversations.where('conversations.updated_at > ?', Time.zone.now - params[:updated_within].to_i.seconds)

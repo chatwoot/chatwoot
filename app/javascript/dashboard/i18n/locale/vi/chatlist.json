@@ -1,24 +1,62 @@
 {
   "CHAT_LIST": {
-    "LOADING": "Đang tải các cuộc trò chuyện",
-    "LOAD_MORE_CONVERSATIONS": "Tải thêm các cuộc trò chuyện",
-    "EOF": "Tất cả các cuộc trò chuyện đã được tải 🎉",
+    "LOADING": "Đang tải các hội thoại",
+    "LOAD_MORE_CONVERSATIONS": "Tải thêm các hội thoại",
+    "EOF": "Tất cả các hội thoại đã được tải 🎉",
     "LIST": {
-      "404": "Không có bất kì hoạt động trò chuyện nào trong nhóm."
+      "404": "Không có bất kì hoạt động trò chuyện nào trong nhóm.",
+      "CLEAR_FILTERS": "Bỏ bộ lọc"
     },
-    "FAILED_TO_SEND": "Failed to send",
-    "FETCH_ERROR": "Couldn't load conversations. Please try again.",
+    "FAILED_TO_SEND": "Gửi thất bại",
+    "FETCH_ERROR": "Không tải được danh sách hội thoại. Vui lòng thử lại.",
     "TAB_HEADING": "Các cuộc hội thoại",
-    "MENTION_HEADING": "Nhắn đến",
-    "UNATTENDED_HEADING": "Không giám sát",
+    "MENTION_HEADING": "Được nhắc đến",
+    "UNATTENDED_HEADING": "Chưa trả lời",
+    "AI_HANDLING": "AI đang trả lời",
+    "FILTER_PANEL": {
+      "TITLE": "Nhắn tin",
+      "ALL": "Tất cả",
+      "ALL_CHANNELS": "Tất cả kênh",
+      "SEARCH_CHANNELS": "Tìm kênh",
+      "RELATED": "Liên quan đến bạn",
+      "COLLAPSE": "Thu gọn cột",
+      "EXPAND": "Mở cột bộ lọc",
+      "SORT": "Sắp xếp"
+    },
+    "QUICK_FILTERS": {
+      "UNREAD": "Chưa đọc",
+      "UNATTENDED": "Chưa trả lời",
+      "UNASSIGNED": "Chưa phân công",
+      "PINNED": "Đã ghim",
+      "DIRECT": "Tin nhắn 1-1",
+      "GROUP": "Trò chuyện nhóm",
+      "MENTION": "Được nhắc đến",
+      "PARTICIPATING": "Đang tham gia",
+      "VIP": "Khách VIP"
+    },
     "SEARCH": {
       "INPUT": "Tìm kiếm cho người, đoạn chat, lưu trữ trả lời .."
     },
     "FILTER_ALL": "Tất cả",
+    "COLLAPSE_LIST": "Thu gọn danh sách hội thoại",
+    "EXPAND_LIST": "Mở danh sách hội thoại",
+    "COMPANY_LIST": {
+      "EMPTY": "Chưa có doanh nghiệp nào",
+      "NO_CONVERSATIONS": "Doanh nghiệp này chưa có hội thoại nào",
+      "LOAD_MORE": "Xem thêm",
+      "FETCH_ERROR": "Không tải được danh sách doanh nghiệp",
+      "NO_COMPANY": "Chưa thuộc doanh nghiệp"
+    },
     "ASSIGNEE_TYPE_TABS": {
       "me": "Của tôi",
       "unassigned": "Chưa được phân công",
       "all": "Tất cả"
+    },
+    "STAGE_TABS": {
+      "open": "Đang mở",
+      "in_progress": "Đang xử lý",
+      "resolved": "Đã xong",
+      "awaiting_reply": "Chưa phản hồi"
     },
     "CHAT_STATUS_FILTER_ITEMS": {
       "open": {
@@ -38,10 +76,10 @@
       }
     },
     "VIEW_FILTER": "Xem",
-    "SORT_TOOLTIP_LABEL": "Sort conversations",
+    "SORT_TOOLTIP_LABEL": "Sắp xếp hội thoại",
     "CHAT_SORT": {
       "STATUS": "Trạng thái",
-      "ORDER_BY": "Order by"
+      "ORDER_BY": "Sắp xếp theo"
     },
     "CHAT_TIME_STAMP": {
       "CREATED": {
@@ -49,40 +87,40 @@
         "OLDEST": "Tạo vào lúc:"
       },
       "LAST_ACTIVITY": {
-        "NOT_ACTIVE": "Last activity:",
-        "ACTIVE": "Last activity"
+        "NOT_ACTIVE": "Hoạt động cuối:",
+        "ACTIVE": "Hoạt động cuối"
       }
     },
     "SORT_ORDER_ITEMS": {
       "last_activity_at_asc": {
-        "TEXT": "Last activity: Oldest first"
+        "TEXT": "Hoạt động cuối: Cũ nhất trước"
       },
       "last_activity_at_desc": {
-        "TEXT": "Last activity: Newest first"
+        "TEXT": "Hoạt động cuối: Mới nhất trước"
       },
       "created_at_desc": {
-        "TEXT": "Created at: Newest first"
+        "TEXT": "Ngày tạo: Mới nhất trước"
       },
       "created_at_asc": {
-        "TEXT": "Created at: Oldest first"
+        "TEXT": "Ngày tạo: Cũ nhất trước"
       },
       "priority_desc": {
-        "TEXT": "Priority: Highest first"
+        "TEXT": "Độ ưu tiên: Cao nhất trước"
       },
       "priority_asc": {
-        "TEXT": "Priority: Lowest first"
+        "TEXT": "Độ ưu tiên: Thấp nhất trước"
       },
       "waiting_since_asc": {
-        "TEXT": "Pending Response: Longest first"
+        "TEXT": "Chờ phản hồi: Lâu nhất trước"
       },
       "waiting_since_desc": {
-        "TEXT": "Pending Response: Shortest first"
+        "TEXT": "Chờ phản hồi: Ngắn nhất trước"
       },
       "priority_desc_created_at_asc": {
-        "TEXT": "Priority: Highest first, Created: Oldest first"
+        "TEXT": "Độ ưu tiên: Cao nhất trước, Ngày tạo: Cũ nhất trước"
       },
       "unread": {
-        "TEXT": "Unread Count: Highest first"
+        "TEXT": "Số tin chưa đọc: Nhiều nhất trước"
       }
     },
     "ATTACHMENTS": {
@@ -108,27 +146,27 @@
         "CONTENT": "có một đường dẫn chia sẻ"
       },
       "contact": {
-        "CONTENT": "Shared contact"
+        "CONTENT": "Danh thiếp được chia sẻ"
       },
       "embed": {
-        "CONTENT": "Embedded content"
+        "CONTENT": "Nội dung nhúng"
       }
     },
     "CHAT_SORT_BY_FILTER": {
-      "TITLE": "Sort conversation",
+      "TITLE": "Sắp xếp hội thoại",
       "DROPDOWN_TITLE": "Sắp bởi",
       "ITEMS": {
         "LATEST": {
-          "NAME": "Last activity at",
-          "LABEL": "Last activity"
+          "NAME": "Hoạt động cuối lúc",
+          "LABEL": "Hoạt động cuối"
         },
         "CREATED_AT": {
           "NAME": "Tạo vào lúc",
           "LABEL": "Tạo vào lúc"
         },
         "LAST_USER_MESSAGE_AT": {
-          "NAME": "Last user message at",
-          "LABEL": "Last message"
+          "NAME": "Tin nhắn cuối của khách lúc",
+          "LABEL": "Tin nhắn cuối"
         }
       }
     },
@@ -144,7 +182,7 @@
     "HIDE_QUOTED_TEXT": "Ẩn văn bản được trích dẫn",
     "SHOW_QUOTED_TEXT": "Hiện Văn bản được trích dẫn",
     "MESSAGE_READ": "\bĐọc",
-    "SENDING": "Sending",
+    "SENDING": "Đang gửi",
     "UNREAD_COUNT_OVERFLOW": "9+"
   }
 }

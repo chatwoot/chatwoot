@@ -26,7 +26,7 @@ class Macro < ApplicationRecord
              class_name: :User, optional: true
   has_many_attached :files
 
-  enum visibility: { personal: 0, global: 1 }
+  enum :visibility, { personal: 0, global: 1 }
 
   validate :json_actions_format
 
@@ -36,7 +36,8 @@ class Macro < ApplicationRecord
 
   def set_visibility(user, params)
     self.visibility = params[:visibility]
-    self.visibility = :personal if user.agent?
+    # Only administrators manage the macros shared across the account.
+    self.visibility = :personal unless user.administrator?
   end
 
   def self.with_visibility(user, _params)

@@ -5,7 +5,7 @@ ruby '3.4.4'
 ##-- base gems for rails --##
 
 gem 'rack-cors', '2.0.0', require: 'rack/cors'
-gem 'rails', '7.2.3.1'
+gem 'rails', '8.1.4.1'
 
 # Reduces boot times through caching; required in config/boot.rb
 gem 'bootsnap', require: false
@@ -76,17 +76,18 @@ gem 'faraday_middleware-aws-sigv4'
 ##--- gems for server & infra configuration ---##
 gem 'dotenv-rails', '>= 3.0.0'
 gem 'foreman'
-gem 'puma', '~> 7.2', '>= 7.2.1'
+gem 'puma', '~> 8.1', '>= 8.1.2'
 gem 'vite_rails'
+gem 'vite_ruby', '3.10.2' # newer releases need a matching vite-plugin-ruby npm bump; see package.json
 # metrics on heroku
 gem 'barnes'
 
 ##--- gems for authentication & authorization ---##
 gem 'devise', '>= 4.9.4'
 # 2.2.3 requires Devise 5; Chatwoot remains on Devise 4 for this upgrade stack.
-gem 'devise-secure_password', '2.2.1'
+gem 'devise-secure_password', '>= 2.2.3'
 gem 'devise_token_auth', '>= 1.2.3'
-gem 'rails-i18n', '~> 7.0'
+gem 'rails-i18n', '~> 8.0'
 # two-factor authentication
 gem 'devise-two-factor', '>= 5.0.0'
 # authorization
@@ -94,9 +95,11 @@ gem 'jwt', '~> 2.10', '>= 2.10.3'
 gem 'pundit'
 
 # super admin
-gem 'administrate', '>= 0.20.1'
+gem 'administrate', '>= 1.0.0'
 gem 'administrate-field-active_storage', '>= 1.0.3'
-gem 'administrate-field-belongs_to_search', '>= 0.10.0'
+# Unmaintained upstream pins `rails < 8.0`; vendored locally with that bound
+# removed. See vendor/gems/administrate-field-belongs_to_search/README.md.
+gem 'administrate-field-belongs_to_search', path: 'vendor/gems/administrate-field-belongs_to_search'
 
 ##--- gems for pubsub service ---##
 # https://karolgalanciak.com/blog/2019/11/30/from-activerecord-callbacks-to-publish-slash-subscribe-pattern-and-event-driven-design/
@@ -145,6 +148,8 @@ gem 'speedshop-cloudwatch', '~> 0.2.1', require: false
 ##-- Push notification service --##
 gem 'fcm'
 gem 'web-push', '>= 3.0.1'
+# HTTP/2 client for APNs (iOS PushKit VoIP pushes). Pinned: newer releases must be >= 2 weeks old.
+gem 'httpx', '>= 1.9.1'
 
 ##-- geocoding / parse location from ip --##
 # http://www.rubygeocoder.com/
@@ -189,15 +194,12 @@ gem 'omniauth-saml'
 gem 'omniauth-google-oauth2', '>= 1.1.3'
 gem 'omniauth-rails_csrf_protection', '~> 1.0', '>= 1.0.2'
 
-## Gems for reponse bot
-# adds cosine similarity to postgres using vector extension
-gem 'neighbor'
-gem 'pgvector'
+## Gems for response bot
+# Retrieval vectors are stored in the external Qdrant RAG service.
 # Convert Website HTML to Markdown
 gem 'reverse_markdown'
 
 gem 'iso-639'
-gem 'ruby-openai'
 gem 'ai-agents', '>= 0.12.0'
 
 # TODO: Move this gem as a dependency of ai-agents
@@ -209,6 +211,14 @@ gem 'cld3', '~> 3.7'
 # OpenTelemetry for LLM observability
 gem 'opentelemetry-sdk'
 gem 'opentelemetry-exporter-otlp'
+# Distributed tracing (Tempo): individual instrumentations only, loaded by config/initializers/opentelemetry.rb
+# when OTEL_EXPORTER_OTLP_ENDPOINT is set.
+gem 'opentelemetry-instrumentation-action_pack', require: false
+gem 'opentelemetry-instrumentation-net_http', require: false
+gem 'opentelemetry-instrumentation-pg', require: false
+gem 'opentelemetry-instrumentation-rack', require: false
+gem 'opentelemetry-instrumentation-redis', require: false
+gem 'opentelemetry-instrumentation-sidekiq', require: false
 
 gem 'shopify_api'
 

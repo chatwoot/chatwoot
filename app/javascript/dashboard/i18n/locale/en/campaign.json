@@ -138,6 +138,73 @@
         }
       }
     },
+    "ZBS": {
+      "HEADER_TITLE": "Zalo ZBS campaigns",
+      "NEW_CAMPAIGN": "Create campaign",
+      "EMPTY_STATE": {
+        "TITLE": "No Zalo ZBS campaigns are available",
+        "SUBTITLE": "Send an approved ZBS template to every contact with the selected labels. Each message lands in the contact's Zalo OA conversation. Click 'Create campaign' to get started."
+      },
+      "CREATE": {
+        "TITLE": "Create Zalo ZBS campaign",
+        "WINDOW_NOTE": "Zalo only delivers template messages between 07:00 and 22:00 Vietnam time. A campaign scheduled outside these hours starts at 07:00.",
+        "FORM": {
+          "TITLE": {
+            "LABEL": "Title",
+            "PLACEHOLDER": "Please enter the title of campaign",
+            "ERROR": "Title is required"
+          },
+          "INBOX": {
+            "LABEL": "Zalo OA inbox",
+            "PLACEHOLDER": "Select inbox",
+            "ERROR": "Inbox is required"
+          },
+          "TEMPLATE": {
+            "LABEL": "ZBS template",
+            "PLACEHOLDER": "Select template",
+            "ERROR": "Template is required",
+            "EMPTY": "This inbox has no synced ZBS templates. Sync them from the Send ZBS template button on a contact."
+          },
+          "PARAMS": {
+            "LABEL": "Template parameters",
+            "HINT": "You can use variables such as {'{{contact.name}}'} or {'{{contact.phone_number}}'}."
+          },
+          "AUDIENCE": {
+            "LABEL": "Audience",
+            "PLACEHOLDER": "Select the customer labels",
+            "ERROR": "Audience is required"
+          },
+          "SCHEDULED_AT": {
+            "LABEL": "Scheduled time",
+            "PLACEHOLDER": "Please select the time",
+            "ERROR": "Scheduled time is required"
+          },
+          "BUTTONS": {
+            "CREATE": "Create",
+            "CANCEL": "Cancel"
+          },
+          "API": {
+            "SUCCESS_MESSAGE": "Zalo ZBS campaign created successfully",
+            "ERROR_MESSAGE": "There was an error. Please try again."
+          }
+        }
+      },
+      "REPORT": {
+        "HEADER_TITLE": "Zalo ZBS usage",
+        "DESCRIPTION": "ZBS template messages sent from this inbox in the selected month (Vietnam time). The cost is an estimate: messages Zalo accepted times the template price when they were sent. Zalo's invoice is authoritative.",
+        "EMPTY": "No ZBS template messages were sent in this month.",
+        "LOAD_ERROR": "Could not load the ZBS usage report",
+        "TOTAL_ROW": "Total",
+        "COLUMNS": {
+          "TEMPLATE": "Template",
+          "TOTAL": "Messages",
+          "SENT": "Sent",
+          "DELIVERED": "Delivered",
+          "FAILED": "Failed",
+          "COST": "Estimated cost (VND)"
+        }
+      }
+    },
     "WHATSAPP": {
       "HEADER_TITLE": "WhatsApp campaigns",
       "NEW_CAMPAIGN": "Create campaign",

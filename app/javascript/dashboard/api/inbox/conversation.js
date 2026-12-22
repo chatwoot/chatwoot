@@ -10,10 +10,12 @@ class ConversationApi extends ApiClient {
     inboxId,
     status,
     assigneeType,
+    stage,
     page,
     labels,
     teamId,
     conversationType,
+    filter,
     sortBy,
     updatedWithin,
   }) {
@@ -23,13 +25,23 @@ class ConversationApi extends ApiClient {
         team_id: teamId,
         status,
         assignee_type: assigneeType,
+        stage,
         page,
         labels,
         conversation_type: conversationType,
+        filter,
         sort_by: sortBy,
         updated_within: updatedWithin,
       },
     });
+  }
+
+  pin(conversationId) {
+    return axios.post(`${this.url}/${conversationId}/pin`);
+  }
+
+  unpin(conversationId) {
+    return axios.delete(`${this.url}/${conversationId}/pin`);
   }
 
   filter(payload) {
@@ -97,21 +109,38 @@ class ConversationApi extends ApiClient {
     return axios.post(`${this.url}/${conversationId}/unmute`);
   }
 
-  meta({ inboxId, status, assigneeType, labels, teamId, conversationType }) {
+  meta({
+    inboxId,
+    status,
+    assigneeType,
+    stage,
+    labels,
+    teamId,
+    conversationType,
+    filter,
+  }) {
     return axios.get(`${this.url}/meta`, {
       params: {
         inbox_id: inboxId,
         status,
         assignee_type: assigneeType,
+        stage,
         labels,
         team_id: teamId,
         conversation_type: conversationType,
+        filter,
       },
     });
   }
 
   sendEmailTranscript({ conversationId, email }) {
     return axios.post(`${this.url}/${conversationId}/transcript`, { email });
+  }
+
+  sendConversationToExternalSystem({ conversationId, note }) {
+    return axios.post(`${this.url}/${conversationId}/external_ticket`, {
+      note,
+    });
   }
 
   updateCustomAttributes({ conversationId, customAttributes }) {

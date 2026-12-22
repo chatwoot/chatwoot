@@ -4,8 +4,12 @@ import { debounce } from '@chatwoot/utils';
 
 const state = {
   mineCount: 0,
+  vipCount: 0,
   unAssignedCount: 0,
   allCount: 0,
+  openCount: 0,
+  inProgressCount: 0,
+  resolvedCount: 0,
 };
 
 export const getters = {
@@ -62,11 +66,19 @@ export const mutations = {
     $state,
     {
       mine_count: mineCount,
+      vip_count: vipCount,
       unassigned_count: unAssignedCount,
       all_count: allCount,
+      open_count: openCount = 0,
+      in_progress_count: inProgressCount = 0,
+      resolved_count: resolvedCount = 0,
     } = {}
   ) {
+    $state.openCount = openCount;
+    $state.inProgressCount = inProgressCount;
+    $state.resolvedCount = resolvedCount;
     $state.mineCount = mineCount;
+    $state.vipCount = vipCount;
     $state.allCount = allCount;
     $state.unAssignedCount = unAssignedCount;
     $state.updatedOn = new Date();

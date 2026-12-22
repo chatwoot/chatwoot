@@ -16,6 +16,9 @@ class GlobalConfigService
   end
 
   def self.account_signup_enabled?
+    # On-prem partners never self-provision tenants; the vendor does it with a rake task.
+    return false if Licensing::Installation.enabled?
+
     load('ENABLE_ACCOUNT_SIGNUP', 'false').to_s != 'false'
   end
 end

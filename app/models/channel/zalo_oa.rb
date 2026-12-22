@@ -2,18 +2,21 @@
 #
 # Table name: channel_zalo_oa
 #
-#  id               :bigint           not null, primary key
-#  access_token     :text
-#  app_secret       :text             not null
-#  oa_name          :string
-#  oa_secret_key    :text
-#  refresh_token    :text
-#  token_expires_at :datetime
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  account_id       :integer          not null
-#  app_id           :string           not null
-#  oa_id            :string           not null
+#  id                      :bigint           not null, primary key
+#  access_token            :text
+#  app_secret              :text             not null
+#  backfill_watermark_ms   :bigint           default(0), not null
+#  oa_name                 :string
+#  oa_secret_key           :text
+#  refresh_token           :text
+#  token_expires_at        :datetime
+#  zbs_templates           :jsonb            not null
+#  zbs_templates_synced_at :datetime
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  account_id              :integer          not null
+#  app_id                  :string           not null
+#  oa_id                   :string           not null
 #
 # Indexes
 #

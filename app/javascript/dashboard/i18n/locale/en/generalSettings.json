@@ -123,11 +123,11 @@
         "CUSTOM_EMAIL_DOMAIN_ENABLED": "You can receive emails in your custom domain now."
       }
     },
-    "UPDATE_CHATWOOT": "An update {latestChatwootVersion} for Chatwoot is available. Please update your instance.",
+    "UPDATE_CHATWOOT": "An update {latestChatwootVersion} for miConnect is available. Please update your instance.",
     "LEARN_MORE": "Learn more",
-    "PAYMENT_PENDING": "Your payment is pending. Please update your payment information to continue using Chatwoot",
-    "UPGRADE": "Upgrade to continue using Chatwoot",
-    "LIMITS_UPGRADE": "Your account has exceeded the usage limits, please upgrade your plan to continue using Chatwoot",
+    "PAYMENT_PENDING": "Your payment is pending. Please update your payment information to continue using miConnect",
+    "UPGRADE": "Upgrade to continue using miConnect",
+    "LIMITS_UPGRADE": "Your account has exceeded the usage limits, please upgrade your plan to continue using miConnect",
     "OPEN_BILLING": "Open billing"
   },
   "FORMS": {
@@ -173,7 +173,7 @@
       "GO_TO_MY_INBOX": "Go to My Inbox",
       "GO_TO_CONVERSATION_DASHBOARD": "Go to Conversation Dashboard",
       "GO_TO_CONTACTS_DASHBOARD": "Go to Contacts Dashboard",
-      "GO_TO_CAPTAIN": "Go to Captain",
+      "GO_TO_TEKOMI": "Go to Mi AI",
       "GO_TO_CALLS_DASHBOARD": "Go to Calls Dashboard",
       "GO_TO_CAMPAIGNS": "Go to Campaigns",
       "GO_TO_HELP_CENTER": "Go to Help Center",
@@ -234,5 +234,23 @@
   "COMMON": {
     "OR": "Or",
     "CLICK_HERE": "click here"
+  },
+  "LICENSE": {
+    "TRIAL": "Trial: {days} days left.",
+    "TRIAL_ENDING": "Your trial ends in {days} days. Contact us to keep using the service.",
+    "EXPIRING": "Your license expires in {days} days.",
+    "GRACE": "Your license has expired. Please renew now to avoid the account becoming read-only.",
+    "RESTRICTED": "Your license has expired. The account is read-only: sending messages and calls are disabled until renewal.",
+    "SUSPENDED": "This account is suspended. Please contact support.",
+    "INSTALLATION_EXPIRING": "The system license expires in {days} days. Please contact your administrator to renew it.",
+    "INSTALLATION_GRACE": "The system license has expired. The system will stop on {date}. Contact your administrator now to renew it.",
+    "QUOTA_AT_LIMIT": "This installation has reached its {metric} limit ({used}/{limit}). Contact your administrator to increase it.",
+    "QUOTA_NEAR_LIMIT": "This installation is close to its {metric} limit ({used}/{limit}).",
+    "QUOTA_METRIC": {
+      "accounts": "account",
+      "agents": "agent",
+      "inboxes": "inbox",
+      "messages": "message"
+    }
   }
 }

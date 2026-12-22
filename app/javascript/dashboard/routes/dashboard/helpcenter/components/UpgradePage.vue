@@ -1,6 +1,5 @@
 <script>
 import { mapGetters } from 'vuex';
-import wootConstants from 'dashboard/constants/globals';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 
 export default {
@@ -9,7 +8,6 @@ export default {
   },
   data() {
     return {
-      helpCenterDocsURL: wootConstants.HELP_CENTER_DOCS_URL,
       upgradeFeature: [
         {
           key: 1,
@@ -59,16 +57,13 @@ export default {
         params: { accountId: this.accountId },
       });
     },
-    openHelpCenterDocs() {
-      window.open(this.helpCenterDocsURL, '_blank');
-    },
   },
 };
 </script>
 
 <template>
   <div
-    class="flex flex-col gap-12 sm:gap-16 items-center justify-center py-0 px-4 w-full min-h-screen max-w-full overflow-auto bg-n-surface-1"
+    class="flex flex-col gap-12 sm:gap-16 items-center justify-center py-0 px-4 w-full min-h-screen max-w-full overflow-auto no-scrollbar bg-n-surface-1"
   >
     <div class="flex flex-col justify-start sm:justify-center gap-6">
       <div class="flex flex-col gap-1.5 items-start sm:items-center">
@@ -91,11 +86,6 @@ export default {
         v-if="isOnChatwootCloud"
         class="flex flex-row gap-3 justify-start items-center sm:justify-center"
       >
-        <NextButton
-          outline
-          :label="$t('HELP_CENTER.UPGRADE_PAGE.BUTTON.LEARN_MORE')"
-          @click="openHelpCenterDocs"
-        />
         <NextButton
           :label="$t('HELP_CENTER.UPGRADE_PAGE.BUTTON.UPGRADE')"
           @click="openBillingPage"

@@ -49,4 +49,15 @@ DeviseTokenAuth.setup do |config|
   # If, however, you wish to integrate with legacy Devise authentication, you can
   # do so by enabling this flag. NOTE: This feature is highly experimental!
   # config.enable_standard_devise_support = false
+
+  # devise_token_auth >= 1.3.0 defaults this to false, which hardcodes
+  # `devise_will_save_change_to_email?` to always return false and skips
+  # including DeviseTokenAuth::Concerns::ConfirmableSupport (which is what
+  # restores a working `postpone_email_change?`). Without this, changing a
+  # user's email silently stops going through Devise's reconfirmable flow:
+  # the new address is saved immediately with no confirmation step and
+  # `unconfirmed_email` is never populated. This app relies on that flow
+  # (see User#postpone_email_change_until_confirmation_and_regenerate_confirmation_token
+  # history and the profile/email-update specs), so keep it enabled.
+  config.send_confirmation_email = true
 end

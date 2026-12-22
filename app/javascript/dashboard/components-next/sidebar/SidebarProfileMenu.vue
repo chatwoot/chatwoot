@@ -5,7 +5,7 @@ import { useMapGetter } from 'dashboard/composables/store';
 import { useI18n } from 'vue-i18n';
 import Avatar from 'next/avatar/Avatar.vue';
 import SidebarProfileMenuStatus from './SidebarProfileMenuStatus.vue';
-import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import SidebarProfileMenuAccountSwitch from './SidebarProfileMenuAccountSwitch.vue';
 
 import {
   DropdownContainer,
@@ -13,13 +13,18 @@ import {
   DropdownSeparator,
   DropdownItem,
 } from 'next/dropdown-menu/base';
+import { provideDropdownTeleport } from 'dashboard/components-next/dropdown-menu/base/provider';
 import CustomBrandPolicyWrapper from '../../components/CustomBrandPolicyWrapper.vue';
 
 defineProps({
   isCollapsed: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['close', 'openKeyShortcutModal']);
+const emit = defineEmits([
+  'close',
+  'openKeyShortcutModal',
+  'showCreateAccountModal',
+]);
 
 defineOptions({
   inheritAttrs: false,
@@ -27,38 +32,12 @@ defineOptions({
 
 const { t } = useI18n();
 
+provideDropdownTeleport();
+
 const currentUser = useMapGetter('getCurrentUser');
 const currentUserAvailability = useMapGetter('getCurrentUserAvailability');
-const accountId = useMapGetter('getCurrentAccountId');
-const globalConfig = useMapGetter('globalConfig/get');
-const isFeatureEnabledonAccount = useMapGetter(
-  'accounts/isFeatureEnabledonAccount'
-);
-
-const showChatSupport = computed(() => {
-  return (
-    isFeatureEnabledonAccount.value(
-      accountId.value,
-      FEATURE_FLAGS.CONTACT_CHATWOOT_SUPPORT_TEAM
-    ) && globalConfig.value.chatwootInboxToken
-  );
-});
-
-const toggleChatSupport = () => {
-  if (window.$chatwoot) {
-    window.$chatwoot.toggle();
-  }
-};
-
 const menuItems = computed(() => {
   return [
-    {
-      show: showChatSupport.value,
-      showOnCustomBrandedInstance: false,
-      label: t('SIDEBAR_ITEMS.CONTACT_SUPPORT'),
-      icon: 'i-lucide-life-buoy',
-      click: toggleChatSupport,
-    },
     {
       show: true,
       showOnCustomBrandedInstance: true,
@@ -84,24 +63,6 @@ const menuItems = computed(() => {
         const ninja = document.querySelector('ninja-keys');
         ninja.open({ parent: 'appearance_settings' });
       },
-    },
-    {
-      show: true,
-      showOnCustomBrandedInstance: false,
-      label: t('SIDEBAR_ITEMS.DOCS'),
-      icon: 'i-lucide-book',
-      link: 'https://www.chatwoot.com/hc/user-guide/en',
-      nativeLink: true,
-      target: '_blank',
-    },
-    {
-      show: true,
-      showOnCustomBrandedInstance: false,
-      label: t('SIDEBAR_ITEMS.CHANGELOG'),
-      icon: 'i-lucide-scroll-text',
-      link: 'https://www.chatwoot.com/changelog/',
-      nativeLink: true,
-      target: '_blank',
     },
     {
       show: currentUser.value.type === 'SuperAdmin',
@@ -135,33 +96,45 @@ const allowedMenuItems = computed(() => {
   >
     <template #trigger="{ toggle, isOpen }">
       <button
-        class="flex gap-2 items-center p-1 text-left rounded-lg cursor-pointer hover:bg-n-alpha-1"
+        class="flex gap-2.5 items-center text-left cursor-pointer transition-colors"
         :class="[
-          { 'bg-n-alpha-1': isOpen },
-          isCollapsed ? 'justify-center' : 'w-full',
+          isCollapsed
+            ? 'justify-center p-1 rounded-lg hover:bg-n-alpha-2'
+            : 'w-full p-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1]',
+          { '!bg-white/[0.1]': isOpen },
         ]"
         :title="isCollapsed ? currentUser.available_name : undefined"
         @click="toggle"
       >
         <Avatar
-          :size="32"
+          :size="isCollapsed ? 32 : 36"
           :name="currentUser.available_name"
           :src="currentUser.avatar_url"
           :status="currentUserAvailability"
           class="flex-shrink-0"
         />
-        <div v-if="!isCollapsed" class="min-w-0">
-          <div class="text-sm font-medium leading-4 truncate text-n-slate-12">
-            {{ currentUser.available_name }}
+        <template v-if="!isCollapsed">
+          <div class="flex-1 min-w-0">
+            <div
+              class="text-sm font-semibold leading-5 truncate text-n-slate-12"
+            >
+              {{ currentUser.available_name }}
+            </div>
+            <div class="text-xs truncate text-n-slate-11">
+              {{ currentUser.email }}
+            </div>
           </div>
-          <div class="text-xs truncate text-n-slate-11">
-            {{ currentUser.email }}
-          </div>
-        </div>
+          <span
+            class="flex-shrink-0 i-lucide-chevrons-up-down size-4 text-n-slate-10"
+          />
+        </template>
       </button>
     </template>
-    <DropdownBody class="bottom-12 z-50 mb-2 w-80 ltr:left-0 rtl:right-0">
+    <DropdownBody class="w-80">
       <SidebarProfileMenuStatus />
+      <SidebarProfileMenuAccountSwitch
+        @show-create-account-modal="emit('showCreateAccountModal')"
+      />
       <DropdownSeparator />
       <template v-for="item in allowedMenuItems" :key="item.label">
         <CustomBrandPolicyWrapper

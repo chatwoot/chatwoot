@@ -23,7 +23,7 @@ export const defaultRedirectPage = (to, permissions) => {
   const permissionRoutes = [
     {
       permissions: [...ROLES, ...CONVERSATION_PERMISSIONS],
-      path: 'dashboard',
+      path: 'home',
     },
     { permissions: [CONTACT_PERMISSIONS], path: 'contacts' },
     { permissions: [REPORTS_PERMISSIONS], path: 'reports/overview' },
@@ -34,7 +34,7 @@ export const defaultRedirectPage = (to, permissions) => {
     hasPermissions(routePermissions, permissions)
   );
 
-  return `accounts/${accountId}/${route ? route.path : 'dashboard'}`;
+  return `accounts/${accountId}/${route ? route.path : 'home'}`;
 };
 
 const validateActiveAccountRoutes = (to, user) => {
@@ -96,6 +96,7 @@ export const isAConversationRoute = (
     'team_conversations',
     'folder_conversations',
     'conversation_participating',
+    'conversation_mine',
   ];
   const extendedRoutes = [
     'inbox_conversation',
@@ -106,6 +107,7 @@ export const isAConversationRoute = (
     'conversations_through_team',
     'conversations_through_folders',
     'conversation_through_participating',
+    'conversation_through_mine',
   ];
 
   const routes = [
@@ -132,6 +134,8 @@ export const getConversationDashboardRoute = routeName => {
       return 'folder_conversations';
     case 'conversation_through_participating':
       return 'conversation_participating';
+    case 'conversation_through_mine':
+      return 'conversation_mine';
     case 'conversation_through_inbox':
       return 'inbox_dashboard';
     default:

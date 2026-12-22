@@ -22,6 +22,8 @@ class Public::Api::V1::Portals::ArticlesController < Public::Api::V1::Portals::B
   end
 
   def show
+    return render_unpublished_article unless @article&.published?
+
     @og_image_url = helpers.set_og_image_url(@portal.name, @article.title)
     @parsed_content = render_article_content(@article.content.to_s)
   end
@@ -48,6 +50,15 @@ class Public::Api::V1::Portals::ArticlesController < Public::Api::V1::Portals::B
   end
 
   private
+
+  # Matches show_markdown's existing published-only guard: an article that
+  # doesn't exist, or exists but isn't published, is a 404 on every format,
+  # not just the Markdown endpoint.
+  def render_unpublished_article
+    return render json: { error: 'not_found' }, status: :not_found if request.format.json?
+
+    render_404
+  end
 
   def limit_results
     return if list_params[:per_page].blank?

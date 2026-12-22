@@ -8,13 +8,14 @@ class Internal::AccountAnalysis::WebsiteScraperService
 
     Rails.logger.info("Scraping website: #{external_link}")
 
-    begin
-      response = HTTParty.get(external_link, follow_redirects: true)
-      response.to_s
-    rescue StandardError => e
-      Rails.logger.error("Error scraping website for domain #{@domain}: #{e.message}")
-      nil
+    body = ''
+    SafeFetch.fetch(external_link, validate_content_type: false) do |result|
+      body = result.tempfile.read
     end
+    body
+  rescue StandardError => e
+    Rails.logger.error("Error scraping website for domain #{@domain}: #{e.message}")
+    nil
   end
 
   private

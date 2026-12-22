@@ -128,6 +128,11 @@ class Api::V1::Accounts::WhatsappCallsController < Api::V1::Accounts::BaseContro
   end
 
   def create_outbound_call
+    # Matches the Twilio voice path (Voice::OutboundCallBuilder#perform!): enforce the license's
+    # call quota/suspended-restricted state before dialing, not just after the fact via
+    # Licensing::MeteredCall's post-create metering.
+    Licensing::Guard.new(Current.account).check!(:start_call)
+
     # A reused thread unassigned at click time is claimed for the caller (wins over auto-assignment); a
     # fresh thread (@conversation nil until the dial succeeds) is created already assigned to the caller.
     claim_for_caller = @conversation.present? && @conversation.assigned_entity.nil?

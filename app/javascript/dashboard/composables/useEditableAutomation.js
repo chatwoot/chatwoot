@@ -90,6 +90,7 @@ export function useEditableAutomation() {
         [...params].includes(item.id)
       );
     }
+    if (inputType === 'zbs_template') return params[0];
     if (inputType === 'team_message') {
       return {
         team_ids: [...getActionDropdownValues(action.action_name)].filter(

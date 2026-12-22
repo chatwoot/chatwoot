@@ -26,7 +26,9 @@ import customRoles from './customRoles/customRole.routes';
 import profile from './profile/profile.routes';
 import security from './security/security.routes';
 import conversationWorkflow from './conversationWorkflow/conversationWorkflow.routes';
-import captain from './captain/captain.routes';
+import pipelines from './pipelines/pipelines.routes';
+import ticketSources from './ticketSources/ticketSources.routes';
+import tekomi from './tekomi/tekomi.routes';
 import data from './data/data.routes';
 
 export default {
@@ -70,6 +72,8 @@ export default {
     ...profile.routes,
     ...security.routes,
     ...conversationWorkflow.routes,
-    ...captain.routes,
+    ...pipelines.routes,
+    ...ticketSources.routes,
+    ...tekomi.routes,
   ],
 };

@@ -1,0 +1,253 @@
+# ZBS templates Tekomi designs for every account. A unit picks one in Campaigns → Zalo ZBS templates and
+# only adds what is its own: the logo or image, where each button leads, and the bank account or voucher
+# of the payment and voucher presets. The wording below is what Zalo reviews and the customer reads.
+#
+# template_type: 1 custom, 3 payment request, 4 voucher, 5 service rating.
+# tag: 1 transaction, 2 customer care, 3 promotion.
+# button type: 1 website (content is a URL), 2 phone (content is a phone number).
+# param type: 1 customer name (≤30), 3 address (≤200), 4 code (≤30), 5 label (≤30), 6 status (≤30),
+#   9 product (≤200), 10 quantity (≤20), 11 time (≤20), 14 amount in VND (≤12), 15 transfer note (≤90).
+
+- key: appointment_confirmation
+  name: Xác nhận lịch hẹn
+  template_type: 1
+  tag: 1
+  header_types: [image, logo]
+  note: Gửi cho khách vừa đặt lịch hẹn qua hotline, website hoặc Zalo OA để xác nhận thời gian và địa điểm.
+  title: Lịch hẹn của anh/chị đã được xác nhận
+  blocks:
+    - type: paragraph
+      text: Chào <customer_name>, chúng tôi đã ghi nhận lịch hẹn của anh/chị như dưới đây. Nếu cần đổi giờ, anh/chị bấm nút bên dưới.
+    - type: table
+      rows:
+        - { title: Dịch vụ, value: <service_name> }
+        - { title: Thời gian, value: <appointment_time> }
+        - { title: Địa điểm, value: <location> }
+        - { title: Người phụ trách, value: <staff_name> }
+  buttons:
+    - { type: 1, title: Đổi lịch hẹn }
+    - { type: 2, title: Gọi hotline }
+  params:
+    - { name: customer_name, type: 1, sample_value: Nguyễn Văn An }
+    - { name: service_name, type: 9, sample_value: Tư vấn và khảo sát tại nhà }
+    - { name: appointment_time, type: 11, sample_value: 09:00 15/12/2026 }
+    - { name: location, type: 3, sample_value: "12 Nguyễn Trãi, Thanh Xuân, Hà Nội" }
+    - { name: staff_name, type: 5, sample_value: Trần Minh Đức }
+
+- key: order_confirmation
+  name: Xác nhận đơn hàng
+  template_type: 1
+  tag: 1
+  header_types: [logo, image]
+  note: Gửi ngay sau khi khách đặt hàng hoặc đăng ký dịch vụ, để xác nhận nội dung và giá trị đơn.
+  title: Đơn <order_code> đã được tiếp nhận
+  blocks:
+    - type: paragraph
+      text: Cảm ơn <customer_name> đã tin chọn chúng tôi. Thông tin đơn của anh/chị như sau.
+    - type: table
+      rows:
+        - { title: Sản phẩm/dịch vụ, value: <product> }
+        - { title: Số lượng, value: <quantity> }
+        - { title: Tổng tiền (đ), value: <amount> }
+        - { title: Ngày đặt, value: <order_date> }
+  buttons:
+    - { type: 1, title: Xem chi tiết đơn }
+    - { type: 2, title: Gọi tư vấn viên }
+  params:
+    - { name: order_code, type: 4, sample_value: DH20261215 }
+    - { name: customer_name, type: 1, sample_value: Nguyễn Văn An }
+    - { name: product, type: 9, sample_value: Gói bảo dưỡng 12 tháng }
+    - { name: quantity, type: 10, sample_value: '1' }
+    - { name: amount, type: 14, sample_value: '2500000' }
+    - { name: order_date, type: 11, sample_value: 15/12/2026 }
+
+- key: progress_update
+  name: Cập nhật tiến độ yêu cầu
+  template_type: 1
+  tag: 1
+  header_types: [logo, image]
+  note: Gửi khi đơn hàng, hồ sơ hoặc yêu cầu của khách chuyển sang bước mới.
+  title: Yêu cầu <ticket_code> vừa được cập nhật
+  blocks:
+    - type: table
+      rows:
+        - { title: Trạng thái mới, value: <status> }
+        - { title: Cập nhật lúc, value: <updated_at> }
+        - { title: Bước tiếp theo, value: <next_step> }
+        - { title: Dự kiến xong, value: <eta> }
+    - type: paragraph
+      text: Chúng tôi sẽ tiếp tục báo cho anh/chị khi có thay đổi.
+  buttons:
+    - { type: 1, title: Theo dõi tiến độ }
+  params:
+    - { name: ticket_code, type: 4, sample_value: YC0012 }
+    - { name: status, type: 6, sample_value: Đang xử lý }
+    - { name: updated_at, type: 11, sample_value: 10:30 16/12/2026 }
+    - { name: next_step, type: 5, sample_value: Kỹ thuật viên kiểm tra }
+    - { name: eta, type: 11, sample_value: 18/12/2026 }
+
+- key: payment_request
+  name: Yêu cầu thanh toán
+  template_type: 3
+  tag: 1
+  header_types: [logo]
+  note: Gửi cho khách có hoá đơn hoặc đợt thanh toán đến hạn theo hợp đồng.
+  title: Thông báo thanh toán <invoice_code>
+  blocks:
+    - type: paragraph
+      text: Anh/chị vui lòng thanh toán trước <due_date>. Chuyển khoản đúng nội dung để chúng tôi đối soát nhanh.
+  buttons: []
+  payment:
+    amount: <amount>
+    note: <transfer_note>
+  params:
+    - { name: invoice_code, type: 4, sample_value: HD0458 }
+    - { name: due_date, type: 11, sample_value: 20/12/2026 }
+    - { name: amount, type: 14, sample_value: '5000000' }
+    - { name: transfer_note, type: 15, sample_value: HD0458 Nguyen Van An }
+
+- key: service_completed
+  name: Hoàn tất dịch vụ và bảo hành
+  template_type: 1
+  tag: 1
+  header_types: [logo, image]
+  note: Gửi khi bàn giao sản phẩm hoặc hoàn tất dịch vụ, kèm mã tra cứu bảo hành.
+  title: Dịch vụ của anh/chị đã hoàn tất
+  blocks:
+    - type: paragraph
+      text: Cảm ơn <customer_name>. Anh/chị lưu tin này, mã bên dưới dùng để tra cứu và yêu cầu hỗ trợ sau này.
+    - type: table
+      rows:
+        - { title: Mã tra cứu, value: <reference_code> }
+        - { title: Sản phẩm/dịch vụ, value: <product> }
+        - { title: Ngày hoàn tất, value: <done_date> }
+        - { title: Bảo hành đến, value: <warranty_end> }
+  buttons:
+    - { type: 1, title: Tra cứu bảo hành }
+    - { type: 2, title: Yêu cầu hỗ trợ }
+  params:
+    - { name: customer_name, type: 1, sample_value: Nguyễn Văn An }
+    - { name: reference_code, type: 4, sample_value: BH-2026-0981 }
+    - { name: product, type: 9, sample_value: Máy lọc nước RO 10 lõi }
+    - { name: done_date, type: 11, sample_value: 15/12/2026 }
+    - { name: warranty_end, type: 11, sample_value: 15/12/2028 }
+
+- key: periodic_reminder
+  name: Nhắc lịch chăm sóc định kỳ
+  template_type: 1
+  tag: 2
+  header_types: [logo, image]
+  note: Gửi cho khách đã dùng sản phẩm hoặc dịch vụ khi đến kỳ bảo dưỡng, tái khám hoặc gia hạn.
+  title: Đã đến lịch <service_name> định kỳ
+  blocks:
+    - type: paragraph
+      text: Chào <customer_name>, theo lịch chăm sóc, <product> của anh/chị nên được kiểm tra vào thời gian dưới đây.
+    - type: table
+      rows:
+        - { title: Lần gần nhất, value: <last_date> }
+        - { title: Lịch đề xuất, value: <due_date> }
+  buttons:
+    - { type: 1, title: Đặt lịch ngay }
+    - { type: 2, title: Gọi hotline }
+  params:
+    - { name: service_name, type: 5, sample_value: bảo dưỡng }
+    - { name: customer_name, type: 1, sample_value: Nguyễn Văn An }
+    - { name: product, type: 9, sample_value: Máy lọc nước RO 10 lõi }
+    - { name: last_date, type: 11, sample_value: 15/06/2026 }
+    - { name: due_date, type: 11, sample_value: 15/12/2026 }
+
+- key: service_rating
+  name: Đánh giá dịch vụ
+  template_type: 5
+  tag: 2
+  header_types: [logo]
+  note: Gửi sau khi khách được phục vụ để lấy đánh giá chất lượng dịch vụ.
+  title: Anh/chị thấy dịch vụ hôm nay thế nào?
+  blocks:
+    - type: paragraph
+      text: Ý kiến của <customer_name> về <service_name> giúp chúng tôi phục vụ tốt hơn.
+  buttons: []
+  rating:
+    option: five_stars
+    items:
+      - rate: 1
+        title: Rất không hài lòng
+        question: Điều gì khiến anh/chị chưa hài lòng?
+        answers: [Thời gian, Thái độ, Chất lượng, Giá]
+        thanks: Cảm ơn anh/chị đã góp ý, chúng tôi sẽ khắc phục ngay.
+        description: Chúng tôi rất tiếc vì trải nghiệm chưa tốt và sẽ liên hệ lại để hỗ trợ anh/chị.
+      - rate: 2
+        title: Không hài lòng
+        question: Điều gì khiến anh/chị chưa hài lòng?
+        answers: [Thời gian, Thái độ, Chất lượng, Giá]
+        thanks: Cảm ơn anh/chị đã góp ý, chúng tôi sẽ khắc phục ngay.
+        description: Chúng tôi rất tiếc vì trải nghiệm chưa tốt và sẽ liên hệ lại để hỗ trợ anh/chị.
+      - rate: 3
+        title: Bình thường
+        question: Chúng tôi cần cải thiện điều gì?
+        answers: [Thời gian, Thái độ, Chất lượng, Giá]
+        thanks: Cảm ơn anh/chị đã góp ý.
+        description: Chúng tôi sẽ cải thiện để lần sau phục vụ anh/chị tốt hơn.
+      - rate: 4
+        title: Hài lòng
+        question: Anh/chị hài lòng nhất điều gì?
+        answers: [Thời gian, Thái độ, Chất lượng, Giá]
+        thanks: Cảm ơn anh/chị đã tin tưởng.
+        description: Rất vui vì anh/chị hài lòng. Hẹn gặp lại anh/chị lần sau.
+      - rate: 5
+        title: Rất hài lòng
+        question: Anh/chị hài lòng nhất điều gì?
+        answers: [Thời gian, Thái độ, Chất lượng, Giá]
+        thanks: Cảm ơn anh/chị đã tin tưởng.
+        description: Rất vui vì anh/chị hài lòng. Hẹn gặp lại anh/chị lần sau.
+  params:
+    - { name: customer_name, type: 1, sample_value: Nguyễn Văn An }
+    - { name: service_name, type: 9, sample_value: dịch vụ bảo dưỡng }
+
+- key: loyalty_voucher
+  name: Ưu đãi tri ân khách hàng
+  template_type: 4
+  tag: 3
+  header_types: [logo]
+  note: Gửi cho khách đã mua hoặc dùng dịch vụ và đồng ý nhận ưu đãi từ OA.
+  title: Quà tri ân dành riêng cho anh/chị
+  blocks:
+    - type: paragraph
+      text: Cảm ơn <customer_name> đã đồng hành cùng chúng tôi. Gửi anh/chị ưu đãi cho lần sử dụng tiếp theo.
+  buttons: []
+  voucher:
+    end_date: <end_date>
+    voucher_code: <voucher_code>
+  params:
+    - { name: customer_name, type: 1, sample_value: Nguyễn Văn An }
+    - { name: end_date, type: 11, sample_value: 31/12/2026 }
+    - { name: voucher_code, type: 4, sample_value: TRIAN10 }
+
+- key: quote
+  name: Báo giá theo yêu cầu
+  template_type: 1
+  tag: 1
+  header_types: [logo, image]
+  note: Gửi cho khách đã yêu cầu báo giá qua hotline, website hoặc Zalo OA.
+  title: Báo giá <quote_code> theo yêu cầu của anh/chị
+  blocks:
+    - type: paragraph
+      text: Chào <customer_name>, chúng tôi gửi báo giá theo nhu cầu anh/chị đã trao đổi. Chi tiết từng hạng mục có tại đường dẫn bên dưới.
+    - type: table
+      rows:
+        - { title: Hạng mục, value: <product> }
+        - { title: Khối lượng, value: <quantity> }
+        - { title: Tổng giá trị (đ), value: <amount> }
+        - { title: Hiệu lực đến, value: <valid_until> }
+        - { title: Người báo giá, value: <staff_name> }
+  buttons:
+    - { type: 1, title: Xem báo giá chi tiết }
+    - { type: 2, title: Gọi người báo giá }
+  params:
+    - { name: quote_code, type: 4, sample_value: BG0231 }
+    - { name: customer_name, type: 1, sample_value: Nguyễn Văn An }
+    - { name: product, type: 9, sample_value: Thi công trọn gói phòng khách }
+    - { name: quantity, type: 10, sample_value: 25 m2 }
+    - { name: amount, type: 14, sample_value: '48000000' }
+    - { name: valid_until, type: 11, sample_value: 31/12/2026 }
+    - { name: staff_name, type: 5, sample_value: Trần Minh Đức }

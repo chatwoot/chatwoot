@@ -1,5 +1,6 @@
 class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
   before_action :validate_suspension_metadata, only: :update
+  before_action :block_tenant_creation, only: [:new, :create] # rubocop:disable Rails/LexicallyScopedActionFilter
 
   # Overwrite any of the RESTful controller actions to implement custom behavior
   # For example, you may want to send an email after a foo is updated.
@@ -39,7 +40,6 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
     permitted_params = super
     permitted_params.extract!(:suspension_category, :suspension_reason)
     permitted_params[:limits] = permitted_params[:limits].to_h.compact if permitted_params.key?(:limits)
-    permitted_params[:captain_models] = permitted_params[:captain_models].to_h.compact_blank.presence if permitted_params.key?(:captain_models)
     permitted_params[:selected_feature_flags] = params[:enabled_features].keys.map(&:to_sym) if params[:enabled_features].present?
     permitted_params
   end
@@ -54,28 +54,67 @@ class SuperAdmin::AccountsController < SuperAdmin::ApplicationController
 
   def seed
     Internal::SeedAccountJob.perform_later(requested_resource)
-    # rubocop:disable Rails/I18nLocaleTexts
-    redirect_back(fallback_location: [namespace, requested_resource], notice: 'Account seeding triggered')
-    # rubocop:enable Rails/I18nLocaleTexts
+    redirect_back(fallback_location: [namespace, requested_resource], notice: I18n.t('super_admin.accounts.seed.triggered'))
+  end
+
+  def assign_license
+    license = Licensing::PlanAssigner.new(
+      account: requested_resource,
+      plan_key: params.require(:plan_key),
+      enforce: ActiveModel::Type::Boolean.new.cast(params[:enforce]),
+      duration_days: params[:duration_days].presence
+    ).perform
+    redirect_back(fallback_location: [namespace, requested_resource], notice: "License #{license.plan_key} assigned")
+  rescue Licensing::PlanAssigner::UnknownPlan => e
+    redirect_back(fallback_location: [namespace, requested_resource], alert: "Unknown plan: #{e.message}")
+  end
+
+  def save_license
+    Licensing::CustomPlan.new(account: requested_resource, params: params.require(:license).permit(
+      :expires_on, :grace_days, :overage_policy, :trial, *Licensing::CustomPlan::COUNT_KEYS, channels: {}
+    )).perform
+    redirect_back(fallback_location: [namespace, requested_resource], notice: 'License limits saved')
+  rescue Licensing::CustomPlan::InvalidInput => e
+    redirect_back(fallback_location: [namespace, requested_resource], alert: "Invalid license values: #{e.message}")
+  end
+
+  def update_license
+    license = requested_resource.account_license
+    return redirect_back(fallback_location: [namespace, requested_resource], alert: 'No license assigned') if license.blank?
+
+    lifecycle = Licensing::Lifecycle.new(license, actor: current_user)
+    case params[:license_action]
+    when 'extend' then lifecycle.extend_days!(params[:days].to_i)
+    when 'suspend' then lifecycle.suspend!
+    when 'resume' then lifecycle.resume!
+    when 'enforce_on' then lifecycle.enforce!(true)
+    when 'enforce_off' then lifecycle.enforce!(false)
+    else return redirect_back(fallback_location: [namespace, requested_resource], alert: 'Unknown action')
+    end
+    redirect_back(fallback_location: [namespace, requested_resource], notice: 'License updated')
   end
 
   def reset_cache
     requested_resource.reset_cache_keys
-    # rubocop:disable Rails/I18nLocaleTexts
-    redirect_back(fallback_location: [namespace, requested_resource], notice: 'Cache keys cleared')
-    # rubocop:enable Rails/I18nLocaleTexts
+    redirect_back(fallback_location: [namespace, requested_resource], notice: I18n.t('super_admin.accounts.reset_cache.cleared'))
   end
 
   def destroy
     account = Account.find(params[:id])
 
     DeleteObjectJob.perform_later(account) if account.present?
-    # rubocop:disable Rails/I18nLocaleTexts
-    redirect_back(fallback_location: [namespace, requested_resource], notice: 'Account deletion is in progress.')
-    # rubocop:enable Rails/I18nLocaleTexts
+    redirect_back(fallback_location: [namespace, requested_resource], notice: I18n.t('super_admin.accounts.deletion_in_progress'))
   end
 
   private
+
+  # On-prem partners cannot create tenants; the vendor provisions them (rake licensing:create_account).
+  def block_tenant_creation
+    return unless Licensing::Installation.enabled? && !Licensing::Installation.provisioning?
+
+    redirect_to super_admin_accounts_path,
+                alert: I18n.t('super_admin.accounts.creation_disabled', default: 'Tenants on this installation are provisioned by your vendor.')
+  end
 
   def validate_suspension_metadata
     return unless suspension_metadata_required?

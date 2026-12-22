@@ -9,18 +9,22 @@ module Enterprise::Concerns::Account
     has_many :custom_roles, dependent: :destroy_async
     has_many :agent_capacity_policies, dependent: :destroy_async
 
-    has_many :captain_assistants, dependent: :destroy_async, class_name: 'Captain::Assistant'
-    has_many :captain_assistant_responses, dependent: :destroy_async, class_name: 'Captain::AssistantResponse'
-    has_many :captain_faq_observations, dependent: :destroy_async, class_name: 'Captain::FaqObservation'
-    has_many :captain_faq_suggestions, dependent: :destroy_async, class_name: 'Captain::FaqSuggestion'
-    has_many :captain_documents, dependent: :destroy_async, class_name: 'Captain::Document'
-    has_many :captain_custom_tools, dependent: :destroy_async, class_name: 'Captain::CustomTool'
-    has_many :captain_agent_sessions, dependent: :destroy_async, class_name: 'Captain::AgentSession'
+    has_many :tekomi_assistants, dependent: :destroy_async, class_name: 'Tekomi::Assistant'
+    has_many :tekomi_assistant_responses, dependent: :destroy_async, class_name: 'Tekomi::AssistantResponse'
+    has_many :tekomi_faq_observations, dependent: :destroy_async, class_name: 'Tekomi::FaqObservation'
+    has_many :tekomi_faq_suggestions, dependent: :destroy_async, class_name: 'Tekomi::FaqSuggestion'
+    has_many :tekomi_documents, dependent: :destroy_async, class_name: 'Tekomi::Document'
+    has_many :tekomi_custom_tools, dependent: :destroy_async, class_name: 'Tekomi::CustomTool'
+    has_many :tekomi_agent_sessions, dependent: :destroy_async, class_name: 'Tekomi::AgentSession'
     has_many :conversation_outcomes, dependent: :destroy_async
+    has_many :conversation_analyses, dependent: :destroy_async
 
     has_many :copilot_threads, dependent: :destroy_async
     has_many :companies, dependent: :destroy_async
     has_many :calls, dependent: :destroy_async
+
+    has_one :account_license, dependent: :destroy
+    has_many :account_usage_counters, dependent: :delete_all
 
     has_one :saml_settings, dependent: :destroy_async, class_name: 'AccountSamlSettings'
   end

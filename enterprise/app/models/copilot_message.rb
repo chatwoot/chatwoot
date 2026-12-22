@@ -19,7 +19,7 @@ class CopilotMessage < ApplicationRecord
   belongs_to :copilot_thread
   belongs_to :account
 
-  enum message_type: { user: 0, assistant: 1, assistant_thinking: 2 }
+  enum :message_type, { user: 0, assistant: 1, assistant_thinking: 2 }
 
   validates :message_type, presence: true
   validates :message, presence: true
@@ -38,7 +38,7 @@ class CopilotMessage < ApplicationRecord
   end
 
   def enqueue_response_job(conversation_id, user_id)
-    Captain::Copilot::ResponseJob.perform_later(
+    Tekomi::Copilot::ResponseJob.perform_later(
       assistant: copilot_thread.assistant,
       conversation_id: conversation_id,
       user_id: user_id,

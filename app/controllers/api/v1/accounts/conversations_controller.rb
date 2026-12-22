@@ -79,6 +79,16 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
     head :ok
   end
 
+  def external_ticket
+    raise Pundit::NotAuthorizedError unless Current.account.feature_enabled?('crm_perfex_sync')
+
+    contact_id = @conversation.contact.additional_attributes.dig('external', 'perfex_contact_id')
+    return render json: { error: 'contact not matched with crm' }, status: :unprocessable_entity if contact_id.blank?
+
+    Crm::Perfex::TicketDeliveryJob.perform_later(@conversation, params[:note])
+    head :ok
+  end
+
   def toggle_status
     # FIXME: move this logic into a service object
     if bot_handoff?

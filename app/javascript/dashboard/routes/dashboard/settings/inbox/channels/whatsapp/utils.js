@@ -33,9 +33,14 @@ export const isValidBusinessData = businessData => {
   return businessData && businessData.business_id && businessData.waba_id;
 };
 
+const FACEBOOK_EMBEDDED_SIGNUP_ORIGINS = [
+  'https://www.facebook.com',
+  'https://web.facebook.com',
+];
+
 export const createMessageHandler = onEmbeddedSignupData => {
   return event => {
-    if (!event.origin.endsWith('facebook.com')) return;
+    if (!FACEBOOK_EMBEDDED_SIGNUP_ORIGINS.includes(event.origin)) return;
 
     try {
       let data;

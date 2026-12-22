@@ -144,7 +144,10 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "Select teams",
       "EMAIL_INPUT_PLACEHOLDER": "Enter email",
       "URL_INPUT_PLACEHOLDER": "Enter URL",
-      "INSERT_CONTACT_EMAIL": "Use contact's email"
+      "INSERT_CONTACT_EMAIL": "Use contact's email",
+      "ZBS_INBOX_PLACEHOLDER": "Select Zalo OA inbox",
+      "ZBS_TEMPLATE_PLACEHOLDER": "Select ZBS template",
+      "ZBS_PARAMS_HINT": "Template parameters. You can use variables such as {'{{contact.name}}'} or {'{{conversation.display_id}}'}."
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "Activate Automation Rule",
@@ -197,6 +200,7 @@
       "RESOLVE_CONVERSATION": "Resolve Conversation",
       "SEND_WEBHOOK_EVENT": "Send Webhook Event",
       "SEND_ATTACHMENT": "Send Attachment",
+      "SEND_ZBS_TEMPLATE": "Send Zalo ZBS template",
       "SEND_MESSAGE": "Send a Message",
       "ADD_PRIVATE_NOTE": "Add a Private Note",
       "CHANGE_PRIORITY": "Change Priority",

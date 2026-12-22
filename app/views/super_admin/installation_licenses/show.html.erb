@@ -1,0 +1,62 @@
+<% content_for(:title) do %><%= t('super_admin.installation_license.title') %><% end %>
+
+<div class="flex flex-col gap-6 px-8 pt-8 pb-12 min-h-full bg-slate-25">
+  <header class="flex flex-col gap-1" role="banner">
+    <h1 class="text-2xl font-bold text-slate-800" id="page-title"><%= t('super_admin.installation_license.title') %></h1>
+    <p class="max-w-prose text-sm text-slate-600"><%= t('super_admin.installation_license.description') %></p>
+  </header>
+
+  <% if !@enabled %>
+    <div class="p-6 bg-white rounded-xl border border-slate-75 text-sm text-slate-700">
+      <%= t('super_admin.installation_license.not_enabled') %>
+    </div>
+  <% else %>
+    <div class="flex flex-col gap-3 p-6 bg-white rounded-xl border border-slate-75">
+      <h2 class="text-base font-semibold text-slate-800"><%= t('super_admin.installation_license.status') %></h2>
+      <dl class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm max-w-2xl">
+        <dt class="text-slate-600">State</dt><dd class="font-semibold"><%= @status.state %><%= " (#{@status.reason})" if @status.reason.present? %></dd>
+        <dt class="text-slate-600">Customer</dt><dd><%= @status.customer %></dd>
+        <dt class="text-slate-600">Plan</dt><dd><%= @status.plan %></dd>
+        <dt class="text-slate-600">License ID</dt><dd><code><%= @status.license_id %></code></dd>
+        <dt class="text-slate-600">Expires</dt><dd><%= @status.expires_at&.to_date %> <%= @status.days_left.negative? ? "(expired #{-@status.days_left} days ago)" : "(#{@status.days_left} days left)" if @status.days_left %></dd>
+        <dt class="text-slate-600">Grace ends</dt><dd><%= @status.grace_ends_at&.to_date %></dd>
+        <dt class="text-slate-600">Installation ID</dt><dd><code><%= @status.installation_id %></code></dd>
+      </dl>
+      <table class="text-sm max-w-md mt-2">
+        <thead><tr class="text-left text-slate-600"><th>Resource</th><th>Used</th><th>Limit</th></tr></thead>
+        <tbody>
+          <% %w[accounts agents inboxes messages].each do |key| %>
+            <tr><td><%= key %><%= ' (this month)' if key == 'messages' %></td><td><%= @usage[key.to_sym] %></td><td><%= @status.operational? ? (@status.limit(key) || '∞') : '—' %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+      <p class="text-xs text-slate-600 mt-2">
+        Features: <%= @status.features.join(', ').presence || '—' %>
+      </p>
+    </div>
+
+    <div class="flex flex-col gap-4 p-6 bg-white rounded-xl border border-slate-75">
+      <h2 class="text-base font-semibold text-slate-800"><%= t('super_admin.installation_license.upload') %></h2>
+      <p class="text-xs text-slate-600">
+        <%= t('super_admin.installation_license.fingerprint_hint') %>
+        <code>hostname=<%= @fingerprint['hostname'] %></code>
+        <code>domain=<%= @fingerprint['domain'] %></code>
+        <code>machine_id=<%= @fingerprint['machine_id'] %></code>
+      </p>
+      <%= form_with url: super_admin_installation_license_path, method: :post, multipart: true, local: true, class: 'flex flex-col gap-3' do |f| %>
+        <%= f.file_field :license_file, class: 'text-sm' %>
+        <%= f.text_area :license_text, rows: 4, placeholder: 'TKML1.…', class: 'w-full px-3 py-2 text-sm rounded-lg border border-slate-75 font-mono' %>
+        <div><%= f.submit t('super_admin.installation_license.install'), class: 'px-3.5 py-2 text-sm font-medium rounded-lg border cursor-pointer border-slate-75 text-slate-800 hover:text-woot-600' %></div>
+      <% end %>
+    </div>
+
+    <div class="flex flex-col gap-2 p-6 bg-white rounded-xl border border-slate-75">
+      <h2 class="text-base font-semibold text-slate-800"><%= t('super_admin.installation_license.audit') %></h2>
+      <table class="text-xs">
+        <% @events.each do |event| %>
+          <tr><td class="pr-4 text-slate-600"><%= event.created_at.utc.strftime('%Y-%m-%d %H:%M') %></td><td class="pr-4"><%= event.event_type %></td><td><code><%= event.data.to_json.truncate(100) %></code></td></tr>
+        <% end %>
+      </table>
+    </div>
+  <% end %>
+</div>

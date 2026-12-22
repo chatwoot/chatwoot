@@ -1,6 +1,12 @@
 class Sms::IncomingMessageService
   include ::FileTypeHelper
 
+  # Only the configured provider's own media host is sent the channel's API
+  # credentials; any other host is still downloaded but without the Basic-auth
+  # header, so an attacker-supplied `media` URL can no longer exfiltrate the
+  # channel's Bandwidth credentials.
+  BANDWIDTH_MEDIA_HOST_PATTERN = /\A([a-z0-9-]+\.)*bandwidth\.com\z/i
+
   pattr_initialize [:inbox!, :params!]
 
   def perform
@@ -83,20 +89,37 @@ class Sms::IncomingMessageService
       # we don't need to process this files since chatwoot doesn't support it
       next if media_url.end_with?('.smil', '.xml')
 
-      attachment_file = Down.download(
-        media_url,
-        http_basic_authentication: [channel.provider_config['api_key'], channel.provider_config['api_secret']]
-      )
-
-      @message.attachments.new(
-        account_id: @message.account_id,
-        file_type: file_type(attachment_file.content_type),
-        file: {
-          io: attachment_file,
-          filename: attachment_file.original_filename,
-          content_type: attachment_file.content_type
-        }
-      )
+      attach_media(media_url)
     end
+  end
+
+  def attach_media(media_url)
+    attachment_file = Down.download(media_url, **download_auth_options(media_url))
+
+    @message.attachments.new(
+      account_id: @message.account_id,
+      file_type: file_type(attachment_file.content_type),
+      file: {
+        io: attachment_file,
+        filename: attachment_file.original_filename,
+        content_type: attachment_file.content_type
+      }
+    )
+  end
+
+  # Only attach the channel's Bandwidth API credentials when the media URL's
+  # host is actually Bandwidth's; an attacker-controlled `media` URL (any other
+  # host) is downloaded without credentials.
+  def download_auth_options(media_url)
+    return {} unless trusted_bandwidth_media_url?(media_url)
+
+    { http_basic_authentication: [channel.provider_config['api_key'], channel.provider_config['api_secret']] }
+  end
+
+  def trusted_bandwidth_media_url?(media_url)
+    uri = URI.parse(media_url)
+    uri.is_a?(URI::HTTPS) && uri.userinfo.blank? && uri.host.to_s.match?(BANDWIDTH_MEDIA_HOST_PATTERN)
+  rescue URI::InvalidURIError
+    false
   end
 end

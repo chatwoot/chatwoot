@@ -1,17 +1,42 @@
 <script setup>
-import { useAttrs } from 'vue';
+import { computed, useAttrs } from 'vue';
 import { useMapGetter } from 'dashboard/composables/store';
+
+const props = defineProps({
+  // The sidebar is always rendered dark regardless of the app theme, so it opts
+  // in explicitly rather than relying on a prefers-color-scheme style switch.
+  dark: {
+    type: Boolean,
+    default: false,
+  },
+  // `thumbnail` is the square mark (favicon-style), used in tight square slots
+  // like the collapsed sidebar. `full` is the wide wordmark used where there is
+  // room to show the brand name as part of the logo (e.g. the expanded sidebar).
+  variant: {
+    type: String,
+    default: 'thumbnail',
+    validator: value => ['thumbnail', 'full'].includes(value),
+  },
+});
 
 const attrs = useAttrs();
 const globalConfig = useMapGetter('globalConfig/get');
+
+const source = computed(() => {
+  if (props.variant === 'full') {
+    // No dark-specific wordmark exists, so the standard logo is used for both
+    // themes; it reads fine on the dark sidebar.
+    return globalConfig.value.logo || globalConfig.value.logoThumbnail;
+  }
+
+  return props.dark
+    ? globalConfig.value.logoDark || globalConfig.value.logoThumbnail
+    : globalConfig.value.logoThumbnail;
+});
 </script>
 
 <template>
-  <img
-    v-if="globalConfig.logoThumbnail"
-    v-bind="attrs"
-    :src="globalConfig.logoThumbnail"
-  />
+  <img v-if="source" v-bind="attrs" :src="source" />
   <svg
     v-else
     v-once

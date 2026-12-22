@@ -8,6 +8,18 @@ require 'rails/all'
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
+# This app serves assets through Vite (vite_rails), not Sprockets, so no
+# sprockets-rails gem is loaded and Rails (as of 8.1) no longer defines
+# config.assets on its own. Administrate's engine still unconditionally does
+# `app.config.assets.precompile += [...]` in one of its own initializers;
+# give it a minimal stand-in so that doesn't raise. Nothing reads this value
+# (there is no Sprockets to consume a precompile list).
+Rails::Application::Configuration.class_eval do
+  def assets
+    @assets ||= ActiveSupport::OrderedOptions.new.tap { |options| options.precompile = [] }
+  end
+end
+
 ## Load the specific APM agent
 # We rely on DOTENV to load the environment variables
 # We need these environment variables to load the specific APM agent

@@ -62,6 +62,8 @@ class Category < ApplicationRecord
   validate :allowed_locales
   validates :locale, uniqueness: { scope: %i[slug portal_id],
                                    message: I18n.t('errors.categories.locale.unique') }
+  validate :parent_category_belongs_to_same_portal
+  validate :root_category_belongs_to_same_portal
   accepts_nested_attributes_for :related_categories
 
   scope :search_by_locale, ->(locale) { where(locale: locale) if locale.present? }
@@ -98,5 +100,21 @@ class Category < ApplicationRecord
     return true if allowed_locales.include?(locale)
 
     errors.add(:locale, "#{locale} of category is not part of portal's #{allowed_locales}.")
+  end
+
+  # parent_category_id/associated_category_id are caller-supplied ids (see
+  # CategoriesController#category_params); without this, a category could reference
+  # another tenant's category, which the dashboard API then serializes back
+  # (parent_category/root_category) with that tenant's name/slug/description.
+  def parent_category_belongs_to_same_portal
+    return if parent_category.blank?
+
+    errors.add(:parent_category_id, 'must belong to the same portal') if parent_category.portal_id != portal_id
+  end
+
+  def root_category_belongs_to_same_portal
+    return if root_category.blank?
+
+    errors.add(:associated_category_id, 'must belong to the same portal') if root_category.portal_id != portal_id
   end
 end

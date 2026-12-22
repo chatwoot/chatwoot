@@ -31,10 +31,12 @@ class Rack::Attack
       (default_allowed_ips + env_allowed_ips).include?(remote_ip)
     end
 
-    # Rails allows paths with extensions and trailing slashes, so compare against a normalized path.
-    # For example, /auth, /auth.json, and /auth/ should all use the same throttle.
+    # Rails allows paths with extensions, trailing slashes and duplicate slashes, so
+    # compare against a normalized path. For example, /auth, /auth.json, /auth/ and
+    # /auth//sign_in (which the router also squeezes to /auth/sign_in before routing)
+    # should all use the same throttle.
     def path_without_extensions
-      normalized_path = path[/^[^.]+/]
+      normalized_path = path[/^[^.]+/].squeeze('/')
       normalized_path == '/' ? normalized_path : normalized_path.sub(%r{/+\z}, '')
     end
   end
@@ -84,8 +86,11 @@ class Rack::Attack
       # NOTE: This line used to throw ArgumentError /rails/action_mailbox/sendgrid/inbound_emails : invalid byte sequence in UTF-8
       # Hence placed in the if block
       # ref: https://github.com/rack/rack-attack/issues/399
-      email = req.params['email'].presence || ActionDispatch::Request.new(req.env).params['email'].presence
-      email.to_s.downcase.gsub(/\s+/, '')
+      # The form submits the nested `super_admin[email]`, not a top-level `email`.
+      rack_params = req.params.dig('super_admin', 'email').presence
+      rails_params = ActionDispatch::Request.new(req.env).params.dig('super_admin', 'email').presence
+      email = rack_params || rails_params
+      email.to_s.downcase.gsub(/\s+/, '').presence
     end
   end
 

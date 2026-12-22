@@ -12,7 +12,7 @@ class ContactPolicy < ApplicationPolicy
   end
 
   def export?
-    @account_user.administrator?
+    @account_user.administrator? || @account_user.supervisor?
   end
 
   def search?
@@ -44,6 +44,18 @@ class ContactPolicy < ApplicationPolicy
   end
 
   def avatar?
+    true
+  end
+
+  def match_crm?
+    true
+  end
+
+  def unmap_crm?
+    true
+  end
+
+  def crm_force_sync?
     true
   end
 

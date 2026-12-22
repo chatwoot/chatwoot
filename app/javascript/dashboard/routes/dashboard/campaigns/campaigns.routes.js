@@ -4,6 +4,10 @@ import CampaignsPageRouteView from './pages/CampaignsPageRouteView.vue';
 import LiveChatCampaignsPage from './pages/LiveChatCampaignsPage.vue';
 import SMSCampaignsPage from './pages/SMSCampaignsPage.vue';
 import WhatsAppCampaignsPage from './pages/WhatsAppCampaignsPage.vue';
+import ZbsCampaignsPage from './pages/ZbsCampaignsPage.vue';
+import ZbsReportPage from './pages/ZbsReportPage.vue';
+import ZbsTemplateDesignsPage from './pages/ZbsTemplateDesignsPage.vue';
+import ZbsTemplateEditorPage from './pages/ZbsTemplateEditorPage.vue';
 import WhatsAppCampaignAnalyticsPage from './pages/WhatsAppCampaignAnalyticsPage.vue';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 
@@ -60,6 +64,36 @@ const campaignsRoutes = {
             featureFlag: FEATURE_FLAGS.WHATSAPP_CAMPAIGNS,
           },
           component: WhatsAppCampaignsPage,
+        },
+        {
+          path: 'zbs',
+          name: 'campaigns_zbs_index',
+          meta,
+          component: ZbsCampaignsPage,
+        },
+        {
+          path: 'zbs/usage',
+          name: 'campaigns_zbs_usage',
+          meta,
+          component: ZbsReportPage,
+        },
+        {
+          path: 'zbs/templates',
+          name: 'campaigns_zbs_templates',
+          meta,
+          component: ZbsTemplateDesignsPage,
+        },
+        {
+          path: 'zbs/templates/:inboxId/new',
+          name: 'campaigns_zbs_template_new',
+          meta,
+          component: ZbsTemplateEditorPage,
+        },
+        {
+          path: 'zbs/templates/:inboxId/:designId',
+          name: 'campaigns_zbs_template_edit',
+          meta,
+          component: ZbsTemplateEditorPage,
         },
         {
           path: 'whatsapp/:campaignId/analytics',

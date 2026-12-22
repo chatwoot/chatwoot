@@ -8,12 +8,15 @@ import { useRoute, useRouter } from 'vue-router';
 import ContactsDetailsLayout from 'dashboard/components-next/Contacts/ContactsDetailsLayout.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import ContactDetails from 'dashboard/components-next/Contacts/Pages/ContactDetails.vue';
-import TabBar from 'dashboard/components-next/tabbar/TabBar.vue';
+import AccordionItem from 'dashboard/components/Accordion/AccordionItem.vue';
 import ContactNotes from 'dashboard/components-next/Contacts/ContactsSidebar/ContactNotes.vue';
 import ContactHistory from 'dashboard/components-next/Contacts/ContactsSidebar/ContactHistory.vue';
 import ContactMedia from 'dashboard/components-next/Contacts/ContactsSidebar/ContactMedia.vue';
+import ContactChannels from 'dashboard/components-next/Contacts/ContactsSidebar/ContactChannels.vue';
 import ContactMerge from 'dashboard/components-next/Contacts/ContactsSidebar/ContactMerge.vue';
 import ContactCustomAttributes from 'dashboard/components-next/Contacts/ContactsSidebar/ContactCustomAttributes.vue';
+import ContactDeals from 'dashboard/components-next/Deals/ContactDeals.vue';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 
 const store = useStore();
 const route = useRoute();
@@ -22,7 +25,7 @@ const router = useRouter();
 const contact = useMapGetter('contacts/getContactById');
 const uiFlags = useMapGetter('contacts/getUIFlags');
 
-const activeTab = ref('attributes');
+const openSections = ref(new Set(['attributes', 'channels']));
 const contactMergeRef = ref(null);
 
 const isFetchingItem = computed(() => uiFlags.value.isFetchingItem);
@@ -37,24 +40,24 @@ const showSpinner = computed(
 
 const { t } = useI18n();
 
-const CONTACT_TABS_OPTIONS = [
-  { key: 'ATTRIBUTES', value: 'attributes' },
-  { key: 'HISTORY', value: 'history' },
-  { key: 'NOTES', value: 'notes' },
-  { key: 'MEDIA', value: 'media' },
-  { key: 'MERGE', value: 'merge' },
-];
+const accountId = useMapGetter('getCurrentAccountId');
+const isFeatureEnabledonAccount = useMapGetter(
+  'accounts/isFeatureEnabledonAccount'
+);
 
-const tabs = computed(() => {
-  return CONTACT_TABS_OPTIONS.map(tab => ({
-    label: t(`CONTACTS_LAYOUT.SIDEBAR.TABS.${tab.key}`),
-    value: tab.value,
-  }));
-});
+const isDealsEnabled = computed(() =>
+  isFeatureEnabledonAccount.value(accountId.value, FEATURE_FLAGS.CRM_DEALS)
+);
 
-const activeTabIndex = computed(() => {
-  return CONTACT_TABS_OPTIONS.findIndex(v => v.value === activeTab.value);
-});
+const isSectionOpen = key => openSections.value.has(key);
+
+const toggleSection = key => {
+  if (openSections.value.has(key)) {
+    openSections.value.delete(key);
+  } else {
+    openSections.value.add(key);
+  }
+};
 
 const goToContactsList = () => {
   if (window.history.state?.back || window.history.length > 1) {
@@ -72,10 +75,6 @@ const fetchActiveContact = async () => {
       route.params.contactId
     );
   }
-};
-
-const handleTabChange = tab => {
-  activeTab.value = tab.value;
 };
 
 const fetchContactNotes = () => {
@@ -129,7 +128,7 @@ onMounted(() => {
 
 <template>
   <div
-    class="flex flex-col justify-between flex-1 h-full m-0 overflow-auto bg-n-surface-1"
+    class="flex flex-col justify-between flex-1 h-full m-0 overflow-auto no-scrollbar bg-n-surface-1"
   >
     <ContactsDetailsLayout
       :button-label="$t('CONTACTS_LAYOUT.HEADER.SEND_MESSAGE')"
@@ -151,16 +150,6 @@ onMounted(() => {
         :selected-contact="selectedContact"
         @go-to-contacts-list="goToContactsList"
       />
-      <template #sidebarHeader>
-        <div class="px-6 pt-6 pb-3">
-          <TabBar
-            :tabs="tabs"
-            :initial-active-tab="activeTabIndex"
-            class="w-full [&>button]:w-full bg-n-alpha-black2"
-            @tab-changed="handleTabChange"
-          />
-        </div>
-      </template>
       <template #sidebar>
         <div
           v-if="isFetchingItem"
@@ -168,22 +157,63 @@ onMounted(() => {
         >
           <Spinner />
         </div>
-        <template v-else>
-          <ContactCustomAttributes
-            v-if="activeTab === 'attributes'"
-            :selected-contact="selectedContact"
-          />
-          <ContactNotes v-if="activeTab === 'notes'" />
-          <ContactHistory v-if="activeTab === 'history'" />
-          <ContactMedia v-if="activeTab === 'media'" />
-          <ContactMerge
-            v-if="activeTab === 'merge'"
-            ref="contactMergeRef"
-            :selected-contact="selectedContact"
-            @go-to-contacts-list="goToContactsList"
-            @reset-tab="handleTabChange(CONTACT_TABS_OPTIONS[0])"
-          />
-        </template>
+        <div v-else class="flex flex-col gap-2 px-4">
+          <AccordionItem
+            :title="$t('CONTACTS_LAYOUT.SIDEBAR.TABS.ATTRIBUTES')"
+            :is-open="isSectionOpen('attributes')"
+            @toggle="toggleSection('attributes')"
+          >
+            <ContactCustomAttributes :selected-contact="selectedContact" />
+          </AccordionItem>
+          <AccordionItem
+            :title="$t('CONTACTS_LAYOUT.SIDEBAR.TABS.CHANNELS')"
+            :is-open="isSectionOpen('channels')"
+            @toggle="toggleSection('channels')"
+          >
+            <ContactChannels :selected-contact="selectedContact" />
+          </AccordionItem>
+          <AccordionItem
+            :title="$t('CONTACTS_LAYOUT.SIDEBAR.TABS.HISTORY')"
+            :is-open="isSectionOpen('history')"
+            @toggle="toggleSection('history')"
+          >
+            <ContactHistory />
+          </AccordionItem>
+          <AccordionItem
+            :title="$t('CONTACTS_LAYOUT.SIDEBAR.TABS.NOTES')"
+            :is-open="isSectionOpen('notes')"
+            @toggle="toggleSection('notes')"
+          >
+            <ContactNotes />
+          </AccordionItem>
+          <AccordionItem
+            v-if="isDealsEnabled"
+            :title="$t('CONTACTS_LAYOUT.SIDEBAR.TABS.DEALS')"
+            :is-open="isSectionOpen('deals')"
+            @toggle="toggleSection('deals')"
+          >
+            <ContactDeals :contact-id="route.params.contactId" />
+          </AccordionItem>
+          <AccordionItem
+            :title="$t('CONTACTS_LAYOUT.SIDEBAR.TABS.MEDIA')"
+            :is-open="isSectionOpen('media')"
+            @toggle="toggleSection('media')"
+          >
+            <ContactMedia />
+          </AccordionItem>
+          <AccordionItem
+            :title="$t('CONTACTS_LAYOUT.SIDEBAR.TABS.MERGE')"
+            :is-open="isSectionOpen('merge')"
+            @toggle="toggleSection('merge')"
+          >
+            <ContactMerge
+              ref="contactMergeRef"
+              :selected-contact="selectedContact"
+              @go-to-contacts-list="goToContactsList"
+              @reset-tab="toggleSection('merge')"
+            />
+          </AccordionItem>
+        </div>
       </template>
     </ContactsDetailsLayout>
   </div>

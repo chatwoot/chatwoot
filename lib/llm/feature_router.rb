@@ -1,57 +1,54 @@
 module Llm::FeatureRouter
   class UnknownFeatureError < StandardError; end
 
-  CAPTAIN_V2_ASSISTANT_MODEL = 'gpt-5.2'.freeze
-
   class << self
-    def resolve(feature:, account: nil)
+    def resolve(feature:, account:)
       feature_key = feature.to_s
-      raise UnknownFeatureError, "Unknown LLM feature: #{feature_key}" unless Llm::Models.feature?(feature_key)
+      unless Llm::Features.feature?(feature_key)
+        error = UnknownFeatureError.new("Unknown LLM feature: #{feature_key}")
+        Llm::AlertRecorder.record(account: account, error: error, feature: feature_key)
+        raise error
+      end
 
-      model, source = model_and_source(account, feature_key)
+      selection = select_model(account, feature_key)
+      account_provider = account&.account_llm_providers&.find_by(provider_type: selection[:provider_type])
+      if account_provider.blank?
+        error = CustomExceptions::Llm::TenantProviderNotConfigured.new(feature: feature_key, provider: selection[:provider_type])
+        Llm::AlertRecorder.record(account: account, error: error, feature: feature_key, provider: selection[:provider_type])
+        raise error
+      end
 
       {
         feature: feature_key,
-        provider: provider_for(model, source),
-        model: model,
-        source: source
+        provider: selection[:provider_type].to_sym,
+        model: selection[:model],
+        params: selection[:params],
+        context: Llm::Config.context_for(provider_type: selection[:provider_type], account_provider: account_provider)
       }
+    rescue CustomExceptions::Llm::FeatureNotConfigured
+      raise
+    rescue StandardError => e
+      Llm::AlertRecorder.record(account: account, error: e, feature: feature_key)
+      raise
     end
 
     private
 
-    def model_and_source(account, feature_key)
-      account_model = account_model_override(account, feature_key)
-      return [account_model, :account_override] if account_model.present?
+    def select_model(account, feature_key)
+      override = account&.account_llm_feature_models&.find_by(feature_key: feature_key)
+      return { provider_type: override.provider_type, model: override.model, params: override.request_params } if override
 
-      installation_model = installation_model_override(feature_key)
-      return [installation_model, :installation_override] if installation_model.present?
+      return Llm::Features.fixed_route(feature_key).merge(params: {}) if Llm::Features.fixed?(feature_key)
 
-      [captain_v2_assistant_model(account, feature_key) || Llm::Models.default_model_for(feature_key), :default]
-    end
+      provider_type = account&.llm_default_provider_type.presence
+      model = account&.llm_default_model.presence
+      if provider_type.blank? || model.blank?
+        error = CustomExceptions::Llm::FeatureNotConfigured.new(feature: feature_key)
+        Llm::AlertRecorder.record(account: account, error: error, feature: feature_key)
+        raise error
+      end
 
-    def account_model_override(account, feature_key)
-      model = account&.captain_models&.[](feature_key).presence
-      return unless model
-      return model if Llm::Models.valid_model_for?(feature_key, model)
-    end
-
-    def installation_model_override(feature_key)
-      return unless feature_key == 'conversation_completion'
-      return unless ChatwootApp.self_hosted_enterprise?
-
-      InstallationConfig.find_by(name: 'CAPTAIN_OPEN_AI_MODEL')&.value.presence
-    end
-
-    def provider_for(model, source)
-      Llm::Models.provider_for(model) || ('openai' if source == :installation_override)
-    end
-
-    def captain_v2_assistant_model(account, feature_key)
-      return unless feature_key == 'assistant'
-      return unless account&.feature_enabled?('captain_integration_v2')
-
-      CAPTAIN_V2_ASSISTANT_MODEL
+      { provider_type: provider_type, model: model, params: {} }
     end
   end
 end

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="212" viewBox="0 0 400 212" font-family="Inter, 'Segoe UI', Roboto, Arial, sans-serif">
+  <defs>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0B1F4D" flood-opacity=".14"/></filter>
+    <linearGradient id="ms" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0A7CFF"/><stop offset=".6" stop-color="#A033FF"/><stop offset="1" stop-color="#FF5C87"/></linearGradient>
+  </defs>
+  <!-- Zalo -->
+  <g transform="rotate(-6 66 112)" filter="url(#sh)">
+    <rect x="28" y="74" width="76" height="76" rx="18" fill="#0068FF"/>
+    <text x="66" y="120" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">Zalo</text>
+  </g>
+  <!-- Messenger -->
+  <g transform="rotate(4 152 102)" filter="url(#sh)">
+    <rect x="114" y="64" width="76" height="76" rx="18" fill="#fff"/>
+    <path d="M152 82c-12.7 0-22 9-22 20.6 0 6.3 2.8 11.8 7.4 15.6v7.6l7-3.8c2.3.6 4.9 1 7.6 1 12.7 0 22-9 22-20.4S164.7 82 152 82z" fill="url(#ms)"/>
+    <path d="M139.5 108.5l9-9.6 5 4.6 8.6-4.6-9 9.6-5-4.6z" fill="#fff"/>
+  </g>
+  <!-- Email -->
+  <g transform="rotate(-3 246 104)" filter="url(#sh)">
+    <rect x="208" y="66" width="76" height="76" rx="18" fill="#fff"/>
+    <rect x="224" y="88" width="44" height="32" rx="5" fill="#FDECEA" stroke="#EA4335" stroke-width="3"/>
+    <path d="M225 90l21 16 21-16" fill="none" stroke="#EA4335" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+  <!-- Web chat miConnect -->
+  <g transform="rotate(7 336 112)" filter="url(#sh)">
+    <rect x="298" y="74" width="76" height="76" rx="18" fill="#00A9BD"/>
+    <path d="M318 96a8 8 0 0 1 8-8h22a8 8 0 0 1 8 8v16a8 8 0 0 1-8 8h-14l-10 8v-8h0a6 6 0 0 1-6-6z" fill="#fff"/>
+    <circle cx="328" cy="104" r="2.8" fill="#00A9BD"/><circle cx="337" cy="104" r="2.8" fill="#00A9BD"/><circle cx="346" cy="104" r="2.8" fill="#00A9BD"/>
+  </g>
+  <!-- badges -->
+  <g font-size="12" font-weight="700" fill="#fff" text-anchor="middle">
+    <circle cx="102" cy="72" r="13" fill="#EF4444"/><text x="102" y="76.5">12</text>
+    <circle cx="188" cy="60" r="13" fill="#EF4444"/><text x="188" y="64.5">5</text>
+    <circle cx="282" cy="64" r="13" fill="#EF4444"/><text x="282" y="68.5">8</text>
+    <circle cx="374" cy="74" r="13" fill="#EF4444"/><text x="374" y="78.5">21</text>
+  </g>
+</svg>

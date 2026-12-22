@@ -1,24 +1,29 @@
 <script setup>
-import { computed, ref, watch, onMounted } from 'vue';
+import { computed, ref, watch, onMounted, provide } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useTrack } from 'dashboard/composables';
 import { useUISettings } from 'dashboard/composables/useUISettings';
+import {
+  CONTACT_CONVERSATION_NAVIGATION,
+  useContactConversationNavigation,
+} from 'dashboard/composables/useContactConversationNavigation';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import { INBOX_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 import { emitter } from 'shared/helpers/mitt';
-import SidepanelSwitch from 'dashboard/components-next/Conversation/SidepanelSwitch.vue';
 
 import InboxItemHeader from './components/InboxItemHeader.vue';
 import ConversationBox from 'dashboard/components/widgets/conversation/ConversationBox.vue';
 import InboxEmptyState from './InboxEmptyState.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import ConversationSidebar from 'dashboard/components/widgets/conversation/ConversationSidebar.vue';
+import SidePanelTransition from 'dashboard/components-next/Conversation/SidePanelTransition.vue';
 
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
 const { uiSettings } = useUISettings();
+provide(CONTACT_CONVERSATION_NAVIGATION, useContactConversationNavigation());
 
 const isConversationLoading = ref(false);
 
@@ -211,13 +216,13 @@ onMounted(async () => {
           is-inbox-view
           :inbox-id="inboxId"
           :is-on-expanded-layout="false"
-        >
-          <SidepanelSwitch v-if="currentChat.id" />
-        </ConversationBox>
-        <ConversationSidebar
-          v-if="isContactPanelOpen"
-          :current-chat="currentChat"
         />
+        <SidePanelTransition>
+          <ConversationSidebar
+            v-if="isContactPanelOpen"
+            :current-chat="currentChat"
+          />
+        </SidePanelTransition>
       </div>
     </div>
   </div>

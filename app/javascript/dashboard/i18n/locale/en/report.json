@@ -131,7 +131,7 @@
       "RESULT_COUNT_MESSAGE": "{count} message | {count} messages",
       "EMPTY": "No records found for this bar.",
       "ERROR": "Could not load records. Please try again.",
-      "ADMIN_ONLY": "Only administrators can drill down into report records.",
+      "ADMIN_ONLY": "Only administrators and supervisors can drill down into report records.",
       "LOAD_MORE": "Load more",
       "PREVIOUS_BUCKET": "Previous bar",
       "NEXT_BUCKET": "Next bar",
@@ -548,6 +548,81 @@
   "OVERVIEW_REPORTS": {
     "HEADER": "Overview",
     "LIVE": "Live",
+    "SUMMARY": {
+      "SUBTITLE": "Conversations by channel, agent and status, plus SLA, for the selected period",
+      "EXPORT": "Export",
+      "EXPORT_HINT": "Downloads the conversation, channel, agent and SLA CSV files",
+      "REFRESH": "Refresh",
+      "LOADING": "Loading report...",
+      "EMPTY": "No conversations in this period",
+      "ERROR": "Could not load the report.",
+      "RETRY": "Try again",
+      "DOWNLOAD": "Download CSV",
+      "TOTAL": "Total",
+      "UNASSIGNED": "Unassigned",
+      "UNKNOWN": "Unknown",
+      "CONVERSATIONS": "Conversations",
+      "SHARE": "Share",
+      "RESOLVED": "Resolved",
+      "FIRST_RESPONSE": "First response",
+      "SPLIT": "Split",
+      "SPLIT_BY": "By {name}",
+      "PERIOD": {
+        "WEEK": "7 days",
+        "MONTH": "30 days",
+        "QUARTER": "This quarter"
+      },
+      "KPI": {
+        "CONVERSATIONS": "Conversations",
+        "RESOLVED": "Resolved",
+        "RESOLVED_HINT": "{rate}% of conversations",
+        "FIRST_RESPONSE": "Avg. first response",
+        "RESOLUTION_TIME": "Avg. resolution time",
+        "SLA": "SLA hit rate",
+        "SLA_HINT": "{count} breaches"
+      },
+      "STATUS": {
+        "RESOLVED": "Resolved",
+        "OPEN": "Open",
+        "PENDING": "Pending",
+        "SNOOZED": "Snoozed"
+      },
+      "DIMENSION": {
+        "INBOX": "Channel",
+        "ASSIGNEE": "Agent"
+      },
+      "CHART": {
+        "TITLE": "Conversation analysis",
+        "BY_INBOX": "{metric} by channel",
+        "BY_AGENT": "{metric} by agent",
+        "BY_STATUS": "Current status of the conversations created in each period"
+      },
+      "VIEW": {
+        "INBOX": "By channel",
+        "AGENT": "By agent",
+        "STATUS": "By status"
+      },
+      "SLA": {
+        "TITLE": "SLA",
+        "DESCRIPTION": "{count} conversations with an SLA policy",
+        "LABEL": "Hit rate",
+        "BREACHES": "Breaches",
+        "APPLIED": "With SLA",
+        "VIEW_FULL": "View full SLA report"
+      },
+      "BY_INBOX": {
+        "TITLE": "By channel",
+        "DESCRIPTION": "Channels with the most conversations"
+      },
+      "BY_AGENT": {
+        "TITLE": "By agent",
+        "DESCRIPTION": "Agents handling the most conversations"
+      },
+      "BREAKDOWN": {
+        "TITLE": "Conversations by status",
+        "DESCRIPTION": "Current status of the conversations created in this period"
+      }
+    },
     "HEATMAP_ARIA_LABEL": "{metric} by day and hour",
     "ACCOUNT_CONVERSATIONS": {
       "HEADER": "Open Conversations",
@@ -658,6 +733,141 @@
         "AGENT": "Agent"
       },
       "VIEW_DETAILS": "View Details"
+    }
+  },
+  "PHONE_CALL_REPORTS": {
+    "HEADER": "Phone call reports",
+    "DESCRIPTION": "Track every call, emotion level, and follow-up status.",
+    "TOTAL": "Total calls",
+    "LOADING": "Loading calls...",
+    "EMPTY": "No calls match these filters.",
+    "ERROR": "Could not load phone call reports.",
+    "UPDATE_ERROR": "Could not update the follow-up status.",
+    "PREVIOUS": "Previous",
+    "NEXT": "Next",
+    "EMPTY_VALUE": "—",
+    "CONVERSATION_ID": "#{id}",
+    "PAGINATION": "Page {current}/{total} · {count} calls",
+    "FILTERS": {
+      "ALL": "All",
+      "CALL_STATUS": "Call status",
+      "EMOTION": "Emotion",
+      "STATUS": "Analysis status",
+      "ACTION_STATUS": "Follow-up status",
+      "PURPOSE": "Purpose",
+      "DIRECTION": "Direction"
+    },
+    "TABLE": {
+      "TIME": "Time",
+      "CUSTOMER": "Customer",
+      "DIRECTION": "Direction",
+      "CALL_STATUS": "Call status",
+      "EMOTION": "Emotion",
+      "PURPOSE": "Purpose",
+      "DURATION": "Duration",
+      "ACTION_STATUS": "Follow-up",
+      "CONVERSATION": "Conversation"
+    },
+    "CALL_STATUS": {
+      "COMPLETED": "Completed",
+      "MISSED": "Missed",
+      "BUSY": "Busy",
+      "NO_ANSWER": "No answer",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled",
+      "FAILED": "Failed",
+      "RINGING": "Ringing",
+      "IN_PROGRESS": "In progress"
+    },
+    "EMOTION": {
+      "VUI": "Happy",
+      "TRUNG TÍNH": "Neutral",
+      "BUỒN": "Sad",
+      "KHÓ CHỊU": "Dissatisfied",
+      "GAY GẮT": "Aggressive"
+    },
+    "REPORT_STATUS": {
+      "PENDING": "Pending",
+      "PROCESSING": "Processing",
+      "COMPLETED": "Analyzed",
+      "FAILED": "Analysis failed",
+      "NOT_ANALYZED": "Not analyzed"
+    },
+    "ACTION_STATUS": {
+      "NONE": "No action",
+      "NEEDS_FOLLOW_UP": "Needs follow-up",
+      "IN_PROGRESS": "In progress",
+      "RESOLVED": "Resolved"
+    },
+    "PURPOSE": {
+      "MONITORING": "Monitoring",
+      "FOLLOW_UP": "Follow-up",
+      "QUALITY_REVIEW": "Quality review"
+    },
+    "DIRECTION": { "INBOUND": "Inbound", "OUTBOUND": "Outbound" }
+  },
+  "CONVERSATION_EMOTION_REPORTS": {
+    "HEADER": "Conversation emotions",
+    "DESCRIPTION": "Automatically classify emotion when a conversation is resolved and reanalyze it after new messages.",
+    "LOADING": "Loading conversations...",
+    "EMPTY": "No conversations match these filters.",
+    "ERROR": "Could not load conversation emotion reports.",
+    "UPDATE_ERROR": "Could not update the follow-up status.",
+    "PREVIOUS": "Previous",
+    "NEXT": "Next",
+    "EMPTY_VALUE": "—",
+    "CONVERSATION_ID": "#{id}",
+    "PAGINATION": "Page {current}/{total} · {count} conversations",
+    "FILTERS": {
+      "ALL": "All",
+      "EMOTION": "Emotion",
+      "STATUS": "Analysis status",
+      "ACTION_STATUS": "Follow-up status",
+      "INBOX": "Inbox",
+      "ASSIGNEE": "Agent",
+      "PERIOD": "Period"
+    },
+    "CARDS": {
+      "TOTAL": "Total conversations",
+      "COMPLETED": "Analyzed",
+      "NEEDS_FOLLOW_UP": "Needs follow-up",
+      "AGGRESSIVE": "Aggressive"
+    },
+    "TABLE": {
+      "TIME": "Resolved at",
+      "CUSTOMER": "Customer",
+      "CHANNEL": "Channel",
+      "ASSIGNEE": "Agent",
+      "EMOTION": "Emotion",
+      "REASON": "Assessment",
+      "ACTION_STATUS": "Follow-up",
+      "CONVERSATION": "Conversation"
+    },
+    "EMOTION": {
+      "VUI": "Happy",
+      "TRUNG TÍNH": "Neutral",
+      "BUỒN": "Sad",
+      "KHÓ CHỊU": "Dissatisfied",
+      "GAY GẮT": "Aggressive"
+    },
+    "REPORT_STATUS": {
+      "PENDING": "Pending",
+      "PROCESSING": "Processing",
+      "COMPLETED": "Analyzed",
+      "FAILED": "Analysis failed",
+      "SKIPPED": "No content"
+    },
+    "ACTION_STATUS": {
+      "NONE": "No action",
+      "NEEDS_FOLLOW_UP": "Needs follow-up",
+      "IN_PROGRESS": "In progress",
+      "RESOLVED": "Resolved"
+    },
+    "PERIOD": {
+      "7": "Last 7 days",
+      "30": "Last 30 days",
+      "90": "Last 90 days",
+      "ALL": "All time"
     }
   },
   "SUMMARY_REPORTS": {

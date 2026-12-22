@@ -27,11 +27,7 @@ class Webhooks::ZaloOaController < ActionController::API
   end
 
   def oa_id_from_payload
-    @oa_id_from_payload ||= if params[:event_name].to_s.start_with?('user_')
-                              params.dig(:recipient, :id).to_s
-                            else
-                              params.dig(:sender, :id).to_s
-                            end
+    @oa_id_from_payload ||= ::Webhooks::ZaloOaEventsJob.oa_id(params)
   end
 
   # mac = hex SHA256(app_id + raw_body + timestamp + oa_secret_key), sent as `mac=<hex>`.

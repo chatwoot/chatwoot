@@ -6,6 +6,7 @@ class ZaloOa::IncomingMessageService
   FILE_EVENTS = %w[user_send_file oa_send_file].freeze
   CAPTIONABLE_EVENTS = (IMAGE_EVENTS + FILE_EVENTS).freeze
   NO_CONTENT_EVENTS = %w[user_send_location user_send_audio user_send_video].freeze
+  MISSING_ATTACHMENT_NOTE = '📎 Không tải được tệp đính kèm từ Zalo. Xem tệp gốc tại: %<url>s'.freeze
 
   def perform
     return if user_id.blank? || source_id.blank?
@@ -13,9 +14,11 @@ class ZaloOa::IncomingMessageService
 
     set_contact
     set_conversation
+    ZaloOa::ConsultationWindow.record_inbound(@conversation) if customer_message?
     build_message
     attach_media
     @message.save!
+    ZaloOa::RequestInfoJob.perform_later(@conversation.id) if customer_message? && !params[:backfill]
   end
 
   private
@@ -31,18 +34,30 @@ class ZaloOa::IncomingMessageService
     ::Redis::Alfred.exists?(format(::Redis::Alfred::ZALO_OA_SENT_MESSAGE, inbox_id: inbox.id, zalo_message_id: source_id))
   end
 
+  # Group events (user_send_group_text, oa_send_group_image, ...) carry the same message shapes as
+  # one-to-one events, so they are handled under the matching one-to-one name.
   def event_name
-    @event_name ||= params[:event_name].to_s
+    @event_name ||= params[:event_name].to_s.sub('_group_', '_')
+  end
+
+  def group_event?
+    params[:event_name].to_s.include?('_group_')
+  end
+
+  # A customer writing to the OA one-to-one; group chats have no consultation window and no single
+  # customer to ask for their details.
+  def customer_message?
+    !outgoing_event? && !group_event?
   end
 
   def outgoing_event?
     event_name.start_with?('oa_')
   end
 
-  # The conversation thread is always the user: they are the sender inbound,
-  # and the recipient on OA-side events.
+  # The conversation thread is the user (the sender inbound, the recipient on OA-side events), or for
+  # a group chat the group, which is always the recipient.
   def user_id
-    @user_id ||= (outgoing_event? ? params.dig(:recipient, :id) : params.dig(:sender, :id)).to_s
+    @user_id ||= (outgoing_event? || group_event? ? params.dig(:recipient, :id) : params.dig(:sender, :id)).to_s
   end
 
   def source_id
@@ -62,24 +77,12 @@ class ZaloOa::IncomingMessageService
   end
 
   def set_contact
-    @contact_inbox = ::ContactInboxWithContactBuilder.new(
-      source_id: user_id,
-      inbox: inbox,
-      contact_attributes: contact_attributes
-    ).perform
+    @contact_inbox = if group_event?
+                       ZaloOa::GroupContactService.new(inbox: inbox, group_id: user_id).perform
+                     else
+                       ZaloOa::UserContactService.new(inbox: inbox, user_id: user_id).perform
+                     end
     @contact = @contact_inbox.contact
-  end
-
-  def contact_attributes
-    profile = fetch_profile
-    { name: profile&.dig(:name).presence || "Zalo User #{user_id}" }
-  end
-
-  def fetch_profile
-    @fetch_profile ||= ZaloOa::Client.fetch_user_profile(channel.valid_access_token, user_id)
-  rescue ZaloOa::Client::Error => e
-    Rails.logger.warn("Zalo OA user profile lookup failed for #{user_id}: #{e.message}")
-    nil
   end
 
   def set_conversation
@@ -104,18 +107,38 @@ class ZaloOa::IncomingMessageService
       inbox_id: inbox.id,
       message_type: outgoing_event? ? :outgoing : :incoming,
       sender: outgoing_event? ? nil : @contact,
-      content: message_content,
+      content: group_event? && !outgoing_event? ? with_member_name(message_content) : message_content,
       source_id: source_id,
       content_attributes: content_attributes
     )
   end
 
   def message_content
-    return message_text if TEXT_EVENTS.include?(event_name)
-    return message_text.presence if CAPTIONABLE_EVENTS.include?(event_name)
-    return nil if NO_CONTENT_EVENTS.include?(event_name)
+    return message_text.presence || attachment_url if TEXT_EVENTS.include?(event_name)
+    if CAPTIONABLE_EVENTS.include?(event_name)
+      return message_text.presence if message_text.present?
+      return nil if attachment_url.present?
+
+      return "[#{event_name}]"
+    end
+    return location_content if event_name == 'user_send_location'
+    return nil if NO_CONTENT_EVENTS.include?(event_name) && attachment_url.present?
 
     "[#{event_name.presence || 'unknown'}] #{message_text}".strip
+  end
+
+  # Every message in a group lands under the single group contact, so name who is speaking.
+  def with_member_name(content)
+    ["**#{ZaloOa::GroupMembers.name_for(inbox, params.dig(:sender, :id))}:**", content.presence].compact.join("\n")
+  end
+
+  def location_content
+    coordinates = attachment_payload[:coordinates] || {}
+    latitude = coordinates[:latitude]
+    longitude = coordinates[:longitude]
+    return "📍 Vị trí: https://www.google.com/maps?q=#{latitude},#{longitude}" if latitude.present? && longitude.present?
+
+    '📍 Vị trí'
   end
 
   def content_attributes
@@ -135,6 +158,13 @@ class ZaloOa::IncomingMessageService
     )
   rescue Down::Error => e
     Rails.logger.warn("Zalo OA attachment download failed for #{source_id}: #{e.message}")
+    note_missing_attachment
+  end
+
+  # An expired link, a timeout or an oversized file must not cost the whole message: Zalo never
+  # resends it, so keep what the customer wrote and leave the agent the original link.
+  def note_missing_attachment
+    @message.content = [@message.content.presence, format(MISSING_ATTACHMENT_NOTE, url: attachment_url)].compact.join("\n")
   end
 
   def media_file_type

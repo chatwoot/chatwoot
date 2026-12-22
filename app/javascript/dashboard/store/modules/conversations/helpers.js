@@ -24,26 +24,31 @@ export const filterByLabel = (shouldFilter, labels, chatLabels) => {
   const isOnLabel = labels.every(label => chatLabels.includes(label));
   return labels.length ? isOnLabel && shouldFilter : shouldFilter;
 };
-export const filterByUnattended = (
-  shouldFilter,
-  conversationType,
-  firstReplyOn,
-  waitingSince
-) => {
-  return conversationType === 'unattended'
-    ? (!firstReplyOn || !!waitingSince) && shouldFilter
-    : shouldFilter;
+const QUICK_FILTER_MATCHERS = {
+  unread: conversation => conversation.unread_count > 0,
+  unattended: conversation =>
+    !conversation.first_reply_created_at || !!conversation.waiting_since,
+  unassigned: conversation => !conversation.meta?.assignee,
+  pinned: conversation => !!conversation.pinned,
+  direct: conversation => !conversation.group_thread,
+  group: conversation => !!conversation.group_thread,
+  vip: conversation => !!conversation.meta?.sender?.vip,
+};
+
+export const SERVER_ONLY_QUICK_FILTERS = ['mention', 'participating'];
+
+export const matchesQuickFilter = (conversation, filter) => {
+  const matcher = QUICK_FILTER_MATCHERS[filter];
+  return matcher ? matcher(conversation) : true;
 };
 
 export const applyPageFilters = (conversation, filters) => {
-  const { inboxId, status, labels = [], teamId, conversationType } = filters;
+  const { inboxId, status, labels = [], teamId, filter } = filters;
   const {
     status: chatStatus,
     inbox_id: chatInboxId,
     labels: chatLabels = [],
     meta = {},
-    first_reply_created_at: firstReplyOn,
-    waiting_since: waitingSince,
   } = conversation;
   const team = meta.team || {};
   const { id: chatTeamId } = team;
@@ -52,14 +57,8 @@ export const applyPageFilters = (conversation, filters) => {
   shouldFilter = filterByInbox(shouldFilter, inboxId, chatInboxId);
   shouldFilter = filterByTeam(shouldFilter, teamId, chatTeamId);
   shouldFilter = filterByLabel(shouldFilter, labels, chatLabels);
-  shouldFilter = filterByUnattended(
-    shouldFilter,
-    conversationType,
-    firstReplyOn,
-    waitingSince
-  );
 
-  return shouldFilter;
+  return shouldFilter && matchesQuickFilter(conversation, filter);
 };
 
 /**
@@ -81,7 +80,7 @@ export const applyRoleFilter = (
   // the backend handles this by checking the custom_role_id at the user model
   // here however, the `getUserRole` returns "custom_role" if the id is present,
   // so we can check the role === "agent" directly
-  if (['administrator', 'agent'].includes(role)) {
+  if (['administrator', 'supervisor', 'agent'].includes(role)) {
     return true;
   }
 
@@ -129,7 +128,8 @@ const sortConfig = {
     getSortOrderFunction(sortDirection)(a.last_activity_at, b.last_activity_at),
 
   sortOnCreatedAt: (a, b, sortDirection) =>
-    getSortOrderFunction(sortDirection)(a.created_at, b.created_at),
+    getSortOrderFunction(sortDirection)(a.created_at, b.created_at) ||
+    getSortOrderFunction(sortDirection)(a.id, b.id),
 
   sortOnPriority: (a, b, sortDirection) => {
     const DEFAULT_FOR_NULL = sortDirection === 'asc' ? 5 : 0;
@@ -161,7 +161,14 @@ const sortConfig = {
   },
 };
 
+export const isVipAwaitingReply = conversation =>
+  !!conversation.meta?.sender?.vip && conversation.waiting_since > 0;
+
 export const sortComparator = (a, b, sortKey) => {
+  const vipOrder =
+    Number(isVipAwaitingReply(b)) - Number(isVipAwaitingReply(a));
+  if (vipOrder !== 0) return vipOrder;
+
   const [sortMethod, sortDirection] =
     SORT_OPTIONS[sortKey] || SORT_OPTIONS.last_activity_at_desc;
   return sortConfig[sortMethod](a, b, sortDirection);

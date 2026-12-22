@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="512" viewBox="0 0 1120 512" font-family="Inter, 'Segoe UI', Roboto, Arial, sans-serif">
+  <defs><filter id="sh" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0B1F4D" flood-opacity=".12"/></filter></defs>
+  <g filter="url(#sh)">
+    <rect x="40" y="36" width="1040" height="262" rx="24" fill="#fff"/>
+  </g>
+  <text x="84" y="117" font-size="32" fill="#64748B"><tspan font-weight="700" fill="#334155">camon</tspan> – Cảm ơn anh/chị đã liên hệ, chúc một ngày tốt lành!</text>
+  <rect x="60" y="164" width="1000" height="112" rx="16" fill="#E0F6F8"/>
+  <text x="84" y="231" font-size="32" fill="#0B1F4D"><tspan font-weight="700" fill="#056A80">chao</tspan> – Xin chào anh/chị, em có thể hỗ trợ gì ạ?</text>
+  <g filter="url(#sh)">
+    <rect x="40" y="340" width="880" height="124" rx="24" fill="#fff"/>
+    <rect x="950" y="340" width="130" height="124" rx="24" fill="#00A9BD"/>
+  </g>
+  <text x="84" y="418" font-size="46" font-weight="600" fill="#0B1F4D">/c</text>
+  <rect x="136" y="380" width="4" height="48" rx="2" fill="#00A9BD"/>
+  <path d="M986 402l76-24-24 76-12-32z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M1026 422l28-36" stroke="#00A9BD" stroke-width="5" stroke-linecap="round"/>
+</svg>

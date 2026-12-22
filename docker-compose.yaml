@@ -14,6 +14,8 @@ services:
     stdin_open: true
     image: chatwoot:development
     env_file: .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
   rails:
     <<: *base
@@ -28,11 +30,11 @@ services:
       - cache:/app/tmp/cache
       - bundle:/usr/local/bundle
     depends_on:
-      - postgres
       - redis
       - vite
       - mailhog
       - sidekiq
+      - rag
     ports:
       - 3000:3000
     env_file: .env
@@ -40,6 +42,7 @@ services:
       - VITE_DEV_SERVER_HOST=vite
       - NODE_ENV=development
       - RAILS_ENV=development
+      - RAG_SERVICE_URL=${RAG_SERVICE_URL:-http://rag:8080}
     entrypoint: docker/entrypoints/rails.sh
     command: ["bundle", "exec", "rails", "s", "-p", "3000", "-b", "0.0.0.0"]
 
@@ -53,13 +56,28 @@ services:
       - cache:/app/tmp/cache
       - bundle:/usr/local/bundle
     depends_on:
-      - postgres
       - redis
       - mailhog
+      - rag
     environment:
       - NODE_ENV=development
       - RAILS_ENV=development
+      - RAG_SERVICE_URL=${RAG_SERVICE_URL:-http://rag:8080}
     command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
+
+  zalo:
+    <<: *base
+    image: chatwoot-rails:development
+    working_dir: /app/zalo_worker
+    volumes:
+      - ./:/app:delegated
+      - zalo_node_modules:/app/zalo_worker/node_modules
+    depends_on:
+      - rails
+    env_file: .env
+    environment:
+      - NODE_ENV=development
+    command: ["sh", "-c", "npm install --no-audit --no-fund && npm run dev"]
 
   vite:
     <<: *base
@@ -82,17 +100,6 @@ services:
     entrypoint: docker/entrypoints/vite.sh
     command: bin/vite dev
 
-  postgres:
-    image: pgvector/pgvector:pg16
-    restart: always
-    ports:
-      - '5432:5432'
-    volumes:
-      - postgres:/data/postgres
-    environment:
-      - POSTGRES_DB=chatwoot
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=
 
   redis:
     image: redis:alpine
@@ -104,6 +111,32 @@ services:
     ports:
       - '6379:6379'
 
+  qdrant:
+    image: qdrant/qdrant:v1.14.1
+    environment:
+      - QDRANT__SERVICE__API_KEY=${QDRANT_API_KEY:-}
+    ports:
+      - '127.0.0.1:6333:6333'
+    volumes:
+      - qdrant:/qdrant/storage
+
+  rag:
+    build:
+      context: ./rag_service
+      dockerfile: Dockerfile
+    image: chatwoot-rag:development
+    depends_on:
+      - qdrant
+    environment:
+      - QDRANT_URL=http://qdrant:6333
+      - QDRANT_API_KEY=${QDRANT_API_KEY:-}
+      - QDRANT_COLLECTION=${QDRANT_COLLECTION:-tekomi_rag}
+      - RAG_SERVICE_TOKEN=${RAG_SERVICE_TOKEN:-}
+      - RAG_DENSE_MODEL=${RAG_DENSE_MODEL:-baai/bge-m3}
+      - RAG_VOCAB_PATH=/data/vocabulary.sqlite3
+    volumes:
+      - rag_data:/data
+
   mailhog:
     image: mailhog/mailhog
     ports:
@@ -111,9 +144,11 @@ services:
       - 8025:8025
 
 volumes:
-  postgres:
   redis:
   packs:
   node_modules:
+  zalo_node_modules:
   cache:
   bundle:
+  qdrant:
+  rag_data:

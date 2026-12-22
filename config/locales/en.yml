@@ -83,6 +83,9 @@ en:
         invalid: is not a valid email address
     validations:
       presence: must not be blank
+    teams:
+      supervisor:
+        invalid_role: must be a user with the supervisor role in this account
     webhook:
       invalid: Invalid events
     signup:
@@ -152,6 +155,50 @@ en:
         verification_failed: 'Could not verify Cloudflare RealtimeKit credentials right now. Please try again.'
     slack:
       invalid_channel_id: 'Invalid slack channel. Please try again'
+    zalo_oa:
+      zbs:
+        template_not_found: 'This ZBS template is not among the approved templates synced for this inbox. Sync templates and try again.'
+        phone_missing: 'The contact has no phone number. ZBS template messages are sent to the phone number linked to the customer Zalo account.'
+        phone_invalid: 'The phone number %{phone} is not a valid Vietnamese mobile number for ZBS.'
+        design_locked: 'This template is waiting for or already passed Zalo review and can no longer be changed. Create a new template instead.'
+        codes:
+          '-108': 'Invalid phone number.'
+          '-109': 'Invalid template ID.'
+          '-115': 'The ZBS account balance is too low.'
+          '-117': 'The OA or app is not allowed to use this template.'
+          '-118': 'This phone number has no Zalo account, or the account is disabled.'
+          '-120': 'The OA has not purchased the service package.'
+          '-124': 'The OA access token is invalid. Reconnect the Zalo OA inbox.'
+          '-131': 'The template is not approved.'
+          '-133': 'Zalo does not deliver template messages at night (Vietnam time). Send again during the day.'
+          '-135': 'The OA is not allowed to send by phone number (not verified or on the free plan).'
+          '-136': 'The OA has no linked ZBS account. Link a ZBS account in the Zalo OA management page.'
+          '-137': 'Charging the ZBS account failed, for example because the balance is too low.'
+          '-139': 'The customer has refused this type of template message.'
+          '-140': 'The customer cannot receive this message under the current Zalo delivery policy.'
+          '-141': 'The customer has refused messages by phone number from this OA.'
+          '-144': 'The OA daily quota is used up.'
+          '-147': 'The daily quota of this template is used up.'
+          '-1121': 'A parameter is longer than the template allows.'
+          '-1122': 'A template parameter is missing.'
+          '-1124': 'A parameter has an invalid format.'
+          '-1471': 'The customer has reached the monthly limit of promotional messages.'
+          '-1472': 'The customer has reached the daily limit of promotional messages.'
+      call_consent:
+        phone_invalid: 'The phone number %{phone} is not a valid Vietnamese mobile number for Zalo calls.'
+        invalid_reason: 'Choose a reason for the call.'
+        invalid_call_type: 'Choose audio, video, or audio and video.'
+        codes:
+          '3': 'The customer declined the call permission request.'
+          '4': 'The customer has blocked calls from this OA.'
+          '5': 'Too many call permission requests. Try again later.'
+          '6': 'The Zalo app connected to this inbox has no permission to use Zalo calls.'
+          '9': 'The customer has not interacted with this OA yet.'
+          '16': 'The call permission has expired.'
+          '18': 'Outside the OA working hours for calls.'
+          '19': 'Zalo does not allow call permission requests at this time.'
+          '21': 'The OA has turned off incoming calls. Turn calls on in Zalo OA Manager under Manage → Call settings.'
+          '-224': 'The OA package does not include Zalo calls. Upgrade to the Growth or Comprehensive package.'
     whatsapp:
       token_exchange_failed: 'Failed to exchange code for access token. Please try again.'
       invalid_token_permissions: 'The access token does not have the required permissions for WhatsApp.'
@@ -170,8 +217,15 @@ en:
         sdp_offer_required: 'sdp_offer is required'
         contact_phone_required: 'Contact phone number is required'
         permission_request_failed: 'Failed to send call permission request'
-    openai:
-      invalid_api_key: 'OpenAI API key is invalid or revoked. Please check your key in your OpenAI dashboard.'
+    zalo_personal:
+      no_session: 'Message not sent because the Zalo session has ended. Zalo keeps one web session per account, so signing that account in to Zalo Web elsewhere ends this one. Scan the QR code again in the inbox settings to reconnect.'
+      file_rejected: 'Zalo refused this file. Try sending it in a different format, or as a smaller file.'
+    send_reply:
+      failed: 'Message not sent: the channel did not respond after several attempts. Check the inbox connection and send it again.'
+    llm:
+      feature_not_configured: 'The AI feature "%{feature}" has no model configured. An account administrator must choose a default model in Settings → Mi AI Settings.'
+      reasoning_unsupported: 'can only be set for providers that support reasoning, such as OpenRouter. Use extra params for other providers.'
+      tenant_provider_not_configured: 'The AI provider "%{provider}" has no API key configured for this account. An account administrator must add it in Settings → Mi AI Settings.'
     inboxes:
       imap:
         socket_error: Please check the network connection, IMAP address and try again.
@@ -291,12 +345,18 @@ en:
       sla_missed_first_response: 'SLA target first response missed for conversation (#%{display_id})'
       sla_missed_next_response: 'SLA target next response missed for conversation (#%{display_id})'
       sla_missed_resolution: 'SLA target resolution missed for conversation (#%{display_id})'
+      ticket_sla_warning: 'Ticket "%{title}" is close to its SLA deadline at stage %{stage_name}'
+      ticket_sla_missed: 'Ticket "%{title}" missed its SLA deadline at stage %{stage_name}'
     attachment: 'Attachment'
     no_content: 'No content'
   conversations:
-    captain:
+    tekomi:
       handoff: 'Transferring to another agent for further assistance.'
     messages:
+      zbs_response:
+        button: 'Tapped "%{data}" on the ZBS template'
+        rating: 'Rated the service %{rate}/%{scale}'
+        feedbacks: 'Feedback: %{feedbacks}'
       instagram_story_content: '%{story_sender} mentioned you in the story: '
       instagram_deleted_story_content: This story is no longer available.
       instagram_shared_story_content: 'Shared story'
@@ -313,7 +373,10 @@ en:
       delivery_status:
         error_code: 'Error code: %{error_code}'
     activity:
-      captain:
+      zalo_group:
+        joined: '%{names} joined the Zalo group'
+        left: '%{names} left the Zalo group'
+      tekomi:
         resolved: 'Conversation was marked resolved by %{user_name} due to inactivity'
         resolved_with_reason: 'Conversation was marked resolved by %{user_name} (%{reason})'
         resolved_by_tool: 'Conversation was marked resolved by %{user_name}: %{reason}'
@@ -413,10 +476,6 @@ en:
       name: 'Google Translate'
       short_description: 'Automatically translate customer messages for agents.'
       description: "Integrate Google Translate to help agents easily translate customer messages. This integration automatically detects the language and converts it to the agent's or admin's preferred language."
-    openai:
-      name: 'OpenAI'
-      short_description: 'AI-powered reply suggestions, summarization, and message enhancement.'
-      description: 'Leverage the power of large language models from OpenAI with the features such as reply suggestions, summarization, message rephrasing, spell-checking, and label classification.'
     linear:
       name: 'Linear'
       short_description: 'Create and link Linear issues directly from conversations.'
@@ -424,8 +483,8 @@ en:
       attachment_link_title: 'Conversation (#%{conversation_id}) with %{name}'
     notion:
       name: 'Notion'
-      short_description: 'Integrate databases, documents and pages directly with Captain.'
-      description: 'Connect your Notion workspace to enable Captain to access and generate intelligent responses using content from your databases, documents, and pages to provide more contextual customer support.'
+      short_description: 'Integrate databases, documents and pages directly with Mi AI.'
+      description: 'Connect your Notion workspace to enable Mi AI to access and generate intelligent responses using content from your databases, documents, and pages to provide more contextual customer support.'
     shopify:
       name: 'Shopify'
       short_description: 'Access order details and customer data from your Shopify store.'
@@ -434,13 +493,12 @@ en:
       name: 'LeadSquared'
       short_description: 'Sync your contacts and conversations with LeadSquared CRM.'
       description: 'Sync your contacts and conversations with LeadSquared CRM. This integration automatically creates leads in LeadSquared when new contacts are added, and logs conversation activity to provide your sales team with complete context.'
-  captain:
+  tekomi:
     copilot_message_required: Message is required
     copilot_error: 'Please connect an assistant to this inbox to use Copilot'
     copilot_limit: 'You are out of Copilot credits. You can buy more credits from the billing section.'
-    upgrade: 'Upgrade your plan to enable Captain AI'
-    disabled: 'Captain AI is disabled for this account.'
-    api_key_missing: 'Captain AI API key is not configured.'
+    upgrade: 'Upgrade your plan to enable Mi AI'
+    disabled: 'Mi AI is disabled for this account.'
     copilot:
       using_tool: 'Using tool %{function_name}'
       completed_tool_call: 'Completed %{function_name} tool call'
@@ -455,16 +513,11 @@ en:
       sync_not_supported_for_pdf: 'Sync is not supported for PDF documents'
       sync_only_available_documents: 'Sync is only available for processed documents'
       sync_already_in_progress: 'Document sync is already in progress'
-      pdf_upload_failed: 'Failed to upload PDF to OpenAI'
-      pdf_upload_success: 'PDF uploaded successfully with file_id: %{file_id}'
-      pdf_processing_failed: 'Failed to process PDF document %{document_id}: %{error}'
       pdf_processing_success: 'Successfully processed PDF document %{document_id}'
       faq_generation_complete: 'FAQ generation complete. Total FAQs created: %{count}'
       using_paginated_faq: 'Using paginated FAQ generation for document %{document_id}'
       using_standard_faq: 'Using standard FAQ generation for document %{document_id}'
       response_creation_error: 'Error in creating response document: %{error}'
-      missing_openai_file_id: 'Document must have openai_file_id for paginated processing'
-      openai_api_error: 'OpenAI API Error: %{error}'
       starting_paginated_faq: 'Starting paginated FAQ generation (%{pages_per_chunk} pages per chunk)'
       stopping_faq_generation: 'Stopping processing. Reason: %{reason}'
       paginated_faq_complete: 'Paginated generation complete. Total FAQs: %{total_faqs}, Pages processed: %{pages_processed}'
@@ -597,13 +650,53 @@ en:
 
       Transcript:
       %{format_messages}
+    ticket_message: |
+      Channel: %{channel_info}%{company_line}
+      View in %{brand_name}: %{url}
+
+      Transcript:
+      %{format_messages}
+  crm_deals:
+    ai:
+      assistant_missing: 'Connect a Mi AI assistant to this account before using Mi AI on deals.'
+    default_pipeline:
+      name: 'Sales'
+      stages:
+        new: 'New'
+        screening: 'Screening'
+        meeting: 'Meeting'
+        proposal: 'Proposal'
+        customer: 'Customer'
+    default_view:
+      name: 'All deals'
+    stage_has_deals: 'This stage still has deals. Choose another stage to move them to before deleting it.'
+    invalid_sort: 'Invalid sort field'
+  crm_tickets:
+    default_pipeline:
+      name: 'Tickets'
+      stages:
+        intake: 'Intake'
+        dispatch: 'Dispatch'
+        field_work: 'Field work'
+        done: 'Done'
+    default_views:
+      all:
+        name: 'All tickets'
+      breached:
+        name: 'Overdue'
+      at_risk:
+        name: 'Due soon'
+      mine:
+        name: 'Mine'
+    stage_has_tickets: 'This stage still has tickets. Choose another stage to move them to before deleting it.'
+    invalid_sort: 'Invalid sort field'
   agent_capacity_policy:
     inbox_already_assigned: 'Inbox has already been assigned to this policy'
   portals:
     analytics:
       invalid_configuration: 'Invalid analytics configuration'
     articles:
-      captain_not_available: 'Translation requires Captain to be enabled for this account'
+      tekomi_not_available: 'Translation requires Mi AI to be enabled for this account'
       locale_not_available: 'Locale not available in this portal'
       category_not_found: 'Category not found in this portal'
       no_articles_found: 'No articles found to process'
@@ -616,7 +709,448 @@ en:
       subject: 'Finish setting up %{custom_domain}'
     ssl_status:
       custom_domain_not_configured: 'Custom domain is not configured'
+  llm:
+    features:
+      reply_suggestion:
+        name: 'Reply suggestion'
+        description: 'Drafts a reply for the agent in the message editor.'
+      summary:
+        name: 'Conversation summary'
+        description: 'Summarizes the open conversation.'
+      rewrite:
+        name: 'Rewrite'
+        description: 'Improves, changes the tone of, or fixes grammar in the editor text.'
+      follow_up:
+        name: 'Follow-up'
+        description: 'Refines a previous AI result from the agent follow-up instruction.'
+      overview_summary:
+        name: 'Overview summary'
+        description: 'Generates conversation and assistant overview summaries.'
+      csat_analysis:
+        name: 'CSAT analysis'
+        description: 'Analyzes CSAT responses.'
+      copilot:
+        name: 'Copilot'
+        description: 'Answers agent questions in the Copilot panel.'
+      deal_assistant:
+        name: 'Deal assistant'
+        description: 'Answers questions an agent asks about a deal.'
+      deal_suggestion:
+        name: 'Deal suggestion'
+        description: 'Reads recent conversations and suggests which ones are worth a deal.'
+      deal_summary:
+        name: 'Deal summary'
+        description: 'Summarizes where a deal stands from its conversations and history.'
+      deal_next_step:
+        name: 'Deal next step'
+        description: 'Suggests the next action and stage for a deal.'
+      deal_field_extraction:
+        name: 'Deal field extraction'
+        description: 'Proposes values for the custom fields of a deal.'
+      assistant:
+        name: 'Assistant replies'
+        description: 'Replies to customers, writes contact notes and attributes, and classifies assistant actions.'
+      false_promise_detection:
+        name: 'False promise detection'
+        description: 'Checks assistant replies for promises the assistant cannot keep.'
+      instruction_migration:
+        name: 'Instruction migration'
+        description: 'Classifies and audits assistant instructions when migrating to the new assistant.'
+      label_suggestion:
+        name: 'Label suggestion'
+        description: 'Suggests labels for conversations.'
+      conversation_completion:
+        name: 'Conversation completion'
+        description: 'Decides whether an inactive conversation can be resolved.'
+      conversation_analysis:
+        name: 'Conversation analysis'
+        description: 'Scores service quality and extracts customer information, insights and conversation state.'
+      care_suggestion:
+        name: 'Care suggestion'
+        description: 'Suggests how to take care of the customer, from a saved conversation analysis, when an agent asks for it.'
+      document_faq_generation:
+        name: 'Document FAQ generation'
+        description: 'Creates FAQs from crawled documents.'
+      pdf_faq_generation:
+        name: 'PDF FAQ generation'
+        description: 'Creates FAQs from uploaded PDFs.'
+        warning: 'The whole PDF is sent with every page batch. Prefer a model that reads PDFs natively (for example openai/gpt-4.1-mini); on OpenRouter other models are billed for OCR on every request.'
+      conversation_faq_generation:
+        name: 'Conversation FAQ generation'
+        description: 'Creates FAQ suggestions from conversations.'
+      conversation_faq_matching:
+        name: 'Conversation FAQ matching'
+        description: 'Checks whether a suggested FAQ duplicates an existing one.'
+      help_center_article_generation:
+        name: 'Help Center article writing'
+        description: 'Writes and translates Help Center articles.'
+      help_center_query_translation:
+        name: 'Help Center search translation'
+        description: 'Translates Help Center search queries.'
+      help_center_curation:
+        name: 'Help Center curation'
+        description: 'Selects categories and articles from website links during onboarding.'
+      article_search_terms:
+        name: 'Article search terms'
+        description: 'Generates search terms used to index Help Center articles.'
+      onboarding_content_generation:
+        name: 'Onboarding content'
+        description: 'Analyzes the website and writes the widget tagline during onboarding.'
+      embedding:
+        name: 'Embeddings'
+        description: 'Creates vectors for document, FAQ and article search.'
+        warning: 'The model must return 1536-dimension vectors. Switching to a model with a different size requires a migration and regenerating all embeddings.'
+      audio_transcription:
+        name: 'Audio transcription'
+        description: 'Transcribes voice messages and call recordings.'
+        warning: 'The provider must support an OpenAI-style transcription API, for example OpenAI, Gemini or OpenRouter.'
+    groups:
+      editor: 'Editor'
+      copilot: 'Copilot'
+      deals: 'Deals'
+      assistant: 'Assistant'
+      conversation: 'Conversations'
+      faq: 'FAQ'
+      help_center: 'Help Center'
+      onboarding: 'Onboarding'
+      embedding: 'Embeddings'
+      audio: 'Audio'
+    prompts:
+      assistant:
+        name: 'Assistant'
+        description: 'Main instructions for the assistant that replies to customers.'
+      core_rules:
+        name: 'Core rules'
+        description: 'Shared rules for tone, language, forms of address, length and handoff. Used by the assistant, scenarios and reply drafts.'
+      information_sources:
+        name: 'Information sources'
+        description: 'How the assistant uses the knowledge base, general knowledge and sensitive information.'
+      scenario:
+        name: 'Scenario agent'
+        description: 'Instructions for scenario agents the assistant hands conversations to.'
+      copilot:
+        name: 'Copilot'
+        description: 'Answers agent questions in the Copilot panel.'
+      copilot_reply_suggestion:
+        name: 'Assistant reply draft'
+        description: 'Drafts a reply for the agent using the assistant knowledge and tools.'
+      reply:
+        name: 'Reply suggestion'
+        description: 'Drafts a reply for the agent in the message editor.'
+      improve:
+        name: 'Improve writing'
+        description: 'Improves the text in the message editor.'
+      fix_spelling_grammar:
+        name: 'Fix spelling and grammar'
+        description: 'Fixes spelling and grammar in the message editor.'
+      tone_rewrite:
+        name: 'Change tone'
+        description: 'Rewrites the text in the message editor with a different tone.'
+      summary:
+        name: 'Conversation summary'
+        description: 'Summarizes the open conversation.'
+      deal_assistant:
+        name: 'Deal assistant'
+        description: 'Answers sales staff questions about deals, pipelines and stages.'
+      deal_summary:
+        name: 'Deal summary'
+        description: 'Summarizes a deal for the salesperson.'
+      deal_suggestion:
+        name: 'Deal suggestion'
+        description: 'Decides which conversations should become deals.'
+      deal_next_step:
+        name: 'Deal next step'
+        description: 'Suggests the next step for a deal.'
+      deal_field_extraction:
+        name: 'Deal field extraction'
+        description: 'Fills deal custom fields from the conversations.'
+      conversation_analysis:
+        name: 'Conversation analysis'
+        description: 'Scores service quality with evidence and extracts customer information, insights and conversation state.'
+      care_suggestion:
+        name: 'Care suggestion'
+        description: 'Suggests next care actions from a saved conversation analysis when an agent clicks the button.'
+      assistant_action_classifier:
+        name: 'Assistant handoff classifier'
+        description: 'Decides whether the assistant should continue or hand the conversation to a human.'
+      assistant_false_promise_detector:
+        name: 'False promise detector'
+        description: 'Checks assistant replies for unsupported promises of future work.'
+      assistant_v1:
+        name: 'Assistant response'
+        description: 'Generates the assistant response using account context, tools and knowledge.'
+      assistant_overview_summary:
+        name: 'Assistant overview summary'
+        description: 'Summarizes assistant performance metrics for the overview page.'
+      instruction_auditor:
+        name: 'Instruction auditor'
+        description: 'Reviews generated assistant instructions for safety and completeness.'
+      instruction_classifier:
+        name: 'Instruction classifier'
+        description: 'Converts existing assistant instructions into structured configuration.'
+      campaign:
+        name: 'Campaign context'
+        description: 'Shared campaign context included in assistant prompts.'
+      contact:
+        name: 'Contact context'
+        description: 'Shared contact context included in assistant prompts.'
+      contact_notes:
+        name: 'Contact notes'
+        description: 'Generates notes from a contact and conversation.'
+      contact_attributes:
+        name: 'Contact attributes'
+        description: 'Extracts structured attributes from a contact and conversation.'
+      conversation:
+        name: 'Conversation context'
+        description: 'Shared conversation context included in assistant prompts.'
+      current_time:
+        name: 'Current time context'
+        description: 'Shared current-time context included in assistant prompts.'
+      citations:
+        name: 'Citation instructions'
+        description: 'Instructions for formatting knowledge-base citations.'
+      follow_up:
+        name: 'Follow-up action'
+        description: 'Generates a follow-up response from the previous AI action.'
+      label_suggestion:
+        name: 'Label suggestion'
+        description: 'Suggests labels for a conversation.'
+      tekomi_overview_summary:
+        name: 'Mi AI overview summary'
+        description: 'Summarizes Mi AI overview metrics.'
+      call_emotion_analysis:
+        name: 'Call emotion analysis'
+        description: 'Analyzes caller emotion from a call transcript.'
+      conversation_completion:
+        name: 'Conversation completion'
+        description: 'Determines whether an inactive conversation can be resolved.'
+      csat_utility_analysis:
+        name: 'CSAT utility analysis'
+        description: 'Analyzes customer satisfaction feedback.'
+      document_faq:
+        name: 'Document FAQ generation'
+        description: 'Generates frequently asked questions from a document.'
+      pdf_faq:
+        name: 'PDF FAQ generation'
+        description: 'Generates frequently asked questions from PDF pages.'
+      conversation_faq:
+        name: 'Conversation FAQ generation'
+        description: 'Generates FAQ candidates from resolved conversations.'
+      conversation_faq_matching:
+        name: 'Conversation FAQ matching'
+        description: 'Checks whether a new FAQ matches an existing FAQ.'
+      article_content_translation:
+        name: 'Article content translation'
+        description: 'Translates help center article content.'
+      article_search_terms:
+        name: 'Article search terms'
+        description: 'Extracts search terms used to index an article.'
+      article_title_translation:
+        name: 'Article title translation'
+        description: 'Translates a help center article title.'
+      article_writer:
+        name: 'Article writer'
+        description: 'Writes a help center article from source pages.'
+      help_center_curation:
+        name: 'Help Center curation'
+        description: 'Organizes crawled pages into help center categories and articles.'
+      help_center_query_translation:
+        name: 'Help Center query translation'
+        description: 'Translates a help center search query.'
+      website_analyzer:
+        name: 'Website analyzer'
+        description: 'Extracts business information from a website during onboarding.'
+      widget_tagline:
+        name: 'Widget tagline'
+        description: 'Generates a tagline for the customer-facing widget.'
   super_admin:
+    tenant_branding_profiles:
+      disable_before_removal: 'Disable the branding profile before removing its DNS record.'
+    color_field:
+      default: 'Default'
+      custom: 'Pick a custom color'
+      use_default: 'Use default'
+      auto_contrast: 'Match the background'
+      contrast_ok: 'Contrast %{ratio}:1, text is easy to read'
+      contrast_low: 'Contrast %{ratio}:1, text is hard to read on this background (aim for 4.5:1 or more)'
+      preview: 'Sidebar preview'
+      preview_search: 'Search...'
+      preview_overview: 'Overview'
+      preview_conversations: 'Conversations'
+      preview_contacts: 'Contacts'
+      preview_reports: 'Reports'
+      preview_settings: 'Settings'
+      preview_button: 'Send message'
+    navigation:
+      console: 'Super Admin Console'
+      admin_dashboard: 'Admin Dashboard'
+      dashboard: 'Dashboard'
+      sidekiq: 'Sidekiq Dashboard'
+      instance_health: 'Instance Health'
+      role_matrix: 'Role matrix'
+      push_diagnostics: 'Push Diagnostics'
+      installation_license: 'License'
+      agent_dashboard: 'Agent Dashboard'
+      logout: 'Logout'
+      group_core: 'Core'
+      group_operations: 'Operations'
+    dashboard:
+      title: 'Admin Dashboard'
+      subtitle: 'System health, users and conversation traffic'
+      live: 'Live'
+      window: 'Last 30 days'
+      refresh: 'Refresh'
+      updated_at: 'Updated %{time}'
+      not_available: 'N/A'
+      failed_to_load: 'Could not load dashboard data'
+      accounts: 'Accounts'
+      users: 'Users'
+      inboxes: 'Inboxes'
+      conversations: 'Conversations'
+      accounts_detail: '%{count} active'
+      users_detail: '%{count} signed in this week'
+      inboxes_detail: 'Across %{count} channel types'
+      conversations_detail: 'Busiest day: %{count}'
+      no_baseline: 'No baseline'
+      all_channels: 'All channels'
+      chart_title: 'Conversations per day'
+      chart_subtitle: 'Daily volume over the last 30 days'
+      chart_aria_label: 'Conversations created by day'
+      channels_title: 'Channel mix'
+      channels_subtitle: 'Share of conversations by channel'
+      channels_empty: 'No conversations in this window'
+      system_title: 'System status'
+      postgres: 'PostgreSQL'
+      redis: 'Redis'
+      migrations: 'Migrations'
+      migrations_pending: 'Pending'
+      migrations_done: 'Up to date'
+      sidekiq_processes: 'Sidekiq processes'
+      sidekiq_busy: 'Jobs running'
+      sidekiq_enqueued: 'Jobs queued'
+      sidekiq_latency: 'Queue latency'
+      sidekiq_retry: 'Retrying'
+      sidekiq_dead: 'Dead jobs'
+      push_subscriptions: 'Push subscriptions'
+      up: 'Up'
+      down: 'Down'
+      seconds: '%{count}s'
+      activity_title: 'Recent changes'
+      activity_subtitle: 'Latest records written to the audit trail'
+      activity_empty: 'Nothing recorded yet'
+      activity_system: 'System'
+      activity_action_create: 'Created'
+      activity_action_update: 'Updated'
+      activity_action_destroy: 'Deleted'
+    flash:
+      invalid_action: 'Invalid action performed'
+      restart_required: 'Restart Chatwoot web and worker processes to apply this change everywhere.'
+    settings:
+      title: 'Settings'
+      subtitle: 'Update your instance settings'
+      edition: 'Edition'
+      plan_details_html: "This installation runs the <span class='font-semibold'>internal unrestricted</span> edition."
+      features: 'Features'
+    app_configs:
+      title: 'Configure Settings - %{config}'
+      updated: '%{config} settings updated successfully'
+      submit: 'Submit'
+      'true': 'True'
+      'false': 'False'
+    filters:
+      filter_by: 'Filter by'
+      all_records: 'All records'
+      clear: 'Clear filter'
+    accounts:
+      deletion_in_progress: 'Account deletion is in progress.'
+      seed:
+        description: 'Click the button to generate seed data into this account for demos.'
+        warning: 'Note: This will clear all the existing data in this account.'
+        button: 'Generate Seed Data'
+        triggered: 'Account seeding triggered'
+      reset_cache:
+        description_html: 'This will clear the IndexedDB cache keys from redis. <br>The next load will fetch the data from backend.'
+        button: 'Reset Frontend Cache'
+        cleared: 'Cache keys cleared'
+    instance_statuses:
+      title: 'Instance Status'
+      metric: 'Metric'
+      value: 'Value'
+    role_matrix:
+      title: 'Role matrix'
+      description: 'What each built-in role can do inside an account. Custom roles are created per account and are not listed here.'
+      feature: 'Feature'
+      source_note: 'Defined in config/role_matrix.yml. Update that file whenever role permissions change in the code.'
+      roles:
+        administrator: 'Administrator'
+        supervisor: 'Supervisor'
+        agent: 'Agent'
+      values:
+        allow: 'Allowed'
+        deny: 'Not allowed'
+        view_only: 'View only'
+        all_inboxes: 'All inboxes'
+        assigned_inboxes: 'Inboxes and teams they belong to'
+        all_macros: 'All, including shared macros'
+        own_macros: 'Their own macros'
+        account_wide: 'Whole account'
+      groups:
+        conversations:
+          title: 'Conversations'
+          rows:
+            handle: 'View, reply to and work on conversations'
+            reassign: 'Reassign conversations'
+            delete: 'Delete conversations'
+        contacts:
+          title: 'Contacts and companies'
+          rows:
+            manage: 'View, create and edit contacts and companies'
+            export: 'Export contacts'
+            import_delete: 'Import contacts, delete contacts and companies'
+        sales:
+          title: 'Sales and tickets'
+          rows:
+            deals_tickets: 'Deals, sales pipelines and tickets'
+        reports:
+          title: 'Reports'
+          rows:
+            reports: 'View reports, including CSAT, SLA and calls'
+            drilldown: 'Open the conversations behind a chart point'
+            home_dashboard: 'Figures on the home dashboard'
+        people:
+          title: 'Agents and teams'
+          rows:
+            agents_view: 'Open the Agents page'
+            agents_manage: 'Add, edit and remove agents'
+            team_members: 'Add and remove team members'
+            teams_manage: 'Create, rename and delete teams'
+        tools:
+          title: 'Everyday tools'
+          rows:
+            canned_responses: 'Canned responses (create, edit, delete)'
+            macros: 'Macros'
+            workspace_data: 'Labels, attributes, bots, SLA, pipelines, knowledge base'
+        ticket_sources:
+          title: 'Ticket sources'
+          rows:
+            manage: 'Connect and configure external ticket sources such as Jira (can be granted to a custom role)'
+        gmo_ai:
+          title: 'Mi AI'
+          rows:
+            use: 'View assistants, use Playground, review FAQ suggestions'
+            manage: 'Create and edit assistants, tools and scenarios'
+        system:
+          title: 'System settings'
+          rows:
+            settings: 'Inboxes, integrations, webhooks, automation, campaigns, assignment, custom roles, SAML, data import, audit logs, account and billing'
+    sessions:
+      greeting: 'Howdy, admin 👋'
+      email: 'Email Address'
+      email_placeholder: 'Email eg: someone@example.com'
+      password: 'Password'
+      otp_attempt: 'Two-factor code (if enabled)'
+      otp_attempt_placeholder: 'Authenticator code or backup code'
+      login: 'Login'
     account_suspension:
       categories:
         spam: 'Spam'
@@ -632,36 +1166,55 @@ en:
         category: 'Category'
         reason: 'Reason'
         empty: 'No suspension history recorded.'
-    captain_model_overrides:
-      form:
-        helper_text: 'Leave a model blank to use the default routing for that AI feature.'
-        customer_features: 'Customer features'
-        internal_features: 'Internal features'
-        use_default: 'Use default: %{model} (%{model_id})'
-        use_installation_model: 'Use installation model: %{model} (%{model_id})'
-      show:
-        summary: 'View model routing'
-        provider: 'Provider'
-        model: 'Model'
-      sources:
-        account_override: 'Account override'
-        installation_override: 'Installation setting'
-        default: 'Default'
-      features:
-        conversation_completion: 'Inactive conversation completion evaluator'
-        editor: 'Editor'
-        assistant: 'Assistant'
-        copilot: 'Copilot'
-        label_suggestion: 'Label suggestion'
-        document_faq_generation: 'Document FAQ generation'
-        conversation_faq_generation: 'Conversation FAQ generation'
-        conversation_faq_matching: 'Conversation FAQ matching'
-        help_center_article_generation: 'Help center article generation'
-        onboarding_content_generation: 'Onboarding content generation'
-        help_center_query_translation: 'Help center query translation'
-        audio_transcription: 'Audio transcription'
-        help_center_search: 'Help center search'
+    installation_license:
+      title: 'Installation license'
+      description: 'Status of the license that activates this installation, and a form to install a renewed license file from your vendor.'
+      not_enabled: 'This build does not require an installation license.'
+      status: 'Current license'
+      upload: 'Install a new license'
+      install: 'Install license'
+      audit: 'Recent license events'
+      fingerprint_hint: 'Environment, if your vendor binds the license to it:'
+      installed: 'License installed (state: %{state}).'
+      rejected: 'License rejected: %{reason}'
+      banner_expiring: 'The installation license expires in %{days} days.'
+      banner_grace: 'The installation license has expired. The system will stop on %{date}.'
+      banner_link: 'Manage license'
     push_diagnostics:
+      title: 'Push Diagnostics'
+      description: "Send a test push notification to a specific user's registered devices to diagnose delivery issues. Results show the raw FCM / Web Push / relay response so you can see exactly what failed."
+      accounts: 'Accounts:'
+      time_ago: '%{time} ago'
+      lookup:
+        title: '1. Look up user'
+        placeholder: 'user@example.com or numeric user ID'
+        button: 'Look up'
+        not_found: 'No user found for "%{query}".'
+      subscriptions:
+        title: '2. Select subscriptions (%{count})'
+        warning: '⚠️ This sends a real push to every selected device. Use only when diagnosing a reported issue.'
+        empty: 'This user has no push subscriptions registered.'
+      form:
+        title: 'Title'
+        body: 'Body'
+        hint: 'Customers will see this text as a real push notification on their device.'
+      columns:
+        type: 'Type'
+        device_endpoint: 'Device / endpoint'
+        device: 'Device'
+        push_token: 'Push token'
+        device_details: 'Device details'
+        created: 'Created'
+        last_updated: 'Last updated'
+        sub_id: 'Sub ID'
+        status: 'Status'
+        details: 'Details'
+      actions:
+        send: 'Send Test Push to Selected'
+        delete: 'Delete Selected Subscriptions'
+        delete_confirm: "Delete the selected subscription(s)? The user won't receive pushes on those devices until their app re-registers."
+      results:
+        title: '3. Results'
       user_not_found: 'User not found.'
       no_subscriptions_to_test: 'Select at least one subscription to test.'
       no_subscriptions_to_delete: 'Select at least one subscription to delete.'
@@ -669,6 +1222,13 @@ en:
         one: "Deleted %{count} subscription. The user's device will re-register on next app launch."
         other: "Deleted %{count} subscriptions. The users' devices will re-register on next app launch."
     users:
+      impersonate:
+        caution: 'Caution: Any actions executed after impersonate will appear as if performed by the impersonated user - [%{name} ]'
+        button: 'Impersonate user'
+      mfa:
+        label: 'MFA'
+        enabled: 'Enabled'
+        disabled: 'Disabled'
       resend_confirmation:
         button: 'Resend confirmation email'
         sent: 'Confirmation email sent.'

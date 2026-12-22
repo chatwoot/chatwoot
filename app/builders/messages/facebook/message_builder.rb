@@ -20,6 +20,8 @@ class Messages::Facebook::MessageBuilder < Messages::Messenger::MessageBuilder
   def perform
     # This channel might require reauthorization, may be owner might have changed the fb password
     return if @inbox.channel.reauthorization_required?
+    # Messenger redelivers a webhook it did not see acknowledged in time; store each mid once.
+    return if response.identifier.present? && @inbox.messages.exists?(source_id: response.identifier)
 
     ActiveRecord::Base.transaction do
       build_contact_inbox
@@ -133,8 +135,10 @@ class Messages::Facebook::MessageBuilder < Messages::Messenger::MessageBuilder
   end
 
   def process_contact_params_result(result)
+    name = result['name'].presence || [result['first_name'], result['last_name']].compact_blank.join(' ').presence || @sender_id.to_s
+
     {
-      name: "#{result['first_name'] || 'John'} #{result['last_name'] || 'Doe'}",
+      name: name,
       account_id: @inbox.account_id,
       avatar_url: result['profile_pic']
     }
@@ -152,7 +156,7 @@ class Messages::Facebook::MessageBuilder < Messages::Messenger::MessageBuilder
       @inbox.channel.authorization_error!
       raise
     rescue Koala::Facebook::ClientError => e
-      result = {}
+      result = conversation_participant_profile(k)
       # OAuthException, code: 100, error_subcode: 2018218, message: (#100) No profile available for this user
       # We don't need to capture this error as we don't care about contact params in case of echo messages
       if e.message.include?('2018218')
@@ -168,4 +172,16 @@ class Messages::Facebook::MessageBuilder < Messages::Messenger::MessageBuilder
   end
   # rubocop:enable Metrics/AbcSize
   # rubocop:enable Metrics/MethodLength
+
+  # Without Business Asset User Profile Access the User Profile API refuses customers who have no role
+  # on the Meta app (GraphMethodException subcode 33), but the Page conversations API still returns
+  # their name, so the contact is not left named after its PSID.
+  def conversation_participant_profile(api)
+    conversation = api.get_connections(@inbox.channel.page_id, 'conversations',
+                                       platform: 'messenger', user_id: @sender_id, fields: 'participants').first
+    participant = conversation&.dig('participants', 'data')&.find { |p| p['id'] != @inbox.channel.page_id }
+    participant ? { 'name' => participant['name'] } : {}
+  rescue Koala::Facebook::ClientError
+    {}
+  end
 end

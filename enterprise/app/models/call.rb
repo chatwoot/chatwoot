@@ -25,10 +25,13 @@
 #
 #  index_calls_on_account_id_and_contact_id       (account_id,contact_id)
 #  index_calls_on_account_id_and_conversation_id  (account_id,conversation_id)
+#  index_calls_on_account_id_and_created_at       (account_id,created_at)
 #  index_calls_on_message_id                      (message_id)
 #  index_calls_on_provider_and_provider_call_id   (provider,provider_call_id) UNIQUE
 #
 class Call < ApplicationRecord
+  include Licensing::MeteredCall
+
   STATUSES = %w[ringing in_progress completed no_answer failed rejected].freeze
   TERMINAL_STATUSES = %w[completed no_answer failed rejected].freeze
 
@@ -51,6 +54,9 @@ class Call < ApplicationRecord
   belongs_to :accepted_by_agent, class_name: 'User', optional: true
 
   has_one_attached :recording
+
+  after_create_commit :push_incoming_to_mobile, if: -> { incoming? && ringing? }
+  after_update_commit :push_cancel_to_mobile, if: -> { incoming? && saved_change_to_status? && status_before_last_save == 'ringing' }
 
   validates :provider_call_id, presence: true
   validates :provider, presence: true
@@ -150,5 +156,16 @@ class Call < ApplicationRecord
       recording_url: recording_url,
       transcript: transcript
     }
+  end
+
+  private
+
+  # iOS PushKit wake-up (no-op until APNS_* is configured, see Voice::ApnsVoipClient).
+  def push_incoming_to_mobile
+    Voice::VoipPushJob.perform_later(id, 'incoming')
+  end
+
+  def push_cancel_to_mobile
+    Voice::VoipPushJob.perform_later(id, 'cancel')
   end
 end

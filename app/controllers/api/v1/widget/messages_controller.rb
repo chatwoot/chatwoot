@@ -19,7 +19,11 @@ class Api::V1::Widget::MessagesController < Api::V1::Widget::BaseController
       ContactIdentifyAction.new(
         contact: @contact,
         params: { email: contact_email, name: contact_name },
-        retain_original_contact_name: true
+        retain_original_contact_name: true,
+        # This path has no identifier_hash of its own, so it can never adopt an
+        # already-identified contact on an hmac_mandatory inbox by email match.
+        hmac_mandatory: @web_widget.hmac_mandatory,
+        hmac_verified: false
       ).perform
     else
       @message.update!(message_update_params[:message])
@@ -53,7 +57,7 @@ class Api::V1::Widget::MessagesController < Api::V1::Widget::BaseController
   end
 
   def set_conversation
-    return if conversation.present?
+    return if conversation.present? && (inbox.lock_to_single_conversation? || !conversation.resolved?)
 
     @conversation = create_conversation
     apply_labels if permitted_params[:labels].present?

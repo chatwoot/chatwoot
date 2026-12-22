@@ -20,7 +20,7 @@
 #  name                          :string           not null
 #  out_of_office_message         :string
 #  sender_name_type              :integer          default("friendly"), not null
-#  timezone                      :string           default("UTC")
+#  timezone                      :string           default("Asia/Ho_Chi_Minh")
 #  working_hours_enabled         :boolean          default(FALSE)
 #  created_at                    :datetime         not null
 #  updated_at                    :datetime         not null
@@ -67,7 +67,10 @@ class Inbox < ApplicationRecord
 
   has_many :inbox_members, dependent: :destroy_async
   has_many :members, through: :inbox_members, source: :user
+  has_many :phone_extensions, dependent: :destroy_async
+  has_many :callbot_webhooks, dependent: :destroy_async
   has_many :conversations, dependent: :destroy_async
+  has_many :conversation_emotion_reports, dependent: :destroy_async
   has_many :messages, dependent: :destroy_async
   has_many :email_templates, dependent: :destroy_async
 
@@ -78,7 +81,7 @@ class Inbox < ApplicationRecord
   has_many :webhooks, dependent: :destroy_async
   has_many :hooks, dependent: :destroy_async, class_name: 'Integrations::Hook'
 
-  enum sender_name_type: { friendly: 0, professional: 1 }
+  enum :sender_name_type, { friendly: 0, professional: 1 }
 
   before_destroy :capture_filtered_unread_count_user_ids, prepend: true
   after_destroy :delete_round_robin_agents
@@ -147,6 +150,10 @@ class Inbox < ApplicationRecord
     channel_type == 'Channel::Api'
   end
 
+  def phone?
+    channel_type == 'Channel::Phone'
+  end
+
   def email?
     channel_type == 'Channel::Email'
   end
@@ -172,7 +179,7 @@ class Inbox < ApplicationRecord
   end
 
   def assignable_agents
-    (account.users.where(id: members.select(:user_id)) + account.administrators).uniq
+    (account.users.where(id: members.select(:user_id)) + account.full_conversation_access_users).uniq
   end
 
   def inbox_type
@@ -266,7 +273,7 @@ class Inbox < ApplicationRecord
   def capture_filtered_unread_count_user_ids
     return if account.blank?
 
-    @filtered_unread_count_user_ids = (inbox_members.pluck(:user_id) + account.account_users.administrator.pluck(:user_id)).uniq
+    @filtered_unread_count_user_ids = (inbox_members.pluck(:user_id) + account.full_conversation_access_users.pluck(:id)).uniq
   end
 
   def invalidate_filtered_unread_counts_after_destroy

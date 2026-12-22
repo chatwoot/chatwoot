@@ -152,6 +152,10 @@ export const AUTOMATIONS = {
         key: 'send_attachment',
         name: 'SEND_ATTACHMENT',
       },
+      {
+        key: 'send_zbs_template',
+        name: 'SEND_ZBS_TEMPLATE',
+      },
     ],
   },
   conversation_created: {
@@ -285,6 +289,10 @@ export const AUTOMATIONS = {
       {
         key: 'send_attachment',
         name: 'SEND_ATTACHMENT',
+      },
+      {
+        key: 'send_zbs_template',
+        name: 'SEND_ZBS_TEMPLATE',
       },
     ],
   },
@@ -432,6 +440,10 @@ export const AUTOMATIONS = {
         key: 'send_attachment',
         name: 'SEND_ATTACHMENT',
       },
+      {
+        key: 'send_zbs_template',
+        name: 'SEND_ZBS_TEMPLATE',
+      },
     ],
   },
   conversation_opened: {
@@ -568,6 +580,10 @@ export const AUTOMATIONS = {
         key: 'send_attachment',
         name: 'SEND_ATTACHMENT',
       },
+      {
+        key: 'send_zbs_template',
+        name: 'SEND_ZBS_TEMPLATE',
+      },
     ],
   },
   conversation_resolved: {
@@ -682,6 +698,10 @@ export const AUTOMATIONS = {
         key: 'send_attachment',
         name: 'SEND_ATTACHMENT',
       },
+      {
+        key: 'send_zbs_template',
+        name: 'SEND_ZBS_TEMPLATE',
+      },
     ],
   },
 };
@@ -784,6 +804,11 @@ export const AUTOMATION_ACTION_TYPES = [
     key: 'send_attachment',
     label: 'SEND_ATTACHMENT',
     inputType: 'attachment',
+  },
+  {
+    key: 'send_zbs_template',
+    label: 'SEND_ZBS_TEMPLATE',
+    inputType: 'zbs_template',
   },
   {
     key: 'send_message',

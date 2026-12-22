@@ -13,6 +13,7 @@ import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import ConversationFilter from 'next/filter/ConversationFilter.vue';
 import SaveCustomView from 'next/filter/SaveCustomView.vue';
 import ChatTypeTabs from './widgets/ChatTypeTabs.vue';
+import NextButton from 'dashboard/components-next/button/Button.vue';
 import DeleteCustomViews from 'dashboard/routes/dashboard/customviews/DeleteCustomViews.vue';
 import ConversationBulkActions from './widgets/conversation/conversationBulkActions/Index.vue';
 import TeleportWithDirection from 'dashboard/components-next/TeleportWithDirection.vue';
@@ -39,25 +40,17 @@ import filterQueryGenerator from '../helper/filterQueryGenerator.js';
 import languages from 'dashboard/components/widgets/conversation/advancedFilterItems/languages';
 import countries from 'shared/constants/countries';
 import { generateValuesForEditCustomViews } from 'dashboard/helper/customViewsHelper';
-import { conversationListPageURL } from '../helper/URLHelper';
-import {
-  isOnMentionsView,
-  isOnParticipatingView,
-  isOnUnattendedView,
-} from '../store/modules/conversations/helpers/actionHelpers';
-import {
-  getUserPermissions,
-  filterItemsByPermission,
-} from 'dashboard/helper/permissionsHelper.js';
+import { useConversationRoutePath } from 'dashboard/composables/useConversationRoutePath';
 import { matchesFilters } from '../store/modules/conversations/helpers/filterHelpers';
+import { isVipAwaitingReply } from '../store/modules/conversations/helpers';
 import { CONVERSATION_EVENTS } from '../helper/AnalyticsHelper/events';
-import { ASSIGNEE_TYPE_TAB_PERMISSIONS } from 'dashboard/constants/permissions.js';
 
 const props = defineProps({
   conversationInbox: { type: [String, Number], default: 0 },
   teamId: { type: [String, Number], default: 0 },
   label: { type: String, default: '' },
   conversationType: { type: String, default: '' },
+  quickFilter: { type: String, default: '' },
   foldersId: { type: [String, Number], default: 0 },
   showConversationList: { default: true, type: Boolean },
   isOnExpandedLayout: { default: false, type: Boolean },
@@ -69,17 +62,18 @@ const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
 const store = useStore();
+const { buildConversationPath, buildConversationListPath } =
+  useConversationRoutePath();
 
 const resolveAttributesModalRef = ref(null);
 
-const activeAssigneeTab = ref(wootConstants.ASSIGNEE_TYPE.ME);
-const activeStatus = ref(wootConstants.STATUS_TYPE.OPEN);
+const activeStageTab = ref(wootConstants.STAGE_TYPE.OPEN);
 const activeSortBy = ref(wootConstants.SORT_BY_TYPE.LAST_ACTIVITY_AT_DESC);
 const showAdvancedFilters = ref(false);
 // chatsOnView is to store the chats that are currently visible on the screen,
 // which mirrors the conversationList.
 const chatsOnView = ref([]);
-const foldersQuery = ref({});
+const foldersQuery = useMapGetter('getAppliedConversationFiltersQuery');
 const showAddFoldersModal = ref(false);
 const showDeleteFoldersModal = ref(false);
 const appliedFilter = ref([]);
@@ -92,21 +86,19 @@ const advancedFilterTypes = ref(
 
 const currentUser = useMapGetter('getCurrentUser');
 const chatLists = useMapGetter('getFilteredConversations');
-const mineChatsList = useMapGetter('getMineChats');
 const allChatList = useMapGetter('getAllStatusChats');
-const unAssignedChatsList = useMapGetter('getUnAssignedChats');
 const participatingChatsList = useMapGetter('getParticipatingChats');
 const chatListLoading = useMapGetter('getChatListLoadingStatus');
 const activeInbox = useMapGetter('getSelectedInbox');
 const conversationStats = useMapGetter('conversationStats/getStats');
 const appliedFilters = useMapGetter('getAppliedConversationFiltersV2');
+const appliedContactFilter = useMapGetter('getAppliedContactFilter');
 const folders = useMapGetter('customViews/getConversationCustomViews');
 const agentList = useMapGetter('agents/getAgents');
 const teamsList = useMapGetter('teams/getTeams');
 const inboxesList = useMapGetter('inboxes/getInboxes');
 const campaigns = useMapGetter('campaigns/getAllCampaigns');
 const labels = useMapGetter('labels/getLabels');
-const currentAccountId = useMapGetter('getCurrentAccountId');
 // We can't useFunctionGetter here since it needs to be called on setup?
 const getTeamFn = useMapGetter('teams/getTeam');
 const getConversationById = useMapGetter('getConversationById');
@@ -171,39 +163,48 @@ const currentUserDetails = computed(() => {
   return { id, name };
 });
 
-const userPermissions = computed(() => {
-  return getUserPermissions(currentUser.value, currentAccountId.value);
-});
+// «My inbox» lists only the conversations assigned to the current agent.
+const isMineView = computed(
+  () => props.conversationType === wootConstants.CONVERSATION_TYPE.MINE
+);
 
-const assigneeTabItems = computed(() => {
-  return filterItemsByPermission(
-    ASSIGNEE_TYPE_TAB_PERMISSIONS,
-    userPermissions.value,
-    item => item.permissions
-  ).map(({ key, count: countKey }) => ({
+const STAGE_COUNT_KEYS = {
+  [wootConstants.STAGE_TYPE.OPEN]: 'openCount',
+  [wootConstants.STAGE_TYPE.IN_PROGRESS]: 'inProgressCount',
+  [wootConstants.STAGE_TYPE.RESOLVED]: 'resolvedCount',
+};
+
+const stageTabItems = computed(() =>
+  Object.values(wootConstants.STAGE_TYPE).map(key => ({
     key,
-    name: t(`CHAT_LIST.ASSIGNEE_TYPE_TABS.${key}`),
-    count: conversationStats.value[countKey] || 0,
-  }));
-});
+    name:
+      isMineView.value && key === wootConstants.STAGE_TYPE.OPEN
+        ? t('CHAT_LIST.STAGE_TABS.awaiting_reply')
+        : t(`CHAT_LIST.STAGE_TABS.${key}`),
+    count: conversationStats.value[STAGE_COUNT_KEYS[key]] || 0,
+  }))
+);
 
 const showAssigneeInConversationCard = computed(() => {
+  if (hasAppliedFiltersOrActiveFolders.value) return true;
   return (
-    hasAppliedFiltersOrActiveFolders.value ||
-    activeAssigneeTab.value === wootConstants.ASSIGNEE_TYPE.ALL
+    !isMineView.value && activeStageTab.value !== wootConstants.STAGE_TYPE.OPEN
   );
 });
+
+// Pagination is tracked per tab, so each stage keeps its own page.
+const listKey = computed(() => activeStageTab.value);
 
 const currentPageFilterKey = computed(() => {
   return hasAppliedFiltersOrActiveFolders.value
     ? 'appliedFilters'
-    : activeAssigneeTab.value;
+    : listKey.value;
 });
 
 const inbox = useFunctionGetter('inboxes/getInbox', activeInbox);
 const currentPage = useFunctionGetter(
   'conversationPage/getCurrentPageFilter',
-  activeAssigneeTab
+  listKey
 );
 const currentFiltersPage = useFunctionGetter(
   'conversationPage/getCurrentPageFilter',
@@ -219,11 +220,11 @@ const conversationCustomAttributes = useFunctionGetter(
   'conversation_attribute'
 );
 
-const activeAssigneeTabCount = computed(() => {
-  const count = assigneeTabItems.value.find(
-    item => item.key === activeAssigneeTab.value
-  ).count;
-  return count;
+const activeTabCount = computed(() => {
+  return (
+    stageTabItems.value.find(item => item.key === activeStageTab.value)
+      ?.count || 0
+  );
 });
 
 const conversationListPagination = computed(() => {
@@ -236,8 +237,8 @@ const conversationListPagination = computed(() => {
     !hasAppliedFiltersOrActiveFolders.value && hasChatsOnView;
   const isUnderPerPage =
     chatsOnView.value.length < conversationsPerPage &&
-    activeAssigneeTabCount.value < conversationsPerPage &&
-    activeAssigneeTabCount.value > chatsOnView.value.length;
+    activeTabCount.value < conversationsPerPage &&
+    activeTabCount.value > chatsOnView.value.length;
 
   if (isNoFiltersOrFoldersAndChatListNotEmpty && isUnderPerPage) {
     return 1;
@@ -249,13 +250,15 @@ const conversationListPagination = computed(() => {
 const conversationFilters = computed(() => {
   return {
     inboxId: props.conversationInbox ? props.conversationInbox : undefined,
-    assigneeType: activeAssigneeTab.value,
-    status: activeStatus.value,
+    assigneeType: wootConstants.ASSIGNEE_TYPE.ALL,
+    stage: activeStageTab.value,
+    status: wootConstants.STATUS_TYPE.ALL,
     sortBy: activeSortBy.value,
     page: conversationListPagination.value,
     labels: props.label ? [props.label] : undefined,
     teamId: props.teamId || undefined,
     conversationType: props.conversationType || undefined,
+    filter: props.quickFilter || undefined,
   };
 });
 
@@ -279,16 +282,11 @@ const pageTitle = computed(() => {
   if (props.label) {
     return `#${props.label}`;
   }
-  if (props.conversationType === wootConstants.CONVERSATION_TYPE.MENTION) {
-    return t('CHAT_LIST.MENTION_HEADING');
+  if (props.quickFilter) {
+    return t(`CHAT_LIST.QUICK_FILTERS.${props.quickFilter.toUpperCase()}`);
   }
-  if (
-    props.conversationType === wootConstants.CONVERSATION_TYPE.PARTICIPATING
-  ) {
-    return t('CONVERSATION_PARTICIPANTS.SIDEBAR_MENU_TITLE');
-  }
-  if (props.conversationType === wootConstants.CONVERSATION_TYPE.UNATTENDED) {
-    return t('CHAT_LIST.UNATTENDED_HEADING');
+  if (isMineView.value) {
+    return t('SIDEBAR.INBOX');
   }
   if (hasActiveFolders.value) {
     return activeFolder.value.name;
@@ -296,20 +294,32 @@ const pageTitle = computed(() => {
   return t('CHAT_LIST.TAB_HEADING');
 });
 
-function filterByAssigneeTab(conversations) {
-  if (activeAssigneeTab.value === wootConstants.ASSIGNEE_TYPE.ME) {
-    return conversations.filter(
-      c => c.meta?.assignee?.id === currentUser.value?.id
-    );
+// Mirrors ConversationFinder::Stages so live updates land in the same tab as a refetch would.
+// In «My inbox» every conversation has an assignee, so open means no agent has replied yet.
+function conversationStage(conversation) {
+  const { STATUS_TYPE, STAGE_TYPE } = wootConstants;
+  if (conversation.status === STATUS_TYPE.RESOLVED) return STAGE_TYPE.RESOLVED;
+  const isPickedUp = isMineView.value
+    ? conversation.first_reply_created_at
+    : conversation.meta?.assignee;
+  if (conversation.status === STATUS_TYPE.OPEN && !isPickedUp) {
+    return STAGE_TYPE.OPEN;
   }
-  if (activeAssigneeTab.value === wootConstants.ASSIGNEE_TYPE.UNASSIGNED) {
-    return conversations.filter(c => !c.meta?.assignee);
-  }
-  return [...conversations];
+  return STAGE_TYPE.IN_PROGRESS;
+}
+
+function filterByActiveTab(conversations) {
+  return conversations.filter(
+    c => conversationStage(c) === activeStageTab.value
+  );
 }
 
 function sortByUnreadStatus(conversations) {
   return [...conversations].sort((a, b) => {
+    const vipOrder =
+      Number(isVipAwaitingReply(b)) - Number(isVipAwaitingReply(a));
+    if (vipOrder !== 0) return vipOrder;
+
     const unreadCountDiff = (b.unread_count || 0) - (a.unread_count || 0);
     if (unreadCountDiff !== 0) return unreadCountDiff;
 
@@ -322,18 +332,18 @@ const conversationList = computed(() => {
 
   if (!hasAppliedFiltersOrActiveFolders.value) {
     const filters = conversationFilters.value;
-    if (
-      props.conversationType === wootConstants.CONVERSATION_TYPE.PARTICIPATING
-    ) {
-      localConversationList = filterByAssigneeTab(
+    if (props.quickFilter === wootConstants.CONVERSATION_TYPE.PARTICIPATING) {
+      localConversationList = filterByActiveTab(
         participatingChatsList.value(filters)
       );
-    } else if (activeAssigneeTab.value === 'me') {
-      localConversationList = [...mineChatsList.value(filters)];
-    } else if (activeAssigneeTab.value === 'unassigned') {
-      localConversationList = [...unAssignedChatsList.value(filters)];
     } else {
-      localConversationList = [...allChatList.value(filters)];
+      localConversationList = filterByActiveTab(allChatList.value(filters));
+    }
+    // Live updates bring in everyone's conversations; the server only ever returns the agent's own.
+    if (isMineView.value) {
+      localConversationList = localConversationList.filter(
+        c => c.meta?.assignee?.id === currentUser.value?.id
+      );
     }
   } else {
     localConversationList = [...chatLists.value];
@@ -378,15 +388,18 @@ const uniqueInboxes = computed(() => {
 });
 
 // ---------------------- Methods -----------------------
-function setFiltersFromUISettings() {
-  const { conversations_filter_by: filterBy = {} } = uiSettings.value;
-  const { status, order_by: orderBy } = filterBy;
-  activeStatus.value = status || wootConstants.STATUS_TYPE.OPEN;
-  activeSortBy.value = Object.values(wootConstants.SORT_BY_TYPE).includes(
-    orderBy
-  )
-    ? orderBy
-    : wootConstants.SORT_BY_TYPE.LAST_ACTIVITY_AT_DESC;
+function applyViewDefaults() {
+  const { SORT_BY_TYPE } = wootConstants;
+  if (isMineView.value) {
+    activeSortBy.value = SORT_BY_TYPE.LAST_ACTIVITY_AT_DESC;
+  } else {
+    const { conversations_filter_by: filterBy = {} } = uiSettings.value;
+    const { order_by: orderBy } = filterBy;
+    activeSortBy.value = Object.values(SORT_BY_TYPE).includes(orderBy)
+      ? orderBy
+      : SORT_BY_TYPE.LAST_ACTIVITY_AT_DESC;
+  }
+  store.dispatch('setChatSortFilter', activeSortBy.value);
 }
 
 function emitConversationLoaded() {
@@ -423,11 +436,11 @@ function fetchSavedFilteredConversations(payload) {
 
 function onApplyFilter(payload) {
   payload = useSnakeCase(payload);
-  resetBulkActions();
-  foldersQuery.value = filterQueryGenerator(payload);
-  store.dispatch('conversationPage/reset');
-  store.dispatch('emptyAllConversations');
-  fetchFilteredConversations(payload);
+  showAdvancedFilters.value = false;
+  store
+    .dispatch('applyConversationFilters', { filters: payload })
+    .catch(() => useAlert(t('CHAT_LIST.FETCH_ERROR')))
+    .finally(emitConversationLoaded);
 }
 
 function closeAdvanceFiltersModal() {
@@ -493,11 +506,19 @@ function setParamsForEditFolderModal() {
   };
 }
 
+// Pre-fills the advanced filter with the status the current tab stands for; «In progress» spans
+// several statuses, so it starts without one.
+const STAGE_FILTER_STATUS = {
+  [wootConstants.STAGE_TYPE.OPEN]: wootConstants.STATUS_TYPE.OPEN,
+  [wootConstants.STAGE_TYPE.IN_PROGRESS]: '',
+  [wootConstants.STAGE_TYPE.RESOLVED]: wootConstants.STATUS_TYPE.RESOLVED,
+};
+
 function initializeExistingFilterToModal() {
   const statusFilter = initializeStatusAndAssigneeFilterToModal(
-    activeStatus.value,
+    STAGE_FILTER_STATUS[activeStageTab.value],
     currentUserDetails.value,
-    activeAssigneeTab.value
+    wootConstants.ASSIGNEE_TYPE.ALL
   );
   // TODO: Remove the usage of useCamelCase after migrating useFilter to camelcase
   if (statusFilter) {
@@ -592,6 +613,18 @@ function resetAndFetchData() {
   fetchConversations();
 }
 
+// Leaving a contact's history lands on its latest conversation; the expanded list has no open thread.
+function resetFilters() {
+  const latestConversation =
+    appliedContactFilter.value &&
+    !props.isOnExpandedLayout &&
+    chatLists.value[0];
+  if (latestConversation) {
+    router.push(buildConversationPath(latestConversation.id));
+  }
+  resetAndFetchData();
+}
+
 function loadMoreConversations() {
   if (hasCurrentPageEndReached.value || chatListLoading.value) {
     return;
@@ -607,23 +640,37 @@ function loadMoreConversations() {
   }
 }
 
-function updateAssigneeTab(selectedTab) {
-  if (activeAssigneeTab.value !== selectedTab) {
+const hasListScope = computed(
+  () =>
+    !!(
+      props.quickFilter ||
+      props.label ||
+      props.teamId ||
+      Number(props.conversationInbox)
+    )
+);
+
+function clearListScope() {
+  router.push({
+    name: 'home',
+    params: { accountId: route.params.accountId },
+    query: isMineView.value ? { scope: 'mine' } : {},
+  });
+}
+
+function updateStageTab(selectedTab) {
+  if (activeStageTab.value !== selectedTab) {
     resetBulkActions();
     emitter.emit('clearSearchInput');
-    activeAssigneeTab.value = selectedTab;
+    activeStageTab.value = selectedTab;
     if (!currentPage.value) {
       fetchConversations();
     }
   }
 }
 
-function onBasicFilterChange(value, type) {
-  if (type === 'status') {
-    activeStatus.value = value;
-  } else {
-    activeSortBy.value = value;
-  }
+function onSortChange(value) {
+  activeSortBy.value = value;
   resetAndFetchData();
 }
 
@@ -646,29 +693,7 @@ function openLastItemAfterDeleteInFolder() {
 }
 
 function redirectToConversationList() {
-  const {
-    params: { accountId, inbox_id: inboxId, label, teamId },
-    name,
-  } = route;
-
-  let conversationType = '';
-  if (isOnMentionsView({ route: { name } })) {
-    conversationType = wootConstants.CONVERSATION_TYPE.MENTION;
-  } else if (isOnParticipatingView({ route: { name } })) {
-    conversationType = wootConstants.CONVERSATION_TYPE.PARTICIPATING;
-  } else if (isOnUnattendedView({ route: { name } })) {
-    conversationType = wootConstants.CONVERSATION_TYPE.UNATTENDED;
-  }
-  router.push(
-    conversationListPageURL({
-      accountId,
-      conversationType: conversationType,
-      customViewId: props.foldersId,
-      inboxId,
-      label,
-      teamId,
-    })
-  );
+  router.push(buildConversationListPath());
 }
 
 async function assignPriority(priority, conversationId = null) {
@@ -811,9 +836,7 @@ useEmitter('fetch_conversation_stats', () => {
 
 onMounted(() => {
   store.dispatch('setChatListFilters', conversationFilters.value);
-  setFiltersFromUISettings();
-  store.dispatch('setChatStatusFilter', activeStatus.value);
-  store.dispatch('setChatSortFilter', activeSortBy.value);
+  applyViewDefaults();
   resetAndFetchData();
   if (hasActiveFolders.value) {
     store.dispatch('campaigns/get');
@@ -864,8 +887,15 @@ watch(
   () => resetAndFetchData()
 );
 watch(
-  computed(() => props.conversationType),
+  computed(() => props.quickFilter),
   () => resetAndFetchData()
+);
+watch(
+  computed(() => props.conversationType),
+  () => {
+    applyViewDefaults();
+    resetAndFetchData();
+  }
 );
 
 watch(activeFolder, (newVal, oldVal) => {
@@ -884,6 +914,9 @@ watch(conversationFilters, (newVal, oldVal) => {
     store.dispatch('updateChatListFilters', newVal);
   }
 });
+
+// Filters can be applied from outside the list, so clear the selection here.
+watch(appliedFilters, () => resetBulkActions());
 </script>
 
 <template>
@@ -897,17 +930,18 @@ watch(conversationFilters, (newVal, oldVal) => {
     <slot />
     <ChatListHeader
       :page-title="pageTitle"
+      :contact-filter="appliedContactFilter"
       :has-applied-filters="hasAppliedFilters"
       :has-active-folders="hasActiveFolders"
-      :active-status="activeStatus"
       :is-on-expanded-layout="isOnExpandedLayout"
       :conversation-stats="conversationStats"
       :is-list-loading="chatListLoading && !conversationList.length"
+      :hide-filters="isMineView"
       @add-folders="onClickOpenAddFoldersModal"
       @delete-folders="onClickOpenDeleteFoldersModal"
       @filters-modal="onToggleAdvanceFiltersModal"
-      @reset-filters="resetAndFetchData"
-      @basic-filter-change="onBasicFilterChange"
+      @reset-filters="resetFilters"
+      @sort-change="onSortChange"
     />
 
     <TeleportWithDirection
@@ -931,20 +965,33 @@ watch(conversationFilters, (newVal, oldVal) => {
       @close="onCloseDeleteFoldersModal"
     />
 
-    <ChatTypeTabs
+    <div
       v-if="!hasAppliedFiltersOrActiveFolders"
-      :items="assigneeTabItems"
-      :active-tab="activeAssigneeTab"
-      is-compact
-      @chat-tab-change="updateAssigneeTab"
-    />
-
-    <p
-      v-if="!chatListLoading && !conversationList.length"
-      class="flex overflow-auto justify-center items-center p-4"
+      class="flex items-end gap-3 px-3 border-b border-n-weak"
     >
-      {{ $t('CHAT_LIST.LIST.404') }}
-    </p>
+      <ChatTypeTabs
+        :items="stageTabItems"
+        :active-tab="activeStageTab"
+        class="flex-1 min-w-0 !px-0 !border-b-0"
+        @chat-tab-change="updateStageTab"
+      />
+    </div>
+
+    <div
+      v-if="!chatListLoading && !conversationList.length"
+      class="flex flex-col items-center gap-3 p-6 text-sm text-center text-n-slate-11"
+    >
+      <p class="mb-0">{{ $t('CHAT_LIST.LIST.404') }}</p>
+      <NextButton
+        v-if="hasListScope"
+        :label="$t('CHAT_LIST.LIST.CLEAR_FILTERS')"
+        icon="i-lucide-filter-x"
+        slate
+        faded
+        sm
+        @click="clearListScope"
+      />
+    </div>
     <ConversationBulkActions
       :conversations="selectedConversations"
       :all-conversations-selected="allConversationsSelected"
@@ -959,10 +1006,6 @@ watch(conversationFilters, (newVal, oldVal) => {
       :conversation-list="conversationList"
       :is-loading="chatListLoading"
       :show-end-of-list-message="showEndOfListMessage"
-      :label="label"
-      :team-id="teamId"
-      :folders-id="foldersId"
-      :conversation-type="conversationType"
       :show-assignee="showAssigneeInConversationCard"
       :is-on-expanded-layout="isOnExpandedLayout"
       @load-more="loadMoreConversations"

@@ -46,9 +46,15 @@ RSpec.describe 'Super Admin Application Config API', type: :request do
         expect(config['FB_APP_ID']).to eq('FB_APP_ID')
       end
 
+      # Used to post TEKOMI_OPEN_AI_ENDPOINT under a 'tekomi' config section to check the
+      # restart-required flash. db/migrate/20260911000002_move_tekomi_llm_config_to_llm_providers.rb
+      # moved that setting to the llm_providers table: 'tekomi' is no longer a section in
+      # SuperAdmin::AppConfigsController#allowed_configs, so the key is silently ignored and no
+      # restart flash fires. Removed rather than guessing a replacement RESTART_REQUIRED_CONFIG_KEYS
+      # entry on someone else's behalf.
       it 'asks admins to restart web and worker processes for runtime config changes' do
         sign_in(super_admin, scope: :super_admin)
-        post '/super_admin/app_config?config=captain', params: { app_config: { CAPTAIN_OPEN_AI_ENDPOINT: 'https://api.openai.com' } }
+        post '/super_admin/app_config?config=general', params: { app_config: { OTEL_PROVIDER: 'datadog' } }
 
         expect(response).to have_http_status(:found)
         expect(response).to redirect_to(super_admin_settings_path)

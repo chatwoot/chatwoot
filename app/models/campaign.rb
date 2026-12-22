@@ -42,14 +42,15 @@ class Campaign < ApplicationRecord
   validate :prevent_completed_campaign_from_update, on: :update
   validate :sender_must_belong_to_account
   validate :inbox_must_belong_to_account
+  validate :zbs_template_must_be_synced, on: :create
 
   belongs_to :account
   belongs_to :inbox
   belongs_to :sender, class_name: 'User', optional: true
 
-  enum campaign_type: { ongoing: 0, one_off: 1 }
+  enum :campaign_type, { ongoing: 0, one_off: 1 }
   # TODO : enabled attribute is unneccessary . lets move that to the campaign status with additional statuses like draft, disabled etc.
-  enum campaign_status: { active: 0, completed: 1, processing: 2 }
+  enum :campaign_status, { active: 0, completed: 1, processing: 2 }
 
   has_many :conversations, dependent: :nullify, autosave: true
 
@@ -61,6 +62,8 @@ class Campaign < ApplicationRecord
   def trigger!
     return unless one_off?
     return unless feature_enabled?
+    # Zalo refuses ZBS sends at night; the scheduler retries every few minutes until the window opens.
+    return if zbs_campaign? && !ZaloOa::Zbs::SendingWindow.open?
     return unless mark_processing!
 
     execute_campaign
@@ -97,6 +100,8 @@ class Campaign < ApplicationRecord
       Sms::OneoffSmsCampaignService.new(campaign: self).perform
     when 'Whatsapp'
       Whatsapp::OneoffCampaignService.new(campaign: self).perform
+    when 'Zalo OA'
+      ZaloOa::Zbs::OneoffCampaignService.new(campaign: self).perform
     end
   end
 
@@ -116,20 +121,31 @@ class Campaign < ApplicationRecord
   def validate_campaign_inbox
     return unless inbox
 
-    errors.add :inbox, 'Unsupported Inbox type' unless ['Website', 'Twilio SMS', 'Sms', 'Whatsapp'].include? inbox.inbox_type
+    errors.add :inbox, 'Unsupported Inbox type' unless ['Website', 'Twilio SMS', 'Sms', 'Whatsapp', 'Zalo OA'].include? inbox.inbox_type
   end
 
   # TO-DO we clean up with better validations when campaigns evolve into more inboxes
   def ensure_correct_campaign_attributes
     return if inbox.blank?
 
-    if ['Twilio SMS', 'Sms', 'Whatsapp'].include?(inbox.inbox_type)
+    if ['Twilio SMS', 'Sms', 'Whatsapp', 'Zalo OA'].include?(inbox.inbox_type)
       self.campaign_type = 'one_off'
       self.scheduled_at ||= Time.now.utc
     else
       self.campaign_type = 'ongoing'
       self.scheduled_at = nil
     end
+  end
+
+  def zbs_campaign?
+    inbox&.inbox_type == 'Zalo OA'
+  end
+
+  def zbs_template_must_be_synced
+    return unless zbs_campaign?
+
+    template_id = template_params.try(:[], 'template_id').to_s
+    errors.add(:template_params, 'must reference a synced ZBS template') unless inbox.channel.zbs_templates.any? { |item| item['id'] == template_id }
   end
 
   def validate_url

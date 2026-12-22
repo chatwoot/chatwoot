@@ -1,0 +1,154 @@
+{
+  "ZBS_TEMPLATES": {
+    "BUTTON": "Send ZBS template",
+    "TITLE": "Send Zalo ZBS template",
+    "INBOX_LABEL": "Zalo OA inbox",
+    "TEMPLATE_LABEL": "Template",
+    "TEMPLATE_PLACEHOLDER": "Select a template",
+    "RECIPIENT": "To: {phone}",
+    "NO_PHONE": "This contact has no phone number. Add one before sending a ZBS template.",
+    "NO_TEMPLATES": "No approved templates yet. Sync templates after they are approved in the ZBS account.",
+    "SYNC": "Sync templates",
+    "SYNCED_AT": "Last synced {time}",
+    "NEVER_SYNCED": "Templates have not been synced yet",
+    "SYNC_SUCCESS": "ZBS templates synced",
+    "TAG": "Type: {tag}",
+    "PRICE": "Price: {price} VND per message",
+    "PREVIEW": "Preview",
+    "PARAMS": "Parameters",
+    "PARAM_REQUIRED": "This parameter is required",
+    "PARAM_TOO_LONG": "At most {max} characters",
+    "SEND": "Send",
+    "SENT": "ZBS template queued for sending. Its status appears in the conversation.",
+    "SEND_ERROR": "Could not send the ZBS template",
+    "LOAD_ERROR": "Could not load ZBS templates"
+  },
+  "ZBS_DESIGNER": {
+    "STATUS": {
+      "DRAFT": "Draft",
+      "PENDING_REVIEW": "Waiting for Zalo review",
+      "ENABLED": "Approved",
+      "REJECTED": "Rejected",
+      "DISABLED": "Disabled"
+    },
+    "LIST": {
+      "HEADER_TITLE": "Zalo ZBS templates",
+      "DESCRIPTION": "Pick one of the ready-made templates, add your logo and where its buttons lead, then submit it to Zalo for review under this OA. Once approved it appears wherever you pick a ZBS template.",
+      "EMPTY": "No templates designed for this inbox yet.",
+      "EDIT": "Edit",
+      "VIEW": "View",
+      "DELETED": "Template deleted",
+      "REJECTED_REASON": "Zalo rejected it: {reason}",
+      "ZALO_ID": "Zalo template ID: {id}",
+      "PRESETS_TITLE": "Ready-made templates",
+      "USE": "Use this template",
+      "YOUR_TEMPLATES": "This inbox's templates",
+      "ALL": "All"
+    },
+    "EDITOR": {
+      "HINT": "The wording is written for you and follows Zalo's rules. Add your logo or image and where each button leads; the values in <angle brackets> are filled in per customer when you send.",
+      "BUTTONS": "Buttons",
+      "PARAMS": "Parameters",
+      "PREVIEW": "Preview on Zalo",
+      "SAVE_DRAFT": "Save draft",
+      "SUBMIT": "Submit to Zalo",
+      "SAVED": "Draft saved",
+      "SUBMITTED": "Template sent to Zalo for review",
+      "SAVE_ERROR": "Could not save the template",
+      "HEADER": "Header",
+      "HEADER_LOGO": "Logo",
+      "HEADER_IMAGE": "Image",
+      "LOGO_LIGHT": "Logo for light mode (PNG 400×96)",
+      "LOGO_DARK": "Logo for dark mode (PNG 400×96)",
+      "IMAGE_SLOT": "Image (16:9, JPG or PNG)",
+      "UPLOADING": "Uploading…",
+      "UPLOAD_ERROR": "Could not upload the image to Zalo",
+      "BUTTON_PHONE": "Phone number, for example 0901234567",
+      "BUTTON_URL": "Link, for example https://example.com/booking",
+      "PARAMS_HINT": "Filled in for each customer when the template is sent."
+    },
+    "BUTTON_TYPES": {
+      "WEBSITE": "Open website",
+      "PHONE": "Call phone"
+    },
+    "TAGS": {
+      "TRANSACTION": "Transaction",
+      "CUSTOMER_CARE": "Customer care",
+      "PROMOTION": "Promotion"
+    },
+    "RULES": {
+      "HEADER": "Upload both logos (light and dark), or the image.",
+      "BUTTON": "Each button needs a link or phone number.",
+      "IMAGE_SIZE": "The image must be at most 500 KB.",
+      "LOGO_SHAPE": "The logo must be a PNG of exactly 400×96 pixels.",
+      "IMAGE_SHAPE": "The image must have a 16:9 ratio.",
+      "PAYMENT": "Choose a bank and enter the account name and number (1–100 characters).",
+      "VOUCHER": "The voucher needs a name (1–30 characters) and a condition (1–40 characters)."
+    },
+    "PAYMENT": {
+      "TITLE": "Payment details",
+      "HINT": "The account customers transfer to. Zalo shows it with a fixed \"Pay now\" button; the amount and transfer note are filled in per customer.",
+      "BANK": "Bank",
+      "BANK_PLACEHOLDER": "Select a bank",
+      "ACCOUNT_NAME": "Account name",
+      "ACCOUNT_NUMBER": "Account number",
+      "FIXED_BUTTON": "Pay now"
+    },
+    "VOUCHER": {
+      "TITLE": "Voucher details",
+      "HINT": "Zalo adds a fixed \"View details\" button. The voucher code and end date are filled in per customer.",
+      "NAME": "Voucher name",
+      "CONDITION": "Condition",
+      "FIXED_BUTTON": "View details"
+    },
+    "PRESETS": {
+      "APPOINTMENT_CONFIRMATION": {
+        "NAME": "Appointment confirmation",
+        "DESCRIPTION": "Spas, clinics, on-site surveys, consultations, test drives"
+      },
+      "ORDER_CONFIRMATION": {
+        "NAME": "Order confirmation",
+        "DESCRIPTION": "Retail orders, deposits, accepted quotes, course sign-ups"
+      },
+      "PROGRESS_UPDATE": {
+        "NAME": "Progress update",
+        "DESCRIPTION": "Deliveries, repairs, construction, applications, complaints"
+      },
+      "PAYMENT_REQUEST": {
+        "NAME": "Payment request",
+        "DESCRIPTION": "Instalments, tuition, monthly fees, outstanding invoices"
+      },
+      "SERVICE_COMPLETED": {
+        "NAME": "Completion and warranty",
+        "DESCRIPTION": "Handovers, installations, finished repairs, warranty activation"
+      },
+      "PERIODIC_REMINDER": {
+        "NAME": "Periodic reminder",
+        "DESCRIPTION": "Maintenance, follow-up visits, contract renewals, filter changes"
+      },
+      "SERVICE_RATING": {
+        "NAME": "Service rating",
+        "DESCRIPTION": "After each visit, handover or resolved complaint"
+      },
+      "LOYALTY_VOUCHER": {
+        "NAME": "Thank-you voucher",
+        "DESCRIPTION": "Loyal customers, birthdays, bringing customers back"
+      },
+      "QUOTE": {
+        "NAME": "Quote",
+        "DESCRIPTION": "Construction, equipment, service packages, printing, shipping"
+      }
+    },
+    "PREVIEW": {
+      "LOGO": "Your logo",
+      "IMAGE": "Your 16:9 image",
+      "BANK": "Your bank",
+      "ACCOUNT_NAME": "Account name",
+      "ACCOUNT_NUMBER": "Account number",
+      "VOUCHER_NAME": "Voucher name",
+      "VOUCHER_CONDITION": "Voucher condition",
+      "OA_NAME": "Your OA name",
+      "CURRENCY": "VND"
+    }
+  }
+}

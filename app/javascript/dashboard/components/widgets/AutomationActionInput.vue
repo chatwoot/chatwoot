@@ -1,6 +1,7 @@
 <script>
 import AutomationActionTeamMessageInput from './AutomationActionTeamMessageInput.vue';
 import AutomationActionFileInput from './AutomationFileInput.vue';
+import AutomationActionZbsTemplateInput from './AutomationActionZbsTemplateInput.vue';
 import WootMessageEditor from 'dashboard/components/widgets/WootWriter/Editor.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import SingleSelect from 'dashboard/components-next/filter/inputs/SingleSelect.vue';
@@ -13,6 +14,7 @@ export default {
   components: {
     AutomationActionTeamMessageInput,
     AutomationActionFileInput,
+    AutomationActionZbsTemplateInput,
     WootMessageEditor,
     NextButton,
     SingleSelect,
@@ -99,7 +101,9 @@ export default {
       }));
     },
     isVerticalLayout() {
-      return ['team_message', 'textarea', 'email'].includes(this.inputType);
+      return ['team_message', 'textarea', 'email', 'zbs_template'].includes(
+        this.inputType
+      );
     },
     castMessageVmodel: {
       get() {
@@ -214,6 +218,10 @@ export default {
         v-model="action_params"
         :teams="dropdownValues"
         :dropdown-max-height="dropdownMaxHeight"
+      />
+      <AutomationActionZbsTemplateInput
+        v-else-if="inputType === 'zbs_template'"
+        v-model="action_params"
       />
       <WootMessageEditor
         v-else-if="inputType === 'textarea'"

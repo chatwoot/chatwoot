@@ -2,8 +2,11 @@ class ZaloOa::MessageSender
   class WindowError < StandardError; end
   class RetryableError < StandardError; end
   class PermanentError < StandardError; end
+  class FileRejectedError < PermanentError; end
 
   MESSAGE_URL = 'https://openapi.zalo.me/v3.0/oa/message/cs'.freeze
+  # GMF group chats take the same message bodies, addressed to a group_id.
+  GROUP_MESSAGE_URL = 'https://openapi.zalo.me/v3.0/oa/group/message'.freeze
   IMAGE_UPLOAD_URL = 'https://openapi.zalo.me/v2.0/oa/upload/image'.freeze
   FILE_UPLOAD_URL = 'https://openapi.zalo.me/v2.0/oa/upload/file'.freeze
 
@@ -20,10 +23,10 @@ class ZaloOa::MessageSender
   # night curfew (22h-6h), user restricted this message type.
   WINDOW_CODES = [-213, -217, -227, -230, -232, -234, -244].freeze
 
-  pattr_initialize [:channel!]
+  pattr_initialize [:channel!, :group]
 
   def send_text(user_id, text, quoted_message_id = nil)
-    body = { recipient: { user_id: user_id }, message: { text: text }.compact }
+    body = { recipient: recipient(user_id), message: { text: text }.compact }
     body[:message][:quote_message_id] = quoted_message_id if quoted_message_id.present?
     post_message(body)
   rescue PermanentError
@@ -33,7 +36,7 @@ class ZaloOa::MessageSender
     # only this case is worth retrying without the quote. RetryableError propagates to Sidekiq as-is:
     # resending immediately without the quote would double our request rate exactly when Zalo is
     # throttling us, and would needlessly drop the quote for a failure that had nothing to do with it.
-    post_message({ recipient: { user_id: user_id }, message: { text: text } })
+    post_message({ recipient: recipient(user_id), message: { text: text } })
   end
 
   def send_attachment(user_id, attachment, caption)
@@ -41,6 +44,11 @@ class ZaloOa::MessageSender
   end
 
   private
+
+  # `id` is a user id, or a group id when this sender talks to a GMF group.
+  def recipient(id)
+    group ? { group_id: id } : { user_id: id }
+  end
 
   def image?(attachment)
     IMAGE_EXTENSIONS.include?(extension(attachment))
@@ -53,7 +61,7 @@ class ZaloOa::MessageSender
   def send_image(user_id, attachment, caption)
     attachment_id = upload(IMAGE_UPLOAD_URL, image_tempfile_path(attachment), 'attachment_id')
     post_message(
-      recipient: { user_id: user_id },
+      recipient: recipient(user_id),
       message: {
         text: caption.presence,
         attachment: {
@@ -67,7 +75,7 @@ class ZaloOa::MessageSender
   def send_file(user_id, attachment, caption)
     token = upload(FILE_UPLOAD_URL, save_attachment_to_tempfile(attachment), 'token')
     post_message(
-      recipient: { user_id: user_id },
+      recipient: recipient(user_id),
       message: { text: caption.presence, attachment: { type: 'file', payload: { token: token } } }.compact
     )
   end
@@ -76,7 +84,9 @@ class ZaloOa::MessageSender
     File.open(temp_file_path, 'rb') do |file|
       response = HTTParty.post(url, headers: { 'access_token' => channel.valid_access_token }, body: { file: file })
       id = response.parsed_response.dig('data', id_field)
-      raise PermanentError, "upload rejected: #{response.parsed_response['error']} #{response.parsed_response['message']}".strip if id.blank?
+      if id.blank?
+        raise FileRejectedError, "upload rejected: #{response.parsed_response['error']} #{response.parsed_response['message']}".strip
+      end
 
       id.to_s
     end
@@ -121,7 +131,7 @@ class ZaloOa::MessageSender
 
   def post_message(body)
     response = HTTParty.post(
-      MESSAGE_URL,
+      group ? GROUP_MESSAGE_URL : MESSAGE_URL,
       headers: { 'access_token' => channel.valid_access_token, 'Content-Type' => 'application/json' },
       body: body.to_json
     )

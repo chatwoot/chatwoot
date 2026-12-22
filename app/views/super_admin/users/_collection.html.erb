@@ -18,26 +18,24 @@ to display a collection of resources in an HTML table.
 [1]: http://www.rubydoc.info/gems/administrate/Administrate/Page/Collection
 %>
 
-<table aria-labelledby="<%= table_title %>">
+<table class="w-full border-collapse" aria-labelledby="<%= table_title %>">
   <thead>
-    <tr>
+    <tr class="border-b border-slate-75">
       <% collection_presenter.attribute_types.each do |attr_name, attr_type| %>
-        <th class="cell-label
-        cell-label--<%= attr_type.html_class %>
-        cell-label--<%= collection_presenter.ordered_html_class(attr_name) %>"
+        <th class="px-5 py-3 text-xs font-semibold tracking-wide text-left uppercase whitespace-nowrap text-slate-600"
         scope="col"
         role="columnheader"
         aria-sort="<%= sort_order(collection_presenter.ordered_html_class(attr_name)) %>">
         <%= link_to(sanitized_order_params(page, collection_field_name).merge(
           collection_presenter.order_params_for(attr_name, key: collection_field_name)
-        )) do %>
+        ), class: "inline-flex gap-1 items-center hover:text-woot-600") do %>
         <%= t(
           "helpers.label.#{collection_presenter.resource_name}.#{attr_name}",
-          default: attr_name.to_s,
-        ).titleize %>
+          default: attr_name.to_s.titleize,
+        ) %>
             <% if collection_presenter.ordered_by?(attr_name) %>
-              <span class="cell-label__sort-indicator cell-label__sort-indicator--<%= collection_presenter.ordered_html_class(attr_name) %>">
-                <svg aria-hidden="true">
+              <span class="text-woot-600 <%= 'rotate-180' if collection_presenter.ordered_html_class(attr_name) == 'desc' %>">
+                <svg width="12" height="12" aria-hidden="true">
                   <use xlink:href="#icon-up-caret" />
                 </svg>
               </span>
@@ -47,24 +45,24 @@ to display a collection of resources in an HTML table.
       <% end %>
       <% [existing_action?(collection_presenter.resource_name, :edit),
           existing_action?(collection_presenter.resource_name, :destroy)].count(true).times do %>
-        <th scope="col"></th>
+        <th class="px-5 py-3" scope="col"></th>
       <% end %>
     </tr>
   </thead>
 
   <tbody>
     <% resources.each do |resource| %>
-      <tr class="js-table-row"
+      <tr class="js-table-row border-b border-slate-50 last:border-0 hover:bg-slate-25 focus:bg-slate-25 focus:outline-none"
           tabindex="0"
           <% if existing_action? collection_presenter.resource_name, :show %>
             <%= %(role=link data-url=#{polymorphic_path([namespace, resource.becomes(User)])}) %>
           <% end %>
           >
         <% collection_presenter.attributes_for(resource).each do |attribute| %>
-          <td class="cell-data cell-data--<%= attribute.html_class %>">
+          <td class="px-5 py-3 text-sm align-middle text-slate-800">
             <% if authorized_action? resource,  :show -%>
               <a href="<%= polymorphic_path([namespace, resource.becomes(User)]) -%>"
-                 class="action-show"
+                 class="block hover:text-woot-600"
                  >
                 <%= render_field attribute %>
               </a>
@@ -73,18 +71,18 @@ to display a collection of resources in an HTML table.
         <% end %>
 
         <% if existing_action? collection_presenter.resource_name, :edit %>
-          <td><%= link_to(
+          <td class="px-5 py-3 text-sm text-right whitespace-nowrap"><%= link_to(
             t("administrate.actions.edit"),
             [:edit, namespace, resource.becomes(User)],
-            class: "action-edit",
+            class: "font-medium text-woot-600 hover:underline",
           ) if authorized_action? resource, :edit%></td>
         <% end %>
 
         <% if existing_action? collection_presenter.resource_name, :destroy %>
-          <td><%= link_to(
+          <td class="px-5 py-3 text-sm text-right whitespace-nowrap"><%= link_to(
             t("administrate.actions.destroy"),
             [namespace, collection_presenter.resource_name == 'account_user' ? resource : resource.becomes(User)],
-            class: "text-color-red",
+            class: "font-medium text-red-700 hover:underline",
             method: :delete,
             data: { confirm: t("administrate.actions.confirm") }
           ) if authorized_action? resource, :destroy %></td>

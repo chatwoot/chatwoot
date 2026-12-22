@@ -17,10 +17,15 @@ import conversation from './conversation.json';
 import csatMgmt from './csatMgmt.json';
 import customRole from './customRole.json';
 import datePicker from './datePicker.json';
+import deals from './deals.json';
+import teamMonitoring from './teamMonitoring.json';
+import tickets from './tickets.json';
+import ticketSources from './ticketSources.json';
 import emoji from './emoji.json';
 import general from './general.json';
 import generalSettings from './generalSettings.json';
 import helpCenter from './helpCenter.json';
+import home from './home.json';
 import inbox from './inbox.json';
 import inboxMgmt from './inboxMgmt.json';
 import integrationApps from './integrationApps.json';
@@ -41,6 +46,8 @@ import sla from './sla.json';
 import teamsSettings from './teamsSettings.json';
 import whatsappTemplates from './whatsappTemplates.json';
 import whatsappTemplateMgmt from './whatsappTemplateMgmt.json';
+import zbsTemplates from './zbsTemplates.json';
+import zaloCalls from './zaloCalls.json';
 
 export default {
   ...advancedFilters,
@@ -62,10 +69,15 @@ export default {
   ...csatMgmt,
   ...customRole,
   ...datePicker,
+  ...deals,
+  ...teamMonitoring,
+  ...tickets,
+  ...ticketSources,
   ...emoji,
   ...general,
   ...generalSettings,
   ...helpCenter,
+  ...home,
   ...inbox,
   ...inboxMgmt,
   ...integrationApps,
@@ -86,4 +98,6 @@ export default {
   ...teamsSettings,
   ...whatsappTemplates,
   ...whatsappTemplateMgmt,
+  ...zbsTemplates,
+  ...zaloCalls,
 };

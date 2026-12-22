@@ -21,7 +21,11 @@ class Api::V1::Widget::ConversationsController < Api::V1::Widget::BaseController
       contact: @contact,
       params: { email: contact_email, phone_number: contact_phone_number, name: contact_name, custom_attributes: contact_custom_attributes },
       retain_original_contact_name: true,
-      discard_invalid_attrs: true
+      discard_invalid_attrs: true,
+      # This path has no identifier_hash of its own, so it can never adopt an
+      # already-identified contact on an hmac_mandatory inbox by email/phone match.
+      hmac_mandatory: @web_widget.hmac_mandatory,
+      hmac_verified: false
     ).perform
   end
 

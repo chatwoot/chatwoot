@@ -16,7 +16,7 @@
     "CREATE_FLOW": {
       "CHANNEL": {
         "TITLE": "Choose Channel",
-        "BODY": "Choose the provider you want to integrate with Chatwoot."
+        "BODY": "Choose the provider you want to integrate with miConnect."
       },
       "INBOX": {
         "TITLE": "Create Inbox",
@@ -42,7 +42,7 @@
         "PLACEHOLDER": "Enter your website name (eg: Acme Inc)"
       },
       "FB": {
-        "HELP": "PS: By signing in, we only get access to your Page's messages. Your private messages can never be accessed by Chatwoot.",
+        "HELP": "PS: By signing in, we only get access to your Page's messages. Your private messages can never be accessed by miConnect.",
         "CHOOSE_PAGE": "Choose Page",
         "CHOOSE_PLACEHOLDER": "Select a page from the list",
         "INBOX_NAME": "Inbox Name",
@@ -50,8 +50,7 @@
         "PICK_NAME": "Pick a Name for your Inbox",
         "PICK_A_VALUE": "Pick a value",
         "CREATE_INBOX": "Create Inbox",
-        "RESTRICTED_WARNING": "Facebook inbox creation is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with Chatwoot. We’re working closely with Meta to resolve it as quickly as possible.",
-        "STATUS_LINK": "View status updates"
+        "RESTRICTED_WARNING": "Facebook inbox creation is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with miConnect. We’re working closely with Meta to resolve it as quickly as possible."
       },
       "INSTAGRAM": {
         "CONTINUE_WITH_INSTAGRAM": "Continue with Instagram",
@@ -61,9 +60,8 @@
         "ERROR_AUTH": "There was an error connecting to Instagram, please try again",
         "NEW_INBOX_SUGGESTION": "This Instagram account was previously linked to a different inbox and has now been migrated here. All new messages will appear here. The old inbox will no longer be able to send or receive messages for this account.",
         "DUPLICATE_INBOX_BANNER": "This Instagram account was migrated to the new Instagram channel inbox. You won’t be able to send/receive Instagram messages from this inbox anymore.",
-        "RESTRICTED_WARNING": "Instagram inbox creation is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with Chatwoot. We’re working closely with Meta to resolve it as quickly as possible.",
-        "SETTINGS_RESTRICTED_WARNING": "Instagram messaging is currently affected by an API-level issue on Meta’s side, not a problem with Chatwoot. Some messages or actions may be delayed or unavailable. We’re working closely with Meta to resolve it as quickly as possible.",
-        "STATUS_LINK": "View status updates"
+        "RESTRICTED_WARNING": "Instagram inbox creation is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with miConnect. We’re working closely with Meta to resolve it as quickly as possible.",
+        "SETTINGS_RESTRICTED_WARNING": "Instagram messaging is currently affected by an API-level issue on Meta’s side, not a problem with miConnect. Some messages or actions may be delayed or unavailable. We’re working closely with Meta to resolve it as quickly as possible."
       },
       "TIKTOK": {
         "CONTINUE_WITH_TIKTOK": "Continue with TikTok",
@@ -329,18 +327,16 @@
           "MANUAL_LINK_TEXT": "manual setup flow",
           "ACCESS_REQUEST": {
             "TITLE": "Quick setup with Meta",
-            "DESCRIPTION": "Connect a new number or an existing number from the WhatsApp Business app without manual configuration. To request this option, tell our team what your business does, how you’ll use WhatsApp, and which Chatwoot account needs access.",
+            "DESCRIPTION": "Connect a new number or an existing number from the WhatsApp Business app without manual configuration. To request this option, tell our team what your business does, how you’ll use WhatsApp, and which miConnect account needs access.",
             "FOOTNOTE": "We’ll review your request and let you know if this option can be enabled. You can also continue with manual setup below.",
             "BUTTON": "Request access"
           },
-          "RESTRICTED_WARNING": "WhatsApp Embedded Signup is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with Chatwoot. You can use manual setup for eligible Cloud API numbers. We’re working closely with Meta to resolve it as quickly as possible.",
-          "STATUS_LINK": "View status updates",
+          "RESTRICTED_WARNING": "WhatsApp Embedded Signup is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with miConnect. You can use manual setup for eligible Cloud API numbers. We’re working closely with Meta to resolve it as quickly as possible.",
           "CALLING_ENABLE_FAILED": "Your WhatsApp inbox is ready, but voice calling couldn't be turned on — this number isn't enrolled in the WhatsApp Business Calling API yet. Reach out to Meta or your WhatsApp Business Solution Provider to onboard it, then turn calling on from the inbox's Calls settings."
         },
         "API": {
           "ERROR_MESSAGE": "We were not able to save the WhatsApp channel",
-          "MANUAL_RESTRICTION_WARNING": "WhatsApp Embedded Signup is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with Chatwoot. Manual setup works only for numbers already connected to WhatsApp Cloud API. Numbers using WhatsApp Business app coexistence are not supported in this flow yet. We’re working closely with Meta to resolve the issue as quickly as possible. Thanks for your patience.",
-          "STATUS_LINK": "View status updates"
+          "MANUAL_RESTRICTION_WARNING": "WhatsApp Embedded Signup is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with miConnect. Manual setup works only for numbers already connected to WhatsApp Cloud API. Numbers using WhatsApp Business app coexistence are not supported in this flow yet. We’re working closely with Meta to resolve the issue as quickly as possible. Thanks for your patience."
         }
       },
       "VOICE": {
@@ -492,9 +488,107 @@
           "SUBTITLE": "You have to configure the webhook URL in Zalo Official Account settings with the URL mentioned here."
         }
       },
+      "ZALO_PERSONAL_CHANNEL": {
+        "TITLE": "Zalo Personal Channel",
+        "DESC": "Connect a personal Zalo account to handle direct and group chats from your inbox.",
+        "SUBMIT_BUTTON": "Connect Zalo",
+        "QR": {
+          "INTRO": "You will sign in by scanning a QR code with the Zalo app, the same way you sign in to Zalo on a computer. Use a secondary account: personal Zalo accounts connect through an unofficial API and can be restricted by Zalo.",
+          "INSTRUCTIONS": "Open Zalo on your phone, tap the scan icon, and scan this code. The code is valid for a couple of minutes.",
+          "ALT": "Zalo login QR code",
+          "EXPIRED": "This QR code expired before it was scanned. Generate a new one to continue.",
+          "REGENERATE": "Generate a new code"
+        },
+        "ERROR": {
+          "ACCOUNT_MISMATCH": "That QR code signed in a different Zalo account than this inbox belongs to. Scan again with the original account.",
+          "DECLINED": "The sign-in was declined on the phone. Generate a new code and approve it in the Zalo app.",
+          "GENERIC": "We were not able to connect the Zalo account. Check that the Zalo worker is running, then try again."
+        }
+      },
+      "PHONE_CHANNEL": {
+        "TITLE": "Phone Channel",
+        "DESC": "Connect miConnect to the PBX, then assign a SIP extension to each agent.",
+        "NAME": "Inbox name",
+        "WSS_URL": "Secure WebSocket URL",
+        "SIP_DOMAIN": "SIP domain",
+        "SIP_USERNAME": "SIP username / extension",
+        "SIP_PASSWORD": "SIP password",
+        "STUN_URL": "STUN URL (optional)",
+        "TURN_URLS": "TURN URLs (optional, one per line)",
+        "TURN_SECRET": "TURN shared secret",
+        "WSS_PLACEHOLDER": "wss://pbx.example.com:7443",
+        "DOMAIN_PLACEHOLDER": "pbx.example.com",
+        "STUN_PLACEHOLDER": "stun:stun.example.com:3478",
+        "TURN_PLACEHOLDER": "turn:turn.example.com:3478?transport=udp",
+        "SUBMIT_BUTTON": "Create Phone Channel",
+        "VALIDATION_ERROR": "Enter the inbox name, a wss:// URL and SIP domain. TURN URLs require a shared secret.",
+        "API": {
+          "ERROR_MESSAGE": "We were not able to create the phone channel"
+        }
+      },
+      "SOFTPHONE": {
+        "HIDE": "Hide dialer",
+        "INCOMING": "Incoming call",
+        "REJECT": "Reject",
+        "ANSWER": "Answer",
+        "HANGUP": "End call",
+        "MUTE": "Mute microphone",
+        "UNMUTE": "Unmute microphone",
+        "DESTINATION": "Enter a phone number",
+        "BACKSPACE": "Delete one digit",
+        "CALL": "Call",
+        "OPEN": "Open softphone",
+        "CLOSE": "Hide softphone",
+        "MIC_PROMPT": "Microphone access is required to make calls.",
+        "MIC_ENABLE": "Enable",
+        "MIC_DENIED": "Microphone is blocked. Allow it in your browser's site settings, then reload this page.",
+        "STATUS": {
+          "IDLE": "Not initialized",
+          "CONNECTING": "Connecting to PBX…",
+          "READY": "Ready",
+          "DISCONNECTED": "Disconnected",
+          "CALLING": "Calling…",
+          "INCOMING_RINGING": "Incoming call",
+          "OUTGOING_RINGING": "Ringing…",
+          "ACTIVE": "In call",
+          "ERROR": "Connection error"
+        }
+      },
+      "PHONE_CONFIGURATION": {
+        "CONNECTION_TITLE": "PBX and ICE connectivity",
+        "CONNECTION_DESC": "WSS carries SIP signaling. ICE uses STUN for direct media and TURN as a fallback.",
+        "STUN_URLS": "STUN URLs (one per line)",
+        "TURN_URLS": "TURN URLs (one per line)",
+        "TURN_SECRET": "TURN shared secret",
+        "TURN_SECRET_HELP": "Must match PBX_TURN_SHARED_SECRET on the PBX. Leave blank to keep the encrypted value.",
+        "TURN_TTL": "Temporary TURN credential lifetime (seconds)",
+        "SAVE_CONNECTION": "Save connectivity",
+        "CHANNEL_SAVED": "Phone connectivity settings saved.",
+        "TURN_SECRET_REQUIRED": "A shared secret is required when TURN servers are configured.",
+        "EXTENSIONS_TITLE": "Agent SIP extensions",
+        "EXTENSIONS_DESC": "Assign a unique PBX extension to every agent in this inbox.",
+        "ENABLED": "Softphone enabled",
+        "PASSWORD_PLACEHOLDER": "Leave blank to keep the password",
+        "SAVE_EXTENSION": "Save",
+        "DELETE_EXTENSION": "Remove",
+        "EXTENSION_REQUIRED": "SIP username and password are required for a new extension.",
+        "EXTENSION_SAVED": "Agent extension saved.",
+        "EXTENSION_DELETED": "Agent extension removed.",
+        "NO_MEMBERS": "Add agents to this inbox before assigning SIP extensions.",
+        "WEBHOOKS_TITLE": "Callbot report webhooks",
+        "WEBHOOKS_DESC": "Create one endpoint per callbot integration. Completed calls are matched to contacts by normalized phone number.",
+        "WEBHOOK_NAME": "Webhook name",
+        "WEBHOOK_URL": "Webhook URL",
+        "CREATE_WEBHOOK": "Create webhook",
+        "SAVE_WEBHOOK": "Save",
+        "DELETE_WEBHOOK": "Delete",
+        "WEBHOOK_CREATED": "Callbot webhook created.",
+        "WEBHOOK_SAVED": "Callbot webhook saved.",
+        "WEBHOOK_DELETED": "Callbot webhook deleted."
+      },
       "AUTH": {
         "TITLE": "Choose a channel",
-        "DESC": "Chatwoot supports live-chat widgets, Facebook Messenger, WhatsApp, Emails, etc., as channels. If you want to build a custom channel, you can create it using the API channel. To get started, choose one of the channels below.",
+        "DESC": "miConnect supports live-chat widgets, Facebook Messenger, WhatsApp, Emails, etc., as channels. If you want to build a custom channel, you can create it using the API channel. To get started, choose one of the channels below.",
         "TITLE_NEXT": "Complete the setup",
         "TITLE_FINISH": "Voilà!",
         "CHANNEL": {
@@ -538,6 +632,14 @@
             "TITLE": "Zalo OA",
             "DESCRIPTION": "Connect your Zalo Official Account"
           },
+          "ZALO_PERSONAL": {
+            "TITLE": "Zalo Personal",
+            "DESCRIPTION": "Connect a personal Zalo account for direct and group chats"
+          },
+          "PHONE": {
+            "TITLE": "Phone",
+            "DESCRIPTION": "Make and receive calls through your existing PBX"
+          },
           "INSTAGRAM": {
             "TITLE": "Instagram",
             "DESCRIPTION": "Connect your instagram account"
@@ -560,11 +662,11 @@
       },
       "DETAILS": {
         "TITLE": "Inbox Details",
-        "DESC": "From the dropdown below, select the Facebook Page you want to connect to Chatwoot. You can also give a custom name to your inbox for better identification."
+        "DESC": "From the dropdown below, select the Facebook Page you want to connect to miConnect. You can also give a custom name to your inbox for better identification."
       },
       "FINISH": {
         "TITLE": "Nailed It!",
-        "DESC": "You have successfully finished integrating your Facebook Page with Chatwoot. Next time a customer messages your Page, the conversation will automatically appear on your inbox.<br>We are also providing you with a widget script that you can easily add to your website. Once this is live on your website, customers can message you right from your website without the help of any external tool and the conversation will appear right here, on Chatwoot.<br>Cool, huh? Well, we sure try to be :)"
+        "DESC": "You have successfully finished integrating your Facebook Page with miConnect. Next time a customer messages your Page, the conversation will automatically appear on your inbox.<br>We are also providing you with a widget script that you can easily add to your website. Once this is live on your website, customers can message you right from your website without the help of any external tool and the conversation will appear right here, on miConnect.<br>Cool, huh? Well, we sure try to be :)"
       },
       "EMAIL_PROVIDER": {
         "TITLE": "Select your email provider",
@@ -680,6 +782,25 @@
         "AVATAR_ERROR_MESSAGE": "Could not delete the inbox avatar. Please try again later."
       }
     },
+    "ZALO_PERSONAL_SESSION": {
+      "LABEL": "Zalo session",
+      "SINCE": "since {time}",
+      "RESCAN": "Scan QR again",
+      "STATUS": {
+        "CONNECTED": "Connected",
+        "RECONNECTING": "Reconnecting…",
+        "EXPIRED": "Session ended"
+      },
+      "EXPIRED_HINT": "Zalo allows one web session per account, so signing the same account in to Zalo Web somewhere else ends this one."
+    },
+    "ZALO_PERSONAL_PROXY": {
+      "LABEL": "Proxy",
+      "ENABLED": "Connecting through a proxy",
+      "DISABLED": "Connecting directly",
+      "HINT": "Changing this reconnects the Zalo session right away.",
+      "SAVED": "Proxy setting saved",
+      "ERROR": "Could not update the proxy setting"
+    },
     "TABS": {
       "SETTINGS": "Settings",
       "COLLABORATORS": "Collaborators",
@@ -692,7 +813,10 @@
       "ACCOUNT_HEALTH": "Account Health",
       "CSAT": "CSAT",
       "VOICE": "Voice",
-      "CALLS": "Calls"
+      "CALLS": "Calls",
+      "SOFTPHONE": "Softphone",
+      "ZALO_GROUPS": "Zalo groups",
+      "ZALO_CALLS": "Zalo calls"
     },
     "VOICE_CONFIGURATION": {
       "ENABLE_VOICE": {
@@ -933,7 +1057,7 @@
       "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_ADD_TITLE": "Add Business Management Token",
       "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_REPLACE_TITLE": "Replace Business Management Token",
       "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_CONFIGURED": "Business management token configured",
-      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_UPDATE_SUBHEADER": "Provide a token with access to this WhatsApp Business Account when Chatwoot cannot retrieve its message templates. Chatwoot uses this token only for template synchronization.",
+      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_UPDATE_SUBHEADER": "Provide a token with access to this WhatsApp Business Account when miConnect cannot retrieve its message templates. miConnect uses this token only for template synchronization.",
       "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_UPDATE_PLACEHOLDER": "Enter the business management token",
       "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_ADD_BUTTON": "Add",
       "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_REPLACE_BUTTON": "Replace",
@@ -1008,7 +1132,7 @@
           "INBOX": "Inbox",
           "PHONE_NUMBER": "Phone number",
           "NOT_ENTERED": "Not entered",
-          "VERIFY_NOTICE": "Chatwoot will verify these credentials with Meta before applying any changes. If verification fails, the current configuration is left untouched.",
+          "VERIFY_NOTICE": "miConnect will verify these credentials with Meta before applying any changes. If verification fails, the current configuration is left untouched.",
           "BACK": "Back",
           "CANCEL": "Cancel",
           "CONTINUE": "Continue",
@@ -1030,7 +1154,7 @@
           },
           "REVIEW_MIGRATION": {
             "TITLE": "Review migration",
-            "DESCRIPTION": "Confirm the connection details before reconnecting this inbox. Chatwoot will verify the token, WABA, and phone number with Meta before applying changes."
+            "DESCRIPTION": "Confirm the connection details before reconnecting this inbox. miConnect will verify the token, WABA, and phone number with Meta before applying changes."
           }
         }
       },
@@ -1403,7 +1527,33 @@
       "API": "API Channel",
       "INSTAGRAM": "Instagram",
       "TIKTOK": "TikTok",
-      "VOICE": "Voice"
+      "VOICE": "Voice",
+      "ZALO_OA": "Zalo OA",
+      "ZALO_PERSONAL": "Zalo Personal",
+      "PHONE": "Phone"
+    },
+    "ZALO_GROUPS": {
+      "DESCRIPTION": "Group chats (GMF) this OA manages. Members' messages arrive under Group chats in the inbox and agents reply in the group. Zalo offers groups only to verified OAs on the Advanced or Premium package, and each group uses one group package.",
+      "NEW": "New group",
+      "NAME": "Group name",
+      "GROUP_DESCRIPTION": "Description (optional)",
+      "PACKAGE_LABEL": "Group package",
+      "PACKAGE_PLACEHOLDER": "Select a package",
+      "PACKAGE": "{type} · valid through {date}",
+      "NO_PACKAGES": "The OA has no free group package. Buy or renew one in the OA manager.",
+      "MEMBERS": "Members",
+      "MEMBERS_HINT": "Pick 1–99 contacts who chat with this OA; at least one must be an admin of the OA.",
+      "SEARCH": "Search contacts",
+      "SELECTED": "{count} selected",
+      "CANCEL": "Cancel",
+      "CREATE": "Create group",
+      "CREATED": "Zalo group created",
+      "CREATE_ERROR": "Could not create the Zalo group",
+      "LOAD_ERROR": "Could not load the Zalo groups",
+      "EMPTY": "This OA manages no group chats yet.",
+      "MEMBER_COUNT": "{count} members",
+      "ENABLED": "Active",
+      "DISABLED": "Inactive"
     }
   }
 }

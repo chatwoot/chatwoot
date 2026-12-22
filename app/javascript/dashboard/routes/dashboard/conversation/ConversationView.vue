@@ -1,14 +1,22 @@
 <script>
+import { provide } from 'vue';
 import { mapGetters } from 'vuex';
 import { useUISettings } from 'dashboard/composables/useUISettings';
+import {
+  CONTACT_CONVERSATION_NAVIGATION,
+  useContactConversationNavigation,
+} from 'dashboard/composables/useContactConversationNavigation';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { useConversationFilterPanel } from 'dashboard/composables/useConversationFilterPanel';
 import ChatList from '../../../components/ChatList.vue';
 import ConversationBox from '../../../components/widgets/conversation/ConversationBox.vue';
 import wootConstants from 'dashboard/constants/globals';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import CmdBarConversationSnooze from 'dashboard/routes/dashboard/commands/CmdBarConversationSnooze.vue';
 import { emitter } from 'shared/helpers/mitt';
-import SidepanelSwitch from 'dashboard/components-next/Conversation/SidepanelSwitch.vue';
+import SidePanelTransition from 'dashboard/components-next/Conversation/SidePanelTransition.vue';
+import ConversationListToggle from 'dashboard/components-next/Conversation/ConversationListToggle.vue';
+import ConversationFilterPanel from 'dashboard/components-next/Conversation/ConversationFilterPanel.vue';
 import ConversationSidebar from 'dashboard/components/widgets/conversation/ConversationSidebar.vue';
 
 export default {
@@ -16,7 +24,9 @@ export default {
     ChatList,
     ConversationBox,
     CmdBarConversationSnooze,
-    SidepanelSwitch,
+    SidePanelTransition,
+    ConversationListToggle,
+    ConversationFilterPanel,
     ConversationSidebar,
   },
   beforeRouteLeave(to, from, next) {
@@ -48,19 +58,35 @@ export default {
       type: String,
       default: '',
     },
+    quickFilter: {
+      type: String,
+      default: '',
+    },
     foldersId: {
       type: [String, Number],
       default: 0,
     },
   },
   setup() {
-    const { uiSettings, updateUISettings } = useUISettings();
+    const { uiSettings, updateUISettings, isOnExpandedLayout } =
+      useUISettings();
     const { accountId } = useAccount();
+    const {
+      isDocked: isFilterPanelDocked,
+      isOverlayOpen: isFilterOverlayOpen,
+    } = useConversationFilterPanel();
+    provide(
+      CONTACT_CONVERSATION_NAVIGATION,
+      useContactConversationNavigation()
+    );
 
     return {
       uiSettings,
       updateUISettings,
+      isOnExpandedLayout,
       accountId,
+      isFilterPanelDocked,
+      isFilterOverlayOpen,
     };
   },
   data() {
@@ -73,21 +99,31 @@ export default {
       chatList: 'getAllConversations',
       currentChat: 'getSelectedChat',
     }),
+    isConversationListCollapsed() {
+      return Boolean(this.uiSettings.is_conversation_list_collapsed);
+    },
+    // The expanded layout only spans the full width while no conversation is
+    // open; opening one shrinks the list back to a column beside it.
+    isListExpanded() {
+      return this.isOnExpandedLayout && !this.conversationId;
+    },
     showConversationList() {
-      return this.isOnExpandedLayout ? !this.conversationId : true;
+      if (this.isListExpanded) return true;
+      return !this.isConversationListCollapsed;
+    },
+    showDockedFilterPanel() {
+      return this.showConversationList && this.isFilterPanelDocked;
+    },
+    showOverlayFilterPanel() {
+      return (
+        this.showConversationList &&
+        !this.isFilterPanelDocked &&
+        this.isFilterOverlayOpen
+      );
     },
     showMessageView() {
       return this.conversationId ? true : !this.isOnExpandedLayout;
     },
-    isOnExpandedLayout() {
-      const {
-        LAYOUT_TYPES: { CONDENSED },
-      } = wootConstants;
-      const { conversation_display_type: conversationDisplayType = CONDENSED } =
-        this.uiSettings;
-      return conversationDisplayType !== CONDENSED;
-    },
-
     shouldShowSidebar() {
       if (!this.currentChat.id) {
         return false;
@@ -100,6 +136,9 @@ export default {
   watch: {
     conversationId() {
       this.fetchConversationIfUnavailable();
+    },
+    '$route.fullPath'() {
+      this.isFilterOverlayOpen = false;
     },
   },
 
@@ -195,25 +234,53 @@ export default {
 </script>
 
 <template>
-  <section class="flex w-full h-full min-w-0">
+  <section class="flex relative w-full h-full min-w-0">
+    <ConversationListToggle
+      v-if="isConversationListCollapsed && !isListExpanded"
+      floating
+    />
+    <SidePanelTransition>
+      <div
+        v-if="showDockedFilterPanel"
+        class="flex-shrink-0 w-[252px] min-w-[252px] h-full overflow-hidden"
+      >
+        <ConversationFilterPanel :folders-id="foldersId" />
+      </div>
+    </SidePanelTransition>
+    <Transition
+      enter-active-class="transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none"
+      leave-active-class="transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none"
+      enter-from-class="opacity-0 ltr:-translate-x-full rtl:translate-x-full"
+      leave-to-class="opacity-0 ltr:-translate-x-full rtl:translate-x-full"
+    >
+      <ConversationFilterPanel
+        v-if="showOverlayFilterPanel"
+        :folders-id="foldersId"
+        overlay
+      />
+    </Transition>
     <ChatList
       :show-conversation-list="showConversationList"
       :conversation-inbox="inboxId"
       :label="label"
       :team-id="teamId"
       :conversation-type="conversationType"
+      :quick-filter="quickFilter"
       :folders-id="foldersId"
-      :is-on-expanded-layout="isOnExpandedLayout"
+      :is-on-expanded-layout="isListExpanded"
       @conversation-load="onConversationLoad"
     />
     <ConversationBox
       v-if="showMessageView"
       :inbox-id="inboxId"
-      :is-on-expanded-layout="isOnExpandedLayout"
-    >
-      <SidepanelSwitch v-if="currentChat.id" />
-    </ConversationBox>
-    <ConversationSidebar v-if="shouldShowSidebar" :current-chat="currentChat" />
+      :is-on-expanded-layout="isListExpanded"
+    />
+    <SidePanelTransition>
+      <ConversationSidebar
+        v-if="shouldShowSidebar"
+        :current-chat="currentChat"
+      />
+    </SidePanelTransition>
     <CmdBarConversationSnooze />
   </section>
 </template>

@@ -1,16 +1,25 @@
 import * as types from '../mutation-types';
 
+// open / in_progress / resolved are the conversation list tabs (STAGE_TYPE).
 const state = {
   currentPage: {
     me: 0,
+    vip: 0,
     unassigned: 0,
     all: 0,
+    open: 0,
+    in_progress: 0,
+    resolved: 0,
     appliedFilters: 0,
   },
   hasEndReached: {
     me: false,
+    vip: false,
     unassigned: false,
     all: false,
+    open: false,
+    in_progress: false,
+    resolved: false,
   },
 };
 
@@ -61,15 +70,23 @@ export const mutations = {
   [types.default.CLEAR_CONVERSATION_PAGE]: $state => {
     $state.currentPage = {
       me: 0,
+      vip: 0,
       unassigned: 0,
       all: 0,
+      open: 0,
+      in_progress: 0,
+      resolved: 0,
       appliedFilters: 0,
     };
 
     $state.hasEndReached = {
       me: false,
+      vip: false,
       unassigned: false,
       all: false,
+      open: false,
+      in_progress: false,
+      resolved: false,
       appliedFilters: false,
     };
   },

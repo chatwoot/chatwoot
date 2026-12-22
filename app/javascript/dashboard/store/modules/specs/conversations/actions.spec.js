@@ -171,9 +171,13 @@ describe('#actions', () => {
       actions.addConversation(
         {
           commit,
-          rootState: { route: { name: 'conversation_mentions' } },
+          rootState: { route: { name: 'home' } },
           dispatch,
-          state: { currentInbox: 1, appliedFilters: [{ id: 'random-filter' }] },
+          state: {
+            currentInbox: 1,
+            appliedFilters: [],
+            conversationFilters: { filter: 'mention' },
+          },
         },
         conversation
       );
@@ -588,7 +592,7 @@ describe('#deleteMessage', () => {
 describe('#addMentions', () => {
   it('does not send mutations if the view is not mentions', () => {
     actions.addMentions(
-      { commit, dispatch, rootState: { route: { name: 'home' } } },
+      { commit, dispatch, state: { conversationFilters: {} } },
       { id: 1 }
     );
     expect(commit.mock.calls).toEqual([]);
@@ -599,7 +603,7 @@ describe('#addMentions', () => {
     actions.addMentions(
       {
         dispatch,
-        rootState: { route: { name: 'conversation_mentions' } },
+        state: { conversationFilters: { filter: 'mention' } },
       },
       { id: 1, meta: { sender: { id: 1 } } }
     );
@@ -776,7 +780,6 @@ describe('#addMentions', () => {
 
       expect(localCommit.mock.calls).toEqual([
         [types.SET_CURRENT_CHAT_WINDOW, data],
-        [types.CLEAR_ALL_MESSAGES_LOADED, 42],
       ]);
       expect(localDispatch).not.toHaveBeenCalled();
     });
@@ -799,7 +802,7 @@ describe('#addMentions', () => {
     });
   });
 
-  describe('#getInboxCaptainAssistantById', () => {
+  describe('#getInboxTekomiAssistantById', () => {
     it('fetches inbox assistant by id', async () => {
       axios.get.mockResolvedValue({
         data: {
@@ -808,10 +811,10 @@ describe('#addMentions', () => {
           description: 'Assistant description',
         },
       });
-      await actions.getInboxCaptainAssistantById({ commit }, 1);
+      await actions.getInboxTekomiAssistantById({ commit }, 1);
       expect(commit.mock.calls).toEqual([
         [
-          types.SET_INBOX_CAPTAIN_ASSISTANT,
+          types.SET_INBOX_TEKOMI_ASSISTANT,
           { id: 1, name: 'Assistant', description: 'Assistant description' },
         ],
       ]);

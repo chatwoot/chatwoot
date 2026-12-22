@@ -1,16 +1,22 @@
 <script>
-import { ref, provide, useTemplateRef } from 'vue';
-import { useElementSize } from '@vueuse/core';
+import { ref, provide, inject, nextTick, useTemplateRef } from 'vue';
+import { useElementSize, useEventListener } from '@vueuse/core';
 // composable
 import { useLabelSuggestions } from 'dashboard/composables/useLabelSuggestions';
+import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
 import { useSnakeCase } from 'dashboard/composables/useTransformKeys';
+import { CONTACT_CONVERSATION_NAVIGATION } from 'dashboard/composables/useContactConversationNavigation';
 
 // components
 import ReplyBox from './ReplyBox.vue';
 import MessageList from 'next/message/MessageList.vue';
 import ConversationLabelSuggestion from './conversation/LabelSuggestion.vue';
+import ContactConversationLink from './ContactConversationLink.vue';
 import Banner from 'dashboard/components/ui/Banner.vue';
+import ZaloSessionBanner from './ZaloSessionBanner.vue';
+import ZaloOaWindowBanner from './ZaloOaWindowBanner.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
+import OlderConversationBar from './OlderConversationBar.vue';
 import ResizableEditorWrapper from './ResizableEditorWrapper.vue';
 import ReferralBubble from 'dashboard/components-next/Conversation/ReferralBubble.vue';
 
@@ -33,10 +39,9 @@ import {
 
 // constants
 import { BUS_EVENTS } from 'shared/constants/busEvents';
+import { CMD_AI_ASSIST } from 'dashboard/helper/commandbar/events';
 import { REPLY_POLICY } from 'shared/constants/links';
-import wootConstants, {
-  META_RESTRICTION_STATUS_URL,
-} from 'dashboard/constants/globals';
+import wootConstants from 'dashboard/constants/globals';
 import { LOCAL_STORAGE_KEYS } from 'dashboard/constants/localStorage';
 import { INBOX_TYPES } from 'dashboard/helper/inbox';
 
@@ -45,8 +50,12 @@ export default {
     MessageList,
     ReplyBox,
     Banner,
+    ZaloSessionBanner,
+    ZaloOaWindowBanner,
     ConversationLabelSuggestion,
+    ContactConversationLink,
     Spinner,
+    OlderConversationBar,
     ResizableEditorWrapper,
     ReferralBubble,
   },
@@ -54,25 +63,62 @@ export default {
   setup() {
     const conversationPanelRef = ref(null);
     const resizableEditorWrapperRef = ref(null);
+    const replyBoxRef = ref(null);
     const messagesViewRef = useTemplateRef('messagesViewRef');
     const topBannerRef = useTemplateRef('topBannerRef');
     const { height: containerHeight } = useElementSize(messagesViewRef);
     const { height: topBannerHeight } = useElementSize(topBannerRef);
 
     const {
-      captainTasksEnabled,
+      tekomiTasksEnabled,
       isLabelSuggestionFeatureEnabled,
       getLabelSuggestions,
     } = useLabelSuggestions();
 
+    const {
+      olderConversation,
+      newerConversation,
+      isReadingHistory,
+      isReplyRevealed,
+      latestConversation,
+      leaveReadingMode,
+      openConversation,
+      buildConversationPath,
+    } = inject(CONTACT_CONVERSATION_NAVIGATION);
+
     provide('contextMenuElementTarget', conversationPanelRef);
 
+    // The editor focuses itself on these shortcuts, but only once it is shown.
+    const revealReplyBox = () => {
+      if (!isReadingHistory.value) return;
+      leaveReadingMode();
+      nextTick(() => replyBoxRef.value?.messageEditor?.focusEditorInputField());
+    };
+    useKeyboardEvents({
+      'Alt+KeyP': { action: revealReplyBox, allowOnFocusedInput: false },
+      'Alt+KeyL': { action: revealReplyBox, allowOnFocusedInput: false },
+    });
+    // ReplyBox attaches pasted files from anywhere on the page, folded or not.
+    useEventListener(document, 'paste', e => {
+      if (e.clipboardData?.files.length) revealReplyBox();
+    });
+
     return {
-      captainTasksEnabled,
+      tekomiTasksEnabled,
       getLabelSuggestions,
       isLabelSuggestionFeatureEnabled,
+      olderConversation,
+      newerConversation,
+      openConversation,
+      buildConversationPath,
+      isReadingHistory,
+      isReplyRevealed,
+      latestConversation,
+      leaveReadingMode,
+      revealReplyBox,
       conversationPanelRef,
       resizableEditorWrapperRef,
+      replyBoxRef,
       messagesViewRef,
       topBannerRef,
       containerHeight,
@@ -105,7 +151,7 @@ export default {
     shouldShowLabelSuggestions() {
       return (
         this.isOpen &&
-        this.captainTasksEnabled &&
+        this.tekomiTasksEnabled &&
         this.isLabelSuggestionFeatureEnabled &&
         !this.messageSentSinceOpened
       );
@@ -180,9 +226,6 @@ export default {
     },
     isInstagramRestrictionBannerVisible() {
       return this.isMetaMessageSendingDisabled && this.isAnInstagramChannel;
-    },
-    instagramRestrictionStatusUrl() {
-      return META_RESTRICTION_STATUS_URL;
     },
     replyWindowBannerMessage() {
       if (this.isAWhatsAppChannel) {
@@ -269,15 +312,26 @@ export default {
       this.messageSentSinceOpened = false;
       this.resetReplyEditorHeight();
     },
+    // The link is appended once the neighbours arrive, below an already scrolled list.
+    newerConversation(conversation) {
+      if (!conversation) return;
+      this.$nextTick(() => {
+        if (!this.$route.query.messageId && !this.hasUserScrolled) {
+          this.scrollToBottom();
+        }
+      });
+    },
   },
 
   created() {
     emitter.on(BUS_EVENTS.SCROLL_TO_MESSAGE, this.onScrollToMessage);
-    // when a message is sent we set the flag to true this hides the label suggestions,
-    // until the chat is changed and the flag is reset in the watch for currentChat
     emitter.on(BUS_EVENTS.MESSAGE_SENT, () => {
       this.messageSentSinceOpened = true;
     });
+    // Anything that wants to write must bring the folded editor back first.
+    emitter.on(BUS_EVENTS.TOGGLE_REPLY_TO_MESSAGE, this.leaveReadingMode);
+    emitter.on(BUS_EVENTS.INSERT_INTO_RICH_EDITOR, this.leaveReadingMode);
+    emitter.on(CMD_AI_ASSIST, this.leaveReadingMode);
   },
 
   mounted() {
@@ -304,23 +358,15 @@ export default {
       const existingLabels = this.currentChat?.labels || [];
       if (existingLabels.length > 0) return;
 
-      if (!this.captainTasksEnabled || !this.isLabelSuggestionFeatureEnabled) {
+      if (!this.tekomiTasksEnabled || !this.isLabelSuggestionFeatureEnabled) {
         return;
       }
 
       this.labelSuggestions = await this.getLabelSuggestions();
 
-      // once the labels are fetched, we need to scroll to bottom
-      // but we need to wait for the DOM to be updated
-      // so we use the nextTick method
       this.$nextTick(() => {
-        // this param is added to route, telling the UI to navigate to the message
-        // it is triggered by the SCROLL_TO_MESSAGE method
-        // see setActiveChat on ConversationView.vue for more info
         const { messageId } = this.$route.query;
 
-        // only trigger the scroll to bottom if the user has not scrolled
-        // and there's no active messageId that is selected in view
         if (!messageId && !this.hasUserScrolled) {
           this.scrollToBottom();
         }
@@ -338,6 +384,9 @@ export default {
     },
     removeBusListeners() {
       emitter.off(BUS_EVENTS.SCROLL_TO_MESSAGE, this.onScrollToMessage);
+      emitter.off(BUS_EVENTS.TOGGLE_REPLY_TO_MESSAGE, this.leaveReadingMode);
+      emitter.off(BUS_EVENTS.INSERT_INTO_RICH_EDITOR, this.leaveReadingMode);
+      emitter.off(CMD_AI_ASSIST, this.leaveReadingMode);
     },
     onScrollToMessage({ messageId = '' } = {}) {
       this.$nextTick(() => {
@@ -366,24 +415,15 @@ export default {
       this.isProgrammaticScroll = true;
       let relevantMessages = [];
 
-      // label suggestions are not part of the messages list
-      // so we need to handle them separately
       let labelSuggestions =
         this.conversationPanel.querySelector('.label-suggestion');
 
-      // if there are unread messages, scroll to the first unread message
       if (this.unreadMessageCount > 0) {
-        // capturing only the unread messages
         relevantMessages =
           this.conversationPanel.querySelectorAll('.message--unread');
       } else if (labelSuggestions) {
-        // when scrolling to the bottom, the label suggestions is below the last message
-        // so we scroll there if there are no unread messages
-        // Unread messages always take the highest priority
         relevantMessages = [labelSuggestions];
       } else {
-        // if there are no unread messages or label suggestion, scroll to the last message
-        // capturing last message from the messages list
         relevantMessages = Array.from(
           this.conversationPanel.querySelectorAll('.message--read')
         ).slice(-1);
@@ -467,13 +507,15 @@ export default {
     class="flex flex-col justify-between flex-grow h-full min-w-0 m-0"
   >
     <div ref="topBannerRef">
+      <!-- First in the stack: a dead Zalo session blocks both directions, so it outranks the
+           advisory banners below it. -->
+      <ZaloSessionBanner />
+      <ZaloOaWindowBanner />
       <Banner
         v-if="isInstagramRestrictionBannerVisible"
         color-scheme="warning"
         class="mx-2 mt-2 min-h-12 !h-auto rounded-lg"
         :banner-message="$t('CONVERSATION.INSTAGRAM_RESTRICTION_BANNER')"
-        :href-link="instagramRestrictionStatusUrl"
-        :href-link-text="$t('CONVERSATION.INSTAGRAM_RESTRICTION_STATUS_LINK')"
       />
       <Banner
         v-if="!currentChat.can_reply"
@@ -492,7 +534,8 @@ export default {
     </div>
     <MessageList
       ref="conversationPanelRef"
-      class="conversation-panel flex-shrink flex-grow basis-px flex flex-col overflow-y-auto relative h-full m-0 pb-4"
+      class="conversation-panel flex-shrink flex-grow basis-px flex flex-col overflow-y-auto relative h-full m-0"
+      :class="isReadingHistory ? 'pb-16' : 'pb-4'"
       :current-user-id="currentUserId"
       :first-unread-id="unReadMessages[0]?.id"
       :is-an-email-channel="isAnEmailChannel"
@@ -509,6 +552,17 @@ export default {
             <Spinner v-if="shouldShowSpinner" class="text-n-brand" />
           </li>
         </transition>
+        <ContactConversationLink
+          v-if="olderConversation && listLoadingStatus"
+          direction="older"
+          :conversation="olderConversation"
+          :to="
+            buildConversationPath(olderConversation.id, {
+              keepFolderScope: false,
+            })
+          "
+          @navigate="openConversation(olderConversation)"
+        />
         <ReferralBubble v-if="referralData" :referral="referralData" />
       </template>
       <template #unreadBadge>
@@ -530,12 +584,24 @@ export default {
           :chat-labels="currentChat.labels"
           :conversation-id="currentChat.id"
         />
+        <ContactConversationLink
+          v-if="newerConversation"
+          direction="newer"
+          :conversation="newerConversation"
+          :to="
+            buildConversationPath(newerConversation.id, {
+              keepFolderScope: false,
+            })
+          "
+          @navigate="openConversation(newerConversation)"
+        />
       </template>
     </MessageList>
     <div class="flex relative flex-col bg-n-surface-1">
       <div
         v-if="isAnyoneTyping"
-        class="absolute flex items-center w-full h-0 -top-7"
+        class="absolute flex items-center w-full h-0"
+        :class="isReadingHistory ? '-top-[5.5rem]' : '-top-7'"
       >
         <div
           class="flex py-2 pr-4 pl-5 shadow-md rounded-full bg-white dark:bg-n-solid-3 text-n-slate-11 text-xs font-semibold my-2.5 mx-auto"
@@ -548,11 +614,23 @@ export default {
           />
         </div>
       </div>
+      <OlderConversationBar
+        v-if="isReadingHistory"
+        class="absolute inset-x-2 bottom-2 z-10"
+        :has-latest="Boolean(latestConversation)"
+        @reply="revealReplyBox"
+        @go-to-latest="openConversation(latestConversation)"
+      />
       <ResizableEditorWrapper
+        v-show="!isReadingHistory"
         ref="resizableEditorWrapperRef"
+        :class="{ 'animate-fade-in-up': isReplyRevealed }"
         :container-height="Math.max(0, containerHeight - topBannerHeight)"
       >
-        <ReplyBox @toggle-editor-size="toggleReplyEditorSize" />
+        <ReplyBox
+          ref="replyBoxRef"
+          @toggle-editor-size="toggleReplyEditorSize"
+        />
       </ResizableEditorWrapper>
     </div>
   </div>

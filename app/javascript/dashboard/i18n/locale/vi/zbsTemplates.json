@@ -1,0 +1,154 @@
+{
+  "ZBS_TEMPLATES": {
+    "BUTTON": "Gửi mẫu ZBS",
+    "TITLE": "Gửi mẫu Zalo ZBS",
+    "INBOX_LABEL": "Hộp thư Zalo OA",
+    "TEMPLATE_LABEL": "Mẫu tin",
+    "TEMPLATE_PLACEHOLDER": "Chọn mẫu tin",
+    "RECIPIENT": "Gửi tới: {phone}",
+    "NO_PHONE": "Liên hệ này chưa có số điện thoại. Hãy thêm số điện thoại trước khi gửi mẫu ZBS.",
+    "NO_TEMPLATES": "Chưa có mẫu nào được duyệt. Hãy đồng bộ mẫu sau khi mẫu được duyệt trong tài khoản ZBS.",
+    "SYNC": "Đồng bộ mẫu",
+    "SYNCED_AT": "Đồng bộ lần cuối {time}",
+    "NEVER_SYNCED": "Chưa đồng bộ mẫu lần nào",
+    "SYNC_SUCCESS": "Đã đồng bộ mẫu ZBS",
+    "TAG": "Loại: {tag}",
+    "PRICE": "Giá: {price} VNĐ mỗi tin",
+    "PREVIEW": "Xem trước",
+    "PARAMS": "Tham số",
+    "PARAM_REQUIRED": "Tham số này là bắt buộc",
+    "PARAM_TOO_LONG": "Tối đa {max} ký tự",
+    "SEND": "Gửi",
+    "SENT": "Đã đưa mẫu ZBS vào hàng chờ gửi. Trạng thái gửi hiện trong hội thoại.",
+    "SEND_ERROR": "Không gửi được mẫu ZBS",
+    "LOAD_ERROR": "Không tải được danh sách mẫu ZBS"
+  },
+  "ZBS_DESIGNER": {
+    "STATUS": {
+      "DRAFT": "Bản nháp",
+      "PENDING_REVIEW": "Chờ Zalo duyệt",
+      "ENABLED": "Đã duyệt",
+      "REJECTED": "Bị từ chối",
+      "DISABLED": "Đã tắt"
+    },
+    "LIST": {
+      "HEADER_TITLE": "Mẫu Zalo ZBS",
+      "DESCRIPTION": "Chọn một mẫu có sẵn, thêm logo và nơi các nút dẫn tới, rồi gửi Zalo duyệt dưới OA này. Sau khi được duyệt, mẫu xuất hiện ở mọi nơi chọn mẫu ZBS.",
+      "EMPTY": "Hộp thư này chưa có mẫu nào được thiết kế.",
+      "EDIT": "Sửa",
+      "VIEW": "Xem",
+      "DELETED": "Đã xoá mẫu",
+      "REJECTED_REASON": "Zalo từ chối: {reason}",
+      "ZALO_ID": "ID mẫu trên Zalo: {id}",
+      "PRESETS_TITLE": "Mẫu có sẵn",
+      "USE": "Dùng mẫu này",
+      "YOUR_TEMPLATES": "Mẫu của hộp thư này",
+      "ALL": "Tất cả"
+    },
+    "EDITOR": {
+      "HINT": "Nội dung đã được soạn sẵn theo đúng quy định của Zalo. Anh/chị chỉ cần thêm logo hoặc ảnh và nơi mỗi nút dẫn tới; các giá trị trong <ngoặc nhọn> được điền theo từng khách khi gửi.",
+      "BUTTONS": "Nút bấm",
+      "PARAMS": "Tham số",
+      "PREVIEW": "Xem trước trên Zalo",
+      "SAVE_DRAFT": "Lưu nháp",
+      "SUBMIT": "Gửi Zalo duyệt",
+      "SAVED": "Đã lưu nháp",
+      "SUBMITTED": "Đã gửi mẫu cho Zalo duyệt",
+      "SAVE_ERROR": "Không lưu được mẫu",
+      "HEADER": "Phần đầu",
+      "HEADER_LOGO": "Logo",
+      "HEADER_IMAGE": "Hình ảnh",
+      "LOGO_LIGHT": "Logo cho giao diện sáng (PNG 400×96)",
+      "LOGO_DARK": "Logo cho giao diện tối (PNG 400×96)",
+      "IMAGE_SLOT": "Hình ảnh (16:9, JPG hoặc PNG)",
+      "UPLOADING": "Đang tải lên…",
+      "UPLOAD_ERROR": "Không tải được hình ảnh lên Zalo",
+      "BUTTON_PHONE": "Số điện thoại, ví dụ 0901234567",
+      "BUTTON_URL": "Đường dẫn, ví dụ https://example.com/dat-lich",
+      "PARAMS_HINT": "Được điền theo từng khách khi gửi mẫu."
+    },
+    "BUTTON_TYPES": {
+      "WEBSITE": "Mở website",
+      "PHONE": "Gọi điện"
+    },
+    "TAGS": {
+      "TRANSACTION": "Giao dịch",
+      "CUSTOMER_CARE": "Chăm sóc khách hàng",
+      "PROMOTION": "Khuyến mãi"
+    },
+    "RULES": {
+      "HEADER": "Tải lên đủ cả hai logo (sáng và tối), hoặc một hình ảnh.",
+      "BUTTON": "Mỗi nút cần một đường dẫn hoặc số điện thoại.",
+      "IMAGE_SIZE": "Hình ảnh tối đa 500 KB.",
+      "LOGO_SHAPE": "Logo phải là ảnh PNG đúng kích thước 400×96 pixel.",
+      "IMAGE_SHAPE": "Hình ảnh phải có tỉ lệ 16:9.",
+      "PAYMENT": "Chọn ngân hàng và nhập tên, số tài khoản (1–100 ký tự).",
+      "VOUCHER": "Voucher cần tên (1–30 ký tự) và điều kiện (1–40 ký tự)."
+    },
+    "PAYMENT": {
+      "TITLE": "Thông tin thanh toán",
+      "HINT": "Tài khoản khách chuyển tiền vào. Zalo hiển thị kèm nút cố định \"Thanh toán ngay\"; số tiền và nội dung chuyển khoản được điền theo từng khách.",
+      "BANK": "Ngân hàng",
+      "BANK_PLACEHOLDER": "Chọn ngân hàng",
+      "ACCOUNT_NAME": "Tên tài khoản",
+      "ACCOUNT_NUMBER": "Số tài khoản",
+      "FIXED_BUTTON": "Thanh toán ngay"
+    },
+    "VOUCHER": {
+      "TITLE": "Thông tin voucher",
+      "HINT": "Zalo thêm nút cố định \"Xem chi tiết\". Mã voucher và ngày hết hạn được điền theo từng khách.",
+      "NAME": "Tên voucher",
+      "CONDITION": "Điều kiện",
+      "FIXED_BUTTON": "Xem chi tiết"
+    },
+    "PRESETS": {
+      "APPOINTMENT_CONFIRMATION": {
+        "NAME": "Xác nhận lịch hẹn",
+        "DESCRIPTION": "Spa, phòng khám, khảo sát kỹ thuật, tư vấn, lái thử xe"
+      },
+      "ORDER_CONFIRMATION": {
+        "NAME": "Xác nhận đơn hàng",
+        "DESCRIPTION": "Bán lẻ, đặt cọc, báo giá đã chốt, đăng ký khoá học"
+      },
+      "PROGRESS_UPDATE": {
+        "NAME": "Cập nhật tiến độ",
+        "DESCRIPTION": "Giao hàng, sửa chữa, thi công, hồ sơ, xử lý khiếu nại"
+      },
+      "PAYMENT_REQUEST": {
+        "NAME": "Yêu cầu thanh toán",
+        "DESCRIPTION": "Thanh toán đợt, học phí, phí dịch vụ tháng, công nợ"
+      },
+      "SERVICE_COMPLETED": {
+        "NAME": "Hoàn tất và bảo hành",
+        "DESCRIPTION": "Bàn giao, lắp đặt, sửa chữa xong, kích hoạt bảo hành"
+      },
+      "PERIODIC_REMINDER": {
+        "NAME": "Nhắc lịch định kỳ",
+        "DESCRIPTION": "Bảo dưỡng, tái khám, gia hạn hợp đồng, thay lõi lọc"
+      },
+      "SERVICE_RATING": {
+        "NAME": "Đánh giá dịch vụ",
+        "DESCRIPTION": "Sau mỗi lần phục vụ, bàn giao hoặc xử lý khiếu nại"
+      },
+      "LOYALTY_VOUCHER": {
+        "NAME": "Ưu đãi tri ân",
+        "DESCRIPTION": "Khách quen, sinh nhật, kéo khách quay lại"
+      },
+      "QUOTE": {
+        "NAME": "Báo giá",
+        "DESCRIPTION": "Thi công, thiết bị, gói dịch vụ, in ấn, vận chuyển"
+      }
+    },
+    "PREVIEW": {
+      "LOGO": "Logo của bạn",
+      "IMAGE": "Ảnh 16:9 của bạn",
+      "BANK": "Ngân hàng của bạn",
+      "ACCOUNT_NAME": "Tên tài khoản",
+      "ACCOUNT_NUMBER": "Số tài khoản",
+      "VOUCHER_NAME": "Tên voucher",
+      "VOUCHER_CONDITION": "Điều kiện voucher",
+      "OA_NAME": "Tên OA của bạn",
+      "CURRENCY": "đ"
+    }
+  }
+}

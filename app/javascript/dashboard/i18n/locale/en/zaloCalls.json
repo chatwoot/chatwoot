@@ -1,0 +1,65 @@
+{
+  "ZALO_CALLS": {
+    "CONSENT": {
+      "BUTTON": "Ask permission to call via Zalo",
+      "TITLE": "Zalo call permission",
+      "RECIPIENT": "Customer phone: {phone}",
+      "NO_PHONE": "This contact has no phone number. Add one to ask permission to call via Zalo.",
+      "INBOX_LABEL": "Zalo OA inbox",
+      "STATUS_LABEL": "Current permission",
+      "LOADING": "Checking with Zalo…",
+      "STATUS": {
+        "ALLOWED": "The customer allowed calls",
+        "ALLOWED_UNTIL": "The customer allowed calls until {time}",
+        "PENDING": "Waiting for the customer to answer (up to 24 hours)",
+        "REJECTED": "The customer declined",
+        "BLOCKED": "The customer blocked calls from this OA",
+        "NOT_INTERACTED": "The customer has not interacted with this OA yet",
+        "EXPIRED": "The permission has expired",
+        "NONE": "Not requested yet",
+        "CALLS_OFF": "The OA has turned off calls"
+      },
+      "REASON_LABEL": "Reason for the call",
+      "REASONS": {
+        "101": "Product or service consultation",
+        "103": "Order or appointment confirmation",
+        "105": "Delivery notification",
+        "106": "Flight notification",
+        "107": "Order update"
+      },
+      "CALL_TYPE_LABEL": "Call type",
+      "CALL_TYPES": {
+        "AUDIO": "Audio",
+        "VIDEO": "Video",
+        "AUDIO_AND_VIDEO": "Audio and video"
+      },
+      "COST_NOTE": "Zalo charges the OA 440đ (VAT included) for each request. The customer has 24 hours to answer; once they allow it, the OA can call them for free for 30 days.",
+      "SEND": "Send request (440đ)",
+      "REQUESTED": "Call permission request sent to the customer",
+      "LOAD_ERROR": "Could not check the call permission with Zalo.",
+      "REQUEST_ERROR": "Could not send the call permission request."
+    },
+    "LINKS": {
+      "DESCRIPTION": "Create a link and QR code customers open to call this OA through Zalo. Put it on your website, in messages or on printed material. Calls ring on the OA's call center (Zalo Cloud Connect or Mini Call Center).",
+      "NO_BRANCHES": "This OA has no call branch yet. Set up Zalo Cloud Connect or Mini Call Center for the OA before sharing a call link.",
+      "BRANCH_LABEL": "Branch that answers",
+      "ANY_BRANCH": "Default branch",
+      "BRANCH_OFF": "{name} (off)",
+      "CREATE": "Create call link",
+      "EXPIRES_AT": "The link and QR code work until {time}.",
+      "COPY": "Copy link",
+      "COPIED": "Call link copied",
+      "OPEN_QR": "Open the QR code image",
+      "QR_ALT": "QR code to call the OA through Zalo",
+      "LOAD_ERROR": "Could not load the OA call branches from Zalo.",
+      "CREATE_ERROR": "Could not create the call link."
+    },
+    "DIAL": {
+      "BUTTON": "Call via Zalo",
+      "SOFTPHONE_NOT_READY": "Your softphone is not connected. Open the phone panel and make sure you have an extension in the Phone inbox.",
+      "NO_PHONE": "This customer has not interacted with the OA in the last 30 days and has no phone number, so Zalo does not allow calling them.",
+      "CONSENT_REQUIRED": "This customer has not interacted with the OA in the last 30 days. To call their phone number, ask permission to call via Zalo from the contact panel first.",
+      "FAILED": "Could not start the Zalo call."
+    }
+  }
+}

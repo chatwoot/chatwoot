@@ -20,9 +20,9 @@ const routeKey = computed(() =>
 
 <template>
   <div
-    class="flex flex-col w-full h-full m-0 pb-8 pt-4 px-6 overflow-auto bg-n-surface-1"
+    class="flex flex-col w-full h-full p-6 m-0 overflow-auto no-scrollbar bg-n-background"
   >
-    <div class="flex items-start w-full max-w-5xl mx-auto">
+    <div class="flex items-start w-full">
       <router-view v-slot="{ Component }">
         <keep-alive v-if="keepAlive">
           <component :is="Component" :key="routeKey" />

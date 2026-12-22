@@ -5,10 +5,10 @@
     "PHONE_NUMBER": "Số điện thoại",
     "IDENTIFIER": "Định danh",
     "COPY_SUCCESSFUL": "Đã sao chép mã thành công",
-    "COMPANY": "Công ty",
+    "COMPANY": "Doanh nghiệp",
     "LOCATION": "Vị trí",
     "BROWSER_LANGUAGE": "Ngôn ngữ của Trình duyệt",
-    "CONVERSATION_TITLE": "Chi tiết của cuộc trò chuyện",
+    "CONVERSATION_TITLE": "Chi tiết của hội thoại",
     "VIEW_PROFILE": "Xem hồ sơ cá nhân",
     "BROWSER": "Trình duyệt",
     "OS": "Hệ điều hành",
@@ -17,18 +17,27 @@
     "IP_ADDRESS": "Địa chỉ IP",
     "CREATED_AT_LABEL": "Đã tạo",
     "NEW_MESSAGE": "Tin nhắn mới",
-    "CALL": "Call",
-    "CALL_INITIATED": "Calling the contact…",
-    "CALL_FAILED": "Unable to start the call. Please try again.",
-    "WHATSAPP_CALL_PERMISSION_REQUESTED": "Sent a call permission request to the contact. Try again once they accept.",
-    "WHATSAPP_CALL_PERMISSION_PENDING": "Call permission request already sent recently. Try again once the contact accepts.",
-    "CLICK_TO_EDIT": "Click to edit",
+    "CALL": "Gọi",
+    "CALL_INITIATED": "Đang gọi cho liên hệ…",
+    "CALL_FAILED": "Không bắt đầu được cuộc gọi. Vui lòng thử lại.",
+    "WHATSAPP_CALL_PERMISSION_REQUESTED": "Đã gửi yêu cầu xin phép gọi tới liên hệ. Hãy thử lại sau khi họ đồng ý.",
+    "WHATSAPP_CALL_PERMISSION_PENDING": "Yêu cầu xin phép gọi vừa được gửi. Hãy thử lại sau khi liên hệ đồng ý.",
+    "CLICK_TO_EDIT": "Bấm để sửa",
+    "VIP": {
+      "BADGE": "Khách gắn sao",
+      "MARK": "Gắn sao khách hàng",
+      "UNMARK": "Bỏ gắn sao khách hàng",
+      "MARKED": "Đã gắn sao khách hàng",
+      "UNMARKED": "Đã bỏ gắn sao khách hàng",
+      "ERROR": "Không cập nhật được gắn sao. Vui lòng thử lại."
+    },
     "VOICE_INBOX_PICKER": {
-      "TITLE": "Choose a voice inbox"
+      "TITLE": "Chọn hộp thư thoại"
     },
     "CONVERSATIONS": {
-      "NO_RECORDS_FOUND": "Không có cuộc trò chuyện trước đó được liên kết với liên hệ này.",
-      "TITLE": "Cuộc trò chuyện trước đó"
+      "NO_RECORDS_FOUND": "Không có hội thoại trước đó được liên kết với liên hệ này.",
+      "TITLE": "Hội thoại trước đó",
+      "VIEW_ALL": "Xem tất cả hội thoại"
     },
     "LABELS": {
       "CONTACT": {
@@ -48,17 +57,24 @@
     },
     "MERGE_CONTACT": "Hợp nhất liên hệ",
     "CONTACT_ACTIONS": "Hành động với liên hệ",
-    "MUTE_CONTACT": "Block Contact",
-    "UNMUTE_CONTACT": "Unblock Contact",
-    "MUTED_SUCCESS": "This contact is blocked successfully. You will not be notified of any future conversations.",
-    "UNMUTED_SUCCESS": "This contact is unblocked successfully.",
+    "MUTE_CONTACT": "Chặn liên hệ",
+    "UNMUTE_CONTACT": "Bỏ chặn liên hệ",
+    "MUTED_SUCCESS": "Đã chặn liên hệ này thành công. Bạn sẽ không nhận được thông báo về các hội thoại sau này.",
+    "UNMUTED_SUCCESS": "Đã bỏ chặn liên hệ này thành công.",
     "SEND_TRANSCRIPT": "Gửi bản ghi",
     "EDIT_LABEL": "Chỉnh sửa",
     "SIDEBAR_SECTIONS": {
       "CUSTOM_ATTRIBUTES": "Thuộc tính tùy chỉnh",
       "CONTACT_LABELS": "Nhãn danh bạ",
-      "PREVIOUS_CONVERSATIONS": "Cuộc trò chuyện trước đó",
+      "PREVIOUS_CONVERSATIONS": "Hội thoại trước đó",
       "NO_RECORDS_FOUND": "Không có thuộc tính nào được tìm thấy"
+    },
+    "ZALO_OA_FOLLOW": {
+      "TITLE": "Người quan tâm Zalo OA",
+      "FOLLOWING": "Đang quan tâm OA này",
+      "FOLLOWING_SINCE": "Quan tâm OA này từ {date}",
+      "NOT_FOLLOWING": "Chưa quan tâm OA này",
+      "UNFOLLOWED_AT": "Đã bỏ quan tâm OA này ngày {date}"
     }
   },
   "EDIT_CONTACT": {
@@ -105,9 +121,9 @@
       "PHONE_NUMBER": {
         "PLACEHOLDER": "Nhập số điện thoại của liên hệ",
         "LABEL": "Số điện thoại",
-        "HELP": "Phone number should be of E.164 format eg: +1415555555 [+][country code][area code][local phone number]. You can select the dial code from the dropdown.",
+        "HELP": "Số điện thoại phải theo định dạng E.164, ví dụ: +84912345678 [+][mã quốc gia][mã vùng][số điện thoại]. Bạn có thể chọn mã vùng từ danh sách thả xuống.",
         "ERROR": "Số điện thoại nên rỗng hoặc thuộc định dạng E.164",
-        "DIAL_CODE_ERROR": "Please select a dial code from the list",
+        "DIAL_CODE_ERROR": "Vui lòng chọn mã vùng từ danh sách",
         "DUPLICATE": "Số điện thoại này đang được dùng cho một liên hệ khác."
       },
       "LOCATION": {
@@ -115,18 +131,18 @@
         "LABEL": "Địa điểm"
       },
       "COMPANY_NAME": {
-        "PLACEHOLDER": "Nhập tên công ty",
-        "LABEL": "Tên công ty"
+        "PLACEHOLDER": "Nhập tên doanh nghiệp",
+        "LABEL": "Tên doanh nghiệp"
       },
       "COUNTRY": {
         "PLACEHOLDER": "Nhập tên thành phố",
         "LABEL": "Tên nước",
         "SELECT_PLACEHOLDER": "Chọn",
         "REMOVE": "Xoá",
-        "SELECT_COUNTRY": "Select Country"
+        "SELECT_COUNTRY": "Chọn quốc gia"
       },
       "CITY": {
-        "PLACEHOLDER": "Enter the city name",
+        "PLACEHOLDER": "Nhập tên thành phố",
         "LABEL": "Thành phố"
       },
       "SOCIAL_PROFILES": {
@@ -159,16 +175,16 @@
   },
   "NEW_CONVERSATION": {
     "BUTTON_LABEL": "Bắt đầu cuộc hội thoại",
-    "TITLE": "Tạo mới cuộc trò chuyện",
+    "TITLE": "Tạo mới hội thoại",
     "DESC": "Bắt đầu một cuộc hội thoại mới bằng cách thêm tin nhắn.",
-    "NO_INBOX": "Không tìm thấy kênh để bắt đầu cuộc trò chuyện với liên hệ này.",
+    "NO_INBOX": "Không tìm thấy kênh để bắt đầu hội thoại với liên hệ này.",
     "FORM": {
       "TO": {
         "LABEL": "Đến"
       },
       "INBOX": {
-        "LABEL": "Via Inbox",
-        "PLACEHOLDER": "Choose source inbox",
+        "LABEL": "Qua hộp thư",
+        "PLACEHOLDER": "Chọn hộp thư nguồn",
         "ERROR": "Chọn kênh"
       },
       "SUBJECT": {
@@ -202,8 +218,8 @@
   "CUSTOM_ATTRIBUTES": {
     "BUTTON": "Thêm thuộc tính tùy chỉnh",
     "COPY_SUCCESSFUL": "Đã sao chép mã thành công",
-    "SHOW_MORE": "Show all attributes",
-    "SHOW_LESS": "Show less attributes",
+    "SHOW_MORE": "Xem tất cả thuộc tính",
+    "SHOW_LESS": "Thu gọn thuộc tính",
     "ACTIONS": {
       "COPY": "Sao chép thuộc tính",
       "DELETE": "Xoá thuộc tính",
@@ -254,7 +270,7 @@
     "VALIDATIONS": {
       "REQUIRED": "Giá trị hợp lệ bắt buộc có",
       "INVALID_URL": "URL không hợp lệ",
-      "INVALID_INPUT": "Invalid Input"
+      "INVALID_INPUT": "Giá trị không hợp lệ"
     }
   },
   "MERGE_CONTACTS": {
@@ -275,7 +291,7 @@
       "ATTRIBUTE_WARNING": "\bChi tiết liên hệ của <strong>{primaryContactName}</strong> \bsẽ được sao chép đến <strong>{parentContactName}</strong>."
     },
     "SEARCH": {
-      "ERROR_MESSAGE": "Something went wrong. Please try again later."
+      "ERROR_MESSAGE": "Đã có lỗi xảy ra. Vui lòng thử lại sau."
     },
     "FORM": {
       "SUBMIT": " Hợp nhất các liên hệ",
@@ -294,46 +310,46 @@
     "HEADER": {
       "TITLE": "Liên hệ",
       "SEARCH_TITLE": "Tìm kiếm liên hệ",
-      "ACTIVE_TITLE": "Active contacts",
+      "ACTIVE_TITLE": "Liên hệ đang hoạt động",
       "SEARCH_PLACEHOLDER": "Tìm kiếm...",
       "MESSAGE_BUTTON": "Tin nhắn",
       "SEND_MESSAGE": "Gửi tin nhắn",
-      "BLOCK_CONTACT": "Block contact",
-      "UNBLOCK_CONTACT": "Unblock contact",
+      "BLOCK_CONTACT": "Chặn liên hệ",
+      "UNBLOCK_CONTACT": "Bỏ chặn liên hệ",
       "BREADCRUMB": {
         "CONTACTS": "Liên hệ"
       },
       "ACTIONS": {
         "CONTACT_CREATION": {
-          "ADD_CONTACT": "Add contact",
-          "EXPORT_CONTACT": "Export contacts",
-          "IMPORT_CONTACT": "Import contacts",
-          "SAVE_CONTACT": "Save contact",
+          "ADD_CONTACT": "Thêm liên hệ",
+          "EXPORT_CONTACT": "Xuất danh bạ",
+          "IMPORT_CONTACT": "Nhập danh bạ",
+          "SAVE_CONTACT": "Lưu liên hệ",
           "EMAIL_ADDRESS_DUPLICATE": "Địa chỉ email này đang được sử dụng cho một liên hệ khác.",
           "PHONE_NUMBER_DUPLICATE": "Số điện thoại này đang được dùng cho một liên hệ khác.",
           "SUCCESS_MESSAGE": "Liên hệ được lưu thành công",
-          "ERROR_MESSAGE": "Unable to save contact. Please try again later."
+          "ERROR_MESSAGE": "Không lưu được liên hệ. Vui lòng thử lại sau."
         },
-        "BLOCK_SUCCESS_MESSAGE": "This contact is blocked successfully",
-        "BLOCK_ERROR_MESSAGE": "Unable to block contact. Please try again later.",
-        "UNBLOCK_SUCCESS_MESSAGE": "This contact is unblocked successfully",
-        "UNBLOCK_ERROR_MESSAGE": "Unable to unblock contact. Please try again later.",
+        "BLOCK_SUCCESS_MESSAGE": "Đã chặn liên hệ này thành công",
+        "BLOCK_ERROR_MESSAGE": "Không chặn được liên hệ. Vui lòng thử lại sau.",
+        "UNBLOCK_SUCCESS_MESSAGE": "Đã bỏ chặn liên hệ này thành công",
+        "UNBLOCK_ERROR_MESSAGE": "Không bỏ chặn được liên hệ. Vui lòng thử lại sau.",
         "IMPORT_CONTACT": {
-          "TITLE": "Import contacts",
+          "TITLE": "Nhập danh bạ",
           "DESCRIPTION": "Nhập liên hệ bằng một file CSV.",
           "DOWNLOAD_LABEL": "Tải xuống tệp CSV mẫu.",
           "LABEL": "Tệp CSV:",
-          "CHOOSE_FILE": "Choose file",
+          "CHOOSE_FILE": "Chọn tệp",
           "CHANGE": "Đổi",
           "CANCEL": "Huỷ",
           "IMPORT": "Nhập",
-          "SUCCESS_MESSAGE": "You will be notified via email when the import is complete.",
+          "SUCCESS_MESSAGE": "Bạn sẽ nhận được email thông báo khi nhập xong.",
           "ERROR_MESSAGE": "Đã có lỗi, vui lòng thử lại"
         },
         "EXPORT_CONTACT": {
-          "TITLE": "Export contacts",
-          "DESCRIPTION": "Quickly export a csv file with comprehensive details of your contacts",
-          "CONFIRM": "Export",
+          "TITLE": "Xuất danh bạ",
+          "DESCRIPTION": "Xuất nhanh tệp csv chứa đầy đủ thông tin các liên hệ của bạn",
+          "CONFIRM": "Xuất",
           "SUCCESS_MESSAGE": "Export is in progress, You will be notified via email when export file is ready to dowanlod.",
           "ERROR_MESSAGE": "Đã có lỗi, vui lòng thử lại"
         },
@@ -343,7 +359,7 @@
             "NAME": "Tên",
             "EMAIL": "Email",
             "PHONE_NUMBER": "Số điện thoại",
-            "COMPANY": "Công ty",
+            "COMPANY": "Doanh nghiệp",
             "COUNTRY": "Quốc gia",
             "CITY": "Tỉnh / Thành phố",
             "LAST_ACTIVITY": "Hành động cuối cùng",
@@ -351,10 +367,10 @@
           }
         },
         "ORDER": {
-          "LABEL": "Ordering",
+          "LABEL": "Thứ tự",
           "OPTIONS": {
-            "ASCENDING": "Ascending",
-            "DESCENDING": "Descending"
+            "ASCENDING": "Tăng dần",
+            "DESCENDING": "Giảm dần"
           }
         },
         "FILTERS": {
@@ -362,18 +378,18 @@
             "TITLE": "Bạn có muốn lưu bộ lọc này không?",
             "CONFIRM": "Lưu bộ lọc",
             "LABEL": "Tên",
-            "PLACEHOLDER": "Enter the name of the filter",
-            "ERROR": "Enter a valid name",
-            "SUCCESS_MESSAGE": "Filter saved successfully",
-            "ERROR_MESSAGE": "Unable to save filter. Please try again later."
+            "PLACEHOLDER": "Nhập tên bộ lọc",
+            "ERROR": "Vui lòng nhập tên hợp lệ",
+            "SUCCESS_MESSAGE": "Đã lưu bộ lọc thành công",
+            "ERROR_MESSAGE": "Không lưu được bộ lọc. Vui lòng thử lại sau."
           },
           "DELETE_SEGMENT": {
             "TITLE": "Xác nhận xoá",
-            "DESCRIPTION": "Are you sure you want to delete this filter?",
+            "DESCRIPTION": "Bạn có chắc muốn xoá bộ lọc này?",
             "CONFIRM": "Có, Xoá",
-            "CANCEL": "No, Cancel",
-            "SUCCESS_MESSAGE": "Filter deleted successfully",
-            "ERROR_MESSAGE": "Unable to delete filter. Please try again later."
+            "CANCEL": "Không, huỷ bỏ",
+            "SUCCESS_MESSAGE": "Đã xoá bộ lọc thành công",
+            "ERROR_MESSAGE": "Không xoá được bộ lọc. Vui lòng thử lại sau."
           }
         }
       }
@@ -388,27 +404,27 @@
       "IDENTIFIER": "Định danh",
       "COUNTRY": "Quốc gia",
       "CITY": "Tỉnh / Thành phố",
-      "COMPANY": "Công ty",
+      "COMPANY": "Doanh nghiệp",
       "CREATED_AT": "Tạo vào lúc",
       "LAST_ACTIVITY": "Hành động cuối cùng",
       "REFERER_LINK": "Liên kết người giới thiệu",
-      "BLOCKED": "Blocked",
+      "BLOCKED": "Đã chặn",
       "BLOCKED_TRUE": "Đúng",
       "BLOCKED_FALSE": "Sai",
       "BUTTONS": {
         "CLEAR_FILTERS": "Xóa các bộ lọc",
-        "UPDATE_SEGMENT": "Update segment",
+        "UPDATE_SEGMENT": "Cập nhật phân khúc",
         "APPLY_FILTERS": "Áp dụng bộ lọc",
         "ADD_FILTER": "Thêm bộ lọc"
       },
       "TITLE": "Lọc liên hệ",
       "EDIT_SEGMENT": "Sửa bộ lọc",
       "SEGMENT": {
-        "LABEL": "Segment name",
-        "INPUT_PLACEHOLDER": "Enter the name of the segment"
+        "LABEL": "Tên phân khúc",
+        "INPUT_PLACEHOLDER": "Nhập tên phân khúc"
       },
       "ACTIVE_FILTERS": {
-        "MORE_FILTERS": "+ {count} more filters",
+        "MORE_FILTERS": "+ {count} bộ lọc nữa",
         "CLEAR_FILTERS": "Xóa các bộ lọc"
       }
     },
@@ -419,75 +435,75 @@
         "TITLE": "Chỉnh sửa liên hệ chi tiết",
         "FORM": {
           "FIRST_NAME": {
-            "PLACEHOLDER": "Enter the first name"
+            "PLACEHOLDER": "Nhập tên"
           },
           "LAST_NAME": {
-            "PLACEHOLDER": "Enter the last name"
+            "PLACEHOLDER": "Nhập họ"
           },
           "EMAIL_ADDRESS": {
-            "PLACEHOLDER": "Enter the email address",
+            "PLACEHOLDER": "Nhập địa chỉ email",
             "DUPLICATE": "Địa chỉ email này đang được sử dụng cho một liên hệ khác."
           },
           "PHONE_NUMBER": {
-            "PLACEHOLDER": "Enter the phone number",
+            "PLACEHOLDER": "Nhập số điện thoại",
             "DUPLICATE": "Số điện thoại này đang được dùng cho một liên hệ khác."
           },
           "CITY": {
-            "PLACEHOLDER": "Enter the city name"
+            "PLACEHOLDER": "Nhập tên thành phố"
           },
           "COUNTRY": {
-            "PLACEHOLDER": "Select country"
+            "PLACEHOLDER": "Chọn quốc gia"
           },
           "BIO": {
-            "PLACEHOLDER": "Enter the bio"
+            "PLACEHOLDER": "Nhập giới thiệu"
           },
           "COMPANY_NAME": {
-            "PLACEHOLDER": "Nhập tên công ty"
+            "PLACEHOLDER": "Nhập tên doanh nghiệp"
           }
         },
-        "UPDATE_BUTTON": "Update contact",
-        "SUCCESS_MESSAGE": "Contact updated successfully",
-        "ERROR_MESSAGE": "Unable to update contact. Please try again later."
+        "UPDATE_BUTTON": "Cập nhật liên hệ",
+        "SUCCESS_MESSAGE": "Đã cập nhật liên hệ thành công",
+        "ERROR_MESSAGE": "Không cập nhật được liên hệ. Vui lòng thử lại sau."
       },
       "SOCIAL_MEDIA": {
-        "TITLE": "Edit social links",
+        "TITLE": "Sửa liên kết mạng xã hội",
         "FORM": {
           "FACEBOOK": {
-            "PLACEHOLDER": "Add Facebook"
+            "PLACEHOLDER": "Thêm Facebook"
           },
           "GITHUB": {
-            "PLACEHOLDER": "Add Github"
+            "PLACEHOLDER": "Thêm Github"
           },
           "INSTAGRAM": {
-            "PLACEHOLDER": "Add Instagram"
+            "PLACEHOLDER": "Thêm Instagram"
           },
           "TELEGRAM": {
-            "PLACEHOLDER": "Add Telegram"
+            "PLACEHOLDER": "Thêm Telegram"
           },
           "TIKTOK": {
-            "PLACEHOLDER": "Add TikTok"
+            "PLACEHOLDER": "Thêm TikTok"
           },
           "LINKEDIN": {
-            "PLACEHOLDER": "Add LinkedIn"
+            "PLACEHOLDER": "Thêm LinkedIn"
           },
           "TWITTER": {
-            "PLACEHOLDER": "Add Twitter"
+            "PLACEHOLDER": "Thêm Twitter"
           }
         }
       },
       "DELETE_CONTACT": {
-        "MESSAGE": "This action is permanent and irreversible.",
-        "BUTTON": "Delete now"
+        "MESSAGE": "Thao tác này là vĩnh viễn và không thể hoàn tác.",
+        "BUTTON": "Xoá ngay"
       }
     },
     "DETAILS": {
-      "CREATED_AT": "Created {date}",
-      "LAST_ACTIVITY": "Last active {date}",
-      "DELETE_CONTACT_DESCRIPTION": "Permanently delete this contact. This action is irreversible",
+      "CREATED_AT": "Tạo {date}",
+      "LAST_ACTIVITY": "Hoạt động lần cuối {date}",
+      "DELETE_CONTACT_DESCRIPTION": "Xoá vĩnh viễn liên hệ này. Thao tác không thể hoàn tác",
       "DELETE_CONTACT": "Xoá liên hệ",
       "DELETE_DIALOG": {
         "TITLE": "Xác nhận xoá",
-        "DESCRIPTION": "Are you sure you want to delete this contact?",
+        "DESCRIPTION": "Bạn có chắc muốn xoá liên hệ này?",
         "CONFIRM": "Có, Xoá",
         "API": {
           "SUCCESS_MESSAGE": "Liên hệ đã được xóa thành công",
@@ -496,42 +512,45 @@
       },
       "AVATAR": {
         "UPLOAD": {
-          "ERROR_MESSAGE": "Could not upload avatar. Please try again later.",
-          "SUCCESS_MESSAGE": "Avatar uploaded successfully"
+          "ERROR_MESSAGE": "Không tải được ảnh đại diện lên. Vui lòng thử lại sau.",
+          "SUCCESS_MESSAGE": "Đã tải ảnh đại diện lên thành công"
         },
         "DELETE": {
           "SUCCESS_MESSAGE": "Hình đại diện đã được xóa thành công",
-          "ERROR_MESSAGE": "Could not delete avatar. Please try again later."
+          "ERROR_MESSAGE": "Không xoá được ảnh đại diện. Vui lòng thử lại sau."
         }
       }
     },
     "SIDEBAR": {
       "TABS": {
-        "ATTRIBUTES": "Attributes",
-        "HISTORY": "History",
+        "ATTRIBUTES": "Thuộc tính",
+        "HISTORY": "Lịch sử",
         "NOTES": "Ghi chú",
-        "MEDIA": "Media",
-        "MERGE": "Merge"
+        "MEDIA": "Ảnh và video",
+        "MERGE": "Gộp",
+        "CHANNELS": "Kênh",
+        "DEALS": "Cơ hội",
+        "TICKETS": "Ticket"
       },
       "HISTORY": {
-        "EMPTY_STATE": "Không có cuộc trò chuyện trước đó được liên kết với liên hệ này"
+        "EMPTY_STATE": "Không có hội thoại trước đó được liên kết với liên hệ này"
       },
       "ATTRIBUTES": {
-        "SEARCH_PLACEHOLDER": "Search for attributes",
-        "UNUSED_ATTRIBUTES": "{count} Used attribute | {count} Unused attributes",
-        "EMPTY_STATE": "There are no contact custom attributes available in this account. You can create a custom attribute in settings.",
+        "SEARCH_PLACEHOLDER": "Tìm thuộc tính",
+        "UNUSED_ATTRIBUTES": "{count} thuộc tính đang dùng | {count} thuộc tính chưa dùng",
+        "EMPTY_STATE": "Tài khoản này chưa có thuộc tính tuỳ chỉnh nào cho liên hệ. Bạn có thể tạo trong phần cài đặt.",
         "YES": "Có",
         "NO": "Không",
         "TRIGGER": {
           "SELECT": "Chọn giá trị",
-          "INPUT": "Enter value"
+          "INPUT": "Nhập giá trị"
         },
         "VALIDATIONS": {
-          "INVALID_NUMBER": "Invalid number",
+          "INVALID_NUMBER": "Số không hợp lệ",
           "REQUIRED": "Giá trị hợp lệ bắt buộc có",
-          "INVALID_INPUT": "Invalid input",
+          "INVALID_INPUT": "Giá trị không hợp lệ",
           "INVALID_URL": "URL không hợp lệ",
-          "INVALID_DATE": "Invalid date"
+          "INVALID_DATE": "Ngày không hợp lệ"
         },
         "NO_ATTRIBUTES": "Không có thuộc tính nào được tìm thấy",
         "API": {
@@ -543,16 +562,16 @@
       },
       "MERGE": {
         "TITLE": "Hợp nhất liên hệ",
-        "DESCRIPTION": "Combine two profiles into one, including all attributes and conversations. In case of conflict, the primary contact’s attributes will take precedence.",
+        "DESCRIPTION": "Gộp hai hồ sơ thành một, bao gồm toàn bộ thuộc tính và hội thoại. Nếu có xung đột, thuộc tính của liên hệ chính sẽ được ưu tiên.",
         "PRIMARY": "Liên hệ chính",
-        "PRIMARY_HELP_LABEL": "To be saved",
-        "PRIMARY_REQUIRED_ERROR": "Please select a contact to merge with before proceeding",
-        "PARENT": "To be merged",
+        "PRIMARY_HELP_LABEL": "Sẽ được giữ lại",
+        "PRIMARY_REQUIRED_ERROR": "Vui lòng chọn liên hệ cần gộp trước khi tiếp tục",
+        "PARENT": "Sẽ được gộp vào",
         "PARENT_HELP_LABEL": "Sẽ được xoá",
-        "EMPTY_STATE": "No contacts found",
-        "PLACEHOLDER": "Search for primary contact",
+        "EMPTY_STATE": "Không tìm thấy liên hệ nào",
+        "PLACEHOLDER": "Tìm liên hệ chính",
         "SEARCH_PLACEHOLDER": "Tìm kiếm liên hệ",
-        "SEARCH_ERROR_MESSAGE": "Could not search for contacts. Please try again later.",
+        "SEARCH_ERROR_MESSAGE": "Không tìm được liên hệ. Vui lòng thử lại sau.",
         "SUCCESS_MESSAGE": "Liên hệ được gộp thành công",
         "ERROR_MESSAGE": "Không thể hợp nhất liên lạc, thử lại!",
         "IS_SEARCHING": "Đang tìm kiếm...",
@@ -563,107 +582,112 @@
       },
       "NOTES": {
         "PLACEHOLDER": "Thêm ghi chú",
-        "WROTE": "wrote",
-        "YOU": "You",
-        "SAVE": "Save note",
-        "ADD_NOTE": "Add contact note",
-        "EXPAND": "Expand",
-        "COLLAPSE": "Collapse",
-        "NO_NOTES": "No notes, you can add notes from the contact details page.",
-        "EMPTY_STATE": "There are no notes associated to this contact. You can add a note by typing in the box above.",
-        "CONVERSATION_EMPTY_STATE": "There are no notes yet. Use the Add note button to create one."
+        "WROTE": "đã viết",
+        "YOU": "Bạn",
+        "SAVE": "Lưu ghi chú",
+        "ADD_NOTE": "Thêm ghi chú cho liên hệ",
+        "EXPAND": "Mở rộng",
+        "COLLAPSE": "Thu gọn",
+        "NO_NOTES": "Chưa có ghi chú nào, bạn có thể thêm từ trang chi tiết liên hệ.",
+        "EMPTY_STATE": "Liên hệ này chưa có ghi chú nào. Bạn có thể thêm bằng cách nhập vào ô phía trên.",
+        "CONVERSATION_EMPTY_STATE": "Chưa có ghi chú nào. Dùng nút Thêm ghi chú để tạo mới."
+      },
+      "CHANNELS": {
+        "TITLE": "Kênh",
+        "EMPTY": "Chưa có kênh nào gắn với liên hệ này",
+        "LOADING": "Đang tải danh sách kênh..."
       }
     },
     "EMPTY_STATE": {
-      "TITLE": "No contacts found in this account",
-      "SUBTITLE": "Start adding new contacts by clicking on the button below",
-      "BUTTON_LABEL": "Add contact",
+      "TITLE": "Tài khoản này chưa có liên hệ nào",
+      "SUBTITLE": "Bấm nút bên dưới để bắt đầu thêm liên hệ mới",
+      "BUTTON_LABEL": "Thêm liên hệ",
       "SEARCH_EMPTY_STATE_TITLE": "Không có liên hệ nào khớp với tìm kiếm của bạn 🔍",
-      "LIST_EMPTY_STATE_TITLE": "No contacts available in this view 📋",
-      "ACTIVE_EMPTY_STATE_TITLE": "No contacts are active at the moment 🌙"
+      "LIST_EMPTY_STATE_TITLE": "Không có liên hệ nào trong danh sách này 📋",
+      "ACTIVE_EMPTY_STATE_TITLE": "Hiện không có liên hệ nào đang hoạt động 🌙"
     },
-    "LOAD_MORE": "Load more"
+    "LOAD_MORE": "Tải thêm"
   },
   "CONTACTS_BULK_ACTIONS": {
     "ASSIGN_LABELS": "Gán nhãn",
-    "REMOVE_LABELS": "Remove Labels",
+    "REMOVE_LABELS": "Gỡ nhãn",
     "ASSIGN_LABELS_SUCCESS": "Các nhãn được gán thành công.",
-    "ASSIGN_LABELS_FAILED": "Failed to assign labels",
-    "REMOVE_LABELS_SUCCESS": "Labels removed successfully.",
-    "REMOVE_LABELS_FAILED": "Failed to remove labels",
-    "DESCRIPTION": "Select the labels you want to add to the selected contacts.",
-    "NO_LABELS_FOUND": "No labels available yet.",
-    "SELECTED_COUNT": "{count} selected",
-    "CLEAR_SELECTION": "Clear selection",
-    "SELECT_ALL": "Select all ({count})",
+    "ASSIGN_LABELS_FAILED": "Không gán được nhãn",
+    "REMOVE_LABELS_SUCCESS": "Đã gỡ nhãn thành công.",
+    "REMOVE_LABELS_FAILED": "Không gỡ được nhãn",
+    "DESCRIPTION": "Chọn các nhãn bạn muốn thêm cho những liên hệ đã chọn.",
+    "NO_LABELS_FOUND": "Chưa có nhãn nào.",
+    "SELECTED_COUNT": "Đã chọn {count}",
+    "CLEAR_SELECTION": "Bỏ chọn",
+    "SELECT_ALL": "Chọn tất cả ({count})",
     "DELETE_CONTACTS": "Xoá",
-    "DELETE_SUCCESS": "Contacts deleted successfully.",
-    "DELETE_FAILED": "Failed to delete contacts.",
+    "DELETE_SUCCESS": "Đã xoá liên hệ thành công.",
+    "DELETE_FAILED": "Không xoá được liên hệ.",
     "DELETE_DIALOG": {
-      "TITLE": "Delete selected contacts",
-      "SINGULAR_TITLE": "Delete selected contact",
-      "DESCRIPTION": "This will permanently delete {count} selected contacts. This action cannot be undone.",
-      "SINGULAR_DESCRIPTION": "This will permanently delete the selected contact. This action cannot be undone.",
-      "CONFIRM_MULTIPLE": "Delete contacts",
+      "TITLE": "Xoá các liên hệ đã chọn",
+      "SINGULAR_TITLE": "Xoá liên hệ đã chọn",
+      "DESCRIPTION": "Thao tác này sẽ xoá vĩnh viễn {count} liên hệ đã chọn và không thể hoàn tác.",
+      "SINGULAR_DESCRIPTION": "Thao tác này sẽ xoá vĩnh viễn liên hệ đã chọn và không thể hoàn tác.",
+      "CONFIRM_MULTIPLE": "Xoá liên hệ",
       "CONFIRM_SINGLE": "Xoá liên hệ"
     }
   },
   "COMPOSE_NEW_CONVERSATION": {
     "CONTACT_SEARCH": {
-      "ERROR_MESSAGE": "We couldn’t complete the search. Please try again."
+      "ERROR_MESSAGE": "Không thực hiện được tìm kiếm. Vui lòng thử lại."
     },
     "CONTACT_CREATE": {
-      "ERROR_MESSAGE": "We couldn’t create the contact. Please try again."
+      "ERROR_MESSAGE": "Không tạo được liên hệ. Vui lòng thử lại."
     },
     "FORM": {
       "GO_TO_CONVERSATION": "Xem",
-      "SUCCESS_MESSAGE": "The message was sent successfully!",
-      "ERROR_MESSAGE": "An error occurred while creating the conversation. Please try again later.",
-      "NO_INBOX_ALERT": "There are no available inboxes to start a conversation with this contact.",
+      "SUCCESS_MESSAGE": "Đã gửi tin nhắn thành công!",
+      "ERROR_MESSAGE": "Có lỗi khi tạo hội thoại. Vui lòng thử lại sau.",
+      "NO_INBOX_ALERT": "Không có hộp thư nào khả dụng để bắt đầu hội thoại với liên hệ này.",
       "CONTACT_SELECTOR": {
         "LABEL": "Đến:",
-        "TAG_INPUT_PLACEHOLDER": "Enter at least 2 characters to search by name, email, or phone number",
-        "CONTACT_CREATING": "Creating contact..."
+        "TAG_INPUT_PLACEHOLDER": "Nhập ít nhất 2 ký tự để tìm theo tên, email hoặc số điện thoại",
+        "CONTACT_CREATING": "Đang tạo liên hệ..."
       },
       "INBOX_SELECTOR": {
-        "LABEL": "Via:",
-        "BUTTON": "Show inboxes"
+        "LABEL": "Qua:",
+        "BUTTON": "Hiện danh sách hộp thư"
       },
       "EMAIL_OPTIONS": {
         "SUBJECT_LABEL": "Chủ đề :",
-        "SUBJECT_PLACEHOLDER": "Enter your email subject here",
+        "SUBJECT_PLACEHOLDER": "Nhập tiêu đề email tại đây",
         "CC_LABEL": "Cc:",
-        "CC_PLACEHOLDER": "Enter at least 2 characters to search by email",
+        "CC_PLACEHOLDER": "Nhập ít nhất 2 ký tự để tìm theo email",
         "BCC_LABEL": "Bcc:",
-        "BCC_PLACEHOLDER": "Enter at least 2 characters to search by email",
+        "BCC_PLACEHOLDER": "Nhập ít nhất 2 ký tự để tìm theo email",
         "BCC_BUTTON": "Bcc"
       },
       "MESSAGE_EDITOR": {
         "PLACEHOLDER": "Viết tin nhắn ở đây..."
       },
       "WHATSAPP_OPTIONS": {
-        "LABEL": "Select template",
-        "SEARCH_PLACEHOLDER": "Search templates",
-        "EMPTY_STATE": "No templates found",
+        "LABEL": "Chọn mẫu tin",
+        "SEARCH_PLACEHOLDER": "Tìm mẫu tin",
+        "EMPTY_STATE": "Không tìm thấy mẫu tin nào",
         "TEMPLATE_PARSER": {
-          "TEMPLATE_NAME": "WhatsApp template: {templateName}",
+          "TEMPLATE_NAME": "Mẫu tin WhatsApp: {templateName}",
           "VARIABLES": "Biến",
           "BACK": "Trở về",
           "SEND_MESSAGE": "Gửi tin nhắn"
         }
       },
       "TWILIO_OPTIONS": {
-        "LABEL": "Select template",
-        "SEARCH_PLACEHOLDER": "Search templates",
-        "EMPTY_STATE": "No templates found",
+        "LABEL": "Chọn mẫu tin",
+        "SEARCH_PLACEHOLDER": "Tìm mẫu tin",
+        "EMPTY_STATE": "Không tìm thấy mẫu tin nào",
         "TEMPLATE_PARSER": {
           "BACK": "Trở về",
           "SEND_MESSAGE": "Gửi tin nhắn"
         }
       },
       "ACTION_BUTTONS": {
-        "DISCARD": "Discard",
-        "SEND": "Send ({keyCode})"
+        "DISCARD": "Huỷ bỏ",
+        "SEND": "Gửi ({keyCode})"
       }
     }
   }
