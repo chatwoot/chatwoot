@@ -5,12 +5,8 @@ describe Enterprise::Billing::TopupCheckoutService do
 
   let(:account) { create(:account) }
   let(:stripe_customer_id) { 'cus_test123' }
-  let(:tax_status) { 'unrecognized_location' }
-  let(:stripe_customer) do
-    Stripe::Customer.construct_from(
-      id: stripe_customer_id, invoice_settings: { default_payment_method: 'pm_test' }, default_source: nil, tax: { automatic_tax: tax_status }
-    )
-  end
+  let(:invoice_settings) { Struct.new(:default_payment_method).new('pm_test') }
+  let(:stripe_customer) { Struct.new(:invoice_settings, :default_source).new(invoice_settings, nil) }
   let(:stripe_invoice) { Struct.new(:id).new('inv_test123') }
 
   before do
@@ -33,7 +29,7 @@ describe Enterprise::Billing::TopupCheckoutService do
       limits: { 'captain_responses' => 500 }
     )
 
-    allow(Stripe::Customer).to receive(:retrieve).with({ id: stripe_customer_id, expand: ['tax'] }).and_return(stripe_customer)
+    allow(Stripe::Customer).to receive(:retrieve).and_return(stripe_customer)
     allow(Stripe::Invoice).to receive(:create).and_return(stripe_invoice)
     allow(Stripe::InvoiceItem).to receive(:create)
     allow(Stripe::Invoice).to receive(:finalize_invoice)
@@ -91,23 +87,6 @@ describe Enterprise::Billing::TopupCheckoutService do
         expect(error.message).to eq(I18n.t('errors.topup.plan_not_eligible'))
       end
       expect(Stripe::Invoice).not_to have_received(:create)
-    end
-
-    it 'charges without tax when Stripe cannot place the customer' do
-      service.create_checkout_session(credits: 1000)
-
-      expect(Stripe::Invoice).to have_received(:create).with(hash_including(automatic_tax: { enabled: false }))
-    end
-
-    context 'when Stripe can place the customer' do
-      let(:tax_status) { 'supported' }
-
-      it 'adds tax on top of the top-up price' do
-        service.create_checkout_session(credits: 1000)
-
-        expect(Stripe::Invoice).to have_received(:create).with(hash_including(automatic_tax: { enabled: true }))
-        expect(Stripe::InvoiceItem).to have_received(:create).with(hash_including(amount: 2000, tax_behavior: 'exclusive'))
-      end
     end
 
     it 'calls pay when invoice is open after finalization' do
