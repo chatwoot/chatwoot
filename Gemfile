@@ -76,8 +76,9 @@ gem 'faraday_middleware-aws-sigv4'
 ##--- gems for server & infra configuration ---##
 gem 'dotenv-rails', '>= 3.0.0'
 gem 'foreman'
-gem 'puma', '~> 7.2', '>= 7.2.1'
+gem 'puma', '~> 8.1', '>= 8.1.2'
 gem 'vite_rails'
+gem 'vite_ruby', '3.10.2' # newer releases need a matching vite-plugin-ruby npm bump; see package.json
 # metrics on heroku
 gem 'barnes'
 
@@ -148,7 +149,7 @@ gem 'speedshop-cloudwatch', '~> 0.2.1', require: false
 gem 'fcm'
 gem 'web-push', '>= 3.0.1'
 # HTTP/2 client for APNs (iOS PushKit VoIP pushes). Pinned: newer releases must be >= 2 weeks old.
-gem 'httpx', '1.9.0'
+gem 'httpx', '>= 1.9.1'
 
 ##-- geocoding / parse location from ip --##
 # http://www.rubygeocoder.com/
