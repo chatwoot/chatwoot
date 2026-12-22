@@ -169,3 +169,143 @@ describe('dashboard bot handoff alerts', () => {
     }
   );
 });
+
+describe('dashboard conversation assignment alerts', () => {
+  let helper;
+  let notification;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    helper = new DashboardAudioNotificationHelper({
+      getters: { getSelectedChat: { id: 30 } },
+    });
+    helper.currentUser = { id: 7 };
+    helper.notificationConfig = {
+      audioAlertType: ['none'],
+      alertOnConversationAssignment: true,
+      playAlertOnlyWhenHidden: true,
+      alertIfUnreadConversationExist: true,
+    };
+    notification = {
+      notification_type: 'conversation_assignment',
+      primary_actor: { id: 12 },
+    };
+    vi.spyOn(helper, 'playAudioAlert').mockResolvedValue();
+    vi.spyOn(WindowVisibilityHelper, 'isWindowVisible').mockReturnValue(false);
+  });
+
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    vi.clearAllMocks();
+  });
+
+  it('plays sound, badges the tab, and starts recurring alerts with every message alert unticked', () => {
+    helper.onNewNotification(notification);
+
+    expect(helper.playAudioAlert).toHaveBeenCalledOnce();
+    expect(showBadgeOnFavicon).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(1);
+  });
+
+  it('stays silent when the assignment alert is unticked, even with every message alert ticked', () => {
+    helper.notificationConfig.alertOnConversationAssignment = false;
+    helper.notificationConfig.audioAlertType = ['all'];
+
+    helper.onNewNotification(notification);
+
+    expect(helper.playAudioAlert).not.toHaveBeenCalled();
+    expect(showBadgeOnFavicon).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('stays silent for a notification that is not an assignment', () => {
+    notification.notification_type = 'conversation_mention';
+
+    helper.onNewNotification(notification);
+
+    expect(helper.playAudioAlert).not.toHaveBeenCalled();
+    expect(showBadgeOnFavicon).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [true, 12, false],
+    [false, 30, false],
+    [false, 12, true],
+  ])(
+    'respects active-window preferences (hidden only: %s, assigned conversation: %s)',
+    (hiddenOnly, assignedConversationId, shouldAlert) => {
+      WindowVisibilityHelper.isWindowVisible.mockReturnValue(true);
+      helper.notificationConfig.playAlertOnlyWhenHidden = hiddenOnly;
+      notification.primary_actor.id = assignedConversationId;
+
+      helper.onNewNotification(notification);
+
+      expect(helper.playAudioAlert).toHaveBeenCalledTimes(shouldAlert ? 1 : 0);
+      expect(showBadgeOnFavicon).toHaveBeenCalledTimes(shouldAlert ? 1 : 0);
+    }
+  );
+
+  it('reads the assignment alert from the saved settings and keeps the 30s reminder for it', () => {
+    vi.spyOn(helper, 'intializeAudio').mockImplementation(() => {});
+
+    helper.set({
+      currentUser: { id: 7 },
+      audioAlertType: 'none',
+      alertOnConversationAssignment: true,
+      alertIfUnreadConversationExist: true,
+    });
+
+    expect(vi.getTimerCount()).toBe(1);
+    helper.onNewNotification(notification);
+    expect(helper.playAudioAlert).toHaveBeenCalledOnce();
+  });
+
+  it('alerts for each assignment, even seconds apart', () => {
+    helper.onNewNotification(notification);
+    vi.advanceTimersByTime(5000);
+    helper.onNewNotification(notification);
+
+    expect(helper.playAudioAlert).toHaveBeenCalledTimes(2);
+  });
+
+  describe('when a bot handoff auto-assigns the conversation to me', () => {
+    let handoff;
+
+    beforeEach(() => {
+      helper.notificationConfig.audioAlertType = ['mine'];
+      handoff = {
+        id: 12,
+        meta: { assignee_type: 'User', assignee: { id: 7 } },
+      };
+      vi.spyOn(helper.store, 'hasConversationPermission').mockReturnValue(true);
+    });
+
+    it.each(['assignment first', 'handoff first'])(
+      'plays once with %s',
+      order => {
+        if (order === 'assignment first') {
+          helper.onNewNotification(notification);
+          vi.advanceTimersByTime(2000);
+          helper.onConversationBotHandoff(handoff);
+        } else {
+          helper.onConversationBotHandoff(handoff);
+          vi.advanceTimersByTime(2000);
+          helper.onNewNotification(notification);
+        }
+
+        expect(helper.playAudioAlert).toHaveBeenCalledOnce();
+      }
+    );
+
+    it('alerts again when the conversation is reassigned to me later', () => {
+      helper.onConversationBotHandoff(handoff);
+      helper.onNewNotification(notification);
+      vi.advanceTimersByTime(11000);
+      helper.onNewNotification(notification);
+
+      expect(helper.playAudioAlert).toHaveBeenCalledTimes(2);
+    });
+  });
+});

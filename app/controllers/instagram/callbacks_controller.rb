@@ -1,6 +1,7 @@
 class Instagram::CallbacksController < ApplicationController
   include InstagramConcern
   include Instagram::IntegrationHelper
+  include OauthBrowserState
 
   def show
     return handle_invalid_state if account_id.blank?
@@ -11,6 +12,8 @@ class Instagram::CallbacksController < ApplicationController
       handle_authorization_error
       return
     end
+
+    return head :bad_request unless oauth_state_from_browser?(provider_name)
 
     instagram_token_configuration_id(params[:state]).present? ? process_unified_authorization : process_successful_authorization
   rescue CustomExceptions::Inbox::LimitExceeded => e

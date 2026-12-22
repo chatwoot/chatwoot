@@ -7,6 +7,8 @@ RSpec.describe 'Microsoft::CallbacksController', type: :request do
   let(:state) { account.to_sgid(expires_in: 15.minutes).to_s }
 
   describe 'GET /microsoft/callback' do
+    before { set_oauth_state_cookie('microsoft', state, microsoft_callback_url) }
+
     let(:response_body_success) do
       { id_token: JWT.encode({ email: email, name: 'test' }, nil, 'none'), access_token: SecureRandom.hex(10), token_type: 'Bearer',
         refresh_token: SecureRandom.hex(10) }
@@ -94,6 +96,26 @@ RSpec.describe 'Microsoft::CallbacksController', type: :request do
       get microsoft_callback_url, params: { code: code, state: state }
 
       expect(response).to redirect_to '/'
+    end
+
+    it 'does not link an inbox when the browser did not start the authorization' do
+      cookies.delete('microsoft_oauth_state')
+
+      get microsoft_callback_url, params: { code: code, state: state }
+
+      expect(response).to redirect_to '/'
+      expect(a_request(:post, 'https://login.microsoftonline.com/common/oauth2/v2.0/token')).not_to have_been_made
+      expect(account.inboxes.count).to be 0
+    end
+
+    it 'does not link an inbox when the browser started a different authorization' do
+      set_oauth_state_cookie('microsoft', create(:account).to_sgid(expires_in: 15.minutes).to_s, microsoft_callback_url)
+
+      get microsoft_callback_url, params: { code: code, state: state }
+
+      expect(response).to redirect_to '/'
+      expect(a_request(:post, 'https://login.microsoftonline.com/common/oauth2/v2.0/token')).not_to have_been_made
+      expect(account.inboxes.count).to be 0
     end
   end
 end

@@ -22,6 +22,7 @@ RSpec.describe Instagram::CallbacksController do
     allow(controller).to receive(:fetch_instagram_user_details).and_return(user_details)
     allow(ChatwootExceptionTracker).to receive(:new).and_return(exception_tracker)
     allow(exception_tracker).to receive(:capture_exception)
+    cookies.signed['instagram_oauth_state'] = valid_params[:state]
 
     # Stub the exact request format that's being made
     stub_request(:post, 'https://graph.instagram.com/v22.0/12345/subscribed_apps?access_token=long_lived_test_token&subscribed_fields%5B%5D=messages&subscribed_fields%5B%5D=message_reactions&subscribed_fields%5B%5D=messaging_seen')
@@ -128,6 +129,20 @@ RSpec.describe Instagram::CallbacksController do
       allow(controller).to receive(:verify_instagram_token).and_return(nil)
       expect(auth_code_object).not_to receive(:get_token)
       get :show, params: valid_params
+      expect(response).to have_http_status(:bad_request)
+    end
+
+    it 'does not link an inbox when the browser did not start the authorization' do
+      cookies.delete('instagram_oauth_state')
+      expect(auth_code_object).not_to receive(:get_token)
+      expect { get :show, params: valid_params }.not_to change(Inbox, :count)
+      expect(response).to have_http_status(:bad_request)
+    end
+
+    it 'does not link an inbox when the browser started a different authorization' do
+      cookies.signed['instagram_oauth_state'] = "#{account.id}|other_token"
+      expect(auth_code_object).not_to receive(:get_token)
+      expect { get :show, params: valid_params }.not_to change(Inbox, :count)
       expect(response).to have_http_status(:bad_request)
     end
 
