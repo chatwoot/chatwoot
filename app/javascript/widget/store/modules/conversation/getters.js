@@ -1,7 +1,7 @@
 import { MESSAGE_TYPE } from 'widget/helpers/constants';
 import { groupBy } from 'widget/helpers/utils';
 import { groupConversationBySender } from './helpers';
-import { formatUnixDate } from 'shared/helpers/DateHelper';
+import { formatUnixDateKey } from 'shared/helpers/DateHelper';
 
 export const getters = {
   getAllMessagesLoaded: _state => _state.uiFlags.allMessagesLoaded,
@@ -26,7 +26,7 @@ export const getters = {
   getGroupedConversation: _state => {
     const conversationGroupedByDate = groupBy(
       Object.values(_state.conversations),
-      message => formatUnixDate(message.created_at)
+      message => formatUnixDateKey(message.created_at)
     );
     return Object.keys(conversationGroupedByDate).map(date => ({
       date,

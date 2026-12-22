@@ -31,6 +31,7 @@ import {
   getJalaliYear,
 } from 'shared/helpers/jalaliDateHelper';
 import { isPersianLocale, toPersianDigits } from 'shared/helpers/localeHelper';
+import { useLocale } from 'shared/composables/useLocale';
 import DatePickerButton from './components/DatePickerButton.vue';
 import CalendarDateInput from './components/CalendarDateInput.vue';
 import CalendarDateRange from './components/CalendarDateRange.vue';
@@ -47,8 +48,11 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['dateRangeChanged', 'close']);
-const { t, locale } = useI18n();
-const currentLocale = computed(() => locale?.value || 'en');
+const { t } = useI18n();
+const { resolvedLocale } = useLocale();
+// resolvedLocale normalizes configured tags such as `pt_BR` / `zh_CN` into
+// valid BCP 47 tags before they reach Intl.DateTimeFormat.
+const currentLocale = computed(() => resolvedLocale.value || 'en');
 const isPersian = computed(() => isPersianLocale(currentLocale.value));
 
 const dateRange = defineModel('dateRange', {
