@@ -19,6 +19,6 @@ class Webhooks::LineEventsJob < ApplicationJob
   # validate the line payload
   def valid_post_body?(post_body, signature)
     hash = OpenSSL::HMAC.digest(OpenSSL::Digest.new('SHA256'), @channel.line_channel_secret, post_body)
-    Base64.strict_encode64(hash) == signature
+    ActiveSupport::SecurityUtils.secure_compare(Base64.strict_encode64(hash), signature.to_s)
   end
 end

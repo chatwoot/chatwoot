@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { timingSafeEqual } from 'node:crypto';
 import { SessionManager, NoSessionError } from './sessionManager.js';
 import { ReconnectSupervisor } from './supervisor.js';
 import { startQrLogin, type QrLoginResult, type QrFailureReason } from './qrLogin.js';
@@ -30,10 +31,17 @@ function threadKind(kind: string): ZaloThreadKind {
   return kind === 'group' ? ZaloThreadKind.Group : ZaloThreadKind.User;
 }
 
+function secretMatches(provided: unknown, expected: string): boolean {
+  if (typeof provided !== 'string') return false;
+  const providedBuf = Buffer.from(provided);
+  const expectedBuf = Buffer.from(expected);
+  return providedBuf.length === expectedBuf.length && timingSafeEqual(providedBuf, expectedBuf);
+}
+
 export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
   // Loopback-only binding plus a shared secret: Rails is the only caller.
   app.addHook('onRequest', async (request, reply) => {
-    if (request.headers['x-zalo-worker-secret'] !== deps.secret) {
+    if (!secretMatches(request.headers['x-zalo-worker-secret'], deps.secret)) {
       await reply.code(401).send({ error: 'unauthorized' });
     }
   });
