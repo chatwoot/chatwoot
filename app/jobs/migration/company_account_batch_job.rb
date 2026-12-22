@@ -16,9 +16,22 @@ class Migration::CompanyAccountBatchJob < ApplicationJob
       next unless should_process?(contact)
 
       company = find_or_create_company(contact, account)
-      # rubocop:disable Rails/SkipsModelValidations
-      contact.update_column(:company_id, company.id) if company
-      # rubocop:enable Rails/SkipsModelValidations
+      next unless company
+
+      update_contact_company(contact, company)
+    end
+  end
+
+  def update_contact_company(contact, company)
+    Contact.transaction do
+      locked_contact = Contact.lock.find_by(id: contact.id)
+      if locked_contact && locked_contact.company_id.blank?
+        attributes = (locked_contact.additional_attributes || {}).merge('company_name' => company.name)
+        # rubocop:disable Rails/SkipsModelValidations
+        # Keep the denormalized company_name in sync without running callbacks.
+        locked_contact.update_columns(company_id: company.id, additional_attributes: attributes)
+        # rubocop:enable Rails/SkipsModelValidations
+      end
     end
   end
 

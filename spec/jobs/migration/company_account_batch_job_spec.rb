@@ -59,6 +59,55 @@ RSpec.describe Migration::CompanyAccountBatchJob, type: :job do
       end
     end
 
+    context 'when an existing company has a different name' do
+      let!(:company) { create(:company, account: account, domain: 'acme.com', name: 'Acme Inc') }
+      let!(:contact) do
+        create(:contact, account: account, email: 'user@acme.com', additional_attributes: { 'company_name' => 'Old Name', 'tier' => 'gold' })
+      end
+
+      before do
+        # rubocop:disable Rails/SkipsModelValidations
+        contact.update_column(:company_id, nil)
+        # rubocop:enable Rails/SkipsModelValidations
+      end
+
+      it 'updates the contact company_name copy while preserving other attributes' do
+        described_class.perform_now(account)
+
+        contact.reload
+        expect(contact.company_id).to eq(company.id)
+        expect(contact.additional_attributes['company_name']).to eq('Acme Inc')
+        expect(contact.additional_attributes['tier']).to eq('gold')
+      end
+    end
+
+    context 'when the contact is updated after the batch snapshot is loaded' do
+      let!(:contact) do
+        create(:contact, account: account, email: 'user@acme.com', additional_attributes: { 'city' => 'Old City' })
+      end
+
+      before do
+        Company.delete_all
+        # rubocop:disable Rails/SkipsModelValidations
+        contact.update_column(:company_id, nil)
+        # rubocop:enable Rails/SkipsModelValidations
+      end
+
+      it 'preserves the newer contact attributes' do
+        allow(Companies::BusinessEmailDetectorService).to receive(:new) do
+          contact.reload.update!(additional_attributes: contact.additional_attributes.merge('city' => 'New City'))
+          instance_double(Companies::BusinessEmailDetectorService, perform: true)
+        end
+
+        described_class.perform_now(account)
+
+        contact.reload
+        expect(contact.additional_attributes['city']).to eq('New City')
+        expect(contact.additional_attributes['company_name']).to eq('Acme')
+        expect(contact.company_id).to be_present
+      end
+    end
+
     context 'when contact already has a company' do
       let!(:existing_company) { create(:company, account: account, domain: 'existing.com') }
       let!(:contact) do
