@@ -25,7 +25,7 @@ module Enterprise::SearchService
 
   def filter_restricted_messages_with_like
     apply_message_filters(message_base_query).joins(:conversation)
-                                             .where(Messages::SearchTextCondition.new("%#{search_query}%").build)
+                                             .where(Messages::SearchTextCondition.new(PersianSearchPattern.build(search_query)).build)
                                              .reorder(created_at: :desc, id: :desc)
                                              .page(params[:page])
                                              .per(15)

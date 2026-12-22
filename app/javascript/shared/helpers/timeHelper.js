@@ -30,14 +30,17 @@ const hasYearToken = pattern =>
  * @param {string} [dateFormat='h:mm a'] - Desired format of the time.
  * @returns {string} Formatted time string.
  */
-export const messageStamp = (time, dateFormat = 'h:mm a') => {
+export const messageStamp = (time, dateFormat, locale) => {
   const unixTime = fromUnixTime(time);
-  if (isPersian()) {
+  const pattern = dateFormat || 'h:mm a';
+  const currentLocale = locale || getDocumentLocale();
+  if (isPersianLocale(currentLocale)) {
     return (
-      formatLocaleByPattern(unixTime, dateFormat) || formatLocaleTime(unixTime)
+      formatLocaleByPattern(unixTime, pattern, currentLocale) ||
+      formatLocaleTime(unixTime, undefined, currentLocale)
     );
   }
-  return format(unixTime, dateFormat);
+  return format(unixTime, pattern);
 };
 
 /**

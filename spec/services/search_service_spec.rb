@@ -914,5 +914,15 @@ describe SearchService do
       expect(results).to include(persian_digits.id)
       expect(results).not_to include(latin_letters.id)
     end
+
+    it 'matches stored ZWNJ text regardless of separators in the query' do
+      with_zwnj = create(:message, account: account, inbox: inbox, conversation: arabic_conversation, content: 'سفارش شما آماده می‌شود')
+      without_zwnj = create(:message, account: account, inbox: inbox, conversation: arabic_conversation, content: 'سفارش شما آماده میشود')
+
+      ['میشود', "می\u200cشود", 'می شود'].each do |query|
+        search = described_class.new(current_user: user, current_account: account, params: { q: query }, search_type: 'Message')
+        expect(search.perform[:messages].map(&:id)).to include(with_zwnj.id, without_zwnj.id)
+      end
+    end
   end
 end

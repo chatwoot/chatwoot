@@ -5,9 +5,9 @@ class Messages::SearchTextCondition
     message_subject = json_value('#>>', message_content_attributes, '{email,subject}')
     conversation_subject = json_value('->>', Conversation.arel_table[:additional_attributes], 'mail_subject')
 
-    messages[:content].matches(pattern)
-                      .or(message_subject.matches(pattern))
-                      .or(blank(message_subject).and(conversation_subject.matches(pattern)))
+    messages[:content].matches_regexp(pattern, false)
+                      .or(message_subject.matches_regexp(pattern, false))
+                      .or(blank(message_subject).and(conversation_subject.matches_regexp(pattern, false)))
                       .or(attachment_transcript_match)
                       .or(call_transcript_match)
   end
@@ -21,13 +21,13 @@ class Messages::SearchTextCondition
   def attachment_transcript_match
     attachments = Attachment.arel_table
     Attachment.where(attachments[:message_id].eq(messages[:id]))
-              .where(json_value('->>', attachments[:meta], 'transcribed_text').matches(pattern))
+              .where(json_value('->>', attachments[:meta], 'transcribed_text').matches_regexp(pattern, false))
               .arel.exists
   end
 
   def call_transcript_match
     calls = Call.arel_table
-    transcript_exists = Call.where(calls[:message_id].eq(messages[:id])).where(calls[:transcript].matches(pattern)).arel.exists
+    transcript_exists = Call.where(calls[:message_id].eq(messages[:id])).where(calls[:transcript].matches_regexp(pattern, false)).arel.exists
     messages[:content_type].eq(Message.content_types[:voice_call]).and(transcript_exists)
   end
 
