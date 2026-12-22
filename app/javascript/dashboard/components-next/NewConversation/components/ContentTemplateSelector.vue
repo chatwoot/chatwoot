@@ -90,7 +90,7 @@ const handleSendMessage = (template, hide) => {
                 'COMPOSE_NEW_CONVERSATION.FORM.TWILIO_OPTIONS.SEARCH_PLACEHOLDER'
               )
             "
-            custom-input-class="ps-10"
+            custom-input-class="ltr:!pl-10 rtl:!pr-10"
           >
             <template #prefix>
               <Icon

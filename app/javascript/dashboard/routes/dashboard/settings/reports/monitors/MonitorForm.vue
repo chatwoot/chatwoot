@@ -223,7 +223,7 @@ defineExpose({ open });
         :label="t('MONITORS.NAME')"
         :placeholder="t('MONITORS.NAME_PLACEHOLDER')"
         maxlength="100"
-        custom-input-class="!ps-12"
+        custom-input-class="ltr:!pl-12 rtl:!pr-12"
         autofocus
       >
         <template #prefix>
