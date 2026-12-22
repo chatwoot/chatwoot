@@ -8,6 +8,11 @@ RSpec.describe Internal::AccountAnalysis::WebsiteScraperService do
     before do
       allow(Rails.logger).to receive(:info)
       allow(Rails.logger).to receive(:error)
+      WebMock.disable_net_connect!
+    end
+
+    after do
+      WebMock.allow_net_connect!
     end
 
     context 'when domain is nil' do
@@ -22,7 +27,7 @@ RSpec.describe Internal::AccountAnalysis::WebsiteScraperService do
       let(:domain) { 'example.com' }
 
       before do
-        allow(HTTParty).to receive(:get).and_return(html_content)
+        stub_request(:get, 'https://example.com').to_return(body: html_content)
       end
 
       it 'returns the stripped and normalized content' do
@@ -30,11 +35,19 @@ RSpec.describe Internal::AccountAnalysis::WebsiteScraperService do
       end
     end
 
+    context 'when the domain resolves to a private/internal address' do
+      let(:domain) { '169.254.169.254' }
+
+      it 'returns nil instead of fetching the host' do
+        expect(service.perform).to be_nil
+      end
+    end
+
     context 'when an error occurs' do
       let(:domain) { 'example.com' }
 
       before do
-        allow(HTTParty).to receive(:get).and_raise(StandardError.new('Error'))
+        stub_request(:get, 'https://example.com').to_raise(StandardError.new('Error'))
       end
 
       it 'returns nil' do
