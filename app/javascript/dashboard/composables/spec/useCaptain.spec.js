@@ -1,4 +1,6 @@
 import { useCaptain } from '../useCaptain';
+import { emitter } from 'shared/helpers/mitt';
+import { BUS_EVENTS } from 'shared/constants/busEvents';
 import {
   useFunctionGetter,
   useMapGetter,
@@ -105,16 +107,68 @@ describe('useCaptain', () => {
 
   it('gets reply suggestion', async () => {
     TasksAPI.replySuggestion.mockResolvedValue({
-      data: { message: 'Reply suggestion', follow_up_context: { id: 'ctx3' } },
+      data: {
+        message: 'Reply suggestion',
+        follow_up_context: { id: 'ctx3' },
+        note_for_agent: 'Confirm the plan tier first.',
+      },
     });
 
     const { getReplySuggestion } = useCaptain();
     const result = await getReplySuggestion({});
 
-    expect(TasksAPI.replySuggestion).toHaveBeenCalledWith('123', undefined);
+    expect(TasksAPI.replySuggestion).toHaveBeenCalledWith('123', undefined, {
+      async: true,
+    });
     expect(result).toEqual({
       message: 'Reply suggestion',
       followUpContext: { id: 'ctx3' },
+      agentNote: 'Confirm the plan tier first.',
+    });
+  });
+
+  it('delivers an async reply suggestion even when broadcast arrives before HTTP 202 resolves', async () => {
+    let resolveHttp;
+    TasksAPI.replySuggestion.mockImplementation(
+      () =>
+        new Promise(resolve => {
+          resolveHttp = resolve;
+        })
+    );
+
+    const { getReplySuggestion } = useCaptain();
+    const pending = getReplySuggestion({});
+
+    emitter.emit(BUS_EVENTS.CAPTAIN_REPLY_SUGGESTION_READY, {
+      request_id: 'req-early',
+      conversation_id: '123',
+      message: 'Async draft',
+      note_for_agent: 'Double-check invoice ID.',
+    });
+    resolveHttp({ data: { request_id: 'req-early' } });
+
+    await expect(pending).resolves.toEqual({
+      message: 'Async draft',
+      followUpContext: undefined,
+      noReplyReason: undefined,
+      agentNote: 'Double-check invoice ID.',
+    });
+  });
+
+  it('returns noReplyReason without firing a toast alert', async () => {
+    TasksAPI.replySuggestion.mockResolvedValue({
+      data: {
+        message: '',
+        no_reply_reason: 'You already answered.',
+      },
+    });
+
+    const { getReplySuggestion } = useCaptain();
+    const result = await getReplySuggestion({});
+
+    expect(result).toEqual({
+      message: '',
+      noReplyReason: 'You already answered.',
     });
   });
 
@@ -144,6 +198,34 @@ describe('useCaptain', () => {
       message: 'Follow-up response',
       followUpContext: { id: 'ctx4' },
     });
+  });
+
+  it('tells a rewrite when the draft is a private note', async () => {
+    TasksAPI.rewrite.mockResolvedValue({ data: { message: 'Rewritten' } });
+
+    const { processEvent } = useCaptain();
+    await processEvent('improve', 'Call summary', { isPrivateNote: true });
+
+    expect(TasksAPI.rewrite).toHaveBeenCalledWith(
+      expect.objectContaining({ isPrivateNote: true }),
+      undefined
+    );
+  });
+
+  it('tells a follow-up when the draft is a private note', async () => {
+    TasksAPI.followUp.mockResolvedValue({ data: { message: 'Refined' } });
+
+    const { followUp } = useCaptain();
+    await followUp({
+      followUpContext: { id: 'ctx3' },
+      message: 'Make it shorter',
+      isPrivateNote: true,
+    });
+
+    expect(TasksAPI.followUp).toHaveBeenCalledWith(
+      expect.objectContaining({ isPrivateNote: true }),
+      undefined
+    );
   });
 
   it('processes event and routes to correct method', async () => {

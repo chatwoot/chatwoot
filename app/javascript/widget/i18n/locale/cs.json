@@ -59,6 +59,9 @@
   },
   "POWERED_BY": "Powered by Chatwoot",
   "EMAIL_PLACEHOLDER": "Prosím, zadejte svůj e-mail",
+  "TRANSLATING": "Překládá se",
+  "VIEW_ORIGINAL": "Zobrazit originál",
+  "VIEW_TRANSLATION": "Zobrazit překlad",
   "CHAT_PLACEHOLDER": "Zde začněte psát",
   "TODAY": "Dnes",
   "YESTERDAY": "Včera",
@@ -107,13 +110,14 @@
     "ARIA_LABEL": "Výběr emoji"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
-    "NO_EMOJI": "No emoji match your search"
+    "SEARCH_EMOJI": "Hledat emoji…",
+    "FREQUENTLY_USED": "Často používané",
+    "NO_EMOJI": "Žádné emoji neodpovídá hledání"
   },
   "CSAT": {
     "TITLE": "Ohodnoťte svou konverzaci",
     "SUBMITTED_TITLE": "Děkujeme Vám za odeslání hodnocení",
+    "EXPIRED_TITLE": "Platnost tohoto hodnocení vypršela a už nepřijímá odpovědi",
     "PLACEHOLDER": "Řekněte nám více..."
   },
   "EMAIL_TRANSCRIPT": {
@@ -130,6 +134,7 @@
   "PORTAL": {
     "POPULAR_ARTICLES": "Populární články",
     "VIEW_ALL_ARTICLES": "Zobrazit všechny články",
+    "IFRAME_ERROR": "URL je prázdná nebo neplatná. Obsah nelze zobrazit.",
     "IFRAME_LOAD_ERROR": "Při načítání článku došlo k chybě, obnovte stránku a zkuste to znovu."
   },
   "ATTACHMENTS": {

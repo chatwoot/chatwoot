@@ -312,3 +312,25 @@ reporting_event_meta:
   $ref: ./resource/reporting_event_meta.yml
 reporting_events_list_response:
   $ref: ./resource/reporting_events_list_response.yml
+
+campaign:
+  $ref: ./resource/campaign.yml
+campaign_fields:
+  $ref: ./request/campaign/fields.yml
+campaign_create_payload:
+  $ref: ./request/campaign/create.yml
+campaign_update_payload:
+  $ref: ./request/campaign/update.yml
+
+campaign_whatsapp_template_params:
+  $ref: ./request/campaign/whatsapp_template_params.yml
+data_export:
+  $ref: ./resource/data_export.yml
+contact_export_options:
+  $ref: ./resource/contact_export_options.yml
+conversation_export_options:
+  $ref: ./resource/conversation_export_options.yml
+data_export_page:
+  $ref: ./resource/data_export_page.yml
+data_export_capacity_conflict:
+  $ref: ./resource/data_export_capacity_conflict.yml

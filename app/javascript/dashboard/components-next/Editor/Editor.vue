@@ -19,6 +19,7 @@ const props = defineProps({
     validator: value => ['info', 'error', 'success'].includes(value),
   },
   enableVariables: { type: Boolean, default: false },
+  variables: { type: Object, default: () => ({}) },
   enableCannedResponses: { type: Boolean, default: true },
   enableCaptainTools: { type: Boolean, default: false },
   signature: { type: String, default: '' },
@@ -28,7 +29,12 @@ const props = defineProps({
   medium: { type: String, default: '' },
 });
 
-const emit = defineEmits(['update:modelValue', 'executeCopilotAction']);
+const emit = defineEmits([
+  'update:modelValue',
+  'executeCopilotAction',
+  'attachCannedFiles',
+  'toggleImageUpload',
+]);
 
 const slots = useSlots();
 
@@ -103,6 +109,7 @@ watch(
         :focus-on-mount="focusOnMount"
         :disabled="disabled"
         :enable-variables="enableVariables"
+        :variables="variables"
         :enable-canned-responses="enableCannedResponses"
         :enable-captain-tools="enableCaptainTools"
         :signature="signature"
@@ -116,6 +123,8 @@ watch(
         @execute-copilot-action="
           (...args) => emit('executeCopilotAction', ...args)
         "
+        @attach-canned-files="emit('attachCannedFiles', $event)"
+        @toggle-image-upload="emit('toggleImageUpload', $event)"
       />
       <div
         v-if="showCharacterCount || slots.actions"

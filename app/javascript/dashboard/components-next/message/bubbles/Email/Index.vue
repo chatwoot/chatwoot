@@ -1,11 +1,13 @@
 <script setup>
 import { computed, useTemplateRef, ref, onMounted } from 'vue';
+import { useMutationObserver } from '@vueuse/core';
 import { Letter } from 'vue-letter';
 import { sanitizeTextForRender } from '@chatwoot/utils';
 import { allowedCssProperties } from 'lettersanitizer';
 
 import Icon from 'next/icon/Icon.vue';
 import { EmailQuoteExtractor } from 'dashboard/helper/emailQuoteExtractor.js';
+import { makeTextReadable } from 'dashboard/helper/emailTextContrast';
 import FormattedContent from 'next/message/bubbles/Text/FormattedContent.vue';
 import BaseBubble from 'next/message/bubbles/Base.vue';
 import AttachmentChips from 'next/message/chips/AttachmentChips.vue';
@@ -16,14 +18,31 @@ import { useMessageContext } from '../../provider.js';
 import { MESSAGE_TYPES } from 'next/message/constants.js';
 import { useTranslations } from 'dashboard/composables/useTranslations';
 
-const { content, contentAttributes, attachments, messageType } =
-  useMessageContext();
+const {
+  content,
+  contentAttributes,
+  attachments,
+  messageType,
+  contactSide,
+  showingOriginal,
+  isCaptainMessage,
+} = useMessageContext();
 
 const isExpandable = ref(false);
 const isExpanded = ref(false);
 const showQuotedMessage = ref(false);
-const renderOriginal = ref(false);
 const contentContainer = useTemplateRef('contentContainer');
+const isDarkTheme = ref(document.body.classList.contains('dark'));
+
+const vReadableText = { mounted: el => makeTextReadable(el) };
+
+useMutationObserver(
+  document.body,
+  () => {
+    isDarkTheme.value = document.body.classList.contains('dark');
+  },
+  { attributeFilter: ['class'] }
+);
 
 onMounted(() => {
   isExpandable.value = contentContainer.value?.scrollHeight > 400;
@@ -32,8 +51,13 @@ onMounted(() => {
 const isOutgoing = computed(() => messageType.value === MESSAGE_TYPES.OUTGOING);
 const isIncoming = computed(() => !isOutgoing.value);
 
-const { hasTranslations, translationContent } =
-  useTranslations(contentAttributes);
+const { hasTranslations, translationContent } = useTranslations(
+  contentAttributes,
+  contactSide
+);
+const showsTranslation = computed(
+  () => hasTranslations.value && !showingOriginal.value
+);
 
 const originalEmailText = computed(() => {
   const text =
@@ -54,51 +78,46 @@ const hasEmailContent = computed(() => {
   );
 });
 
-const messageContent = computed(() => {
-  // If translations exist and we're showing translations (not original)
-  if (hasTranslations.value && !renderOriginal.value) {
-    return translationContent.value;
-  }
-  // Otherwise show original content
-  return content.value;
-});
-
-const textToShow = computed(() => {
-  // If translations exist and we're showing translations (not original)
-  if (hasTranslations.value && !renderOriginal.value) {
-    return translationContent.value;
-  }
-  // Otherwise show original text
-  return originalEmailText.value;
-});
-
-const fullHTML = computed(() => {
-  // If translations exist and we're showing translations (not original)
-  if (hasTranslations.value && !renderOriginal.value) {
-    return translationContent.value;
-  }
-  // Otherwise show original HTML
-  return originalEmailHtml.value;
-});
-
-const unquotedHTML = computed(() =>
-  EmailQuoteExtractor.extractQuotes(fullHTML.value)
+const messageContent = computed(() =>
+  showsTranslation.value ? translationContent.value : content.value
 );
 
-const hasQuotedMessage = computed(() =>
-  EmailQuoteExtractor.hasQuotes(fullHTML.value)
+const textToShow = computed(() =>
+  showsTranslation.value ? translationContent.value : originalEmailText.value
+);
+
+const fullHTML = computed(() =>
+  showsTranslation.value ? translationContent.value : originalEmailHtml.value
+);
+
+const isForwarded = computed(
+  () => !!contentAttributes.value?.forwardedMessageId
+);
+
+const unquotedHTML = computed(() =>
+  isForwarded.value
+    ? fullHTML.value
+    : EmailQuoteExtractor.extractQuotes(fullHTML.value)
+);
+
+const hasQuotedMessage = computed(
+  () => !isForwarded.value && EmailQuoteExtractor.hasQuotes(fullHTML.value)
 );
 
 // Ensure unique keys for <Letter> when toggling between original and translated views.
 // This forces Vue to re-render the component and update content correctly.
 const translationKeySuffix = computed(() => {
-  if (renderOriginal.value) return 'original';
+  if (showingOriginal.value) return 'original';
   if (hasTranslations.value) return 'translated';
   return 'original';
 });
 
+const letterKey = computed(
+  () => `${translationKeySuffix.value}-${isDarkTheme.value ? 'dark' : 'light'}`
+);
+
 const handleSeeOriginal = () => {
-  renderOriginal.value = !renderOriginal.value;
+  showingOriginal.value = !showingOriginal.value;
 };
 </script>
 
@@ -151,7 +170,8 @@ const handleSeeOriginal = () => {
         <template v-else>
           <Letter
             v-if="showQuotedMessage"
-            :key="`letter-quoted-${translationKeySuffix}`"
+            :key="`letter-quoted-${letterKey}`"
+            v-readable-text
             class-name="prose prose-bubble !max-w-none letter-render"
             :allowed-css-properties="[
               ...allowedCssProperties,
@@ -163,7 +183,8 @@ const handleSeeOriginal = () => {
           />
           <Letter
             v-else
-            :key="`letter-unquoted-${translationKeySuffix}`"
+            :key="`letter-unquoted-${letterKey}`"
+            v-readable-text
             class-name="prose prose-bubble !max-w-none letter-render"
             :html="unquotedHTML"
             :allowed-css-properties="[
@@ -196,9 +217,9 @@ const handleSeeOriginal = () => {
       </div>
     </section>
     <TranslationToggle
-      v-if="hasTranslations"
+      v-if="!isCaptainMessage"
       class="py-2 px-3"
-      :showing-original="renderOriginal"
+      :showing-original="showingOriginal"
       @toggle="handleSeeOriginal"
     />
     <section

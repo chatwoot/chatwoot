@@ -7,9 +7,11 @@ import { useStore, useStoreGetters } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
 import { useI18n } from 'vue-i18n';
 import { useUISettings } from 'dashboard/composables/useUISettings';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
 import CustomAttribute from 'dashboard/components/CustomAttribute.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import UnverifiedLinkPrompt from 'dashboard/components-next/Conversation/UnverifiedLinkPrompt.vue';
 
 const props = defineProps({
   attributeType: {
@@ -20,10 +22,6 @@ const props = defineProps({
   attributeFrom: {
     type: String,
     required: true,
-  },
-  emptyStateMessage: {
-    type: String,
-    default: '',
   },
   // Combine static elements with custom attributes components
   // To allow for custom ordering
@@ -38,8 +36,10 @@ const getters = useStoreGetters();
 const route = useRoute();
 const { t } = useI18n();
 const { uiSettings, updateUISettings } = useUISettings();
+const { isAdmin } = useAdmin();
 
 const dragging = ref(false);
+const unverifiedLinkPrompt = ref(null);
 
 const [showAllAttributes, toggleShowAllAttributes] = useToggle(false);
 
@@ -66,6 +66,11 @@ const customAttributes = computed(() => {
 });
 
 const conversationId = computed(() => currentChat.value.id);
+
+// The visitor's widget can set these values, so their links get the same check as message links.
+const onAttributeClick = event => {
+  unverifiedLinkPrompt.value.interceptClick(event);
+};
 
 const toggleButtonText = computed(() =>
   !showAllAttributes.value
@@ -257,7 +262,11 @@ const evenClass = [
 </script>
 
 <template>
-  <div class="conversation--details">
+  <div
+    class="conversation--details"
+    @click="onAttributeClick"
+    @auxclick="onAttributeClick"
+  >
     <Draggable
       :list="displayedElements"
       :disabled="!showAllAttributes"
@@ -305,12 +314,20 @@ const evenClass = [
       </template>
     </Draggable>
 
-    <p
-      v-if="!displayedElements.length && emptyStateMessage"
-      class="p-3 text-center"
-    >
-      {{ emptyStateMessage }}
-    </p>
+    <div v-if="!displayedElements.length" class="p-3">
+      <p class="text-center">
+        {{ t('CONVERSATION_CUSTOM_ATTRIBUTES.NO_RECORDS_FOUND') }}
+      </p>
+      <router-link v-if="isAdmin" :to="{ name: 'attributes_list' }">
+        <NextButton
+          faded
+          xs
+          icon="i-lucide-plus"
+          class="mt-1"
+          :label="t('CONVERSATION_CUSTOM_ATTRIBUTES.ADD_BUTTON_TEXT')"
+        />
+      </router-link>
+    </div>
     <!-- Show more and show less buttons show it if the combinedElements length is greater than 5 -->
     <div v-if="combinedElements.length > 5" class="flex items-center px-2 py-2">
       <NextButton
@@ -323,6 +340,7 @@ const evenClass = [
         @click="onClickToggle"
       />
     </div>
+    <UnverifiedLinkPrompt ref="unverifiedLinkPrompt" />
   </div>
 </template>
 

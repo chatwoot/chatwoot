@@ -3,6 +3,9 @@ import { ref, computed, onMounted } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
+import { useAlert } from 'dashboard/composables';
+import Button from 'dashboard/components-next/button/Button.vue';
+import IntegrationsAPI from 'dashboard/api/integrations';
 import Integration from './Integration.vue';
 import SelectChannelWarning from './Slack/SelectChannelWarning.vue';
 import SlackIntegrationHelpText from './Slack/SlackIntegrationHelpText.vue';
@@ -12,6 +15,7 @@ import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 
 const props = defineProps({
   code: { type: String, default: '' },
+  state: { type: String, default: '' },
 });
 
 const store = useStore();
@@ -20,6 +24,7 @@ const route = useRoute();
 const { t } = useI18n();
 
 const integrationLoaded = ref(false);
+const isAuthorizing = ref(false);
 
 const integration = computed(() => {
   return store.getters['integrations/getIntegration']('slack');
@@ -66,20 +71,37 @@ const integrationAction = computed(() => {
   return integration.value.action;
 });
 
-const intializeSlackIntegration = async () => {
+const authorizeSlack = async () => {
+  isAuthorizing.value = true;
+  try {
+    const { data } = await IntegrationsAPI.authorizeSlack();
+    window.location.assign(data.url);
+  } catch {
+    useAlert(t('INTEGRATION_SETTINGS.SLACK.CONNECTION_ERROR'));
+    isAuthorizing.value = false;
+  }
+};
+
+const initializeSlackIntegration = async () => {
   await store.dispatch('integrations/get', 'slack');
   if (props.code) {
-    await store.dispatch('integrations/connectSlack', props.code);
-    // Clear the query param `code` from the URL as the
-    // subsequent reloads would result in an error
-    router.replace(route.path);
+    try {
+      await store.dispatch('integrations/connectSlack', {
+        code: props.code,
+        state: props.state,
+      });
+    } catch (error) {
+      useAlert(
+        error.message || t('INTEGRATION_SETTINGS.SLACK.CONNECTION_ERROR')
+      );
+    } finally {
+      router.replace(route.path);
+    }
   }
   integrationLoaded.value = true;
 };
 
-onMounted(() => {
-  intializeSlackIntegration();
-});
+onMounted(initializeSlackIntegration);
 </script>
 
 <template>
@@ -108,7 +130,18 @@ onMounted(() => {
               'INTEGRATION_SETTINGS.SLACK.DELETE_CONFIRMATION.MESSAGE'
             ),
           }"
-        />
+        >
+          <template #action>
+            <Button
+              faded
+              blue
+              :label="t('INTEGRATION_SETTINGS.CONNECT.BUTTON_TEXT')"
+              :is-loading="isAuthorizing"
+              :disabled="isAuthorizing"
+              @click="authorizeSlack"
+            />
+          </template>
+        </Integration>
         <div v-if="areHooksAvailable" class="flex-1">
           <SelectChannelWarning
             v-if="!isIntegrationHookEnabled"

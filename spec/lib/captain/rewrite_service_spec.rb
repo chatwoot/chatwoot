@@ -9,12 +9,13 @@ RSpec.describe Captain::RewriteService do
   let(:service) { described_class.new(account: account, content: content, operation: operation, conversation_display_id: conversation.display_id) }
   let(:mock_chat) { instance_double(RubyLLM::Chat) }
   let(:mock_context) { instance_double(RubyLLM::Context, chat: mock_chat) }
-  let(:mock_response) { instance_double(RubyLLM::Message, content: 'Rewritten text', input_tokens: 10, output_tokens: 5) }
+  let(:mock_response) { instance_double(RubyLLM::Message, content: 'Rewritten text', tokens: RubyLLM::Tokens.new(input: 10, output: 5)) }
 
   before do
-    create(:installation_config, name: 'CAPTAIN_OPEN_AI_API_KEY', value: 'test-key')
+    InstallationConfig.find_or_initialize_by(name: 'CAPTAIN_OPEN_AI_API_KEY').update!(value: 'test-key')
     allow(Llm::Config).to receive(:with_api_key).and_yield(mock_context)
     allow(mock_chat).to receive(:with_instructions)
+    allow(mock_chat).to receive(:with_thinking).and_return(mock_chat)
     allow(mock_chat).to receive(:ask).and_return(mock_response)
     # Stub captain enabled check to allow specs to test base functionality
     # without enterprise module interference
@@ -146,12 +147,7 @@ RSpec.describe Captain::RewriteService do
         'Read <https://chatwoot.com/articles/purchasing-a-paid-self_hosted-license-a-step_by_step-guide>'
       end
       let(:mock_response) do
-        instance_double(
-          RubyLLM::Message,
-          content: 'Please read <__CHATWOOT_URL_0__>',
-          input_tokens: 10,
-          output_tokens: 5
-        )
+        instance_double(RubyLLM::Message, content: 'Please read <__CHATWOOT_URL_0__>', tokens: RubyLLM::Tokens.new(input: 10, output: 5))
       end
 
       it 'restores the original URL' do
@@ -170,12 +166,8 @@ RSpec.describe Captain::RewriteService do
     context 'when the model reorders URLs' do
       let(:content) { 'Read [billing](https://chatwoot.com/billing) then [support](https://chatwoot.com/support)' }
       let(:mock_response) do
-        instance_double(
-          RubyLLM::Message,
-          content: 'Read [support](__CHATWOOT_URL_1__) then [billing](__CHATWOOT_URL_0__)',
-          input_tokens: 10,
-          output_tokens: 5
-        )
+        instance_double(RubyLLM::Message, content: 'Read [support](__CHATWOOT_URL_1__) then [billing](__CHATWOOT_URL_0__)',
+                                          tokens: RubyLLM::Tokens.new(input: 10, output: 5))
       end
 
       it 'keeps each link with its label' do
@@ -194,6 +186,38 @@ RSpec.describe Captain::RewriteService do
         expect(result[:message]).to eq(content)
         expect(result[:follow_up_context][:original_context]).to eq(content)
         expect(result[:follow_up_context][:last_response]).to eq(content)
+      end
+    end
+
+    context 'with the improve prompt file' do
+      before do
+        allow(service).to receive(:prompt_from_file).with('improve').and_call_original
+      end
+
+      it 'tells the model which formatting the conversation channel can send' do
+        expect(service).to receive(:make_api_call) do |args|
+          expect(args[:messages][0][:content]).to include('- Format with only bold, italic, inline code, links, strikethrough,')
+          { message: 'Improved text' }
+        end
+
+        service.perform
+      end
+
+      context 'when the draft is a private note on a plain text channel' do
+        let(:inbox) { create(:channel_sms, account: account).inbox }
+        let(:service) do
+          described_class.new(account: account, content: content, operation: operation, conversation_display_id: conversation.display_id,
+                              private_note: true)
+        end
+
+        it 'tells the model the private note formats instead' do
+          expect(service).to receive(:make_api_call) do |args|
+            expect(args[:messages][0][:content]).to include('- Format with only bold, italic, inline code, links, strikethrough,')
+            { message: 'Improved text' }
+          end
+
+          service.perform
+        end
       end
     end
   end

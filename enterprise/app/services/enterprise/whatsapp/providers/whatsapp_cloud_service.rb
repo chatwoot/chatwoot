@@ -4,6 +4,8 @@ module Enterprise::Whatsapp::Providers::WhatsappCloudService
   # Use the configured global version (defaulting to v22.0) for call-flow endpoints.
   WHATSAPP_CALLING_API_VERSION_FALLBACK = 'v22.0'.freeze
 
+  include Enterprise::Whatsapp::Providers::WhatsappCloudCallSettings
+
   def pre_accept_call(call_id, sdp_answer)
     call_api('pre_accept_call', call_action_body(call_id, 'pre_accept', sdp_answer))
   end
@@ -40,22 +42,6 @@ module Enterprise::Whatsapp::Providers::WhatsappCloudService
     process_initiate_call_response(response)
   end
 
-  # Sets WABA calling status ('ENABLED'/'DISABLED'). Returns true, or raises with
-  # Meta's user-facing message on failure so the caller can surface it.
-  def update_calling_status(status)
-    response = HTTParty.post(
-      "#{calls_phone_id_path}/settings",
-      headers: api_headers,
-      body: { calling: { status: status } }.to_json
-    )
-    return true if response.success?
-
-    parsed = response.parsed_response.is_a?(Hash) ? response.parsed_response : {}
-    error = parsed['error'].is_a?(Hash) ? parsed['error'] : {}
-    Rails.logger.error "[WHATSAPP CALL] update_calling_status failed: status=#{response.code} body=#{response.body}"
-    raise meta_error_message(error, 'Failed to update calling status')
-  end
-
   private
 
   def calls_phone_id_path
@@ -65,7 +51,7 @@ module Enterprise::Whatsapp::Providers::WhatsappCloudService
   end
 
   def call_action_body(call_id, action, sdp_answer = nil)
-    body = { messaging_product: 'whatsapp', call_id: call_id, action: action }
+    body = { messaging_product: 'whatsapp', call_id: call_id, action: action, **messaging_account_params }
     body[:session] = { sdp: sdp_answer, sdp_type: 'answer' } if sdp_answer
     body
   end
@@ -80,7 +66,7 @@ module Enterprise::Whatsapp::Providers::WhatsappCloudService
 
   def permission_request_body(recipient, body_text)
     {
-      messaging_product: 'whatsapp', recipient_type: 'individual', **recipient_params(recipient),
+      messaging_product: 'whatsapp', recipient_type: 'individual', **recipient_params(recipient), **messaging_account_params,
       type: 'interactive',
       interactive: {
         type: 'call_permission_request',
@@ -92,7 +78,7 @@ module Enterprise::Whatsapp::Providers::WhatsappCloudService
 
   def initiate_call_body(recipient, sdp_offer)
     {
-      messaging_product: 'whatsapp', **call_recipient_params(recipient), action: 'connect',
+      messaging_product: 'whatsapp', **call_recipient_params(recipient), **messaging_account_params, action: 'connect',
       session: { sdp: sdp_offer, sdp_type: 'offer' }
     }.to_json
   end

@@ -43,9 +43,10 @@ class Attachment < ApplicationRecord
   has_one_attached :file
   before_save :set_extension
   validate :acceptable_file
+  validate :file_blob_within_account, if: -> { attachment_changes['file']&.attachable.is_a?(String) }
   validates :external_url, length: { maximum: Limits::URL_LENGTH_LIMIT }
-  enum file_type: { :image => 0, :audio => 1, :video => 2, :file => 3, :location => 4, :fallback => 5, :share => 6, :story_mention => 7,
-                    :contact => 8, :ig_reel => 9, :ig_post => 10, :ig_story => 11, :embed => 12 }
+  enum :file_type, { image: 0, audio: 1, video: 2, file: 3, location: 4, fallback: 5, share: 6, story_mention: 7,
+                     contact: 8, ig_reel: 9, ig_post: 10, ig_story: 11, embed: 12 }
 
   def push_event_data
     return unless file_type
@@ -108,7 +109,7 @@ class Attachment < ApplicationRecord
     audio_file_data = base_data.merge(file_metadata)
     audio_file_data.merge(
       {
-        # Keep audio playback inline while avoiding the ActiveStorage proxy path.
+        # Resolve via the configured Active Storage route so proxy setups (S3/CORS) are honoured.
         data_url: inline_audio_url,
         transcribed_text: meta&.[]('transcribed_text') || ''
       }
@@ -118,7 +119,7 @@ class Attachment < ApplicationRecord
   def inline_audio_url
     return '' unless file.attached?
 
-    Rails.application.routes.url_helpers.rails_storage_redirect_url(file, disposition: 'inline')
+    url_for(file)
   end
 
   def file_metadata
@@ -196,6 +197,10 @@ class Attachment < ApplicationRecord
 
     validate_file_size(file.byte_size)
     validate_file_content_type(file.content_type)
+  end
+
+  def file_blob_within_account
+    errors.add(:file, :invalid) unless AccountBlobFinder.new(account).accessible?(file.blob)
   end
 
   def validate_file_content_type(file_content_type)

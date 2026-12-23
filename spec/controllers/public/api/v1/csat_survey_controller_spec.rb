@@ -11,6 +11,31 @@ RSpec.describe 'Public Survey Responses API', type: :request do
       expect(data['conversation_id']).to eq conversation.id
     end
 
+    it 'returns only the customer-facing fields of the csat response' do
+      conversation = create(:conversation)
+      message = create(:message, conversation: conversation, content_type: 'input_csat')
+      reviewer = create(:user, account: conversation.account, role: :administrator)
+      create(:csat_survey_response, conversation: conversation, message: message, rating: 1, feedback_message: 'slow',
+                                    csat_review_notes: 'Repeat complainer, do not offer refund',
+                                    review_notes_updated_by: reviewer, review_notes_updated_at: Time.current)
+
+      get "/public/api/v1/csat_survey/#{conversation.uuid}"
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['csat_survey_response']).to eq('rating' => 1, 'feedback_message' => 'slow')
+      expect(response.body).not_to include('Repeat complainer')
+    end
+
+    it 'returns null csat response before the customer has rated' do
+      conversation = create(:conversation)
+      create(:message, conversation: conversation, content_type: 'input_csat')
+
+      get "/public/api/v1/csat_survey/#{conversation.uuid}"
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['csat_survey_response']).to be_nil
+    end
+
     it 'returns not found error for the open conversation' do
       conversation = create(:conversation)
       create(:message, conversation: conversation, content_type: 'text')
@@ -32,9 +57,32 @@ RSpec.describe 'Public Survey Responses API', type: :request do
       expect(response).to have_http_status(:success)
       data = response.parsed_body
       expect(data['conversation_id']).to eq conversation.id
-      expect(data['csat_survey_response']['conversation_id']).to eq conversation.id
-      expect(data['csat_survey_response']['feedback_message']).to eq 'amazing experience'
-      expect(data['csat_survey_response']['rating']).to eq 4
+      expect(data['csat_survey_response']).to eq('rating' => 4, 'feedback_message' => 'amazing experience')
+    end
+
+    it 'accepts responses beyond the default window when the inbox allows more time' do
+      conversation = create(:conversation)
+      conversation.inbox.update!(csat_config: { response_window_days: 30 })
+      message = create(:message, conversation: conversation, content_type: 'input_csat', created_at: 20.days.ago)
+
+      patch "/public/api/v1/csat_survey/#{conversation.uuid}", params: params, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(message.reload.submitted_values.dig('csat_survey_response', 'rating')).to eq(4)
+    end
+
+    it 'rejects a submission at the configured deadline without saving it' do
+      conversation = create(:conversation)
+      conversation.inbox.update!(csat_config: { response_window_days: 1 })
+      message = create(:message, conversation: conversation, content_type: 'input_csat', created_at: Time.current.change(usec: 0))
+
+      travel_to(message.created_at + 24.hours) do
+        patch "/public/api/v1/csat_survey/#{conversation.uuid}", params: params, as: :json
+      end
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body['error']).to eq('You cannot update the CSAT survey after 1 day')
+      expect(message.reload.submitted_values).to be_nil
     end
 
     it 'returns update error if CSAT message sent more than 14 days' do

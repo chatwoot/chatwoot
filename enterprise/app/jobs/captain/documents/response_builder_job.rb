@@ -52,12 +52,14 @@ class Captain::Documents::ResponseBuilderJob < ApplicationJob
   end
 
   def create_responses_from_faqs(faqs, document)
-    faqs.each { |faq| create_response(faq, document) }
+    document.with_lock do
+      faqs.each { |faq| create_response(faq, document) }
+    end
+  rescue ActiveRecord::RecordNotFound
+    Rails.logger.info "[Captain::Documents::ResponseBuilderJob] Document #{document.id} was deleted during FAQ generation, skipped #{faqs.size} FAQs"
   end
 
   def should_use_pagination?(document)
-    # Auto-detect when to use pagination
-    # For now, use pagination for PDFs with OpenAI file ID
     document.pdf_document? && document.openai_file_id.present?
   end
 

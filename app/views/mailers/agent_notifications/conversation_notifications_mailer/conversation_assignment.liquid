@@ -1,4 +1,4 @@
-<p>Hi {{user.available_name}},</p>
+<p>Hi {{ user.available_name | escape }},</p>
 
 <p>Time to save the world. A new conversation has been assigned to you</p>
 
@@ -8,7 +8,7 @@
       {% if chat_message.sender == user.available_name %}
         You
       {% else %}
-        {{chat_message.sender}}
+        {{ chat_message.sender | escape }}
       {% endif %}
     </h4>
   </div>

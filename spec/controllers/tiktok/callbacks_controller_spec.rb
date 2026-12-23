@@ -52,9 +52,10 @@ RSpec.describe 'TikTok Callbacks', type: :request do
     stub_request(:get, business_endpoint)
       .with(query: hash_including('business_id' => tiktok_business_id))
       .to_return(status: 200, body: business_response, headers: { 'Content-Type' => 'application/json' })
+    set_oauth_state_cookie('tiktok', state)
   end
 
-  it 'creates channel and inbox and redirects to agents step for new connections' do
+  it 'creates channel and inbox and redirects to agents step for new connections', :aggregate_failures do
     expect(Avatar::AvatarFromUrlJob).to receive(:perform_later).with(instance_of(Inbox), 'https://www.example.com/avatar.png')
 
     with_modified_env TIKTOK_APP_ID: client_id, TIKTOK_APP_SECRET: client_secret do
@@ -69,6 +70,8 @@ RSpec.describe 'TikTok Callbacks', type: :request do
     expect(channel.business_id).to eq(tiktok_business_id)
     expect(channel.access_token).to eq(tiktok_access_token)
     expect(channel.refresh_token).to eq(tiktok_refresh_token)
+    expect(channel.provider_name).to eq('tiktok_user')
+    expect(inbox.name).to eq('TikTok Display Name')
 
     expect(response).to redirect_to(app_tiktok_inbox_agents_url(account_id: account.id, inbox_id: inbox.id))
   end
@@ -96,7 +99,8 @@ RSpec.describe 'TikTok Callbacks', type: :request do
 
     expect(existing_channel.access_token).to eq(tiktok_access_token)
     expect(existing_channel.refresh_token).to eq(tiktok_refresh_token)
-    expect(inbox.name).to eq('TikTok Display Name')
+    expect(existing_channel.provider_name).to eq('tiktok_user')
+    expect(inbox.name).to eq('Old Name')
 
     expect(response).to redirect_to(app_tiktok_inbox_settings_url(account_id: account.id, inbox_id: inbox.id))
   end
@@ -135,5 +139,18 @@ RSpec.describe 'TikTok Callbacks', type: :request do
         error_message: 'User did not grant all the required scopes'
       )
     )
+  end
+
+  it 'does not link an inbox when the browser did not start the authorization' do
+    cookies.delete('tiktok_oauth_state')
+
+    with_modified_env TIKTOK_APP_ID: client_id, TIKTOK_APP_SECRET: client_secret do
+      expect do
+        get '/tiktok/callback', params: { code: 'valid_code', state: state }
+      end.not_to change(Channel::Tiktok, :count)
+    end
+
+    expect(response).to have_http_status(:bad_request)
+    expect(a_request(:post, token_endpoint)).not_to have_been_made
   end
 end

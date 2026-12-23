@@ -6,7 +6,7 @@ module ConversationReplyMailerHelper
       to: to_emails,
       from: email_from,
       reply_to: email_reply_to,
-      subject: mail_subject,
+      subject: @message&.content_attributes&.dig('email', 'subject').presence || mail_subject,
       message_id: custom_message_id,
       in_reply_to: in_reply_to_email,
       references: references_header
@@ -26,7 +26,7 @@ module ConversationReplyMailerHelper
     # So this check implicitly determines we're handling an email_reply
     # and not one of the other email types (summary, transcript, etc.)
     process_attachments_as_files_for_email_reply if @message&.attachments.present?
-    mail(@options)
+    mail(@options).tap { |message| restrict_smtp_destination(message) }
   end
 
   private
@@ -79,6 +79,10 @@ module ConversationReplyMailerHelper
     @options[:delivery_method_options] = smtp_settings
   end
 
+  def restrict_smtp_destination(message)
+    message.delivery_method.extend(SafeMailServer::SmtpDelivery) if email_smtp_enabled?
+  end
+
   def smtp_timeout_settings
     {
       open_timeout: ENV['SMTP_OPEN_TIMEOUT'].presence || 15,
@@ -107,7 +111,9 @@ module ConversationReplyMailerHelper
   def email_reply_to
     return Email::ReplyToBuilder.new(inbox: @inbox, message: current_message).build if @account.feature_enabled?(:reply_mailer_migration)
 
-    email_imap_enabled? ? @channel.email : reply_email
+    return @channel.email if email_imap_enabled? || @message&.forwarded?
+
+    reply_email
   end
 
   # Use channel email domain in case of account email domain is not set for custom message_id and in_reply_to

@@ -1,0 +1,33 @@
+tags:
+  - Contacts
+  - Conversations
+operationId: dataExportRetry
+summary: Retry a failed or stalled export
+description: Re-evaluate the saved criteria on a new attempt of the same entry.
+security:
+  - userBearerAuth: []
+  - userApiKey: []
+responses:
+  '200':
+    description: Export entry.
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/data_export'
+  '401':
+    description: Authentication or export permission required.
+  '404':
+    description: Export unavailable in this account.
+  '409':
+    description: The account is at capacity or this export cannot be retried.
+    content:
+      application/json:
+        schema:
+          oneOf:
+            - $ref: '#/components/schemas/data_export_capacity_conflict'
+            - type: object
+              required: [code]
+              properties:
+                code:
+                  type: string
+                  enum: [export_retry_unavailable]

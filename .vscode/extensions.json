@@ -4,8 +4,6 @@
     "streetsidesoftware.code-spell-checker",
     // Better Comments
     "aaron-bond.better-comments",
-    // Rails Test Runner
-    "davidpallinder.rails-test-runner",
     // Eslint
     "dbaeumer.vscode-eslint",
     // Auto Close Tag
@@ -17,9 +15,9 @@
     // GitLens
     "eamodio.gitlens",
     // Ruby
-    "rebornix.ruby",
+    "Shopify.ruby-lsp",
     // Vue
-    "octref.vetur",
+    "Vue.volar",
     // Prettier
     "esbenp.prettier-vscode",
     // Dot Env

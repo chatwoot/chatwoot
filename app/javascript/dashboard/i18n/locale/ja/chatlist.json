@@ -45,12 +45,10 @@
     },
     "CHAT_TIME_STAMP": {
       "CREATED": {
-        "LATEST": "作成",
         "OLDEST": "作成日時:"
       },
       "LAST_ACTIVITY": {
-        "NOT_ACTIVE": "最終アクティビティ:",
-        "ACTIVE": "最終アクティビティ"
+        "NOT_ACTIVE": "最終アクティビティ:"
       }
     },
     "SORT_ORDER_ITEMS": {
@@ -59,6 +57,12 @@
       },
       "last_activity_at_desc": {
         "TEXT": "最終アクティビティ: 新しい順"
+      },
+      "last_message_at_desc": {
+        "TEXT": "Last message: Newest first"
+      },
+      "last_message_at_asc": {
+        "TEXT": "Last message: Oldest first"
       },
       "created_at_desc": {
         "TEXT": "作成日時: 新しい順"
