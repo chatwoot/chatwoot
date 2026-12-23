@@ -13,16 +13,24 @@ const MessageStub = defineComponent({
   props: {
     id: { type: Number, required: true },
     inReplyTo: { type: Object, default: null },
+    groupWithNext: { type: Boolean, default: false },
   },
   setup(props) {
     return () =>
-      h('li', { 'data-message-id': props.id }, [
-        props.inReplyTo &&
-          h('div', { 'data-reply-quote': '' }, [
-            h('a', { href: 'https://evil.example/quoted' }, 'quoted link'),
-          ]),
-        h('a', { href: 'https://evil.example' }, 'link'),
-      ]);
+      h(
+        'li',
+        {
+          'data-message-id': props.id,
+          'data-group-with-next': props.groupWithNext,
+        },
+        [
+          props.inReplyTo &&
+            h('div', { 'data-reply-quote': '' }, [
+              h('a', { href: 'https://evil.example/quoted' }, 'quoted link'),
+            ]),
+          h('a', { href: 'https://evil.example' }, 'link'),
+        ]
+      );
   },
 });
 
@@ -97,5 +105,36 @@ describe('MessageList', () => {
       reply: MESSAGE_TYPES.INCOMING,
     });
     expect(interceptClick).not.toHaveBeenCalled();
+  });
+
+  // Both messages come from the same agent within the same minute.
+  const groupingOfFirst = secondIsPrivate => {
+    const wrapper = mountList([
+      {
+        id: 7,
+        message_type: MESSAGE_TYPES.OUTGOING,
+        sender_id: 1,
+        created_at: 60,
+        private: false,
+      },
+      {
+        id: 8,
+        message_type: MESSAGE_TYPES.OUTGOING,
+        sender_id: 1,
+        created_at: 90,
+        private: secondIsPrivate,
+      },
+    ]);
+    return wrapper
+      .find('[data-message-id="7"]')
+      .attributes('data-group-with-next');
+  };
+
+  it('groups two replies from the same agent in the same minute', () => {
+    expect(groupingOfFirst(false)).toBe('true');
+  });
+
+  it('keeps a reply out of the group of the private note after it', () => {
+    expect(groupingOfFirst(true)).toBe('false');
   });
 });

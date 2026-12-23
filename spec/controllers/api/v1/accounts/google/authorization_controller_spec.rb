@@ -47,6 +47,26 @@ RSpec.describe 'Google Authorization API', type: :request do
         decoded_account = GlobalID::Locator.locate_signed(params['state'].first, for: 'default')
         expect(decoded_account).to eq(account)
       end
+
+      it 'remembers the state in the browser that started the authorization' do
+        post "/api/v1/accounts/#{account.id}/google/authorization",
+             headers: administrator.create_new_auth_token,
+             as: :json
+
+        state = CGI.parse(URI.parse(response.parsed_body['url']).query)['state'].first
+        expect(oauth_state_cookie('google')).to eq(state)
+      end
+
+      it 'issues a different state for each authorization started in the same second' do
+        freeze_time do
+          states = Array.new(2) do
+            post "/api/v1/accounts/#{account.id}/google/authorization", headers: administrator.create_new_auth_token, as: :json
+            CGI.parse(URI.parse(response.parsed_body['url']).query)['state'].first
+          end
+
+          expect(states.uniq.size).to eq(2)
+        end
+      end
     end
   end
 end

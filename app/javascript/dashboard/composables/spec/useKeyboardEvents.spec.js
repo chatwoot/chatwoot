@@ -92,4 +92,59 @@ describe('useKeyboardEvents', () => {
 
     expect(action).toHaveBeenCalledTimes(1);
   });
+
+  describe('AltGr guard', () => {
+    let platform;
+
+    // The tinykeys mock dispatches on event.shortcut, so this is the binding
+    // the keystroke would match if it reached tinykeys.
+    const pressOnDocument = ({ key, shortcut, ...modifiers }) => {
+      const event = new KeyboardEvent('keydown', {
+        key,
+        code: 'KeyA',
+        ...modifiers,
+      });
+      Object.defineProperty(event, 'shortcut', { value: shortcut });
+      document.dispatchEvent(event);
+    };
+
+    beforeEach(() => {
+      platform = vi.spyOn(navigator, 'platform', 'get');
+      platform.mockReturnValue('Win32');
+    });
+
+    afterEach(() => {
+      keyboardEventsMock.unmountedCallbacks.forEach(callback => callback());
+      platform.mockRestore();
+    });
+
+    it('does not run a $mod+Alt shortcut when AltGr types a character', async () => {
+      const action = vi.fn();
+      await mount({ '$mod+Alt+KeyA': { action, allowOnFocusedInput: true } });
+
+      // AltGr+A on a Polish layout types "ą".
+      pressOnDocument({
+        key: 'ą',
+        shortcut: '$mod+Alt+KeyA',
+        modifierAltGraph: true,
+      });
+
+      expect(action).not.toHaveBeenCalled();
+    });
+
+    it('still runs the shortcut for Ctrl+Alt without AltGraph', async () => {
+      const action = vi.fn();
+      await mount({ '$mod+Alt+KeyA': { action, allowOnFocusedInput: true } });
+
+      // Ctrl+Alt+A on a US layout.
+      pressOnDocument({
+        key: 'a',
+        shortcut: '$mod+Alt+KeyA',
+        ctrlKey: true,
+        altKey: true,
+      });
+
+      expect(action).toHaveBeenCalledTimes(1);
+    });
+  });
 });
