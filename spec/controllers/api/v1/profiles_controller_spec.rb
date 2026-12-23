@@ -50,7 +50,7 @@ RSpec.describe 'Profile API', type: :request do
       end
 
       it 'returns nil for inviter_id when account_user references a non-existent user id' do
-        agent.account_users.first.update_column(:inviter_id, 999_999_999)
+        agent.account_users.first.update_column(:inviter_id, 999_999_999) # rubocop:disable Rails/SkipsModelValidations
 
         get '/api/v1/profile',
             headers: agent.create_new_auth_token,
