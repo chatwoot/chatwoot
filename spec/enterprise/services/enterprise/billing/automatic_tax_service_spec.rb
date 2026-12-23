@@ -34,11 +34,12 @@ describe Enterprise::Billing::AutomaticTaxService do
   end
 
   describe '#enable_on_subscriptions' do
-    it 'turns tax on for the current subscriptions that do not have it' do
+    it 'turns tax on for every subscription that does not have it, including a past-due one' do
       service.enable_on_subscriptions
 
-      expect(Stripe::Subscription).to have_received(:update).once
+      expect(Stripe::Subscription).to have_received(:update).twice
       expect(Stripe::Subscription).to have_received(:update).with('sub_active', automatic_tax: { enabled: true })
+      expect(Stripe::Subscription).to have_received(:update).with('sub_past_due', automatic_tax: { enabled: true })
     end
 
     context 'when Stripe cannot place the customer' do

@@ -110,6 +110,22 @@ describe Enterprise::Billing::TopupCheckoutService do
       end
     end
 
+    it 'charges tax when setting the attached card as default lets Stripe place the customer' do
+      without_default_card = Stripe::Customer.construct_from(
+        id: stripe_customer_id, invoice_settings: { default_payment_method: nil }, default_source: nil,
+        tax: { automatic_tax: 'unrecognized_location' }
+      )
+      allow(Stripe::Customer).to receive(:retrieve).and_return(without_default_card)
+      allow(Stripe::PaymentMethod).to receive(:list).and_return(Stripe::ListObject.construct_from(data: [{ id: 'pm_attached' }]))
+      allow(Stripe::Customer).to receive(:update)
+        .with(stripe_customer_id, { invoice_settings: { default_payment_method: 'pm_attached' }, expand: ['tax'] })
+        .and_return(Stripe::Customer.construct_from(id: stripe_customer_id, tax: { automatic_tax: 'supported' }))
+
+      service.create_checkout_session(credits: 1000)
+
+      expect(Stripe::Invoice).to have_received(:create).with(hash_including(automatic_tax: { enabled: true }))
+    end
+
     it 'calls pay when invoice is open after finalization' do
       service.create_checkout_session(credits: 1000)
 

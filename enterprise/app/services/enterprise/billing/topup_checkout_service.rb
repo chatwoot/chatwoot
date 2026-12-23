@@ -52,7 +52,10 @@ class Enterprise::Billing::TopupCheckoutService
     payment_methods = Stripe::PaymentMethod.list(customer: stripe_customer_id, limit: 1)
     raise Error, I18n.t('errors.topup.no_payment_method') if payment_methods.data.empty?
 
-    Stripe::Customer.update(stripe_customer_id, invoice_settings: { default_payment_method: payment_methods.data.first.id })
+    # Stripe can place a customer by their default card, so keep the updated customer for the tax decision.
+    @customer = Stripe::Customer.update(
+      stripe_customer_id, { invoice_settings: { default_payment_method: payment_methods.data.first.id }, expand: ['tax'] }
+    )
   end
 
   def charge_customer(topup_option, credits)
