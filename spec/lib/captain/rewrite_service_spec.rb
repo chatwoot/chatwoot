@@ -189,6 +189,18 @@ RSpec.describe Captain::RewriteService do
       end
     end
 
+    context 'when formatting or punctuation touches the URL' do
+      let(:content) { "**https://chatwoot.com/a_b**, HTTPS://chatwoot.com/c_d\\\nhttps://chatwoot.com/уход." }
+
+      it 'keeps those characters outside the placeholder' do
+        expect(mock_chat).to receive(:ask)
+          .with("**__CHATWOOT_URL_0__**, __CHATWOOT_URL_1__\\\n__CHATWOOT_URL_2__.")
+          .and_return(mock_response)
+
+        service.perform
+      end
+    end
+
     context 'with the improve prompt file' do
       before do
         allow(service).to receive(:prompt_from_file).with('improve').and_call_original
