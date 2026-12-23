@@ -52,8 +52,9 @@ module Concerns::CaptainToolsHelpers
             id: tool_config['id'],
             title: tool_config['title'],
             description: tool_config['description'],
-            icon: tool_config['icon']
-          }
+            icon: tool_config['icon'],
+            integration: tool_config['integration']
+          }.compact
         else
           Rails.logger.warn "Tool class not found for ID: #{tool_config['id']}"
           nil

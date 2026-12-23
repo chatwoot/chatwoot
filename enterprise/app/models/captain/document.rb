@@ -58,6 +58,7 @@ class Captain::Document < ApplicationRecord
   enum :sync_status, { syncing: 0, synced: 1, failed: 2 }, prefix: :sync
 
   before_create :ensure_within_plan_limit
+  before_destroy :wait_for_faq_generation_to_save, prepend: true
   after_create_commit :enqueue_crawl_job
   after_create_commit :update_document_usage
   after_destroy :update_document_usage
@@ -149,6 +150,10 @@ class Captain::Document < ApplicationRecord
   end
 
   private
+
+  def wait_for_faq_generation_to_save
+    self.class.where(id: id).lock.pick(:id)
+  end
 
   def customer_visible_source?
     !file_document?
