@@ -41,6 +41,14 @@ RSpec.describe 'Instagram Authorization API', type: :request do
           expect(payload).to include('sub' => account.id, 'configuration_id' => 'config1', 'return_to' => 'onboarding')
         end
 
+        it 'remembers the state in the browser that started the authorization' do
+          post "/api/v1/accounts/#{account.id}/instagram/authorization", headers: administrator.create_new_auth_token, as: :json
+
+          state = Rack::Utils.parse_query(URI(response.parsed_body.fetch('url')).query).fetch('state')
+          expect(state).to be_present
+          expect(oauth_state_cookie('instagram')).to eq(state)
+        end
+
         it 'rejects an incomplete configuration before redirecting to Meta' do
           allow(Instagram::UnifiedLoginService).to receive(:credentials)
             .and_raise(Instagram::UnifiedLoginService::Error, I18n.t('instagram.missing_credentials'))

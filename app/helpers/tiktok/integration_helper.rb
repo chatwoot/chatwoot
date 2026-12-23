@@ -37,7 +37,7 @@ module Tiktok::IntegrationHelper
   end
 
   def token_payload(account_id, return_to = nil)
-    payload = { sub: account_id, iat: Time.current.to_i }
+    payload = { sub: account_id, iat: Time.current.to_i, nonce: SecureRandom.hex(16) }
     payload[:return_to] = return_to if return_to.present?
     payload
   end

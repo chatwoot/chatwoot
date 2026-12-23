@@ -25,13 +25,11 @@ module VerifiableAttributes
     VERIFIABLE_ATTRIBUTES.any? { |attribute| attribute_verified?(attribute) }
   end
 
-  # A verified session can read the contact's conversations. Callers use this to remove the flag
-  # from sessions that did not prove the contact's identity. It clears every inbox except the kept session.
-  def clear_verified_sessions(keep: nil)
-    sessions = contact_inboxes.where(hmac_verified: true)
-    sessions = sessions.where.not(id: keep.id) if keep
+  # HMAC does not count on a token identified contact. See ContactInbox#verified?.
+  # The flag is still removed, so it does not count again when the identifier changes later.
+  def clear_hmac_sessions
     # No callback, validation or event depends on this flag, so one query clears every session.
-    sessions.update_all(hmac_verified: false) # rubocop:disable Rails/SkipsModelValidations
+    contact_inboxes.where(hmac_verified: true).update_all(hmac_verified: false) # rubocop:disable Rails/SkipsModelValidations
   end
 
   # A mark whose value changed stays stored. A merge can bring that value back from the other contact,

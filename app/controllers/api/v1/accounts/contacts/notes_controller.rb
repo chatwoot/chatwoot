@@ -1,8 +1,10 @@
 class Api::V1::Accounts::Contacts::NotesController < Api::V1::Accounts::Contacts::BaseController
+  RESULTS_PER_PAGE = 20
+
   before_action :note, except: [:index, :create]
 
   def index
-    @notes = @contact.notes.latest.includes(:user)
+    @notes = @contact.notes.latest.order(id: :desc).includes(:user).page(params[:page] || 1).per(RESULTS_PER_PAGE)
   end
 
   def show; end
