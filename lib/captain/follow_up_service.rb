@@ -1,4 +1,6 @@
 class Captain::FollowUpService < Captain::BaseTaskService
+  include Captain::UrlPreserver
+
   pattr_initialize [:account!, :follow_up_context!, :user_message!, { conversation_display_id: nil, private_note: false }]
 
   ALLOWED_EVENT_NAMES = %w[

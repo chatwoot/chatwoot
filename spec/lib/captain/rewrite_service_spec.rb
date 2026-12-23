@@ -200,6 +200,36 @@ RSpec.describe Captain::RewriteService do
       end
     end
 
+    context 'when the conversation contains a URL' do
+      before do
+        create(:message, conversation: conversation, message_type: :incoming, content: 'I am on https://customer.test/a_b')
+      end
+
+      it 'leaves the messages and the rewrite alone when the draft has no URL' do
+        expect(service).to receive(:make_api_call) do |args|
+          expect(args[:messages][0][:content]).to include('https://customer.test/a_b')
+          expect(args[:messages][0][:content]).not_to include('__CHATWOOT_URL_')
+          { message: 'Improved text' }
+        end
+
+        expect(service.perform[:message]).to eq('Improved text')
+      end
+
+      context 'when the draft has its own URL' do
+        let(:content) { 'Read https://chatwoot.com/guide' }
+
+        it 'protects only the draft URL' do
+          expect(service).to receive(:make_api_call) do |args|
+            expect(args[:messages][0][:content]).to include('https://customer.test/a_b', 'Draft: Read __CHATWOOT_URL_0__')
+            expect(args[:messages][1][:content]).to eq('Read __CHATWOOT_URL_0__')
+            { message: 'Please read __CHATWOOT_URL_0__' }
+          end
+
+          expect(service.perform[:message]).to eq('Please read https://chatwoot.com/guide')
+        end
+      end
+    end
+
     context 'when the URL contains parentheses' do
       let(:content) { '![](https://chatwoot.com/logo%20(1).png) (see https://chatwoot.com/guide)' }
 

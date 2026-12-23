@@ -88,6 +88,26 @@ RSpec.describe Captain::FollowUpService do
         expect(result[:follow_up_context]['last_response']).to eq(result[:message])
         expect(result[:follow_up_context]['conversation_history'].last['content']).to eq(result[:message])
       end
+
+      context 'when the previous response has a URL' do
+        before do
+          follow_up_context['last_response'] = 'Read https://chatwoot.com/guide'
+        end
+
+        it 'keeps the previous response when the model alters a placeholder or adds a URL' do
+          ['Read \\_\\_CHATWOOT\\_URL\\_0\\_\\_', 'Read CHATWOOT_URL_0', 'Read __CHATWOOT_URL_7__', 'Read https://invented.test'].each do |output|
+            allow(service).to receive(:make_api_call).and_return({ message: output })
+
+            expect(service.perform[:message]).to eq('Read https://chatwoot.com/guide')
+          end
+        end
+
+        it 'allows the model to remove the URL and to write about a Chatwoot URL' do
+          allow(service).to receive(:make_api_call).and_return({ message: 'What is your Chatwoot URL?' })
+
+          expect(service.perform[:message]).to eq('What is your Chatwoot URL?')
+        end
+      end
     end
 
     context 'when follow-up context is missing' do
