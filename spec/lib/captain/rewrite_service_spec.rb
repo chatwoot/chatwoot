@@ -189,6 +189,27 @@ RSpec.describe Captain::RewriteService do
       end
     end
 
+    context 'when the model replaces a repeated URL with link text' do
+      let(:content) { 'See [https://chatwoot.com/pricing](https://chatwoot.com/pricing)' }
+      let(:mock_response) do
+        instance_double(RubyLLM::Message, content: 'See our [pricing page](__CHATWOOT_URL_0__)', tokens: RubyLLM::Tokens.new(input: 10, output: 5))
+      end
+
+      it 'keeps the rewrite' do
+        expect(service.perform[:message]).to eq('See our [pricing page](https://chatwoot.com/pricing)')
+      end
+    end
+
+    context 'when the URL contains parentheses' do
+      let(:content) { '![](https://chatwoot.com/logo%20(1).png) (see https://chatwoot.com/guide)' }
+
+      it 'protects the whole URL and leaves the surrounding parentheses' do
+        expect(mock_chat).to receive(:ask).with('![](__CHATWOOT_URL_0__) (see __CHATWOOT_URL_1__)').and_return(mock_response)
+
+        service.perform
+      end
+    end
+
     context 'when formatting or punctuation touches the URL' do
       let(:content) { "**https://chatwoot.com/a_b**, HTTPS://chatwoot.com/c_d\\\nhttps://chatwoot.com/уход." }
 

@@ -1,5 +1,5 @@
 module Captain::UrlPreserver
-  URL_PATTERN = %r{https?://[^\s<>\])]*[\p{L}\p{M}\p{N}/=&#%+$@-]}i
+  URL_PATTERN = %r{https?://(?:\([^\s<>()\]]*\)|[^\s<>()\]])*(?:\([^\s<>()\]]*\)|[\p{L}\p{M}\p{N}/=&#%+$@-])}i
   URL_PLACEHOLDER_PATTERN = /__CHATWOOT_URL_\d+__/
 
   private

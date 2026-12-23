@@ -53,7 +53,7 @@ class Captain::RewriteService < Captain::BaseTaskService
 
     expected_placeholders = content.scan(URL_PATTERN).map { |url| placeholders.fetch(url) }
     actual_placeholders = response[:message].to_s.scan(URL_PLACEHOLDER_PATTERN)
-    message = if safe_url_placeholder_output?(response[:message], placeholders) && actual_placeholders.tally == expected_placeholders.tally
+    message = if safe_url_placeholder_output?(response[:message], placeholders) && actual_placeholders.to_set == expected_placeholders.to_set
                 restore_url_placeholders(response[:message], placeholders)
               else
                 content
