@@ -14,6 +14,7 @@ class Captain::Stripe::Settings
   KEY = 'captain'.freeze
   KEYS = %w[enabled disabled_tools refund_limits].freeze
   READ_TOOL_IDS = %w[stripe_find_customer stripe_payment_list stripe_invoice_list stripe_subscription_list].freeze
+  REFUND_TOOL_ID = 'stripe_refund_payment'.freeze
   LIMIT_KEYS = %w[max_amounts max_payment_age_days max_refunds refund_period_days].freeze
   CURRENCY = /\A[a-z]{3}\z/
   MAX_CURRENCIES = 30
@@ -107,11 +108,14 @@ class Captain::Stripe::Settings
   end
 
   def tool_enabled?(tool_id)
-    enabled? && READ_TOOL_IDS.include?(tool_id) && disabled_tools.exclude?(tool_id)
+    return false unless enabled?
+    return refund_limits.present? if tool_id == REFUND_TOOL_ID
+
+    READ_TOOL_IDS.include?(tool_id) && disabled_tools.exclude?(tool_id)
   end
 
   def any_tool_enabled?
-    enabled? && (READ_TOOL_IDS - disabled_tools).any?
+    enabled? && ((READ_TOOL_IDS - disabled_tools).any? || refund_limits.present?)
   end
 
   # nil until an admin saves the limits, which keeps refunds off

@@ -64,3 +64,9 @@
   description: 'List the Stripe subscriptions of the customer who verified their email'
   icon: 'repeat'
   integration: stripe
+
+- id: stripe_refund_payment
+  title: 'Refund Stripe Payment'
+  description: 'Refund one Stripe payment in full, within the refund limits set on the Stripe integration'
+  icon: 'arrow-undo'
+  integration: stripe
