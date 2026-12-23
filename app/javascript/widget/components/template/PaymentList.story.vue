@@ -1,5 +1,7 @@
 <script setup>
 import { logEvent } from '@chatwoot/showcase/client';
+import ChatOptions from 'shared/components/ChatOptions.vue';
+import WidgetStory from 'widget/components/story/WidgetStory.vue';
 import PaymentList from './PaymentList.vue';
 
 const payments = [
@@ -27,15 +29,14 @@ const noDescription = {
 };
 const none = { title: 'None of these', value: 'none' };
 
+const twoPayments = {
+  title: 'I found 2 payments I can refund. Which one do you mean?',
+  payments,
+  options: [...payments, none],
+};
+
 const variants = [
-  {
-    title: 'Two payments',
-    state: {
-      title: 'I found 2 payments I can refund. Which one do you mean?',
-      payments,
-      options: [...payments, none],
-    },
-  },
+  { title: 'Two payments', state: twoPayments },
   {
     title: 'Payment without a description',
     state: {
@@ -45,13 +46,16 @@ const variants = [
     },
   },
 ];
+
+const oldCard = { title: twoPayments.title, options: twoPayments.options };
 </script>
 
 <template>
   <Story
     title="Widget/Components/Template/PaymentList"
-    :layout="{ type: 'grid', width: 400 }"
+    :layout="{ type: 'grid', width: 320 }"
   >
+    <WidgetStory />
     <Variant
       v-for="variant in variants"
       :key="variant.title"
@@ -59,10 +63,18 @@ const variants = [
       :init-state="variant.state"
     >
       <template #default="{ state }">
-        <div
-          class="p-4 bg-n-slate-2 [&>div]:rounded-[1.25rem] [&>div]:shadow-sm"
-        >
+        <div class="p-4 bg-n-slate-2 dark:bg-n-solid-1">
           <PaymentList
+            v-bind="state"
+            @option-select="logEvent('optionSelect', $event)"
+          />
+        </div>
+      </template>
+    </Variant>
+    <Variant title="Same message in the old options card" :init-state="oldCard">
+      <template #default="{ state }">
+        <div class="p-4 bg-n-slate-2 dark:bg-n-solid-1">
+          <ChatOptions
             v-bind="state"
             @option-select="logEvent('optionSelect', $event)"
           />

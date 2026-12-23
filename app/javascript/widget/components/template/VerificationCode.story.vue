@@ -1,5 +1,7 @@
 <script setup>
 import { logEvent } from '@chatwoot/showcase/client';
+import ChatForm from 'shared/components/ChatForm.vue';
+import WidgetStory from 'widget/components/story/WidgetStory.vue';
 import VerificationCode from './VerificationCode.vue';
 
 const box = {
@@ -21,13 +23,18 @@ const variants = [
   },
   { title: 'Checking the code', state: { ...box, isChecking: true } },
 ];
+
+const oldCard = {
+  items: [{ name: 'code', type: 'text', label: box.title }],
+};
 </script>
 
 <template>
   <Story
     title="Widget/Components/Template/VerificationCode"
-    :layout="{ type: 'grid', width: 400 }"
+    :layout="{ type: 'grid', width: 320 }"
   >
+    <WidgetStory />
     <Variant
       v-for="variant in variants"
       :key="variant.title"
@@ -35,13 +42,18 @@ const variants = [
       :init-state="variant.state"
     >
       <template #default="{ state }">
-        <div
-          class="p-4 bg-n-slate-2 [&>div]:rounded-[1.25rem] [&>div]:shadow-sm"
-        >
+        <div class="p-4 bg-n-slate-2 dark:bg-n-solid-1">
           <VerificationCode
             v-bind="state"
             @submit="logEvent('submit', $event)"
           />
+        </div>
+      </template>
+    </Variant>
+    <Variant title="Same message in the old form card" :init-state="oldCard">
+      <template #default="{ state }">
+        <div class="p-4 bg-n-slate-2 dark:bg-n-solid-1">
+          <ChatForm v-bind="state" @submit="logEvent('submit', $event)" />
         </div>
       </template>
     </Variant>
