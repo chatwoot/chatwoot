@@ -1,4 +1,8 @@
-import { formatStripeAmount } from '../stripeHelper';
+import {
+  formatStripeAmount,
+  fromStripeAmount,
+  toStripeAmount,
+} from '../stripeHelper';
 
 describe('formatStripeAmount', () => {
   it('preserves fractional minor units for subscription prices', () => {
@@ -26,5 +30,18 @@ describe('formatStripeAmount', () => {
         maximumFractionDigits: 2,
       }).format(50)
     );
+  });
+});
+
+describe('toStripeAmount', () => {
+  it('converts an amount to the smallest unit of its currency', () => {
+    expect(toStripeAmount('19.99', 'usd')).toBe(1999);
+    expect(toStripeAmount(5000, 'JPY')).toBe(5000);
+    expect(toStripeAmount('1.5', 'kwd')).toBe(1500);
+  });
+
+  it('reads the saved amount back', () => {
+    expect(fromStripeAmount(1999, 'usd')).toBe(19.99);
+    expect(fromStripeAmount(5000, 'jpy')).toBe(5000);
   });
 });
