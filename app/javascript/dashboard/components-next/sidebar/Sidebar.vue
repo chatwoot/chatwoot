@@ -19,6 +19,7 @@ import SidebarProfileMenu from './SidebarProfileMenu.vue';
 import SidebarChangelogCard from './SidebarChangelogCard.vue';
 import SidebarTrialCard from './SidebarTrialCard.vue';
 import SidebarChangelogButton from './SidebarChangelogButton.vue';
+import YearInReviewBanner from '../year-in-review/YearInReviewBanner.vue';
 import { useTrialStatus } from 'dashboard/composables/useTrialStatus';
 import ChannelLeaf from './ChannelLeaf.vue';
 import ChannelIcon from 'next/icon/ChannelIcon.vue';
@@ -1118,6 +1119,9 @@ const menuItems = computed(() => {
     >
       <div
         class="pointer-events-none absolute inset-x-0 -top-[1.938rem] h-8 bg-gradient-to-t from-n-background to-transparent"
+      />
+      <YearInReviewBanner
+        v-if="!isACustomBrandedInstance && !isEffectivelyCollapsed"
       />
       <SidebarTrialCard v-if="isOnChatwootCloud && !isEffectivelyCollapsed" />
       <SidebarChangelogCard v-if="showChangelog && !isEffectivelyCollapsed" />

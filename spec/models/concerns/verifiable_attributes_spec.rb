@@ -117,24 +117,17 @@ RSpec.describe VerifiableAttributes do
     end
   end
 
-  describe '#clear_verified_sessions' do
+  describe '#clear_hmac_sessions' do
     let!(:first_session) { create(:contact_inbox, contact: contact, inbox: create(:inbox, account: contact.account), hmac_verified: true) }
     let!(:second_session) { create(:contact_inbox, contact: contact, inbox: create(:inbox, account: contact.account), hmac_verified: true) }
     let!(:other_contact_session) { create(:contact_inbox, inbox: create(:inbox, account: contact.account), hmac_verified: true) }
 
-    it 'clears the verified flag of the contact sessions in every inbox' do
-      contact.clear_verified_sessions
+    it 'clears the HMAC flag of the contact sessions in every inbox' do
+      contact.clear_hmac_sessions
 
       expect(first_session.reload.hmac_verified).to be(false)
       expect(second_session.reload.hmac_verified).to be(false)
       expect(other_contact_session.reload.hmac_verified).to be(true)
-    end
-
-    it 'keeps the verified flag of the kept session' do
-      contact.clear_verified_sessions(keep: first_session)
-
-      expect(first_session.reload.hmac_verified).to be(true)
-      expect(second_session.reload.hmac_verified).to be(false)
     end
   end
 
