@@ -35,25 +35,27 @@ const rows = computed(() =>
           class="flex gap-2.5 items-center p-3 w-full bg-transparent rounded-none border-0 cursor-pointer text-start hover:bg-n-alpha-2"
           @click="emit('optionSelect', option)"
         >
-          <span v-if="payment" class="flex flex-col flex-1 min-w-0">
-            <span class="text-sm font-medium truncate text-n-slate-12">
-              {{ payment.description || payment.date }}
+          <span v-if="payment" class="flex flex-col flex-1 min-w-0 text-sm">
+            <span
+              class="flex gap-2 justify-between font-medium text-n-slate-12"
+            >
+              <span class="min-w-0 break-words">
+                {{ payment.description || payment.amount }}
+              </span>
+              <span
+                v-if="payment.description"
+                class="whitespace-nowrap tabular-nums"
+              >
+                {{ payment.amount }}
+              </span>
             </span>
-            <span v-if="payment.description" class="text-sm text-n-slate-11">
-              {{ payment.date }}
-            </span>
+            <span class="text-n-slate-11">{{ payment.date }}</span>
           </span>
           <span
             v-else
             class="flex-1 min-w-0 text-sm font-medium text-n-slate-12"
           >
             {{ option.title }}
-          </span>
-          <span
-            v-if="payment"
-            class="text-sm font-medium whitespace-nowrap tabular-nums text-n-slate-12"
-          >
-            {{ payment.amount }}
           </span>
           <span
             class="i-lucide-chevron-right size-4 shrink-0 text-n-slate-10 rtl:rotate-180"

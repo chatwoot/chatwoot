@@ -130,6 +130,13 @@ export default {
     isASubmittedForm() {
       return isASubmittedFormMessage(this.message) && !this.isVerificationCode;
     },
+    showSender() {
+      return (
+        this.message.showAvatar ||
+        this.hasRecordedResponse ||
+        this.isVerificationCode
+      );
+    },
     submittedFormValues() {
       return this.messageContentAttributes.submitted_values.map(
         submittedValue => ({
@@ -188,7 +195,7 @@ export default {
       <div class="avatar-wrap">
         <div class="user-thumbnail-box">
           <Avatar
-            v-if="message.showAvatar || hasRecordedResponse"
+            v-if="showSender"
             :src="avatarUrl"
             :size="24"
             :name="agentName"
@@ -262,10 +269,7 @@ export default {
             />
           </div>
         </div>
-        <p
-          v-if="message.showAvatar || hasRecordedResponse"
-          class="agent-name text-n-slate-11"
-        >
+        <p v-if="showSender" class="agent-name text-n-slate-11">
           {{ agentName }}
         </p>
       </div>

@@ -99,7 +99,11 @@ watchPostEffect(() => {
         :class="error ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
       >
         <div class="overflow-hidden min-h-0">
-          <span role="alert" class="block pt-3 text-sm text-n-ruby-11">
+          <span
+            role="alert"
+            class="block pt-3 text-sm transition-opacity text-n-ruby-11 motion-reduce:transition-none"
+            :class="{ 'opacity-0': isChecking }"
+          >
             {{ error }}
           </span>
         </div>

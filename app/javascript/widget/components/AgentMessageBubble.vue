@@ -1,4 +1,5 @@
 <script>
+import { mapGetters } from 'vuex';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
 import ChatCard from 'shared/components/ChatCard.vue';
 import ChatForm from 'shared/components/ChatForm.vue';
@@ -54,6 +55,7 @@ export default {
     return { showingOriginal: false };
   },
   computed: {
+    ...mapGetters({ widgetColor: 'appConfig/getWidgetColor' }),
     originalText() {
       const translations = this.messageContentAttributes?.translations || {};
       return Object.values(translations)[0] || '';
@@ -228,6 +230,7 @@ export default {
         v-else-if="isConfirmation"
         :message="message"
         :options="messageContentAttributes.items"
+        :widget-color="widgetColor"
         @option-select="onOptionSelect"
       />
       <ChatOptions

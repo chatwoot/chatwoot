@@ -1,19 +1,17 @@
 <script setup>
 import { computed } from 'vue';
 import { getContrastingTextColor } from '@chatwoot/utils';
-import { useMapGetter } from 'dashboard/composables/store';
 import CustomButton from 'shared/components/Button.vue';
 
 const props = defineProps({
   message: { type: String, default: '' },
   options: { type: Array, default: () => [] },
+  widgetColor: { type: String, default: '' },
 });
 
 const emit = defineEmits(['optionSelect']);
 
-const widgetColor = useMapGetter('appConfig/getWidgetColor');
-
-const textColor = computed(() => getContrastingTextColor(widgetColor.value));
+const textColor = computed(() => getContrastingTextColor(props.widgetColor));
 const primaryOption = computed(() => props.options[0]);
 const otherOptions = computed(() => props.options.slice(1));
 </script>
