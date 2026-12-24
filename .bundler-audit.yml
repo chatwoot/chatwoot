@@ -16,9 +16,3 @@ ignore:
   # reassess if the supported Ruby runtime changes.
   - CVE-2026-67987
   - CVE-2026-67989
-  # A non-numeric `nbf` claim skips the Not Before check when a token is decoded.
-  # Contact identity tokens, the only ones customers sign, reject a non-numeric `nbf` in JwtStrategy.
-  # Every other token we verify is signed by us without `nbf`, or comes from Google during sign-in.
-  # The fix needs jwt 3, which googleauth, signet, twilio-ruby and web-push block at their current versions.
-  # Remove when those gems and jwt are upgraded together.
-  - GHSA-gp6v-qjfx-hrxc
