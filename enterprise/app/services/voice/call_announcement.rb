@@ -40,7 +40,7 @@ class Voice::CallAnnouncement
     return same_as.message if same_as
     return saved_message unless default_key
 
-    I18n.with_locale(inbox.account.locale) { I18n.t(default_key) }
+    I18n.with_locale(default_message_locale) { I18n.t(default_key) }
   end
 
   def audio
@@ -98,8 +98,21 @@ class Voice::CallAnnouncement
     KINDS.fetch(kind)[:message]
   end
 
+  def default_message_locale
+    supported_voice_locale? ? inbox.account.locale : :en
+  end
+
+  def supported_voice_locale?
+    locale = normalized_account_locale
+    LANGUAGES.key?(locale) || LANGUAGES.key?(locale.split('-').first)
+  end
+
+  def normalized_account_locale
+    inbox.account.locale.tr('_', '-')
+  end
+
   def language
-    locale = inbox.account.locale.tr('_', '-')
+    locale = normalized_account_locale
     LANGUAGES.fetch(locale) { LANGUAGES.fetch(locale.split('-').first, 'en-US') }
   end
 
