@@ -30,13 +30,15 @@ class CannedResponse < ApplicationRecord
   scope :visible_to, ->(user) { shared.or(personal.where(created_by: user)) }
 
   scope :order_by_search, lambda { |search|
-    short_code_starts_with = sanitize_sql_array(['WHEN short_code ~* ? THEN 1', PersianSearchPattern.build(search, prefix: true)])
-    short_code_like = sanitize_sql_array(['WHEN short_code ~* ? THEN 0.5', PersianSearchPattern.build(search)])
-    content_like = sanitize_sql_array(['WHEN content ~* ? THEN 0.2', PersianSearchPattern.build(search)])
+    table = arel_table
+    pattern = PersianSearchPattern.build(search)
+    order_case = Arel::Nodes::Case.new
+                                  .when(table[:short_code].matches_regexp(PersianSearchPattern.build(search, prefix: true), false)).then(1)
+                                  .when(table[:short_code].matches_regexp(pattern, false)).then(0.5)
+                                  .when(table[:content].matches_regexp(pattern, false)).then(0.2)
+                                  .else(0)
 
-    order_clause = "CASE #{short_code_starts_with} #{short_code_like} #{content_like} ELSE 0 END"
-
-    order(Arel.sql(order_clause) => :desc)
+    order(order_case.desc)
   }
 
   private

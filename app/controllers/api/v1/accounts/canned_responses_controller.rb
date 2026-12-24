@@ -51,8 +51,10 @@ class Api::V1::Accounts::CannedResponsesController < Api::V1::Accounts::BaseCont
   def canned_responses
     if params[:search]
       search = params[:search].delete("\0")
+      pattern = PersianSearchPattern.build(search)
+      table = CannedResponse.arel_table
       visible_canned_responses
-        .where('short_code ~* :search OR content ~* :search', search: PersianSearchPattern.build(search))
+        .where(Search::RegexCondition.build(pattern, table[:short_code], table[:content]))
         .order_by_search(search)
 
     else

@@ -44,7 +44,8 @@ class Company < ApplicationRecord
 
   scope :ordered_by_name, -> { order(:name) }
   scope :search_by_name_or_domain, lambda { |query|
-    where('name ~* :search OR domain ~* :search', search: PersianSearchPattern.build(query))
+    table = arel_table
+    where(Search::RegexCondition.build(PersianSearchPattern.build(query), table[:name], table[:domain]))
   }
 
   scope :order_on_contacts_count, lambda { |direction|

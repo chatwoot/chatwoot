@@ -1,11 +1,5 @@
 class Api::V1::Accounts::Companies::ContactsController < Api::V1::Accounts::Companies::BaseController
   RESULTS_PER_PAGE = 25
-  CONTACT_SEARCH_QUERY = [
-    'contacts.name ~* :search',
-    'contacts.email ~* :search',
-    'contacts.phone_number ~* :search',
-    'contacts.identifier ~* :search'
-  ].join(' OR ')
 
   before_action :authorize_company_read!, only: [:index, :search]
   before_action :authorize_company_update!, only: [:create, :destroy]
@@ -14,7 +8,7 @@ class Api::V1::Accounts::Companies::ContactsController < Api::V1::Accounts::Comp
 
   def index
     contacts = @company.contacts.order(:name, :id)
-    contacts = contacts.where(CONTACT_SEARCH_QUERY, search: PersianSearchPattern.build(params[:q])) if params[:q].present?
+    contacts = contacts.search_by_query(params[:q]) if params[:q].present?
     @contacts = fetch_contacts(contacts)
     @contacts_count = @contacts.total_count
   end
@@ -59,7 +53,7 @@ class Api::V1::Accounts::Companies::ContactsController < Api::V1::Accounts::Comp
   def contact_search_scope
     Current.account.contacts
            .where('contacts.company_id IS NULL OR contacts.company_id != ?', @company.id)
-           .where(CONTACT_SEARCH_QUERY, search: PersianSearchPattern.build(params[:q]))
+           .search_by_query(params[:q])
            .order(:name, :id)
   end
 

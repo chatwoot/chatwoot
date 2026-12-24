@@ -27,10 +27,7 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
   def search
     render json: { error: 'Specify search string with parameter q' }, status: :unprocessable_entity if params[:q].blank? && return
 
-    contacts = Current.account.contacts.where(
-      'name ~* :search OR email ~* :search OR phone_number ~* :search OR contacts.identifier ~* :search',
-      search: PersianSearchPattern.build(params[:q])
-    )
+    contacts = Current.account.contacts.search_by_query(params[:q])
     @contacts = fetch_contacts_with_has_more(contacts)
   end
 
