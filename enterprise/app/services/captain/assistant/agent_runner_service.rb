@@ -41,9 +41,7 @@ class Captain::Assistant::AgentRunnerService
     run_agents_with_leak_retry(message_history)
 
     record_turn_start(@last_run_result)
-    @last_run_result = rewrite_oversized_response(@last_run_result) if response_too_long?(@last_run_result)
-
-    raise "Captain response exceeds the channel limit of #{message_length_limit} characters" if response_too_long?(@last_run_result)
+    fit_response_to_channel_limit unless @handoff_tool_called || response_discarded?
 
     process_agent_result(@last_run_result)
   rescue StandardError => e
@@ -75,6 +73,13 @@ class Captain::Assistant::AgentRunnerService
     raise @last_run_result.error if @last_run_result.error
   end
 
+  def fit_response_to_channel_limit
+    return unless response_too_long?(@last_run_result)
+
+    @last_run_result = rewrite_oversized_response(@last_run_result)
+    raise "Captain response exceeds the channel limit of #{message_length_limit} characters" if response_too_long?(@last_run_result)
+  end
+
   def leaked_tool_call?(run_result = @last_run_result)
     Captain::Assistant::ResponseParts.from_response(run_result.output).leaked_tool_call?
   end
@@ -93,11 +98,9 @@ class Captain::Assistant::AgentRunnerService
       }
     end
 
-    {
-      session_id: "#{@assistant.account_id}_#{@conversation&.display_id}",
-      conversation_history: conversation_history,
-      state: build_state
-    }
+    context = { conversation_history: conversation_history, state: build_state }
+    context[:session_id] = "#{@assistant.account_id}_#{@conversation.display_id}" if @conversation.present?
+    context
   end
 
   def extract_last_user_message(message_history)

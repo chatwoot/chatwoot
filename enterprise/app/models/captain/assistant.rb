@@ -85,6 +85,10 @@ class Captain::Assistant < ApplicationRecord
     name
   end
 
+  def agent_name
+    name.parameterize(separator: '_').presence || "assistant_#{id}"
+  end
+
   def engages?(contact, conversation)
     responds_to_audience?(contact, conversation) && available_now?(conversation)
   end
@@ -193,10 +197,6 @@ class Captain::Assistant < ApplicationRecord
     return if config.key?('auto_resolve_mode')
 
     self.auto_resolve_mode = account&.captain_auto_resolve_mode || 'evaluated'
-  end
-
-  def agent_name
-    name.parameterize(separator: '_')
   end
 
   def agent_tools

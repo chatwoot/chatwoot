@@ -66,7 +66,7 @@ class Captain::Scenario < ApplicationRecord
       title: title,
       instructions: resolved_instructions,
       tools: resolved_tools,
-      assistant_name: assistant.name.downcase.gsub(/\s+/, '_'),
+      assistant_name: Agents::Helpers::NameNormalizer.to_tool_name(assistant.agent_name),
       citation_enabled: assistant.citations_enabled?,
       response_guidelines: response_guidelines || [],
       guardrails: guardrails || []
