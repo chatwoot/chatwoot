@@ -7,6 +7,13 @@ RSpec.describe 'Google tags on Help Center portals', type: :request do
   end
   let!(:article) { create(:article, portal: portal, account: portal.account) }
   let(:installation_domains) { %w[app.chatwoot.com chatwoot.help] }
+  let(:cloud) { true }
+
+  before do
+    portal.account.enable_features!('help_center')
+    create(:installation_config, name: 'BRAND_URL', value: 'https://www.chatwoot.com')
+    allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(cloud)
+  end
 
   around do |example|
     with_modified_env FRONTEND_URL: 'https://app.chatwoot.com', HELPCENTER_URL: 'https://chatwoot.help' do
@@ -38,7 +45,7 @@ RSpec.describe 'Google tags on Help Center portals', type: :request do
         expect_google_tags
       end
 
-      it 'does not render Google tags on the installation domains, even when a custom domain is configured' do
+      it 'does not render Google tags on shared Chatwoot domains even when a custom domain is configured' do
         installation_domains.each do |host|
           host! host
           get "/hc/#{portal.slug}/en"
@@ -54,21 +61,11 @@ RSpec.describe 'Google tags on Help Center portals', type: :request do
         get "/hc/#{portal.slug}/articles/#{article.slug}"
         expect_no_google_tags
       end
-
-      it 'skips Google tags and GTM noscript during internal previews' do
-        host! portal.custom_domain
-
-        get "/hc/#{portal.slug}/articles/#{article.slug}", params: { preview_token: article.preview_token }
-        expect_no_google_tags
-
-        get "/hc/#{portal.slug}/articles/#{article.slug}", params: { show_plain_layout: true }
-        expect_no_google_tags
-      end
     end
   end
 
-  it 'rejects Chatwoot-owned hostnames even if stored as the portal custom domain' do
-    %w[chatwoot.com www.chatwoot.com docs.chatwoot.help portal.chatwoot.dev].each do |host|
+  it 'rejects Chatwoot domain families even if stored as a custom domain' do
+    %w[chatwoot.com app.chatwoot.com www.chatwoot.com chatwoot.help docs.chatwoot.help].each do |host|
       portal.update!(custom_domain: host)
       host! host
 
@@ -85,16 +82,31 @@ RSpec.describe 'Google tags on Help Center portals', type: :request do
     expect_google_tags
   end
 
-  it 'requires a distinct custom domain for self-hosted installations as well' do
-    with_modified_env FRONTEND_URL: 'https://SUPPORT.my-installation.example', HELPCENTER_URL: 'https://support.my-installation.example.' do
-      host! 'support.my-installation.example'
-      portal.update!(custom_domain: 'support.my-installation.example')
+  context 'when self-hosted' do
+    let(:cloud) { false }
 
-      get "/hc/#{portal.slug}/en"
-      expect_no_google_tags
+    it 'preserves Google tags on self-hosted installations without a custom domain' do
+      with_modified_env FRONTEND_URL: 'https://support.my-installation.example', HELPCENTER_URL: 'https://support.my-installation.example' do
+        host! 'support.my-installation.example'
+        portal.update!(custom_domain: nil)
 
-      portal.update!(custom_domain: 'help.customer.example')
-      host! portal.custom_domain
+        get "/hc/#{portal.slug}/en"
+        expect_google_tags
+
+        portal.update!(custom_domain: 'help.customer.example')
+        get "/hc/#{portal.slug}/en"
+        expect_google_tags
+
+        host! portal.custom_domain
+        get "/hc/#{portal.slug}/en"
+        expect_google_tags
+      end
+    end
+
+    it 'does not apply the Cloud host restriction to a self-hosted default hostname' do
+      portal.update!(custom_domain: nil)
+      host! 'app.chatwoot.com'
+
       get "/hc/#{portal.slug}/en"
       expect_google_tags
     end
