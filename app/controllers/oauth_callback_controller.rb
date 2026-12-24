@@ -45,7 +45,7 @@ class OauthCallbackController < ApplicationController
   end
 
   def find_channel_by_email
-    Channel::Email.find_by(email: users_data['email'], account: account)
+    account.email_channels.with_address(:email, users_data['email']).first
   end
 
   def update_channel(channel_email)

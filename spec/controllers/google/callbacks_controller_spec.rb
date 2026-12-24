@@ -55,6 +55,17 @@ RSpec.describe 'Google::CallbacksController', type: :request do
       expect(inbox.channel.imap_address).to eq 'imap.gmail.com'
     end
 
+    it 'updates the existing inbox when its address differs only by case' do
+      inbox = create(:channel_email, account: account, email: email.upcase).inbox
+      stub_request(:post, 'https://accounts.google.com/o/oauth2/token')
+        .to_return(status: 200, body: response_body_success.to_json, headers: { 'Content-Type' => 'application/json' })
+
+      get google_callback_url, params: { code: code, state: state }
+
+      expect(response).to redirect_to app_email_inbox_settings_url(account_id: account.id, inbox_id: inbox.id)
+      expect(account.inboxes.count).to be 1
+    end
+
     it 'creates inboxes with fallback_name when account name is not present in id_token' do
       stub_request(:post, 'https://accounts.google.com/o/oauth2/token')
         .with(body: { 'code' => code, 'grant_type' => 'authorization_code',

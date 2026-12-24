@@ -5,9 +5,7 @@ class Google::CallbacksController < OauthCallbackController
     # find by imap_login first, and then by email
     # this ensures the legacy users can migrate correctly even if inbox email address doesn't match
     imap_channel = Channel::Email.find_by(imap_login: users_data['email'], account: account)
-    return imap_channel if imap_channel
-
-    Channel::Email.find_by(email: users_data['email'], account: account)
+    imap_channel || super
   end
 
   private

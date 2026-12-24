@@ -139,5 +139,42 @@ describe EmailChannelFinder do
         expect(channel).to eq(channel_email)
       end
     end
+
+    context 'when the To address matches a different inbox' do
+      let(:reply_mail) { create_inbound_email_from_fixture('reply.eml') }
+
+      before do
+        create(:channel_email, account: create(:account), email: 'help@example.com')
+        reply_mail.mail['to'] = 'help@example.com'
+      end
+
+      it 'returns the channel that owns the forward address in X-Original-To' do
+        reply_mail.mail['X-Original-To'] = channel_email.forward_to_email
+
+        expect(described_class.new(reply_mail.mail).perform).to eq(channel_email)
+      end
+
+      it 'returns the channel that owns the forward address when X-Original-To is repeated' do
+        raw_mail = "X-Original-To: help@example.com\r\nX-Original-To: #{channel_email.forward_to_email}\r\n" \
+                   "To: help@example.com\r\nSubject: Order\r\n\r\nHello"
+
+        expect(described_class.new(Mail.new(raw_mail)).perform).to eq(channel_email)
+      end
+    end
+
+    it 'prefers the envelope recipient when several inbox addresses match' do
+      create(:channel_email, account: create(:account), email: 'other@example.com')
+      channel_email.update!(email: 'support@example.com')
+      mail = Mail.new("X-Original-To: support@example.com\r\nTo: other@example.com\r\nCc: support@example.com\r\n\r\nHello")
+
+      expect(described_class.new(mail).perform).to eq(channel_email)
+    end
+
+    it 'ignores a blank X-Original-To header' do
+      channel_email.update!(email: 'support@example.com')
+      mail = Mail.new("X-Original-To: \r\nTo: support@example.com\r\n\r\nHello")
+
+      expect(described_class.new(mail).perform).to eq(channel_email)
+    end
   end
 end
