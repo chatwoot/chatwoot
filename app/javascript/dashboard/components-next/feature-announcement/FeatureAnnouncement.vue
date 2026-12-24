@@ -191,7 +191,13 @@ watch(currentIndex, async () => {
             v-else
             :src="announcement.videoSrc"
             :title="announcement.title"
-            allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media"
+            allow="
+              autoplay;
+              fullscreen;
+              picture-in-picture;
+              clipboard-write;
+              encrypted-media;
+            "
             allowfullscreen
             class="size-full"
           />

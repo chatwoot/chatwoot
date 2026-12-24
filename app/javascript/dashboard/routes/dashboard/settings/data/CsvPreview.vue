@@ -82,9 +82,7 @@ watch(
       >
         <table class="min-w-full divide-y divide-n-weak text-start">
           <caption class="sr-only">
-            {{
-              $t('DATA_IMPORTS.CSV.PREVIEW_TITLE')
-            }}
+            {{ $t('DATA_IMPORTS.CSV.PREVIEW_TITLE') }}
           </caption>
           <thead class="sticky top-0 bg-n-solid-2">
             <tr>

@@ -48,8 +48,8 @@ export function usePlaygroundSession({ assistantId }) {
   const scenarioIsValid = scenario =>
     Boolean(
       scenario.title.trim() &&
-        scenario.description.trim() &&
-        scenario.instruction.trim()
+      scenario.description.trim() &&
+      scenario.instruction.trim()
     );
 
   const includedScenarios = computed(() =>
