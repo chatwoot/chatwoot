@@ -743,6 +743,11 @@
   description: 'Langfuse endpoint (US: https://us.cloud.langfuse.com, EU: https://cloud.langfuse.com)'
   value: 'https://us.cloud.langfuse.com'
   locked: false
+- name: LANGFUSE_ENVIRONMENT
+  display_title: 'Langfuse Environment'
+  description: 'Environment name shown on Langfuse traces, such as production or staging. Langfuse uses "default" when this is blank. Environment names cannot be renamed or deleted in Langfuse.'
+  value: ''
+  locked: false
 ## ---- End of LLM Observability ---- ##
 
 ## ------ Configs for the mobile incoming-call push (APNs VoIP) ------ ##
