@@ -24,7 +24,8 @@ describe Enterprise::Billing::HandleStripeEventService do
   def subscription_on(plan, status:, period_end:)
     {
       id: 'sub_123', object: 'subscription', customer: 'cus_123', status: status, quantity: 5, trial_end: trial_end,
-      current_period_end: period_end, cancel_at: nil, cancel_at_period_end: false, plan: prices.fetch(plan)
+      current_period_end: period_end, cancel_at: nil, cancel_at_period_end: false, plan: prices.fetch(plan),
+      automatic_tax: { enabled: true }
     }
   end
 

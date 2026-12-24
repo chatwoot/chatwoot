@@ -1,7 +1,7 @@
 # Stripe rejects automatic tax until it knows where the customer is, and at signup it only has a name and email. So tax is
 # turned on once a card or an address gives Stripe a location. Stripe then charges it only where we are registered.
 class Enterprise::Billing::AutomaticTaxService
-  # Stripe's other two statuses, unrecognized_location and failed, mean it has no location for the customer.
+  # The other two are unrecognized_location, and failed for a temporary Stripe error. Both are tried again on the next event.
   LOCATED_STATUSES = %w[supported not_collecting].freeze
 
   pattr_initialize [:account!]

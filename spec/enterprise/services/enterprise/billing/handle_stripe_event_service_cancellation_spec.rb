@@ -12,7 +12,8 @@ describe Enterprise::Billing::HandleStripeEventService do
       current_period_end: period_end,
       cancel_at: period_end,
       cancel_at_period_end: false,
-      plan: { id: 'price_enterprise', product: 'prod_enterprise' }
+      plan: { id: 'price_enterprise', product: 'prod_enterprise' },
+      automatic_tax: { enabled: true }
     }
   end
   let!(:account) do

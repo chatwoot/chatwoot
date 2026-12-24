@@ -16,11 +16,13 @@ describe Enterprise::Billing::HandleStripeEventService do
 
   let(:period_end) { 1_790_845_600 }
   let(:next_period_end) { 1_793_437_600 }
+  let(:tax_on) { true }
 
   def subscription_on(plan, period_ends_at = period_end)
     {
       id: 'sub_123', object: 'subscription', customer: 'cus_123', status: 'active', quantity: 1,
-      current_period_end: period_ends_at, cancel_at: nil, cancel_at_period_end: false, plan: prices.fetch(plan)
+      current_period_end: period_ends_at, cancel_at: nil, cancel_at_period_end: false, plan: prices.fetch(plan),
+      automatic_tax: { enabled: tax_on }
     }
   end
 
@@ -132,5 +134,52 @@ describe Enterprise::Billing::HandleStripeEventService do
 
     expect(account.custom_attributes).to include('plan_name' => 'Startups', 'captain_responses_usage' => 0)
     expect(account.limits['captain_responses']).to eq(300)
+  end
+
+  describe 'when an earlier event could not turn tax on' do
+    let(:tax_on) { false }
+
+    before do
+      allow(Stripe::Subscription).to receive(:list).with(customer: 'cus_123', automatic_tax: { enabled: false })
+                                                   .and_return(Stripe::ListObject.construct_from(data: [subscription_on(:hacker)]))
+      allow(Stripe::Subscription).to receive(:update)
+    end
+
+    def customer_with_tax_status(status)
+      Stripe::Customer.construct_from(id: 'cus_123', tax: { automatic_tax: status })
+    end
+
+    def upgrade_to_business
+      deliver(payload_plan: :business, current_plan: :business, previous: { plan: prices[:hacker] })
+    end
+
+    it 'turns tax on at the next subscription update after a temporary Stripe Tax failure' do
+      allow(Stripe::Customer).to receive(:retrieve).and_return(customer_with_tax_status('failed'), customer_with_tax_status('supported'))
+      customer_event = Stripe::Event.construct_from(type: 'customer.updated', data: { object: { id: 'cus_123', object: 'customer' } })
+      described_class.new.perform(event: customer_event)
+      expect(Stripe::Subscription).not_to have_received(:update)
+
+      upgrade_to_business
+
+      expect(Stripe::Subscription).to have_received(:update).with('sub_123', automatic_tax: { enabled: true })
+    end
+
+    it 'turns tax on when the customer upgrades before a failed deletion is retried, and keeps the upgrade' do
+      create_customer_service = instance_double(Enterprise::Billing::CreateStripeCustomerService)
+      allow(create_customer_service).to receive(:perform).and_return(true, false)
+      allow(Enterprise::Billing::CreateStripeCustomerService).to receive(:new).and_return(create_customer_service)
+      allow(Stripe::Customer).to receive(:retrieve).and_return(customer_with_tax_status('supported'))
+      attempts = 0
+      allow(Stripe::Subscription).to receive(:update) { raise Stripe::APIError if (attempts += 1) == 1 }
+      deletion = Stripe::Event.construct_from(type: 'customer.subscription.deleted', data: { object: subscription_on(:startups) })
+
+      expect { described_class.new.perform(event: deletion) }.to raise_error(Stripe::APIError)
+      upgrade_to_business
+      described_class.new.perform(event: deletion)
+
+      expect(Stripe::Subscription).to have_received(:update).with('sub_123', automatic_tax: { enabled: true }).twice
+      expect(account.reload.custom_attributes['plan_name']).to eq('Business')
+      expect(account.limits['captain_responses']).to eq(500)
+    end
   end
 end

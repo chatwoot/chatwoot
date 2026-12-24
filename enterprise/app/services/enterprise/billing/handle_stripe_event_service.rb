@@ -50,6 +50,8 @@ class Enterprise::Billing::HandleStripeEventService
 
     apply_subscription_and_track_activation(plan)
     broadcast_billing_updated
+    # Tax can still be off if an earlier attempt failed or Stripe could not look up the location then.
+    Enterprise::Billing::AutomaticTaxService.new(account: account).perform unless subscription['automatic_tax']['enabled']
   end
 
   # A trial converts on the update that clears trial_started_at. That can come after a failed first payment
@@ -98,7 +100,7 @@ class Enterprise::Billing::HandleStripeEventService
     return if subscription['status'] == 'trialing' || account.in_cloud_trial?
 
     if previous_usage[:in_trial] || billing_period_renewed?(previous_usage)
-      handle_subscription_credits(plan, previous_usage)
+      adjust_captain_credits(previous_usage, new_plan_credits: get_plan_credits(plan['name'])[:responses])
       account.reset_response_usage
     # Compare with the stored plan, not the event: whichever event first applies a new plan settles its credits.
     elsif previous_usage[:plan_name] != plan['name']
@@ -179,10 +181,6 @@ class Enterprise::Billing::HandleStripeEventService
   # refreshed status to any dashboard already open instead of waiting for another reload.
   def broadcast_billing_updated
     ActionCableBroadcastJob.perform_later(["account_#{account.id}"], 'account.billing_updated', { account_id: account.id })
-  end
-
-  def handle_subscription_credits(plan, previous_usage)
-    adjust_captain_credits(previous_usage, new_plan_credits: get_plan_credits(plan['name'])[:responses])
   end
 
   def adjust_captain_credits(previous_usage, new_plan_credits:)
