@@ -1,5 +1,6 @@
 class PortalArticleMarkdownRenderer < CommonMarker::HtmlRenderer
   include MarkdownRendererUrlSanitizer
+  include MarkdownCodeBlockRenderer
   include PortalImageHelper
 
   CONFIG_PATH = Rails.root.join('config/markdown_embeds.yml')
