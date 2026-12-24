@@ -20,6 +20,7 @@ const emit = defineEmits(['updatePortalConfiguration']);
 const { t } = useI18n();
 const store = useStore();
 const uiFlagsIn = useMapGetter('portals/uiFlagsIn');
+const isOnChatwootCloud = useMapGetter('globalConfig/isOnChatwootCloud');
 const { isAdmin } = useAdmin();
 const { replaceInstallationName } = useBranding();
 
@@ -28,12 +29,14 @@ const { replaceInstallationName } = useBranding();
 const ANALYTICS_PROVIDERS = [
   {
     key: 'gtm_container_id',
+    cloudCustomDomainOnly: true,
     i18nKey: 'GTM',
     icon: 'i-logos-google-tag-manager',
     format: /^GTM-[A-Z0-9]+$/,
   },
   {
     key: 'ga4_measurement_id',
+    cloudCustomDomainOnly: true,
     i18nKey: 'GA4',
     icon: 'i-logos-google-analytics',
     format: /^G-[A-Z0-9]+$/,
@@ -198,6 +201,13 @@ const handleSave = () => {
           t(
             `HELP_CENTER.PORTAL_SETTINGS.INTEGRATIONS.${provider.i18nKey}.DESCRIPTION`
           )
+        "
+        :title-tooltip="
+          isOnChatwootCloud && provider.cloudCustomDomainOnly
+            ? t(
+                'HELP_CENTER.PORTAL_SETTINGS.INTEGRATIONS.CUSTOM_DOMAIN_TOOLTIP'
+              )
+            : ''
         "
       >
         <Input

@@ -1,5 +1,13 @@
 <script setup>
-import { computed, ref, onMounted, nextTick, getCurrentInstance } from 'vue';
+import {
+  computed,
+  ref,
+  onMounted,
+  nextTick,
+  getCurrentInstance,
+  useAttrs,
+} from 'vue';
+
 const props = defineProps({
   modelValue: { type: [String, Number], default: '' },
   type: { type: String, default: 'text' },
@@ -32,9 +40,16 @@ const emit = defineEmits([
   'enter',
 ]);
 
+defineOptions({ inheritAttrs: false });
+
 // Generate a unique ID per component instance when `id` prop is not provided.
 const { uid } = getCurrentInstance();
 const uniqueId = computed(() => props.id || `input-${uid}`);
+const attrs = useAttrs();
+const inputAttrs = computed(() => {
+  const { class: _class, style: _style, ...rest } = attrs;
+  return rest;
+});
 
 const isFocused = ref(false);
 const inputRef = ref(null);
@@ -104,7 +119,11 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="relative flex flex-col min-w-0 gap-1">
+  <div
+    class="relative flex flex-col min-w-0 gap-1"
+    :class="attrs.class"
+    :style="attrs.style"
+  >
     <label
       v-if="label"
       :for="uniqueId"
@@ -116,7 +135,7 @@ onMounted(() => {
     <slot name="prefix" />
     <input
       :id="uniqueId"
-      v-bind="$attrs"
+      v-bind="inputAttrs"
       ref="inputRef"
       dir="auto"
       :value="modelValue"
@@ -132,7 +151,11 @@ onMounted(() => {
       :type="type"
       :placeholder="placeholder"
       :disabled="disabled"
-      :min="['date', 'datetime-local', 'time'].includes(type) ? min : undefined"
+      :min="
+        ['date', 'datetime-local', 'time', 'number'].includes(type)
+          ? min
+          : undefined
+      "
       :max="
         ['date', 'datetime-local', 'time', 'number'].includes(type)
           ? max
