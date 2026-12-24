@@ -1,7 +1,6 @@
 import { createApp } from 'vue';
-import { createI18n } from 'vue-i18n';
 
-import i18nMessages from 'dashboard/i18n';
+import i18n, { setLocale } from 'dashboard/i18n';
 import * as Sentry from '@sentry/vue';
 import {
   initializeAnalyticsEvents,
@@ -16,13 +15,6 @@ import FluentIcon from 'shared/components/FluentIcon/DashboardIcon.vue';
 // [VITE] This was added in https://github.com/chatwoot/chatwoot/commit/b57063a8b83c86819bd285f481298d7cd38ad50e
 // Commenting it out for Vite migration
 // Vue.config.env = process.env;
-
-const i18n = createI18n({
-  legacy: false, // https://github.com/intlify/vue-i18n/issues/1902
-  locale: 'en',
-  fallbackLocale: 'en',
-  messages: i18nMessages,
-});
 
 const app = createApp(App);
 app.use(i18n);
@@ -62,6 +54,9 @@ initializeChatwootEvents();
 initializeAnalyticsEvents();
 initalizeRouter();
 
+// Load the page language before the first render, so it does not flash English.
+const localeLoaded = setLocale(window.chatwootConfig.selectedLocale);
+
 window.onload = () => {
-  app.mount('#app');
+  localeLoaded.finally(() => app.mount('#app'));
 };

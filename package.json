@@ -3,8 +3,8 @@
   "version": "4.21.0",
   "license": "MIT",
   "scripts": {
-    "eslint": "eslint app/**/*.{js,vue}",
-    "eslint:fix": "eslint app/**/*.{js,vue} --fix",
+    "lint": "oxfmt --no-ignore=vcs --check 'app/**/*.{js,vue}' && oxlint --no-ignore=vcs app && eslint 'app/**/*.{js,vue}'",
+    "lint:fix": "oxlint --no-ignore=vcs --fix app && eslint --fix 'app/**/*.{js,vue}' && oxfmt --no-ignore=vcs 'app/**/*.{js,vue}'",
     "test": "TZ=UTC vitest --no-watch --no-cache --no-coverage --logHeapUsage",
     "test:watch": "TZ=UTC vitest --no-cache --no-coverage",
     "test:coverage": "TZ=UTC vitest --no-watch --no-cache --coverage",
@@ -58,7 +58,7 @@
     "@tailwindcss/typography": "^0.5.19",
     "@tanstack/vue-table": "^8.20.5",
     "@twilio/voice-sdk": "^2.12.4",
-    "@vitejs/plugin-vue": "^5.2.4",
+    "@vitejs/plugin-vue": "^6.1.2",
     "@vue/compiler-sfc": "^3.5.47",
     "@vuelidate/core": "^2.0.3",
     "@vuelidate/validators": "^2.0.4",
@@ -124,7 +124,7 @@
     "@intlify/eslint-plugin-vue-i18n": "^4.5.1",
     "@rollup/plugin-yaml": "^4.1.2",
     "@size-limit/file": "^8.2.4",
-    "@vitest/coverage-v8": "4.1.12",
+    "@vitest/coverage-v8": "5.1.2",
     "@vue/test-utils": "^2.4.6",
     "autoprefixer": "^10.4.20",
     "eslint": "^8.57.0",
@@ -133,23 +133,23 @@
     "eslint-interactive": "^11.1.0",
     "eslint-plugin-html": "7.1.0",
     "eslint-plugin-import": "2.30.0",
-    "eslint-plugin-prettier": "5.2.1",
     "eslint-plugin-vitest-globals": "^1.5.0",
     "eslint-plugin-vue": "^9.28.0",
     "fake-indexeddb": "^6.0.0",
     "husky": "^7.0.0",
     "jsdom": "^27.2.0",
     "lint-staged": "^16.2.7",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
     "postcss": "^8.5.23",
     "postcss-preset-env": "^8.5.1",
-    "prettier": "^3.3.3",
     "prosemirror-model": "^1.25.13",
     "rollup-plugin-visualizer": "7.0.1",
     "size-limit": "^8.2.4",
     "tailwindcss": "^3.4.19",
-    "vite": "6.4.6",
-    "vite-plugin-ruby": "^5.2.1",
-    "vitest": "4.1.12",
+    "vite": "8.4.5",
+    "vite-plugin-ruby": "^5.2.6",
+    "vitest": "5.1.2",
     "vue-eslint-parser": "^10.5.1"
   },
   "engines": {
@@ -164,8 +164,8 @@
   "pnpm": {
     "overrides": {
       "@size-limit/file>semver@7.5.3": "$semver",
-      "vite": "6.4.6",
-      "vitest": "4.1.12",
+      "vite": "8.4.5",
+      "vitest": "5.1.2",
       "@tailwindcss/typography>postcss-selector-parser@6.0.10": "6.1.6",
       "minimatch@<4": "3.1.5",
       "editorconfig>minimatch@9.0.1": "11.0.13",
@@ -179,7 +179,9 @@
   },
   "lint-staged": {
     "app/**/*.{js,vue}": [
+      "oxlint --no-ignore=vcs --fix",
       "eslint --fix",
+      "oxfmt --no-ignore=vcs",
       "git add"
     ],
     "*.scss": [
