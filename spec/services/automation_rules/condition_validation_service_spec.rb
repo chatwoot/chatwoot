@@ -133,5 +133,67 @@ RSpec.describe AutomationRules::ConditionValidationService do
         expect(described_class.new(rule).perform).to be(false)
       end
     end
+
+    context 'with non-string condition keys' do
+      before do
+        create(:custom_attribute_definition,
+               attribute_key: 'custom_attr_priority',
+               account: account,
+               attribute_model: 'conversation_attribute',
+               attribute_display_type: 'list',
+               attribute_values: %w[P0 P1 P2])
+      end
+
+      it 'returns false for a non-string attribute_key' do
+        rule.conditions = [
+          {
+            'values' => ['P0'],
+            'attribute_key' => %w[status custom_attr_priority],
+            'filter_operator' => 'equal_to',
+            'custom_attribute_type' => 'conversation_attribute'
+          }
+        ]
+
+        expect(described_class.new(rule).perform).to be(false)
+      end
+
+      it 'returns false for a non-string custom_attribute_type' do
+        rule.conditions = [
+          {
+            'values' => ['P0'],
+            'attribute_key' => 'custom_attr_priority',
+            'filter_operator' => 'equal_to',
+            'custom_attribute_type' => ['conversation_attribute']
+          }
+        ]
+
+        expect(described_class.new(rule).perform).to be(false)
+      end
+
+      it 'returns false for a non-string filter_operator' do
+        rule.conditions = [
+          {
+            'values' => ['open'],
+            'attribute_key' => 'status',
+            'filter_operator' => ['equal_to']
+          }
+        ]
+
+        expect(described_class.new(rule).perform).to be(false)
+      end
+
+      it 'returns false for a non-string query_operator' do
+        rule.conditions = [
+          {
+            'values' => ['open'],
+            'attribute_key' => 'status',
+            'filter_operator' => 'equal_to',
+            'query_operator' => []
+          }
+        ]
+
+        expect(described_class.new(rule).perform).to be(false)
+      end
+    end
   end
 end
