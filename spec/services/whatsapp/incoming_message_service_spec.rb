@@ -426,6 +426,21 @@ describe Whatsapp::IncomingMessageService do
         expect(message.external_error).to eq('123: abc')
       end
 
+      it 'includes the error details sent by Meta when the status is failed' do
+        details = 'Video file uploaded with mimetype as video/mp4, however on processing it is of type video/mp4, ' \
+                  'videoCodec=hevc, audioCodec=aac. Please choose a different file.'
+        status_params = {
+          'statuses' => [{ 'recipient_id' => from, 'id' => from, 'status' => 'failed',
+                           'errors' => [{ 'code': 131_053, 'title': 'Media upload error', 'message': 'Media upload error',
+                                          'error_data': { 'details': details } }] }]
+        }.with_indifferent_access
+
+        message = Message.find_by!(source_id: from)
+        described_class.new(inbox: whatsapp_channel.inbox, params: status_params).perform
+        expect(message.reload.status).to eq('failed')
+        expect(message.external_error).to eq("131053: Media upload error - #{details}")
+      end
+
       it 'will not throw error if unsupported status' do
         status_params = {
           'statuses' => [{ 'recipient_id' => from, 'id' => from, 'status' => 'deleted',
