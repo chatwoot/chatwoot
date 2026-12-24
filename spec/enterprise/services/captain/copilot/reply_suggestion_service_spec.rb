@@ -67,7 +67,7 @@ RSpec.describe Captain::Copilot::ReplySuggestionService do
       run_options: run_options
     )
     expect(runner).to have_received(:generate_response).with(
-      message_history: [{ role: 'user', content: 'Who is your mascot?' }]
+      message_history: [hash_including(role: 'user', content: 'Who is your mascot?')]
     )
   end
 
@@ -81,9 +81,9 @@ RSpec.describe Captain::Copilot::ReplySuggestionService do
 
     expect(runner).to have_received(:generate_response).with(
       message_history: [
-        { role: 'user', content: 'Who is your mascot?' },
-        { role: 'assistant', content: 'Please try restarting the app.' },
-        { role: 'user', content: 'It still does not work.' }
+        hash_including(role: 'user', content: 'Who is your mascot?'),
+        hash_including(role: 'assistant', content: 'Please try restarting the app.'),
+        hash_including(role: 'user', content: 'It still does not work.')
       ]
     )
   end
@@ -117,7 +117,7 @@ RSpec.describe Captain::Copilot::ReplySuggestionService do
     service.generate_response
 
     expect(runner).to have_received(:generate_response).with(
-      message_history: [{ role: 'user', content: 'Who is your mascot?' }]
+      message_history: [hash_including(role: 'user', content: 'Who is your mascot?')]
     )
   end
 

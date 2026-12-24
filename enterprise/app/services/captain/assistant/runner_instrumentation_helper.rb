@@ -18,6 +18,7 @@ module Captain::Assistant::RunnerInstrumentationHelper
     return unless ChatwootApp.otel_enabled?
 
     config = trace_config
+    register_root_span_callback(runner)
     Agents::Instrumentation.install(
       runner,
       tracer: OpentelemetryConfig.tracer,
@@ -41,6 +42,7 @@ module Captain::Assistant::RunnerInstrumentationHelper
       format(ATTR_LANGFUSE_METADATA, 'conversation_display_id') => conversation[:display_id],
       format(ATTR_LANGFUSE_METADATA, 'channel_type') => state[:channel_type],
       format(ATTR_LANGFUSE_METADATA, 'source') => state[:source],
+      format(ATTR_LANGFUSE_METADATA, 'responding_to_message_id') => state[:responding_to_message_id],
       ATTR_LANGFUSE_TRACE_INPUT => trace_input,
       ATTR_LANGFUSE_OBSERVATION_INPUT => trace_input
     }.compact.transform_values(&:to_s)

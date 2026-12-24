@@ -189,7 +189,7 @@ RSpec.describe Captain::Stripe::RefundPromptJob, type: :job do
     expect(Stripe::Refund).not_to have_received(:create)
     expect(Captain::Conversation::ResponseBuilderJob).to have_received(:perform_later).with(conversation, assistant)
     history = Captain::Conversation::MessageHistoryBuilderService.new(conversation: conversation).perform
-    expect(history.last).to eq(content: 'None of these', role: 'user')
+    expect(history.last).to include(content: 'None of these', role: 'user', id: prompt.id, sender_type: 'customer')
   end
 
   it 'refunds nothing after the prompt expired' do
