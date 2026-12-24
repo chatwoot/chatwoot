@@ -57,6 +57,42 @@ RSpec.describe Public::Api::V1::PortalsController, type: :request do
       end
     end
 
+    describe 'portal analytics' do
+      before do
+        analytics = { gtm_container_id: 'GTM-TEST123', ga4_measurement_id: 'G-TEST123', meta_pixel_id: '123456789' }
+        portal.update!(custom_domain: 'mychatwoot.com', config: { analytics: analytics })
+      end
+
+      around do |example|
+        with_modified_env(FRONTEND_URL: 'https://app.chatwoot.com', HELPCENTER_URL: 'https://chatwoot.help') { example.run }
+      end
+
+      it 'suppresses Google tags on shared Cloud hosts but keeps them on the portal custom domain' do
+        allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+        account.enable_features!(:help_center)
+
+        %w[app.chatwoot.com chatwoot.help].each do |host|
+          get "https://#{host}/hc/#{portal.slug}/en"
+
+          expect(response.body).to include("fbq('init', '123456789')")
+          expect(response.body).not_to include('googletagmanager.com', 'GTM-TEST123', 'G-TEST123')
+        end
+
+        get "https://#{portal.custom_domain}/hc/#{portal.slug}/en"
+
+        expect(response.body).to include('gtm.js', 'ns.html?id=GTM-TEST123', 'gtag/js?id=G-TEST123')
+      end
+
+      it 'keeps Google tags on self-hosted installations without a custom domain' do
+        allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(false)
+        portal.update!(custom_domain: nil)
+
+        get "https://app.chatwoot.com/hc/#{portal.slug}/en"
+
+        expect(response.body).to include('gtm.js', 'ns.html?id=GTM-TEST123', 'gtag/js?id=G-TEST123')
+      end
+    end
+
     describe 'canonical URL' do
       %w[classic documentation].each do |layout|
         context "with the #{layout} layout" do
