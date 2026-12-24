@@ -65,4 +65,47 @@ RSpec.describe Integrations::Stripe::Connection do
     expect(hook.reload.access_token_before_type_cast).not_to include('existing-access', 'existing-refresh')
     expect(JSON.parse(hook.access_token)).to include('access_token' => 'existing-access', 'refresh_token' => 'existing-refresh')
   end
+
+  describe '#usable?' do
+    before do
+      allow(Integrations::Stripe::Oauth).to receive(:configured?).and_return(true)
+    end
+
+    after { hook.reauthorized! }
+
+    it 'is true when enabled, authorized, and matching the configured environment' do
+      expect(connection).to be_usable
+    end
+
+    it 'is false when disabled, awaiting reauthorization, or in the wrong environment' do
+      hook.prompt_reauthorization!
+      expect(connection).not_to be_usable
+
+      hook.reauthorized!
+      allow(GlobalConfig).to receive(:get_value).with('STRIPE_APP_SECRET_KEY').and_return('sk_live_app')
+      expect(connection).not_to be_usable
+
+      allow(GlobalConfig).to receive(:get_value).with('STRIPE_APP_SECRET_KEY').and_return('sk_test_app')
+      hook.disable
+      expect(connection).not_to be_usable
+    end
+  end
+
+  describe '#prompt_reauthorization_if_needed' do
+    after { hook.reauthorized! }
+
+    it 'prompts reauthorization for invalid_grant and authentication errors, and ignores transient errors' do
+      oauth_error = ->(code) { OAuth2::Error.allocate.tap { |err| err.instance_variable_set(:@code, code) } }
+
+      expect(connection.prompt_reauthorization_if_needed(oauth_error.call('temporarily_unavailable'))).to be(false)
+      expect(hook).not_to be_reauthorization_required
+
+      expect(connection.prompt_reauthorization_if_needed(oauth_error.call('invalid_grant'))).to be(true)
+      expect(hook).to be_reauthorization_required
+
+      hook.reauthorized!
+      expect(connection.prompt_reauthorization_if_needed(Stripe::AuthenticationError.new('expired'))).to be(true)
+      expect(hook).to be_reauthorization_required
+    end
+  end
 end
