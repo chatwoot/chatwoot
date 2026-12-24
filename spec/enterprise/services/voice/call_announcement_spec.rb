@@ -145,6 +145,18 @@ RSpec.describe Voice::CallAnnouncement do
       expect(Nokogiri::XML(twiml.to_s).at_xpath('/Response/Say').text).to eq(I18n.t('inbox.call_announcements.default_unanswered'))
     end
 
+    it 'reads the caller-facing Persian default for unanswered and out-of-hours calls' do
+      inbox.account.update!(locale: 'fa')
+      expected = I18n.t('inbox.call_announcements.default_unanswered', locale: :fa)
+
+      expect(announcement.message).to eq(expected)
+      expect(described_class.new(inbox, :out_of_hours).message).to eq(expected)
+      expect(expected).not_to eq(I18n.t('inbox.call_announcements.default_unanswered', locale: :en))
+
+      announcement.speak(twiml)
+      expect(Nokogiri::XML(twiml.to_s).at_xpath('/Response/Say').text).to eq(expected)
+    end
+
     it 'plays the missed-call message, recording included, for an out-of-hours message left empty' do
       inbox.unanswered_call_audio.attach(io: StringIO.new('audio'), filename: 'missed.mp3', content_type: 'audio/mpeg')
 
