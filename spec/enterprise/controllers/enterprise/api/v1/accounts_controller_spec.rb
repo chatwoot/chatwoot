@@ -430,9 +430,8 @@ RSpec.describe 'Enterprise Billing APIs', type: :request do
 
   describe 'POST /enterprise/api/v1/accounts/{account.id}/topup_checkout' do
     let(:stripe_customer_id) { 'cus_test123' }
-    let(:stripe_customer) do
-      Stripe::Customer.construct_from(id: stripe_customer_id, invoice_settings: { default_payment_method: 'pm_test123' }, default_source: nil)
-    end
+    let(:invoice_settings) { Struct.new(:default_payment_method).new('pm_test123') }
+    let(:stripe_customer) { Struct.new(:invoice_settings, :default_source).new(invoice_settings, nil) }
     let(:stripe_invoice) { Struct.new(:id).new('inv_test123') }
 
     before do
@@ -469,7 +468,7 @@ RSpec.describe 'Enterprise Billing APIs', type: :request do
           custom_attributes: { plan_name: 'Business', stripe_customer_id: stripe_customer_id },
           limits: { 'captain_responses' => 1000 }
         )
-        allow(Stripe::Customer).to receive(:retrieve).with({ id: stripe_customer_id, expand: ['tax'] }).and_return(stripe_customer)
+        allow(Stripe::Customer).to receive(:retrieve).with(stripe_customer_id).and_return(stripe_customer)
         allow(Stripe::Invoice).to receive(:create).and_return(stripe_invoice)
         allow(Stripe::InvoiceItem).to receive(:create)
         allow(Stripe::Invoice).to receive(:finalize_invoice)

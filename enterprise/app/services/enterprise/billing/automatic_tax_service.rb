@@ -1,29 +1,27 @@
-# Stripe Tax refuses to create or finalize a taxed subscription or invoice for a customer it can't place, and our
-# customers start with only a name and email, so tax is turned on for a customer once Stripe recognizes their location.
-# Stripe then charges tax only where we hold a registration in Stripe Tax, and charges nothing elsewhere.
+# Stripe rejects automatic tax until it knows where the customer is, and at signup it only has a name and email. So tax is
+# turned on once a card or an address gives Stripe a location. Stripe then charges it only where we are registered.
 class Enterprise::Billing::AutomaticTaxService
-  # Stripe reports unrecognized_location, or failed for a temporary error, when it can't place the customer.
+  # Stripe's other two statuses, unrecognized_location and failed, mean it has no location for the customer.
   LOCATED_STATUSES = %w[supported not_collecting].freeze
 
-  pattr_initialize [:customer!]
+  pattr_initialize [:account!]
 
-  def self.retrieve_customer(stripe_customer_id)
-    Stripe::Customer.retrieve({ id: stripe_customer_id, expand: ['tax'] })
-  end
+  def perform
+    return unless customer_located?
 
-  def enabled?
-    LOCATED_STATUSES.include?(customer['tax']&.[]('automatic_tax'))
-  end
-
-  # Turning tax on changes nothing already invoiced: Stripe adds it from the subscription's next invoice. Stripe lists every
-  # subscription that isn't cancelled, so a past-due one whose card is being replaced is included.
-  def enable_on_subscriptions
-    return unless enabled?
-
-    Stripe::Subscription.list(customer: customer.id, limit: 100).data.each do |subscription|
-      next if subscription.automatic_tax.enabled
-
+    Stripe::Subscription.list(customer: stripe_customer_id, automatic_tax: { enabled: false }).data.each do |subscription|
       Stripe::Subscription.update(subscription.id, automatic_tax: { enabled: true })
     end
+  end
+
+  private
+
+  def customer_located?
+    customer = Stripe::Customer.retrieve({ id: stripe_customer_id, expand: ['tax'] })
+    LOCATED_STATUSES.include?(customer.to_hash.dig(:tax, :automatic_tax))
+  end
+
+  def stripe_customer_id
+    account.custom_attributes['stripe_customer_id']
   end
 end

@@ -46,16 +46,15 @@ class Enterprise::Billing::TopupCheckoutService
   end
 
   def validate_payment_method!
+    customer = Stripe::Customer.retrieve(stripe_customer_id)
+
     return if customer.invoice_settings.default_payment_method.present? || customer.default_source.present?
 
     # Auto-set first payment method as default if available
     payment_methods = Stripe::PaymentMethod.list(customer: stripe_customer_id, limit: 1)
     raise Error, I18n.t('errors.topup.no_payment_method') if payment_methods.data.empty?
 
-    # Stripe can place a customer by their default card, so keep the updated customer for the tax decision.
-    @customer = Stripe::Customer.update(
-      stripe_customer_id, { invoice_settings: { default_payment_method: payment_methods.data.first.id }, expand: ['tax'] }
-    )
+    Stripe::Customer.update(stripe_customer_id, invoice_settings: { default_payment_method: payment_methods.data.first.id })
   end
 
   def charge_customer(topup_option, credits)
@@ -63,31 +62,23 @@ class Enterprise::Billing::TopupCheckoutService
     currency = topup_option[:currency]
     description = "AI Credits Topup: #{credits} credits"
 
-    invoice = create_draft_invoice(currency, description)
+    invoice = Stripe::Invoice.create(
+      customer: stripe_customer_id,
+      currency: currency,
+      collection_method: 'charge_automatically',
+      auto_advance: false,
+      description: description
+    )
 
-    # The top-up price is shown without tax, so any tax is added on top of it.
     Stripe::InvoiceItem.create(
       customer: stripe_customer_id,
       amount: amount_cents,
       currency: currency,
       invoice: invoice.id,
-      description: description,
-      tax_behavior: 'exclusive'
+      description: description
     )
 
     finalize_and_pay(invoice.id)
-  end
-
-  # Stripe refuses to finalize a taxed invoice for a customer it can't place, so tax is calculated only once it can.
-  def create_draft_invoice(currency, description)
-    Stripe::Invoice.create(
-      customer: stripe_customer_id,
-      currency: currency,
-      collection_method: 'charge_automatically',
-      auto_advance: false,
-      description: description,
-      automatic_tax: { enabled: Enterprise::Billing::AutomaticTaxService.new(customer: customer).enabled? }
-    )
   end
 
   def finalize_and_pay(invoice_id)
@@ -111,10 +102,6 @@ class Enterprise::Billing::TopupCheckoutService
 
   def stripe_customer_id
     account.custom_attributes['stripe_customer_id']
-  end
-
-  def customer
-    @customer ||= Enterprise::Billing::AutomaticTaxService.retrieve_customer(stripe_customer_id)
   end
 
   def find_topup_option(credits)

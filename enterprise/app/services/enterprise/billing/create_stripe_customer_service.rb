@@ -65,20 +65,7 @@ class Enterprise::Billing::CreateStripeCustomerService
   def create_subscription(customer_id)
     return Stripe::Subscription.create(Enterprise::Billing::TrialService.subscription_params(account).merge(customer: customer_id)) if start_trial?
 
-    Stripe::Subscription.create(
-      customer: customer_id, items: [{ price: price_id, quantity: default_quantity }], **returning_customer_tax(customer_id)
-    )
-  end
-
-  # A customer moved back to the free plan after a cancellation may already have a location Stripe recognizes, and no
-  # customer update arrives when they upgrade this subscription in the billing portal, so tax is turned on from the start.
-  def returning_customer_tax(customer_id)
-    return {} if account.custom_attributes['stripe_customer_id'].blank?
-
-    customer = Enterprise::Billing::AutomaticTaxService.retrieve_customer(customer_id)
-    return {} unless Enterprise::Billing::AutomaticTaxService.new(customer: customer).enabled?
-
-    { automatic_tax: { enabled: true } }
+    Stripe::Subscription.create(customer: customer_id, items: [{ price: price_id, quantity: default_quantity }])
   end
 
   def prepare_customer_id

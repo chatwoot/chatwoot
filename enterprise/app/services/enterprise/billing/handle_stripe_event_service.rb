@@ -71,13 +71,11 @@ class Enterprise::Billing::HandleStripeEventService
   def process_customer_updated
     return unless stripe_billed_account?
 
-    customer = Enterprise::Billing::AutomaticTaxService.retrieve_customer(stripe_customer_id)
     if account.cloud_trial_state.present?
-      Enterprise::Billing::TrialService.new(account: account).sync_card(customer)
+      Enterprise::Billing::TrialService.new(account: account).sync_card(Stripe::Customer.retrieve(stripe_customer_id))
       broadcast_billing_updated
     end
-    # An address or a card that Stripe can place arrives as a customer update, and makes the customer taxable.
-    Enterprise::Billing::AutomaticTaxService.new(customer: customer).enable_on_subscriptions
+    Enterprise::Billing::AutomaticTaxService.new(account: account).perform
   end
 
   # Credits are settled by diffing the stored account against the current subscription, so the plan and
@@ -173,6 +171,8 @@ class Enterprise::Billing::HandleStripeEventService
       account.reset_response_usage
     end
     broadcast_billing_updated
+    # The new free subscription starts without tax, and upgrading it in the billing portal sends no customer update.
+    Enterprise::Billing::AutomaticTaxService.new(account: account).perform
   end
 
   # Stripe returns the admin from the billing portal before this webhook lands, so push the

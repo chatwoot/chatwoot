@@ -223,8 +223,8 @@ describe Enterprise::Billing::HandleStripeEventService do
       allow(Stripe::Subscription).to receive(:list).and_return(Struct.new(:data).new([]))
       free_subscription = subscription_on(:hacker, status: 'active', period_end: next_period_end).merge(id: 'sub_free', trial_end: nil)
       allow(Stripe::Subscription).to receive(:create).and_return(Stripe::Subscription.construct_from(free_subscription))
-      unlocated_customer = Stripe::Customer.construct_from(id: 'cus_123', tax: { automatic_tax: 'unrecognized_location' })
-      allow(Stripe::Customer).to receive(:retrieve).and_return(unlocated_customer)
+      tax_service = instance_double(Enterprise::Billing::AutomaticTaxService, perform: nil)
+      allow(Enterprise::Billing::AutomaticTaxService).to receive(:new).and_return(tax_service)
       cancelled = subscription_on(:business, status: 'canceled', period_end: trial_end)
       event = Stripe::Event.construct_from(type: 'customer.subscription.deleted', api_version: '2024-06-20', data: { object: cancelled })
 
@@ -243,10 +243,13 @@ describe Enterprise::Billing::HandleStripeEventService do
     let(:customer_event) do
       Stripe::Event.construct_from(type: 'customer.updated', api_version: '2024-06-20', data: { object: { id: 'cus_123', object: 'customer' } })
     end
+    let(:tax_service) { instance_double(Enterprise::Billing::AutomaticTaxService, perform: nil) }
+
+    before { allow(Enterprise::Billing::AutomaticTaxService).to receive(:new).with(account: account).and_return(tax_service) }
 
     it 'syncs the card of a trialing account from the customer as it is now' do
       account.update!(custom_attributes: account.custom_attributes.merge('card_on_file' => false))
-      allow(Stripe::Customer).to receive(:retrieve).with({ id: 'cus_123', expand: ['tax'] }).and_return(
+      allow(Stripe::Customer).to receive(:retrieve).with('cus_123').and_return(
         Stripe::Customer.construct_from(id: 'cus_123', invoice_settings: { default_payment_method: 'pm_123' })
       )
 
@@ -254,35 +257,17 @@ describe Enterprise::Billing::HandleStripeEventService do
 
       expect(account.reload.cloud_trial_state).to eq('card')
       expect(account).to be_feature_enabled('captain_integration')
+      expect(tax_service).to have_received(:perform)
     end
 
-    it 'leaves the card of an account that never had a trial alone' do
-      account.update!(custom_attributes: account.custom_attributes.except('trial_started_at').merge('card_on_file' => false))
-      allow(Stripe::Customer).to receive(:retrieve).and_return(
-        Stripe::Customer.construct_from(id: 'cus_123', invoice_settings: { default_payment_method: 'pm_123' })
-      )
+    it 'turns tax on without syncing a card when the account never had a trial' do
+      account.update!(custom_attributes: account.custom_attributes.except('trial_started_at'))
+      allow(Stripe::Customer).to receive(:retrieve)
 
       described_class.new.perform(event: customer_event)
 
-      expect(account.reload.custom_attributes['card_on_file']).to be(false)
-    end
-
-    it 'turns tax on for the current subscriptions once Stripe can place the customer' do
-      allow(Stripe::Customer).to receive(:retrieve).and_return(
-        Stripe::Customer.construct_from(id: 'cus_123', tax: { automatic_tax: 'not_collecting' })
-      )
-      allow(Stripe::Subscription).to receive(:list).with(customer: 'cus_123', limit: 100).and_return(
-        Stripe::ListObject.construct_from(data: [
-                                            { id: 'sub_123', object: 'subscription', status: 'trialing', automatic_tax: { enabled: false } },
-                                            { id: 'sub_456', object: 'subscription', status: 'active', automatic_tax: { enabled: true } }
-                                          ])
-      )
-      allow(Stripe::Subscription).to receive(:update)
-
-      described_class.new.perform(event: customer_event)
-
-      expect(Stripe::Subscription).to have_received(:update).once
-      expect(Stripe::Subscription).to have_received(:update).with('sub_123', automatic_tax: { enabled: true })
+      expect(Stripe::Customer).not_to have_received(:retrieve)
+      expect(tax_service).to have_received(:perform)
     end
   end
 end
