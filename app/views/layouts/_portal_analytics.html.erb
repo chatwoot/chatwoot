@@ -1,6 +1,6 @@
 <%# Analytics tags. Every value below is validated against Portal::ANALYTICS_CONFIG_FORMATS, %>
 <%# so it is restricted to a safe shape (no quotes/angle brackets) before interpolation. %>
-<% if @portal.gtm_container_id.present? %>
+<% if portal_google_tags_allowed?(@portal) && @portal.gtm_container_id.present? %>
   <!-- Google Tag Manager -->
   <script>
     (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -11,7 +11,7 @@
   </script>
   <!-- End Google Tag Manager -->
 <% end %>
-<% if @portal.ga4_measurement_id.present? %>
+<% if portal_google_tags_allowed?(@portal) && @portal.ga4_measurement_id.present? %>
   <!-- Google Analytics 4 -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=<%= @portal.ga4_measurement_id %>"></script>
   <script>

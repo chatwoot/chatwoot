@@ -28,12 +28,14 @@ const { replaceInstallationName } = useBranding();
 const ANALYTICS_PROVIDERS = [
   {
     key: 'gtm_container_id',
+    requiresCustomDomain: true,
     i18nKey: 'GTM',
     icon: 'i-logos-google-tag-manager',
     format: /^GTM-[A-Z0-9]+$/,
   },
   {
     key: 'ga4_measurement_id',
+    requiresCustomDomain: true,
     i18nKey: 'GA4',
     icon: 'i-logos-google-analytics',
     format: /^G-[A-Z0-9]+$/,
@@ -71,6 +73,9 @@ const ANALYTICS_PROVIDERS = [
 ];
 
 const portalConfig = computed(() => props.activePortal?.config || {});
+const hasCustomDomain = computed(() => !!props.activePortal?.custom_domain);
+const isProviderDisabled = provider =>
+  provider.requiresCustomDomain && !hasCustomDomain.value;
 
 const isUpdatingPortal = computed(() => {
   const slug = props.activePortal?.slug;
@@ -202,21 +207,30 @@ const handleSave = () => {
       >
         <Input
           v-model="state[provider.key]"
+          :disabled="isProviderDisabled(provider)"
           :placeholder="
             t(
               `HELP_CENTER.PORTAL_SETTINGS.INTEGRATIONS.${provider.i18nKey}.PLACEHOLDER`
             )
           "
           :message="
-            isInvalid(provider.key)
+            isProviderDisabled(provider)
               ? t(
-                  `HELP_CENTER.PORTAL_SETTINGS.INTEGRATIONS.${provider.i18nKey}.INVALID`
+                  'HELP_CENTER.PORTAL_SETTINGS.INTEGRATIONS.CUSTOM_DOMAIN_REQUIRED'
                 )
-              : t(
-                  `HELP_CENTER.PORTAL_SETTINGS.INTEGRATIONS.${provider.i18nKey}.HELP`
-                )
+              : isInvalid(provider.key)
+                ? t(
+                    `HELP_CENTER.PORTAL_SETTINGS.INTEGRATIONS.${provider.i18nKey}.INVALID`
+                  )
+                : t(
+                    `HELP_CENTER.PORTAL_SETTINGS.INTEGRATIONS.${provider.i18nKey}.HELP`
+                  )
           "
-          :message-type="isInvalid(provider.key) ? 'error' : 'info'"
+          :message-type="
+            !isProviderDisabled(provider) && isInvalid(provider.key)
+              ? 'error'
+              : 'info'
+          "
         />
       </IntegrationCard>
     </template>
