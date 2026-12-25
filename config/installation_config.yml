@@ -447,21 +447,3 @@
   description: 'Langfuse endpoint (US: https://us.cloud.langfuse.com, EU: https://cloud.langfuse.com)'
   value: 'https://us.cloud.langfuse.com'
   locked: false
-
-# ------- External Ticket System (Perfex CRM) ------- #
-- name: EXTERNAL_TICKET_SYSTEM_URL
-  display_title: 'External Ticket System URL'
-  description: 'Base REST API URL of the external CRM tickets are sent to, e.g. https://crm.example.com/rest_api/v1/'
-  value: ''
-  locked: false
-- name: EXTERNAL_TICKET_SYSTEM_API_KEY
-  display_title: 'External Ticket System API Key'
-  description: 'API key used to authenticate against the external CRM'
-  value: ''
-  locked: false
-  type: secret
-- name: EXTERNAL_TICKET_DEPARTMENT_ID
-  display_title: 'External Ticket Department ID'
-  description: 'Department every ticket is filed under in the external CRM'
-  value: ''
-  locked: false

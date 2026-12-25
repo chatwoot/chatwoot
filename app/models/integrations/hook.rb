@@ -30,6 +30,9 @@ class Integrations::Hook < ApplicationRecord
   validate :validate_settings_json_schema
   validate :ensure_feature_enabled
   validate :validate_cloudflare_realtimekit_credentials, if: :validate_cloudflare_realtimekit_credentials?
+  validate :validate_perfex_url, if: -> { perfex? && will_save_change_to_settings? }
+  after_commit :start_perfex_sync, on: [:create, :update], if: -> { perfex? && enabled? }
+  after_commit :clear_perfex_cache, on: :destroy, if: :perfex?
   validates :app_id, uniqueness: { scope: [:account_id], unless: -> { app.present? && app.params[:allow_multiple_hooks].present? } }
 
   # TODO: This seems to be only used for slack at the moment
@@ -63,6 +66,10 @@ class Integrations::Hook < ApplicationRecord
 
   def notion?
     app_id == 'notion'
+  end
+
+  def perfex?
+    app_id == Crm::Perfex::Config::APP_ID
   end
 
   def disable
@@ -139,6 +146,23 @@ class Integrations::Hook < ApplicationRecord
 
   def settings_value(value, key)
     value&.dig(key) || value&.dig(key.to_sym)
+  end
+
+  def validate_perfex_url
+    error = Crm::Perfex::UrlValidator.error_for(settings_value(settings, 'system_url'))
+    errors.add(:settings, I18n.t("errors.perfex.url.#{error}")) if error
+  end
+
+  # Fills the account from its own CRM right after it is connected (or its settings change).
+  def start_perfex_sync
+    return unless previously_new_record? || saved_change_to_settings? || saved_change_to_status?
+
+    Crm::Perfex::SyncContactsJob.perform_later('full', account_id)
+  end
+
+  def clear_perfex_cache
+    Crm::Perfex::DirectoryCacheService.new(account_id: account_id).clear!
+    Crm::Perfex::CustomerDirectoryCacheService.new(account_id: account_id).clear!
   end
 
   def trigger_setup_if_crm

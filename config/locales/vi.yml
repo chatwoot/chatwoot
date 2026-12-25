@@ -40,6 +40,12 @@ vi:
     sessions:
       cannot_revoke_current: You cannot revoke the current session.
   errors:
+    perfex:
+      not_connected: 'Tài khoản này chưa kết nối Perfex CRM'
+      url:
+        invalid: 'URL Perfex CRM phải là địa chỉ http(s) hợp lệ'
+        unresolvable: 'Không phân giải được tên miền của URL Perfex CRM'
+        private_network: 'URL Perfex CRM không được trỏ tới địa chỉ mạng nội bộ hoặc máy cục bộ'
     send_reply:
       failed: 'Chưa gửi được tin nhắn: kênh không phản hồi sau nhiều lần thử. Kiểm tra kết nối của hộp thư rồi gửi lại.'
     account:
@@ -457,6 +463,19 @@ vi:
       name: 'LeadSquared'
       short_description: 'Đồng bộ liên hệ và hội thoại với LeadSquared CRM.'
       description: 'Đồng bộ liên hệ và hội thoại với LeadSquared CRM. Tích hợp này tự tạo lead trong LeadSquared khi có liên hệ mới, và ghi lại hoạt động hội thoại để đội bán hàng nắm được đầy đủ bối cảnh.'
+    perfex:
+      name: 'Perfex CRM'
+      short_description: 'Đồng bộ khách hàng, liên hệ từ Perfex CRM và gửi hội thoại thành ticket.'
+      description: 'Kết nối tài khoản này với Perfex CRM của riêng bạn. Khách hàng và liên hệ chỉ được đồng bộ vào tài khoản này, liên hệ mới được tự khớp với liên hệ trong CRM theo số điện thoại hoặc email, và nhân viên có thể gửi hội thoại sang CRM thành ticket.'
+      form:
+        system_url:
+          label: 'URL REST API'
+          help: 'Địa chỉ gốc của Perfex REST API, ví dụ https://crm.example.com/rest_api/v1/'
+        api_key:
+          label: 'API key'
+        department_id:
+          label: 'ID phòng ban nhận ticket'
+          help: 'Phòng ban trong CRM nhận các ticket gửi từ hội thoại'
   tekomi:
     copilot_message_required: Thông điệp bắt buộc có
     copilot_error: 'Please connect an assistant to this inbox to use Copilot'
@@ -1071,15 +1090,6 @@ vi:
         ENABLE_GOOGLE_OAUTH_LOGIN:
           title: 'Bật đăng nhập bằng Google'
           description: 'Hiện nút đăng nhập bằng Google khi đã cấu hình thông tin xác thực'
-        EXTERNAL_TICKET_SYSTEM_URL:
-          title: 'URL hệ thống ticket ngoài'
-          description: 'URL REST API gốc của CRM ngoài nhận ticket, ví dụ https://crm.example.com/rest_api/v1/'
-        EXTERNAL_TICKET_SYSTEM_API_KEY:
-          title: 'API key hệ thống ticket ngoài'
-          description: 'API key dùng để xác thực với CRM ngoài'
-        EXTERNAL_TICKET_DEPARTMENT_ID:
-          title: 'ID phòng ban nhận ticket'
-          description: 'Phòng ban mà mọi ticket được gửi vào trong CRM ngoài'
         LOGO_THUMBNAIL:
           title: 'Logo thu nhỏ'
           description: 'Ảnh dùng làm favicon (512px x 512px)'

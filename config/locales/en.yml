@@ -74,6 +74,12 @@ en:
       cannot_revoke_current: You cannot revoke the current session.
 
   errors:
+    perfex:
+      not_connected: 'Perfex CRM is not connected for this account'
+      url:
+        invalid: 'Perfex CRM URL must be a valid http(s) address'
+        unresolvable: 'Perfex CRM URL host could not be resolved'
+        private_network: 'Perfex CRM URL must not point to a private or local network address'
     account:
       not_authorized: You are not authorized to access this account
       email_limit_exceeded: The daily email limit for this account has been reached
@@ -493,6 +499,19 @@ en:
       name: 'LeadSquared'
       short_description: 'Sync your contacts and conversations with LeadSquared CRM.'
       description: 'Sync your contacts and conversations with LeadSquared CRM. This integration automatically creates leads in LeadSquared when new contacts are added, and logs conversation activity to provide your sales team with complete context.'
+    perfex:
+      name: 'Perfex CRM'
+      short_description: 'Sync customers and contacts from your Perfex CRM and send conversations as tickets.'
+      description: 'Connect this account to its own Perfex CRM. Customers and contacts are synced into this account only, new contacts are matched to CRM contacts by phone or email, and agents can send conversations to the CRM as tickets.'
+      form:
+        system_url:
+          label: 'REST API URL'
+          help: 'Base URL of the Perfex REST API, e.g. https://crm.example.com/rest_api/v1/'
+        api_key:
+          label: 'API key'
+        department_id:
+          label: 'Ticket department ID'
+          help: 'Department that tickets sent from conversations are filed under'
   tekomi:
     copilot_message_required: Message is required
     copilot_error: 'Please connect an assistant to this inbox to use Copilot'

@@ -18,7 +18,7 @@ class Crm::Perfex::Api::BaseClient
 
   def get(path, params = {})
     full_url = URI.join(@base_url, path).to_s
-    response = self.class.get(full_url, query: params, headers: headers)
+    response = self.class.get(full_url, query: params, headers: headers, follow_redirects: false)
     handle_response(response)
   rescue HTTParty::Error, Timeout::Error, SocketError, SystemCallError, EOFError => e
     error_message = "Perfex CRM API connection error: #{e.message}"
@@ -28,7 +28,7 @@ class Crm::Perfex::Api::BaseClient
 
   def post(path, body = {})
     full_url = URI.join(@base_url, path).to_s
-    response = self.class.post(full_url, body: body.to_json, headers: headers)
+    response = self.class.post(full_url, body: body.to_json, headers: headers, follow_redirects: false)
     handle_response(response)
   rescue HTTParty::Error, Timeout::Error, SocketError, SystemCallError, EOFError => e
     error_message = "Perfex CRM API connection error: #{e.message}"

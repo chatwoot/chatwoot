@@ -294,3 +294,47 @@ leadsquared:
       'conversation_activity_score',
       'transcript_activity_score',
     ]
+
+perfex:
+  id: perfex
+  feature_flag: crm_perfex_sync
+  logo: perfex.png
+  i18n_key: perfex
+  action: /perfex
+  hook_type: account
+  allow_multiple_hooks: false
+  settings_json_schema:
+    {
+      'type': 'object',
+      'properties':
+        {
+          'system_url': { 'type': 'string', 'minLength': 1 },
+          'api_key': { 'type': 'string', 'minLength': 1 },
+          'department_id': { 'type': 'string' },
+        },
+      'required': ['system_url', 'api_key'],
+      'additionalProperties': false,
+    }
+  settings_form_schema:
+    [
+      {
+        'label_i18n_key': 'integration_apps.perfex.form.system_url.label',
+        'help_i18n_key': 'integration_apps.perfex.form.system_url.help',
+        'type': 'url',
+        'name': 'system_url',
+        'validation': 'required|url',
+      },
+      {
+        'label_i18n_key': 'integration_apps.perfex.form.api_key.label',
+        'type': 'password',
+        'name': 'api_key',
+        'validation': 'required',
+      },
+      {
+        'label_i18n_key': 'integration_apps.perfex.form.department_id.label',
+        'help_i18n_key': 'integration_apps.perfex.form.department_id.help',
+        'type': 'text',
+        'name': 'department_id',
+      },
+    ]
+  visible_properties: ['system_url', 'department_id']

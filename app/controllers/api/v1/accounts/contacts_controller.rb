@@ -16,6 +16,7 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
   before_action :fetch_contact, only: [:show, :update, :destroy, :avatar, :contactable_inboxes, :destroy_custom_attributes, :match_crm, :unmap_crm]
   before_action :set_include_contact_inboxes, only: [:index, :active, :search, :filter, :show, :update]
   before_action :ensure_perfex_sync_enabled, only: [:match_crm, :unmap_crm, :crm_force_sync]
+  before_action :ensure_perfex_configured, only: [:match_crm, :crm_force_sync]
 
   def index
     @contacts = fetch_contacts(resolved_contacts)
@@ -78,15 +79,7 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
   end
 
   def match_crm
-    client = Crm::Perfex::Api::ContactClient.new(
-      base_url: Crm::Perfex::Config.system_url,
-      api_key: Crm::Perfex::Config.api_key
-    )
-    customer_client = Crm::Perfex::Api::CustomerClient.new(
-      base_url: Crm::Perfex::Config.system_url,
-      api_key: Crm::Perfex::Config.api_key
-    )
-    Crm::Perfex::ContactMatcherService.new(contact_client: client, customer_client: customer_client).match_one(@contact)
+    Crm::Perfex::ContactMatcherService.new(perfex_config).match_one(@contact)
     render json: @contact.reload.additional_attributes
   rescue Crm::Perfex::Api::BaseClient::ApiError => e
     Rails.logger.error "Crm::Perfex contact match failed for contact #{@contact.id}: #{e.message}"
@@ -107,8 +100,8 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
   end
 
   def crm_force_sync
-    running = Redis::Alfred.exists?(Crm::Perfex::SyncContactsJob::LOCK_KEY)
-    Crm::Perfex::SyncContactsJob.perform_later unless running
+    running = Crm::Perfex::SyncContactsJob.running?(Current.account.id)
+    Crm::Perfex::SyncContactsJob.perform_later('full', Current.account.id) unless running
     render json: { running: running, cache_age_minutes: cache_age_minutes }, status: :accepted
   rescue Redis::BaseConnectionError => e
     Rails.logger.error "Crm::Perfex force sync check failed: #{e.message}"
@@ -159,8 +152,16 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
     raise Pundit::NotAuthorizedError unless Current.account.feature_enabled?('crm_perfex_sync')
   end
 
+  def perfex_config
+    @perfex_config ||= Crm::Perfex::Config.for(Current.account)
+  end
+
+  def ensure_perfex_configured
+    render json: { error: 'crm_not_configured' }, status: :unprocessable_entity unless perfex_config.configured?
+  end
+
   def cache_age_minutes
-    ttl = Redis::Alfred.ttl(Crm::Perfex::DirectoryCacheService::CACHE_KEY)
+    ttl = Redis::Alfred.ttl(Crm::Perfex::DirectoryCacheService.cache_key(Current.account.id))
     return if ttl.negative?
 
     ((Crm::Perfex::DirectoryCacheService::TTL.to_i - ttl) / 60).to_i

@@ -1248,6 +1248,8 @@ RSpec.describe 'Conversations API', type: :request do
 
       context 'when the contact is matched with the CRM' do
         before do
+          allow(Resolv).to receive(:getaddresses).and_return(['93.184.216.34'])
+          create(:integrations_hook, :perfex, account: account)
           contact.update!(additional_attributes: { 'external' => { 'perfex_contact_id' => '1', 'perfex_customer_id' => '2' } })
         end
 
