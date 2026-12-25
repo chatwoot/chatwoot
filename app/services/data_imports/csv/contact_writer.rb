@@ -3,7 +3,7 @@ require 'uri'
 class DataImports::Csv::ContactWriter
   STANDARD_FIELDS = %w[name email identifier phone_number].freeze
   COMPANY_FIELDS = %w[company_name company_domain].freeze
-  DIAGNOSTIC_FIELDS = %w[errors].freeze
+  IGNORED_FIELDS = %w[errors id].freeze
 
   def initialize(account)
     @account = account
@@ -29,7 +29,7 @@ class DataImports::Csv::ContactWriter
   private
 
   def normalize_fields(fields)
-    fields = fields.except(*DIAGNOSTIC_FIELDS)
+    fields = fields.except(*IGNORED_FIELDS)
     fields['email'] = fields['email'].strip.downcase if fields['email'].present?
     phone = fields['phone_number']&.strip&.delete_prefix("'")
     fields['phone_number'] = phone.start_with?('+') ? phone : "+#{phone}" if phone.present?
