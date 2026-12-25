@@ -16,6 +16,28 @@ RSpec.describe 'Public Inbox Contacts API', type: :request do
       expect(data['pubsub_token']).not_to be_nil
     end
 
+    it 'creates a new contact when the email belongs to an identified contact' do
+      contact.update!(email: 'customer@test.com', phone_number: '+919999888877', name: 'Customer')
+
+      post "/public/api/v1/inboxes/#{api_channel.identifier}/contacts",
+           params: { email: 'customer@test.com', phone_number: '+919999888877', name: 'Visitor' }
+
+      expect(response).to have_http_status(:success)
+      data = response.parsed_body
+      expect(data['id']).not_to eq(contact.id)
+      expect(data).to include('name' => 'Visitor', 'email' => nil, 'phone_number' => nil)
+      expect(contact.reload.contact_inboxes.count).to eq(1)
+    end
+
+    it 'uses a contact without an identifier that has the same email' do
+      email_contact = create(:contact, account: api_channel.account, email: 'customer@test.com')
+
+      post "/public/api/v1/inboxes/#{api_channel.identifier}/contacts", params: { email: 'customer@test.com' }
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body['id']).to eq(email_contact.id)
+    end
+
     it 'persists the identifier of the contact' do
       identifier = 'contact-identifier'
       post "/public/api/v1/inboxes/#{api_channel.identifier}/contacts", params: { identifier: identifier }
