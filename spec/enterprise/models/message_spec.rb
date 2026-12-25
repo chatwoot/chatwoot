@@ -163,6 +163,18 @@ RSpec.describe Message do
       expect(conversation.reload).to have_attributes(status: 'open', ai_assignee: nil, ai_assignee_type: nil)
     end
 
+    it 'opens a resolved conversation for the human assignee instead of returning it to Captain' do
+      account.enable_features!('captain_integration')
+      agent = create(:user, account: account, role: :agent)
+      conversation.update!(assignee: agent)
+
+      expect do
+        create(:message, conversation: conversation, message_type: :incoming)
+      end.not_to have_enqueued_job(Captain::Conversation::ResponseBuilderJob)
+
+      expect(conversation.reload).to have_attributes(status: 'open', assignee: agent, ai_assignee: nil)
+    end
+
     it 'opens a snoozed conversation and clears Captain' do
       account.enable_features!('captain_integration')
       conversation.snoozed!
