@@ -19,11 +19,19 @@ RSpec.describe Integrations::Openai::KeyValidator do
     expect(described_class.valid?('')).to be false
   end
 
-  it 'treats transient failures as valid to avoid blocking saves' do
-    stub_request(:get, probe_url).to_return(status: 500)
-    expect(described_class.valid?(api_key)).to be true
+  [429, 500, 503].each do |status|
+    it "reports HTTP #{status} as unverified without blocking saves" do
+      stub_request(:get, probe_url).to_return(status: status)
 
+      expect(described_class.status(api_key)).to eq(:unverified)
+      expect(described_class.valid?(api_key)).to be true
+    end
+  end
+
+  it 'reports a timeout as unverified without blocking saves' do
     stub_request(:get, probe_url).to_timeout
+
+    expect(described_class.status(api_key)).to eq(:unverified)
     expect(described_class.valid?(api_key)).to be true
   end
 
