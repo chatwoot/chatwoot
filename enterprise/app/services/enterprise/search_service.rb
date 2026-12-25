@@ -40,6 +40,10 @@ module Enterprise::SearchService
   end
 
   def restricted_conversation_access?
+    if access_context
+      return access_context.role == 'agent' && access_context.custom_role_id.present? && access_context.permissions.exclude?('conversation_manage')
+    end
+
     account_user&.agent? && account_user.custom_role_id.present? && account_user.permissions.exclude?('conversation_manage')
   end
 
