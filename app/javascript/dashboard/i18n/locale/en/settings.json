@@ -445,7 +445,10 @@
     "SECURITY": "Security",
     "CAPTAIN_AI": "Captain",
     "CONVERSATION_WORKFLOW": "Conversation Workflow",
-    "COPILOT": "Copilot"
+    "COPILOT": "Copilot",
+    "OPEN_MENU": "Open menu",
+    "CLOSE_MENU": "Close menu",
+    "NEW_CONVERSATION": "New conversation"
   },
   "DATA_IMPORTS": {
     "HEADER": "Data",

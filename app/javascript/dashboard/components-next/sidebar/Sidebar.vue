@@ -74,8 +74,22 @@ const showChangelog = computed(
 );
 const isRTL = useMapGetter('accounts/isRTL');
 
+const sidebarRef = ref(null);
 const { width: windowWidth } = useWindowSize();
 const isMobile = computed(() => windowWidth.value < 768);
+const isMobileSidebarHidden = computed(
+  () => isMobile.value && !props.isMobileSidebarOpen
+);
+
+watch(isMobileSidebarHidden, isHidden => {
+  if (
+    isHidden &&
+    document.activeElement instanceof HTMLElement &&
+    sidebarRef.value?.contains(document.activeElement)
+  ) {
+    document.activeElement.blur();
+  }
+});
 
 const accountId = useMapGetter('getCurrentAccountId');
 const currentUserId = useMapGetter('getCurrentUserID');
@@ -995,7 +1009,10 @@ const menuItems = computed(() => {
 </script>
 
 <template>
+  <!-- Vue renders inert="false" for false, which browsers treat as inert, so pass null. -->
   <aside
+    id="dashboard-sidebar"
+    ref="sidebarRef"
     v-on-click-outside="[
       closeMobileSidebar,
       {
@@ -1006,6 +1023,8 @@ const menuItems = computed(() => {
         ],
       },
     ]"
+    :aria-hidden="isMobileSidebarHidden || null"
+    :inert="isMobileSidebarHidden || null"
     class="bg-n-background flex flex-col text-sm pb-px fixed top-0 ltr:left-0 rtl:right-0 h-full z-40 w-[200px] md:w-auto md:relative md:flex-shrink-0 md:ltr:translate-x-0 md:rtl:translate-x-0 ltr:border-r rtl:border-l border-n-weak"
     :class="[
       {
@@ -1078,15 +1097,20 @@ const menuItems = computed(() => {
           :to="{ name: 'search' }"
           class="flex items-center justify-center size-8 rounded-lg outline outline-1 outline-n-weak bg-n-button-color transition-all duration-100 ease-out hover:bg-n-alpha-2 dark:hover:bg-n-slate-9/30"
           :title="t('COMBOBOX.SEARCH_PLACEHOLDER')"
+          :aria-label="t('COMBOBOX.SEARCH_PLACEHOLDER')"
         >
           <span class="i-lucide-search size-4 text-n-slate-11" />
         </RouterLink>
         <ComposeConversation align="start">
           <template #trigger="{ isOpen }">
             <Button
+              type="button"
               icon="i-lucide-pen-line"
               color="slate"
               size="sm"
+              :aria-label="t('SIDEBAR.NEW_CONVERSATION')"
+              :aria-expanded="isOpen"
+              :title="t('SIDEBAR.NEW_CONVERSATION')"
               class="dark:hover:!bg-n-slate-9/30"
               :class="[
                 isEffectivelyCollapsed
