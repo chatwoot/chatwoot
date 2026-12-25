@@ -2,6 +2,8 @@
 import { computed, useTemplateRef } from 'vue';
 import { useToggle } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import { dynamicTime } from 'shared/helpers/timeHelper';
 import { useExactTimestamp } from 'shared/composables/useExactTimestamp';
 import {
@@ -207,10 +209,11 @@ const handleClick = id => {
     <div class="flex justify-between w-full gap-1">
       <div class="flex items-center gap-2 min-w-0">
         <span
+          :dir="getTextDirection(title)"
           class="text-base cursor-pointer hover:underline underline-offset-2 hover:text-n-blue-11 text-n-slate-12 line-clamp-1"
           @click="handleClick(id)"
         >
-          {{ title }}
+          {{ isolateNumbers(title) }}
         </span>
       </div>
       <div class="flex items-center gap-2">
@@ -267,7 +270,7 @@ const handleClick = id => {
             :size="16"
             rounded-full
           />
-          <span class="text-sm truncate text-n-slate-11">
+          <span dir="auto" class="text-sm truncate text-n-slate-11">
             {{ authorName || '-' }}
           </span>
         </div>
@@ -278,13 +281,13 @@ const handleClick = id => {
             :color="category.icon_color"
             class="flex-shrink-0 size-4"
           />
-          <span class="truncate">{{ categoryName }}</span>
+          <span dir="auto" class="truncate">{{ categoryName }}</span>
         </span>
         <div
           class="inline-flex items-center gap-1 text-n-slate-11 whitespace-nowrap shrink-0"
         >
           <Icon icon="i-lucide-eye" class="size-4" />
-          <span class="text-sm">
+          <span dir="auto" class="text-sm">
             {{
               t('HELP_CENTER.ARTICLES_PAGE.ARTICLE_CARD.CARD.VIEWS', {
                 count: views,
@@ -298,6 +301,7 @@ const handleClick = id => {
           content: exactTimestamp(updatedAt),
           delay: { show: 500, hide: 0 },
         }"
+        dir="auto"
         class="text-sm text-n-slate-11 line-clamp-1 shrink-0"
       >
         {{ lastUpdatedAt }}

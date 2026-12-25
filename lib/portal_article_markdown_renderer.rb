@@ -21,9 +21,11 @@ class PortalArticleMarkdownRenderer < CommonMarker::HtmlRenderer
   CELL_LIST_TAG = %r{\A</?(?:ul|ol|li)>\z}
 
   # When followed_hosts is given, links to any other host get rel="nofollow ugc".
-  def initialize(followed_hosts: nil)
+  # With isolate_numbers, phone numbers and dates keep their reading order in RTL text.
+  def initialize(followed_hosts: nil, isolate_numbers: false)
     super()
     @followed_hosts = followed_hosts
+    @isolate_numbers = isolate_numbers
   end
 
   # The article editor serializes column widths as a `<!--cw-colwidths:...-->` HTML
@@ -59,12 +61,9 @@ class PortalArticleMarkdownRenderer < CommonMarker::HtmlRenderer
   def text(node)
     content = node.string_content
 
-    if content.include?('^')
-      split_content = parse_sup(content)
-      out(split_content.join)
-    else
-      out(escape_html(content))
-    end
+    html = content.include?('^') ? parse_sup(content).join : escape_html(content)
+    html = html.gsub(BidiText::NUMBER_GROUP) { |number| %(<bdo dir="ltr">#{number}</bdo>) } if @isolate_numbers && !@in_plain
+    out(html)
   end
 
   def link(node)

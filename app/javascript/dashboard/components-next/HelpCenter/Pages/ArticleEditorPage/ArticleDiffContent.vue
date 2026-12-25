@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MessageFormatter from 'shared/helpers/MessageFormatter';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import { embeds } from 'dashboard/helper/markdownEmbeds';
 import {
   renderInlineDiff,
@@ -33,6 +34,9 @@ const titleChanged = computed(() => props.fromTitle !== props.toTitle);
 const titleDiff = computed(() =>
   renderInlineDiff(props.fromTitle, props.toTitle)
 );
+
+const titleDirection = computed(() => getTextDirection(props.toTitle));
+const contentDirection = computed(() => getTextDirection(props.toContent));
 
 const contentBlocks = computed(() =>
   buildDiffBlocks(props.fromContent, props.toContent)
@@ -130,6 +134,7 @@ const blockClass = type => {
       </span>
       <h1
         v-dompurify-html="titleDiff"
+        :dir="titleDirection"
         class="text-lg font-semibold leading-snug text-n-slate-12"
       />
     </div>
@@ -142,6 +147,7 @@ const blockClass = type => {
         v-for="(block, index) in contentBlocks"
         :key="index"
         v-dompurify-html="renderMarkdown(block.md)"
+        :dir="contentDirection"
         class="px-3 py-1.5 overflow-x-auto text-sm leading-relaxed break-words border-s-[3px] rounded-e-md text-n-slate-12 prose-sm prose dark:prose-invert max-w-none [&_p]:my-0 [&>:first-child]:mt-0 [&>:last-child]:mb-0"
         :class="blockClass(block.type)"
       />

@@ -235,7 +235,7 @@ defineExpose({ dialogRef });
               rel="noopener noreferrer"
               class="inline-flex items-center gap-1 text-sm text-n-amber-12 underline underline-offset-2 hover:text-n-amber-11 truncate"
             >
-              {{ article.title }}
+              <bdi class="truncate">{{ article.title }}</bdi>
               <Icon icon="i-lucide-external-link" class="size-3 shrink-0" />
             </a>
           </div>

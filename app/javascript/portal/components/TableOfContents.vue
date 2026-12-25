@@ -1,10 +1,15 @@
 <script>
+import { getTextDirection } from 'shared/helpers/textDirection';
+
 export default {
   props: {
     rows: {
       type: Array,
       default: () => [],
     },
+  },
+  setup() {
+    return { getTextDirection };
   },
   data() {
     return {
@@ -116,7 +121,9 @@ export default {
                 class="font-medium text-sm tracking-[0.28px] cursor-pointer"
                 :class="elementTextStyles(element)"
               >
-                {{ element.title }}
+                <span :dir="getTextDirection(element.title)">
+                  {{ element.title }}
+                </span>
               </a>
             </p>
           </li>

@@ -7,6 +7,7 @@ import { ARTICLE_STATUSES } from 'dashboard/helper/portalHelper';
 
 import CardLayout from 'dashboard/components-next/CardLayout.vue';
 import MessageFormatter from 'shared/helpers/MessageFormatter';
+import { getTextDirection } from 'shared/helpers/textDirection';
 
 const props = defineProps({
   id: { type: [String, Number], default: 0 },
@@ -71,6 +72,7 @@ const statusTextColor = computed(() => {
         <div class="flex items-center min-w-0 justify-between gap-2 w-full">
           <div class="flex items-center gap-2">
             <h5
+              dir="auto"
               class="text-sm font-medium leading-4 truncate min-w-0 text-n-slate-12"
             >
               {{ title }}
@@ -103,6 +105,7 @@ const statusTextColor = computed(() => {
         </div>
         <p
           v-if="truncatedContent"
+          :dir="getTextDirection(truncatedContent)"
           class="text-sm leading-6 text-n-slate-11 line-clamp-2"
         >
           {{ truncatedContent }}

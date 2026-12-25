@@ -31,6 +31,11 @@ import {
 } from 'shared/helpers/FileHelper';
 import { isEscape } from 'shared/helpers/KeyboardHelpers';
 import { collapseSelection } from 'dashboard/helper/editorHelper';
+import {
+  createDirectionAttributes,
+  createNumberDecorations,
+  oncePerDoc,
+} from 'dashboard/helper/bidiEditorProps';
 import { useAlert } from 'dashboard/composables';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useUISettings } from 'dashboard/composables/useUISettings';
@@ -71,6 +76,9 @@ const createState = (
     }),
   });
 };
+
+// Asked for several times per change
+const serialize = oncePerDoc(doc => ArticleMarkdownSerializer.serialize(doc));
 
 let editorView = null;
 let state;
@@ -211,7 +219,7 @@ export default {
       if (!editorView) return;
       const coords = editorView.coordsAtPos(pos);
       const editorRect = this.$refs.editor.getBoundingClientRect();
-      const isRtl = getComputedStyle(this.$refs.editor).direction === 'rtl';
+      const isRtl = getComputedStyle(editorView.dom).direction === 'rtl';
       this.slashMenuPosition = {
         top: coords.bottom - editorRect.top + SLASH_MENU_OFFSET,
         ...(isRtl
@@ -349,7 +357,7 @@ export default {
     },
     contentFromEditor() {
       if (editorView) {
-        return ArticleMarkdownSerializer.serialize(editorView.state.doc);
+        return serialize(editorView.state.doc);
       }
       return '';
     },
@@ -449,6 +457,8 @@ export default {
     createEditorView() {
       editorView = new EditorView(this.$refs.editor, {
         state: state,
+        attributes: createDirectionAttributes(serialize),
+        decorations: createNumberDecorations(),
         nodeViews: {
           image: imageResizeView,
         },
@@ -667,6 +677,19 @@ export default {
 // other editor on the page, since these styles are global.
 .ProseMirror-woot-style {
   overflow: auto;
+}
+
+// Code reads left to right in every language.
+.ProseMirror {
+  pre,
+  code {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  pre {
+    text-align: left;
+  }
 }
 
 .ProseMirror .cw-embed-preview {

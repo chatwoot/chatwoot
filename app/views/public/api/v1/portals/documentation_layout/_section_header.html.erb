@@ -1,6 +1,6 @@
 <header class="<%= local_assigns[:wrapper_class] || 'mb-8' %>">
-  <h2 class="text-2xl md:text-3xl font-620 tracking-tight text-n-slate-12"><%= title %></h2>
+  <%= bidi_tag :h2, title, class: 'text-2xl md:text-3xl font-620 tracking-tight text-n-slate-12' %>
   <% if local_assigns[:subtitle].present? %>
-    <p class="<%= local_assigns[:subtitle_class] || 'mt-2 text-base text-n-slate-11' %>"><%= subtitle %></p>
+    <%= bidi_tag :p, subtitle, class: local_assigns[:subtitle_class] || 'mt-2 text-base text-n-slate-11' %>
   <% end %>
 </header>

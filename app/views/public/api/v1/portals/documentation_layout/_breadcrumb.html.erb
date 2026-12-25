@@ -8,24 +8,24 @@
     <%= I18n.t('public_portal.common.home') %>
   </a>
   <% if category %>
-    <span class="i-lucide-chevron-right size-3 text-n-slate-9" aria-hidden="true"></span>
+    <span class="i-lucide-chevron-right size-3 text-n-slate-9 rtl:rotate-180" aria-hidden="true"></span>
     <% if article %>
       <a
         href="<%= public_portal_category_path(portal.slug, category.locale, category.slug) %>"
         class="inline-flex items-center gap-1.5 hover:text-n-slate-12 transition"
       >
         <% if category.icon.present? %><span><%= render_emoji_or_icon(category.icon, category.icon_color) %></span><% end %>
-        <%= category.name %>
+        <%= bidi_tag :span, category.name, class: 'truncate' %>
       </a>
     <% else %>
       <span class="inline-flex items-center gap-1.5 text-n-slate-12 font-medium truncate">
         <% if category.icon.present? %><span class="inline-flex flex-shrink-0"><%= render_emoji_or_icon(category.icon, category.icon_color) %></span><% end %>
-        <%= category.name %>
+        <%= bidi_tag :span, category.name, class: 'truncate' %>
       </span>
     <% end %>
   <% end %>
   <% if article %>
-    <span class="i-lucide-chevron-right size-3 text-n-slate-9" aria-hidden="true"></span>
-    <span class="text-n-slate-12 font-medium truncate"><%= article.title %></span>
+    <span class="i-lucide-chevron-right size-3 text-n-slate-9 rtl:rotate-180" aria-hidden="true"></span>
+    <%= bidi_tag :span, article.title, class: 'text-n-slate-12 font-medium truncate' %>
   <% end %>
 </nav>
