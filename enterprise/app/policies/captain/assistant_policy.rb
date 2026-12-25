@@ -56,6 +56,6 @@ class Captain::AssistantPolicy < ApplicationPolicy
   end
 
   def playground?
-    true
+    @account_user.permissions.intersect?(%w[administrator agent])
   end
 end
