@@ -73,6 +73,11 @@ import {
 } from 'shared/helpers/KeyboardHelpers';
 import { createTypingIndicator } from '@chatwoot/utils';
 import { checkFileSizeLimit } from 'shared/helpers/FileHelper';
+import {
+  createDirectionAttributes,
+  createNumberDecorations,
+  oncePerDoc,
+} from 'dashboard/helper/bidiEditorProps';
 import { uploadFile } from 'dashboard/helper/uploadHelper';
 import { INBOX_TYPES } from 'dashboard/helper/inbox';
 
@@ -255,8 +260,11 @@ const handleCopilotAction = actionKey => {
   showSelectionMenu.value = false;
 };
 
+// Asked for several times per change
+const serialize = oncePerDoc(doc => MessageMarkdownSerializer.serialize(doc));
+
 const contentFromEditor = () => {
-  return MessageMarkdownSerializer.serialize(editorView.state.doc);
+  return serialize(editorView.state.doc);
 };
 
 const shouldShowVariables = computed(() => {
@@ -602,16 +610,17 @@ function setMenubarPosition({ selection } = {}) {
   if (!isEditorMenuPopover.value) return;
 
   const rect = wrapper.getBoundingClientRect();
-  const isRtl = getComputedStyle(wrapper).direction === 'rtl';
+  // The menu grows in the direction of the selected text, like the text itself.
+  const isRtl = getComputedStyle(editorView.dom).direction === 'rtl';
 
   // Calculate coords and final position
   const coords = getSelectionCoords(editorView, selection, rect);
   const { left, top, width } = calculateMenuPosition(coords, rect, isRtl);
 
-  wrapper.style.setProperty('--selection-left', `${left}px`);
+  wrapper.style.setProperty('--selection-left', isRtl ? 'auto' : `${left}px`);
   wrapper.style.setProperty(
     '--selection-right',
-    `${rect.width - left - width}px`
+    isRtl ? `${rect.width - left - width}px` : 'auto'
   );
   wrapper.style.setProperty('--selection-top', `${top}px`);
 }
@@ -869,11 +878,20 @@ function onKeydown(event) {
   return false;
 }
 
+// A signature alone does not decide the direction of the reply
+const directionAttributes = createDirectionAttributes(doc =>
+  isBodyEmpty(serialize(doc)) ? '' : serialize(doc)
+);
+
 function createEditorView() {
   editorView = new EditorView(editor.value, {
     state: state,
     editable: () => !props.disabled,
-    attributes: { class: 'resizable-editor-body' },
+    attributes: editorState => ({
+      class: 'resizable-editor-body',
+      ...directionAttributes(editorState),
+    }),
+    decorations: createNumberDecorations(),
     nodeViews: {
       image: imageResizeView,
     },
@@ -1149,8 +1167,37 @@ useEmitter(BUS_EVENTS.INSERT_INTO_RICH_EDITOR, content => {
       @apply text-n-slate-12;
     }
 
+    // Code reads left to right in every language.
+    pre,
+    code {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    pre {
+      text-align: left;
+    }
+
+    // The package styles only the left side, which hides the markers of RTL lists
+    // and puts the quote bar at the end of RTL quotes.
+    ul,
+    ol {
+      padding-left: 0;
+      padding-inline-start: var(--space-normal);
+    }
+
+    li {
+      padding-left: 0;
+      padding-inline-start: var(--space-smaller);
+    }
+
     blockquote {
       @apply border-n-slate-7;
+
+      padding-left: 0;
+      padding-inline-start: var(--space-small);
+      border-left-width: 0;
+      border-inline-start-width: var(--space-smaller);
 
       p {
         @apply text-n-slate-11;
@@ -1272,15 +1319,10 @@ useEmitter(BUS_EVENTS.INSERT_INTO_RICH_EDITOR, content => {
       width: fit-content !important;
       position: absolute !important;
 
-      // Default/LTR: position from left
+      // Only one side is set, based on the direction of the text
       top: var(--selection-top);
       left: var(--selection-left);
-
-      // RTL: position from right instead
-      [dir='rtl'] & {
-        left: auto;
-        right: var(--selection-right);
-      }
+      right: var(--selection-right);
 
       .ProseMirror-menuitem {
         @apply mr-0 size-4 flex items-center;

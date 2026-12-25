@@ -41,7 +41,10 @@ Element.prototype.scrollIntoView = () => {};
 
 const store = createStore({
   getters: {
-    getUISettings: () => ({ editor_message_key: 'enter' }),
+    getUISettings: () => ({
+      editor_message_key: 'enter',
+      channel_email_signature_enabled: true,
+    }),
     getSelectedChat: () => ({}),
     'globalConfig/get': () => ({}),
     'globalConfig/isOnChatwootCloud': () => false,
@@ -274,6 +277,98 @@ describe('Editor', () => {
       await setMatches(list, false);
       pressEnter();
       expect(view.state.doc.childCount).toBe(2);
+    });
+  });
+
+  describe('writing direction', () => {
+    const placeholder = 'Type here';
+    const type = text => view.dispatch(view.state.tr.insertText(text));
+
+    it.each([
+      ['English', 'Hello! How can I help?', 'ltr'],
+      ['Persian', 'سلام! چطور کمکتان کنم؟', 'rtl'],
+      ['Arabic', 'مرحبا! كيف أساعدك؟', 'rtl'],
+      ['Hebrew', 'שלום! איך אפשר לעזור?', 'rtl'],
+      ['Persian with a Latin first word', 'iPhone 15 موجود است', 'rtl'],
+    ])('shows a saved %s draft in its own direction', (_, draft, direction) => {
+      mountEditor({ props: { modelValue: draft } });
+
+      expect(view.dom.getAttribute('dir')).toBe(direction);
+      expect(view.dom.classList).toContain('resizable-editor-body');
+    });
+
+    it('follows the text while it is typed and cleared', () => {
+      mountEditor({ props: { modelValue: '', placeholder } });
+      expect(view.dom.hasAttribute('dir')).toBe(false);
+
+      type('سلام');
+      expect(view.dom.getAttribute('dir')).toBe('rtl');
+
+      view.dispatch(view.state.tr.delete(1, view.state.doc.content.size - 1));
+      expect(view.dom.hasAttribute('dir')).toBe(false);
+
+      type('Hello');
+      expect(view.dom.getAttribute('dir')).toBe('ltr');
+    });
+
+    it('ignores the signature until something is written', () => {
+      mountEditor({
+        props: {
+          modelValue: '\n\n--\n\nSanaz, Support team',
+          signature: 'Sanaz, Support team',
+          allowSignature: true,
+          channelType: 'Channel::Email',
+        },
+      });
+      expect(view.dom.textContent).toContain('Sanaz');
+      expect(view.dom.hasAttribute('dir')).toBe(false);
+
+      view.dispatch(view.state.tr.insertText('سلام', 1));
+      expect(view.dom.getAttribute('dir')).toBe('rtl');
+    });
+
+    it('shows numbers in reading order without changing the message', () => {
+      mountEditor({ props: { modelValue: 'تلفن 021-88776655 است' } });
+
+      expect(view.dom.querySelector('bdo[dir="ltr"]').textContent).toBe(
+        '021-88776655'
+      );
+      expect(view.state.doc.textContent).toBe('تلفن 021-88776655 است');
+    });
+
+    it('changes when another draft is loaded', async () => {
+      mountEditor({ props: { modelValue: 'Hello', editorId: 'reply-1' } });
+
+      await wrapper.setProps({ modelValue: 'سلام', editorId: 'reply-2' });
+
+      expect(view.dom.getAttribute('dir')).toBe('rtl');
+    });
+
+    it('opens the formatting menu on the side where the selected text starts', () => {
+      const selectAll = () =>
+        view.dispatch(
+          view.state.tr.setSelection(
+            Selection.fromJSON(view.state.doc, {
+              type: 'text',
+              anchor: 1,
+              head: view.state.doc.content.size - 1,
+            })
+          )
+        );
+      const side = name =>
+        wrapper.element.style.getPropertyValue(`--selection-${name}`);
+      const attrs = { class: 'popover-prosemirror-menu' };
+
+      mountEditor({ props: { modelValue: 'سلام' }, attrs });
+      selectAll();
+      expect(side('left')).toBe('auto');
+      expect(side('right')).toMatch(/px$/);
+      wrapper.unmount();
+
+      mountEditor({ props: { modelValue: 'Hello' }, attrs });
+      selectAll();
+      expect(side('left')).toMatch(/px$/);
+      expect(side('right')).toBe('auto');
     });
   });
 

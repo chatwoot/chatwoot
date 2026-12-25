@@ -1,6 +1,8 @@
 <script>
 import { MESSAGE_TYPE } from 'widget/helpers/constants';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import { ATTACHMENT_ICONS } from 'shared/constants/messages';
 
 export default {
@@ -38,10 +40,20 @@ export default {
       const { private: isPrivate } = this.message;
       return isPrivate;
     },
-    parsedLastMessage() {
+    lastMessageText() {
       const { content_attributes: contentAttributes } = this.message;
       const { email: { subject } = {} } = contentAttributes || {};
-      return this.getPlainText(subject || this.message.content);
+      return subject || this.message.content;
+    },
+    parsedLastMessage() {
+      return isolateNumbers(this.getPlainText(this.lastMessageText));
+    },
+    // The text is cut off at its own end, not at the end of the interface language.
+    // Attachment labels are interface text, so they keep the interface direction.
+    lastMessageDirection() {
+      return this.message.content && !this.isMessageSticker
+        ? getTextDirection(this.lastMessageText)
+        : undefined;
     },
     lastMessageFileType() {
       const [{ file_type: fileType } = {}] = this.message.attachments;
@@ -61,24 +73,27 @@ export default {
 </script>
 
 <template>
-  <div class="overflow-hidden text-ellipsis whitespace-nowrap">
+  <div
+    :dir="lastMessageDirection"
+    class="text-start overflow-hidden text-ellipsis whitespace-nowrap"
+  >
     <template v-if="showMessageType">
       <fluent-icon
         v-if="isMessagePrivate"
         size="16"
-        class="-mt-0.5 align-middle text-n-slate-11 inline-block"
+        class="-mt-0.5 me-1 align-middle text-n-slate-11 inline-block"
         icon="lock-closed"
       />
       <fluent-icon
         v-else-if="messageByAgent"
         size="16"
-        class="-mt-0.5 align-middle text-n-slate-11 inline-block"
+        class="-mt-0.5 me-1 align-middle text-n-slate-11 inline-block"
         icon="arrow-reply"
       />
       <fluent-icon
         v-else-if="isMessageAnActivity"
         size="16"
-        class="-mt-0.5 align-middle text-n-slate-11 inline-block"
+        class="-mt-0.5 me-1 align-middle text-n-slate-11 inline-block"
         icon="info"
       />
     </template>
