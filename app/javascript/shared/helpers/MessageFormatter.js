@@ -154,7 +154,7 @@ class MessageFormatter {
         TWITTER_HASH_REPLACEMENT
       );
     }
-    return this.md.render(updatedMessage);
+    return this.md.render(updatedMessage, { fullText: this.fullText });
   }
 
   disableImageRendering() {
@@ -164,6 +164,12 @@ class MessageFormatter {
 
   renderTableCellLists() {
     this.md.use(tableCellLists);
+  }
+
+  // A block of an RTL text can be nothing but a phone number, so the language is
+  // read from the full text.
+  renderAsPartOf(fullText) {
+    this.fullText = fullText;
   }
 
   get formattedMessage() {

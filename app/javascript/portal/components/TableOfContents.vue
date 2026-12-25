@@ -1,4 +1,5 @@
 <script>
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
 import { getTextDirection } from 'shared/helpers/textDirection';
 
 export default {
@@ -9,7 +10,7 @@ export default {
     },
   },
   setup() {
-    return { getTextDirection };
+    return { getTextDirection, isolateNumbers };
   },
   data() {
     return {
@@ -122,7 +123,7 @@ export default {
                 :class="elementTextStyles(element)"
               >
                 <span :dir="getTextDirection(element.title)">
-                  {{ element.title }}
+                  {{ isolateNumbers(element.title) }}
                 </span>
               </a>
             </p>

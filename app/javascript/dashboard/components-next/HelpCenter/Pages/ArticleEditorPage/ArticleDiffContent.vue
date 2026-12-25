@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MessageFormatter from 'shared/helpers/MessageFormatter';
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
 import { getTextDirection } from 'shared/helpers/textDirection';
 import { embeds } from 'dashboard/helper/markdownEmbeds';
 import {
@@ -32,7 +33,10 @@ const { t } = useI18n();
 
 const titleChanged = computed(() => props.fromTitle !== props.toTitle);
 const titleDiff = computed(() =>
-  renderInlineDiff(props.fromTitle, props.toTitle)
+  renderInlineDiff(
+    isolateNumbers(props.fromTitle),
+    isolateNumbers(props.toTitle)
+  )
 );
 
 const titleDirection = computed(() => getTextDirection(props.toTitle));
@@ -100,6 +104,7 @@ const renderMarkdown = markdown => {
   if (!markdown) return '';
   const formatter = new MessageFormatter(markdown);
   formatter.renderTableCellLists();
+  formatter.renderAsPartOf(props.toContent);
   const doc = new DOMParser().parseFromString(
     formatter.formattedMessage,
     'text/html'

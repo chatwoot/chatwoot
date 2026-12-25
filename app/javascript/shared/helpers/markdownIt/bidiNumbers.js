@@ -61,8 +61,9 @@ const isolateNumbersInLine = (state, children) => {
 export default function bidiNumbersPlugin(md) {
   // Runs before `table-cell-lists`, which turns the text of table cells into HTML.
   md.core.ruler.before('text_join', 'bidi-numbers', state => {
-    if (!hasRTLText(state.src)) return;
-    const isPersian = usesPersianDigits(state.src);
+    const fullText = state.env.fullText ?? state.src;
+    if (!hasRTLText(fullText)) return;
+    const isPersian = usesPersianDigits(fullText);
     state.tokens.forEach(token => {
       if (isPersian && token.type === 'ordered_list_open') {
         token.attrJoin('class', PERSIAN_LIST_CLASS);

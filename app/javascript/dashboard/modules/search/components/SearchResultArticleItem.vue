@@ -76,7 +76,7 @@ const statusTextColor = computed(() => {
               dir="auto"
               class="text-sm font-medium leading-4 truncate min-w-0 text-n-slate-12"
             >
-              {{ title }}
+              {{ isolateNumbers(title) }}
             </h5>
             <div v-if="category" class="w-px h-4 bg-n-strong mx-2" />
             <span
