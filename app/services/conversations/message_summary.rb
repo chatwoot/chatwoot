@@ -20,6 +20,11 @@ class Conversations::MessageSummary
     @conversation.unread_incoming_messages.count
   end
 
+  # Whether the contact wrote after the given time. A channel's reply window is counted from there.
+  def incoming_message_since?(time)
+    messages.incoming.where(Message.arel_table[:created_at].gt(time)).exists?
+  end
+
   private
 
   def messages
