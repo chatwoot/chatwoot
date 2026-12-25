@@ -376,5 +376,28 @@ RSpec.describe 'DeviseOverrides::OmniauthCallbacksController', type: :request do
 
       expect(a_request(:post, token_url)).to have_been_made.once
     end
+
+    it 'signs in an existing user when Google returns an ID token with the access token' do
+      user = create(:user, email: 'google@example.com')
+      client_id = 'client.apps.googleusercontent.com'
+      configure_client = ->(env) { env['omniauth.strategy'].options.client_id = client_id }
+      allow(OmniAuth.config).to receive(:before_callback_phase).and_return(configure_client)
+
+      claims = { iss: 'https://accounts.google.com', aud: client_id, sub: '123', exp: 1.hour.from_now.to_i }
+      id_token = JWT.encode(claims, OpenSSL::PKey::RSA.generate(2048), 'RS256')
+      profile = { sub: '123', email: user.email, email_verified: true }
+      headers = { 'Content-Type' => 'application/json' }
+      stub_request(:post, token_url).to_return(body: { access_token: 'access-token', id_token: id_token }.to_json, headers: headers)
+      stub_request(:post, 'https://www.googleapis.com/oauth2/v3/tokeninfo').to_return(body: { scope: 'email profile' }.to_json, headers: headers)
+      stub_request(:get, 'https://www.googleapis.com/oauth2/v3/userinfo').to_return(body: profile.to_json, headers: headers)
+      query = start_sign_in
+
+      get '/omniauth/google_oauth2/callback', params: { code: 'code', state: query['state'] }
+
+      expect(response).to redirect_to('http://www.example.com/auth/google_oauth2/callback')
+      expect(session['dta.omniauth.auth'].dig('info', 'email')).to eq(user.email)
+      follow_redirect!
+      expect(response).to redirect_to(%r{/app/login\?email=.+&sso_auth_token=.+$})
+    end
   end
 end

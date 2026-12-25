@@ -94,7 +94,7 @@ gem 'rails-i18n', '~> 8.0.2'
 # two-factor authentication
 gem 'devise-two-factor', '>= 5.0.0'
 # authorization
-gem 'jwt', '~> 2.10', '>= 2.10.3'
+gem 'jwt', '~> 3.3', '>= 3.3.1'
 gem 'pundit'
 
 # super admin
@@ -191,7 +191,7 @@ gem 'audited', '~> 5.8'
 # need for google auth
 gem 'omniauth', '>= 2.4.3'
 gem 'omniauth-saml'
-gem 'omniauth-google-oauth2', '>= 1.1.3'
+gem 'omniauth-google-oauth2', '>= 1.2.3'
 gem 'omniauth-rails_csrf_protection', '~> 1.0', '>= 1.0.2'
 
 ## Gems for reponse bot
