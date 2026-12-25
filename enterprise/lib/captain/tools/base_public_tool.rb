@@ -2,6 +2,7 @@ require 'agents'
 
 class Captain::Tools::BasePublicTool < Agents::Tool
   NEWER_MESSAGE_ARRIVED = 'Tool skipped because a newer customer message arrived'.freeze
+  OUTCOME_UNKNOWN = 'The tool did not finish answering, and it may have run. Do not call it again in this conversation.'.freeze
 
   # A tool class built at runtime needs a constant, or Class#name is nil and the LLM request gets an empty function name.
   # Registering a name again replaces the class an earlier build left there.

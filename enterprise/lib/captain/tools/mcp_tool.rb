@@ -4,7 +4,6 @@ class Captain::Tools::McpTool < Captain::Tools::BasePublicTool
   # The most characters of a tool result the model sees
   MAX_RESULT_CHARACTERS = 1.megabyte
   UNAVAILABLE = 'This tool is unavailable right now. Do not call it again in this conversation.'.freeze
-  OUTCOME_UNKNOWN = 'The tool did not finish answering, and it may have run. Do not call it again in this conversation.'.freeze
   # Failures that come after the server received the call, so a tool that changes data may have run
   UNREAD_ANSWER_ERRORS = [Captain::Mcp::Connection::DeadlineExceeded, Captain::Mcp::SafeFaradayAdapter::ResponseTooLarge,
                           Faraday::TimeoutError].freeze
