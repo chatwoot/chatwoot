@@ -44,6 +44,11 @@ module Llm::Models
       temperature unless supported == false
     end
 
+    # A model that cannot call tools under a forced JSON format gets the format from its prompt only.
+    def json_format_with_tools?(model_name)
+      model_config(model_name)&.dig('json_format_with_tools') != false
+    end
+
     def feature_config(feature_key)
       feature = features[feature_key.to_s]
       return nil unless feature
