@@ -88,6 +88,13 @@ describe('DashboardAppFrame', () => {
     });
   });
 
+  it('lets the embedded app write to the clipboard', async () => {
+    await wrapper.setProps({ isVisible: true });
+
+    const permissions = wrapper.find('iframe').attributes('allow').split('; ');
+    expect(permissions).toContain('clipboard-write');
+  });
+
   it('resends context when custom attribute definitions finish loading', async () => {
     await wrapper.setProps({ isVisible: true });
     const frame = wrapper.find('iframe');
