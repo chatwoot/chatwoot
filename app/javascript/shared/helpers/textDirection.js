@@ -1,0 +1,44 @@
+const RTL_LETTER =
+  /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}]/u;
+// Arabic digits (٠-٩) belong to no script, but are laid out right to left as well.
+const ARABIC_DIGIT = /[\u0660-\u0669]/;
+const LETTER = /\p{L}/u;
+const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
+
+// Code, mentions, links and emails say nothing about the language of a message.
+const NON_PROSE =
+  /```[\s\S]*?```|`[^`]*`|\[@[^[\]]*\]\(mention:[^)]*\)|https?:\/\/\S+|www\.\S+|[^\s@]{1,64}@\S+/gi;
+
+const RTL_WORDS_THRESHOLD = 0.4;
+// The beginning of a long text is enough to tell its direction.
+const SAMPLE_LENGTH = 1000;
+
+const getWords = text => text.split(/\s+/).filter(word => LETTER.test(word));
+
+export const hasRTLText = text =>
+  RTL_LETTER.test(text) || ARABIC_DIGIT.test(text);
+
+/**
+ * Direction of a message based on its own text, not on the interface language.
+ * Works like `dir="auto"`, except that a text starting with a Latin word is
+ * still RTL when enough of its words are, e.g. "iPhone 15 در انبار موجود است".
+ *
+ * @param {string} text - Plain or markdown text
+ * @returns {'rtl'|'ltr'|undefined} undefined when the text has no letters or
+ * digits, so that the element inherits the interface direction
+ */
+export const getTextDirection = text => {
+  const sample = text?.slice(0, SAMPLE_LENGTH);
+  if (!sample || !LETTER_OR_DIGIT.test(sample)) return undefined;
+
+  const proseWords = getWords(sample.replace(NON_PROSE, ' '));
+  const words = proseWords.length ? proseWords : getWords(sample);
+  if (!words.length) return 'ltr';
+
+  const rtlWords = words.filter(word => RTL_LETTER.test(word));
+  const isRTL =
+    RTL_LETTER.test(words[0]) ||
+    rtlWords.length / words.length >= RTL_WORDS_THRESHOLD;
+
+  return isRTL ? 'rtl' : 'ltr';
+};

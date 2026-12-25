@@ -1,0 +1,69 @@
+import { getTextDirection, hasRTLText } from './textDirection';
+
+// Latin, Arabic (٠-٩) and Persian (۰-۹) digits.
+const DIGIT = '[0-9\\u0660-\\u0669\\u06f0-\\u06f9]';
+const ZERO = '[0\\u0660\\u06f0]';
+
+const CARD = `${DIGIT}{4}(?: ${DIGIT}{4}){3}`;
+const POSTAL_CODE = `${DIGIT}{5}-${DIGIT}{5}`;
+// 1403-05-12, 415-555-2671. Six digits or more, so "1-2-3" is left alone.
+const HYPHENATED = `(?=(?:-?${DIGIT}){6})${DIGIT}{1,8}(?:-${DIGIT}{1,8}){2,4}`;
+const DATE_AHEAD = `(?=${DIGIT}{4}-${DIGIT}{1,2}-)`;
+const COUNTRY_CODE = `\\+${DIGIT}{1,4}(?:[ -]${DIGIT}(?!${DIGIT}))?`;
+const AREA_CODE = `\\(?${ZERO}${DIGIT}{0,4}\\)?`;
+const PHONE =
+  `\\+${DIGIT}{7,15}|` +
+  `(?=[+(]?(?:[ ()-]{0,3}${DIGIT}){7})(?:${COUNTRY_CODE}|${AREA_CODE})` +
+  `(?:[ -](?!${DATE_AHEAD})\\(?${DIGIT}{2,8}\\)?){1,5}`;
+const SIGNED = `[+\\-\\u2212]${DIGIT}+(?:[.,:/\\u066b\\u066c]${DIGIT}+)*`;
+
+// The character before is matched too, since older Safari has no lookbehind.
+const NUMBER_GROUPS = new RegExp(
+  `(?:(^|[^\\w\\u0660-\\u0669\\u06f0-\\u06f9+\\-/@=&#%])(${CARD}|${HYPHENATED}|${POSTAL_CODE}|${PHONE})|` +
+    `(^|[\\s([«"':،؛])(${SIGNED}))(?!-?${DIGIT}|[A-Za-z_])`,
+  'g'
+);
+
+// Left-to-right isolate and override, and the characters that close them.
+const OPEN = '\u2066\u202d';
+const CLOSE = '\u202c\u2069';
+
+/**
+ * Numbers that the browser draws in the wrong order next to RTL text, e.g.
+ * "021-88776655" as "88776655-021" and "+98" as "98+". Prices, times and dates
+ * with a slash are drawn correctly, and a range like "3-5" follows the sentence.
+ *
+ * @param {string} text
+ * @returns {{start: number, end: number}[]}
+ */
+export const findNumberGroups = text =>
+  [...text.matchAll(NUMBER_GROUPS)].map(match => {
+    const start = match.index + (match[1] ?? match[3]).length;
+    return { start, end: match.index + match[0].length };
+  });
+
+// Persian and Urdu have letters that Arabic does not, and digits of their own.
+const PERSIAN_LETTER = /[\u067e\u0686\u0698\u06a9\u06af\u06cc]/;
+
+export const usesPersianDigits = text =>
+  PERSIAN_LETTER.test(text) && getTextDirection(text) === 'rtl';
+
+// Counts the items of an ordered list with ۱، ۲، ۳.
+export const PERSIAN_LIST_CLASS = '!list-[persian]';
+
+/**
+ * Keeps those numbers in reading order inside a plain text, using invisible
+ * direction characters. For display only: do not store or copy the result.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+export const isolateNumbers = text => {
+  if (!text || !hasRTLText(text)) return text;
+
+  return text.replace(
+    NUMBER_GROUPS,
+    (match, before, number, beforeSigned, signed) =>
+      `${before ?? beforeSigned}${OPEN}${number ?? signed}${CLOSE}`
+  );
+};

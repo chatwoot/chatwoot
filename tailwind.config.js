@@ -31,6 +31,7 @@ const tailwindConfig = {
     './app/javascript/dashboard/**/*.vue',
     './app/javascript/portal/**/*.vue',
     './app/javascript/shared/**/*.vue',
+    './app/javascript/shared/helpers/**/*.js',
     './app/javascript/survey/**/*.vue',
     './app/javascript/dashboard/components-next/**/*.vue',
     './app/javascript/dashboard/helper/**/*.js',
@@ -145,7 +146,6 @@ const tailwindConfig = {
             },
             'ol > li': {
               marginBlockEnd: '0.5em',
-              listStyleType: 'decimal',
               paddingInlineStart: '1.5em',
               textIndent: '-1.5em',
             },
@@ -157,18 +157,8 @@ const tailwindConfig = {
             },
             blockquote: {
               color: 'rgb(var(--slate-11))',
-              borderLeft: `4px solid rgb(var(--black-alpha-1))`,
-              paddingLeft: '1em',
-              '[dir="rtl"] &': {
-                borderLeft: 'none',
-                paddingLeft: '0',
-                borderRight: `4px solid rgb(var(--black-alpha-1))`,
-                paddingRight: '1em',
-              },
-              '[dir="ltr"] &': {
-                borderRight: 'none',
-                paddingRight: '0',
-              },
+              borderInlineStart: `4px solid rgb(var(--black-alpha-1))`,
+              paddingInlineStart: '1em',
             },
             code: {
               backgroundColor: 'rgb(var(--alpha-3))',
@@ -176,6 +166,8 @@ const tailwindConfig = {
               padding: '0.2em 0.4em',
               borderRadius: '4px',
               fontSize: '0.95em',
+              direction: 'ltr',
+              unicodeBidi: 'isolate',
               '&::before': {
                 content: `none`,
               },
@@ -188,6 +180,8 @@ const tailwindConfig = {
               padding: '1em',
               borderRadius: '6px',
               overflowX: 'auto',
+              direction: 'ltr',
+              textAlign: 'left',
             },
             table: {
               width: '100%',
@@ -348,6 +342,17 @@ const tailwindConfig = {
     }),
     plugin(({ addVariant }) => {
       addVariant('touch', '@media (pointer: coarse)');
+    }),
+    plugin(({ addBase, addUtilities }) => {
+      // A field starts at the side of its own text, e.g. an email in an RTL page.
+      addBase({ 'input, textarea:not([dir])': { unicodeBidi: 'plaintext' } });
+      // Keeps the alignment of the page on a name that has its own `dir`.
+      // Chromium only knows the prefixed value.
+      addUtilities({
+        '.text-match-parent': {
+          textAlign: ['-webkit-match-parent', 'match-parent'],
+        },
+      });
     }),
   ],
 };

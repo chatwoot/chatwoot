@@ -1,0 +1,121 @@
+import { findNumberGroups, isolateNumbers } from '../bidiNumbers';
+import MessageFormatter from '../MessageFormatter';
+
+const found = text =>
+  findNumberGroups(text).map(({ start, end }) => text.slice(start, end));
+
+describe('#findNumberGroups', () => {
+  it.each([
+    ['landline', 'شماره من 021-88776655 است', ['021-88776655']],
+    ['Persian digits', 'شماره من ۰۲۱-۸۸۷۷۶۶۵۵ است', ['۰۲۱-۸۸۷۷۶۶۵۵']],
+    ['Arabic digits', 'رقمي ٠٢١-٨٨٧٧٦٦٥٥', ['٠٢١-٨٨٧٧٦٦٥٥']],
+    ['spaces', 'با ۰۹۱۲ ۳۴۵ ۶۷۸۹ تماس بگیرید', ['۰۹۱۲ ۳۴۵ ۶۷۸۹']],
+    ['area code in brackets', 'تلفن (021) 88776655', ['(021) 88776655']],
+    ['no space before it', 'تلفن:021-88776655', ['021-88776655']],
+    ['no space after it', 'با 021-88776655تماس', ['021-88776655']],
+    ['country code', 'با +98 21 8877 6655 تماس', ['+98 21 8877 6655']],
+    ['one-digit area code', 'با +33 6 12 34 56 78 تماس', ['+33 6 12 34 56 78']],
+    ['country code, one piece', 'با +982188776655 تماس', ['+982188776655']],
+    [
+      'two phone numbers',
+      'تلفن 021-88776655 09123456789 +98 912 345 6789',
+      ['021-88776655', '+98 912 345 6789'],
+    ],
+    ['card', 'کارت 6037 9912 3456 7890 است', ['6037 9912 3456 7890']],
+    ['postal code', 'کد پستی ۱۲۳۴۵-۶۷۸۹۰', ['۱۲۳۴۵-۶۷۸۹۰']],
+    ['date', 'تاریخ 1403-05-12 و ۱۴۰۳-۵-۲', ['1403-05-12', '۱۴۰۳-۵-۲']],
+    [
+      'date after a phone',
+      '021-88776655 1403-05-12',
+      ['021-88776655', '1403-05-12'],
+    ],
+    ['signs', 'دمای -5 تا +۴۰.۵ درجه', ['-5', '+۴۰.۵']],
+  ])('finds %s', (_, text, numbers) => {
+    expect(found(text)).toEqual(numbers);
+  });
+
+  it.each([
+    ['price', 'قیمت 1,250,000 و ۱٬۲۵۰٬۰۰۰ تومان'],
+    ['time and slash date', 'ساعت 14:30 در ۱۴۰۳/۰۵/۱۲'],
+    ['ranges', '۳-۵ روز، سال 1402-1403'],
+    ['steps', 'مراحل 1-2-3'],
+    ['separate numbers', 'سفارش 12 34 و 1024 2048'],
+    ['hyphen after a word', 'کد کالا-5'],
+    ['order code', 'سفارش ORD-2024-08-0002'],
+    ['link', 'https://example.com/021-88776655'],
+    ['version', 'نسخه v1-2024-08-02'],
+  ])('leaves out: %s', (_, text) => {
+    expect(found(text)).toEqual([]);
+  });
+});
+
+describe('#isolateNumbers', () => {
+  it('adds direction characters around the number only', () => {
+    expect(isolateNumbers('تلفن 021-88776655 است')).toBe(
+      'تلفن \u2066\u202d021-88776655\u202c\u2069 است'
+    );
+  });
+
+  it('keeps every number of the text', () => {
+    const text = 'تاریخ 1403-05-12 یا ۱۴۰۳-۰۵-۱۳';
+    const controls = /[\u202c\u202d\u2066\u2069]/g;
+    expect(isolateNumbers(text).match(controls)).toHaveLength(8);
+    expect(isolateNumbers(text).replace(controls, '')).toBe(text);
+  });
+
+  it.each(['Call 021-88776655', 'سلام', '', undefined])(
+    'does not change %j',
+    text => {
+      expect(isolateNumbers(text)).toBe(text);
+    }
+  );
+});
+
+describe('numbers in a formatted message', () => {
+  const html = text => new MessageFormatter(text).formattedMessage;
+
+  it('keeps a number in reading order in RTL text', () => {
+    expect(html('شماره من 021-88776655 است')).toContain(
+      'شماره من <bdo dir="ltr">021-88776655</bdo> است'
+    );
+  });
+
+  it('works inside bold text, links and lists', () => {
+    expect(html('شماره **021-88776655**')).toContain(
+      '<strong><bdo dir="ltr">021-88776655</bdo></strong>'
+    );
+    expect(html('[۰۲۱-۸۸۷۷۶۶۵۵](https://example.com) را ببینید')).toContain(
+      '><bdo dir="ltr">۰۲۱-۸۸۷۷۶۶۵۵</bdo></a>'
+    );
+    expect(html('شماره‌ها:\n\n- 021-88776655')).toContain(
+      '<bdo dir="ltr">021-88776655</bdo>'
+    );
+  });
+
+  it('does not touch code, links or LTR messages', () => {
+    expect(html('کد `021-88776655`')).toContain('<code>021-88776655</code>');
+    expect(html('سلام https://example.com/021-88776655')).not.toContain('<bdo');
+    expect(html('Call 021-88776655 now')).toBe(
+      '<p>Call 021-88776655 now</p>\n'
+    );
+  });
+
+  it('counts the items of a Persian list in Persian', () => {
+    expect(html('مراحل:\n\n1. باز کردن Settings')).toContain('list-[persian]');
+    expect(html('الخطوات:\n\n1. افتح الإعدادات')).toContain('<ol>');
+    expect(html('Ask گودرز جعفری to:\n\n1. Open the settings page')).toContain(
+      '<ol>'
+    );
+  });
+
+  it('keeps the plain text clean for copying and search', () => {
+    const text = 'شماره من 021-88776655 است';
+    expect(new MessageFormatter(text).plainText.trim()).toBe(text);
+  });
+
+  it('still escapes HTML', () => {
+    expect(html('سلام <b>021-88776655</b>')).toContain(
+      '&lt;b&gt;<bdo dir="ltr">021-88776655</bdo>&lt;/b&gt;'
+    );
+  });
+});

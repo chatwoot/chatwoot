@@ -5,6 +5,7 @@ import { useToggle, useElementSize } from '@vueuse/core';
 import { useVuelidate } from '@vuelidate/core';
 import { required, minLength } from '@vuelidate/validators';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
@@ -228,6 +229,7 @@ const LINK_INSTRUCTION_CLASS =
         <div ref="instructionContentRef">
           <p
             v-dompurify-html:toolLinks="formatMessage(instruction, false)"
+            :dir="getTextDirection(instruction)"
             class="text-sm text-n-slate-12 py-4 mb-0 prose prose-bubble min-w-0 break-words max-w-none"
             :class="LINK_INSTRUCTION_CLASS"
           />

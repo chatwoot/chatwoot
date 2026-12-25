@@ -1,5 +1,6 @@
 import MarkdownIt from 'markdown-it';
 import mila from 'markdown-it-link-attributes';
+import bidiNumbersPlugin from './markdownIt/bidiNumbers';
 import mentionPlugin from './markdownIt/link';
 import linkifyHardBreakPlugin from './markdownIt/linkifyHardBreak';
 import { sanitizePixelValue } from './sanitizeData';
@@ -102,6 +103,7 @@ const createMarkdownInstance = (linkify = true) => {
     .use(imgResizeManager)
     .use(fillEmptyTableCells)
     .use(linkifyHardBreakPlugin)
+    .use(bidiNumbersPlugin)
     .use(mila, {
       attrs: {
         class: 'link',

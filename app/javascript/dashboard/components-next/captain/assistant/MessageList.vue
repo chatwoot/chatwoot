@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { ref, watch, nextTick } from 'vue';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import PlaygroundRunDetails from './PlaygroundRunDetails.vue';
 
 const props = defineProps({
@@ -79,7 +80,10 @@ watch(() => props.messages.length, scrollToBottom);
           class="px-4 py-3 text-sm [overflow-wrap:break-word]"
           :class="messageStyle(message)"
         >
-          <div v-dompurify-html="formatMessage(message.content)" />
+          <div
+            v-dompurify-html="formatMessage(message.content)"
+            :dir="getTextDirection(message.content)"
+          />
           <PlaygroundRunDetails
             v-if="message.runDetails && message.setupSummary"
             :run-details="message.runDetails"

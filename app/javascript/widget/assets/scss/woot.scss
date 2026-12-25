@@ -123,12 +123,19 @@ select:not(.reset-base) {
   @apply [color-scheme:dark];
 }
 
+// Code reads left to right in every language.
+pre,
+code {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 p code {
   @apply bg-n-slate-3 dark:bg-n-alpha-2 text-n-slate-11 text-sm inline-block rounded py-px px-1;
 }
 
 pre {
-  @apply bg-n-slate-3 dark:bg-n-alpha-2 text-n-slate-11 overflow-y-auto rounded-md p-2 mt-1 mb-2 block leading-[1.5] whitespace-pre-wrap;
+  @apply text-left bg-n-slate-3 dark:bg-n-alpha-2 text-n-slate-11 overflow-y-auto rounded-md p-2 mt-1 mb-2 block leading-[1.5] whitespace-pre-wrap;
 
   code {
     @apply bg-transparent text-n-slate-11 p-0 text-sm;
@@ -136,7 +143,7 @@ pre {
 }
 
 blockquote {
-  @apply ltr:border-l-4 rtl:border-r-4 border-n-slate-3 dark:border-n-alpha-2 border-solid my-1 px-0 text-n-slate-11 py-1 ltr:pr-2 rtl:pr-4 ltr:pl-4 rtl:pl-2;
+  @apply border-s-4 border-n-slate-3 dark:border-n-alpha-2 border-solid my-1 text-n-slate-11 py-1 ps-4 pe-2;
 }
 
 .button {

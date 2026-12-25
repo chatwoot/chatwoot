@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import { useExpandableContent } from 'shared/composables/useExpandableContent';
 
 const props = defineProps({
@@ -96,6 +97,7 @@ const authorText = computed(() => {
     :class="showReadMore ? 'grid-cols-[1fr_auto]' : 'grid-cols-1'"
   >
     <div
+      :dir="getTextDirection(messageContent)"
       class="min-w-0"
       :class="{
         'overflow-hidden whitespace-nowrap text-ellipsis': showReadMore,

@@ -8,6 +8,7 @@ import { allowedCssProperties } from 'lettersanitizer';
 import Icon from 'next/icon/Icon.vue';
 import { EmailQuoteExtractor } from 'dashboard/helper/emailQuoteExtractor.js';
 import { makeTextReadable } from 'dashboard/helper/emailTextContrast';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import FormattedContent from 'next/message/bubbles/Text/FormattedContent.vue';
 import BaseBubble from 'next/message/bubbles/Base.vue';
 import AttachmentChips from 'next/message/chips/AttachmentChips.vue';
@@ -139,6 +140,7 @@ const handleSeeOriginal = () => {
     />
     <section ref="contentContainer" class="p-3">
       <div
+        :dir="getTextDirection(textToShow)"
         :class="{
           'max-h-[400px] overflow-hidden relative': !isExpanded && isExpandable,
           'overflow-y-scroll relative': isExpanded,
@@ -249,7 +251,7 @@ const handleSeeOriginal = () => {
 }
 
 // Email clients (Gmail, Outlook) hardcode dir="ltr" on wrapper elements.
-// In RTL apps this forces email content LTR regardless of actual text.
+// It says nothing about the actual text, whose direction is set on the wrapper.
 [dir='rtl'] .letter-render [dir='ltr'] {
   direction: inherit;
 }

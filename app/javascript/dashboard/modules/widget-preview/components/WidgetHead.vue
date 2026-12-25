@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { getTextDirection } from 'shared/helpers/textDirection';
 
 const props = defineProps({
   config: {
@@ -54,11 +55,15 @@ const isDefaultScreen = computed(() => {
         </div>
       </div>
       <div v-if="isDefaultScreen" class="overflow-auto max-h-60">
-        <h2 class="mb-2 text-2xl break-words text-n-slate-12">
+        <h2
+          :dir="getTextDirection(config.welcomeHeading)"
+          class="mb-2 text-2xl break-words text-n-slate-12"
+        >
           {{ config.welcomeHeading }}
         </h2>
         <p
           v-dompurify-html="formatMessage(config.welcomeTagline)"
+          :dir="getTextDirection(config.welcomeTagline)"
           class="text-sm break-words text-n-slate-11 [&_a]:!text-n-slate-11 [&_a]:underline"
         />
       </div>

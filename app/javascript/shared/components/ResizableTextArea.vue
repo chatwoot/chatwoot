@@ -5,6 +5,7 @@ import {
   extractTextFromMarkdown,
 } from 'dashboard/helper/editorHelper';
 import { createTypingIndicator } from '@chatwoot/utils';
+import { getTextDirection } from 'shared/helpers/textDirection';
 
 const TYPING_INDICATOR_IDLE_TIME = 4000;
 export default {
@@ -48,6 +49,9 @@ export default {
     'blur',
     'focus',
   ],
+  setup() {
+    return { getTextDirection };
+  },
   data() {
     return {
       typingIndicator: createTypingIndicator(
@@ -168,6 +172,7 @@ export default {
 <template>
   <textarea
     ref="textarea"
+    :dir="getTextDirection(modelValue)"
     :placeholder="placeholder"
     :rows="rows"
     :value="modelValue"

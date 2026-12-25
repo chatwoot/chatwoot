@@ -1,5 +1,6 @@
 import MessageFormatter from '../helpers/MessageFormatter';
 import { escapeHtml } from '../helpers/HTMLSanitizer';
+import { isolateNumbers } from '../helpers/bidiNumbers';
 
 /**
  * A composable providing utility functions for message formatting.
@@ -82,7 +83,7 @@ export const useMessageFormatter = () => {
     const normalizedContent = normalizeForSearch(plainTextContent);
     // Accents NFC can't combine (like "g\u0303") shorten the text, so its indexes would be off
     if (normalizedContent.length !== plainTextContent.length) {
-      return escapeHtml(plainTextContent);
+      return escapeHtml(isolateNumbers(plainTextContent));
     }
 
     const term = normalizeForSearch(searchTerm);
@@ -97,7 +98,9 @@ export const useMessageFormatter = () => {
     // Odd parts are the matches, sliced from the original so they keep their accents
     return [0, ...cuts]
       .map((start, index) => {
-        const part = escapeHtml(plainTextContent.slice(start, cuts[index]));
+        const part = escapeHtml(
+          isolateNumbers(plainTextContent.slice(start, cuts[index]))
+        );
         return index % 2
           ? `<span class="${highlightClass}">${part}</span>`
           : part;

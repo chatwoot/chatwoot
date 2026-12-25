@@ -7,6 +7,7 @@ import { useAccount } from 'dashboard/composables/useAccount';
 import { dateFormat } from 'shared/helpers/timeHelper';
 import { groupByDay } from 'dashboard/components-next/Companies/helpers/companyHelper';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { getTextDirection } from 'shared/helpers/textDirection';
 
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -108,6 +109,7 @@ const groups = computed(() => groupByDay(props.notes, 'createdAt', t));
                 </span>
                 <span
                   v-dompurify-html="noteHtml(note)"
+                  :dir="getTextDirection(note.content)"
                   class="text-n-slate-11 text-body-main [&_p]:m-0 [&_p+p]:mt-2 [&_mark]:bg-n-amber-4 [&_mark]:text-n-slate-12 [&_mark]:rounded-sm [&_mark]:px-0.5"
                   :class="{
                     'line-clamp-3': !highlight && !expandedNotes.has(note.id),

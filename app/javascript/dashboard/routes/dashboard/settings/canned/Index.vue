@@ -8,6 +8,7 @@ import { useI18n } from 'vue-i18n';
 import { useStoreGetters, useStore } from 'dashboard/composables/store';
 import { picoSearch } from '@chatwoot/pico-search';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import { VISIBILITY } from 'dashboard/helper/cannedResponseHelper';
 import {
   usePageCommands,
@@ -311,7 +312,10 @@ usePageCommands(() => [
                       "
                     />
                   </div>
-                  <p class="text-body-main text-n-slate-11 line-clamp-5">
+                  <p
+                    :dir="getTextDirection(cannedItem.content)"
+                    class="text-body-main text-n-slate-11 line-clamp-5"
+                  >
                     {{ getPlainText(cannedItem.content) }}
                   </p>
                 </div>

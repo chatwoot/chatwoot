@@ -71,6 +71,20 @@ describe('Email bubble', () => {
     expect(wrapper.text()).not.toContain('CHAT_LIST.SHOW_QUOTED_TEXT');
   });
 
+  it.each([
+    ['ltr', 'Hello Goudarz, your order has shipped.'],
+    ['rtl', 'سلام ساناز، سفارش شما ارسال شد.'],
+  ])('shows an email in the direction of its text: %s', (dir, full) => {
+    const wrapper = mountBubble({
+      email: {
+        htmlContent: { full: `<div dir="ltr">${full}</div>` },
+        textContent: { full },
+      },
+    });
+
+    expect(wrapper.find(`[dir="${dir}"] > .letter-render`).exists()).toBe(true);
+  });
+
   describe('text colours set by the sender', () => {
     const DARK_BUBBLE = 'rgb(39, 42, 45)';
     const LIGHT_BUBBLE = 'rgb(232, 232, 236)';

@@ -13,6 +13,7 @@ import {
   stripUnsupportedFormatting,
 } from 'dashboard/helper/editorHelper';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import { escapeHtml } from 'shared/helpers/HTMLSanitizer';
 import FileIcon from 'dashboard/components-next/icon/FileIcon.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
@@ -188,6 +189,7 @@ onMounted(() => store.dispatch('getCannedResponse'));
     <template #preview="{ item, isStacked }">
       <div
         v-dompurify-html="formatMessage(resolveContent(item?.content || ''))"
+        :dir="getTextDirection(item?.content)"
         class="px-4 py-3 prose prose-bubble !max-w-none prose-a:text-n-brand"
       />
       <ul
