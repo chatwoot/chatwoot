@@ -134,9 +134,10 @@ RSpec.describe User do
   end
 
   context 'when user changes the email' do
-    it 'mutates the value' do
-      user.email = 'user@example.com'
-      expect(user.will_save_change_to_email?).to be true
+    it 'validates the new address before sending confirmation instructions' do
+      expect(user.update(email: 'invalid')).to be false
+      expect(user.errors.of_kind?(:email, :invalid)).to be true
+      expect(user.reload.unconfirmed_email).to be_nil
     end
   end
 
