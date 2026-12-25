@@ -1,9 +1,12 @@
 <script setup>
-import { computed, inject, ref, onMounted } from 'vue';
+import { computed, inject, ref, watch, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { picoSearch } from '@chatwoot/pico-search';
 import { getFileInfo } from '@chatwoot/utils';
+import { useTrack } from 'dashboard/composables';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
+import { useCannedResponseSuggestions } from 'dashboard/composables/useCannedResponseSuggestions';
+import { CAPTAIN_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 import {
   VISIBILITY,
   getCannedAttachments,
@@ -42,15 +45,27 @@ const emit = defineEmits(['replace', 'close', 'removeTrigger']);
 // Characters kept before the match when a snippet has to skip ahead
 const SNIPPET_LEAD = 24;
 const HIGHLIGHT_CLASS = 'text-n-blue-text';
+const STAGGER_CLASSES = [
+  '[animation-delay:0ms]',
+  '[animation-delay:70ms]',
+  '[animation-delay:140ms]',
+];
 
 const store = useStore();
 const { t } = useI18n();
 const attachmentChannel = inject('attachmentChannel', ref(null));
+const suggestionConversation = inject('suggestionConversation', ref(null));
 const { getPlainText, formatMessage, normalizeForSearch, highlightContent } =
   useMessageFormatter();
 
 const cannedResponses = useMapGetter('getCannedResponses');
 const uiFlags = useMapGetter('getUIFlags');
+const { suggestedIds, fetchSuggestions } = useCannedResponseSuggestions(
+  suggestionConversation
+);
+// Suggestions that land while the picker is open must not move the highlight,
+// or an Enter already on its way would insert a different response.
+const hadSuggestionsOnOpen = suggestedIds.value !== undefined;
 // The trigger can already be followed by text, from a draft or a caret moved back onto it
 const searchQuery = ref(props.searchKey);
 
@@ -133,7 +148,20 @@ const groupedRecords = computed(() => [
   ...filteredRecords.value.filter(record => !record.isPersonal),
 ]);
 
-const exactMatchIndex = computed(() => {
+// Shown only before the agent starts typing, so search results stay as they are
+const suggestedRecords = computed(() => {
+  if (searchTerm.value || !suggestedIds.value) return [];
+
+  return suggestedIds.value
+    .map(id => records.value.find(record => record.id === id))
+    .filter(Boolean);
+});
+
+const defaultSelectedIndex = computed(() => {
+  if (!searchTerm.value) {
+    return hadSuggestionsOnOpen ? 0 : suggestedRecords.value.length;
+  }
+
   const term = normalizedTerm.value.toLowerCase();
   const index = groupedRecords.value.findIndex(
     record => record.searchShortCode.toLowerCase() === term
@@ -141,24 +169,58 @@ const exactMatchIndex = computed(() => {
   return Math.max(index, 0);
 });
 
-const items = computed(() =>
-  groupedRecords.value.map(record => ({
-    id: record.id,
-    content: record.content,
-    files: record.files,
-    previewFiles: record.previewFiles,
-    group: record.isPersonal
-      ? t('CANNED_MGMT.TABS.PERSONAL')
-      : t('CANNED_MGMT.TABS.SHARED'),
-    label: `/${record.shortCode}`,
-    title: highlightMatches(`/${record.shortCode}`),
-    subtitle: highlightMatches(buildSnippet(record.plainText)),
-  }))
+const buildItem = record => ({
+  id: record.id,
+  content: record.content,
+  files: record.files,
+  previewFiles: record.previewFiles,
+  group: record.isPersonal
+    ? t('CANNED_MGMT.TABS.PERSONAL')
+    : t('CANNED_MGMT.TABS.SHARED'),
+  label: `/${record.shortCode}`,
+  title: highlightMatches(`/${record.shortCode}`),
+  subtitle: highlightMatches(buildSnippet(record.plainText)),
+});
+
+const items = computed(() => [
+  ...suggestedRecords.value.map((record, index) => ({
+    ...buildItem(record),
+    id: `suggested-${record.id}`,
+    group: t('CANNED_MGMT.SUGGESTED'),
+    suggestedPosition: index + 1,
+  })),
+  ...groupedRecords.value.map(buildItem),
+]);
+
+const onSelect = ({ content, files, suggestedPosition }) => {
+  if (suggestedPosition) {
+    emit('replace', content, files, {
+      suggested: true,
+      position: suggestedPosition,
+    });
+    return;
+  }
+
+  emit('replace', content, files);
+};
+
+// Once per opening: clearing a search brings the group back without a new event
+let hasTrackedShown = false;
+watch(
+  () => suggestedRecords.value.length,
+  count => {
+    if (!count || hasTrackedShown) return;
+
+    hasTrackedShown = true;
+    useTrack(CAPTAIN_EVENTS.CANNED_RESPONSE_SUGGESTIONS_SHOWN, { count });
+  },
+  { immediate: true }
 );
 
-const onSelect = item => emit('replace', item.content, item.files);
-
-onMounted(() => store.dispatch('getCannedResponse'));
+onMounted(() => {
+  store.dispatch('getCannedResponse');
+  fetchSuggestions();
+});
 </script>
 
 <template>
@@ -166,7 +228,7 @@ onMounted(() => store.dispatch('getCannedResponse'));
     v-model:search="searchQuery"
     :caret-position="caretPosition"
     :items="items"
-    :default-selected-index="exactMatchIndex"
+    :default-selected-index="defaultSelectedIndex"
     :search-placeholder="t('COMBOBOX.SEARCH_PLACEHOLDER')"
     :is-loading="uiFlags.fetchingList"
     :empty-label="
@@ -178,6 +240,14 @@ onMounted(() => store.dispatch('getCannedResponse'));
     @close="emit('close')"
     @remove-trigger="emit('removeTrigger')"
   >
+    <template #leading="{ item }">
+      <Icon
+        v-if="item.suggestedPosition"
+        icon="i-ph-sparkle-fill"
+        class="flex-shrink-0 size-3 text-n-iris-9 animate-pop-in motion-reduce:animate-none"
+        :class="STAGGER_CLASSES[item.suggestedPosition - 1]"
+      />
+    </template>
     <template #trailing="{ item }">
       <Icon
         v-if="item.previewFiles.some(file => !file.isBlocked)"

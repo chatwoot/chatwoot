@@ -227,6 +227,7 @@ Rails.application.routes.draw do
               resource :suggestions, only: [] do
                 get :labels
                 get :priority
+                get :canned_responses
               end
             end
             member do

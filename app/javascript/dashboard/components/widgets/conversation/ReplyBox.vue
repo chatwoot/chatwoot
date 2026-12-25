@@ -96,7 +96,10 @@ export default {
   },
   mixins: [inboxMixin, fileUploadMixin],
   provide() {
-    return { attachmentChannel: computed(() => this.attachmentChannel) };
+    return {
+      attachmentChannel: computed(() => this.attachmentChannel),
+      suggestionConversation: computed(() => this.currentChat),
+    };
   },
   emits: ['toggleEditorSize'],
   setup() {

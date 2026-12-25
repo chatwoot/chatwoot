@@ -9,11 +9,27 @@ import { MESSAGE_TYPE } from 'shared/constants/messages';
 const CLASSIFIED_MESSAGE_TYPES = [MESSAGE_TYPE.INCOMING, MESSAGE_TYPE.OUTGOING];
 
 /**
+ * Covers the public customer and agent messages Captain reads (the latest one
+ * and how many were deleted), so activity messages keep the key while a new or
+ * deleted message changes it.
+ * @param {Object} conversation
+ */
+export const getTranscriptKey = conversation => {
+  const { id, messages = [] } = conversation || {};
+  const transcript = messages.filter(
+    message =>
+      !message.private &&
+      CLASSIFIED_MESSAGE_TYPES.includes(message.message_type)
+  );
+  const isDeleted = message => message.content_attributes?.deleted;
+  const lastMessage = transcript.findLast(message => !isDeleted(message));
+  return `${id}:${lastMessage?.id}:${transcript.filter(isDeleted).length}`;
+};
+
+/**
  * Captain Classifier suggestions for the current conversation, cached per
- * transcript. The key covers the public customer and agent messages the
- * classifier reads (the latest one and how many were deleted), so activity
- * messages from label or priority changes reuse the result while a new or
- * deleted message closes stale suggestions.
+ * transcript, so activity messages from label or priority changes reuse the
+ * result while a new or deleted message closes stale suggestions.
  * @param {'labels'|'priority'} type
  * @param {import('vue').Ref<Object>} conversation
  */
@@ -26,17 +42,7 @@ export function useConversationSuggestions(type, conversation) {
   const results = ref({});
   const activeKey = ref(null);
 
-  const transcriptKey = computed(() => {
-    const { id, messages = [] } = conversation.value || {};
-    const transcript = messages.filter(
-      message =>
-        !message.private &&
-        CLASSIFIED_MESSAGE_TYPES.includes(message.message_type)
-    );
-    const isDeleted = message => message.content_attributes?.deleted;
-    const lastMessage = transcript.findLast(message => !isDeleted(message));
-    return `${id}:${lastMessage?.id}:${transcript.filter(isDeleted).length}`;
-  });
+  const transcriptKey = computed(() => getTranscriptKey(conversation.value));
 
   const isActive = computed(() => !!activeKey.value);
   const suggestions = computed(() => results.value[activeKey.value]);
