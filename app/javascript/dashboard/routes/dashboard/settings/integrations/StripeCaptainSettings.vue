@@ -7,6 +7,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Switch from 'dashboard/components-next/switch/Switch.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import SettingsToggleSection from 'dashboard/components-next/Settings/SettingsToggleSection.vue';
+import StripeAssistantAccess from './StripeAssistantAccess.vue';
 import StripeRefundLimitsDialog from './StripeRefundLimitsDialog.vue';
 
 import { useRefundSummary } from './useRefundSummary';
@@ -48,6 +49,7 @@ const isBillingOn = ref(false);
 const isRefundsOn = ref(false);
 const disabledTools = ref([]);
 const refundLimits = ref(null);
+const assistants = ref([]);
 const lastLimits = ref(null);
 const policyRevision = ref(null);
 const expectedConnection = ref({});
@@ -57,6 +59,7 @@ const savedSettings = ref({
   enabled: false,
   disabled_tools: [],
   refund_limits: null,
+  assistants: [],
   policy_revision: null,
 });
 
@@ -91,6 +94,7 @@ const applySettings = settings => {
     enabled,
     disabled_tools: disabled = [],
     refund_limits: limits,
+    assistants: assistantList = [],
     policy_revision: revision = null,
     hook_id: hookId,
     stripe_account_id: stripeAccountId,
@@ -101,6 +105,7 @@ const applySettings = settings => {
   disabledTools.value = [...disabled];
   isRefundsOn.value = enabled && !!limits;
   refundLimits.value = limits;
+  assistants.value = assistantList;
   policyRevision.value = revision;
   expectedConnection.value = {
     ...(hookId !== undefined && { expected_hook_id: hookId }),
@@ -203,7 +208,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="w-full">
+  <div class="flex flex-col gap-6 w-full">
     <SettingsToggleSection
       :header="t('STRIPE_INTEGRATION.CAPTAIN.TITLE')"
       :description="t('STRIPE_INTEGRATION.CAPTAIN.NOTE')"
@@ -337,6 +342,15 @@ onMounted(async () => {
       ref="limitsDialogRef"
       :is-saving="isSaving"
       @save="saveLimits"
+    />
+
+    <StripeAssistantAccess
+      v-if="isLoaded && isBillingOn && assistants.length"
+      :assistants="assistants"
+      :default-refund-limits="refundLimits"
+      :expected-connection="expectedConnection"
+      @saved="applySettings"
+      @conflict="handleConflict"
     />
   </div>
 </template>

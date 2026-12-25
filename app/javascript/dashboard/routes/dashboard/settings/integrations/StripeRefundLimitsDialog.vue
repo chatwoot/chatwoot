@@ -15,9 +15,10 @@ import { useRefundSummary } from './useRefundSummary';
 
 const props = defineProps({
   isSaving: { type: Boolean, default: false },
+  title: { type: String, default: '' },
 });
 
-const emit = defineEmits(['save']);
+const emit = defineEmits(['save', 'close']);
 
 const currencies = Intl.supportedValuesOf('currency').map(code => ({
   value: code,
@@ -152,7 +153,7 @@ defineExpose({ open, close });
     ref="dialogRef"
     overflow-y-auto
     width="lg"
-    :title="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.DIALOG.TITLE')"
+    :title="title || t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.DIALOG.TITLE')"
     :description="t('STRIPE_INTEGRATION.CAPTAIN.REFUNDS.DIALOG.NOTE')"
     :confirm-button-label="
       enabling
@@ -162,6 +163,7 @@ defineExpose({ open, close });
     :disable-confirm-button="!areLimitsValid"
     :is-loading="isSaving"
     @confirm="save"
+    @close="emit('close')"
   >
     <div class="flex flex-col gap-4">
       <div class="flex flex-col gap-2">
