@@ -81,10 +81,15 @@ class ContactIdentifyAction
       return false
     end
 
+    if api_session_joining?(existing_contact, key)
+      @attributes_to_update.delete(key)
+      return false
+    end
+
     return true if params[:identifier].blank? && anonymous_widget_visitor_on_open_inbox?
 
     # we want to prevent merging contacts with different identifiers
-    if existing_contact.identifier.present? && existing_contact.identifier != params[:identifier]
+    if identifier_mismatch?(existing_contact)
       # we will remove attribute from update list
       @attributes_to_update.delete(key)
       return false
@@ -102,6 +107,18 @@ class ContactIdentifyAction
     return false if contact_inbox.hmac_verified?
 
     @contact.identifier.blank? && contact_inbox.inbox.web_widget? && !contact_inbox.inbox.channel.hmac_mandatory
+  end
+
+  def api_session_joining?(existing_contact, key)
+    return false if key == :identifier || existing_contact.id == @contact.id
+
+    api_sessions = @contact.contact_inboxes.joins(:inbox).where(inboxes: { channel_type: 'Channel::Api' })
+    api_sessions = api_sessions.where(hmac_verified: true) if @contact.identifier.blank? && params[:identifier].blank?
+    api_sessions.exists?
+  end
+
+  def identifier_mismatch?(existing_contact)
+    existing_contact.identifier.present? && existing_contact.identifier != params[:identifier]
   end
 
   # case: contact 1: email: 1@test.com, phone: 123456789
