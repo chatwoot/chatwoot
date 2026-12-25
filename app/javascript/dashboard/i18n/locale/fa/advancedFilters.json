@@ -1,50 +1,50 @@
 {
   "FILTER": {
-    "TITLE": "فیلتر گفتگو‌ ها",
-    "SUBTITLE": "فیلترهای خود را در زیر اضافه کنید و روی «اعمال فیلترها» بزنید تا از شلوغی لیست بکاهید.",
-    "EDIT_CUSTOM_FILTER": "ویرایش فولدر",
-    "CUSTOM_VIEWS_SUBTITLE": "فیلترها را اضافه یا حذف کنید و پوشه خود را به روز کنید.",
+    "TITLE": "فیلتر گفتگوها",
+    "SUBTITLE": "فیلترهای خود را در زیر اضافه کنید و با کلیک روی «اعمال فیلترها» گفتگوهای موردنظر را پیدا کنید.",
+    "EDIT_CUSTOM_FILTER": "ویرایش پوشه",
+    "CUSTOM_VIEWS_SUBTITLE": "افزودن یا حذف فیلترها و به‌روزرسانی پوشه‌تان.",
     "ADD_NEW_FILTER": "افزودن فیلتر",
-    "FILTER_DELETE_ERROR": "اوه، به نظر می رسد ما نمی توانیم چیزی را ذخیره کنیم! لطفاً حداقل یک فیلتر برای ذخیره آن اضافه کنید.",
+    "FILTER_DELETE_ERROR": "امکان ذخیره‌سازی بدون فیلتر وجود ندارد. لطفاً حداقل یک فیلتر اضافه کنید تا ذخیره شود.",
     "SUBMIT_BUTTON_LABEL": "اعمال فیلترها",
-    "UPDATE_BUTTON_LABEL": "بروز رسانی فولدر",
-    "CANCEL_BUTTON_LABEL": "انصراف",
+    "UPDATE_BUTTON_LABEL": "به‌روزرسانی پوشه",
+    "CANCEL_BUTTON_LABEL": "لغو",
     "CLEAR_BUTTON_LABEL": "پاک کردن فیلترها",
-    "FOLDER_LABEL": "نام فولدر",
-    "FOLDER_QUERY_LABEL": "کوئری پوشه",
+    "FOLDER_LABEL": "نام پوشه",
+    "FOLDER_QUERY_LABEL": "پرس‌وجوی پوشه",
     "EMPTY_VALUE_ERROR": "مقدار الزامی است.",
-    "TOOLTIP_LABEL": "فیلتر گفتگو‌ ها",
+    "TOOLTIP_LABEL": "فیلتر گفتگوها",
     "QUERY_DROPDOWN_LABELS": {
-      "AND": "و",
-      "OR": "یا"
+      "AND": "AND",
+      "OR": "OR"
     },
-    "INPUT_PLACEHOLDER": "Enter value",
-    "MULTI_VALUE_INPUT_PLACEHOLDER": "Type a value, then press Enter to add more",
-    "MULTI_VALUE_INPUT_PLACEHOLDER_SHORT": "Type a value",
+    "INPUT_PLACEHOLDER": "مقدار را وارد کنید",
+    "MULTI_VALUE_INPUT_PLACEHOLDER": "مقدار را تایپ کنید، سپس برای افزودن موارد بیشتر Enter را بزنید",
+    "MULTI_VALUE_INPUT_PLACEHOLDER_SHORT": "مقدار را تایپ کنید",
     "CONTACT_SEARCH_PLACEHOLDER": "جستجوی مخاطبین",
-    "CONTACT_FALLBACK": "Contact #{id}",
+    "CONTACT_FALLBACK": "مخاطب #{id}",
     "OPERATOR_LABELS": {
-      "equal_to": "مساوی با",
-      "not_equal_to": "مساوی نیست با",
-      "does_not_contain": "شامل نمی‌شود",
-      "is_present": "در حال حاضر وجود دارد",
-      "is_not_present": "در حال حاضر وجود ندارد",
-      "is_greater_than": "بزرگتر از",
-      "is_less_than": "کوچکتر از",
+      "equal_to": "برابر با",
+      "not_equal_to": "نابرابر با",
+      "does_not_contain": "شامل نیست",
+      "is_present": "وجود دارد",
+      "is_not_present": "وجود ندارد",
+      "is_greater_than": "بزرگ‌تر از",
+      "is_less_than": "کوچک‌تر از",
       "days_before": "x روز قبل است",
-      "starts_with": "شروع می‌‌شود با",
-      "detects": "Detects",
-      "does_not_detect": "Does not detect",
-      "equalTo": "مساوی با",
-      "notEqualTo": "مساوی نیست با",
-      "contains": "شامل",
-      "doesNotContain": "شامل نمی‌شود",
-      "isPresent": "در حال حاضر وجود دارد",
-      "isNotPresent": "در حال حاضر وجود ندارد",
-      "isGreaterThan": "بزرگتر از",
-      "isLessThan": "کوچکتر از",
+      "starts_with": "با ... شروع می‌شود",
+      "detects": "تشخیص می‌دهد",
+      "does_not_detect": "تشخیص نمی‌دهد",
+      "equalTo": "برابر با",
+      "notEqualTo": "نابرابر با",
+      "contains": "شامل است",
+      "doesNotContain": "شامل نیست",
+      "isPresent": "وجود دارد",
+      "isNotPresent": "وجود ندارد",
+      "isGreaterThan": "بزرگ‌تر از",
+      "isLessThan": "کوچک‌تر از",
       "daysBefore": "x روز قبل است",
-      "startsWith": "شروع می‌‌شود با"
+      "startsWith": "با ... شروع می‌شود"
     },
     "ATTRIBUTE_LABELS": {
       "TRUE": "درست",
@@ -52,74 +52,74 @@
     },
     "ATTRIBUTES": {
       "STATUS": "وضعیت",
-      "ASSIGNEE_NAME": "نام مسئول",
+      "ASSIGNEE_NAME": "نام کارشناس مسئول",
       "INBOX_NAME": "نام صندوق ورودی",
       "TEAM_NAME": "نام تیم",
       "CONTACT": "مخاطب",
       "CONVERSATION_IDENTIFIER": "شناسه گفتگو",
       "CAMPAIGN_NAME": "نام کمپین",
       "LABELS": "برچسب‌ها",
-      "BROWSER_LANGUAGE": "مرور زبان",
+      "BROWSER_LANGUAGE": "زبان مرورگر",
       "PRIORITY": "اولویت",
       "COUNTRY_NAME": "نام کشور",
-      "REFERER_LINK": "پیوند ارجاع‌دهنده",
+      "REFERER_LINK": "لینک ارجاع‌دهنده",
       "CUSTOM_ATTRIBUTE_LIST": "فهرست",
       "CUSTOM_ATTRIBUTE_TEXT": "متن",
-      "CUSTOM_ATTRIBUTE_NUMBER": "شماره",
+      "CUSTOM_ATTRIBUTE_NUMBER": "عدد",
       "CUSTOM_ATTRIBUTE_LINK": "پیوند",
-      "CUSTOM_ATTRIBUTE_CHECKBOX": "چک باکس",
-      "CREATED_AT": "ایجاد شده در",
+      "CUSTOM_ATTRIBUTE_CHECKBOX": "چک‌باکس",
+      "CREATED_AT": "تاریخ ایجاد",
       "LAST_ACTIVITY": "آخرین فعالیت"
     },
     "ERRORS": {
       "VALUE_REQUIRED": "مقدار الزامی است",
-      "ATTRIBUTE_KEY_REQUIRED": "Attribute key is required",
-      "FILTER_OPERATOR_REQUIRED": "Filter operator is required",
-      "INVALID_FILTER_OPERATOR": "Select a valid operator for this attribute",
-      "VALUE_MUST_BE_BETWEEN_1_AND_998": "Value must be between 1 and 998"
+      "ATTRIBUTE_KEY_REQUIRED": "کلید ویژگی الزامی است",
+      "FILTER_OPERATOR_REQUIRED": "عملگر فیلتر الزامی است",
+      "INVALID_FILTER_OPERATOR": "یک عملگر معتبر برای این ویژگی انتخاب کنید",
+      "VALUE_MUST_BE_BETWEEN_1_AND_998": "مقدار باید بین ۱ و ۹۹۸ باشد"
     },
     "GROUPS": {
       "STANDARD_FILTERS": "فیلترهای استاندارد",
-      "ADDITIONAL_FILTERS": "فیلترهای اضافی",
+      "ADDITIONAL_FILTERS": "فیلترهای تکمیلی",
       "CUSTOM_ATTRIBUTES": "ویژگی‌های سفارشی"
     },
     "CUSTOM_VIEWS": {
       "ADD": {
-        "TITLE": "آیا می‌خواهید این فیلتر را ذخیره کنید ؟",
+        "TITLE": "آیا می‌خواهید این فیلتر را ذخیره کنید؟",
         "LABEL": "نام این فیلتر",
-        "PLACEHOLDER": "برای فیلتر خود یک نام انتخاب کنید تا بعدا بتوانید آن را پیدا کنید.",
+        "PLACEHOLDER": "فیلتر خود را نام‌گذاری کنید تا بعداً به آن ارجاع دهید.",
         "ERROR_MESSAGE": "نام الزامی است.",
         "SAVE_BUTTON": "ذخیره فیلتر",
-        "CANCEL_BUTTON": "انصراف",
+        "CANCEL_BUTTON": "لغو",
         "API_FOLDERS": {
           "SUCCESS_MESSAGE": "پوشه با موفقیت ایجاد شد.",
-          "ERROR_MESSAGE": "در هنگام ایجاد پوشه خطایی رخ داد."
+          "ERROR_MESSAGE": "خطا در ایجاد پوشه."
         },
         "API_SEGMENTS": {
           "SUCCESS_MESSAGE": "بخش با موفقیت ایجاد شد.",
-          "ERROR_MESSAGE": "خطا هنگام ایجاد بخش."
+          "ERROR_MESSAGE": "خطا در ایجاد بخش."
         }
       },
       "EDIT": {
-        "EDIT_BUTTON": "ویرایش فولدر"
+        "EDIT_BUTTON": "ویرایش پوشه"
       },
       "DELETE": {
         "DELETE_BUTTON": "حذف فیلتر",
         "MODAL": {
           "CONFIRM": {
-            "TITLE": "تاییدیه حذف",
-            "MESSAGE": "آیا مطمئن هستید که فیلتر را حذف می‌کنید ",
+            "TITLE": "تأیید حذف",
+            "MESSAGE": "آیا مطمئن هستید که می‌خواهید فیلتر ",
             "YES": "بله، حذف شود",
-            "NO": "خیر، بماند"
+            "NO": "خیر، نگه داشته شود"
           }
         },
         "API_FOLDERS": {
           "SUCCESS_MESSAGE": "پوشه با موفقیت حذف شد.",
-          "ERROR_MESSAGE": "در هنگام حذف پوشه خطایی رخ داد."
+          "ERROR_MESSAGE": "خطا در حذف پوشه."
         },
         "API_SEGMENTS": {
           "SUCCESS_MESSAGE": "بخش با موفقیت حذف شد.",
-          "ERROR_MESSAGE": "خطا هنگام حذف بخش."
+          "ERROR_MESSAGE": "خطا در حذف بخش."
         }
       }
     }

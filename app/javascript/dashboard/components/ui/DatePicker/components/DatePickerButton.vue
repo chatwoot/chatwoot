@@ -1,9 +1,11 @@
 <script setup>
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { dateRanges } from '../helpers/DatePickerHelper';
 import { format, isSameYear, isValid } from 'date-fns';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import { isPersianLocale } from 'shared/helpers/localeHelper';
 
 const props = defineProps({
   selectedStartDate: Date,
@@ -27,13 +29,22 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['open', 'navigateMonth']);
+const { t, locale } = useI18n();
 
 const formatDateRange = computed(() => {
   const startDate = props.selectedStartDate;
   const endDate = props.selectedEndDate;
 
   if (!isValid(startDate) || !isValid(endDate)) {
-    return 'Select a date range';
+    return t('DATE_PICKER.SELECT_DATE_RANGE');
+  }
+
+  if (isPersianLocale(locale?.value)) {
+    const formatter = new Intl.DateTimeFormat('fa-IR', {
+      dateStyle: 'medium',
+      calendar: 'persian',
+    });
+    return formatter.formatRange(startDate, endDate);
   }
 
   const crossesYears = !isSameYear(startDate, endDate);
@@ -48,7 +59,7 @@ const formatDateRange = computed(() => {
 });
 
 const activeDateRange = computed(
-  () => dateRanges.find(range => range.value === props.selectedRange).label
+  () => dateRanges.find(range => range.value === props.selectedRange)?.label
 );
 
 const openDatePicker = () => {

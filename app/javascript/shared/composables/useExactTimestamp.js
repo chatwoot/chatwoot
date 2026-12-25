@@ -1,5 +1,6 @@
 import { fromUnixTime } from 'date-fns';
 import { useLocale } from './useLocale';
+import { isPersianLocale } from '../helpers/localeHelper';
 
 // Cache formatters by locale since this runs in the render path.
 const formatters = new Map();
@@ -12,9 +13,10 @@ const formatterFor = (locale, timeStyle) => {
       new Intl.DateTimeFormat(locale, {
         dateStyle: 'medium',
         timeStyle,
-        // `fa` and `th` would otherwise use the Solar Hijri and Buddhist
-        // calendars, dating this differently to the relative time it annotates.
-        calendar: 'gregory',
+        // Persian readers expect the Solar Hijri (Jalali) calendar. Other
+        // locales such as `th` would default to a non-Gregorian calendar, so
+        // keep those on Gregorian to match the rest of the dashboard.
+        calendar: isPersianLocale(locale) ? 'persian' : 'gregory',
       })
     );
   }

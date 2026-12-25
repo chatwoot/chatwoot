@@ -3,8 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { formatTime } from '@chatwoot/utils';
-import format from 'date-fns/format';
-import fromUnixTime from 'date-fns/fromUnixTime';
+import { formatLocaleDate } from 'shared/helpers/localeHelper';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import TimeAgo from 'dashboard/components/ui/TimeAgo.vue';
 import { frontendURL, conversationUrl } from 'dashboard/helper/URLHelper';
@@ -35,7 +34,13 @@ const messageDirection = computed(() => message.value.message_type);
 const formatTimestamp = timestamp => {
   if (!timestamp) return '';
 
-  return format(fromUnixTime(timestamp), 'dd MMM yyyy, h:mm a');
+  return formatLocaleDate(timestamp * 1000, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 };
 
 const compactTimestamp = timestamp => {

@@ -2,43 +2,43 @@
   "COMPONENTS": {
     "FILE_BUBBLE": {
       "DOWNLOAD": "دانلود",
-      "UPLOADING": "در حال آپلود..."
+      "UPLOADING": "در حال بارگذاری..."
     },
     "FORM_BUBBLE": {
-      "SUBMIT": "ثبت"
+      "SUBMIT": "ارسال"
     },
     "MESSAGE_BUBBLE": {
-      "RETRY": "دوباره پیام بدید",
-      "ERROR_MESSAGE": "ارسال نشد، دوباره امتحان کنید"
+      "RETRY": "ارسال دوباره پیام",
+      "ERROR_MESSAGE": "ارسال نشد، دوباره تلاش کنید"
     }
   },
   "THUMBNAIL": {
     "AUTHOR": {
-      "NOT_AVAILABLE": "خارج از دسترس"
+      "NOT_AVAILABLE": "در دسترس نیست"
     }
   },
   "TEAM_AVAILABILITY": {
     "ONLINE": "ما آنلاین هستیم",
-    "OFFLINE": "در حال حاضر دردسترس نیستیم",
-    "BACK_AS_SOON_AS_POSSIBLE": "در سریعترین زمان ممکن باز خواهیم گشت"
+    "OFFLINE": "ما در حال حاضر دور هستیم",
+    "BACK_AS_SOON_AS_POSSIBLE": "هرچه زودتر برمی‌گردیم"
   },
   "REPLY_TIME": {
-    "IN_A_FEW_MINUTES": "معمولاً در عرض چند دقیقه پاسخ می دهند",
-    "IN_A_FEW_HOURS": "معمولاً در عرض چند ساعت پاسخ می دهند",
-    "IN_A_DAY": "به طور معمول در یک روز پاسخ می دهند",
-    "BACK_IN_HOURS": "تا {n} ساعت دیگر باز خواهیم گشت | تا {n} ساعت دیگر باز خواهیم گشت",
-    "BACK_IN_MINUTES": "تا {time} دقیقه دیگر باز خواهیم گشت",
-    "BACK_AT_TIME": "در {time} باز خواهیم گشت",
-    "BACK_ON_DAY": "در روز {day} باز خواهیم گشت",
-    "BACK_TOMORROW": "فردا باز خواهیم گشت",
-    "BACK_IN_SOME_TIME": "مدتی دیگر باز خواهیم گشت"
+    "IN_A_FEW_MINUTES": "معمولاً در چند دقیقه پاسخ می‌دهد",
+    "IN_A_FEW_HOURS": "معمولاً در چند ساعت پاسخ می‌دهد",
+    "IN_A_DAY": "معمولاً در یک روز پاسخ می‌دهد",
+    "BACK_IN_HOURS": "ما {n} ساعت دیگر آنلاین می‌شویم | ما {n} ساعت دیگر آنلاین می‌شویم",
+    "BACK_IN_MINUTES": "ما {time} دقیقه دیگر دوباره آنلاین می‌شویم",
+    "BACK_AT_TIME": "ما ساعت {time} دوباره آنلاین می‌شویم",
+    "BACK_ON_DAY": "ما در {day} دوباره آنلاین می‌شویم",
+    "BACK_TOMORROW": "ما فردا دوباره آنلاین می‌شویم",
+    "BACK_IN_SOME_TIME": "ما مدتی دیگر دوباره آنلاین می‌شویم"
   },
   "DAY_NAMES": {
-    "SUNDAY": "یک‌شنبه",
+    "SUNDAY": "یکشنبه",
     "MONDAY": "دوشنبه",
     "TUESDAY": "سه‌شنبه",
     "WEDNESDAY": "چهارشنبه",
-    "THURSDAY": "پنج‌شنبه",
+    "THURSDAY": "پنجشنبه",
     "FRIDAY": "جمعه",
     "SATURDAY": "شنبه"
   },
@@ -46,8 +46,8 @@
   "END_CONVERSATION": "پایان گفتگو",
   "CONTINUE_CONVERSATION": "ادامه گفتگو",
   "YOU": "شما",
-  "START_NEW_CONVERSATION": "یک مکالمه جدید را شروع کنید",
-  "VIEW_UNREAD_MESSAGES": "شما پیام خوانده نشده دارید",
+  "START_NEW_CONVERSATION": "شروع گفتگوی جدید",
+  "VIEW_UNREAD_MESSAGES": "پیام‌های خوانده‌نشده دارید",
   "UNREAD_VIEW": {
     "VIEW_MESSAGES_BUTTON": "مشاهده پیام‌های جدید",
     "CLOSE_MESSAGES_BUTTON": "بستن",
@@ -57,85 +57,85 @@
   "BUBBLE": {
     "LABEL": "با ما گفتگو کنید"
   },
-  "POWERED_BY": "قدرت گرفته از چت ووت",
-  "EMAIL_PLACEHOLDER": "لطفا ایمیل خود را وارد کنید",
-  "TRANSLATING": "Translating",
-  "VIEW_ORIGINAL": "View original",
-  "VIEW_TRANSLATION": "View translation",
-  "CHAT_PLACEHOLDER": "پیام خود را وارد کنید",
+  "POWERED_BY": "قدرت گرفته از Chatwoot",
+  "EMAIL_PLACEHOLDER": "لطفاً ایمیل خود را وارد کنید",
+  "TRANSLATING": "در حال ترجمه",
+  "VIEW_ORIGINAL": "مشاهده متن اصلی",
+  "VIEW_TRANSLATION": "مشاهده ترجمه",
+  "CHAT_PLACEHOLDER": "پیام خود را تایپ کنید",
   "TODAY": "امروز",
   "YESTERDAY": "دیروز",
   "PRE_CHAT_FORM": {
     "FIELDS": {
       "FULL_NAME": {
         "LABEL": "نام کامل",
-        "PLACEHOLDER": "لطفا نام کامل خود را وارد کنید",
-        "REQUIRED_ERROR": "نام کامل مورد نیاز است"
+        "PLACEHOLDER": "لطفاً نام کامل خود را وارد کنید",
+        "REQUIRED_ERROR": "نام کامل الزامی است"
       },
       "EMAIL_ADDRESS": {
-        "LABEL": "ایمیل",
-        "PLACEHOLDER": "لطفا ایمیل خود را وارد کنید",
-        "REQUIRED_ERROR": "آدرس ایمیل مورد نیاز است",
-        "VALID_ERROR": "لطفا ایمیل خود را به شکل صحیح وارد کنید"
+        "LABEL": "نشانی ایمیل",
+        "PLACEHOLDER": "لطفاً نشانی ایمیل خود را وارد کنید",
+        "REQUIRED_ERROR": "نشانی ایمیل الزامی است",
+        "VALID_ERROR": "لطفاً یک نشانی ایمیل معتبر وارد کنید"
       },
       "PHONE_NUMBER": {
-        "LABEL": "شماره موبایل",
-        "PLACEHOLDER": "لطفا شماره تلفن خود را وارد کنید",
-        "REQUIRED_ERROR": "شماره تلفن مورد نیاز است",
-        "DIAL_CODE_VALID_ERROR": "لطفا\" یک کد کشور انتخاب کنید",
-        "VALID_ERROR": "لطفا\" یک شماره موبایل معتبر وارد نمایید",
-        "DROPDOWN_EMPTY": "نتیجه‌ای یافت نشد",
+        "LABEL": "شماره تلفن",
+        "PLACEHOLDER": "لطفاً شماره تلفن خود را وارد کنید",
+        "REQUIRED_ERROR": "شماره تلفن الزامی است",
+        "DIAL_CODE_VALID_ERROR": "لطفاً یک کد کشور انتخاب کنید",
+        "VALID_ERROR": "لطفاً یک شماره تلفن معتبر وارد کنید",
+        "DROPDOWN_EMPTY": "نتیجه‌ای پیدا نشد",
         "DROPDOWN_SEARCH": "جستجوی کشور"
       },
       "MESSAGE": {
         "LABEL": "پیام",
-        "PLACEHOLDER": "لطفا پیام خود را وارد کنید",
-        "ERROR": "پیام بسیار کوتاه است"
+        "PLACEHOLDER": "لطفاً پیام خود را وارد کنید",
+        "ERROR": "پیام خیلی کوتاه است"
       }
     },
-    "CAMPAIGN_HEADER": "لطفا قبل از شروع گفتگو نام و ایمیل خود را وارد کنید",
-    "IS_REQUIRED": "مورد نیاز است",
-    "REQUIRED": "ضروری",
-    "REGEX_ERROR": "لطفا یک ورودی معتبر ارائه دهید"
+    "CAMPAIGN_HEADER": "لطفاً پیش از شروع گفتگو نام و ایمیل خود را وارد کنید",
+    "IS_REQUIRED": "الزامی است",
+    "REQUIRED": "الزامی",
+    "REGEX_ERROR": "لطفاً یک ورودی معتبر ارائه دهید"
   },
-  "FILE_SIZE_LIMIT": "فایل ضمیمه شده بیشتر از {MAXIMUM_FILE_UPLOAD_SIZE} است",
+  "FILE_SIZE_LIMIT": "فایل از حد مجاز پیوست {MAXIMUM_FILE_UPLOAD_SIZE} بیشتر است",
   "CHAT_FORM": {
     "INVALID": {
-      "FIELD": "فیلد نامتعارف"
+      "FIELD": "فیلد نامعتبر"
     }
   },
   "EMOJI": {
-    "PLACEHOLDER": "جستجوی اموجی",
-    "NOT_FOUND": "هیچ اموجی با جستجوی شما مطابقت ندارد",
-    "ARIA_LABEL": "انتخاب اموجی"
+    "PLACEHOLDER": "جستجوی شکلک‌ها",
+    "NOT_FOUND": "هیچ شکلکی با جستجوی شما مطابقت ندارد",
+    "ARIA_LABEL": "انتخاب‌گر شکلک"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
-    "NO_EMOJI": "هیچ اموجی با جستجوی شما مطابقت ندارد"
+    "SEARCH_EMOJI": "جستجوی شکلک…",
+    "FREQUENTLY_USED": "پرکاربرد",
+    "NO_EMOJI": "هیچ شکلکی با جستجوی شما مطابقت ندارد"
   },
   "CSAT": {
-    "TITLE": "به گفتگوی خود امتیاز دهید",
-    "SUBMITTED_TITLE": "با تشکر از شما برای ثبت امتیاز",
-    "EXPIRED_TITLE": "This survey has expired and is no longer accepting ratings",
-    "PLACEHOLDER": "بیشتر به ما بگویید..."
+    "TITLE": "گفتگوی خود را امتیاز دهید",
+    "SUBMITTED_TITLE": "از ثبت امتیاز شما سپاسگزاریم",
+    "EXPIRED_TITLE": "این نظرسنجی منقضی شده و دیگر امتیاز نمی‌پذیرد",
+    "PLACEHOLDER": "بیشتر بگویید..."
   },
   "EMAIL_TRANSCRIPT": {
     "BUTTON_TEXT": "درخواست رونوشت گفتگو",
     "SEND_EMAIL_SUCCESS": "رونوشت گفتگو با موفقیت ارسال شد",
-    "SEND_EMAIL_ERROR": "خطایی پیش آمد. لطفا دوباره امتحان کنید"
+    "SEND_EMAIL_ERROR": "خطایی رخ داد، لطفاً دوباره تلاش کنید"
   },
   "INTEGRATIONS": {
     "DYTE": {
-      "CLICK_HERE_TO_JOIN": "برای ملحق شدن اینجا را کلیک کنید",
-      "LEAVE_THE_ROOM": "تماس را ترک کنید"
+      "CLICK_HERE_TO_JOIN": "برای پیوستن اینجا کلیک کنید",
+      "LEAVE_THE_ROOM": "ترک تماس"
     }
   },
   "PORTAL": {
-    "POPULAR_ARTICLES": "مقالات محبوب",
-    "VIEW_ALL_ARTICLES": "مشاهده همه مقالات",
-    "IFRAME_ERROR": "آدرس URL خالی یا نامعتبر است. امکان نمایش محتوا وجود ندارد.",
-    "IFRAME_LOAD_ERROR": "در لود مقاله خطایی رخ داده است، لطفا\" صفحه را رفرش و دوباره تلاش نمایید."
+    "POPULAR_ARTICLES": "مقاله‌های محبوب",
+    "VIEW_ALL_ARTICLES": "مشاهده همه مقاله‌ها",
+    "IFRAME_ERROR": "نشانی خالی است یا نامعتبر است. امکان نمایش محتوا نیست.",
+    "IFRAME_LOAD_ERROR": "خطایی در بارگذاری مقاله رخ داد، لطفاً صفحه را تازه‌سازی کنید و دوباره تلاش کنید."
   },
   "ATTACHMENTS": {
     "image": {
@@ -148,16 +148,16 @@
       "CONTENT": "پیام ویدیویی"
     },
     "file": {
-      "CONTENT": "ضمیمه فایل"
+      "CONTENT": "پیوست فایل"
     },
     "location": {
-      "CONTENT": "موقعیت جغرافیایی"
+      "CONTENT": "موقعیت"
     },
     "fallback": {
-      "CONTENT": "یک آدرس URL به اشتراک گذاشته شده"
+      "CONTENT": "یک نشانی را به اشتراک گذاشته است"
     }
   },
   "FOOTER_REPLY_TO": {
-    "REPLY_TO": "در حال پاسخ دهی به:"
+    "REPLY_TO": "پاسخ به:"
   }
 }

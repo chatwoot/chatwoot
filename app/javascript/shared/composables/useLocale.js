@@ -24,11 +24,12 @@ export function useLocale() {
    * new Intl.DateTimeFormat(resolvedLocale.value).format(new Date());
    */
   const resolvedLocale = computed(() => {
-    // Handle null/undefined locale
-    if (!locale.value) return 'en';
+    // Handle null/undefined locale (including partial test doubles of useI18n)
+    const currentLocale = locale?.value;
+    if (!currentLocale) return 'en';
 
     // Normalize underscore to hyphen (pt_BR → pt-BR, zh_CN → zh-CN)
-    const normalized = locale.value.replace(/_/g, '-');
+    const normalized = currentLocale.replace(/_/g, '-');
 
     // Check if the specific locale is supported (e.g., pt-BR, zh-CN)
     const supportedLocales = Intl.NumberFormat.supportedLocalesOf([normalized]);

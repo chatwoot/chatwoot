@@ -1,42 +1,42 @@
 {
   "LOGIN": {
-    "TITLE": "ورود به چت ووت",
+    "TITLE": "ورود به Chatwoot",
     "EMAIL": {
       "LABEL": "ایمیل",
       "PLACEHOLDER": "example{'@'}companyname.com",
-      "ERROR": "لطفا ایمیل خود را به شکل صحیح وارد کنید"
+      "ERROR": "لطفاً یک نشانی ایمیل معتبر وارد کنید"
     },
     "PASSWORD": {
-      "LABEL": "رمز عبور",
-      "PLACEHOLDER": "رمز عبور"
+      "LABEL": "گذرواژه",
+      "PLACEHOLDER": "گذرواژه"
     },
     "API": {
-      "SUCCESS_MESSAGE": "ورود موفق",
-      "ERROR_MESSAGE": "متاسفانه ارتباط با سرور برقرار نشد، مجددا امتحان کنید",
-      "UNAUTH": "این نام کاربری و رمز عبور صحیح نیست"
+      "SUCCESS_MESSAGE": "ورود با موفقیت انجام شد",
+      "ERROR_MESSAGE": "اتصال به سرور Woot برقرار نشد. لطفاً دوباره تلاش کنید.",
+      "UNAUTH": "نام کاربری یا گذرواژه اشتباه است. لطفاً دوباره تلاش کنید."
     },
     "OAUTH": {
-      "GOOGLE_LOGIN": "با گوگل وارد شوید",
-      "BUSINESS_ACCOUNTS_ONLY": "You can't create a new account with a personal email address. Please sign up using your work email.",
-      "NO_ACCOUNT_FOUND": "ما نتوانستیم حسابی برای آدرس ایمیل شما پیدا کنیم.",
-      "SHOPIFY_INSTALLATION_FAILED": "We couldn't complete your Shopify installation. Please restart installation from Shopify.",
-      "SIGN_IN_FAILED": "We couldn't complete your sign in. Please try again."
+      "GOOGLE_LOGIN": "ورود با Google",
+      "BUSINESS_ACCOUNTS_ONLY": "شما نمی‌توانید با نشانی ایمیل شخصی حساب کاربری جدید بسازید. لطفاً با نشانی ایمیل کاری ثبت‌نام کنید.",
+      "NO_ACCOUNT_FOUND": "ما نتوانستیم حسابی برای نشانی ایمیل شما پیدا کنیم.",
+      "SHOPIFY_INSTALLATION_FAILED": "ما نتوانستیم نصب Shopify شما را کامل کنیم. لطفاً نصب را از Shopify دوباره شروع کنید.",
+      "SIGN_IN_FAILED": "ما نتوانستیم ورود شما را کامل کنیم. لطفاً دوباره تلاش کنید."
     },
-    "FORGOT_PASSWORD": "رمز عبورتان را فراموش کردید؟",
-    "CREATE_NEW_ACCOUNT": "حساب جدید بسازید",
+    "FORGOT_PASSWORD": "گذرواژه خود را فراموش کرده‌اید؟",
+    "CREATE_NEW_ACCOUNT": "ایجاد حساب کاربری جدید",
     "SUBMIT": "ورود",
     "SAML": {
-      "LABEL": "Login via SSO",
-      "TITLE": "Initiate Single Sign-on (SSO)",
-      "SUBTITLE": "Enter your work email to access your organization",
-      "BACK_TO_LOGIN": "Login via Password",
+      "LABEL": "ورود با SSO",
+      "TITLE": "ورود تک‌مرحله‌ای (SSO) را آغاز کنید",
+      "SUBTITLE": "برای دسترسی به سازمان خود، ایمیل کاری خود را وارد کنید",
+      "BACK_TO_LOGIN": "ورود با گذرواژه",
       "WORK_EMAIL": {
-        "LABEL": "Work Email",
-        "PLACEHOLDER": "Enter your work email"
+        "LABEL": "ایمیل کاری",
+        "PLACEHOLDER": "ایمیل کاری خود را وارد کنید"
       },
-      "SUBMIT": "Continue with SSO",
+      "SUBMIT": "ادامه با SSO",
       "API": {
-        "ERROR_MESSAGE": "SSO authentication failed. Please check your credentials and try again."
+        "ERROR_MESSAGE": "احراز هویت SSO ناموفق بود. لطفاً اطلاعات ورود خود را بررسی و دوباره تلاش کنید."
       }
     }
   }

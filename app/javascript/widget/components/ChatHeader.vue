@@ -29,7 +29,7 @@ const onBackButtonClick = () => {
     <div class="flex items-center">
       <button
         v-if="showBackButton"
-        class="px-2 ltr:-ml-3 rtl:-mr-3"
+        class="px-2 -ms-3"
         @click="onBackButtonClick"
       >
         <FluentIcon
@@ -40,7 +40,7 @@ const onBackButtonClick = () => {
       </button>
       <img
         v-if="avatarUrl"
-        class="w-8 h-8 ltr:mr-3 rtl:ml-3 rounded-full"
+        class="w-8 h-8 me-3 rounded-full"
         :src="avatarUrl"
         alt="avatar"
       />
@@ -48,7 +48,7 @@ const onBackButtonClick = () => {
         <div
           class="flex items-center text-base font-medium leading-4 text-n-slate-12"
         >
-          <span v-dompurify-html="title" class="ltr:mr-1 rtl:ml-1" />
+          <span v-dompurify-html="title" class="me-1" />
           <div
             :class="`h-2 w-2 rounded-full
               ${isOnline ? 'bg-n-teal-10' : 'hidden'}`"

@@ -1,4 +1,5 @@
 import { useLocale } from './useLocale';
+import { isPersianLocale } from 'shared/helpers/localeHelper';
 
 /**
  * Composable for number formatting with i18n locale support
@@ -36,6 +37,16 @@ export function useNumberFormatter() {
         compactDisplay: 'short',
         maximumFractionDigits: 1,
         minimumFractionDigits: millions % 1 === 0 ? 0 : 1,
+      }).format(num);
+    }
+
+    // Persian uses its own compact units (هزار/میلیون) rather than a Latin
+    // "k" suffix, so let Intl handle the 1,000+ range for Persian.
+    if (isPersianLocale(resolvedLocale.value)) {
+      return new Intl.NumberFormat(resolvedLocale.value, {
+        notation: 'compact',
+        compactDisplay: 'short',
+        maximumFractionDigits: 1,
       }).format(num);
     }
 

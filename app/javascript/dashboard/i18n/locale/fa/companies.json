@@ -1,173 +1,173 @@
 {
   "COMPANIES": {
-    "HEADER": "شرکت ها",
+    "HEADER": "شرکت‌ها",
     "SORT_BY": {
-      "LABEL": "مرتب‌سازی براساس",
+      "LABEL": "مرتب‌سازی بر اساس",
       "OPTIONS": {
         "NAME": "نام",
         "DOMAIN": "دامنه",
-        "CREATED_AT": "ایجاد شده در",
+        "CREATED_AT": "تاریخ ایجاد",
         "LAST_ACTIVITY_AT": "آخرین فعالیت",
-        "CONTACTS_COUNT": "Contacts count"
+        "CONTACTS_COUNT": "تعداد مخاطبان"
       }
     },
     "ORDER": {
       "LABEL": "ترتیب",
       "OPTIONS": {
-        "ASCENDING": "Ascending",
-        "DESCENDING": "Descending"
+        "ASCENDING": "صعودی",
+        "DESCENDING": "نزولی"
       }
     },
-    "SEARCH_PLACEHOLDER": "جستجوی شرکت ها...",
-    "LOADING": "در حال بارگزاری شرکت ها...",
-    "UNNAMED": "Unnamed Company",
-    "CONTACTS_COUNT": "{n} تماس | {n} تماس ها",
+    "SEARCH_PLACEHOLDER": "جستجوی شرکت‌ها...",
+    "LOADING": "در حال بارگذاری شرکت‌ها...",
+    "UNNAMED": "شرکت بدون نام",
+    "CONTACTS_COUNT": "{n} مخاطب | {n} مخاطب",
     "ACTIONS": {
-      "CREATE": "Add company"
+      "CREATE": "افزودن شرکت"
     },
     "SELECTOR": {
-      "PLACEHOLDER": "Select company",
-      "CREATE_OPTION": "Add \"{name}\""
+      "PLACEHOLDER": "انتخاب شرکت",
+      "CREATE_OPTION": "افزودن «{name}»"
     },
     "CREATE": {
-      "TITLE": "Add company details",
+      "TITLE": "جزئیات شرکت را اضافه کنید",
       "ACTIONS": {
-        "SAVE": "Add company"
+        "SAVE": "افزودن شرکت"
       },
       "MESSAGES": {
-        "SUCCESS": "Company created.",
-        "ERROR": "Could not create the company."
+        "SUCCESS": "شرکت ایجاد شد.",
+        "ERROR": "ایجاد شرکت ممکن نشد."
       }
     },
     "DETAIL": {
       "EMPTY_STATE": {
-        "TITLE": "Company not found",
-        "SUBTITLE": "This company may have been removed or is no longer available in this account."
+        "TITLE": "شرکت پیدا نشد",
+        "SUBTITLE": "این شرکت ممکن است حذف شده باشد یا دیگر در این حساب کاربری در دسترس نباشد."
       },
       "HEADER": {
         "EDIT": "ویرایش",
-        "MORE": "Show more",
+        "MORE": "نمایش بیشتر",
         "LESS": "نمایش کمتر",
-        "OPEN_COUNT": "{count} open | {count} open",
-        "REFRESH_WITH_TIME": "Refresh profile (updated {time})"
+        "OPEN_COUNT": "{count} باز | {count} باز",
+        "REFRESH_WITH_TIME": "تازه‌سازی پروفایل (به‌روزرسانی: {time})"
       },
       "FACTS": {
-        "INDUSTRY": "Industry",
-        "SIZE": "Employees",
-        "LOCATION": "Based in",
-        "ADDED": "Added",
-        "UNKNOWN": "Unknown",
+        "INDUSTRY": "صنعت",
+        "SIZE": "تعداد کارمندان",
+        "LOCATION": "مستقر در",
+        "ADDED": "افزوده شده",
+        "UNKNOWN": "نامشخص",
         "YES": "بله",
         "NO": "خیر"
       },
       "PEOPLE": {
         "ADD": "افزودن",
-        "SEARCH": "Search people",
-        "EMPTY": "No one from this company yet.",
-        "NO_MATCHES": "No people match your search.",
-        "DIALOG_TITLE": "Add people to {name}"
+        "SEARCH": "جستجوی افراد",
+        "EMPTY": "هنوز کسی از این شرکت وجود ندارد.",
+        "NO_MATCHES": "هیچ فردی با جستجوی شما مطابقت ندارد.",
+        "DIALOG_TITLE": "افزودن افراد به {name}"
       },
       "TABS": {
         "CONVERSATIONS": "گفتگوها",
         "NOTES": "یادداشت‌ها",
-        "PEOPLE": "People"
+        "PEOPLE": "افراد"
       },
       "ACTIVITY": {
         "TODAY": "امروز",
         "YESTERDAY": "دیروز",
         "SYSTEM_AUTHOR": "سیستم",
-        "EMPTY_CONVERSATIONS": "No conversations yet. They'll show up here when this company's people get in touch.",
-        "EMPTY_NOTES": "No notes yet. Notes added to this company's people show up here.",
-        "LOAD_MORE": "Load more",
-        "SEARCH_NOTES": "Search notes",
-        "NO_MATCHING_NOTES": "No notes match your search.",
-        "NO_MATCHING_CONVERSATIONS": "No conversations match these filters."
+        "EMPTY_CONVERSATIONS": "هنوز گفتگویی وجود ندارد. وقتی افراد این شرکت تماس بگیرند، اینجا نمایش داده می‌شوند.",
+        "EMPTY_NOTES": "هنوز یادداشتی وجود ندارد. یادداشت‌های افزوده‌شده به افراد این شرکت اینجا نمایش داده می‌شوند.",
+        "LOAD_MORE": "بارگذاری بیشتر",
+        "SEARCH_NOTES": "جستجوی یادداشت‌ها",
+        "NO_MATCHING_NOTES": "هیچ یادداشتی با جستجوی شما مطابقت ندارد.",
+        "NO_MATCHING_CONVERSATIONS": "هیچ گفتگویی با این فیلترها مطابقت ندارد."
       },
       "EDIT": {
-        "TITLE": "Edit company",
-        "SAVE": "Save changes",
+        "TITLE": "ویرایش شرکت",
+        "SAVE": "ذخیره تغییرات",
         "DESCRIPTION": "توضیحات",
-        "DETAILS": "Details",
+        "DETAILS": "جزئیات",
         "CITY": "شهر",
         "COUNTRY": "کشور",
-        "PHONE": "موبایل",
+        "PHONE": "تلفن",
         "SOCIAL": {
-          "TITLE": "Social profiles",
-          "LINKEDIN": "لینکدین",
+          "TITLE": "پروفایل‌های اجتماعی",
+          "LINKEDIN": "LinkedIn",
           "X": "X",
-          "FACEBOOK": "فیس‌بوک",
+          "FACEBOOK": "Facebook",
           "INSTAGRAM": "Instagram",
           "GITHUB": "GitHub",
           "YOUTUBE": "YouTube"
         },
         "PLACEHOLDERS": {
           "DOMAIN": "acme.com",
-          "INDUSTRY": "Software",
-          "EMPLOYEES": "51 to 200",
-          "USERNAME": "username"
+          "INDUSTRY": "نرم‌افزار",
+          "EMPLOYEES": "۵۱ تا ۲۰۰",
+          "USERNAME": "نام کاربری"
         }
       },
       "ATTRIBUTES": {
-        "SEARCH_PLACEHOLDER": "جستجو ویژگی ها...",
-        "EMPTY_STATE": "There are no company custom attributes configured yet.",
-        "NO_ATTRIBUTES": "No matching attributes found.",
-        "UNUSED_ATTRIBUTES": "{count} unused attribute | {count} unused attributes",
+        "SEARCH_PLACEHOLDER": "جستجوی ویژگی‌ها...",
+        "EMPTY_STATE": "هنوز هیچ ویژگی سفارشی شرکت پیکربندی نشده است.",
+        "NO_ATTRIBUTES": "هیچ ویژگی مطابقی پیدا نشد.",
+        "UNUSED_ATTRIBUTES": "{count} ویژگی استفاده‌نشده | {count} ویژگی استفاده‌نشده",
         "MESSAGES": {
-          "UPDATE_SUCCESS": "Company attribute updated.",
-          "UPDATE_ERROR": "Could not update company attribute.",
-          "DELETE_SUCCESS": "Company attribute removed.",
-          "DELETE_ERROR": "Could not remove company attribute."
+          "UPDATE_SUCCESS": "ویژگی شرکت به‌روزرسانی شد.",
+          "UPDATE_ERROR": "ویژگی شرکت به‌روزرسانی نشد.",
+          "DELETE_SUCCESS": "ویژگی شرکت حذف شد.",
+          "DELETE_ERROR": "ویژگی شرکت حذف نشد."
         },
         "TITLE": "ویژگی‌های سفارشی"
       },
       "CONTACTS": {
-        "LOADING": "در حال بارگذاری مخاطبین...",
-        "UNNAMED_CONTACT": "Unnamed contact",
+        "LOADING": "در حال بارگذاری مخاطبان...",
+        "UNNAMED_CONTACT": "مخاطب بدون نام",
         "ACTIONS": {
-          "ADD": "Add contact",
-          "REMOVE": "Remove contact"
+          "ADD": "افزودن مخاطب",
+          "REMOVE": "حذف مخاطب"
         },
         "DIALOGS": {
           "ADD": {
-            "DESCRIPTION": "Search for an existing contact and link it to this company.",
+            "DESCRIPTION": "برای افزودن به این شرکت، یک مخاطب موجود را جستجو کنید.",
             "SEARCH_PLACEHOLDER": "جستجوی مخاطبین...",
-            "INITIAL": "Start typing to search contacts.",
-            "EMPTY": "هیچ مخاطبی پیدا نشد.",
-            "CONFIRM_TITLE": "Link contact",
-            "CONFIRM_DESCRIPTION": "Confirm the company and contact before linking them.",
+            "INITIAL": "برای جستجوی مخاطبین شروع به تایپ کنید.",
+            "EMPTY": "مخاطبی پیدا نشد.",
+            "CONFIRM_TITLE": "پیوند مخاطب",
+            "CONFIRM_DESCRIPTION": "پیش از پیوند دادن، شرکت و مخاطب را تأیید کنید.",
             "COMPANY_LABEL": "شرکت",
             "CONTACT_LABEL": "مخاطب",
-            "CURRENT_COMPANY": "Currently linked to {companyName}",
-            "ADD": "Link contact",
+            "CURRENT_COMPANY": "در حال حاضر به {companyName} پیوند خورده است",
+            "ADD": "افزودن مخاطب",
             "CANCEL": "انصراف"
           }
         },
         "MESSAGES": {
-          "ADD_SUCCESS": "Contact linked to company.",
-          "ADD_ERROR": "Could not link contact to company.",
-          "REASSIGN_SUCCESS": "Contact reassigned to company.",
-          "REASSIGN_ERROR": "Could not reassign contact to company.",
-          "REMOVE_SUCCESS": "Contact removed from company.",
-          "REMOVE_ERROR": "Could not remove contact from company."
+          "ADD_SUCCESS": "مخاطب به شرکت پیوند داده شد.",
+          "ADD_ERROR": "پیوند مخاطب به شرکت ممکن نشد.",
+          "REASSIGN_SUCCESS": "مخاطب به شرکت دیگری منتقل شد.",
+          "REASSIGN_ERROR": "انتقال مخاطب به شرکت ممکن نشد.",
+          "REMOVE_SUCCESS": "مخاطب از شرکت حذف شد.",
+          "REMOVE_ERROR": "حذف مخاطب از شرکت ممکن نشد."
         }
       },
       "AVATAR": {
-        "UPDATING": "Updating company avatar...",
-        "UPLOAD_SUCCESS": "Company avatar updated.",
-        "UPLOAD_ERROR": "Could not update the company avatar.",
-        "DELETE_SUCCESS": "Company avatar removed.",
-        "DELETE_ERROR": "Could not remove the company avatar."
+        "UPDATING": "در حال به‌روزرسانی آواتار شرکت...",
+        "UPLOAD_SUCCESS": "آواتار شرکت به‌روزرسانی شد.",
+        "UPLOAD_ERROR": "آواتار شرکت به‌روزرسانی نشد.",
+        "DELETE_SUCCESS": "آواتار شرکت حذف شد.",
+        "DELETE_ERROR": "آواتار شرکت حذف نشد."
       },
       "PROFILE": {
-        "DESCRIPTION_PLACEHOLDER": "Add a short description for this company",
+        "DESCRIPTION_PLACEHOLDER": "یک توضیح کوتاه برای این شرکت اضافه کنید",
         "ACTIONS": {
-          "REFRESH": "Refresh profile"
+          "REFRESH": "تازه‌سازی پروفایل"
         },
         "MESSAGES": {
-          "UPDATE_SUCCESS": "Company updated.",
-          "UPDATE_ERROR": "Could not update the company.",
-          "REFRESH_SUCCESS": "Company profile refreshed.",
-          "REFRESH_ERROR": "Could not refresh the company profile."
+          "UPDATE_SUCCESS": "شرکت به‌روزرسانی شد.",
+          "UPDATE_ERROR": "شرکت به‌روزرسانی نشد.",
+          "REFRESH_SUCCESS": "پروفایل شرکت تازه‌سازی شد.",
+          "REFRESH_ERROR": "پروفایل شرکت تازه‌سازی نشد."
         },
         "FIELDS": {
           "NAME": "نام",
@@ -175,44 +175,44 @@
         }
       },
       "DELETE": {
-        "BUTTON": "Delete company",
-        "TITLE": "Delete company?",
-        "DESCRIPTION": "This will remove the company and unlink all associated contacts. Contacts themselves will be preserved.",
-        "DESCRIPTION_WITH_NAME": "This will remove {companyName} and unlink all associated contacts. Contacts themselves will be preserved.",
-        "CONFIRM": "Delete company",
+        "BUTTON": "حذف شرکت",
+        "TITLE": "حذف شرکت؟",
+        "DESCRIPTION": "با این کار شرکت حذف می‌شود و همه مخاطبان مرتبط از آن جدا می‌شوند. خود مخاطبان حفظ می‌شوند.",
+        "DESCRIPTION_WITH_NAME": "با این کار {companyName} حذف می‌شود و همه مخاطبان مرتبط از آن جدا می‌شوند. خود مخاطبان حفظ می‌شوند.",
+        "CONFIRM": "حذف شرکت",
         "MESSAGES": {
-          "SUCCESS": "Company deleted.",
-          "ERROR": "Could not delete the company."
+          "SUCCESS": "شرکت حذف شد.",
+          "ERROR": "شرکت حذف نشد."
         }
       },
       "CONVERSATION_FILTERS": {
         "BUTTON": "فیلتر",
-        "BUTTON_WITH_COUNT": "Filter ({count})",
-        "ANY": "Any"
+        "BUTTON_WITH_COUNT": "فیلتر ({count})",
+        "ANY": "هر"
       },
       "ENRICHMENT_UPGRADE": {
-        "TITLE": "Enrich company profiles on the Business plan",
-        "DESCRIPTION": "Automatically fill in a company's description, industry, size, location and social profiles from its domain. Available on the Business and Enterprise plans.",
-        "UPGRADE": "See plans"
+        "TITLE": "غنی‌سازی پروفایل شرکت‌ها در طرح Business",
+        "DESCRIPTION": "توضیحات، صنعت، اندازه، موقعیت و پروفایل‌های اجتماعی یک شرکت را به‌طور خودکار از روی دامنه آن تکمیل کنید. در طرح‌های Business و Enterprise در دسترس است.",
+        "UPGRADE": "مشاهده طرح‌ها"
       }
     },
     "EMPTY_STATE": {
-      "TITLE": "No companies found"
+      "TITLE": "هیچ شرکتی پیدا نشد"
     },
     "CARD": {
-      "EMPLOYEES": "{count} employees"
+      "EMPLOYEES": "{count} کارمند"
     },
     "PAYWALL": {
-      "TITLE": "Upgrade to use Companies",
-      "AVAILABLE_ON": "Companies is not available on the free plan.",
-      "UPGRADE_PROMPT": "Upgrade your plan to group contacts by company, see every conversation with an account and keep company details in one place.",
-      "UPGRADE_NOW": "حالا ارتقا دهید",
-      "CANCEL_ANYTIME": "You can change or cancel your plan anytime"
+      "TITLE": "برای استفاده از شرکت‌ها ارتقا دهید",
+      "AVAILABLE_ON": "شرکت‌ها در طرح رایگان در دسترس نیستند.",
+      "UPGRADE_PROMPT": "برای گروه‌بندی مخاطبان بر اساس شرکت، دیدن همه گفتگوهای یک حساب کاربری و نگهداری اطلاعات شرکت در یک جا، طرح خود را ارتقا دهید.",
+      "UPGRADE_NOW": "ارتقای همین حالا",
+      "CANCEL_ANYTIME": "می‌توانید طرح خود را هر زمان تغییر یا لغو کنید"
     }
   },
   "COMPANIES_LAYOUT": {
     "PAGINATION_FOOTER": {
-      "SHOWING": "Showing {startItem} – {endItem} of {totalItems} company | Showing {startItem} – {endItem} of {totalItems} companies"
+      "SHOWING": "نمایش {startItem} – {endItem} از {totalItems} شرکت | نمایش {startItem} – {endItem} از {totalItems} شرکت"
     }
   }
 }

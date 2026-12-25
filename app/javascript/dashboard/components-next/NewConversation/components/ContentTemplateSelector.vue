@@ -8,6 +8,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Popover from 'dashboard/components-next/popover/Popover.vue';
 import ContentTemplateForm from './ContentTemplateForm.vue';
+import { includesPersianText } from 'shared/helpers/localeHelper';
 
 const props = defineProps({
   inboxId: {
@@ -32,9 +33,7 @@ const contentTemplates = computed(() => {
 const filteredTemplates = computed(() => {
   return contentTemplates.value.filter(
     template =>
-      template.friendly_name
-        .toLowerCase()
-        .includes(searchQuery.value.toLowerCase()) &&
+      includesPersianText(template.friendly_name, searchQuery.value) &&
       template.status === 'approved'
   );
 });
@@ -91,12 +90,12 @@ const handleSendMessage = (template, hide) => {
                 'COMPOSE_NEW_CONVERSATION.FORM.TWILIO_OPTIONS.SEARCH_PLACEHOLDER'
               )
             "
-            custom-input-class="ltr:pl-10 rtl:pr-10"
+            custom-input-class="ltr:!pl-10 rtl:!pr-10"
           >
             <template #prefix>
               <Icon
                 icon="i-lucide-search"
-                class="absolute top-2 size-3.5 ltr:left-3 rtl:right-3"
+                class="absolute top-2 size-3.5 start-3"
               />
             </template>
           </Input>

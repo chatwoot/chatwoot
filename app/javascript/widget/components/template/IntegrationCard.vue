@@ -62,7 +62,7 @@ export default {
       }"
       @click="joinTheCall"
     >
-      <FluentIcon icon="video-add" class="rtl:ml-2 ltr:mr-2" />
+      <FluentIcon icon="video-add" class="me-2" />
       {{ $t('INTEGRATIONS.DYTE.CLICK_HERE_TO_JOIN') }}
     </button>
     <div v-if="dyteAuthToken" class="video-call--container">
@@ -103,6 +103,6 @@ export default {
 }
 
 .leave-room-button {
-  @apply absolute top-0 ltr:right-2 rtl:left-2 px-1 rounded-md;
+  @apply absolute top-0 end-2 px-1 rounded-md;
 }
 </style>

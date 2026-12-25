@@ -2,292 +2,296 @@
   "PROFILE_SETTINGS": {
     "LINK": "تنظیمات پروفایل",
     "TITLE": "تنظیمات پروفایل",
-    "BTN_TEXT": "تغییر دادن پروفایل",
-    "DELETE_AVATAR": "حذف آواتار",
-    "AVATAR_DELETE_SUCCESS": "آواتار با موفقیت حذف شد",
-    "AVATAR_DELETE_FAILED": "هنگام حذف آواتار خطایی رخ داده، لطفا دوباره امتحان کنید",
-    "UPDATE_SUCCESS": "پروفایل شما با موفقیت به روز شد",
-    "PASSWORD_UPDATE_SUCCESS": "رمز عبورتان عوض شد",
-    "AFTER_EMAIL_CHANGED": "پروفایلتان با موفقیت تغییر یافت، اطلاعات ورود به سیستم تغییر کرده لذا لطفا مجددا به سیستم وارد شوید",
+    "BTN_TEXT": "به‌روزرسانی پروفایل",
+    "DELETE_AVATAR": "حذف تصویر",
+    "AVATAR_DELETE_SUCCESS": "تصویر با موفقیت حذف شد",
+    "AVATAR_DELETE_FAILED": "خطایی در حذف تصویر رخ داد، لطفاً دوباره تلاش کنید",
+    "UPDATE_SUCCESS": "پروفایل شما با موفقیت به‌روزرسانی شد",
+    "PASSWORD_UPDATE_SUCCESS": "گذرواژه شما با موفقیت تغییر کرد",
+    "AFTER_EMAIL_CHANGED": "پروفایل شما با موفقیت به‌روزرسانی شد، لطفاً دوباره وارد شوید زیرا اطلاعات ورود شما تغییر کرده است",
     "FORM": {
-      "PICTURE": "عکس نمایه",
-      "AVATAR": "عکس پروفایل",
-      "ERROR": "لطفا ایرادات ذکر شده را برطرف کنید",
+      "PICTURE": "تصویر پروفایل",
+      "AVATAR": "تصویر پروفایل",
+      "ERROR": "لطفاً خطاهای فرم را برطرف کنید",
       "REMOVE_IMAGE": "حذف",
-      "UPLOAD_IMAGE": "آپلود عکس",
-      "UPDATE_IMAGE": "تغییر عکس",
+      "UPLOAD_IMAGE": "بارگذاری تصویر",
+      "UPDATE_IMAGE": "به‌روزرسانی تصویر",
       "PROFILE_SECTION": {
         "TITLE": "پروفایل",
-        "NOTE": "آدرس ایمیل شما هویت شماست و برای ورود به سیستم استفاده می شود."
+        "NOTE": "ایمیل شما هویت شماست و برای ورود استفاده می‌شود."
       },
       "SEND_MESSAGE": {
         "TITLE": "کلید میانبر برای ارسال پیام",
-        "NOTE": "شما می‌توانید یک کلید میانبر (Enter یا Cmd/Ctrl+Enter) را بر اساس راحت بودن در نوشتن انتخاب کنید.",
+        "NOTE": "می‌توانید بر اساس ترجیح نوشتن خود یک کلید میانبر (Enter یا Cmd/Ctrl+Enter) را انتخاب کنید.",
         "UPDATE_SUCCESS": "تنظیمات شما با موفقیت به‌روزرسانی شد",
         "CARD": {
           "ENTER_KEY": {
             "HEADING": "Enter (↵)",
-            "CONTENT": "به جای کلیک بر روی دکمه ارسال، با فشردن کلید Enter پیام ارسال کنید."
+            "CONTENT": "پیام‌ها را با فشردن کلید Enter به‌جای کلیک روی دکمه ارسال، بفرستید."
           },
           "CMD_ENTER_KEY": {
             "HEADING": "Cmd/Ctrl + Enter (⌘ + ↵)",
-            "CONTENT": "به جای کلیک کردن بر روی دکمه ارسال، با فشردن کلید Cmd/Ctrl + enter پیام ارسال کنید."
+            "CONTENT": "پیام‌ها را با فشردن Cmd/Ctrl + Enter به‌جای کلیک روی دکمه ارسال، بفرستید."
           }
         }
       },
       "INTERFACE_SECTION": {
-        "TITLE": "Interface",
-        "NOTE": "Customize the look and feel of your Chatwoot dashboard.",
+        "TITLE": "رابط کاربری",
+        "NOTE": "ظاهر و حس داشبورد Chatwoot خود را سفارشی کنید.",
         "FONT_SIZE": {
-          "TITLE": "Font size",
-          "NOTE": "Adjust the text size across the dashboard based on your preference.",
-          "UPDATE_SUCCESS": "Your font settings have been updated successfully",
-          "UPDATE_ERROR": "There is an error while updating the font settings, please try again",
+          "TITLE": "اندازه قلم",
+          "NOTE": "اندازه متن را در کل داشبورد بر اساس ترجیح خود تنظیم کنید.",
+          "UPDATE_SUCCESS": "تنظیمات قلم شما با موفقیت به‌روزرسانی شد",
+          "UPDATE_ERROR": "خطایی در به‌روزرسانی تنظیمات قلم رخ داد، لطفاً دوباره تلاش کنید",
           "OPTIONS": {
-            "SMALLER": "Smaller",
-            "SMALL": "Small",
+            "SMALLER": "کوچک‌تر",
+            "SMALL": "کوچک",
             "DEFAULT": "پیش‌فرض",
-            "LARGE": "Large",
-            "LARGER": "Larger",
-            "EXTRA_LARGE": "Extra Large"
+            "LARGE": "بزرگ",
+            "LARGER": "بزرگ‌تر",
+            "EXTRA_LARGE": "خیلی بزرگ"
           }
         },
         "LANGUAGE": {
-          "TITLE": "Preferred Language",
-          "NOTE": "Choose the language you want to use.",
-          "UPDATE_SUCCESS": "Your Language settings have been updated successfully",
-          "UPDATE_ERROR": "There is an error while updating the language settings, please try again",
-          "USE_ACCOUNT_DEFAULT": "Use account default"
+          "TITLE": "زبان ترجیحی",
+          "NOTE": "زبانی را که می‌خواهید استفاده کنید انتخاب کنید.",
+          "UPDATE_SUCCESS": "تنظیمات زبان شما با موفقیت به‌روزرسانی شد",
+          "UPDATE_ERROR": "خطایی در به‌روزرسانی تنظیمات زبان رخ داد، لطفاً دوباره تلاش کنید",
+          "USE_ACCOUNT_DEFAULT": "استفاده از پیش‌فرض حساب کاربری"
         }
       },
       "MESSAGE_SIGNATURE_SECTION": {
         "TITLE": "امضای پیام شخصی",
-        "NOTE": "یک امضای منحصر به فرد ایجاد کنید تا در انتهای تمام پیام هایی که از هر صندوق ورودی ارسال می کنید نمایش داده شود. همچنین می‌توانید یک تصویر درون خطی اضافه کنید که در چت، ایمیل و صندوق‌های ورودی API پشتیبانی می‌شود.",
+        "NOTE": "یک امضای منحصربه‌فرد بسازید تا در پایان هر پیامی که از هر صندوق ورودی ارسال می‌کنید ظاهر شود. می‌توانید یک تصویر درون‌خطی هم اضافه کنید که در صندوق‌های ورودی چت زنده، ایمیل و API پشتیبانی می‌شود.",
         "BTN_TEXT": "ذخیره امضای پیام",
-        "API_ERROR": "امضا ذخیره نشد! دوباره امتحان کنید",
+        "API_ERROR": "امضا ذخیره نشد! دوباره تلاش کنید",
         "API_SUCCESS": "امضا با موفقیت ذخیره شد",
-        "IMAGE_UPLOAD_ERROR": "تصویر ارسال نشد! دوباره امتحان کنید",
-        "IMAGE_UPLOAD_SUCCESS": "تصویر با موفقیت اضافه شد. لطفا بر روی ذخیره کلیک کنید تا امضا ذخیره شود",
-        "IMAGE_UPLOAD_SIZE_ERROR": "اندازه تصویر باید کمتر از {size} مگابایت باشد",
-        "INLINE_IMAGE_WARNING": "Pasted inline images were removed. Please use the image upload button to add images to your signature."
+        "IMAGE_UPLOAD_ERROR": "تصویر بارگذاری نشد! دوباره تلاش کنید",
+        "IMAGE_UPLOAD_SUCCESS": "تصویر با موفقیت افزوده شد. لطفاً برای ذخیره امضا روی ذخیره کلیک کنید",
+        "IMAGE_UPLOAD_SIZE_ERROR": "حجم تصویر باید کمتر از {size} مگابایت باشد",
+        "INLINE_IMAGE_WARNING": "تصاویر درون‌خطی چسبانده‌شده حذف شدند. برای افزودن تصویر به امضای خود از دکمه بارگذاری تصویر استفاده کنید."
       },
       "MESSAGE_SIGNATURE": {
         "LABEL": "امضای پیام",
-        "ERROR": "امضای پیام نمی تواند خالی باشد",
-        "PLACEHOLDER": "امضای پیام شخصی خود را در اینجا وارد کنید."
+        "ERROR": "امضای پیام نمی‌تواند خالی باشد",
+        "PLACEHOLDER": "امضای پیام شخصی خود را اینجا وارد کنید."
       },
       "PASSWORD_SECTION": {
-        "TITLE": "رمز عبور",
-        "NOTE": "تغییر دادن رمز عبور باعث می‌شود مجبور شوید دوباره به سیستم وارد شوید",
-        "BTN_TEXT": "تغییر رمز عبور"
+        "TITLE": "گذرواژه",
+        "NOTE": "به‌روزرسانی گذرواژه باعث می‌شود ورود شما در چند دستگاه بازنشانی شود.",
+        "BTN_TEXT": "تغییر گذرواژه"
       },
       "SECURITY_SECTION": {
-        "TITLE": "Security",
-        "NOTE": "Manage additional security features for your account.",
-        "MFA_BUTTON": "Manage Two-Factor Authentication"
+        "TITLE": "امنیت",
+        "NOTE": "ویژگی‌های امنیتی اضافی حساب کاربری خود را مدیریت کنید.",
+        "MFA_BUTTON": "مدیریت احراز هویت دو مرحله‌ای"
       },
       "SESSIONS_SECTION": {
-        "TITLE": "Active Sessions",
-        "NOTE": "These are the devices currently logged in to your account.",
-        "CURRENT": "Current session",
-        "REVOKE": "Revoke",
-        "REVOKE_SUCCESS": "Session revoked successfully",
-        "REVOKE_ERROR": "Unable to revoke session. Please try again.",
-        "FETCH_ERROR": "Unable to fetch sessions. Please try again.",
-        "LAST_ACTIVE": "Last active",
-        "UNKNOWN_DEVICE": "Unknown device"
+        "TITLE": "نشست‌های فعال",
+        "NOTE": "این دستگاه‌هایی هستند که هم‌اکنون وارد حساب کاربری شما شده‌اند.",
+        "CURRENT": "نشست فعلی",
+        "REVOKE": "لغو",
+        "REVOKE_SUCCESS": "نشست با موفقیت لغو شد",
+        "REVOKE_ERROR": "لغو نشست ممکن نیست. لطفاً دوباره تلاش کنید.",
+        "FETCH_ERROR": "بارگذاری نشست‌ها ممکن نیست. لطفاً دوباره تلاش کنید.",
+        "LAST_ACTIVE": "آخرین فعالیت",
+        "UNKNOWN_DEVICE": "دستگاه ناشناس"
       },
       "ACCESS_TOKEN": {
         "TITLE": "توکن دسترسی",
-        "NOTE": "از این توکن برای دسترسی از طریق API استفاده می‌شود",
-        "PAID_PLAN_NOTE": "API access tokens are available on paid plans.",
+        "NOTE": "این توکن را می‌توانید استفاده کنید اگر یکپارچه‌سازی مبتنی بر API می‌سازید",
+        "PAID_PLAN_NOTE": "توکن‌های دسترسی API در طرح‌های پولی در دسترس هستند.",
         "COPY": "کپی",
-        "RESET": "Reset",
-        "CONFIRM_RESET": "Are you sure?",
-        "CONFIRM_HINT": "Click again to confirm",
-        "RESET_SUCCESS": "توکن دسترسی با موفقیت بازسازی شد",
-        "RESET_ERROR": "خطا در بازسازی توکن دسترسی. لطفا مجدد امتحان کنید"
+        "RESET": "بازنشانی",
+        "CONFIRM_RESET": "مطمئن هستید؟",
+        "CONFIRM_HINT": "دوباره کلیک کنید تا تأیید شود",
+        "RESET_SUCCESS": "توکن دسترسی با موفقیت دوباره تولید شد",
+        "RESET_ERROR": "تولید مجدد توکن دسترسی ممکن نیست. لطفاً دوباره تلاش کنید"
       },
       "AUDIO_NOTIFICATIONS_SECTION": {
-        "TITLE": "Audio Alerts",
-        "NOTE": "Enable audio alerts in dashboard for new messages and conversations.",
-        "PLAY": "Play sound",
+        "TITLE": "اعلان‌های صوتی",
+        "NOTE": "در داشبورد برای پیام‌ها و گفتگوهای جدید، اعلان‌های صوتی را فعال کنید.",
+        "PLAY": "پخش صدا",
         "ALERT_TYPES": {
-          "NONE": "هیچکدام",
-          "MINE": "اختصاص داده",
+          "NONE": "هیچ",
+          "MINE": "واگذارشده",
           "ALL": "همه",
-          "ASSIGNED": "My assigned conversations",
-          "UNASSIGNED": "Unassigned conversations",
-          "NOTME": "Open conversations assigned to others"
+          "ASSIGNED": "گفتگوهای واگذارشده من",
+          "UNASSIGNED": "گفتگوهای واگذارنشده",
+          "NOTME": "گفتگوهای باز واگذارشده به دیگران"
         },
         "ALERT_COMBINATIONS": {
-          "NONE": "You haven't selected any options, you won't receive any audio alerts.",
-          "ASSIGNED": "You'll receive alerts for conversations assigned to you.",
-          "UNASSIGNED": "You'll receive alerts for any unassigned conversations.",
-          "NOTME": "You'll receive alerts for conversations assigned to others.",
-          "ASSIGNED+UNASSIGNED": "You'll receive alerts for your assigned conversations and any unattended ones.",
-          "ASSIGNED+NOTME": "You'll receive alerts for conversations assigned to you and to others, but not for unassigned ones.",
-          "NOTME+UNASSIGNED": "You'll receive alerts for unattended conversations and those assigned to others.",
-          "ASSIGNED+NOTME+UNASSIGNED": "You'll receive alerts for all conversations."
+          "NONE": "اعلان‌های صوتی برای پیام‌های جدید دریافت نمی‌کنید زیرا هیچ گزینه‌ای انتخاب نکرده‌اید.",
+          "ASSIGNED": "شما برای گفتگوهای واگذارشده به خودتان اعلان صوتی دریافت می‌کنید.",
+          "UNASSIGNED": "شما برای هر گفتگوی واگذارنشده اعلان صوتی دریافت می‌کنید.",
+          "NOTME": "شما برای گفتگوهای واگذارشده به دیگران اعلان صوتی دریافت می‌کنید.",
+          "ASSIGNED+UNASSIGNED": "شما برای گفتگوهای واگذارشده به خودتان و هر گفتگوی واگذارنشده اعلان صوتی دریافت می‌کنید.",
+          "ASSIGNED+NOTME": "شما برای گفتگوهای واگذارشده به خودتان و به دیگران اعلان صوتی دریافت می‌کنید، اما برای گفتگوهای واگذارنشده نه.",
+          "NOTME+UNASSIGNED": "شما برای گفتگوهای بی‌سرپرست و گفتگوهای واگذارشده به دیگران اعلان صوتی دریافت می‌کنید.",
+          "ASSIGNED+NOTME+UNASSIGNED": "شما برای گفتگوهای واگذارشده به خودتان، گفتگوهای بی‌سرپرست و گفتگوهای واگذارشده به دیگران اعلان صوتی دریافت می‌کنید."
         },
         "ALERT_TYPE": {
-          "TITLE": "Alert events for conversations",
-          "NONE": "هیچکدام",
-          "ASSIGNED": "مکالمات اختصاص داده شده",
+          "TITLE": "رویدادهای هشدار برای گفتگوها",
+          "NONE": "هیچ",
+          "ASSIGNED": "گفتگوهای واگذارشده",
           "ALL_CONVERSATIONS": "همه گفتگوها"
         },
+        "ASSIGNMENT_ALERTS": {
+          "TITLE": "رویدادهای هشدار برای واگذاری‌ها",
+          "CONVERSATION_ASSIGNED": "یک گفتگو به من واگذار شد"
+        },
         "DEFAULT_TONE": {
-          "TITLE": "صدای هشدار:"
+          "TITLE": "لحن هشدار:"
         },
         "CONDITIONS": {
-          "TITLE": "شرط‌های هشدار:",
-          "CONDITION_ONE": "فقط در صورتی که پنجره مرورگر فعال نباشد، هشدارهای صوتی را ارسال کنید",
-          "CONDITION_TWO": "هر 30 ثانیه یک بار هشدار ارسال کنید تا زمانی که تمام مکالمات اختصاص داده شده خوانده شود"
+          "TITLE": "شرایط هشدار:",
+          "CONDITION_ONE": "فقط زمانی هشدار صوتی ارسال کن که پنجره مرورگر فعال نباشد",
+          "CONDITION_TWO": "هشدارها هر ۳۰ ثانیه ارسال شوند تا وقتی همه گفتگوهای واگذارشده خوانده شوند"
         },
-        "SOUND_PERMISSION_ERROR": "Autoplay is disabled in your browser. To hear alerts automatically, enable sound permission in your browser settings or interact with the page.",
-        "READ_MORE": "ادامه مطلب"
+        "SOUND_PERMISSION_ERROR": "پخش خودکار در مرورگر شما غیرفعال است. برای شنیدن خودکار هشدارها، مجوز صدا را در تنظیمات مرورگر خود فعال کنید یا با صفحه تعامل کنید.",
+        "READ_MORE": "بیشتر بخوانید"
       },
       "EMAIL_NOTIFICATIONS_SECTION": {
-        "TITLE": "اعلامیه‌ به ایمیل",
-        "NOTE": "اینجا می‌توانید تنظیمات اعلامیه‌هایی که به ایمیل ارسال می‌شود تغییر دهید",
-        "CONVERSATION_ASSIGNMENT": "هر وقت گفتگویی به من اختصاص داده شد،‌ ایمیل بفرست",
-        "CONVERSATION_CREATION": "هر وقت گفتگوی جدیدی شروع شد برای من ایمیل بفرست",
-        "CONVERSATION_MENTION": "هنگامی که از شما در گفتگو نام برده می‌شود، از طریق ایمیل آگاه‌سازی ارسال کن",
-        "ASSIGNED_CONVERSATION_NEW_MESSAGE": "با ایجاد پیام جدید در مکالمه اختصاصی ، اعلان های ایمیل را ارسال کنید",
-        "PARTICIPATING_CONVERSATION_NEW_MESSAGE": "هنگامی که یک پیام جدید در یک مکالمه شرکت کننده ایجاد می شود، اعلان های ایمیل ارسال کنید",
-        "SLA_MISSED_FIRST_RESPONSE": "هر وقت گفتگویی سیاست SLA مربوط به اولین زمان پاسخ را نقض کرد ایمیل ارسال کن",
-        "SLA_MISSED_NEXT_RESPONSE": "هر وقت گفتگویی سیاست SLA مربوط به زمان پاسخ بعدی را نقض کرد ایمیل ارسال کن",
-        "SLA_MISSED_RESOLUTION": "هر وقت گفتگویی سیاست SLA مربوط به زمان حل موضوع را نقض کرد ایمیل ارسال کن",
-        "VOICE_CALL_MISSED": "Send email notifications when you miss a call"
+        "TITLE": "اعلان‌های ایمیل",
+        "NOTE": "اعلان‌های ایمیل خود را اینجا به‌روز کنید",
+        "CONVERSATION_ASSIGNMENT": "هنگامی که یک گفتگو به من واگذار شود، اعلان ایمیل ارسال کن",
+        "CONVERSATION_CREATION": "هنگامی که یک گفتگوی جدید ایجاد شود، اعلان ایمیل ارسال کن",
+        "CONVERSATION_MENTION": "هنگامی که در یک گفتگو به شما اشاره شود، اعلان ایمیل ارسال کن",
+        "ASSIGNED_CONVERSATION_NEW_MESSAGE": "هنگامی که یک پیام جدید در گفتگوی واگذارشده ایجاد شود، اعلان ایمیل ارسال کن",
+        "PARTICIPATING_CONVERSATION_NEW_MESSAGE": "هنگامی که یک پیام جدید در گفتگوی مشارکت‌کرده ایجاد شود، اعلان ایمیل ارسال کن",
+        "SLA_MISSED_FIRST_RESPONSE": "هنگامی که یک گفتگو هدف SLA پاسخ اول را از دست بدهد، اعلان ایمیل ارسال کن",
+        "SLA_MISSED_NEXT_RESPONSE": "هنگامی که یک گفتگو هدف SLA پاسخ بعدی را از دست بدهد، اعلان ایمیل ارسال کن",
+        "SLA_MISSED_RESOLUTION": "هنگامی که یک گفتگو هدف SLA حل را از دست بدهد، اعلان ایمیل ارسال کن",
+        "VOICE_CALL_MISSED": "هنگامی که تماسی را از دست بدهید، اعلان ایمیل ارسال کن"
       },
       "NOTIFICATIONS": {
-        "TITLE": "تنظیمات آگاه‌سازی",
-        "TYPE_TITLE": "نوع آگاه‌سازی",
+        "TITLE": "تنظیمات اعلان",
+        "TYPE_TITLE": "نوع اعلان",
         "EMAIL": "ایمیل",
-        "PUSH": "Push notification",
+        "PUSH": "اعلان فشاری",
         "TYPES": {
-          "CONVERSATION_CREATED": "A new conversation is created",
-          "CONVERSATION_ASSIGNED": "A conversation is assigned to you",
-          "CONVERSATION_MENTION": "You are mentioned in a conversation",
-          "ASSIGNED_CONVERSATION_NEW_MESSAGE": "A new message is created in an assigned conversation",
-          "PARTICIPATING_CONVERSATION_NEW_MESSAGE": "A new message is created in a participating conversation",
-          "SLA_MISSED_FIRST_RESPONSE": "A conversation misses first response SLA",
-          "SLA_MISSED_NEXT_RESPONSE": "A conversation misses next response SLA",
-          "SLA_MISSED_RESOLUTION": "A conversation misses resolution SLA",
-          "VOICE_CALL_MISSED": "You miss a call"
+          "CONVERSATION_CREATED": "یک گفتگوی جدید ایجاد می‌شود",
+          "CONVERSATION_ASSIGNED": "یک گفتگو به شما واگذار می‌شود",
+          "CONVERSATION_MENTION": "در یک گفتگو به شما اشاره می‌شود",
+          "ASSIGNED_CONVERSATION_NEW_MESSAGE": "یک پیام جدید در گفتگوی واگذارشده ایجاد می‌شود",
+          "PARTICIPATING_CONVERSATION_NEW_MESSAGE": "یک پیام جدید در گفتگوی مشارکت‌کرده ایجاد می‌شود",
+          "SLA_MISSED_FIRST_RESPONSE": "یک گفتگو هدف SLA پاسخ اول را از دست می‌دهد",
+          "SLA_MISSED_NEXT_RESPONSE": "یک گفتگو هدف SLA پاسخ بعدی را از دست می‌دهد",
+          "SLA_MISSED_RESOLUTION": "یک گفتگو هدف SLA حل را از دست می‌دهد",
+          "VOICE_CALL_MISSED": "تماسی را از دست می‌دهید"
         },
-        "BROWSER_PERMISSION": "Enable push notifications for your browser so you’re able to receive them"
+        "BROWSER_PERMISSION": "اعلان‌های فشاری را برای مرورگر خود فعال کنید تا بتوانید آن‌ها را دریافت کنید"
       },
       "API": {
-        "UPDATE_SUCCESS": "تغییرات تنظیمات اعلامیه‌ها با موفقیت ثبت شد",
-        "UPDATE_ERROR": "در ثبت تغییرات اعلامیه‌ها اشکالی پیش آمد، لطفا دوباره امتحان کنید"
+        "UPDATE_SUCCESS": "تنظیمات اعلان شما با موفقیت به‌روزرسانی شد",
+        "UPDATE_ERROR": "خطایی در به‌روزرسانی تنظیمات رخ داد، لطفاً دوباره تلاش کنید"
       },
       "PUSH_NOTIFICATIONS_SECTION": {
-        "TITLE": "پوش نوتیفیکیشن",
-        "NOTE": "اینجا می‌توانید تنظیمات پوش نوتیفیکیشن را تغییر دهید",
-        "CONVERSATION_ASSIGNMENT": "هر وقت گفتگویی به من اختصاص داده شد، برای من پوش نوتیفیکیشن بفرست",
-        "CONVERSATION_CREATION": "هر وقت گفتگوی جدیدی شروع شد برای من پوش نوتیفیکیشن بفرست",
-        "CONVERSATION_MENTION": "هنگامی که از شما در مکالمه نام برده می شود پوش نوتیفیکیشن ارسال کنید",
-        "ASSIGNED_CONVERSATION_NEW_MESSAGE": "وقتی پیام جدیدی در مکالمه اختصاص داده شده ایجاد می شود ، پوش نوتیفیکیشن را ارسال کنید",
-        "PARTICIPATING_CONVERSATION_NEW_MESSAGE": "هنگامی که یک پیام جدید در یک مکالمه شرکت کننده ایجاد می شود، اعلان فشار ارسال کنید",
-        "HAS_ENABLED_PUSH": "در این مرورگر پوش نوتیفیکیشن را فعال کرده‌اید",
-        "REQUEST_PUSH": "فعال کردن پوش نوتیفیکیشن",
-        "SLA_MISSED_FIRST_RESPONSE": "هر وقت گفتگویی سیاست SLA مربوط به اولین زمان پاسخ را نقض کرد پوش ارسال کن",
-        "SLA_MISSED_NEXT_RESPONSE": "هر وقت گفتگویی سیاست SLA مربوط به زمان پاسخ بعدی را نقض کرد پوش ارسال کن",
-        "SLA_MISSED_RESOLUTION": "هر وقت گفتگویی سیاست SLA مربوط به زمان حل موضوع را نقض کرد پوش ارسال کن",
-        "VOICE_CALL_MISSED": "Send push notifications when you miss a call"
+        "TITLE": "اعلان‌های فشاری",
+        "NOTE": "اعلان‌های فشاری خود را اینجا به‌روز کنید",
+        "CONVERSATION_ASSIGNMENT": "هنگامی که یک گفتگو به من واگذار شود، اعلان فشاری ارسال کن",
+        "CONVERSATION_CREATION": "هنگامی که یک گفتگوی جدید ایجاد شود، اعلان فشاری ارسال کن",
+        "CONVERSATION_MENTION": "هنگامی که در یک گفتگو به شما اشاره شود، اعلان فشاری ارسال کن",
+        "ASSIGNED_CONVERSATION_NEW_MESSAGE": "هنگامی که یک پیام جدید در گفتگوی واگذارشده ایجاد شود، اعلان فشاری ارسال کن",
+        "PARTICIPATING_CONVERSATION_NEW_MESSAGE": "هنگامی که یک پیام جدید در گفتگوی مشارکت‌کرده ایجاد شود، اعلان فشاری ارسال کن",
+        "HAS_ENABLED_PUSH": "هنگامی که یک گفتگو هدف SLA پاسخ اول را از دست بدهد، اعلان فشاری ارسال کن",
+        "REQUEST_PUSH": "هنگامی که یک گفتگو هدف SLA پاسخ بعدی را از دست بدهد، اعلان فشاری ارسال کن",
+        "SLA_MISSED_FIRST_RESPONSE": "هنگامی که یک گفتگو هدف SLA حل را از دست بدهد، اعلان فشاری ارسال کن",
+        "SLA_MISSED_NEXT_RESPONSE": "هنگامی که تماسی را از دست بدهید، اعلان فشاری ارسال کن",
+        "SLA_MISSED_RESOLUTION": "شما اعلان‌های فشاری را برای این مرورگر فعال کرده‌اید.",
+        "VOICE_CALL_MISSED": "فعال‌سازی اعلان‌های فشاری"
       },
       "PROFILE_IMAGE": {
-        "LABEL": "عکس پروفایل"
+        "LABEL": "تصویر پروفایل"
       },
       "NAME": {
         "LABEL": "نام کامل شما",
-        "ERROR": "لطفا نام کامل معتبر وارد کنید",
-        "PLACEHOLDER": "لطفا نام کامل خود را وارد کنید"
+        "ERROR": "لطفاً یک نام کامل معتبر وارد کنید",
+        "PLACEHOLDER": "لطفاً نام کامل خود را وارد کنید"
       },
       "DISPLAY_NAME": {
         "LABEL": "نام نمایشی",
-        "ERROR": "لطفا یک نام نمایشی معتبر وارد کنید",
-        "PLACEHOLDER": "لطفا یک نام نمایشی وارد کنید، این نام در گفتگوها نمایش داده می‌شود"
+        "ERROR": "لطفاً یک نام نمایشی معتبر وارد کنید",
+        "PLACEHOLDER": "لطفاً یک نام نمایشی وارد کنید؛ این نام در گفتگوها نمایش داده می‌شود"
       },
       "AVAILABILITY": {
-        "LABEL": "در دسترس",
+        "LABEL": "دسترس‌پذیری",
         "STATUS": {
           "ONLINE": "آنلاین",
           "BUSY": "مشغول",
           "OFFLINE": "آفلاین"
         },
-        "SET_AVAILABILITY_SUCCESS": "در دسترس بودن با موفقیت تنظیم شد",
-        "SET_AVAILABILITY_ERROR": "در دسترس بودن تنظیم نشد، لطفا دوباره امتحان کنید",
-        "IMPERSONATING_ERROR": "Cannot change availability while impersonating a user"
+        "SET_AVAILABILITY_SUCCESS": "دسترس‌پذیری با موفقیت تنظیم شد",
+        "SET_AVAILABILITY_ERROR": "دسترس‌پذیری تنظیم نشد، لطفاً دوباره تلاش کنید",
+        "IMPERSONATING_ERROR": "هنگام ورود به جای یک کاربر، نمی‌توانید دسترس‌پذیری را تغییر دهید"
       },
       "EMAIL": {
-        "LABEL": "ایمیل شما",
-        "ERROR": "لطفا ایمیل خود را به شکل صحیح وارد کنید",
-        "PLACEHOLDER": "لطفا ایمیل خود را وارد کنید، این ایمیل در گفتگوها دیده می‌شود"
+        "LABEL": "نشانی ایمیل شما",
+        "ERROR": "لطفاً یک نشانی ایمیل معتبر وارد کنید",
+        "PLACEHOLDER": "لطفاً نشانی ایمیل خود را وارد کنید؛ این نشانی در گفتگوها نمایش داده می‌شود"
       },
       "CURRENT_PASSWORD": {
-        "LABEL": "رمز عبور فعلی",
-        "ERROR": "لطفاً رمز عبور فعلی را وارد کنید",
-        "PLACEHOLDER": "لطفاً رمز عبور فعلی را وارد کنید"
+        "LABEL": "گذرواژه فعلی",
+        "ERROR": "لطفاً گذرواژه فعلی را وارد کنید",
+        "PLACEHOLDER": "لطفاً گذرواژه فعلی را وارد کنید"
       },
       "PASSWORD": {
-        "LABEL": "رمز عبور جدید",
-        "ERROR": "رمز عبور می‌بایست ۶ کاراکتر یا بیشتر باشد",
-        "PLACEHOLDER": "لطفا رمز عبور جدیدی وارد کنید"
+        "LABEL": "گذرواژه جدید",
+        "ERROR": "لطفاً گذرواژه‌ای با طول ۶ یا بیشتر وارد کنید",
+        "PLACEHOLDER": "لطفاً گذرواژه جدید را وارد کنید"
       },
       "PASSWORD_CONFIRMATION": {
-        "LABEL": "تکرار رمز عبور",
-        "ERROR": "تکرار رمز عبور می‌بایست با رمز عبور یکسان باشد",
-        "PLACEHOLDER": "لطفا رمز عبور جدید را مجددا وارد کنید"
+        "LABEL": "تأیید گذرواژه جدید",
+        "ERROR": "تأیید گذرواژه باید با گذرواژه یکسان باشد",
+        "PLACEHOLDER": "لطفاً گذرواژه جدید خود را دوباره وارد کنید"
       }
     }
   },
   "SIDEBAR_ITEMS": {
     "CHANGE_AVAILABILITY_STATUS": "تغییر",
-    "CHANGE_ACCOUNTS": "Switch account",
-    "SWITCH_ACCOUNT": "Switch account",
-    "CONTACT_SUPPORT": "Contact support",
-    "SELECTOR_SUBTITLE": "از لیست یکی از حساب‌ها را انتخاب کنید",
-    "PROFILE_SETTINGS": "Profile settings",
-    "YEAR_IN_REVIEW": "Year in Review",
-    "KEYBOARD_SHORTCUTS": "Keyboard shortcuts",
-    "APPEARANCE": "Change appearance",
-    "SUPER_ADMIN_CONSOLE": "SuperAdmin console",
-    "DOCS": "Read documentation",
-    "CHANGELOG": "Changelog",
-    "CHANGELOG_DISMISS_ALL": "Dismiss all",
-    "LOGOUT": "Log out"
+    "CHANGE_ACCOUNTS": "تغییر حساب کاربری",
+    "SWITCH_ACCOUNT": "تغییر حساب کاربری",
+    "CONTACT_SUPPORT": "تماس با پشتیبانی",
+    "SELECTOR_SUBTITLE": "یک حساب کاربری را از فهرست زیر انتخاب کنید",
+    "PROFILE_SETTINGS": "تنظیمات پروفایل",
+    "YEAR_IN_REVIEW": "سال {year} شما، خلاصه شد",
+    "KEYBOARD_SHORTCUTS": "میانبرهای صفحه‌کلید",
+    "APPEARANCE": "تغییر ظاهر",
+    "SUPER_ADMIN_CONSOLE": "کنسول SuperAdmin",
+    "DOCS": "مطالعه مستندات",
+    "CHANGELOG": "تغییرات",
+    "CHANGELOG_DISMISS_ALL": "بستن همه",
+    "LOGOUT": "خروج"
   },
   "APP_GLOBAL": {
-    "TRIAL_MESSAGE": "روز تا اتمام دوره آزمایشی باقی است.",
-    "TRAIL_BUTTON": "الان بخرید",
-    "DELETED_USER": "کاربر حذف شده",
-    "EMAIL_VERIFICATION_PENDING": "ظاهرا هنوز ایمیل خود را تایید نکرده اید. لطفا ایمیل خود را برای تایید بررسی کنید.",
-    "RESEND_VERIFICATION_MAIL": "ارسال مجدد ایمیل تایید",
-    "EMAIL_VERIFICATION_SENT": "ایمیل تایید ارسال شد. لطفا ایمیل خود را بررسی کنید.",
+    "TRIAL_MESSAGE": "روز از دوره آزمایشی باقی مانده است.",
+    "TRAIL_BUTTON": "هم‌اکنون خرید کنید",
+    "DELETED_USER": "کاربر حذف‌شده",
+    "EMAIL_VERIFICATION_PENDING": "به نظر می‌رسد هنوز نشانی ایمیل خود را تأیید نکرده‌اید. لطفاً صندوق ورودی خود را برای ایمیل تأیید بررسی کنید.",
+    "RESEND_VERIFICATION_MAIL": "ارسال دوباره ایمیل تأیید",
+    "EMAIL_VERIFICATION_SENT": "ایمیل تأیید ارسال شد. لطفاً صندوق ورودی خود را بررسی کنید.",
     "IMPERSONATION": {
-      "MESSAGE": "You are impersonating {name} ({email}). Any action you take will appear as this user.",
-      "STOP": "Stop impersonating"
+      "MESSAGE": "شما در حال جایگزینی {name} ({email}) هستید. هر اقدامی که انجام دهید به‌عنوان این کاربر ثبت می‌شود.",
+      "STOP": "توقف جایگزینی"
     },
     "ACCOUNT_SUSPENDED": {
-      "TITLE": "حساب‌کاربری معلق شده است",
-      "MESSAGE": "حساب‌کاربری شما به حالت تعلیق درآمده. لطفا برای اطلاعات بیشتر با تیم پشتیبانی تماس بگیرید.",
-      "MANAGE_BILLING": "Manage billing"
+      "TITLE": "حساب کاربری تعلیق شد",
+      "MESSAGE": "حساب کاربری شما به دلیل فعالیتی که ممکن است قوانین ما را نقض کند تعلیق شده است. اگر فکر می‌کنید این اشتباه است، لطفاً با تیم پشتیبانی ما تماس بگیرید.",
+      "MANAGE_BILLING": "مدیریت صورتحساب"
     },
     "NO_ACCOUNTS": {
-      "TITLE": "No account found",
-      "MESSAGE_CLOUD": "You are not part of any accounts right now. If you think this is a mistake, please reach out to our support team.",
-      "MESSAGE_SELF_HOSTED": "You are not part of any accounts right now. Please reach out to your administrator.",
-      "LOGOUT": "Log out"
+      "TITLE": "حسابی پیدا نشد",
+      "MESSAGE_CLOUD": "شما هم‌اکنون عضو هیچ حساب کاربری‌ای نیستید. اگر فکر می‌کنید این اشتباه است، لطفاً با تیم پشتیبانی ما تماس بگیرید.",
+      "MESSAGE_SELF_HOSTED": "شما هم‌اکنون عضو هیچ حساب کاربری‌ای نیستید. لطفاً با مدیر خود تماس بگیرید.",
+      "LOGOUT": "خروج"
     }
   },
   "COMPONENTS": {
     "CODE": {
       "BUTTON_TEXT": "کپی",
-      "CODEPEN": "در CodePen باز کنید",
-      "COPY_SUCCESSFUL": "کد به حافظه کپی شد",
-      "COPY_ERROR": "Unable to copy to clipboard. Please try again."
+      "CODEPEN": "باز کردن در CodePen",
+      "COPY_SUCCESSFUL": "در کلیپ‌بورد کپی شد",
+      "COPY_ERROR": "کپی در کلیپ‌بورد ممکن نیست. لطفاً دوباره تلاش کنید."
     },
     "SHOW_MORE_BLOCK": {
       "SHOW_MORE": "نمایش بیشتر",
@@ -295,69 +299,76 @@
     },
     "FILE_BUBBLE": {
       "DOWNLOAD": "دانلود",
-      "UPLOADING": "در حال آپلود...",
+      "UPLOADING": "در حال بارگذاری...",
       "INSTAGRAM_STORY_UNAVAILABLE": "این داستان دیگر در دسترس نیست.",
-      "INSTAGRAM_STORY_REPLY": "به استوری شما پاسخ داده:"
+      "INSTAGRAM_STORY_REPLY": "پاسخ به استوری شما:"
     },
     "LOCATION_BUBBLE": {
-      "SEE_ON_MAP": "مشاهده‌ بر روی نقشه"
+      "SEE_ON_MAP": "مشاهده روی نقشه"
     },
     "FORM_BUBBLE": {
-      "SUBMIT": "ثبت"
+      "SUBMIT": "ارسال"
     },
     "MEDIA": {
-      "IMAGE_UNAVAILABLE": "This image is no longer available.",
-      "LOADING_FAILED": "Loading failed"
+      "IMAGE_UNAVAILABLE": "این تصویر دیگر در دسترس نیست.",
+      "LOADING_FAILED": "بارگذاری ناموفق بود"
     }
   },
-  "CONFIRM_EMAIL": "در حال تایید...",
+  "CONFIRM_EMAIL": "در حال تأیید...",
   "SETTINGS": {
     "INBOXES": {
-      "NEW_INBOX": "اضافه کردن صندوق ورودی"
+      "NEW_INBOX": "افزودن صندوق ورودی"
     }
   },
   "SIDEBAR": {
-    "NO_ITEMS": "No items",
+    "NO_ITEMS": "هیچ موردی وجود ندارد",
+    "TRIAL": {
+      "TITLE": "دوره آزمایشی {plan}",
+      "DAYS_LEFT": "امروز تمام می‌شود | ۱ روز باقی مانده | {days} روز باقی مانده",
+      "TOOLTIP_NO_CARD": "برای باز کردن صندوق‌های ورودی ایمیل و Captain یک کارت اضافه کنید",
+      "TOOLTIP": "طرح پولی شما از {date} شروع می‌شود",
+      "TOOLTIP_CANCELLED": "لغو شد. می‌توانید تا {date} از دوره آزمایشی استفاده کنید"
+    },
     "CURRENTLY_VIEWING_ACCOUNT": "در حال مشاهده:",
-    "SWITCH": "تعویض",
-    "INBOX_VIEW": "Inbox View",
+    "SWITCH": "تغییر",
+    "INBOX_VIEW": "نمای صندوق ورودی",
     "CONVERSATIONS": "گفتگوها",
-    "INBOX": "My Inbox",
+    "INBOX": "صندوق ورودی من",
     "ALL_CONVERSATIONS": "همه گفتگوها",
-    "MENTIONED_CONVERSATIONS": "اشاره",
-    "PARTICIPATING_CONVERSATIONS": "شرکت کننده",
-    "UNATTENDED_CONVERSATIONS": "بی سرپرست",
-    "REPORTS": "گزارشات",
+    "MENTIONED_CONVERSATIONS": "اشاره‌ها",
+    "PARTICIPATING_CONVERSATIONS": "مشارکت‌کرده",
+    "UNATTENDED_CONVERSATIONS": "بی‌سرپرست",
+    "REPORTS": "گزارش‌ها",
     "SETTINGS": "تنظیمات",
     "CONTACTS": "مخاطبین",
     "ACTIVE": "فعال",
-    "COMPANIES": "شرکت ها",
-    "ALL_COMPANIES": "All Companies",
+    "COMPANIES": "شرکت‌ها",
+    "ALL_COMPANIES": "همه شرکت‌ها",
     "CAPTAIN": "Captain",
-    "CALLS": "Calls",
-    "CAPTAIN_ASSISTANTS": "Assistants",
-    "CAPTAIN_OVERVIEW": "بررسی اجمالی",
-    "CAPTAIN_DOCUMENTS": "Documents",
-    "CAPTAIN_RESPONSES": "FAQs",
-    "CAPTAIN_TOOLS": "Tools",
-    "CAPTAIN_TOOLS_AND_MCP": "Tools & MCP",
-    "CAPTAIN_SCENARIOS": "Scenarios",
-    "CAPTAIN_PLAYGROUND": "Playground",
+    "CALLS": "تماس‌ها",
+    "CAPTAIN_ASSISTANTS": "دستیارها",
+    "CAPTAIN_OVERVIEW": "نمای کلی",
+    "CAPTAIN_DOCUMENTS": "اسناد",
+    "CAPTAIN_RESPONSES": "پرسش‌های متداول",
+    "CAPTAIN_TOOLS": "ابزارها",
+    "CAPTAIN_TOOLS_AND_MCP": "ابزارها و MCP",
+    "CAPTAIN_SCENARIOS": "سناریوها",
+    "CAPTAIN_PLAYGROUND": "زمین بازی",
     "CAPTAIN_INBOXES": "صندوق‌های ورودی",
     "CAPTAIN_SETTINGS": "تنظیمات",
-    "HOME": "صفحه اصلی",
-    "AGENTS": "ایجنت ها",
+    "HOME": "خانه",
+    "AGENTS": "کارشناسان",
     "AGENT_BOTS": "ربات‌ها",
-    "AUDIT_LOGS": "بررسی لاگ هاگزارش های حسابرسی",
+    "AUDIT_LOGS": "گزارش‌های حسابرسی",
     "INBOXES": "صندوق‌های ورودی",
-    "WHATSAPP_TEMPLATES": "Templates",
-    "NOTIFICATIONS": "اعلان ها",
+    "WHATSAPP_TEMPLATES": "قالب‌ها",
+    "NOTIFICATIONS": "اعلان‌ها",
     "CANNED_RESPONSES": "پاسخ‌های آماده",
-    "INTEGRATIONS": "برنامه‌های تلفیق شده",
-    "DATA": "Data",
-    "PROFILE_SETTINGS": "تنظیمات پروفایل",
-    "ACCOUNT_SETTINGS": "تنظیمات حساب",
-    "APPLICATIONS": "برنامه های کاربردی",
+    "INTEGRATIONS": "یکپارچه‌سازی‌ها",
+    "DATA": "داده‌ها",
+    "PROFILE_SETTINGS": "پروفایل",
+    "ACCOUNT_SETTINGS": "تنظیمات حساب کاربری",
+    "APPLICATIONS": "برنامه‌ها",
     "LABELS": "برچسب‌ها",
     "CUSTOM_ATTRIBUTES": "ویژگی‌های سفارشی",
     "AUTOMATION": "خودکارسازی",
@@ -365,90 +376,90 @@
     "TEAMS": "تیم‌ها",
     "BILLING": "صورتحساب",
     "CUSTOM_VIEWS_FOLDER": "پوشه‌ها",
-    "CUSTOM_VIEWS_SEGMENTS": "بخش ها",
-    "ALL_CONTACTS": "تمام مخاطبین",
-    "TAGGED_WITH": "برچسب گذاری شده با",
+    "CUSTOM_VIEWS_SEGMENTS": "بخش‌ها",
+    "ALL_CONTACTS": "همه مخاطبین",
+    "TAGGED_WITH": "برچسب‌خورده با",
     "NEW_LABEL": "برچسب جدید",
     "NEW_TEAM": "تیم جدید",
     "NEW_INBOX": "صندوق ورودی جدید",
     "REPORTS_CONVERSATION": "گفتگوها",
-    "CSAT": "رضایت مشتری",
-    "LIVE_CHAT": "Live Chat",
-    "SMS": "SMS",
-    "WHATSAPP": "WhatsApp",
-    "CAMPAIGNS": "کمپین ها",
-    "ONGOING": "درحال انجام",
-    "ONE_OFF": "یکبار مصرف",
+    "CSAT": "CSAT",
+    "LIVE_CHAT": "چت زنده",
+    "SMS": "پیامک",
+    "WHATSAPP": "واتس‌اپ",
+    "CAMPAIGNS": "کمپین‌ها",
+    "ONGOING": "جاری",
+    "ONE_OFF": "یک‌باره",
     "REPORTS_SLA": "SLA",
     "REPORTS_BOT": "ربات",
-    "REPORTS_AGENT": "ایجنت ها",
+    "REPORTS_AGENT": "کارشناسان",
     "REPORTS_LABEL": "برچسب‌ها",
     "REPORTS_INBOX": "صندوق ورودی",
-    "REPORTS_TEAM": "تیم‌",
-    "AGENT_ASSIGNMENT": "Agent Assignment",
-    "SET_AVAILABILITY_TITLE": "خود را به عنوان",
-    "SET_YOUR_AVAILABILITY": "در دسترس بودن خود را تنظیم کنید",
+    "REPORTS_TEAM": "تیم",
+    "AGENT_ASSIGNMENT": "تخصیص کارشناس",
+    "SET_AVAILABILITY_TITLE": "خودتان را به‌عنوان تنظیم کنید",
+    "SET_YOUR_AVAILABILITY": "دسترس‌پذیری خود را تنظیم کنید",
     "SLA": "SLA",
-    "CUSTOM_ROLES": "Custom Roles",
-    "BETA": "آزمایشی",
-    "REPORTS_OVERVIEW": "بررسی اجمالی",
-    "REAUTHORIZE": "Your inbox connection has expired, please reconnect\n to continue receiving and sending messages",
+    "CUSTOM_ROLES": "نقش‌های سفارشی",
+    "BETA": "بتا",
+    "REPORTS_OVERVIEW": "نمای کلی",
+    "REAUTHORIZE": "اتصال صندوق ورودی شما منقضی شده است، لطفاً دوباره متصل شوید\n تا دریافت و ارسال پیام‌ها ادامه یابد",
     "HELP_CENTER": {
       "TITLE": "مرکز راهنما",
-      "ARTICLES": "Articles",
+      "ARTICLES": "مقالات",
       "CATEGORIES": "دسته‌بندی‌ها",
-      "LOCALES": "زبان‌های محلی",
+      "LOCALES": "زبان‌ها",
       "SETTINGS": "تنظیمات"
     },
     "CHANNELS": "کانال‌ها",
     "ACCEPT_CONVERSATIONS": {
-      "TEXT": "Receive conversations",
-      "INFO_SHORT": "Get new conversations assigned to you automatically."
+      "TEXT": "دریافت گفتگوها",
+      "INFO_SHORT": "گفتگوهای جدید را به‌طور خودکار به شما واگذار کنید."
     },
     "ACCEPT_CALLS": {
-      "TEXT": "Receive voice calls",
-      "INFO_SHORT": "Receive incoming calls on web and mobile."
+      "TEXT": "دریافت تماس‌های صوتی",
+      "INFO_SHORT": "تماس‌های ورودی را در وب و موبایل دریافت کنید."
     },
-    "WORK_PAUSED": "You won't get new conversations or calls until you're back Online.",
+    "WORK_PAUSED": "تا زمانی که دوباره آنلاین نشوید، گفتگوها یا تماس‌های جدید دریافت نخواهید کرد.",
     "SET_AUTO_OFFLINE": {
-      "TEXT": "علامت گذاری خودکار به صورت آفلاین",
-      "INFO_TEXT": "هنگامی که از برنامه یا پیشخوان استفاده نمی‌کنید، به سیستم اجازه دهید به طور خودکار شما را به صورت آفلاین علامت گذاری کند.",
-      "INFO_SHORT": "Automatically mark offline when you aren't using the app."
+      "TEXT": "به‌صورت خودکار آفلاین علامت‌گذاری کن",
+      "INFO_TEXT": "به سیستم اجازه دهید وقتی از برنامه یا داشبورد استفاده نمی‌کنید، شما را خودکار آفلاین علامت‌گذاری کند.",
+      "INFO_SHORT": "وقتی از برنامه استفاده نمی‌کنید، خودکار آفلاین علامت‌گذاری شوید."
     },
-    "SORT_TOOLTIP": "ترتیب",
-    "SORT_BY": "مرتب‌سازی براساس",
+    "SORT_TOOLTIP": "مرتب‌سازی",
+    "SORT_BY": "مرتب‌سازی بر اساس",
     "SORT_GROUPS": {
-      "CREATED": "Sort by date of creation",
-      "ALPHABETICAL": "Sort in alphabetical order",
-      "UNREAD_COUNT": "Sort by unread count"
+      "CREATED": "مرتب‌سازی بر اساس تاریخ ایجاد",
+      "ALPHABETICAL": "مرتب‌سازی به ترتیب الفبا",
+      "UNREAD_COUNT": "مرتب‌سازی بر اساس تعداد خوانده‌نشده"
     },
     "SORT_OPTIONS": {
-      "CREATED_DESC": "Newest first",
-      "CREATED_ASC": "Oldest first",
-      "ALPHABETICAL_ASC": "Ascending (A - Z)",
-      "ALPHABETICAL_DESC": "Descending (Z - A)",
-      "UNREAD_COUNT_DESC": "Highest first",
-      "UNREAD_COUNT_ASC": "Lowest first"
+      "CREATED_DESC": "جدیدترین اول",
+      "CREATED_ASC": "قدیمی‌ترین اول",
+      "ALPHABETICAL_ASC": "صعودی (A - Z)",
+      "ALPHABETICAL_DESC": "نزولی (Z - A)",
+      "UNREAD_COUNT_DESC": "بیشترین اول",
+      "UNREAD_COUNT_ASC": "کمترین اول"
     },
-    "DOCS": "اسناد را بخوانید",
-    "SECURITY": "Security",
+    "DOCS": "مطالعه مستندات",
+    "SECURITY": "امنیت",
     "CAPTAIN_AI": "Captain",
-    "CONVERSATION_WORKFLOW": "Conversation Workflow",
+    "CONVERSATION_WORKFLOW": "جریان کار گفتگو",
     "COPILOT": "Copilot"
   },
   "DATA_IMPORTS": {
-    "HEADER": "Data",
-    "DESCRIPTION": "Import customer data and manage exports of your contacts and conversations.",
-    "LOADING": "Fetching imports and exports",
-    "DEFAULT_IMPORT_NAME": "Intercom import",
+    "HEADER": "داده",
+    "DESCRIPTION": "واردکردن داده‌های مشتری و مدیریت خروجی‌های مخاطبین و گفتگوهای خود.",
+    "LOADING": "در حال دریافت واردات و خروجی‌ها",
+    "DEFAULT_IMPORT_NAME": "واردات Intercom",
     "DEFAULT_IMPORT_NAMES": {
-      "CSV": "Contacts Import - {date}",
-      "INTERCOM": "Intercom Import - {date}",
-      "FRESHDESK": "Freshdesk Import - {date}"
+      "CSV": "واردات مخاطبین - {date}",
+      "INTERCOM": "واردات Intercom - {date}",
+      "FRESHDESK": "واردات Freshdesk - {date}"
     },
     "TABS": {
-      "IMPORT": "Imports",
-      "EXPORT": "Exports"
+      "IMPORT": "واردات",
+      "EXPORT": "خروجی‌ها"
     },
     "TYPES": {
       "CONTACTS": "مخاطبین",
@@ -456,537 +467,550 @@
       "MESSAGES": "پیام‌ها"
     },
     "DRAWER": {
-      "TITLE": "New import",
-      "SOURCE": "Source",
-      "NAME": "Import name",
-      "NAME_PLACEHOLDER": "July support migration",
-      "ACCESS_KEY": "Intercom access key",
-      "ACCESS_KEY_PLACEHOLDER": "Paste your Intercom access key",
-      "INTERCOM_ACCESS_KEY": "Intercom access key",
-      "INTERCOM_ACCESS_KEY_PLACEHOLDER": "Paste your Intercom access key",
-      "FRESHDESK_API_KEY": "Freshdesk API key",
-      "FRESHDESK_API_KEY_PLACEHOLDER": "Paste your Freshdesk API key",
-      "FRESHDESK_DOMAIN": "Freshdesk domain",
+      "TITLE": "واردات جدید",
+      "SOURCE": "منبع",
+      "NAME": "نام واردات",
+      "NAME_PLACEHOLDER": "مهاجرت پشتیبانی جولای",
+      "ACCESS_KEY": "کلید دسترسی Intercom",
+      "ACCESS_KEY_PLACEHOLDER": "کلید دسترسی Intercom را جای‌گذاری کنید",
+      "INTERCOM_ACCESS_KEY": "کلید دسترسی Intercom",
+      "INTERCOM_ACCESS_KEY_PLACEHOLDER": "کلید دسترسی Intercom را جای‌گذاری کنید",
+      "FRESHDESK_API_KEY": "کلید API Freshdesk",
+      "FRESHDESK_API_KEY_PLACEHOLDER": "کلید API Freshdesk را جای‌گذاری کنید",
+      "FRESHDESK_DOMAIN": "دامنه Freshdesk",
       "FRESHDESK_DOMAIN_PLACEHOLDER": "acme.freshdesk.com",
-      "DATA_TYPES": "Data to import",
-      "VALIDATING": "Validating access key...",
-      "VALID_KEY": "Access key validated.",
-      "INVALID_KEY": "Could not validate this access key.",
-      "ACTIVE_IMPORT": "There is already an active import in this account. Wait for it to finish before starting another one.",
-      "CANCEL": "انصراف",
-      "IMPORT": "تزریق کردن"
+      "DATA_TYPES": "داده‌هایی که باید وارد شوند",
+      "VALIDATING": "در حال اعتبارسنجی کلید دسترسی...",
+      "VALID_KEY": "کلید دسترسی تأیید شد.",
+      "INVALID_KEY": "این کلید دسترسی تأیید نشد.",
+      "ACTIVE_IMPORT": "هم‌اکنون یک واردات فعال در این حساب کاربری وجود دارد. پیش از شروع واردات دیگر، صبر کنید تا تمام شود.",
+      "CANCEL": "لغو",
+      "IMPORT": "واردات"
     },
     "CSV": {
-      "ROW_ERRORS": "Row errors",
-      "SOURCE": "CSV file",
-      "FILE": "Contact CSV file",
-      "HELP": "Use the sample column names and existing labels. Up to 250,000 rows and 1 MiB per field.",
-      "SILENT_UPDATES": "Matching contacts are updated. Imports do not trigger contact automations or webhooks.",
-      "INVALID_FILE": "Choose a nonempty CSV file of 50 MiB or smaller.",
-      "SAMPLE": "Download sample CSV",
-      "UPLOADING": "Uploading {percent}%. Processing starts after the upload finishes.",
-      "OUTCOMES": "{created} created · {updated} updated · {failed} failed",
-      "PROCESSED": "of {total} processed",
-      "REJECTED_HELP": "Download the rejected rows, make corrections, and upload them as a new import. Files are available for 30 days.",
-      "DOWNLOAD_REJECTED": "Download rejected rows",
-      "EXPIRED": "The source and rejected-row files have expired. Upload a new file to import these contacts again.",
-      "FILE_REMOVED": "This file was removed after 30 days.",
-      "CHOOSE_FILE": "Click to upload or drag and drop",
-      "FILE_LIMIT": "CSV only · up to 50 MiB",
-      "REMOVE_FILE": "Remove file",
-      "PREVIEW_TITLE": "File preview",
-      "PREVIEW_DESCRIPTION": "Showing up to {count} rows. The file is uploaded when you start the import.",
-      "PREVIEW_LOADING": "Reading preview...",
-      "PREVIEW_ERROR": "We couldn't preview this CSV. You can still start the import to check the file.",
-      "PREVIEW_EMPTY": "No data rows found in this file.",
-      "REJECTED_TITLE": "Some rows need attention",
-      "CREATED": "ایجاد شده",
-      "UPDATED": "Updated",
-      "FAILED": "Failed"
+      "ROW_ERRORS": "خطاهای ردیف",
+      "SOURCE": "فایل CSV",
+      "FILE": "فایل CSV مخاطبین",
+      "HELP": "از نام ستون‌های نمونه و برچسب‌های موجود استفاده کنید. تا ۲۵۰٬۰۰۰ ردیف و ۱ مگابایت برای هر فیلد.",
+      "SILENT_UPDATES": "مخاطبین مطابق به‌روزرسانی می‌شوند. واردات، خودکارسازی‌ها یا وب‌هوک‌های مخاطب را فعال نمی‌کند.",
+      "INVALID_FILE": "یک فایل CSV غیرخالی با حجم ۵۰ مگابایت یا کمتر انتخاب کنید.",
+      "SAMPLE": "دانلود نمونه CSV",
+      "UPLOADING": "در حال بارگذاری {percent}٪. پردازش پس از پایان بارگذاری آغاز می‌شود.",
+      "OUTCOMES": "{created} ایجادشده · {updated} به‌روزشده · {failed} ناموفق",
+      "PROCESSED": "از {total} پردازش‌شده",
+      "REJECTED_HELP": "ردیف‌های ردشده را دانلود کنید، اصلاح کنید و به‌عنوان واردات جدید بارگذاری کنید. فایل‌ها به مدت ۳۰ روز در دسترس هستند.",
+      "DOWNLOAD_REJECTED": "دانلود ردیف‌های ردشده",
+      "EXPIRED": "فایل‌های منبع و ردیف‌های ردشده منقضی شده‌اند. برای واردکردن دوباره این مخاطبین، یک فایل جدید بارگذاری کنید.",
+      "FILE_REMOVED": "این فایل پس از ۳۰ روز حذف شد.",
+      "CHOOSE_FILE": "برای بارگذاری کلیک کنید یا رها کنید",
+      "FILE_LIMIT": "فقط CSV · تا ۵۰ مگابایت",
+      "REMOVE_FILE": "حذف فایل",
+      "PREVIEW_TITLE": "پیش‌نمایش فایل",
+      "PREVIEW_DESCRIPTION": "تا {count} ردیف نمایش داده می‌شود. فایل هنگام شروع واردات بارگذاری می‌شود.",
+      "PREVIEW_LOADING": "در حال خواندن پیش‌نمایش...",
+      "PREVIEW_ERROR": "نتوانستیم این CSV را پیش‌نمایش کنیم. هنوز می‌توانید واردات را شروع کنید تا فایل بررسی شود.",
+      "PREVIEW_EMPTY": "هیچ ردیف داده‌ای در این فایل پیدا نشد.",
+      "REJECTED_TITLE": "برخی ردیف‌ها نیاز به توجه دارند",
+      "CREATED": "ایجادشده",
+      "UPDATED": "به‌روزشده",
+      "FAILED": "ناموفق"
     },
     "TABLE": {
-      "TITLE": "Recent imports",
-      "EMPTY": "No imports yet",
-      "EMPTY_DESCRIPTION": "Import contacts from a CSV file or bring over customer history from another support tool.",
-      "NEW_IMPORT": "New import",
-      "COUNT": "{count} imports",
-      "UNNAMED": "Untitled import",
-      "IMPORTED_COUNT": "{count} imported",
-      "VIEW": "View import",
+      "TITLE": "واردات‌های اخیر",
+      "EMPTY": "هنوز واردی وجود ندارد",
+      "EMPTY_DESCRIPTION": "مخاطبین را از یک فایل CSV وارد کنید یا سابقه مشتری را از ابزار پشتیبانی دیگری منتقل کنید.",
+      "NEW_IMPORT": "واردات جدید",
+      "COUNT": "{count} واردات",
+      "UNNAMED": "واردات بدون نام",
+      "IMPORTED_COUNT": "{count} وارد شده",
+      "VIEW": "مشاهده واردات",
       "NAME": "نام",
       "TYPE": "نوع",
       "STATUS": "وضعیت",
-      "IMPORTED": "Imported",
-      "CREATED": "ایجاد شده",
-      "RETRY": "Retry",
-      "RESUME": "Resume",
-      "ABANDON": "Abandon"
+      "IMPORTED": "واردشده",
+      "CREATED": "ایجادشده",
+      "RETRY": "تلاش مجدد",
+      "RESUME": "ادامه",
+      "ABANDON": "رها کردن"
     },
     "DETAIL": {
-      "BACK": "Back to imports and exports",
-      "ERRORS": "Errors",
-      "SKIP_LOGS": "Skip logs",
-      "SOURCE": "Source",
-      "IMPORT_TYPES": "Import types",
-      "CREATED": "ایجاد شده",
+      "BACK": "بازگشت به واردات و خروجی‌ها",
+      "ERRORS": "خطاها",
+      "SKIP_LOGS": "نادیده گرفتن گزارش‌ها",
+      "SOURCE": "منبع",
+      "IMPORT_TYPES": "انواع واردات",
+      "CREATED": "ایجادشده",
       "DURATION": "مدت زمان",
-      "INITIATED_BY": "Started by",
-      "PROGRESS": "Import progress",
-      "PROGRESS_WITH_TOTAL": "{imported} of {total} imported",
-      "PROGRESS_WITHOUT_TOTAL": "{imported} imported",
-      "PROGRESS_OF_TOTAL": "of {total} imported",
-      "PROGRESS_IMPORTED": "imported",
-      "LAST_UPDATED_TOOLTIP": "Last updated {time}",
-      "NO_SKIP_LOGS": "No skipped or failed records recorded.",
-      "DOWNLOAD_SKIP_LOGS": "Download CSV",
-      "DOWNLOAD_ERROR_LOGS": "Download CSV",
+      "INITIATED_BY": "شروع‌شده توسط",
+      "PROGRESS": "پیشرفت واردات",
+      "PROGRESS_WITH_TOTAL": "{imported} از {total} وارد شد",
+      "PROGRESS_WITHOUT_TOTAL": "{imported} وارد شد",
+      "PROGRESS_OF_TOTAL": "از {total} وارد شد",
+      "PROGRESS_IMPORTED": "وارد شد",
+      "LAST_UPDATED_TOOLTIP": "آخرین به‌روزرسانی {time}",
+      "NO_SKIP_LOGS": "رکورد ردشده یا ناموفقی ثبت نشده است.",
+      "DOWNLOAD_SKIP_LOGS": "دانلود CSV",
+      "DOWNLOAD_ERROR_LOGS": "دانلود CSV",
       "ALL_SKIP_LOGS": "همه",
-      "KIND": "Kind",
-      "NO_ERRORS": "No errors recorded.",
-      "ERROR_CODE": "Code",
-      "SOURCE_OBJECT": "Source object",
+      "KIND": "نوع",
+      "NO_ERRORS": "خطایی ثبت نشده است.",
+      "ERROR_CODE": "کد",
+      "SOURCE_OBJECT": "شیء منبع",
       "MESSAGE": "پیام"
     },
     "MONITOR": {
-      "LIVE": "Live updates every {seconds}s",
-      "LAST_UPDATED": "Last updated {time}",
-      "REFRESH": "تازه کردن",
-      "REFRESHING": "Refreshing",
+      "LIVE": "به‌روزرسانی زنده هر {seconds} ثانیه",
+      "LAST_UPDATED": "آخرین به‌روزرسانی {time}",
+      "REFRESH": "تازه‌سازی",
+      "REFRESHING": "در حال تازه‌سازی",
       "STAGES": {
-        "unknown": "Waiting for update",
-        "queued": "Queued",
-        "preparing": "Validating and preparing CSV",
-        "contacts": "Importing contacts",
-        "conversations": "Importing conversations",
-        "finalizing": "Finalizing import",
-        "completed": "تکمیل شد",
-        "completed_with_errors": "Completed with errors",
-        "failed": "Failed",
-        "abandoned": "Abandoned"
+        "unknown": "در انتظار به‌روزرسانی",
+        "queued": "در صف",
+        "preparing": "اعتبارسنجی و آماده‌سازی CSV",
+        "contacts": "واردکردن مخاطبین",
+        "conversations": "واردکردن گفتگوها",
+        "finalizing": "نهایی‌سازی واردات",
+        "completed": "کامل شد",
+        "completed_with_errors": "کامل شد با خطاها",
+        "failed": "ناموفق",
+        "abandoned": "رها شد"
       }
     },
     "ALERTS": {
-      "LOAD_FAILED": "Could not refresh imports and exports. Please try again.",
-      "IMPORT_STARTED": "Import has started.",
-      "IMPORT_RETRIED": "Import has been queued to resume.",
-      "IMPORT_RETRY_FAILED": "Could not retry the import.",
-      "IMPORT_ABANDONED": "Import has been abandoned.",
-      "IMPORT_FAILED": "Could not start the import."
+      "LOAD_FAILED": "تازه‌سازی واردات‌ها و خروجی‌ها ممکن نشد. لطفاً دوباره تلاش کنید.",
+      "IMPORT_STARTED": "واردات شروع شد.",
+      "IMPORT_RETRIED": "واردات برای از سرگیری در صف قرار گرفت.",
+      "IMPORT_RETRY_FAILED": "تلاش مجدد واردات ممکن نشد.",
+      "IMPORT_ABANDONED": "واردات رها شد.",
+      "IMPORT_FAILED": "شروع واردات ممکن نشد."
     },
     "STATUS": {
-      "PENDING": "Queued",
-      "PROCESSING": "In progress",
-      "COMPLETED": "تکمیل شد",
-      "COMPLETED_WITH_ERRORS": "Completed with errors",
-      "FAILED": "Failed",
-      "ABANDONED": "Abandoned"
+      "PENDING": "در صف",
+      "PROCESSING": "در حال انجام",
+      "COMPLETED": "کامل شد",
+      "COMPLETED_WITH_ERRORS": "کامل شد با خطاها",
+      "FAILED": "ناموفق",
+      "ABANDONED": "رها شد"
     }
   },
   "DATA_EXPORTS": {
-    "INITIATOR": "Started by {name} on {date}",
-    "TITLE": "Data export",
-    "NEW": "Export contacts",
-    "START": "Start export",
-    "EMPTY": "No exports yet",
-    "ALL_CONTACTS": "All contacts",
-    "FILTERED_CONTACTS": "Contacts matching the current filters",
-    "SCOPE": "Contacts to export: {scope}",
-    "DESCRIPTION": "Export the selected contacts to CSV. Data is captured when the export runs.",
-    "DOWNLOAD": "دریافت پرونده",
-    "STALLED": "This export has stopped reporting progress. Retry to restart it.",
-    "EXPIRED": "This file has expired. Start a new export to download fresh data.",
-    "RETENTION": "Export files are available for 30 days after completion.",
-    "ERROR": "Could not load or start this export. Please try again.",
-    "LOAD_ERROR": "Could not load this export. Please try again.",
-    "RETRY": "Retry",
-    "SLOT_AVAILABLE": "Your export did not start because both slots were in use. A slot is now available. Please try again.",
-    "RETRY_UNAVAILABLE": "This export is no longer eligible for retry.",
-    "LOAD_OLDER": "Load older exports",
-    "LOAD_OLDER_ERROR": "Could not load older exports. Try again.",
-    "DOWNLOAD_ERROR": "This file is no longer available. Refresh the page to see its current status.",
-    "DRAFT_UNAVAILABLE": "The export selection is unavailable or expired. Return to Contacts and choose Export again. No export has been started.",
-    "EMPTY_DESCRIPTION": "Your exports will appear here when you request one.",
-    "NOTIFICATION": "We’ll email you when your CSV is ready. You can also track progress and download it here.",
-    "FILE_FORMAT": "CSV file (.csv)",
-    "SELECTION": "Selection",
-    "PROGRESS": "Export progress",
-    "FILE_READY": "Your export is ready",
-    "IN_PROGRESS": "Preparing your export. We’ll email you when the file is ready.",
+    "INITIATOR": "شروع شده توسط {name} در {date}",
+    "TITLE": "خروجی داده",
+    "NEW": "خروجی مخاطبین",
+    "START": "شروع خروجی",
+    "EMPTY": "هنوز خروجی‌ای وجود ندارد",
+    "ALL_CONTACTS": "همه مخاطبین",
+    "FILTERED_CONTACTS": "مخاطبینی که با فیلترهای فعلی مطابقت دارند",
+    "SCOPE": "مخاطبین برای خروجی: {scope}",
+    "DESCRIPTION": "مخاطبین انتخاب‌شده را به CSV خروجی بگیرید. داده‌ها هنگام اجرای خروجی ثبت می‌شوند.",
+    "DOWNLOAD": "دانلود فایل",
+    "STALLED": "این خروجی متوقف شده و پیشرفتی گزارش نمی‌کند. برای شروع دوباره، تلاش مجدد کنید.",
+    "EXPIRED": "این فایل منقضی شده است. برای دانلود داده تازه، یک خروجی جدید شروع کنید.",
+    "RETENTION": "فایل‌های خروجی پس از تکمیل به مدت ۳۰ روز در دسترس هستند.",
+    "ERROR": "این خروجی بارگذاری یا شروع نشد. لطفاً دوباره تلاش کنید.",
+    "LOAD_ERROR": "این خروجی بارگذاری نشد. لطفاً دوباره تلاش کنید.",
+    "RETRY": "تلاش مجدد",
+    "SLOT_AVAILABLE": "خروجی شما شروع نشد زیرا هر دو اسلات در حال استفاده بودند. اکنون یک اسلات آزاد است. لطفاً دوباره تلاش کنید.",
+    "RETRY_UNAVAILABLE": "این خروجی دیگر واجد شرایط تلاش مجدد نیست.",
+    "LOAD_OLDER": "بارگذاری خروجی‌های قدیمی‌تر",
+    "LOAD_OLDER_ERROR": "بارگذاری خروجی‌های قدیمی‌تر ممکن نشد. دوباره تلاش کنید.",
+    "DOWNLOAD_ERROR": "این فایل دیگر در دسترس نیست. صفحه را تازه‌سازی کنید تا وضعیت فعلی آن را ببینید.",
+    "DRAFT_UNAVAILABLE": "انتخاب خروجی منقضی شده یا در دسترس نیست. به مخاطبین برگردید و دوباره خروجی را انتخاب کنید. هیچ خروجی‌ای شروع نشده است.",
+    "EMPTY_DESCRIPTION": "خروجی‌های شما وقتی درخواست کنید اینجا ظاهر می‌شوند.",
+    "NOTIFICATION": "وقتی فایل CSV شما آماده باشد به شما ایمیل می‌فرستیم. می‌توانید پیشرفت را اینجا دنبال کنید و آن را دانلود کنید.",
+    "FILE_FORMAT": "فایل CSV (.csv)",
+    "SELECTION": "انتخاب",
+    "PROGRESS": "پیشرفت خروجی",
+    "FILE_READY": "فایل خروجی شما آماده است",
+    "IN_PROGRESS": "در حال آماده‌سازی خروجی شما. وقتی فایل آماده شد به شما ایمیل می‌فرستیم.",
     "TABLE": {
-      "EXPORTED": "Exported",
-      "COUNT": "Showing {count} export | Showing {count} exports"
+      "EXPORTED": "صادر شده",
+      "COUNT": "نمایش {count} خروجی | نمایش {count} خروجی"
     },
-    "EXPIRES": "Available until {date}.",
-    "CONTACT_COUNT": "{done} of {total} contacts",
-    "CONVERSATION_COUNT": "{done} of {total} conversations",
-    "CANCEL": "انصراف",
-    "MOVE_UP": "Move {column} up",
-    "MOVE_DOWN": "Move {column} down"
+    "EXPIRES": "در دسترس تا {date}.",
+    "CONTACT_COUNT": "{done} از {total} مخاطب",
+    "CONVERSATION_COUNT": "{done} از {total} گفتگو",
+    "CANCEL": "لغو",
+    "MOVE_UP": "{column} را بالا ببرید",
+    "MOVE_DOWN": "{column} را پایین ببرید"
   },
   "CAPTAIN_SETTINGS": {
-    "TITLE": "Captain Settings",
-    "DESCRIPTION": "Configure your AI models and features for Captain. Captain follows a credit based billing, you will be charged credits for every action Captain takes based on the model selected.",
-    "LOADING": "Loading Captain configuration...",
-    "LINK_TEXT": "Learn more about Captain Credits",
-    "NOT_ENABLED": "Captain is not enabled for your account. Please upgrade your plan to access Captain features.",
+    "TITLE": "تنظیمات Captain",
+    "DESCRIPTION": "پیکربندی مدل‌های هوش مصنوعی و ویژگی‌های Captain. Captain بر اساس اعتبار صورتحساب می‌شود و بسته به مدل انتخاب‌شده، برای هر اقدام Captain اعتبار کسر می‌شود.",
+    "LOADING": "بارگذاری پیکربندی Captain...",
+    "LINK_TEXT": "درباره اعتبارهای Captain بیشتر بدانید",
+    "NOT_ENABLED": "Captain برای حساب کاربری شما فعال نیست. برای دسترسی به ویژگی‌های Captain، طرح خود را ارتقا دهید.",
     "MODEL_CONFIG": {
-      "TITLE": "Model Configuration",
-      "DESCRIPTION": "Select AI models for different features.",
-      "SELECT_MODEL": "Select model",
-      "CREDITS_PER_MESSAGE": "{credits} credit/message",
-      "COMING_SOON": "Coming soon",
+      "TITLE": "پیکربندی مدل",
+      "DESCRIPTION": "مدل‌های هوش مصنوعی را برای ویژگی‌های مختلف انتخاب کنید.",
+      "SELECT_MODEL": "انتخاب مدل",
+      "CREDITS_PER_MESSAGE": "{credits} اعتبار در هر پیام",
+      "COMING_SOON": "به‌زودی",
       "EDITOR": {
-        "TITLE": "Editor Features",
-        "DESCRIPTION": "Powers smart compose, grammar corrections, tone adjustments, and content enhancement in your message editor."
+        "TITLE": "ویژگی‌های ویرایشگر",
+        "DESCRIPTION": "قدرت‌بخش نوشتن هوشمند، اصلاح دستور زبان، تنظیم لحن و بهبود محتوا در ویرایشگر پیام شما."
       },
       "ASSISTANT": {
-        "TITLE": "Assistant",
-        "DESCRIPTION": "Handles automated responses, conversation summaries, and intelligent reply suggestions for customer interactions."
+        "TITLE": "دستیار",
+        "DESCRIPTION": "مدیریت پاسخ‌های خودکار، خلاصه‌های گفتگو و پیشنهادهای هوشمند پاسخ برای تعامل با مشتریان."
       },
       "COPILOT": {
         "TITLE": "Co-pilot",
-        "DESCRIPTION": "Provides real-time contextual suggestions, knowledge base recommendations, and proactive insights during conversations."
+        "DESCRIPTION": "ارائه پیشنهادهای زمینه‌ای لحظه‌ای، توصیه‌های پایگاه دانش و بینش‌های پیشگیرانه در طول گفتگوها."
       }
     },
     "FEATURES": {
-      "TITLE": "امکانات",
-      "DESCRIPTION": "Enable or disable AI-powered features.",
+      "TITLE": "ویژگی‌ها",
+      "DESCRIPTION": "فعال یا غیرفعال کردن ویژگی‌های مبتنی بر هوش مصنوعی.",
       "AUDIO_TRANSCRIPTION": {
-        "TITLE": "Audio Transcription",
-        "DESCRIPTION": "Automatically convert voice messages and call recordings into searchable text transcripts.",
-        "MODEL_TITLE": "Audio Transcription Model",
-        "MODEL_DESCRIPTION": "Select the AI model to use for converting audio messages into text transcripts"
+        "TITLE": "رونویسی صوتی",
+        "DESCRIPTION": "تبدیل خودکار پیام‌های صوتی و ضبط تماس‌ها به متن قابل جستجو.",
+        "MODEL_TITLE": "مدل رونویسی صوتی",
+        "MODEL_DESCRIPTION": "مدل هوش مصنوعی را برای تبدیل پیام‌های صوتی به متن رونویسی انتخاب کنید"
       },
       "HELP_CENTER_SEARCH": {
-        "TITLE": "Help Center Search Indexing",
-        "DESCRIPTION": "Use AI for context aware search inside your help center articles."
+        "TITLE": "فهرست‌سازی جستجوی مرکز راهنما",
+        "DESCRIPTION": "از هوش مصنوعی برای جستجوی آگاه از زمینه در مقالات مرکز راهنمای خود استفاده کنید."
       }
     },
     "API": {
-      "SUCCESS": "Captain settings updated successfully.",
-      "ERROR": "Failed to update Captain settings. Please try again."
+      "SUCCESS": "تنظیمات Captain با موفقیت به‌روزرسانی شد.",
+      "ERROR": "به‌روزرسانی تنظیمات Captain ناموفق بود. لطفاً دوباره تلاش کنید."
     }
   },
   "COPILOT_SETTINGS": {
     "TITLE": "Copilot",
-    "DESCRIPTION": "Copilot helps your agents inside Chatwoot. Customers never see it.",
-    "LINK_TEXT": "Learn more about Copilot",
-    "LOADING": "Loading Copilot settings...",
+    "DESCRIPTION": "Copilot به کارشناسان شما داخل Chatwoot کمک می‌کند. مشتریان هرگز آن را نمی‌بینند.",
+    "LINK_TEXT": "درباره Copilot بیشتر بدانید",
+    "LOADING": "در حال بارگذاری تنظیمات Copilot...",
     "HOME_SCREEN": {
-      "TITLE": "Show Copilot on the conversations home screen",
-      "DESCRIPTION": "Agents see the Copilot ask bar and starter questions when no conversation is open. When this is off, they can still open Copilot from its button."
+      "TITLE": "نمایش Copilot در صفحه اصلی گفتگوها",
+      "DESCRIPTION": "وقتی گفتگویی باز نباشد، کارشناسان نوار پرسش Copilot و پرسش‌های شروع را می‌بینند. وقتی این گزینه خاموش است، هنوز می‌توانند Copilot را از دکمه آن باز کنند."
     },
     "TABS": {
       "GENERAL": "عمومی",
-      "TOOLS": "Tools"
+      "TOOLS": "ابزارها"
     },
     "TOOLS": {
       "BUILT_IN": {
-        "TITLE": "Built-in tools",
-        "DESCRIPTION": "Copilot can always use these tools. Each agent sees only what their role allows."
+        "TITLE": "ابزارهای داخلی",
+        "DESCRIPTION": "Copilot همیشه می‌تواند از این ابزارها استفاده کند. هر کارشناس فقط آنچه نقش او اجازه می‌دهد را می‌بیند."
       },
       "GROUPS": {
         "CONVERSATIONS": {
-          "TITLE": "Conversations, contacts and reports",
-          "DESCRIPTION": "Reads conversations, contacts, reports and your team list. Makes bulk changes only after the agent approves them."
+          "TITLE": "گفتگوها، مخاطبین و گزارش‌ها",
+          "DESCRIPTION": "گفتگوها، مخاطبین، گزارش‌ها و فهرست تیم شما را می‌خواند. تغییرات گروهی را فقط پس از تأیید کارشناس اعمال می‌کند."
         },
         "ARTICLES": {
-          "TITLE": "Help center articles",
-          "DESCRIPTION": "Searches and reads your help center articles."
+          "TITLE": "مقالات مرکز راهنما",
+          "DESCRIPTION": "مقالات مرکز راهنمای شما را جستجو و می‌خواند."
         },
         "FAQS": {
-          "TITLE": "Assistant FAQs",
-          "DESCRIPTION": "Searches the approved FAQs of {name}.",
-          "NO_ASSISTANTS": "Searches assistant FAQs once you create an assistant in Captain.",
-          "CHOOSE": "Choose assistant"
+          "TITLE": "پرسش‌های متداول دستیار",
+          "DESCRIPTION": "پرسش‌های متداول تأییدشده {name} را جستجو می‌کند.",
+          "NO_ASSISTANTS": "پس از ساختن یک دستیار در Captain، پرسش‌های متداول آن را جستجو می‌کند.",
+          "CHOOSE": "انتخاب دستیار"
         },
         "LINEAR": {
-          "TITLE": "Linear issues",
-          "DESCRIPTION": "Searches issues through your Linear integration.",
-          "NOT_CONNECTED_DESCRIPTION": "Connect Linear in Integrations to let Copilot search your issues."
+          "TITLE": "مسائل Linear",
+          "DESCRIPTION": "مسائل را از طریق یکپارچه‌سازی Linear شما جستجو می‌کند.",
+          "NOT_CONNECTED_DESCRIPTION": "برای اینکه Copilot بتواند مسائل شما را جستجو کند، Linear را در یکپارچه‌سازی‌ها متصل کنید."
         }
       },
       "STATUS": {
-        "CONNECTED": "Connected"
+        "CONNECTED": "متصل"
       },
       "CONNECT_LINEAR": "اتصال",
       "ADD_MORE": {
-        "TITLE": "Add more",
-        "DESCRIPTION": "Give Copilot tools from the apps your team already uses.",
+        "TITLE": "افزودن بیشتر",
+        "DESCRIPTION": "به Copilot ابزارهایی از برنامه‌هایی بدهید که تیم شما از قبل استفاده می‌کند.",
         "CATALOG": {
-          "TITLE": "From the catalog",
-          "DESCRIPTION": "Add ready-made tools for popular apps in a few clicks."
+          "TITLE": "از کاتالوگ",
+          "DESCRIPTION": "در چند کلیک ابزارهای آماده برای برنامه‌های محبوب را اضافه کنید."
         },
         "MCP": {
-          "TITLE": "MCP server",
-          "DESCRIPTION": "Connect a server and choose which of its tools Copilot may use."
+          "TITLE": "سرور MCP",
+          "DESCRIPTION": "یک سرور را متصل کنید و انتخاب کنید Copilot بتواند از کدام ابزارهای آن استفاده کند."
         },
         "CUSTOM": {
-          "TITLE": "Custom tool",
-          "DESCRIPTION": "Call your own API and choose what Copilot sends back."
+          "TITLE": "ابزار سفارشی",
+          "DESCRIPTION": "API خودتان را فراخوانی کنید و انتخاب کنید Copilot چه چیزی را بازگرداند."
         },
-        "COMING_SOON": "Coming soon"
+        "COMING_SOON": "به‌زودی"
       }
     },
     "KNOWLEDGE": {
-      "TITLE": "Assistant knowledge",
-      "DESCRIPTION": "When an agent asks about your product, Copilot searches the approved FAQs of the assistant you choose here.",
+      "TITLE": "دانش دستیار",
+      "DESCRIPTION": "وقتی کارشناسی درباره محصول شما می‌پرسد، Copilot پرسش‌های متداول تأییدشده دستیاری را که اینجا انتخاب می‌کنید جستجو می‌کند.",
       "TABLE": {
         "ASSISTANT": "دستیار",
-        "FAQS": "Approved FAQs",
+        "FAQS": "پرسش‌های متداول تأییدشده",
         "INBOXES": "صندوق‌های ورودی"
       },
-      "FAQS_COUNT": "No approved FAQs | {count} approved FAQ | {count} approved FAQs",
-      "NO_INBOXES": "هیچکدام",
+      "FAQS_COUNT": "هیچ پرسش متداول تأییدشده‌ای | {count} پرسش متداول تأییدشده | {count} پرسش متداول تأییدشده",
+      "NO_INBOXES": "هیچ",
       "EMPTY": {
-        "TITLE": "No assistants yet",
-        "DESCRIPTION": "Create an assistant in Captain, and Copilot can search its approved FAQs.",
-        "CREATE": "Create an assistant"
+        "TITLE": "هنوز دستیاری وجود ندارد",
+        "DESCRIPTION": "در Captain یک دستیار بسازید تا Copilot بتواند پرسش‌های متداول تأییدشده آن را جستجو کند.",
+        "CREATE": "ساختن یک دستیار"
       },
-      "SUGGEST_NOTE": "Suggested replies come from the assistant connected to the conversation's inbox, with that assistant's guidelines and FAQs."
+      "SUGGEST_NOTE": "پیشنهاد پاسخ‌ها از دستیاری می‌آید که به صندوق ورودی گفتگو متصل است، با رهنمودها و پرسش‌های متداول آن دستیار."
     },
     "API": {
-      "SUCCESS": "Copilot settings updated successfully.",
-      "ERROR": "Could not update Copilot settings. Please try again."
+      "SUCCESS": "Copilot با موفقیت به‌روزرسانی شد.",
+      "ERROR": "به‌روزرسانی تنظیمات Copilot ممکن نشد. لطفاً دوباره تلاش کنید."
     }
   },
   "BILLING_SETTINGS": {
     "PAYMENT_RECOVERY": {
-      "DESCRIPTION": "Your payment is past due. Update your payment method or pay the outstanding invoice in the billing portal to keep your subscription active.",
-      "ACTION": "Resolve payment"
+      "DESCRIPTION": "پرداخت شما سررسید گذشته است. روش پرداخت خود را به‌روز کنید یا صورتحساب معوق را در پورتال صورتحساب پرداخت کنید تا اشتراک شما فعال بماند.",
+      "ACTION": "رفع مشکل پرداخت"
     },
     "TITLE": "صورتحساب",
-    "DESCRIPTION": "Manage your subscription here, upgrade your plan and get more for your team.",
+    "DESCRIPTION": "اشتراک خود را اینجا مدیریت کنید، طرح خود را ارتقا دهید و امکانات بیشتری برای تیم خود بگیرید.",
     "CURRENT_PLAN": {
       "TITLE": "طرح فعلی",
-      "PLAN_NOTE": "شما در حال حاضر مشترک طرح **{plan}** با مجوز **{quantity}** هستید",
-      "SEAT_COUNT": "Number of seats",
-      "RENEWS_ON": "Renews on",
-      "CANCELS_ON": "Cancels on",
-      "CURRENCY": "Currency"
+      "PLAN_NOTE": "شما در حال حاضر مشترک طرح **{plan}** با **{quantity}** مجوز هستید",
+      "SEAT_COUNT": "تعداد صندلی‌ها",
+      "RENEWS_ON": "تمدید در",
+      "CANCELS_ON": "لغو در",
+      "TRIAL_ENDS_ON": "دوره آزمایشی پایان می‌یابد در",
+      "CURRENCY": "واحد پول"
+    },
+    "TRIAL": {
+      "ADD_CARD": {
+        "TITLE": "باز کردن صندوق‌های ورودی ایمیل و Captain AI",
+        "DESCRIPTION": "برای امتحان رایگان این ویژگی‌ها یک روش پرداخت اضافه کنید. تا پایان دوره آزمایشی از شما هزینه‌ای دریافت نمی‌شود.",
+        "BUTTON": "افزودن کارت"
+      },
+      "ENDED": {
+        "TITLE": "دوره آزمایشی رایگان شما پایان یافت",
+        "DESCRIPTION": "کارتی اضافه نشد، بنابراین حساب کاربری شما به طرح رایگان Hacker منتقل شد. برای بازگرداندن صندوق‌های ورودی ایمیل، Captain و سایر ویژگی‌های پولی، یک طرح پولی انتخاب کنید.",
+        "BUTTON": "انتخاب طرح"
+      }
     },
     "CURRENCY": {
       "SELECT": {
-        "TITLE": "Choose your billing currency",
-        "DESCRIPTION": "Select the currency you'd like to be billed in. This can't be changed once your subscription is created."
+        "TITLE": "واحد پول صورتحساب خود را انتخاب کنید",
+        "DESCRIPTION": "واحد پولی را که می‌خواهید صورتحساب شود انتخاب کنید. پس از ایجاد اشتراک، این گزینه قابل تغییر نیست."
       },
       "OPTIONS": {
-        "USD": "US Dollar (USD)",
-        "BRL": "Brazilian Real (BRL)"
+        "USD": "دلار آمریکا (USD)",
+        "BRL": "رئال برزیل (BRL)"
       }
     },
-    "VIEW_PRICING": "View Pricing",
+    "VIEW_PRICING": "مشاهده قیمت‌ها",
     "MANAGE_SUBSCRIPTION": {
-      "TITLE": "اشتراک خود را مدیریت کنید",
-      "DESCRIPTION": "فاکتورهای قبلی خود را مشاهده کنید، جزئیات صورتحساب خود را ویرایش کنید یا اشتراک خود را لغو کنید.",
-      "BUTTON_TXT": "برو به پورتال صورتحساب"
+      "TITLE": "مدیریت اشتراک شما",
+      "DESCRIPTION": "فاکتورهای قبلی خود را ببینید، جزئیات صورتحساب خود را ویرایش کنید یا اشتراک خود را لغو کنید.",
+      "BUTTON_TXT": "رفتن به پورتال صورتحساب"
     },
     "HELP": {
-      "TITLE": "Dedicated Support"
+      "TITLE": "پشتیبانی اختصاصی"
     },
     "LEGAL_COMPLIANCE": {
-      "TITLE": "Legal & Compliance",
+      "TITLE": "انطباق و حقوقی",
       "DPA": {
-        "TITLE": "Data Processing Agreement (DPA)",
-        "DESCRIPTION": "Sign a Data Processing Agreement between your organization and Chatwoot.",
-        "BUTTON_TXT": "Sign DPA"
+        "TITLE": "توافق‌نامه پردازش داده (DPA)",
+        "DESCRIPTION": "یک توافق‌نامه پردازش داده بین سازمان شما و Chatwoot امضا کنید.",
+        "BUTTON_TXT": "امضای DPA"
       },
       "TRUST_CENTER": {
-        "TITLE": "Security & Compliance",
-        "DESCRIPTION": "Review our security practices and compliance documentation.",
-        "BUTTON_TXT": "Trust Center"
+        "TITLE": "امنیت و انطباق",
+        "DESCRIPTION": "شیوه‌های امنیتی و مستندات انطباق ما را بررسی کنید.",
+        "BUTTON_TXT": "مرکز اعتماد"
       }
     },
     "CAPTAIN": {
       "TITLE": "Captain",
-      "DESCRIPTION": "Manage usage and credits for Captain AI.",
-      "BUTTON_TXT": "Buy more credits",
-      "DOCUMENTS": "Documents",
-      "RESPONSES": "Responses",
-      "UPGRADE": "Captain is not available on the free plan, upgrade now to get access to assistants, copilot and more.",
-      "REFRESH_CREDITS": "تازه کردن"
+      "DESCRIPTION": "مدیریت مصرف و اعتبارهای Captain AI.",
+      "BUTTON_TXT": "خرید اعتبار بیشتر",
+      "DOCUMENTS": "اسناد",
+      "RESPONSES": "اعتبارها",
+      "UPGRADE": "Captain در طرح رایگان در دسترس نیست؛ همین حالا طرح خود را ارتقا دهید تا به دستیارها، Copilot و موارد بیشتر دسترسی پیدا کنید.",
+      "REFRESH_CREDITS": "تازه‌سازی"
     },
     "CHAT_WITH_US": {
-      "TITLE": "به کمک احتياج داری؟",
-      "DESCRIPTION": "آیا در صورتحساب با مشکلی مواجه هستید؟ ما اینجاییم تا کمک کنیم.",
+      "TITLE": "به مشکلی در صورتحساب برخوردید؟ ما اینجا هستیم تا کمک کنیم.",
+      "DESCRIPTION": "نیاز به کمک دارید؟",
       "BUTTON_TXT": "با ما گفتگو کنید"
     },
-    "NO_BILLING_USER": "صورتحساب حساب شما در حال پیکربندی است. لطفا صفحه را مجددا بارگزاری کرده و دوباره تلاش کنید.",
+    "NO_BILLING_USER": "حساب صورتحساب شما در حال پیکربندی است. لطفاً صفحه را تازه‌سازی کنید و دوباره تلاش کنید.",
     "SHOPIFY": {
-      "TITLE": "Billing through Shopify",
-      "DESCRIPTION": "Your Chatwoot subscription is billed and managed securely through Shopify.",
-      "UNAVAILABLE": "Shopify billing is unavailable right now. Please contact support if this continues.",
-      "LOADING": "Checking your Shopify subscription...",
-      "PLAN_TITLE": "Shopify subscription",
-      "PLAN_DESCRIPTION": "Choose or manage your Chatwoot plan securely in Shopify.",
-      "CURRENT_PLAN": "Current plan",
+      "TITLE": "صورتحساب از طریق Shopify",
+      "DESCRIPTION": "اشتراک Chatwoot شما به‌صورت امن از طریق Shopify صورتحساب و مدیریت می‌شود.",
+      "UNAVAILABLE": "صورتحساب Shopify در حال حاضر در دسترس نیست. اگر این وضعیت ادامه داشت، لطفاً با پشتیبانی تماس بگیرید.",
+      "LOADING": "در حال بررسی اشتراک Shopify شما...",
+      "PLAN_TITLE": "اشتراک Shopify",
+      "PLAN_DESCRIPTION": "طرح Chatwoot خود را به‌صورت امن در Shopify انتخاب یا مدیریت کنید.",
+      "CURRENT_PLAN": "طرح فعلی",
       "SUBSCRIPTION_STATUS": "وضعیت",
-      "PRICE": "Price",
-      "PER_MONTH": "{price} / month",
-      "PER_YEAR": "{price} / year",
-      "TRIAL_ENDS_ON": "Trial ends on",
-      "RENEWS_ON": "Renews on",
-      "ACCESS_UNTIL": "Access until",
-      "LAST_VERIFIED": "Last verified",
-      "VIEW_PLANS": "View plans in Shopify",
-      "MANAGE_PLAN": "Manage in Shopify",
-      "RETRY": "Try again",
-      "ERROR_TITLE": "We could not verify your Shopify subscription",
-      "ERROR_DESCRIPTION": "Try again in a moment. Your last verified access has not been changed.",
-      "STALE_TITLE": "Showing your last verified subscription",
-      "STALE_DESCRIPTION": "Shopify could not be reached. Your access has not been changed.",
+      "PRICE": "قیمت",
+      "PER_MONTH": "{price} / ماه",
+      "PER_YEAR": "{price} / سال",
+      "TRIAL_ENDS_ON": "دوره آزمایشی پایان می‌یابد در",
+      "RENEWS_ON": "تمدید در",
+      "ACCESS_UNTIL": "دسترسی تا",
+      "LAST_VERIFIED": "آخرین تأیید",
+      "VIEW_PLANS": "مشاهده طرح‌ها در Shopify",
+      "MANAGE_PLAN": "مدیریت در Shopify",
+      "RETRY": "تلاش مجدد",
+      "ERROR_TITLE": "ما نتوانستیم اشتراک Shopify شما را تأیید کنیم",
+      "ERROR_DESCRIPTION": "لطفاً لحظه‌ای دیگر دوباره تلاش کنید. آخرین دسترسی تأییدشده شما تغییر نکرده است.",
+      "STALE_TITLE": "در حال نمایش آخرین اشتراک تأییدشده شما",
+      "STALE_DESCRIPTION": "Shopify در دسترس نبود. دسترسی شما تغییر نکرده است.",
       "STATUS": {
         "PENDING": "در انتظار",
         "ACTIVE": "فعال",
-        "TRIALING": "Trial",
-        "CANCELLED": "Cancellation scheduled",
-        "EXPIRED": "Expired",
-        "MISSING": "No active plan"
+        "TRIALING": "دوره آزمایشی",
+        "CANCELLED": "لغو برنامه‌ریزی شده است",
+        "EXPIRED": "منقضی شده",
+        "MISSING": "طرح فعالی وجود ندارد"
       }
     },
     "TOPUP": {
-      "BUY_CREDITS": "Buy more credits",
-      "MODAL_TITLE": "Buy AI Credits",
-      "MODAL_DESCRIPTION": "Purchase additional credits for Captain AI.",
-      "CREDITS": "CREDITS",
-      "ONE_TIME": "one-time",
-      "POPULAR": "Most Popular",
-      "NOTE_TITLE": "یادداشت:",
-      "NOTE_DESCRIPTION": "Credits are added immediately and expire in 6 months. An active subscription is required to use credits. Purchased credits are consumed after your monthly plan credits.",
-      "CANCEL": "انصراف",
-      "PURCHASE": "Purchase Credits",
-      "LOADING": "Loading options...",
-      "FETCH_ERROR": "Failed to load credit options. Please try again.",
-      "RETRY": "Retry",
-      "PURCHASE_ERROR": "Failed to process purchase. Please try again.",
-      "PURCHASE_SUCCESS": "Successfully added {credits} credits to your account",
+      "BUY_CREDITS": "خرید اعتبار بیشتر",
+      "MODAL_TITLE": "خرید اعتبارهای AI",
+      "MODAL_DESCRIPTION": "خرید اعتبارهای اضافی برای Captain AI.",
+      "CREDITS": "اعتبار",
+      "ONE_TIME": "یک‌بار",
+      "POPULAR": "پرطرفدارترین",
+      "NOTE_TITLE": "توجه:",
+      "NOTE_DESCRIPTION": "اعتبارها بلافاصله اضافه می‌شوند و پس از ۶ ماه منقضی می‌شوند. برای استفاده از اعتبارها، اشتراک فعال لازم است. اعتبارهای خریداری‌شده پس از اعتبارهای ماهانه طرح شما مصرف می‌شوند.",
+      "CANCEL": "لغو",
+      "PURCHASE": "خرید اعتبار",
+      "LOADING": "در حال بارگذاری گزینه‌ها...",
+      "FETCH_ERROR": "بارگذاری گزینه‌های اعتبار ناموفق بود. لطفاً دوباره تلاش کنید.",
+      "RETRY": "تلاش مجدد",
+      "PURCHASE_ERROR": "پردازش خرید ناموفق بود. لطفاً دوباره تلاش کنید.",
+      "PURCHASE_SUCCESS": "{credits} اعتبار با موفقیت به حساب کاربری شما اضافه شد",
       "CONFIRM": {
-        "TITLE": "Confirm Purchase",
-        "DESCRIPTION": "You are about to purchase {credits} credits for {amount}.",
-        "INSTANT_DEDUCTION_NOTE": "Your saved card will be charged immediately upon confirmation.",
+        "TITLE": "تأیید خرید",
+        "DESCRIPTION": "شما در شرف خرید {credits} اعتبار به مبلغ {amount} هستید.",
+        "INSTANT_DEDUCTION_NOTE": "کارت ذخیره‌شده شما بلافاصله پس از تأیید صورتحساب می‌شود.",
         "GO_BACK": "بازگشت",
-        "CONFIRM_PURCHASE": "Confirm Purchase"
+        "CONFIRM_PURCHASE": "تأیید خرید"
       }
     }
   },
   "SECURITY_SETTINGS": {
-    "TITLE": "Security",
-    "DESCRIPTION": "Manage your account security settings.",
-    "LINK_TEXT": "Learn more about SAML SSO",
-    "SAML_DISABLED_MESSAGE": "SAML SSO is currently disabled. Please contact your administrator to enable this feature.",
-    "NO_SETTINGS_AVAILABLE": "No security settings are available for this installation. Configure MFA encryption keys to enable two-factor enforcement.",
+    "TITLE": "امنیت",
+    "DESCRIPTION": "تنظیمات امنیتی حساب کاربری خود را مدیریت کنید.",
+    "LINK_TEXT": "درباره SAML SSO بیشتر بدانید",
+    "SAML_DISABLED_MESSAGE": "SAML SSO در حال حاضر غیرفعال است. برای فعال کردن این ویژگی با مدیر خود تماس بگیرید.",
+    "NO_SETTINGS_AVAILABLE": "تنظیمات امنیتی برای این نصب در دسترس نیست. برای فعال کردن اجبار دو مرحله‌ای، کلیدهای رمزنگاری MFA را پیکربندی کنید.",
     "SAML": {
       "TITLE": "SAML SSO",
-      "NOTE": "Configure SAML single sign-on for your account. Users will authenticate through your identity provider instead of using email/password.",
+      "NOTE": "برای حساب کاربری خود ورود تک‌مرحله‌ای SAML را پیکربندی کنید. کاربران به‌جای استفاده از ایمیل/گذرواژه، از طریق ارائه‌دهنده هویت شما احراز هویت می‌شوند.",
       "ACS_URL": {
         "LABEL": "ACS URL",
-        "TOOLTIP": "Assertion Consumer Service URL - Configure this URL in your IdP as the destination for SAML responses"
+        "TOOLTIP": "Assertion Consumer Service URL - این نشانی را در IdP خود به‌عنوان مقصد پاسخ‌های SAML پیکربندی کنید"
       },
       "SOURCE": {
         "METADATA_URL": "Metadata URL",
-        "MANUAL": "Manual"
+        "MANUAL": "دستی"
       },
       "METADATA_URL": {
         "LABEL": "Metadata URL",
-        "HELP": "The SSO URL, Entity ID and signing certificate are read from this URL. They update automatically when your certificate is about to expire. If your identity provider changes them earlier, click Refresh metadata.",
+        "HELP": "آدرس SSO، شناسه موجودیت و گواهی امضا از این نشانی خوانده می‌شوند. هنگامی که گواهی شما در شرف انقضا باشد، این موارد خودکار به‌روز می‌شوند. اگر ارائه‌دهنده هویت شما زودتر آن‌ها را تغییر دهد، روی تازه‌سازی فراداده کلیک کنید.",
         "PLACEHOLDER": "https://sso.example.com/saml/metadata"
       },
       "SSO_URL": {
-        "LABEL": "SSO URL",
-        "HELP": "The URL where SAML authentication requests will be sent",
-        "PLACEHOLDER": "https://your-idp.com/saml/sso"
+        "LABEL": "آدرس SSO",
+        "HELP": "نشانی‌ای که درخواست‌های احراز هویت SAML به آن ارسال می‌شوند",
+        "PLACEHOLDER": "https://sso.example.com/saml/sso"
       },
       "CERTIFICATE": {
-        "LABEL": "Signing certificate in PEM format",
-        "HELP": "The public certificate from your identity provider used to verify SAML responses",
+        "LABEL": "گواهی امضا با فرمت PEM",
+        "HELP": "گواهی عمومی ارائه‌دهنده هویت شما که برای تأیید پاسخ‌های SAML استفاده می‌شود",
         "PLACEHOLDER": "-----BEGIN CERTIFICATE-----\nMIIC..."
       },
       "FINGERPRINT": {
-        "LABEL": "Fingerprint",
-        "TOOLTIP": "SHA-1 fingerprint of the certificate - Use this to verify the certificate in your IdP configuration"
+        "LABEL": "اثرانگشت",
+        "TOOLTIP": "اثرانگشت SHA-1 گواهی - برای تأیید گواهی در پیکربندی IdP خود از آن استفاده کنید"
       },
-      "COPY_SUCCESS": "کد به حافظه کپی شد",
+      "COPY_SUCCESS": "کپی در کلیپ‌بورد",
       "SP_ENTITY_ID": {
-        "LABEL": "SP Entity ID",
-        "HELP": "Unique identifier for this application as a service provider (auto-generated).",
-        "TOOLTIP": "Unique identifier for Chatwoot as the Service Provider - Configure this in your IdP settings"
+        "LABEL": "شناسه موجودیت SP",
+        "HELP": "شناسه یکتای این برنامه به‌عنوان ارائه‌دهنده سرویس (به‌طور خودکار ساخته می‌شود).",
+        "TOOLTIP": "شناسه یکتای Chatwoot به‌عنوان ارائه‌دهنده سرویس - این را در تنظیمات IdP خود پیکربندی کنید"
       },
       "IDP_ENTITY_ID": {
-        "LABEL": "Identity Provider Entity ID",
-        "HELP": "Unique identifier for your identity provider (usually found in IdP configuration)",
-        "PLACEHOLDER": "https://your-idp.com/saml"
+        "LABEL": "شناسه موجودیت ارائه‌دهنده هویت",
+        "HELP": "شناسه یکتای ارائه‌دهنده هویت شما (معمولاً در پیکربندی IdP پیدا می‌شود)",
+        "PLACEHOLDER": "https://sso.example.com/saml"
       },
-      "UPDATE_BUTTON": "Update SAML Settings",
-      "REFRESH_BUTTON": "Refresh metadata",
+      "UPDATE_BUTTON": "به‌روزرسانی تنظیمات SAML",
+      "REFRESH_BUTTON": "تازه‌سازی فراداده",
       "API": {
-        "SUCCESS": "SAML settings updated successfully",
-        "REFRESH_SUCCESS": "Metadata refreshed from your identity provider",
-        "REFRESH_ERROR": "Failed to refresh metadata",
-        "ERROR": "Failed to update SAML settings",
-        "ERROR_LOADING": "Failed to load SAML settings",
-        "DISABLED": "SAML settings disabled successfully"
+        "SUCCESS": "تنظیمات SAML با موفقیت به‌روزرسانی شد",
+        "REFRESH_SUCCESS": "فراداده از ارائه‌دهنده هویت شما تازه‌سازی شد",
+        "REFRESH_ERROR": "تازه‌سازی فراداده ناموفق بود",
+        "ERROR": "به‌روزرسانی تنظیمات SAML ناموفق بود",
+        "ERROR_LOADING": "بارگذاری تنظیمات SAML ناموفق بود",
+        "DISABLED": "تنظیمات SAML با موفقیت غیرفعال شد"
       },
       "VALIDATION": {
-        "REQUIRED_FIELDS": "SSO URL, Identity Provider Entity ID, and Certificate are required fields",
-        "METADATA_URL_ERROR": "Please enter a valid metadata URL",
-        "SSO_URL_ERROR": "Please enter a valid SSO URL",
-        "CERTIFICATE_ERROR": "Certificate is required",
-        "IDP_ENTITY_ID_ERROR": "Identity Provider Entity ID is required"
+        "REQUIRED_FIELDS": "آدرس SSO، شناسه موجودیت ارائه‌دهنده هویت و گواهی فیلدهای الزامی هستند",
+        "METADATA_URL_ERROR": "لطفاً یک نشانی فراداده معتبر وارد کنید",
+        "SSO_URL_ERROR": "لطفاً یک نشانی SSO معتبر وارد کنید",
+        "CERTIFICATE_ERROR": "گواهی الزامی است",
+        "IDP_ENTITY_ID_ERROR": "شناسه موجودیت ارائه‌دهنده هویت الزامی است"
       },
       "ENTERPRISE_PAYWALL": {
-        "AVAILABLE_ON": "The SAML SSO feature is only available in the Enterprise plans.",
-        "UPGRADE_PROMPT": "Upgrade to an Enterprise plan to access SAML single sign-on and other advanced security features.",
-        "ASK_ADMIN": "لطفاً برای ارتقا با ادمین خود تماس بگیرید."
+        "AVAILABLE_ON": "ورود تک‌مرحله‌ای SAML فقط در طرح‌های Enterprise در دسترس است.",
+        "UPGRADE_PROMPT": "برای دسترسی به ورود تک‌مرحله‌ای SAML و سایر ویژگی‌های امنیتی پیشرفته به طرح Enterprise ارتقا دهید.",
+        "ASK_ADMIN": "لطفاً برای ارتقا با مدیر خود تماس بگیرید."
       },
       "PAYWALL": {
-        "TITLE": "Upgrade to enable SAML SSO",
-        "AVAILABLE_ON": "The SAML SSO feature is only available in the Enterprise plans.",
-        "UPGRADE_PROMPT": "Upgrade your plan to get access to SAML single sign-on and other advanced features.",
-        "UPGRADE_NOW": "حالا ارتقا دهید",
-        "CANCEL_ANYTIME": "You can change or cancel your plan anytime"
+        "TITLE": "برای فعال کردن ورود تک‌مرحله‌ای SAML ارتقا دهید",
+        "AVAILABLE_ON": "ورود تک‌مرحله‌ای SAML فقط در طرح‌های Enterprise در دسترس است.",
+        "UPGRADE_PROMPT": "برای دسترسی به ورود تک‌مرحله‌ای SAML و سایر ویژگی‌های پیشرفته، طرح خود را ارتقا دهید.",
+        "UPGRADE_NOW": "ارتقای همین حالا",
+        "CANCEL_ANYTIME": "می‌توانید طرح خود را هر زمان تغییر یا لغو کنید"
       },
       "ATTRIBUTE_MAPPING": {
-        "TITLE": "SAML Attribute Setup",
-        "DESCRIPTION": "The following attribute mappings must be configured in your identity provider"
+        "TITLE": "تنظیم ویژگی‌های SAML",
+        "DESCRIPTION": "موارد نگاشت ویژگی زیر باید در ارائه‌دهنده هویت شما پیکربندی شوند"
       },
       "INFO_SECTION": {
-        "TITLE": "Service Provider Information",
-        "TOOLTIP": "Copy these values and configure them in your Identity Provider to establish the SAML connection"
+        "TITLE": "اطلاعات ارائه‌دهنده سرویس",
+        "TOOLTIP": "این مقادیر را کپی کنید و در ارائه‌دهنده هویت خود پیکربندی کنید تا اتصال SAML برقرار شود"
       }
     }
   },
   "CONVERSATION_WORKFLOW": {
     "INDEX": {
       "HEADER": {
-        "TITLE": "Conversation Workflows",
-        "DESCRIPTION": "Configure rules and required fields for conversation resolution."
+        "TITLE": "گردش‌کارهای گفتگو",
+        "DESCRIPTION": "قوانین و فیلدهای الزامی برای حل گفتگو را پیکربندی کنید."
       }
     },
     "REQUIRED_ATTRIBUTES": {
-      "TITLE": "Attributes required on resolution",
-      "DESCRIPTION": "When resolving a conversation, agents will be prompted to fill these attributes if they haven't yet.",
-      "NO_ATTRIBUTES": "No attributes added yet",
+      "TITLE": "ویژگی‌های الزامی هنگام حل",
+      "DESCRIPTION": "هنگام حل یک گفتگو، از کارشناسان خواسته می‌شود در صورت خالی بودن، این ویژگی‌ها را تکمیل کنند.",
+      "NO_ATTRIBUTES": "هنوز ویژگی‌ای اضافه نشده است",
       "ADD": {
-        "TITLE": "Add Attributes",
-        "SEARCH_PLACEHOLDER": "جستجو ویژگی ها"
+        "TITLE": "افزودن ویژگی‌ها",
+        "SEARCH_PLACEHOLDER": "جستجوی ویژگی‌ها"
       },
       "SAVE": {
-        "SUCCESS": "Required attributes updated",
-        "ERROR": "Could not update required attributes, please try again"
+        "SUCCESS": "ویژگی‌های الزامی به‌روزرسانی شدند",
+        "ERROR": "ویژگی‌های الزامی به‌روزرسانی نشدند، لطفاً دوباره تلاش کنید"
       },
       "MODAL": {
-        "TITLE": "گفتگو حل شده",
-        "DESCRIPTION": "Please fill in the following custom attributes before resolving this conversation",
+        "TITLE": "حل گفتگو",
+        "DESCRIPTION": "پیش از حل کردن این گفتگو، لطفاً ویژگی‌های سفارشی زیر را تکمیل کنید",
         "ACTIONS": {
-          "RESOLVE": "گفتگو حل شده",
-          "CANCEL": "انصراف"
+          "RESOLVE": "حل گفتگو",
+          "CANCEL": "لغو"
         },
         "PLACEHOLDERS": {
-          "TEXT": "Write a note...",
-          "NUMBER": "Enter a number",
-          "LINK": "Add a link",
-          "DATE": "Pick a date",
-          "LIST": "Select an option"
+          "TEXT": "یادداشتی بنویسید...",
+          "NUMBER": "یک عدد وارد کنید",
+          "LINK": "یک پیوند اضافه کنید",
+          "DATE": "یک تاریخ انتخاب کنید",
+          "LIST": "یک گزینه انتخاب کنید"
         },
         "CHECKBOX": {
           "YES": "بله",
@@ -994,331 +1018,331 @@
         }
       },
       "PAYWALL": {
-        "TITLE": "Upgrade to use required attributes",
-        "AVAILABLE_ON": "The required conversation attributes feature is available on the Business and Enterprise plans.",
-        "UPGRADE_PROMPT": "Upgrade your plan to prompt agents to fill required attributes before conversation resolution.",
-        "UPGRADE_NOW": "حالا ارتقا دهید",
-        "CANCEL_ANYTIME": "You can change or cancel your plan anytime"
+        "TITLE": "ویژگی‌های الزامی برای استفاده از ویژگی‌های الزامی را ارتقا دهید",
+        "AVAILABLE_ON": "ویژگی گفتگوی الزامی فقط در طرح‌های Business و Enterprise در دسترس است.",
+        "UPGRADE_PROMPT": "طرح خود را ارتقا دهید تا کارشناسان را ملزم کنید پیش از حل گفتگو ویژگی‌های الزامی را تکمیل کنند.",
+        "UPGRADE_NOW": "ارتقای همین حالا",
+        "CANCEL_ANYTIME": "می‌توانید طرح خود را هر زمان تغییر یا لغو کنید"
       },
       "ENTERPRISE_PAYWALL": {
-        "AVAILABLE_ON": "The required conversation attributes feature is available on the paid plans.",
-        "UPGRADE_PROMPT": "Upgrade to a paid plan to enforce required attributes before conversation resolution.",
-        "ASK_ADMIN": "لطفاً برای ارتقا با ادمین خود تماس بگیرید."
+        "AVAILABLE_ON": "ویژگی گفتگوی الزامی فقط در طرح‌های پولی در دسترس است.",
+        "UPGRADE_PROMPT": "طرح پولی را انتخاب کنید تا پیش از حل گفتگو، ویژگی‌های الزامی را اجباری کنید.",
+        "ASK_ADMIN": "لطفاً برای ارتقا با مدیر خود تماس بگیرید."
       }
     }
   },
   "CREATE_ACCOUNT": {
-    "NO_ACCOUNT_WARNING": "اوه اوه! ما هیچ حسابی روی Chatwoot پاز شما پیدا نکردیم. لطفاً برای ادامه یک حساب جدید ایجاد کنید.",
-    "NEW_ACCOUNT": "حساب‌کاربری جدید",
-    "SELECTOR_SUBTITLE": "ایجاد حساب‌کاربری جدید",
+    "NO_ACCOUNT_WARNING": "آه! ما هیچ حساب کاربری Chatwoot پیدا نکردیم. لطفاً برای ادامه یک حساب کاربری جدید بسازید.",
+    "NEW_ACCOUNT": "حساب کاربری جدید",
+    "SELECTOR_SUBTITLE": "ایجاد یک حساب کاربری جدید",
     "API": {
-      "SUCCESS_MESSAGE": "حساب‌کاربری با موفقیت ایجاد شد",
-      "EXIST_MESSAGE": "این حساب‌کاربری از قبل وجود دارد",
-      "ERROR_MESSAGE": "ارتباط با سرور برقرار نشد، لطفا مجددا امتحان کنید"
+      "SUCCESS_MESSAGE": "حساب کاربری با موفقیت ایجاد شد",
+      "EXIST_MESSAGE": "حساب کاربری از قبل وجود دارد",
+      "ERROR_MESSAGE": "اتصال به سرور Woot برقرار نشد، لطفاً بعداً دوباره تلاش کنید"
     },
     "FORM": {
       "NAME": {
         "LABEL": "نام شرکت",
-        "PLACEHOLDER": "شرکت ایران ناسیونال"
+        "PLACEHOLDER": "Wayne Enterprises"
       },
-      "SUBMIT": "ثبت",
-      "CANCEL": "انصراف"
+      "SUBMIT": "ارسال",
+      "CANCEL": "لغو"
     }
   },
   "KEYBOARD_SHORTCUTS": {
-    "TOGGLE_MODAL": "مشاهده همه کلیدهای میانبر",
+    "TOGGLE_MODAL": "مشاهده همه میانبرها",
     "TITLE": {
       "OPEN_CONVERSATION": "باز کردن گفتگو",
-      "RESOLVE_AND_NEXT": "حل کنید و به مرحله بعدی بروید",
-      "NAVIGATE_DROPDOWN": "به موارد کشویی بروید",
-      "RESOLVE_CONVERSATION": "حل مکالمه",
-      "GO_TO_CONVERSATION_DASHBOARD": "به پیشخوان گفتگو بروید",
+      "RESOLVE_AND_NEXT": "حل کردن و رفتن به بعدی",
+      "NAVIGATE_DROPDOWN": "حرکت بین موارد کشویی",
+      "RESOLVE_CONVERSATION": "حل کردن گفتگو",
+      "GO_TO_CONVERSATION_DASHBOARD": "رفتن به داشبورد گفتگوها",
       "ADD_ATTACHMENT": "افزودن پیوست",
-      "GO_TO_CONTACTS_DASHBOARD": "به پیشخوان مخاطبین بروید",
-      "TOGGLE_SIDEBAR": "نوار کناری",
-      "GO_TO_REPORTS_SIDEBAR": "به نوار کناری گزارش ها بروید",
-      "MOVE_TO_NEXT_TAB": "به برگه بعدی در فهرست مکالمه بروید",
-      "GO_TO_SETTINGS": "برو به تنظیمات",
-      "SWITCH_TO_PRIVATE_NOTE": "رفتن به یادداشت خصوصی",
-      "SWITCH_TO_REPLY": "رفتن به پاسخ",
-      "TOGGLE_SNOOZE_DROPDOWN": "تغییر حالت بازکردن تعویق"
+      "GO_TO_CONTACTS_DASHBOARD": "رفتن به داشبورد مخاطبین",
+      "TOGGLE_SIDEBAR": "تغییر نمایش نوار کناری",
+      "GO_TO_REPORTS_SIDEBAR": "رفتن به نوار کناری گزارش‌ها",
+      "MOVE_TO_NEXT_TAB": "حرکت به برگه بعدی در فهرست گفتگوها",
+      "GO_TO_SETTINGS": "رفتن به تنظیمات",
+      "SWITCH_TO_PRIVATE_NOTE": "تغییر به یادداشت خصوصی",
+      "SWITCH_TO_REPLY": "تغییر به پاسخ",
+      "TOGGLE_SNOOZE_DROPDOWN": "باز یا بسته کردن منوی به تعویق انداختن"
     }
   },
   "ASSIGNMENT_POLICY": {
     "INDEX": {
       "HEADER": {
-        "TITLE": "Agent assignment",
-        "DESCRIPTION": "Define policies to effectively manage workload and route conversations based on the needs of inboxes and agents. Learn more here"
+        "TITLE": "تخصیص کارشناس",
+        "DESCRIPTION": "سیاست‌هایی تعریف کنید که بار کاری را به‌طور مؤثر مدیریت کنند و گفتگوها را بر اساس نیازهای صندوق‌های ورودی و کارشناسان مسیردهی کنند. اینجا بیشتر بیاموزید"
       },
       "ASSIGNMENT_POLICY": {
-        "TITLE": "Assignment policy",
-        "DESCRIPTION": "Manage how conversations get assigned in inboxes.",
+        "TITLE": "سیاست تخصیص",
+        "DESCRIPTION": "مدیریت نحوه تخصیص گفتگوها در صندوق‌های ورودی.",
         "FEATURES": [
-          "Assign by conversations evenly or by available capacity",
-          "Add fair distribution rules to avoid overloading any agent",
-          "Add inboxes to a policy - one policy per inbox"
+          "تخصیص گفتگوها را به‌طور مساوی یا بر اساس ظرفیت در دسترس انجام دهید",
+          "قوانین توزیع منصفانه را اضافه کنید تا هیچ کارشناسی بیش از حد بار نگیرد",
+          "صندوق‌های ورودی را به یک سیاست اضافه کنید - یک سیاست برای هر صندوق ورودی"
         ]
       },
       "AGENT_CAPACITY_POLICY": {
-        "TITLE": "Agent capacity policy",
-        "DESCRIPTION": "Manage workload for agents.",
+        "TITLE": "سیاست ظرفیت کارشناس",
+        "DESCRIPTION": "مدیریت بار کاری کارشناسان.",
         "FEATURES": [
-          "Define maximum conversations per inbox",
-          "Create exceptions based on labels and time",
-          "Add agents to a policy - one policy per agent"
+          "حداکثر تعداد گفتگوها در هر صندوق ورودی را تعریف کنید",
+          "استثناها را بر اساس برچسب‌ها و زمان ایجاد کنید",
+          "کارشناسان را به یک سیاست اضافه کنید - یک سیاست برای هر کارشناس"
         ]
       }
     },
     "AGENT_ASSIGNMENT_POLICY": {
       "INDEX": {
         "HEADER": {
-          "TITLE": "Assignment policy",
-          "CREATE_POLICY": "New policy"
+          "TITLE": "تخصیص سیاست",
+          "CREATE_POLICY": "سیاست جدید"
         },
         "CARD": {
-          "ORDER": "Order",
+          "ORDER": "ترتیب",
           "PRIORITY": "اولویت",
           "ACTIVE": "فعال",
-          "INACTIVE": "Inactive",
-          "POPOVER": "Added inboxes",
+          "INACTIVE": "غیرفعال",
+          "POPOVER": "صندوق‌های ورودی اضافه‌شده",
           "EDIT": "ویرایش"
         },
-        "NO_RECORDS_FOUND": "No assignment policies found"
+        "NO_RECORDS_FOUND": "سیاست‌های تخصیصی پیدا نشد"
       },
       "CREATE": {
         "HEADER": {
-          "TITLE": "Create assignment policy"
+          "TITLE": "ایجاد سیاست تخصیص"
         },
-        "CREATE_BUTTON": "Create policy",
+        "CREATE_BUTTON": "ایجاد سیاست",
         "API": {
-          "SUCCESS_MESSAGE": "Assignment policy created successfully",
-          "ERROR_MESSAGE": "Failed to create assignment policy",
-          "INBOX_LINKED": "Inbox has been linked to the policy"
+          "SUCCESS_MESSAGE": "سیاست تخصیص با موفقیت ایجاد شد",
+          "ERROR_MESSAGE": "ایجاد سیاست تخصیص ناموفق بود",
+          "INBOX_LINKED": "صندوق ورودی به سیاست متصل شد"
         }
       },
       "EDIT": {
         "HEADER": {
-          "TITLE": "Edit assignment policy"
+          "TITLE": "ویرایش سیاست تخصیص"
         },
-        "EDIT_BUTTON": "Update policy",
+        "EDIT_BUTTON": "به‌روزرسانی سیاست",
         "CONFIRM_ADD_INBOX_DIALOG": {
-          "TITLE": "Add inbox",
-          "DESCRIPTION": "{inboxName} inbox is already linked to another policy. Are you sure you want to link it to this policy? It will be unlinked from the other policy.",
-          "CONFIRM_BUTTON_LABEL": "Continue",
-          "CANCEL_BUTTON_LABEL": "انصراف"
+          "TITLE": "افزودن صندوق ورودی",
+          "DESCRIPTION": "صندوق ورودی «{inboxName}» از قبل به سیاست دیگری متصل است. آیا مطمئن هستید که می‌خواهید آن را به این سیاست متصل کنید؟ از سیاست دیگر جدا خواهد شد.",
+          "CONFIRM_BUTTON_LABEL": "ادامه",
+          "CANCEL_BUTTON_LABEL": "لغو"
         },
         "INBOX_LINK_PROMPT": {
-          "TITLE": "Link inbox to policy",
-          "DESCRIPTION": "Would you like to link this inbox to the assignment policy?",
-          "LINK_BUTTON": "Link inbox",
-          "CANCEL_BUTTON": "Skip"
+          "TITLE": "متصل کردن صندوق ورودی به سیاست",
+          "DESCRIPTION": "آیا می‌خواهید این صندوق ورودی را به سیاست تخصیص متصل کنید؟",
+          "LINK_BUTTON": "متصل کردن صندوق ورودی",
+          "CANCEL_BUTTON": "رد کردن"
         },
         "API": {
-          "SUCCESS_MESSAGE": "Assignment policy updated successfully",
-          "ERROR_MESSAGE": "Failed to update assignment policy"
+          "SUCCESS_MESSAGE": "سیاست تخصیص با موفقیت به‌روزرسانی شد",
+          "ERROR_MESSAGE": "به‌روزرسانی سیاست تخصیص ناموفق بود"
         },
         "INBOX_API": {
           "ADD": {
-            "SUCCESS_MESSAGE": "Inbox added to policy successfully",
-            "ERROR_MESSAGE": "Failed to add inbox to policy"
+            "SUCCESS_MESSAGE": "صندوق ورودی با موفقیت به سیاست اضافه شد",
+            "ERROR_MESSAGE": "افزودن صندوق ورودی به سیاست ناموفق بود"
           },
           "REMOVE": {
-            "SUCCESS_MESSAGE": "Inbox removed from policy successfully",
-            "ERROR_MESSAGE": "Failed to remove inbox from policy"
+            "SUCCESS_MESSAGE": "صندوق ورودی با موفقیت از سیاست حذف شد",
+            "ERROR_MESSAGE": "حذف صندوق ورودی از سیاست ناموفق بود"
           }
         }
       },
       "FORM": {
         "NAME": {
-          "LABEL": "Policy name:",
-          "PLACEHOLDER": "Enter policy name"
+          "LABEL": "نام سیاست:",
+          "PLACEHOLDER": "نام سیاست را وارد کنید"
         },
         "DESCRIPTION": {
           "LABEL": "توضیحات:",
-          "PLACEHOLDER": "Enter description"
+          "PLACEHOLDER": "توضیحات را وارد کنید"
         },
         "STATUS": {
           "LABEL": "وضعیت:",
-          "PLACEHOLDER": "Select status",
-          "ACTIVE": "Policy is active",
-          "INACTIVE": "Policy is inactive"
+          "PLACEHOLDER": "وضعیت را انتخاب کنید",
+          "ACTIVE": "سیاست فعال است",
+          "INACTIVE": "سیاست غیرفعال است"
         },
         "ASSIGNMENT_ORDER": {
-          "LABEL": "Assignment order",
+          "LABEL": "ترتیب تخصیص",
           "ROUND_ROBIN": {
-            "LABEL": "Round robin",
-            "DESCRIPTION": "Assign conversations evenly among agents."
+            "LABEL": "چرخشی",
+            "DESCRIPTION": "گفتگوها را به‌طور مساوی بین کارشناسان تخصیص دهید."
           },
           "BALANCED": {
-            "LABEL": "Balanced",
-            "DESCRIPTION": "Assign conversations based on available capacity.",
-            "PREMIUM_MESSAGE": "Upgrade to access balanced assignment and agent capacity management.",
+            "LABEL": "متوازن",
+            "DESCRIPTION": "گفتگوها را بر اساس ظرفیت در دسترس تخصیص دهید.",
+            "PREMIUM_MESSAGE": "برای دسترسی به تخصیص متوازن و مدیریت ظرفیت کارشناس، ارتقا دهید.",
             "PREMIUM_BADGE": "Premium"
           }
         },
         "ASSIGNMENT_PRIORITY": {
-          "LABEL": "Assignment priority",
+          "LABEL": "اولویت تخصیص",
           "EARLIEST_CREATED": {
-            "LABEL": "Earliest created",
-            "DESCRIPTION": "The conversation that was created first gets assigned first."
+            "LABEL": "اولین ایجادشده",
+            "DESCRIPTION": "اولین گفتگوی ایجادشده، زودتر تخصیص داده می‌شود."
           },
           "LONGEST_WAITING": {
-            "LABEL": "Longest waiting",
-            "DESCRIPTION": "The conversation waiting the longest gets assigned first."
+            "LABEL": "طولانی‌ترین انتظار",
+            "DESCRIPTION": "گفتگویی که بیشترین مدت را منتظر بوده، زودتر تخصیص داده می‌شود."
           }
         },
         "FAIR_DISTRIBUTION": {
-          "LABEL": "Fair distribution policy",
-          "DESCRIPTION": "Set the maximum number of conversations that can be assigned per agent within a time window to avoid overloading any one agent. This required field defaults to 100 conversations per hour.",
-          "INPUT_MAX": "Assign max",
-          "DURATION": "Conversations per agent in every"
+          "LABEL": "سیاست توزیع منصفانه",
+          "DESCRIPTION": "سقف گفتگوها برای هر کارشناس را در یک بازه زمانی محدود کنید تا از بارگذاری بیش از حد جلوگیری شود. پیش‌فرض ۱۰۰ در ساعت است.",
+          "INPUT_MAX": "تخصیص حداکثر",
+          "DURATION": "گفتگوها برای هر کارشناس در هر"
         },
         "EXCLUDE_OLDER_THAN": {
-          "LABEL": "Skip stale conversations",
-          "DESCRIPTION": "Skip unassigned conversations older than this. Defaults to 7 days; clear to disable."
+          "LABEL": "گفتگوهای قدیمی را نادیده بگیرید",
+          "DESCRIPTION": "گفتگوهای تخصیص‌نیافته‌ای را که قدیمی‌تر از این مدت هستند نادیده بگیرید. پیش‌فرض ۷ روز است؛ برای غیرفعال کردن، آن را خالی کنید."
         },
         "INBOXES": {
-          "LABEL": "Added inboxes",
-          "DESCRIPTION": "Add inboxes for which this policy will be applicable.",
-          "ADD_BUTTON": "Add inbox",
+          "LABEL": "صندوق‌های ورودی اضافه‌شده",
+          "DESCRIPTION": "صندوق‌های ورودی‌ای را اضافه کنید که این سیاست برای آن‌ها اعمال می‌شود.",
+          "ADD_BUTTON": "افزودن صندوق ورودی",
           "DROPDOWN": {
-            "SEARCH_PLACEHOLDER": "Search and select inboxes to add",
+            "SEARCH_PLACEHOLDER": "جستجو و انتخاب صندوق‌های ورودی برای افزودن",
             "ADD_BUTTON": "افزودن"
           },
-          "EMPTY_STATE": "No inboxes added to this policy, add an inbox to get started",
+          "EMPTY_STATE": "صندوق ورودی‌ای به این سیاست اضافه نشده است. برای شروع یک صندوق ورودی اضافه کنید.",
           "API": {
-            "SUCCESS_MESSAGE": "Inbox successfully added to policy",
-            "ERROR_MESSAGE": "Failed to add inbox to policy"
+            "SUCCESS_MESSAGE": "صندوق ورودی با موفقیت به سیاست اضافه شد",
+            "ERROR_MESSAGE": "افزودن صندوق ورودی به سیاست ناموفق بود"
           }
         }
       },
       "DELETE_POLICY": {
-        "SUCCESS_MESSAGE": "Assignment policy deleted successfully",
-        "ERROR_MESSAGE": "Failed to delete assignment policy"
+        "SUCCESS_MESSAGE": "سیاست تخصیص با موفقیت حذف شد",
+        "ERROR_MESSAGE": "حذف سیاست تخصیص ناموفق بود"
       }
     },
     "AGENT_CAPACITY_POLICY": {
       "INDEX": {
         "HEADER": {
-          "TITLE": "Agent capacity",
-          "CREATE_POLICY": "New policy"
+          "TITLE": "ظرفیت کارشناس",
+          "CREATE_POLICY": "سیاست جدید"
         },
         "CARD": {
-          "POPOVER": "Added agents",
+          "POPOVER": "کارشناسان اضافه‌شده",
           "EDIT": "ویرایش"
         },
-        "NO_RECORDS_FOUND": "No agent capacity policies found"
+        "NO_RECORDS_FOUND": "سیاستی برای ظرفیت کارشناس پیدا نشد"
       },
       "CREATE": {
         "HEADER": {
-          "TITLE": "Create agent capacity policy"
+          "TITLE": "ایجاد سیاست ظرفیت کارشناس"
         },
-        "CREATE_BUTTON": "Create policy",
+        "CREATE_BUTTON": "ایجاد سیاست",
         "API": {
-          "SUCCESS_MESSAGE": "Agent capacity policy created successfully",
-          "ERROR_MESSAGE": "Failed to create agent capacity policy"
+          "SUCCESS_MESSAGE": "سیاست ظرفیت کارشناس با موفقیت ایجاد شد",
+          "ERROR_MESSAGE": "ایجاد سیاست ظرفیت کارشناس ناموفق بود"
         }
       },
       "EDIT": {
         "HEADER": {
-          "TITLE": "Edit agent capacity policy"
+          "TITLE": "ویرایش سیاست ظرفیت کارشناس"
         },
-        "EDIT_BUTTON": "Update policy",
+        "EDIT_BUTTON": "به‌روزرسانی سیاست",
         "CONFIRM_ADD_AGENT_DIALOG": {
-          "TITLE": "Add agent",
-          "DESCRIPTION": "{agentName} is already linked to another policy. Are you sure you want to link it to this policy? It will be unlinked from the other policy.",
-          "CONFIRM_BUTTON_LABEL": "Continue",
-          "CANCEL_BUTTON_LABEL": "انصراف"
+          "TITLE": "افزودن کارشناس",
+          "DESCRIPTION": "{agentName} از قبل به سیاست دیگری متصل است. آیا مطمئن هستید که می‌خواهید آن را به این سیاست متصل کنید؟ از سیاست دیگر جدا خواهد شد.",
+          "CONFIRM_BUTTON_LABEL": "ادامه",
+          "CANCEL_BUTTON_LABEL": "لغو"
         },
         "API": {
-          "SUCCESS_MESSAGE": "Agent capacity policy updated successfully",
-          "ERROR_MESSAGE": "Failed to update agent capacity policy"
+          "SUCCESS_MESSAGE": "سیاست ظرفیت کارشناس با موفقیت به‌روزرسانی شد",
+          "ERROR_MESSAGE": "به‌روزرسانی سیاست ظرفیت کارشناس ناموفق بود"
         },
         "AGENT_API": {
           "ADD": {
-            "SUCCESS_MESSAGE": "Agent added to policy successfully",
-            "ERROR_MESSAGE": "Failed to add agent to policy"
+            "SUCCESS_MESSAGE": "کارشناس با موفقیت به سیاست اضافه شد",
+            "ERROR_MESSAGE": "افزودن کارشناس به سیاست ناموفق بود"
           },
           "REMOVE": {
-            "SUCCESS_MESSAGE": "Agent removed from policy successfully",
-            "ERROR_MESSAGE": "Failed to remove agent from policy"
+            "SUCCESS_MESSAGE": "کارشناس با موفقیت از سیاست حذف شد",
+            "ERROR_MESSAGE": "حذف کارشناس از سیاست ناموفق بود"
           }
         },
         "INBOX_LIMIT_API": {
           "ADD": {
-            "SUCCESS_MESSAGE": "Inbox limit added successfully",
-            "ERROR_MESSAGE": "Failed to add inbox limit"
+            "SUCCESS_MESSAGE": "محدودیت صندوق ورودی با موفقیت اضافه شد",
+            "ERROR_MESSAGE": "افزودن محدودیت صندوق ورودی ناموفق بود"
           },
           "UPDATE": {
-            "SUCCESS_MESSAGE": "Inbox limit updated successfully",
-            "ERROR_MESSAGE": "Failed to update inbox limit"
+            "SUCCESS_MESSAGE": "محدودیت صندوق ورودی با موفقیت به‌روزرسانی شد",
+            "ERROR_MESSAGE": "به‌روزرسانی محدودیت صندوق ورودی ناموفق بود"
           },
           "DELETE": {
-            "SUCCESS_MESSAGE": "Inbox limit deleted successfully",
-            "ERROR_MESSAGE": "Failed to delete inbox limit"
+            "SUCCESS_MESSAGE": "محدودیت صندوق ورودی با موفقیت حذف شد",
+            "ERROR_MESSAGE": "حذف محدودیت صندوق ورودی ناموفق بود"
           }
         }
       },
       "FORM": {
         "NAME": {
-          "LABEL": "Policy name:",
-          "PLACEHOLDER": "Enter policy name"
+          "LABEL": "نام سیاست:",
+          "PLACEHOLDER": "نام سیاست را وارد کنید"
         },
         "DESCRIPTION": {
           "LABEL": "توضیحات:",
-          "PLACEHOLDER": "Enter description"
+          "PLACEHOLDER": "توضیحات را وارد کنید"
         },
         "INBOX_CAPACITY_LIMIT": {
-          "LABEL": "Inbox capacity limits",
-          "ADD_BUTTON": "Add inbox",
+          "LABEL": "محدودیت‌های ظرفیت صندوق ورودی",
+          "ADD_BUTTON": "افزودن صندوق ورودی",
           "FIELD": {
-            "SELECT_INBOX": "Select inbox",
-            "MAX_CONVERSATIONS": "Max conversations",
-            "SET_LIMIT": "Set limit"
+            "SELECT_INBOX": "انتخاب صندوق ورودی",
+            "MAX_CONVERSATIONS": "حداکثر گفتگوها",
+            "SET_LIMIT": "تعیین محدودیت"
           },
-          "EMPTY_STATE": "No inbox limit set"
+          "EMPTY_STATE": "هنوز محدودیت صندوق ورودی تنظیم نشده است"
         },
         "EXCLUSION_RULES": {
-          "LABEL": "Exclusion rules",
-          "DESCRIPTION": "Conversations that satisfy the following conditions would not count towards agent capacity",
+          "LABEL": "قوانین مستثنی‌سازی",
+          "DESCRIPTION": "گفتگوهایی که شرایط زیر را داشته باشند به ظرفیت کارشناس حساب نمی‌شوند",
           "TAGS": {
-            "LABEL": "Exclude conversations tagged with specific labels",
-            "ADD_TAG": "add tag",
+            "LABEL": "گفتگوهایی را که با برچسب‌های مشخص برچسب‌خورده‌اند مستثنی کنید",
+            "ADD_TAG": "افزودن برچسب",
             "DROPDOWN": {
-              "SEARCH_PLACEHOLDER": "Search and select tags to add"
+              "SEARCH_PLACEHOLDER": "جستجو و انتخاب برچسب‌ها برای افزودن"
             },
-            "EMPTY_STATE": "No tags added to this policy."
+            "EMPTY_STATE": "هیچ برچسبی به این سیاست اضافه نشده است."
           },
           "DURATION": {
-            "LABEL": "Exclude conversations older than a specified duration",
-            "PLACEHOLDER": "Set time"
+            "LABEL": "گفتگوهایی را که قدیمی‌تر از یک بازه مشخص هستند مستثنی کنید",
+            "PLACEHOLDER": "تنظیم زمان"
           }
         },
         "USERS": {
-          "LABEL": "Assigned agents",
-          "DESCRIPTION": "Add agents for which this policy will be applicable.",
-          "ADD_BUTTON": "Add agent",
+          "LABEL": "کارشناسان تخصیص‌یافته",
+          "DESCRIPTION": "کارشناسانی را اضافه کنید که این سیاست برای آن‌ها اعمال می‌شود.",
+          "ADD_BUTTON": "افزودن کارشناس",
           "DROPDOWN": {
-            "SEARCH_PLACEHOLDER": "Search and select agents to add",
+            "SEARCH_PLACEHOLDER": "جستجو و انتخاب کارشناسان برای افزودن",
             "ADD_BUTTON": "افزودن"
           },
-          "EMPTY_STATE": "No agents added",
+          "EMPTY_STATE": "هیچ کارشناسی اضافه نشده است",
           "API": {
-            "SUCCESS_MESSAGE": "Agent successfully added to policy",
-            "ERROR_MESSAGE": "Failed to add agent to policy"
+            "SUCCESS_MESSAGE": "کارشناس با موفقیت به سیاست اضافه شد",
+            "ERROR_MESSAGE": "افزودن کارشناس به سیاست ناموفق بود"
           }
         }
       },
       "DELETE_POLICY": {
-        "SUCCESS_MESSAGE": "Agent capacity policy deleted successfully",
-        "ERROR_MESSAGE": "Failed to delete agent capacity policy"
+        "SUCCESS_MESSAGE": "سیاست ظرفیت کارشناس با موفقیت حذف شد",
+        "ERROR_MESSAGE": "حذف سیاست ظرفیت کارشناس ناموفق بود"
       }
     },
     "DELETE_POLICY": {
-      "TITLE": "Delete policy",
-      "DESCRIPTION": "Are you sure you want to delete this policy? This action cannot be undone.",
+      "TITLE": "حذف سیاست",
+      "DESCRIPTION": "آیا مطمئن هستید که می‌خواهید این سیاست را حذف کنید؟ این اقدام قابل بازگشت نیست.",
       "CONFIRM_BUTTON_LABEL": "حذف",
-      "CANCEL_BUTTON_LABEL": "انصراف"
+      "CANCEL_BUTTON_LABEL": "لغو"
     }
   }
 }

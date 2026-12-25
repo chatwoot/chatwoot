@@ -1,17 +1,22 @@
 {
   "AUTOMATION": {
     "HEADER": "خودکارسازی",
-    "DESCRIPTION": "Automation can replace and streamline existing processes that require manual effort, such as adding labels and assigning conversations to the most suitable agent. This allows the team to focus on their strengths while reducing time spent on routine tasks.",
-    "LEARN_MORE": "Learn more about automation",
-    "COUNT": "{n} automation | {n} automations",
-    "HEADER_BTN_TXT": "Create Automation",
-    "LOADING": "واکشی قوانین اتوماسیون",
-    "SEARCH_PLACEHOLDER": "Search automation rules...",
-    "NO_RESULTS": "No automation rules found matching your search",
+    "DESCRIPTION": "خودکارسازی می‌تواند فرایندهای دستی و تکراری را جایگزین و ساده کند؛ مانند افزودن برچسب و ارجاع گفتگوها به مناسب‌ترین کارشناس. به این ترتیب تیم می‌تواند روی نقاط قوت خود تمرکز کند و زمان کمتری صرف کارهای روتین کند.",
+    "LEARN_MORE": "درباره خودکارسازی بیشتر بدانید",
+    "TRIAL_PAYWALL": {
+      "TITLE": "باز کردن شرط‌های Captain",
+      "DESCRIPTION": "شرط‌های Captain در دوره آزمایشی شما گنجانده شده است. برای استفاده رایگان از آن‌ها، یک روش پرداخت اضافه کنید. تا پایان دوره آزمایشی از شما هزینه‌ای دریافت نمی‌شود.",
+      "BUTTON": "افزودن روش پرداخت"
+    },
+    "COUNT": "{n} خودکارسازی | {n} خودکارسازی",
+    "HEADER_BTN_TXT": "ایجاد خودکارسازی",
+    "LOADING": "در حال دریافت قوانین خودکارسازی",
+    "SEARCH_PLACEHOLDER": "جستجوی قوانین خودکارسازی...",
+    "NO_RESULTS": "قانون خودکارسازی‌ای مطابق جستجوی شما پیدا نشد",
     "ADD": {
       "TITLE": "افزودن قانون خودکارسازی",
-      "SUBMIT": "ايجاد كردن",
-      "CANCEL_BUTTON_TEXT": "انصراف",
+      "SUBMIT": "ایجاد",
+      "CANCEL_BUTTON_TEXT": "لغو",
       "FORM": {
         "NAME": {
           "LABEL": "نام قانون",
@@ -25,238 +30,238 @@
         },
         "EVENT": {
           "LABEL": "رویداد",
-          "PLACEHOLDER": "لطفا یکی را انتخاب کنید",
-          "ERROR": "رویداد مورد نیاز است"
+          "PLACEHOLDER": "لطفاً یکی را انتخاب کنید",
+          "ERROR": "رویداد الزامی است"
         },
         "MONITOR": {
-          "LABEL": "Monitor",
-          "PLACEHOLDER": "Select a live monitor",
-          "ERROR": "Select a live monitor",
-          "FETCH_FAILED": "Could not load monitors. Try again later.",
-          "API_UNAVAILABLE": "This monitor is no longer available. Select a live monitor and try again.",
-          "EMPTY": "No live monitors yet. Create or resume a monitor to use this event.",
-          "GO_TO_MONITORS": "Go to monitors",
-          "RETRY": "Retry",
-          "UNAVAILABLE": "Unavailable monitor",
-          "UNAVAILABLE_HELP": "This monitor is unavailable for automation. Select a live monitor to activate this rule.",
-          "HELP": "Runs once when the monitor first matches a conversation from new live activity. Historical scans do not trigger actions."
+          "LABEL": "پایش",
+          "PLACEHOLDER": "یک پایش زنده را انتخاب کنید",
+          "ERROR": "یک پایش زنده را انتخاب کنید",
+          "FETCH_FAILED": "بارگذاری پایش‌ها ممکن نشد. بعداً دوباره تلاش کنید.",
+          "API_UNAVAILABLE": "این پایش دیگر در دسترس نیست. یک پایش زنده را انتخاب کنید و دوباره تلاش کنید.",
+          "EMPTY": "هنوز هیچ پایش زنده‌ای وجود ندارد. برای استفاده از این رویداد، یک پایش ایجاد کنید یا پایش متوقف‌شده را دوباره فعال کنید.",
+          "GO_TO_MONITORS": "رفتن به پایش‌ها",
+          "RETRY": "تلاش مجدد",
+          "UNAVAILABLE": "پایش در دسترس نیست",
+          "UNAVAILABLE_HELP": "این پایش برای خودکارسازی در دسترس نیست. برای فعال‌سازی این قانون، یک پایش زنده را انتخاب کنید.",
+          "HELP": "این قانون زمانی یک بار اجرا می‌شود که پایش، برای نخستین بار با یک گفتگو از فعالیت زنده جدید مطابقت کند. اسکن‌های تاریخچه‌ای هیچ اقدامی را فعال نمی‌کنند."
         },
         "RUN_TYPE": {
-          "LABEL": "When should this rule run?",
+          "LABEL": "این قانون چه زمانی اجرا شود؟",
           "OPTIONS": {
             "INSTANT": {
-              "LABEL": "Run instantly",
-              "DESCRIPTION": "Runs the moment an event happens, as long as the conditions match."
+              "LABEL": "اجرای فوری",
+              "DESCRIPTION": "به محض وقوع رویداد، تا زمانی که شرایط برقرار باشد، اجرا می‌شود."
             },
             "WAIT": {
-              "LABEL": "Run after a wait",
-              "DESCRIPTION": "Waits for a set time and runs only if things are still the same. If they change, the rule is skipped."
+              "LABEL": "اجرا پس از انتظار",
+              "DESCRIPTION": "مدت مشخصی صبر می‌کند و فقط در صورتی اجرا می‌شود که شرایط هنوز یکسان باشد. اگر شرایط تغییر کند، قانون نادیده گرفته می‌شود."
             }
           }
         },
         "WAIT": {
-          "LABEL": "Wait condition",
-          "WHEN_LABEL": "When",
-          "STATUS_LABEL": "Status is",
-          "FOR_LABEL": "For",
+          "LABEL": "شرط انتظار",
+          "WHEN_LABEL": "زمان",
+          "STATUS_LABEL": "وضعیت برابر است با",
+          "FOR_LABEL": "برای",
           "INBOX_LABEL": "صندوق ورودی",
-          "ERROR": "The wait must be between 10 minutes and 30 days",
+          "ERROR": "مدت انتظار باید بین ۱۰ دقیقه و ۳۰ روز باشد",
           "OPTIONS": {
-            "CONVERSATION_STATUS": "Conversation stays in a status",
-            "CUSTOMER_UNRESPONSIVE": "Customer hasn't replied",
-            "AGENT_UNRESPONSIVE": "No teammate has replied"
+            "CONVERSATION_STATUS": "گفتگو در یک وضعیت باقی بماند",
+            "CUSTOMER_UNRESPONSIVE": "مشتری پاسخ نداده است",
+            "AGENT_UNRESPONSIVE": "هیچ هم‌تیمی‌ای پاسخ نداده است"
           },
           "DURATION": {
-            "MINUTES": "{count} minute | {count} minutes",
-            "HOURS": "{count} hour | {count} hours",
-            "DAYS": "{count} day | {count} days"
+            "MINUTES": "{count} دقیقه | {count} دقیقه",
+            "HOURS": "{count} ساعت | {count} ساعت",
+            "DAYS": "{count} روز | {count} روز"
           },
           "EXPLANATION": {
-            "CONVERSATION_STATUS": "The clock starts when a conversation moves into this status. If it is still there {duration} later, the actions below run. If the status changes before then, nothing happens.",
-            "CUSTOMER_UNRESPONSIVE": "The clock starts when a teammate replies. If the customer hasn't written back {duration} later, the actions below run. If they do reply, nothing happens, and the next teammate reply starts the clock again.",
-            "AGENT_UNRESPONSIVE": "The clock starts when a customer sends a message. If no teammate has replied {duration} later, the actions below run. If someone replies before then, nothing happens."
+            "CONVERSATION_STATUS": "ساعت زمانی از لحظه‌ای شروع می‌شود که گفتگو به این وضعیت منتقل شود. اگر گفتگو پس از {duration} هنوز در این وضعیت باشد، اقدامات زیر اجرا می‌شوند. اگر پیش از آن وضعیت تغییر کند، هیچ اتفاقی نمی‌افتد.",
+            "CUSTOMER_UNRESPONSIVE": "ساعت زمانی از لحظه‌ای شروع می‌شود که یکی از هم‌تیمی‌ها پاسخ دهد. اگر مشتری پس از {duration} پاسخی نداده باشد، اقدامات زیر اجرا می‌شوند. اگر پاسخ دهد، هیچ اتفاقی نمی‌افتد و پاسخ بعدی هم‌تیمی، ساعت را دوباره آغاز می‌کند.",
+            "AGENT_UNRESPONSIVE": "ساعت زمانی از لحظه‌ای شروع می‌شود که مشتری پیامی ارسال کند. اگر پس از {duration} هیچ هم‌تیمی‌ای پاسخ نداده باشد، اقدامات زیر اجرا می‌شوند. اگر پیش از آن کسی پاسخ دهد، هیچ اتفاقی نمی‌افتد."
           },
-          "FOOTNOTE": "Only new activity starts a clock. Conversations already sitting in this state are picked up the next time something happens on them."
+          "FOOTNOTE": "فقط فعالیت جدید ساعت را آغاز می‌کند. گفتگوهایی که از قبل در این وضعیت هستند، دفعه بعد که روی آن‌ها اتفاقی بیفتد، بررسی می‌شوند."
         },
         "CONDITIONS": {
-          "LABEL": "شرایط"
+          "LABEL": "شرط‌ها"
         },
         "ACTIONS": {
-          "LABEL": "عملیات"
+          "LABEL": "اقدامات"
         }
       },
-      "CONDITION_BUTTON_LABEL": "اضافه کردن شرط",
-      "ACTION_BUTTON_LABEL": "افزودن اکشن",
+      "CONDITION_BUTTON_LABEL": "افزودن شرط",
+      "ACTION_BUTTON_LABEL": "افزودن اقدام",
       "API": {
-        "SUCCESS_MESSAGE": "قانون اتوماسیون با موفقیت اضافه شد",
-        "ERROR_MESSAGE": "نمی‌توان یک قانون اتوماسیون ایجاد کرد، لطفاً بعداً دوباره امتحان کنید"
+        "SUCCESS_MESSAGE": "قانون خودکارسازی با موفقیت افزوده شد",
+        "ERROR_MESSAGE": "ایجاد قانون خودکارسازی ممکن نشد. لطفاً بعداً دوباره تلاش کنید"
       }
     },
     "LIST": {
+      "404": "هیچ قانون خودکارسازی‌ای پیدا نشد",
       "TABLE_HEADER": {
         "NAME": "نام",
         "ACTIVE": "فعال",
-        "CREATED_ON": "ایجاد شده در"
+        "CREATED_ON": "تاریخ ایجاد"
       },
-      "404": "هیچ قانون اتوماسیون یافت نشد",
-      "404_DELAYED": "No rules run after a wait yet",
+      "404_DELAYED": "هنوز هیچ قانونی پس از انتظار اجرا نشده است",
       "TABS": {
-        "INSTANT": "Runs instantly",
-        "DELAYED": "Runs after a wait"
+        "INSTANT": "اجرای فوری",
+        "DELAYED": "اجرا پس از انتظار"
       },
-      "DELAY_BADGE": "Runs after {delay}",
-      "MONITOR_PAUSED": "Monitor paused",
-      "MONITOR_DELETED": "Monitor deleted",
-      "MONITOR_UNAVAILABLE": "Monitor feature unavailable",
-      "DELAY_DISABLED_BANNER": "Delayed execution is turned off for this account, so the rules below that run after a wait are paused until it is turned back on."
+      "DELAY_BADGE": "اجرا پس از {delay}",
+      "MONITOR_PAUSED": "پایش متوقف شد",
+      "MONITOR_DELETED": "پایش حذف شد",
+      "MONITOR_UNAVAILABLE": "قابلیت پایش در دسترس نیست",
+      "DELAY_DISABLED_BANNER": "اجرای تأخیری برای این حساب کاربری خاموش است، بنابراین قوانین زیر که پس از انتظار اجرا می‌شوند، تا زمان روشن شدن دوباره متوقف هستند."
     },
     "DELETE": {
-      "TITLE": "قانون اتوماسیون را حذف کنید",
+      "TITLE": "حذف قانون خودکارسازی",
       "SUBMIT": "حذف",
-      "CANCEL_BUTTON_TEXT": "انصراف",
+      "CANCEL_BUTTON_TEXT": "لغو",
       "CONFIRM": {
-        "TITLE": "تاییدیه حذف",
-        "MESSAGE": "مطمئن هستید که حذف شود ",
+        "TITLE": "تأیید حذف",
+        "MESSAGE": "آیا مطمئن هستید که می‌خواهید ",
         "YES": "بله، حذف شود ",
-        "NO": "نه، بماند "
+        "NO": "خیر، نگه داشته شود "
       },
       "API": {
-        "SUCCESS_MESSAGE": "قانون اتوماسیون با موفقیت حذف شد",
-        "ERROR_MESSAGE": "نمی‌توان یک قانون اتوماسیون را حذف کرد، لطفاً بعداً دوباره امتحان کنید"
+        "SUCCESS_MESSAGE": "قانون خودکارسازی با موفقیت حذف شد",
+        "ERROR_MESSAGE": "حذف قانون خودکارسازی ممکن نشد. لطفاً بعداً دوباره تلاش کنید"
       }
     },
     "EDIT": {
-      "TITLE": "ویرایش قانون اتوماسیون",
-      "SUBMIT": "اعمال شود",
-      "CANCEL_BUTTON_TEXT": "انصراف",
+      "TITLE": "ویرایش قانون خودکارسازی",
+      "SUBMIT": "به‌روزرسانی",
+      "CANCEL_BUTTON_TEXT": "لغو",
       "API": {
-        "SUCCESS_MESSAGE": "قانون اتوماسیون با موفقیت به روز شد",
-        "ERROR_MESSAGE": "قانون اتوماسیون به‌روزرسانی نشد، لطفاً بعداً دوباره امتحان کنید"
+        "SUCCESS_MESSAGE": "قانون خودکارسازی با موفقیت به‌روزرسانی شد",
+        "ERROR_MESSAGE": "به‌روزرسانی قانون خودکارسازی ممکن نشد. لطفاً بعداً دوباره تلاش کنید"
       }
     },
     "CLONE": {
       "TOOLTIP": "کلون",
       "API": {
-        "SUCCESS_MESSAGE": "اتوماسیون با موفقیت کلون شد",
-        "ERROR_MESSAGE": "نمی‌توان قانون اتوماسیون را کلون کرد، لطفاً بعداً دوباره امتحان کنید"
+        "SUCCESS_MESSAGE": "خودکارسازی با موفقیت کلون شد",
+        "ERROR_MESSAGE": "کلون کردن قانون خودکارسازی ممکن نشد. لطفاً بعداً دوباره تلاش کنید"
       }
     },
     "FORM": {
       "EDIT": "ویرایش",
-      "CREATE": "ايجاد كردن",
+      "CREATE": "ایجاد",
       "DELETE": "حذف",
-      "CANCEL": "انصراف",
-      "RESET_MESSAGE": "با تغییر نوع رویداد، شرایط و رویدادهایی که در زیر اضافه کرده‌اید بازنشانی می‌شود"
+      "CANCEL": "لغو",
+      "RESET_MESSAGE": "با تغییر نوع رویداد، شرط‌ها و رویدادهایی که در ادامه افزوده‌اید بازنشانی می‌شوند"
     },
     "CONDITION": {
-      "DELETE_MESSAGE": "شما باید حداقل یک شرط برای ذخیره داشته باشید",
-      "CONTACT_CUSTOM_ATTR_LABEL": "ویژگی‌های سفارشی تماس",
+      "DELETE_MESSAGE": "برای ذخیره، حداقل باید یک شرط داشته باشید",
+      "CONTACT_CUSTOM_ATTR_LABEL": "ویژگی‌های سفارشی مخاطب",
       "CONVERSATION_CUSTOM_ATTR_LABEL": "ویژگی‌های سفارشی گفتگو",
       "PLACEHOLDERS": {
-        "CAPTAIN": "Describe what to look for, e.g. customer wants to cancel"
+        "CAPTAIN": "توضیح دهید دنبال چه چیزی باشد، مثلاً مشتری می‌خواهد لغو کند"
       }
     },
     "ACTION": {
-      "DELETE_MESSAGE": "برای ذخیره باید حداقل یک اکشن داشته باشید",
+      "DELETE_MESSAGE": "برای ذخیره، حداقل باید یک اقدام داشته باشید",
       "TEAM_MESSAGE_INPUT_PLACEHOLDER": "پیام خود را اینجا وارد کنید",
       "TEAM_DROPDOWN_PLACEHOLDER": "انتخاب تیم‌ها",
-      "EMAIL_INPUT_PLACEHOLDER": "Enter email",
-      "URL_INPUT_PLACEHOLDER": "Enter URL",
-      "INSERT_CONTACT_EMAIL": "Use contact's email",
+      "EMAIL_INPUT_PLACEHOLDER": "ایمیل را وارد کنید",
+      "URL_INPUT_PLACEHOLDER": "نشانی URL را وارد کنید",
+      "INSERT_CONTACT_EMAIL": "استفاده از ایمیل مخاطب",
       "WHATSAPP_TEMPLATE": {
-        "INBOX_LABEL": "WhatsApp inbox",
-        "INBOX_PLACEHOLDER": "انتخاب صندوق ورودی",
-        "INBOX_HELP": "The template is sent only on conversations in this inbox, even after the 24-hour reply window closes."
+        "INBOX_LABEL": "صندوق ورودی واتس‌اپ",
+        "INBOX_PLACEHOLDER": "یک صندوق ورودی انتخاب کنید",
+        "INBOX_HELP": "این الگو فقط در گفتگوهای این صندوق ورودی ارسال می‌شود، حتی پس از بسته شدن مهلت ۲۴ ساعته پاسخ‌دهی."
       }
     },
     "TOGGLE": {
-      "ACTIVATION_TITLE": "فعال کردن قانون اتوماسیون",
-      "DEACTIVATION_TITLE": "غیرفعال کردن قانون اتوماسیون",
-      "ACTIVATION_DESCRIPTION": "این اقدام قانون اتوماسیون «{automationName}» را فعال خواهد کرد. مطمئنی که می‌خوای ادامه بدی؟",
-      "DEACTIVATION_DESCRIPTION": "این اقدام قانون اتوماسیون «{automationName}» را غیرفعال خواهد کرد. مطمئنی که می‌خوای ادامه بدی؟",
-      "ACTIVATION_SUCCESFUL": "قانون اتوماسیون با موفقیت فعال شد",
-      "DEACTIVATION_SUCCESFUL": "قانون اتوماسیون با موفقیت غیرفعال شد",
-      "ACTIVATION_ERROR": "اتوماسیون نمی‌توان فعال شد، لطفا بعدا دوباره امتحان کنید",
-      "DEACTIVATION_ERROR": "اتوماسیون نمی‌توان غیرفعال شد، لطفا بعدا دوباره امتحان کنید",
+      "ACTIVATION_TITLE": "فعال‌سازی قانون خودکارسازی",
+      "DEACTIVATION_TITLE": "غیرفعال‌سازی قانون خودکارسازی",
+      "ACTIVATION_DESCRIPTION": "این اقدام قانون خودکارسازی «{automationName}» را فعال می‌کند. آیا مطمئن هستید که می‌خواهید ادامه دهید؟",
+      "DEACTIVATION_DESCRIPTION": "این اقدام قانون خودکارسازی «{automationName}» را غیرفعال می‌کند. آیا مطمئن هستید که می‌خواهید ادامه دهید؟",
+      "ACTIVATION_SUCCESFUL": "قانون خودکارسازی با موفقیت فعال شد",
+      "DEACTIVATION_SUCCESFUL": "قانون خودکارسازی با موفقیت غیرفعال شد",
+      "ACTIVATION_ERROR": "خودکارسازی فعال نشد. لطفاً بعداً دوباره تلاش کنید",
+      "DEACTIVATION_ERROR": "خودکارسازی غیرفعال نشد. لطفاً بعداً دوباره تلاش کنید",
       "CONFIRMATION_LABEL": "بله",
       "CANCEL_LABEL": "خیر"
     },
     "ATTACHMENT": {
-      "UPLOAD_ERROR": "پیوست آپلود نشد، لطفا دوباره امتحان کنید",
+      "UPLOAD_ERROR": "بارگذاری پیوست ممکن نشد. لطفاً دوباره تلاش کنید",
       "LABEL_IDLE": "بارگذاری پیوست",
       "LABEL_UPLOADING": "در حال بارگذاری...",
-      "LABEL_UPLOADED": "با موفقیت آپلود شد",
-      "LABEL_UPLOAD_FAILED": "بارگذاری انجام نشد"
+      "LABEL_UPLOADED": "با موفقیت بارگذاری شد",
+      "LABEL_UPLOAD_FAILED": "بارگذاری ناموفق بود"
     },
     "ERRORS": {
-      "ATTRIBUTE_KEY_REQUIRED": "Attribute key is required",
-      "FILTER_OPERATOR_REQUIRED": "Filter operator is required",
+      "ATTRIBUTE_KEY_REQUIRED": "کلید ویژگی الزامی است",
+      "FILTER_OPERATOR_REQUIRED": "عملگر فیلتر الزامی است",
       "VALUE_REQUIRED": "مقدار الزامی است",
-      "VALUE_MUST_BE_BETWEEN_1_AND_998": "Value must be between 1 and 998",
-      "ACTION_PARAMETERS_REQUIRED": "Action parameters are required",
-      "ATLEAST_ONE_CONDITION_REQUIRED": "At least one condition is required",
-      "ATLEAST_ONE_ACTION_REQUIRED": "At least one action is required",
-      "WHATSAPP_TEMPLATE_INCOMPLETE": "Select an inbox and a template, and fill in every template value"
+      "VALUE_MUST_BE_BETWEEN_1_AND_998": "مقدار باید بین ۱ و ۹۹۸ باشد",
+      "ACTION_PARAMETERS_REQUIRED": "پارامترهای اقدام الزامی هستند",
+      "ATLEAST_ONE_CONDITION_REQUIRED": "حداقل یک شرط الزامی است",
+      "ATLEAST_ONE_ACTION_REQUIRED": "حداقل یک اقدام الزامی است",
+      "WHATSAPP_TEMPLATE_INCOMPLETE": "یک صندوق ورودی و یک الگو انتخاب کنید و همه مقادیر الگو را پر کنید"
     },
-    "NONE_OPTION": "هیچکدام",
-    "LAST_RESPONDING_AGENT": "Last Responding Agent",
+    "NONE_OPTION": "هیچ‌کدام",
+    "LAST_RESPONDING_AGENT": "آخرین کارشناس پاسخ‌دهنده",
     "EVENTS": {
       "CONVERSATION_CREATED": "گفتگو ایجاد شد",
-      "CONVERSATION_UPDATED": "گفتگو به روز شد",
-      "MESSAGE_CREATED": "Message Created",
-      "CONVERSATION_RESOLVED": "Conversation Resolved",
-      "CONVERSATION_OPENED": "Conversation Opened",
-      "MONITOR_MATCHED": "Monitor Matched"
+      "CONVERSATION_UPDATED": "گفتگو به‌روزرسانی شد",
+      "MESSAGE_CREATED": "پیام ایجاد شد",
+      "CONVERSATION_RESOLVED": "گفتگو حل شد",
+      "CONVERSATION_OPENED": "گفتگو باز شد",
+      "MONITOR_MATCHED": "پایش منطبق شد"
     },
     "ACTIONS": {
-      "ASSIGN_AGENT": "Assign to Agent",
-      "ASSIGN_TEAM": "Assign a Team",
-      "REMOVE_ASSIGNED_AGENT": "Remove Assigned Agent",
-      "REMOVE_ASSIGNED_TEAM": "Remove Assigned Team",
-      "ADD_LABEL": "Add a Label",
-      "REMOVE_LABEL": "Remove a Label",
-      "SEND_EMAIL_TO_TEAM": "Send an Email to Team",
-      "SEND_EMAIL_TRANSCRIPT": "Send an Email Transcript",
+      "ASSIGN_AGENT": "ارجاع به کارشناس",
+      "ASSIGN_TEAM": "ارجاع به تیم",
+      "REMOVE_ASSIGNED_AGENT": "حذف کارشناس ارجاع‌شده",
+      "REMOVE_ASSIGNED_TEAM": "حذف تیم ارجاع‌شده",
+      "ADD_LABEL": "افزودن برچسب",
+      "REMOVE_LABEL": "حذف برچسب",
+      "SEND_EMAIL_TO_TEAM": "ارسال ایمیل به تیم",
+      "SEND_EMAIL_TRANSCRIPT": "ارسال رونوشت گفتگو با ایمیل",
       "MUTE_CONVERSATION": "بی‌صدا کردن گفتگو",
-      "SNOOZE_CONVERSATION": "به تعویق انداختن مکالمه",
-      "RESOLVE_CONVERSATION": "حل مکالمه",
-      "SEND_WEBHOOK_EVENT": "Send Webhook Event",
-      "SEND_ATTACHMENT": "Send Attachment",
-      "SEND_MESSAGE": "Send a Message",
-      "ADD_PRIVATE_NOTE": "Add a Private Note",
-      "SEND_WHATSAPP_TEMPLATE": "Send a WhatsApp Template",
+      "SNOOZE_CONVERSATION": "به تعویق انداختن گفتگو",
+      "RESOLVE_CONVERSATION": "حل کردن گفتگو",
+      "SEND_WEBHOOK_EVENT": "ارسال رویداد وبهوک",
+      "SEND_ATTACHMENT": "ارسال پیوست",
+      "SEND_MESSAGE": "ارسال پیام",
+      "ADD_PRIVATE_NOTE": "افزودن یادداشت خصوصی",
+      "SEND_WHATSAPP_TEMPLATE": "ارسال الگوی واتس‌اپ",
       "CHANGE_PRIORITY": "تغییر اولویت",
-      "ADD_SLA": "اضافه کردن SLA",
+      "ADD_SLA": "افزودن SLA",
       "OPEN_CONVERSATION": "باز کردن گفتگو",
-      "PENDING_CONVERSATION": "Mark conversation as pending"
+      "PENDING_CONVERSATION": "علامت‌گذاری گفتگو به‌عنوان در انتظار"
     },
     "MESSAGE_TYPES": {
-      "INCOMING": "Incoming Message",
-      "OUTGOING": "Outgoing Message"
+      "INCOMING": "پیام ورودی",
+      "OUTGOING": "پیام خروجی"
     },
     "PRIORITY_TYPES": {
-      "NONE": "هیچکدام",
-      "LOW": "پایین",
+      "NONE": "هیچ‌کدام",
+      "LOW": "کم",
       "MEDIUM": "متوسط",
-      "HIGH": "بالا",
+      "HIGH": "زیاد",
       "URGENT": "فوری"
     },
     "ATTRIBUTES": {
-      "MESSAGE_TYPE": "Message Type",
+      "MESSAGE_TYPE": "نوع پیام",
       "PRIVATE_NOTE": "یادداشت خصوصی",
-      "MESSAGE_CONTAINS": "Message Content",
+      "MESSAGE_CONTAINS": "محتوای پیام",
       "EMAIL": "ایمیل",
       "INBOX": "صندوق ورودی",
-      "CONVERSATION_LANGUAGE": "Conversation Language",
+      "CONVERSATION_LANGUAGE": "زبان گفتگو",
       "PHONE_NUMBER": "شماره تلفن",
       "STATUS": "وضعیت",
-      "BROWSER_LANGUAGE": "مرور زبان",
-      "MAIL_SUBJECT": "Email Subject",
+      "BROWSER_LANGUAGE": "زبان مرورگر",
+      "MAIL_SUBJECT": "موضوع ایمیل",
       "COUNTRY_NAME": "کشور",
       "COMPANY_NAME": "شرکت",
-      "REFERER_LINK": "Referrer Link",
+      "REFERER_LINK": "لینک ارجاع‌دهنده",
       "ASSIGNEE_NAME": "مسئول",
-      "TEAM_NAME": "تیم‌",
+      "TEAM_NAME": "تیم",
       "PRIORITY": "اولویت",
       "LABELS": "برچسب‌ها",
       "CAPTAIN": "Captain"

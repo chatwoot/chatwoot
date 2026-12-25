@@ -55,7 +55,7 @@ export default {
   }
 
   .time {
-    @apply text-xs bottom-1 text-white ltr:right-3 rtl:left-3 whitespace-nowrap absolute;
+    @apply text-xs bottom-1 text-white end-3 whitespace-nowrap absolute;
   }
 }
 </style>

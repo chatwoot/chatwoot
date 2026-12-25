@@ -1,0 +1,36 @@
+// Vazirmatn is the de-facto Persian UI typeface (SIL OFL 1.1). The variable
+// font keeps the bundle small while supporting every weight Chatwoot uses.
+@import '@fontsource-variable/vazirmatn';
+
+$vazirmatn-font-family:
+  'Vazirmatn Variable',
+  'Vazirmatn',
+  'Inter',
+  -apple-system,
+  system-ui,
+  BlinkMacSystemFont,
+  'Segoe UI',
+  Roboto,
+  'Helvetica Neue',
+  Tahoma,
+  Arial,
+  sans-serif;
+
+// Zero-specificity default so code samples and explicit font utilities keep
+// their own family while everything else inherits Vazirmatn.
+:where(:lang(fa)) {
+  font-family: $vazirmatn-font-family;
+}
+
+// Explicit Latin-only utilities used by the portal and date-range picker.
+:lang(fa) .font-inter,
+:lang(fa) .font-default {
+  font-family: $vazirmatn-font-family;
+}
+
+html:lang(fa),
+html:lang(fa) body,
+#app:lang(fa),
+#app[lang^='fa-'] {
+  font-family: $vazirmatn-font-family !important;
+}

@@ -5,6 +5,10 @@ import { useStore } from 'dashboard/composables/store';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import { useI18n } from 'vue-i18n';
 import { TWILIO_CONTENT_TEMPLATE_TYPES } from 'shared/constants/messages';
+import {
+  formatLocaleDate,
+  includesPersianText,
+} from 'shared/helpers/localeHelper';
 
 const props = defineProps({
   inboxId: {
@@ -28,9 +32,8 @@ const twilioTemplates = computed(() => {
 const filteredTemplateMessages = computed(() =>
   twilioTemplates.value.filter(
     template =>
-      template.friendly_name
-        .toLowerCase()
-        .includes(query.value.toLowerCase()) && template.status === 'approved'
+      includesPersianText(template.friendly_name, query.value) &&
+      template.status === 'approved'
   )
 );
 
@@ -137,7 +140,7 @@ const refreshTemplates = async () => {
                 <p class="text-sm">{{ template.category || 'utility' }}</p>
               </div>
               <div class="text-xs text-n-slate-11">
-                {{ new Date(template.created_at).toLocaleDateString() }}
+                {{ formatLocaleDate(template.created_at) }}
               </div>
             </div>
           </div>

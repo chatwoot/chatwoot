@@ -129,7 +129,7 @@ defineExpose({ open, close });
         v-model="newName"
         :label="t('MONITORS.NAME')"
         maxlength="100"
-        custom-input-class="!ps-12"
+        custom-input-class="ltr:!pl-12 rtl:!pr-12"
       >
         <template #prefix>
           <MonitorIconPicker

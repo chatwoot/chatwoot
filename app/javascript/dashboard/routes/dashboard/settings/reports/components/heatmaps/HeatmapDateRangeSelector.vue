@@ -12,6 +12,11 @@ import subDays from 'date-fns/subDays';
 import { vOnClickOutside } from '@vueuse/components';
 import Button from 'dashboard/components-next/button/Button.vue';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
+import { isPersianLocale } from 'shared/helpers/localeHelper';
+import {
+  addJalaliMonths,
+  startOfJalaliMonth,
+} from 'shared/helpers/jalaliDateHelper';
 
 const emit = defineEmits(['rangeTypeChange', 'monthOffsetChange']);
 
@@ -59,11 +64,14 @@ const resolvedLocale = computed(() => {
   return currentLocale.replace('_', '-');
 });
 
+const isPersian = computed(() => isPersianLocale(resolvedLocale.value));
+
 const monthFormatter = computed(
   () =>
     new Intl.DateTimeFormat(resolvedLocale.value, {
       month: 'long',
       year: 'numeric',
+      calendar: isPersian.value ? 'persian' : 'gregory',
     })
 );
 
@@ -71,16 +79,21 @@ const monthMenuItemConfigs = computed(() => {
   const now = new Date();
   const offsets = [0, -1, -2];
 
-  return offsets.map(offset => ({
-    label:
-      offset === 0
-        ? t('REPORT.DATE_RANGE_OPTIONS.THIS_MONTH')
-        : monthFormatter.value.format(addMonths(now, offset)),
-    value: offset === 0 ? 'this_month' : `month_${offset}`,
-    action: DATE_FILTER_ACTION,
-    type: DATE_FILTER_TYPES.MONTH,
-    monthOffset: offset,
-  }));
+  return offsets.map(offset => {
+    const targetMonth = isPersian.value
+      ? addJalaliMonths(now, offset)
+      : addMonths(now, offset);
+    return {
+      label:
+        offset === 0
+          ? t('REPORT.DATE_RANGE_OPTIONS.THIS_MONTH')
+          : monthFormatter.value.format(targetMonth),
+      value: offset === 0 ? 'this_month' : `month_${offset}`,
+      action: DATE_FILTER_ACTION,
+      type: DATE_FILTER_TYPES.MONTH,
+      monthOffset: offset,
+    };
+  });
 });
 
 const selectedDateRangeValue = ref('');
@@ -134,10 +147,24 @@ const computeRange = config => {
 
   if (config.type === DATE_FILTER_TYPES.MONTH) {
     const now = new Date();
-    const baseMonthStart = startOfMonth(addMonths(now, monthOffset.value));
-    const from = startOfDay(baseMonthStart);
     const isCurrentMonth =
       config.value === 'this_month' && monthOffset.value === 0;
+
+    if (isPersian.value) {
+      const baseMonthStart = addJalaliMonths(now, monthOffset.value);
+      const from = startOfDay(startOfJalaliMonth(baseMonthStart));
+      const nextMonthStart = addJalaliMonths(baseMonthStart, 1);
+      nextMonthStart.setDate(nextMonthStart.getDate() - 1);
+      const to = isCurrentMonth ? endOfDay(now) : endOfDay(nextMonthStart);
+      return {
+        from,
+        to,
+        daysBefore: differenceInCalendarDays(to, from),
+      };
+    }
+
+    const baseMonthStart = startOfMonth(addMonths(now, monthOffset.value));
+    const from = startOfDay(baseMonthStart);
     const to = isCurrentMonth
       ? endOfDay(now)
       : endOfDay(endOfMonth(baseMonthStart));
@@ -205,7 +232,7 @@ watch(
       v-if="showDropdown"
       :menu-items="menuItems"
       :menu-sections="menuSections"
-      class="mt-1 ltr:right-0 rtl:left-0 xl:ltr:right-0 xl:rtl:left-0 top-full"
+      class="mt-1 end-0 top-full"
       @action="handleAction($event)"
     />
   </div>

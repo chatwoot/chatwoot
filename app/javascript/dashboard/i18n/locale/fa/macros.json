@@ -1,122 +1,122 @@
 {
   "MACROS": {
     "HEADER": "ماکروها",
-    "DESCRIPTION": "A macro is a set of saved actions that help customer service agents easily complete tasks. The agents can define a set of actions like tagging a conversation with a label, sending an email transcript, updating a custom attribute, etc., and they can run these actions in a single click.",
-    "LEARN_MORE": "Learn more about macros",
-    "COUNT": "{n} macro | {n} macros",
-    "HEADER_BTN_TXT": "افزودن ماکرو جدید",
+    "DESCRIPTION": "ماکرو مجموعه‌ای از اقدامات ذخیره‌شده است که به کارشناسان پشتیبانی کمک می‌کند کارها را سریع انجام دهند. کارشناسان می‌توانند مجموعه‌ای از اقدامات را تعریف کنند، مانند برچسب‌گذاری یک گفتگو با یک برچسب، ارسال رونوشت ایمیل، به‌روزرسانی یک ویژگی سفارشی و موارد دیگر، و این اقدامات را با یک کلیک اجرا کنند.",
+    "LEARN_MORE": "درباره ماکروها بیشتر بدانید",
+    "COUNT": "{n} ماکرو | {n} ماکرو",
+    "HEADER_BTN_TXT": "افزودن یک ماکرو جدید",
     "HEADER_BTN_TXT_SAVE": "ذخیره ماکرو",
-    "LOADING": "در حال گرفتن ماکروها",
-    "SEARCH_PLACEHOLDER": "Search macros...",
-    "NO_RESULTS": "No macros found matching your search",
-    "ERROR": "مشکلی پیش آمد. لطفا دوباره تلاش کنید",
-    "ORDER_INFO": "ماکروها به ترتیبی که اقدامات خود را اضافه می کنید اجرا می شوند. می توانید با کشیدن آنها توسط دسته کنار هر گره آنها را دوباره مرتب کنید.",
+    "LOADING": "در حال دریافت ماکروها",
+    "SEARCH_PLACEHOLDER": "جستجوی ماکروها...",
+    "NO_RESULTS": "ماکرویی مطابق جستجوی شما پیدا نشد",
+    "ERROR": "مشکلی پیش آمد. لطفاً دوباره تلاش کنید",
+    "ORDER_INFO": "ماکروها به ترتیبی که اقدامات را اضافه می‌کنید اجرا می‌شوند. می‌توانید با کشیدن دستگیره کنار هر گره، ترتیب آن‌ها را تغییر دهید.",
     "ADD": {
       "FORM": {
         "NAME": {
           "LABEL": "نام ماکرو",
-          "PLACEHOLDER": "یک نام برای ماکرو خود وارد کنید",
-          "ERROR": "نام برای ایجاد یک ماکرو مورد نیاز است"
+          "PLACEHOLDER": "نامی برای ماکروی خود وارد کنید",
+          "ERROR": "برای ساخت ماکرو، نام الزامی است"
         },
         "ACTIONS": {
-          "LABEL": "عملیات"
+          "LABEL": "اقدامات"
         }
       },
       "API": {
-        "SUCCESS_MESSAGE": "ماکرو با موفقیت اضافه شد",
-        "ERROR_MESSAGE": "ایجاد ماکرو ممکن نیست، لطفا بعدا دوباره امتحان کنید"
+        "SUCCESS_MESSAGE": "ماکرو با موفقیت افزوده شد",
+        "ERROR_MESSAGE": "ساخت ماکرو ممکن نیست، لطفاً بعداً دوباره تلاش کنید"
       }
     },
     "LIST": {
+      "404": "ماکرویی پیدا نشد",
       "TABLE_HEADER": {
         "NAME": "نام",
-        "CREATED BY": "ايجاد شده توسط",
+        "CREATED BY": "ایجادکننده",
         "LAST_UPDATED_BY": "آخرین به‌روزرسانی توسط",
-        "VISIBILITY": "دید",
-        "ACTIONS": "عملیات"
-      },
-      "404": "هیچ ماکروی یافت نشد"
+        "VISIBILITY": "دیدپذیری",
+        "ACTIONS": "اقدامات"
+      }
     },
     "DELETE": {
       "TOOLTIP": "حذف ماکرو",
       "CONFIRM": {
-        "MESSAGE": "مطمئن هستید که حذف شود ",
+        "MESSAGE": "آیا مطمئن هستید که می‌خواهید ",
         "YES": "بله، حذف شود",
         "NO": "خیر"
       },
       "API": {
         "SUCCESS_MESSAGE": "ماکرو با موفقیت حذف شد",
-        "ERROR_MESSAGE": "هنگام حذف ماکرو خطایی رخ داد. لطفا بعدا دوباره امتحان کنید"
+        "ERROR_MESSAGE": "خطایی در حذف ماکرو رخ داد. لطفاً بعداً دوباره تلاش کنید"
       }
     },
     "VIEW": {
-      "TOOLTIP": "View macro"
+      "TOOLTIP": "مشاهده ماکرو"
     },
     "EDIT": {
       "TOOLTIP": "ویرایش ماکرو",
       "API": {
-        "SUCCESS_MESSAGE": "ماکرو با موفقیت به‌روز شد",
-        "ERROR_MESSAGE": "ماکرو به‌روزرسانی نشد، لطفا بعدا دوباره امتحان کنید"
+        "SUCCESS_MESSAGE": "ماکرو با موفقیت به‌روزرسانی شد",
+        "ERROR_MESSAGE": "ماکرو به‌روزرسانی نشد، لطفاً بعداً دوباره تلاش کنید"
       }
     },
     "EDITOR": {
-      "START_FLOW": "جریان را شروع کنید",
+      "START_FLOW": "شروع جریان",
       "END_FLOW": "پایان جریان",
-      "LOADING": "در حال گرفتن ماکرو",
+      "LOADING": "در حال دریافت ماکرو",
       "ADD_BTN_TOOLTIP": "افزودن اقدام جدید",
-      "DELETE_BTN_TOOLTIP": "حذف اکشن",
+      "DELETE_BTN_TOOLTIP": "حذف اقدام",
       "VISIBILITY": {
-        "LABEL": "دید ماکرو",
+        "LABEL": "دیدپذیری ماکرو",
         "GLOBAL": {
           "LABEL": "عمومی",
-          "DESCRIPTION": "این ماکرو به صورت عمومی برای همه نمایندگان این حساب در دسترس است.",
-          "CREATE_DISABLED_DESCRIPTION": "Only administrators can create public macros.",
-          "EDIT_DISABLED_DESCRIPTION": "Only administrators can edit public macros."
+          "DESCRIPTION": "این ماکرو برای همه کارشناسان این حساب کاربری در دسترس عمومی است.",
+          "CREATE_DISABLED_DESCRIPTION": "فقط مدیران می‌توانند ماکروهای عمومی بسازند.",
+          "EDIT_DISABLED_DESCRIPTION": "فقط مدیران می‌توانند ماکروهای عمومی را ویرایش کنند."
         },
         "PERSONAL": {
           "LABEL": "خصوصی",
-          "DESCRIPTION": "این ماکرو برای شما خصوصی خواهد بود و برای دیگران در دسترس نخواهد بود."
+          "DESCRIPTION": "این ماکرو فقط برای شما خصوصی است و برای دیگران در دسترس نیست."
         }
       }
     },
     "EXECUTE": {
-      "BUTTON_TOOLTIP": "اجرا کردن",
+      "BUTTON_TOOLTIP": "اجرا",
       "PREVIEW": "پیش‌نمایش ماکرو",
       "EXECUTED_SUCCESSFULLY": "ماکرو با موفقیت اجرا شد",
-      "EXECUTED_WITHOUT_RESOLVING": "Macro executed. The conversation was not resolved because required attributes are missing."
+      "EXECUTED_WITHOUT_RESOLVING": "ماکرو اجرا شد. گفتگو حل نشد زیرا ویژگی‌های الزامی وجود ندارند."
     },
     "ERRORS": {
-      "ATTRIBUTE_KEY_REQUIRED": "Attribute key is required",
-      "FILTER_OPERATOR_REQUIRED": "Filter operator is required",
+      "ATTRIBUTE_KEY_REQUIRED": "کلید ویژگی الزامی است",
+      "FILTER_OPERATOR_REQUIRED": "عملگر فیلتر الزامی است",
       "VALUE_REQUIRED": "مقدار الزامی است",
-      "VALUE_MUST_BE_BETWEEN_1_AND_998": "Value must be between 1 and 998",
-      "ACTION_PARAMETERS_REQUIRED": "Action parameters are required",
-      "ATLEAST_ONE_CONDITION_REQUIRED": "At least one condition is required",
-      "ATLEAST_ONE_ACTION_REQUIRED": "At least one action is required"
+      "VALUE_MUST_BE_BETWEEN_1_AND_998": "مقدار باید بین ۱ و ۹۹۸ باشد",
+      "ACTION_PARAMETERS_REQUIRED": "پارامترهای اقدام الزامی هستند",
+      "ATLEAST_ONE_CONDITION_REQUIRED": "حداقل یک شرط الزامی است",
+      "ATLEAST_ONE_ACTION_REQUIRED": "حداقل یک اقدام الزامی است"
     },
     "ACTIONS": {
-      "ASSIGN_TEAM": "Assign a Team",
-      "ASSIGN_AGENT": "Assign an Agent",
-      "ADD_LABEL": "Add a Label",
-      "REMOVE_LABEL": "Remove a Label",
-      "REMOVE_ASSIGNED_AGENT": "Remove Assigned Agent",
-      "REMOVE_ASSIGNED_TEAM": "Remove Assigned Team",
-      "SEND_EMAIL_TRANSCRIPT": "Send an Email Transcript",
+      "ASSIGN_TEAM": "اختصاص تیم",
+      "ASSIGN_AGENT": "اختصاص کارشناس",
+      "ADD_LABEL": "افزودن برچسب",
+      "REMOVE_LABEL": "حذف برچسب",
+      "REMOVE_ASSIGNED_AGENT": "حذف کارشناس واگذارشده",
+      "REMOVE_ASSIGNED_TEAM": "حذف تیم واگذارشده",
+      "SEND_EMAIL_TRANSCRIPT": "ارسال رونوشت ایمیل",
       "MUTE_CONVERSATION": "بی‌صدا کردن گفتگو",
-      "SNOOZE_CONVERSATION": "به تعویق انداختن مکالمه",
-      "RESOLVE_CONVERSATION": "حل مکالمه",
-      "CHANGE_STATUS": "Change Status",
-      "SEND_ATTACHMENT": "Send Attachment",
-      "SEND_MESSAGE": "Send a Message",
+      "SNOOZE_CONVERSATION": "به تعویق انداختن گفتگو",
+      "RESOLVE_CONVERSATION": "حل کردن گفتگو",
+      "CHANGE_STATUS": "تغییر وضعیت",
+      "SEND_ATTACHMENT": "ارسال پیوست",
+      "SEND_MESSAGE": "ارسال پیام",
       "CHANGE_PRIORITY": "تغییر اولویت",
-      "ADD_PRIVATE_NOTE": "Add a Private Note",
-      "SEND_WEBHOOK_EVENT": "Send Webhook Event"
+      "ADD_PRIVATE_NOTE": "افزودن یادداشت خصوصی",
+      "SEND_WEBHOOK_EVENT": "ارسال رویداد وب‌هوک"
     },
     "PRIORITY_TYPES": {
-      "NONE": "هیچکدام",
-      "LOW": "پایین",
+      "NONE": "هیچ‌کدام",
+      "LOW": "کم",
       "MEDIUM": "متوسط",
-      "HIGH": "بالا",
+      "HIGH": "زیاد",
       "URGENT": "فوری"
     }
   }

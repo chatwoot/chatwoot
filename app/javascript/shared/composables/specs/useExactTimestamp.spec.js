@@ -46,24 +46,29 @@ describe('useExactTimestamp', () => {
     expect(exactTimestamp(TIMESTAMP)).toBe('2021/02/10 15:35');
   });
 
-  it('keeps the Gregorian calendar for locales that default to another one', () => {
-    // Thai and Persian default to the Buddhist and Solar Hijri calendars, which
-    // would date this to 2564 and 1399.
+  it('keeps the Gregorian calendar for Thai and uses Jalali for Persian', () => {
+    // Thai defaults to the Buddhist calendar (2564), which would be
+    // inconsistent with the Gregorian dates elsewhere in that dashboard.
     vi.mocked(useI18n).mockReturnValue({ locale: ref('th') });
     expect(useExactTimestamp()(TIMESTAMP)).toContain('2021');
 
+    // Persian switches to the Solar Hijri calendar: Feb 10, 2021 is
+    // 22 Bahman 1399.
     vi.mocked(useI18n).mockReturnValue({ locale: ref('fa') });
-    expect(useExactTimestamp()(TIMESTAMP)).toContain('۲۰۲۱');
+    expect(useExactTimestamp()(TIMESTAMP)).toContain('۱۳۹۹');
+    expect(useExactTimestamp()(TIMESTAMP)).toContain('بهمن');
   });
 
   it.each(LOCALES)('formats a timestamp in %s', localeCode => {
     vi.mocked(useI18n).mockReturnValue({ locale: ref(localeCode) });
     const exactTimestamp = useExactTimestamp();
     // Each locale renders digits in its own numbering system, so build the
-    // year the same way rather than assuming Latin ones.
+    // year the same way rather than assuming Latin ones. Persian uses the
+    // Jalali calendar, where 2021 is 1399 (or 1400 after 21 March).
+    const displayYear = localeCode === 'fa' ? 1399 : 2021;
     const year = new Intl.NumberFormat(localeCode.replace(/_/g, '-'), {
       useGrouping: false,
-    }).format(2021);
+    }).format(displayYear);
 
     expect(exactTimestamp(TIMESTAMP)).toContain(year);
   });

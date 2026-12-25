@@ -110,7 +110,7 @@ export default {
 <style lang="scss" scoped>
 .email-input-group {
   input {
-    @apply dark:bg-n-alpha-black1 rtl:rounded-tl-[0] ltr:rounded-tr-[0] rtl:rounded-bl-[0] ltr:rounded-br-[0] p-2.5 w-full focus:ring-0 focus:outline-n-brand;
+    @apply dark:bg-n-alpha-black1 rounded-e-none p-2.5 w-full focus:ring-0 focus:outline-n-brand;
 
     &::placeholder {
       @apply text-n-slate-10;
@@ -122,7 +122,7 @@ export default {
   }
 
   .button {
-    @apply rtl:rounded-tr-[0] ltr:rounded-tl-[0] rtl:rounded-br-[0] ltr:rounded-bl-[0] rounded-lg h-auto ltr:-ml-px rtl:-mr-px text-xl;
+    @apply rounded-s-none rounded-lg h-auto -ms-px text-xl;
 
     .spinner {
       display: block;

@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import FilterSelect from 'dashboard/components-next/filter/inputs/FilterSelect.vue';
+import { formatLocaleNumber } from 'shared/helpers/localeHelper';
 
 const props = defineProps({
   table: {
@@ -42,12 +43,10 @@ const pageSizeOptions = [
   },
 ];
 
-const getFormattedPages = (start, end) => {
-  const formatter = new Intl.NumberFormat(navigator.language);
-  return Array.from({ length: end - start + 1 }, (_, i) =>
-    formatter.format(start + i)
-  );
-};
+// Keep page values numeric so active-page comparisons and
+// setPageIndex(page - 1) stay correct; localize only when rendering.
+const getPages = (start, end) =>
+  Array.from({ length: end - start + 1 }, (_, i) => start + i);
 
 const currentPage = computed(() => {
   return props.table.getState().pagination.pageIndex + 1;
@@ -58,13 +57,13 @@ const totalPages = computed(() => {
 });
 
 const visiblePages = computed(() => {
-  if (totalPages.value <= 3) return getFormattedPages(1, totalPages.value);
-  if (currentPage.value === 1) return getFormattedPages(1, 3);
+  if (totalPages.value <= 3) return getPages(1, totalPages.value);
+  if (currentPage.value === 1) return getPages(1, 3);
   if (currentPage.value === totalPages.value) {
-    return getFormattedPages(totalPages.value - 2, totalPages.value);
+    return getPages(totalPages.value - 2, totalPages.value);
   }
 
-  return getFormattedPages(currentPage.value - 1, currentPage.value + 1);
+  return getPages(currentPage.value - 1, currentPage.value + 1);
 });
 
 const total = computed(() => {
@@ -144,15 +143,15 @@ onMounted(() => {
             :key="page"
             xs
             outline
-            :color="page == currentPage ? 'blue' : 'slate'"
+            :color="page === currentPage ? 'blue' : 'slate'"
             class="!h-6 min-w-6"
             @click="table.setPageIndex(page - 1)"
           >
             <span
               class="text-center"
-              :class="{ 'text-n-brand': page == currentPage }"
+              :class="{ 'text-n-brand': page === currentPage }"
             >
-              {{ page }}
+              {{ formatLocaleNumber(page) }}
             </span>
           </Button>
           <Button

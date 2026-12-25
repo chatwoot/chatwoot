@@ -23,7 +23,7 @@ class SuperAdmin::SearchService
   end
 
   def search_pattern
-    "%#{ActiveRecord::Base.sanitize_sql_like(search_query)}%"
+    PersianSearchPattern.build(search_query)
   end
 
   # One more than shown tells the bar whether a "see all" link is worth offering.
@@ -31,13 +31,13 @@ class SuperAdmin::SearchService
     accounts = Account.order(id: :desc).limit(RESULTS_LIMIT + 1)
     return accounts.where(id: search_query) if search_by_id?
 
-    accounts.where('name ILIKE :search', search: search_pattern)
+    accounts.where(Account.arel_table[:name].matches_regexp(search_pattern, false))
   end
 
   def filter_users
     users = User.order(id: :desc).limit(RESULTS_LIMIT + 1)
     return users.where(id: search_query) if search_by_id?
 
-    users.where('name ILIKE :search OR email ILIKE :search', search: search_pattern)
+    users.where(Search::RegexCondition.build(search_pattern, User.arel_table[:name], User.arel_table[:email]))
   end
 end

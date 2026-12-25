@@ -2,59 +2,59 @@
   "HELP_CENTER": {
     "TITLE": "مرکز راهنما",
     "NEW_PAGE": {
-      "DESCRIPTION": "Create self-service help center portals for your customers. Help them find answers quickly, without waiting. Streamline inquiries, boost agent efficiency, and elevate customer support.",
+      "DESCRIPTION": "پورتال‌های خدمت‌رسانی به خود را برای مشتریان خود بسازید. آن‌ها بدون انتظار سریع پاسخ‌ها را پیدا کنند. پرسش‌ها را ساده کنید، کارایی کارشناسان را بالا ببرید و پشتیبانی مشتری را ارتقا دهید.",
       "CREATE_PORTAL_BUTTON": "ایجاد پورتال"
     },
     "HEADER": {
-      "FILTER": "فیلتر براساس",
-      "SORT": "مرتب‌سازی براساس",
-      "LOCALE": "محلی",
+      "FILTER": "فیلتر بر اساس",
+      "SORT": "مرتب‌سازی بر اساس",
+      "LOCALE": "زبان",
       "SETTINGS_BUTTON": "تنظیمات",
       "NEW_BUTTON": "مقاله جدید",
       "DROPDOWN_OPTIONS": {
-        "PUBLISHED": "منتشر شد",
+        "PUBLISHED": "منتشرشده",
         "DRAFT": "پیش‌نویس",
-        "ARCHIVED": "بایگانی شد"
+        "ARCHIVED": "بایگانی‌شده"
       },
       "TITLES": {
         "ALL_ARTICLES": "همه مقالات",
         "MINE": "مقالات من",
-        "DRAFT": "پیش نویس مقالات",
-        "ARCHIVED": "مقالات آرشیو شده"
+        "DRAFT": "مقالات پیش‌نویس",
+        "ARCHIVED": "مقالات بایگانی‌شده"
       },
       "LOCALE_SELECT": {
         "TITLE": "انتخاب زبان",
         "PLACEHOLDER": "انتخاب زبان",
-        "NO_RESULT": "هیچ زبانی یافت نشد",
+        "NO_RESULT": "زبانی پیدا نشد",
         "SEARCH_PLACEHOLDER": "جستجوی زبان"
       }
     },
     "EDIT_HEADER": {
       "ALL_ARTICLES": "همه مقالات",
       "PUBLISH_BUTTON": "انتشار",
-      "MOVE_TO_ARCHIVE_BUTTON": "به بایگانی انتقال داده شد",
+      "MOVE_TO_ARCHIVE_BUTTON": "انتقال به بایگانی",
       "PREVIEW": "پیش‌نمایش",
       "ADD_TRANSLATION": "افزودن ترجمه",
-      "OPEN_SIDEBAR": "نوار کناری را باز کنید",
-      "CLOSE_SIDEBAR": "نوار کناری را ببندید",
+      "OPEN_SIDEBAR": "باز کردن نوار کناری",
+      "CLOSE_SIDEBAR": "بستن نوار کناری",
       "SAVING": "در حال ذخیره...",
       "SAVED": "ذخیره شد"
     },
     "ARTICLE_EDITOR": {
       "IMAGE_UPLOAD": {
-        "TITLE": "آپلود عکس",
-        "UPLOADING": "در حال آپلود...",
-        "SUCCESS": "تصویر با موفقیت آپلود شد",
-        "UPLOAD_FAILED": "Upload failed",
-        "RATE_LIMITED": "Upload limit reached. Try again in a few minutes.",
-        "RETRY": "Retry",
+        "TITLE": "بارگذاری تصویر",
+        "UPLOADING": "در حال بارگذاری...",
+        "SUCCESS": "تصویر با موفقیت بارگذاری شد",
+        "UPLOAD_FAILED": "بارگذاری ناموفق بود",
+        "RATE_LIMITED": "به محدودیت بارگذاری رسیدید. چند دقیقه دیگر دوباره تلاش کنید.",
+        "RETRY": "تلاش مجدد",
         "REMOVE": "حذف",
-        "CANCEL": "Cancel upload",
-        "ERROR_FILE_SIZE": "اندازه تصویر باید کمتر از {size} مگابایت باشد",
-        "ERROR_ATTACHMENT_FILE_SIZE": "File size should be less than {size}MB",
-        "ERROR_UNSUPPORTED_TYPE": "This file type is not supported",
-        "ERROR_FILE_FORMAT": "فرمت تصویر باید jpg، jpeg یا png باشد",
-        "ERROR_FILE_DIMENSIONS": "ابعاد تصویر باید کمتر از 2000*2000 باشد"
+        "CANCEL": "لغو بارگذاری",
+        "ERROR_FILE_SIZE": "حجم تصویر باید کمتر از {size} مگابایت باشد",
+        "ERROR_ATTACHMENT_FILE_SIZE": "حجم فایل باید کمتر از {size} مگابایت باشد",
+        "ERROR_UNSUPPORTED_TYPE": "این نوع فایل پشتیبانی نمی‌شود",
+        "ERROR_FILE_FORMAT": "قالب تصویر باید jpg، jpeg یا png باشد",
+        "ERROR_FILE_DIMENSIONS": "ابعاد تصویر باید کمتر از ۲۰۰۰ × ۲۰۰۰ باشد"
       }
     },
     "ARTICLE_SETTINGS": {
@@ -64,27 +64,27 @@
           "LABEL": "دسته‌بندی",
           "TITLE": "انتخاب دسته‌بندی",
           "PLACEHOLDER": "انتخاب دسته‌بندی",
-          "NO_RESULT": "هیچ دسته‌بندی‌ای یافت نشد",
+          "NO_RESULT": "دسته‌بندی‌ای پیدا نشد",
           "SEARCH_PLACEHOLDER": "جستجوی دسته‌بندی"
         },
         "AUTHOR": {
           "LABEL": "نویسنده",
           "TITLE": "انتخاب نویسنده",
           "PLACEHOLDER": "انتخاب نویسنده",
-          "NO_RESULT": "هیچ نویسنده‌ای پیدا نشد",
+          "NO_RESULT": "نویسنده‌ای پیدا نشد",
           "SEARCH_PLACEHOLDER": "جستجوی نویسنده"
         },
         "META_TITLE": {
           "LABEL": "عنوان متا",
-          "PLACEHOLDER": "افزودن عنوان متا"
+          "PLACEHOLDER": "یک عنوان متا اضافه کنید"
         },
         "META_DESCRIPTION": {
           "LABEL": "توضیحات متا",
-          "PLACEHOLDER": "توضیحات متا خود را برای نتایج بهتر سئو اضافه کنید..."
+          "PLACEHOLDER": "برای نتایج بهتر سئو، توضیحات متای خود را اضافه کنید..."
         },
         "META_TAGS": {
           "LABEL": "برچسب‌های متا",
-          "PLACEHOLDER": "اضافه کردن برچسب‌های متا، با کاما جدا شود..."
+          "PLACEHOLDER": "برچسب‌های متا را با کاما جدا کنید..."
         }
       },
       "BUTTONS": {
@@ -93,44 +93,44 @@
       }
     },
     "ARTICLE_SEARCH_RESULT": {
-      "UNCATEGORIZED": "دسته بندی نشده",
-      "SEARCH_RESULTS": "جستجو بر اساس {query}",
-      "EMPTY_TEXT": "جستجو در مقالات برای درج در پاسخ.",
+      "UNCATEGORIZED": "بدون دسته‌بندی",
+      "SEARCH_RESULTS": "نتایج جستجو برای {query}",
+      "EMPTY_TEXT": "برای درج در پاسخ‌ها، مقالات را جستجو کنید.",
       "SEARCH_LOADER": "در حال جستجو...",
       "INSERT_ARTICLE": "درج",
-      "NO_RESULT": "هیچ مقاله ای یافت نشد",
-      "COPY_LINK": "کپی آدرس مقاله در کلیپ برد",
-      "OPEN_LINK": "باز کردن مقاله در صفحه جدید",
-      "PREVIEW_LINK": "پیش نمایش مقاله"
+      "NO_RESULT": "مقاله‌ای پیدا نشد",
+      "COPY_LINK": "کپی پیوند مقاله در کلیپ‌بورد",
+      "OPEN_LINK": "باز کردن مقاله در برگه جدید",
+      "PREVIEW_LINK": "پیش‌نمایش مقاله"
     },
     "PORTAL": {
-      "HEADER": "پورتال ها",
+      "HEADER": "پورتال‌ها",
       "DEFAULT": "پیش‌فرض",
       "NEW_BUTTON": "پورتال جدید",
       "ACTIVE_BADGE": "فعال",
-      "CHOOSE_LOCALE_LABEL": "محلی را انتخاب کنید",
-      "LOADING_MESSAGE": "در حال بارگیری پورتال...",
-      "ARTICLES_LABEL": "مقالات",
-      "NO_PORTALS_MESSAGE": "هیچ پورتالی در دسترس وجود ندارد",
-      "ADD_NEW_LOCALE": "یک محل جدید اضافه کنید",
+      "CHOOSE_LOCALE_LABEL": "یک زبان انتخاب کنید",
+      "LOADING_MESSAGE": "در حال بارگذاری پورتال‌ها...",
+      "ARTICLES_LABEL": "مقاله‌ها",
+      "NO_PORTALS_MESSAGE": "هیچ پورتال در دسترسی وجود ندارد",
+      "ADD_NEW_LOCALE": "افزودن زبان جدید",
       "POPOVER": {
-        "TITLE": "پورتال ها",
+        "TITLE": "پورتال‌ها",
         "PORTAL_SETTINGS": "تنظیمات پورتال",
-        "SUBTITLE": "شما چندین پورتال دارید و می‌توانید برای هر پورتال مکان‌های متفاوتی داشته باشید.",
-        "CANCEL_BUTTON_LABEL": "انصراف",
-        "CHOOSE_LOCALE_BUTTON": "Locale را انتخاب کنید"
+        "SUBTITLE": "شما چند پورتال دارید و می‌توانید برای هر پورتال زبان‌های متفاوتی داشته باشید.",
+        "CANCEL_BUTTON_LABEL": "لغو",
+        "CHOOSE_LOCALE_BUTTON": "انتخاب زبان"
       },
       "PORTAL_SETTINGS": {
         "LIST_ITEM": {
           "HEADER": {
-            "COUNT_LABEL": "مقالات",
-            "ADD": "افزودن منطقه",
-            "VISIT": "به سایت مراجعه کنید",
+            "COUNT_LABEL": "مقاله‌ها",
+            "ADD": "افزودن زبان",
+            "VISIT": "بازدید از سایت",
             "SETTINGS": "تنظیمات",
             "DELETE": "حذف"
           },
           "PORTAL_CONFIG": {
-            "TITLE": "تنظیمات پورتال",
+            "TITLE": "پیکربندی پورتال",
             "ITEMS": {
               "NAME": "نام",
               "DOMAIN": "دامنه سفارشی",
@@ -141,13 +141,13 @@
             }
           },
           "AVAILABLE_LOCALES": {
-            "TITLE": "مناطق موجود",
+            "TITLE": "زبان‌های موجود",
             "TABLE": {
-              "NAME": "نام محلی",
-              "CODE": "کد محلی",
+              "NAME": "نام زبان",
+              "CODE": "کد زبان",
               "ARTICLE_COUNT": "تعداد مقالات",
-              "CATEGORIES": "تعداد دسته ها",
-              "SWAP": "تعویض کنید",
+              "CATEGORIES": "تعداد دسته‌بندی‌ها",
+              "SWAP": "جابه‌جایی",
               "DELETE": "حذف",
               "DEFAULT_LOCALE": "پیش‌فرض"
             }
@@ -155,18 +155,18 @@
         },
         "DELETE_PORTAL": {
           "TITLE": "حذف پورتال",
-          "MESSAGE": "آیا مطمئن هستید که می‌خواهید این پورتال را حذف کنید؟",
+          "MESSAGE": "آیا مطمئن هستید که می‌خواهید این پورتال را حذف کنید",
           "YES": "بله، پورتال حذف شود",
-          "NO": "خیر، پورتال را نگه‌دار",
+          "NO": "خیر، پورتال نگه داشته شود",
           "API": {
             "DELETE_SUCCESS": "پورتال با موفقیت حذف شد",
-            "DELETE_ERROR": "خطا هنگام حذف پورتال"
+            "DELETE_ERROR": "خطا در حذف پورتال"
           }
         },
         "SEND_CNAME_INSTRUCTIONS": {
           "API": {
-            "SUCCESS_MESSAGE": "CNAME instructions sent successfully",
-            "ERROR_MESSAGE": "Error while sending CNAME instructions"
+            "SUCCESS_MESSAGE": "دستورالعمل‌های CNAME با موفقیت ارسال شد",
+            "ERROR_MESSAGE": "خطا در ارسال دستورالعمل‌های CNAME"
           }
         }
       },
@@ -174,16 +174,16 @@
         "HEADER_TEXT": "ویرایش پورتال",
         "TABS": {
           "BASIC_SETTINGS": {
-            "TITLE": "اطلاعات اولیه"
+            "TITLE": "اطلاعات پایه"
           },
           "CUSTOMIZATION_SETTINGS": {
-            "TITLE": "سفارشی سازی پورتال"
+            "TITLE": "سفارشی‌سازی پورتال"
           },
           "CATEGORY_SETTINGS": {
             "TITLE": "دسته‌بندی‌ها"
           },
           "LOCALE_SETTINGS": {
-            "TITLE": "زبان‌های محلی"
+            "TITLE": "زبان‌ها"
           }
         },
         "CATEGORIES": {
@@ -192,32 +192,32 @@
           "TABLE": {
             "NAME": "نام",
             "DESCRIPTION": "توضیحات",
-            "LOCALE": "محلی",
+            "LOCALE": "زبان",
             "ARTICLE_COUNT": "تعداد مقالات",
             "ACTION_BUTTON": {
               "EDIT": "ویرایش دسته‌بندی",
               "DELETE": "حذف دسته‌بندی"
             },
-            "EMPTY_TEXT": "هیچ دسته‌بندی‌ای یافت نشد"
+            "EMPTY_TEXT": "دسته‌بندی‌ای پیدا نشد"
           }
         },
         "EDIT_BASIC_INFO": {
-          "BUTTON_TEXT": "به‌روزرسانی تنظیمات اولیه‌"
+          "BUTTON_TEXT": "به‌روزرسانی تنظیمات پایه"
         }
       },
       "ADD": {
         "CREATE_FLOW": {
           "BASIC": {
             "TITLE": "اطلاعات مرکز راهنما",
-            "BODY": "اطلاعات اولیه در مورد پورتال"
+            "BODY": "اطلاعات پایه درباره پورتال"
           },
           "CUSTOMIZATION": {
-            "TITLE": "سفارشی سازی مرکز راهنما",
-            "BODY": "سفارشی کردن پورتال"
+            "TITLE": "سفارشی‌سازی مرکز راهنما",
+            "BODY": "پورتال را سفارشی کنید"
           },
           "FINISH": {
-            "TITLE": "هوراا ! 🎉",
-            "BODY": "شما آماده‌اید!"
+            "TITLE": "بفرمایید! 🎉",
+            "BODY": "همه چیز آماده است!"
           }
         },
         "CREATE_FLOW_PAGE": {
@@ -225,129 +225,129 @@
           "BASIC_SETTINGS_PAGE": {
             "HEADER": "ایجاد پورتال",
             "TITLE": "اطلاعات مرکز راهنما",
-            "CREATE_BASIC_SETTING_BUTTON": "ایجاد تنظیمات اولیه پورتال"
+            "CREATE_BASIC_SETTING_BUTTON": "ایجاد تنظیمات پایه پورتال"
           },
           "CUSTOMIZATION_PAGE": {
-            "HEADER": "سفارشی سازی پورتال",
-            "TITLE": "سفارشی سازی مرکز راهنما",
+            "HEADER": "سفارشی‌سازی پورتال",
+            "TITLE": "سفارشی‌سازی مرکز راهنما",
             "UPDATE_PORTAL_BUTTON": "به‌روزرسانی تنظیمات پورتال"
           },
           "FINISH_PAGE": {
-            "TITLE": "هوراا !🎉 شما آماده‌اید!",
-            "MESSAGE": "اکنون می توانید این پورتال ایجاد شده را در صفحه همه پورتال های خود مشاهده کنید.",
-            "FINISH": "برو به صفحه همه پورتال‌ها"
+            "TITLE": "بفرمایید!🎉 همه چیز تنظیم شد!",
+            "MESSAGE": "اکنون می‌توانید این پورتال ایجادشده را در صفحه همه پورتال‌ها ببینید.",
+            "FINISH": "رفتن به صفحه همه پورتال‌ها"
           }
         },
         "LOGO": {
-          "LABEL": "آرم",
-          "UPLOAD_BUTTON": "بارگذاری آرم",
-          "HELP_TEXT": "این لوگو در هدر پورتال نمایش داده می شود.",
-          "IMAGE_UPLOAD_SUCCESS": "تصویر با موفقیت آپلود شد",
-          "IMAGE_UPLOAD_ERROR": "تصویر با موفقیت حذف شد",
-          "IMAGE_DELETE_ERROR": "خطا هنگام حذف تصویر"
+          "LABEL": "لوگو",
+          "UPLOAD_BUTTON": "بارگذاری لوگو",
+          "HELP_TEXT": "این لوگو در سربرگ پورتال نمایش داده می‌شود.",
+          "IMAGE_UPLOAD_SUCCESS": "لوگو با موفقیت بارگذاری شد",
+          "IMAGE_UPLOAD_ERROR": "لوگو با موفقیت حذف شد",
+          "IMAGE_DELETE_ERROR": "خطا در حذف لوگو"
         },
         "NAME": {
           "LABEL": "نام",
           "PLACEHOLDER": "نام پورتال",
-          "HELP_TEXT": "این نام به صورت داخلی در پورتال عمومی استفاده خواهد شد.",
+          "HELP_TEXT": "این نام به‌صورت داخلی در پورتال عمومی استفاده می‌شود.",
           "ERROR": "نام الزامی است"
         },
         "SLUG": {
           "LABEL": "Slug",
-          "PLACEHOLDER": "اسلاگ پورتال برای آدرس‌های اینترنتی",
-          "ERROR": "Slug مورد نیاز است"
+          "PLACEHOLDER": "Slug پورتال برای نشانی‌ها",
+          "ERROR": "Slug الزامی است"
         },
         "DOMAIN": {
           "LABEL": "دامنه سفارشی",
           "PLACEHOLDER": "دامنه سفارشی پورتال",
-          "HELP_TEXT": "Add only If you want to use a custom domain for your portals. Eg: {exampleURL}",
+          "HELP_TEXT": "فقط در صورتی اضافه کنید که می‌خواهید از دامنه سفارشی برای پورتال‌های خود استفاده کنید. مثال: {exampleURL}",
           "ERROR": "یک نشانی دامنه معتبر وارد کنید"
         },
         "HOME_PAGE_LINK": {
           "LABEL": "پیوند صفحه اصلی",
           "PLACEHOLDER": "پیوند صفحه اصلی پورتال",
-          "HELP_TEXT": "The link used to return from the portal to the home page. Eg: {exampleURL}",
+          "HELP_TEXT": "پیوندی که برای بازگشت از پورتال به صفحه اصلی استفاده می‌شود. مثال: {exampleURL}",
           "ERROR": "یک نشانی صفحه اصلی معتبر وارد کنید"
         },
         "THEME_COLOR": {
-          "LABEL": "رنگ پوسته پورتال",
-          "HELP_TEXT": "این رنگ به عنوان رنگ پوسته برای پورتال نشان داده می‌شود."
+          "LABEL": "رنگ تم پورتال",
+          "HELP_TEXT": "این رنگ به‌عنوان رنگ تم پورتال نمایش داده می‌شود."
         },
         "PAGE_TITLE": {
           "LABEL": "عنوان صفحه",
           "PLACEHOLDER": "عنوان صفحه پورتال",
-          "HELP_TEXT": "عنوان صفحه در پرتال عمومی استفاده خواهد شد.",
+          "HELP_TEXT": "عنوان صفحه در پورتال عمومی استفاده می‌شود.",
           "ERROR": "عنوان صفحه الزامی است"
         },
         "HEADER_TEXT": {
-          "LABEL": "متن سرصفحه",
-          "PLACEHOLDER": "متن سرصفحه پورتال",
-          "HELP_TEXT": "متن سرصفحه پورتال در پرتال عمومی استفاده خواهد شد.",
-          "ERROR": "متن سرصفحه پورتال الزامی است"
+          "LABEL": "متن سربرگ",
+          "PLACEHOLDER": "متن سربرگ پورتال",
+          "HELP_TEXT": "متن سربرگ پورتال در پورتال عمومی استفاده می‌شود.",
+          "ERROR": "متن سربرگ پورتال الزامی است"
         },
         "API": {
           "SUCCESS_MESSAGE_FOR_BASIC": "پورتال با موفقیت ایجاد شد.",
-          "ERROR_MESSAGE_FOR_BASIC": "پورتال ایجاد نشد. دوباره امتحان کنید.",
-          "SUCCESS_MESSAGE_FOR_UPDATE": "پورتال با موفقیت به‌روز شد.",
-          "ERROR_MESSAGE_FOR_UPDATE": "پورتال به روز رسانی نشد. دوباره امتحان کنید."
+          "ERROR_MESSAGE_FOR_BASIC": "ایجاد پورتال ممکن نشد. دوباره تلاش کنید.",
+          "SUCCESS_MESSAGE_FOR_UPDATE": "پورتال با موفقیت به‌روزرسانی شد.",
+          "ERROR_MESSAGE_FOR_UPDATE": "به‌روزرسانی پورتال ممکن نشد. دوباره تلاش کنید."
         }
       },
       "ADD_LOCALE": {
-        "TITLE": "یک محل جدید اضافه کنید",
-        "SUB_TITLE": "این یک زبان محلی جدید به فهرست ترجمه موجود شما اضافه می‌کند.",
+        "TITLE": "افزودن زبان جدید",
+        "SUB_TITLE": "این کار یک زبان جدید به فهرست ترجمه‌های موجود شما اضافه می‌کند.",
         "PORTAL": "پورتال",
         "LOCALE": {
-          "LABEL": "محلی",
-          "PLACEHOLDER": "محلی را انتخاب کنید",
-          "ERROR": "زبان محلی الزامی است"
+          "LABEL": "زبان",
+          "PLACEHOLDER": "انتخاب زبان",
+          "ERROR": "زبان الزامی است"
         },
         "BUTTONS": {
-          "CREATE": "ایجاد زبان محلی",
-          "CANCEL": "انصراف"
+          "CREATE": "ایجاد زبان",
+          "CANCEL": "لغو"
         },
         "API": {
-          "SUCCESS_MESSAGE": "زبان محلی با موفقیت اضافه شد",
-          "ERROR_MESSAGE": "امکان افزودن زبان محلی وجود ندارد. دوباره امتحان کنید."
+          "SUCCESS_MESSAGE": "زبان با موفقیت افزوده شد",
+          "ERROR_MESSAGE": "افزودن زبان ممکن نیست. دوباره تلاش کنید."
         }
       },
       "CHANGE_DEFAULT_LOCALE": {
         "API": {
-          "SUCCESS_MESSAGE": "زبان محلی پیش‌فرض با موفقیت به‌روز شد",
-          "ERROR_MESSAGE": "به‌روزرسانی زبان محلی پیش‌فرض ممکن نیست. دوباره امتحان کنید."
+          "SUCCESS_MESSAGE": "زبان پیش‌فرض با موفقیت به‌روزرسانی شد",
+          "ERROR_MESSAGE": "به‌روزرسانی زبان پیش‌فرض ممکن نیست. دوباره تلاش کنید."
         }
       },
       "DELETE_LOCALE": {
         "DIALOG": {
-          "TITLE": "Delete {locale}?",
-          "DESCRIPTION": "This will permanently delete {articles} and {categories} in this locale. This action cannot be undone.",
-          "CONFIRM": "Delete locale"
+          "TITLE": "{locale} حذف شود؟",
+          "DESCRIPTION": "این کار {articles} و {categories} این زبان را به‌طور دائم حذف می‌کند. این اقدام غیرقابل بازگشت است.",
+          "CONFIRM": "حذف زبان"
         },
         "API": {
-          "SUCCESS_MESSAGE": "زبان محلی با موفقیت از پورتال حذف شد",
-          "ERROR_MESSAGE": "حذف زبان محلی از پورتال ممکن نیست. دوباره امتحان کنید."
+          "SUCCESS_MESSAGE": "زبان با موفقیت از پورتال حذف شد",
+          "ERROR_MESSAGE": "حذف زبان از پورتال ممکن نیست. دوباره تلاش کنید."
         }
       },
       "DRAFT_LOCALE": {
         "API": {
-          "SUCCESS_MESSAGE": "Locale moved to draft successfully",
-          "ERROR_MESSAGE": "Unable to move locale to draft. Try again."
+          "SUCCESS_MESSAGE": "زبان با موفقیت به پیش‌نویس منتقل شد",
+          "ERROR_MESSAGE": "انتقال زبان به پیش‌نویس ممکن نیست. دوباره تلاش کنید."
         }
       },
       "PUBLISH_LOCALE": {
         "API": {
-          "SUCCESS_MESSAGE": "Locale published successfully",
-          "ERROR_MESSAGE": "Unable to publish locale. Try again."
+          "SUCCESS_MESSAGE": "زبان با موفقیت منتشر شد",
+          "ERROR_MESSAGE": "انتشار زبان ممکن نیست. دوباره تلاش کنید."
         }
       }
     },
     "TABLE": {
-      "LOADING_MESSAGE": "در حال بارگیری مقالات...",
-      "404": "هیچ مقاله ای با جستجوی شما مطابقت ندارد 🔍",
-      "NO_ARTICLES": "هیچ مقاله ای موجود نیست",
+      "404": "هیچ مقاله‌ای با جستجوی شما مطابقت ندارد 🔍",
+      "LOADING_MESSAGE": "در حال بارگذاری مقالات...",
+      "NO_ARTICLES": "هیچ مقاله‌ای موجود نیست",
       "HEADERS": {
         "TITLE": "عنوان",
         "CATEGORY": "دسته‌بندی",
-        "READ_COUNT": "نمایش‌ها",
+        "READ_COUNT": "بازدیدها",
         "STATUS": "وضعیت",
         "LAST_EDITED": "آخرین ویرایش"
       },
@@ -357,348 +357,348 @@
       }
     },
     "EDIT_ARTICLE": {
-      "LOADING": "در حال بارگیری مقاله...",
-      "TITLE_PLACEHOLDER": "عنوان مقاله اینجاست",
+      "LOADING": "در حال بارگذاری مقاله...",
+      "TITLE_PLACEHOLDER": "عنوان مقاله را اینجا بنویسید",
       "CONTENT_PLACEHOLDER": "مقاله خود را اینجا بنویسید",
       "API": {
-        "ERROR": "خطا در هنگام ذخیره مقاله"
+        "ERROR": "خطا در ذخیره مقاله"
       }
     },
     "PUBLISH_ARTICLE": {
       "API": {
-        "ERROR": "خطا هنگام انتشار مقاله",
+        "ERROR": "خطا در انتشار مقاله",
         "SUCCESS": "مقاله با موفقیت منتشر شد"
       }
     },
     "ARCHIVE_ARTICLE": {
       "API": {
-        "ERROR": "خطا هنگام بایگانی مقاله",
+        "ERROR": "خطا در بایگانی مقاله",
         "SUCCESS": "مقاله با موفقیت بایگانی شد"
       }
     },
     "DRAFT_ARTICLE": {
       "API": {
-        "ERROR": "Error while drafting article",
-        "SUCCESS": "Article drafted successfully"
+        "ERROR": "خطا در ذخیره به‌صورت پیش‌نویس",
+        "SUCCESS": "مقاله با موفقیت به‌صورت پیش‌نویس ذخیره شد"
       }
     },
     "DELETE_ARTICLE": {
       "MODAL": {
         "CONFIRM": {
-          "TITLE": "تاییدیه حذف",
-          "MESSAGE": "آیا مطمئن هستید که مقاله حذف شود؟",
+          "TITLE": "تأیید حذف",
+          "MESSAGE": "آیا مطمئن هستید که می‌خواهید مقاله را حذف کنید؟",
           "YES": "بله، حذف شود",
-          "NO": "خیر، بماند"
+          "NO": "خیر، نگه داشته شود"
         }
       },
       "API": {
         "SUCCESS_MESSAGE": "مقاله با موفقیت حذف شد",
-        "ERROR_MESSAGE": "خطا هنگام حذف مقاله"
+        "ERROR_MESSAGE": "خطا در حذف مقاله"
       }
     },
     "REORDER_ARTICLE": {
       "API": {
-        "ERROR_MESSAGE": "Unable to reorder articles. Please try again."
+        "ERROR_MESSAGE": "ترتیب مقالات ممکن نشد. لطفاً دوباره تلاش کنید."
       }
     },
     "REORDER_CATEGORY": {
       "API": {
-        "ERROR_MESSAGE": "Unable to reorder categories. Please try again."
+        "ERROR_MESSAGE": "ترتیب دسته‌بندی‌ها ممکن نشد. لطفاً دوباره تلاش کنید."
       }
     },
     "CREATE_ARTICLE": {
-      "ERROR_MESSAGE": "لطفا عنوان و محتوای مقاله را اضافه کنید و فقط شما می‌توانید تنظیمات را به‌روز کنید"
+      "ERROR_MESSAGE": "لطفاً عنوان و محتوای مقاله را اضافه کنید تا بتوانید تنظیمات را به‌روزرسانی کنید"
     },
     "SIDEBAR": {
       "SEARCH": {
-        "PLACEHOLDER": "جستجو برای مقالات"
+        "PLACEHOLDER": "جستجوی مقالات"
       }
     },
     "BREADCRUMB": {
-      "ARTICLES": "Articles",
+      "ARTICLES": "مقالات",
       "CATEGORIES": "دسته‌بندی‌ها",
-      "LOCALES": "زبان‌های محلی",
+      "LOCALES": "زبان‌ها",
       "SETTINGS": "تنظیمات"
     },
     "CATEGORY": {
       "ADD": {
         "TITLE": "ایجاد دسته‌بندی",
-        "SUB_TITLE": "این دسته در پرتال عمومی برای دسته بندی مقالات استفاده خواهد شد.",
+        "SUB_TITLE": "این دسته‌بندی در پورتال عمومی برای دسته‌بندی مقالات استفاده می‌شود.",
         "PORTAL": "پورتال",
-        "LOCALE": "محلی",
+        "LOCALE": "زبان",
         "NAME": {
           "LABEL": "نام",
           "PLACEHOLDER": "نام دسته‌بندی",
-          "HELP_TEXT": "از نام و نماد دسته بندی در پرتال عمومی برای دسته بندی مقالات استفاده می شود.",
+          "HELP_TEXT": "نام و شکلک دسته‌بندی در پورتال عمومی برای دسته‌بندی مقالات استفاده می‌شوند.",
           "ERROR": "نام الزامی است"
         },
         "SLUG": {
           "LABEL": "Slug",
-          "PLACEHOLDER": "Slug دسته برای آدرس ها",
+          "PLACEHOLDER": "Slug دسته‌بندی برای نشانی‌ها",
           "HELP_TEXT": "app.chatwoot.com/hc/my-portal/en-US/categories/my-slug",
-          "ERROR": "Slug مورد نیاز است"
+          "ERROR": "Slug الزامی است"
         },
         "DESCRIPTION": {
           "LABEL": "توضیحات",
-          "PLACEHOLDER": "یک توضیح کوتاه در مورد دسته ارائه دهید.",
+          "PLACEHOLDER": "یک توضیح کوتاه درباره دسته‌بندی بنویسید.",
           "ERROR": "توضیحات الزامی است"
         },
         "BUTTONS": {
           "CREATE": "ایجاد دسته‌بندی",
-          "CANCEL": "انصراف"
+          "CANCEL": "لغو"
         },
         "API": {
           "SUCCESS_MESSAGE": "دسته‌بندی با موفقیت ایجاد شد",
-          "ERROR_MESSAGE": "امکان ایجاد دسته‌بندی وجود ندارد"
+          "ERROR_MESSAGE": "ایجاد دسته‌بندی ممکن نشد"
         }
       },
       "EDIT": {
         "TITLE": "ویرایش دسته‌بندی",
-        "SUB_TITLE": "ویرایش یک دسته‌بندی، اون را در پورتال عمومی به‌روز می‌کند.",
+        "SUB_TITLE": "ویرایش دسته‌بندی، دسته‌بندی را در پورتال عمومی به‌روزرسانی می‌کند.",
         "PORTAL": "پورتال",
-        "LOCALE": "محلی",
+        "LOCALE": "زبان",
         "NAME": {
           "LABEL": "نام",
           "PLACEHOLDER": "نام دسته‌بندی",
-          "HELP_TEXT": "از نام و نماد دسته بندی در پرتال عمومی برای دسته بندی مقالات استفاده می شود.",
+          "HELP_TEXT": "نام و شکلک دسته‌بندی در پورتال عمومی برای دسته‌بندی مقالات استفاده می‌شوند.",
           "ERROR": "نام الزامی است"
         },
         "SLUG": {
           "LABEL": "Slug",
-          "PLACEHOLDER": "Slug دسته برای آدرس ها",
+          "PLACEHOLDER": "Slug دسته‌بندی برای نشانی‌ها",
           "HELP_TEXT": "app.chatwoot.com/hc/my-portal/en-US/categories/my-slug",
-          "ERROR": "Slug مورد نیاز است"
+          "ERROR": "Slug الزامی است"
         },
         "DESCRIPTION": {
           "LABEL": "توضیحات",
-          "PLACEHOLDER": "یک توضیح کوتاه در مورد دسته ارائه دهید.",
+          "PLACEHOLDER": "یک توضیح کوتاه درباره دسته‌بندی بنویسید.",
           "ERROR": "توضیحات الزامی است"
         },
         "BUTTONS": {
           "CREATE": "به‌روزرسانی دسته‌بندی",
-          "CANCEL": "انصراف"
+          "CANCEL": "لغو"
         },
         "API": {
-          "SUCCESS_MESSAGE": "دسته‌بندی با موفقیت به‌روز شد",
-          "ERROR_MESSAGE": "دسته‌بندی به‌روزرسانی نمی‌شود"
+          "SUCCESS_MESSAGE": "دسته‌بندی با موفقیت به‌روزرسانی شد",
+          "ERROR_MESSAGE": "به‌روزرسانی دسته‌بندی ممکن نشد"
         }
       },
       "DELETE": {
         "API": {
           "SUCCESS_MESSAGE": "دسته‌بندی با موفقیت حذف شد",
-          "ERROR_MESSAGE": "حذف دسته‌بندی ممکن نیست"
+          "ERROR_MESSAGE": "حذف دسته‌بندی ممکن نشد"
         }
       }
     },
     "ARTICLE_SEARCH": {
-      "TITLE": "جستجو مقالات",
-      "PLACEHOLDER": "جستجو مقالات",
-      "NO_RESULT": "هیچ مقاله ای یافت نشد",
+      "TITLE": "جستجوی مقالات",
+      "PLACEHOLDER": "جستجوی مقالات",
+      "NO_RESULT": "مقاله‌ای پیدا نشد",
       "SEARCHING": "در حال جستجو...",
       "SEARCH_BUTTON": "جستجو",
-      "INSERT_ARTICLE": "درج آدرس",
-      "IFRAME_ERROR": "آدرس URL خالی یا نامعتبر است. امکان نمایش محتوا وجود ندارد.",
+      "INSERT_ARTICLE": "درج پیوند",
+      "IFRAME_ERROR": "نشانی خالی یا نامعتبر است. امکان نمایش محتوا وجود ندارد.",
       "OPEN_ARTICLE_SEARCH": "درج مقاله از مرکز راهنما",
       "SUCCESS_ARTICLE_INSERTED": "مقاله با موفقیت درج شد",
-      "PREVIEW_LINK": "پیش نمایش مقاله",
+      "PREVIEW_LINK": "پیش‌نمایش مقاله",
       "CANCEL": "بستن",
       "BACK": "بازگشت",
       "BACK_RESULTS": "بازگشت به نتایج"
     },
     "UPGRADE_PAGE": {
       "TITLE": "مرکز راهنما",
-      "DESCRIPTION": "پورتال های سلف سرویس کاربر پسند ایجاد کنید. به کاربران خود کمک کنید تا به مقالات دسترسی پیدا کنند و پشتیبانی دریافت کنند.",
-      "SELF_HOSTED_DESCRIPTION": "پورتال های سلف سرویس کاربر پسند ایجاد کنید. به کاربران خود کمک کنید تا به مقالات دسترسی پیدا کنند و پشتیبانی دریافت کنند. لطفا با ادمین برای فعال سازی این قابلیت تماس بگیرید.",
+      "DESCRIPTION": "پورتال‌های خدمت‌رسانی کاربرپسند بسازید. به کاربران خود کمک کنید به مقالات دسترسی پیدا کنند و ۲۴ ساعته پشتیبانی دریافت کنند. برای فعال‌سازی این ویژگی، اشتراک خود را ارتقا دهید.",
+      "SELF_HOSTED_DESCRIPTION": "پورتال‌های خدمت‌رسانی کاربرپسند بسازید. به کاربران خود کمک کنید به مقالات دسترسی پیدا کنند و ۲۴ ساعته پشتیبانی دریافت کنند. برای فعال‌سازی این ویژگی، لطفاً با مدیر خود تماس بگیرید.",
       "BUTTON": {
         "LEARN_MORE": "بیشتر بدانید",
         "UPGRADE": "ارتقا"
       },
       "FEATURES": {
         "PORTALS": {
-          "TITLE": "چندین پرتال",
-          "DESCRIPTION": "با استفاده از یک حساب، چندین پورتال مرکز راهنمایی برای محصولات مختلف ایجاد کنید."
+          "TITLE": "پورتال‌های متعدد",
+          "DESCRIPTION": "چندین پورتال مرکز راهنما را برای محصولات مختلف با همان حساب کاربری بسازید."
         },
         "LOCALES": {
-          "TITLE": "پشتیبانی کامل از چند زبانه",
-          "DESCRIPTION": "پورتال را به زبان خود بومی سازی کنید. ما از همه زبان‌ها پشتیبانی می‌کنیم و اجازه ترجمه برای هر مقاله را می‌دهیم."
+          "TITLE": "پشتیبانی کامل از زبان‌ها",
+          "DESCRIPTION": "پورتال را به زبان خودتان بومی‌سازی کنید. ما همه زبان‌ها را پشتیبانی می‌کنیم و ترجمه هر مقاله را ممکن می‌سازیم."
         },
         "SEO": {
-          "TITLE": "طراحی مناسب SEO",
-          "DESCRIPTION": "متا تگ های خود را سفارشی کنید تا بهتر در موتورهای جستجو دیده شوید."
+          "TITLE": "طراحی سازگار با SEO",
+          "DESCRIPTION": "متا تگ‌های خود را سفارشی کنید تا با صفحات سازگار با SEO ما دیده‌شدن خود را در موتورهای جستجو بهبود دهید."
         },
         "API": {
           "TITLE": "پشتیبانی کامل از API",
-          "DESCRIPTION": "از پرتال به عنوان یک CMS می توانید استفاده کنید که از طریق Front آدرس های API را فراخوانی می کنید."
+          "DESCRIPTION": "با استفاده از API های ما، پورتال را به‌عنوان یک CMS بدون رابط (headless) با فریم‌ورک‌های فرانت‌اند شخص ثالث به کار ببرید."
         }
       }
     },
-    "LOADING": "Loading...",
+    "LOADING": "در حال بارگذاری...",
     "ARTICLES_PAGE": {
       "ARTICLE_CARD": {
         "CARD": {
-          "VIEWS": "{count} view | {count} views",
+          "VIEWS": "{count} بازدید | {count} بازدید",
           "DROPDOWN_MENU": {
             "PUBLISH": "انتشار",
             "DRAFT": "پیش‌نویس",
-            "ARCHIVE": "Archive",
+            "ARCHIVE": "بایگانی",
             "TRANSLATE": "ترجمه",
             "DELETE": "حذف"
           },
           "STATUS": {
             "DRAFT": "پیش‌نویس",
-            "PUBLISHED": "منتشر شد",
-            "ARCHIVED": "بایگانی شد"
+            "PUBLISHED": "منتشرشده",
+            "ARCHIVED": "بایگانی‌شده"
           },
-          "PENDING_EDITS": "Unpublished edits",
-          "PENDING_EDITS_TOOLTIP": "This published article has unpublished edits",
+          "PENDING_EDITS": "تغییرات منتشرنشده",
+          "PENDING_EDITS_TOOLTIP": "این مقاله منتشرشده تغییرات منتشرنشده دارد",
           "CATEGORY": {
-            "UNCATEGORISED": "Uncategorised"
+            "UNCATEGORISED": "بدون دسته‌بندی"
           }
         }
       },
       "ARTICLES_HEADER": {
         "TABS": {
-          "ALL": "All articles",
+          "ALL": "همه مقالات",
           "DRAFT": "پیش‌نویس",
-          "PUBLISHED": "منتشر شد",
-          "ARCHIVED": "بایگانی شد"
+          "PUBLISHED": "منتشرشده",
+          "ARCHIVED": "بایگانی‌شده"
         },
         "AUTHOR": {
-          "LABEL": "Filter by author: {author}",
-          "ALL": "All authors",
-          "ME": "Me",
-          "SELECTED": "Selected author",
-          "SEARCH_PLACEHOLDER": "Search teammates..."
+          "LABEL": "فیلتر بر اساس نویسنده: {author}",
+          "ALL": "همه نویسندگان",
+          "ME": "من",
+          "SELECTED": "نویسنده انتخاب‌شده",
+          "SEARCH_PLACEHOLDER": "جستجوی همکاران..."
         },
         "CATEGORY": {
-          "ALL": "All categories"
+          "ALL": "همه دسته‌بندی‌ها"
         },
         "LOCALE": {
-          "ALL": "All locales"
+          "ALL": "همه زبان‌ها"
         },
-        "SEARCH_PLACEHOLDER": "جستجو مقالات...",
-        "NEW_ARTICLE": "New article"
+        "SEARCH_PLACEHOLDER": "جستجوی مقالات...",
+        "NEW_ARTICLE": "مقاله جدید"
       },
       "EMPTY_STATE": {
         "ALL": {
-          "TITLE": "Write an article",
-          "SUBTITLE": "Write a rich article, let’s get started!",
-          "BUTTON_LABEL": "New article"
+          "TITLE": "یک مقاله بنویسید",
+          "SUBTITLE": "یک مقاله غنی بنویسید، بیایید شروع کنیم!",
+          "BUTTON_LABEL": "مقاله جدید"
         },
         "AUTHOR": {
-          "TITLE": "No matching articles",
-          "SUBTITLE": "Try another author or change the selected filters."
+          "TITLE": "مقاله مطابقی پیدا نشد",
+          "SUBTITLE": "نویسنده دیگری را امتحان کنید یا فیلترهای انتخاب‌شده را تغییر دهید."
         },
         "DRAFT": {
-          "TITLE": "There are no articles in drafts",
-          "SUBTITLE": "Draft articles will appear here"
+          "TITLE": "هیچ مقاله‌ای در پیش‌نویس‌ها وجود ندارد",
+          "SUBTITLE": "مقالات پیش‌نویس اینجا نمایش داده می‌شوند"
         },
         "PUBLISHED": {
-          "TITLE": "There are no published articles",
-          "SUBTITLE": "Published articles will appear here"
+          "TITLE": "هیچ مقاله منتشرشده‌ای وجود ندارد",
+          "SUBTITLE": "مقالات منتشرشده اینجا نمایش داده می‌شوند"
         },
         "ARCHIVED": {
-          "TITLE": "There are no articles in the archive",
-          "SUBTITLE": "Archived articles don't show up on the portal, you can use it to mark deprecated or outdated pages"
+          "TITLE": "هیچ مقاله‌ای در بایگانی وجود ندارد",
+          "SUBTITLE": "مقالات بایگانی‌شده در پورتال نمایش داده نمی‌شوند؛ می‌توانید از آن برای علامت‌گذاری صفحات منسوخ یا قدیمی استفاده کنید"
         },
         "CATEGORY": {
-          "TITLE": "There are no articles in this category",
-          "SUBTITLE": "Articles in this category will appear here"
+          "TITLE": "هیچ مقاله‌ای در این دسته‌بندی وجود ندارد",
+          "SUBTITLE": "مقالات این دسته‌بندی اینجا نمایش داده می‌شوند"
         },
         "SEARCH": {
-          "TITLE": "No matching articles",
-          "SUBTITLE": "We couldn't find any articles matching your search. Try a different term."
+          "TITLE": "مقاله مطابقی پیدا نشد",
+          "SUBTITLE": "هیچ مقاله‌ای با جستجوی شما پیدا نشد. عبارت دیگری را امتحان کنید."
         }
       },
       "BULK_TRANSLATE": {
-        "TITLE": "Translate article | Translate {count} articles",
-        "DESCRIPTION": "Translate the selected article to another language. | Translate the selected articles to another language.",
-        "LOCALE_LABEL": "Target language",
-        "LOCALE_PLACEHOLDER": "Select a language",
-        "CATEGORY_LABEL": "Target category",
-        "CATEGORY_PLACEHOLDER": "Select a category",
-        "OPTIONAL": "(optional)",
+        "TITLE": "ترجمه مقاله | ترجمه {count} مقاله",
+        "DESCRIPTION": "مقاله انتخاب‌شده را به زبان دیگری ترجمه کنید. | مقالات انتخاب‌شده را به زبان دیگری ترجمه کنید.",
+        "LOCALE_LABEL": "زبان مقصد",
+        "LOCALE_PLACEHOLDER": "یک زبان انتخاب کنید",
+        "CATEGORY_LABEL": "دسته‌بندی مقصد",
+        "CATEGORY_PLACEHOLDER": "یک دسته‌بندی انتخاب کنید",
+        "OPTIONAL": "(اختیاری)",
         "CONFIRM": "ترجمه",
-        "SELECTED_COUNT": "{count} selected",
-        "CLEAR_SELECTION": "Clear selection",
+        "SELECTED_COUNT": "{count} انتخاب شده",
+        "CLEAR_SELECTION": "پاک کردن انتخاب",
         "TRANSLATE_BUTTON": "ترجمه",
-        "CONFIRM_OVERWRITE": "Overwrite and translate",
-        "DUPLICATE_WARNING": "A translation already exists for this article in the selected language. | Translations already exist for {count} articles in the selected language.",
-        "DUPLICATE_CONFIRM_HINT": "Click translate again to overwrite the existing translation.",
+        "CONFIRM_OVERWRITE": "بازنویسی و ترجمه",
+        "DUPLICATE_WARNING": "برای این مقاله در زبان انتخاب‌شده از قبل ترجمه‌ای وجود دارد. | برای {count} مقاله در زبان انتخاب‌شده از قبل ترجمه وجود دارد.",
+        "DUPLICATE_CONFIRM_HINT": "برای بازنویسی ترجمه موجود، دوباره روی ترجمه کلیک کنید.",
         "API": {
-          "SUCCESS_MESSAGE": "Translation in progress. The article will appear as a draft once ready.",
-          "ERROR_MESSAGE": "Failed to start translation. Please try again."
+          "SUCCESS_MESSAGE": "ترجمه در حال انجام است. مقاله پس از آماده شدن به‌صورت پیش‌نویس ظاهر می‌شود.",
+          "ERROR_MESSAGE": "شروع ترجمه ناموفق بود. لطفاً دوباره تلاش کنید."
         }
       },
       "BULK_ACTIONS": {
         "PUBLISH": "انتشار",
         "DRAFT": "پیش‌نویس",
-        "ARCHIVE": "Archive",
+        "ARCHIVE": "بایگانی",
         "TRANSLATE": "ترجمه",
         "MOVE_TO_CATEGORY": "دسته‌بندی",
         "DELETE": "حذف",
-        "SELECT_ALL_MATCHING": "Select all {count} articles",
-        "ALL_IN_PROGRESS": "Working on {count} articles in the background. This may take a moment.",
-        "STATUS_SUCCESS": "Articles updated successfully",
-        "STATUS_ERROR": "Failed to update articles",
-        "STATUS_SKIPPED": "1 article with unpublished edits was skipped — open it to publish or discard. | {count} articles with unpublished edits were skipped — open them to publish or discard.",
-        "STATUS_SKIPPED_ALL": "These articles have unpublished edits — open each to publish or discard.",
-        "CATEGORY_SUCCESS": "Articles moved successfully",
-        "CATEGORY_ERROR": "Failed to move articles",
-        "DELETE_CONFIRM_TITLE": "Delete article | Delete {count} articles",
-        "DELETE_CONFIRM_DESCRIPTION": "This will permanently delete the selected article. This action cannot be undone. | This will permanently delete {count} selected articles. This action cannot be undone.",
+        "SELECT_ALL_MATCHING": "انتخاب همه {count} مقاله",
+        "ALL_IN_PROGRESS": "در حال کار روی {count} مقاله در پس‌زمینه. ممکن است کمی طول بکشد.",
+        "STATUS_SUCCESS": "مقالات با موفقیت به‌روزرسانی شدند",
+        "STATUS_ERROR": "به‌روزرسانی مقالات ناموفق بود",
+        "STATUS_SKIPPED": "۱ مقاله دارای تغییرات منتشرنشده نادیده گرفته شد — برای انتشار یا لغو آن را باز کنید. | {count} مقاله دارای تغییرات منتشرنشده نادیده گرفته شدند — برای انتشار یا لغو آن‌ها را باز کنید.",
+        "STATUS_SKIPPED_ALL": "این مقالات تغییرات منتشرنشده دارند — برای انتشار یا لغو، هر کدام را باز کنید.",
+        "CATEGORY_SUCCESS": "مقالات با موفقیت جابه‌جا شدند",
+        "CATEGORY_ERROR": "جابه‌جایی مقالات ناموفق بود",
+        "DELETE_CONFIRM_TITLE": "حذف مقاله | حذف {count} مقاله",
+        "DELETE_CONFIRM_DESCRIPTION": "این کار مقاله انتخاب‌شده را به‌طور دائم حذف می‌کند. این اقدام غیرقابل بازگشت است. | این کار {count} مقاله انتخاب‌شده را به‌طور دائم حذف می‌کند. این اقدام غیرقابل بازگشت است.",
         "DELETE_CONFIRM": "حذف",
-        "DELETE_SUCCESS": "Articles deleted successfully",
-        "DELETE_ERROR": "Failed to delete articles"
+        "DELETE_SUCCESS": "مقالات با موفقیت حذف شدند",
+        "DELETE_ERROR": "حذف مقالات ناموفق بود"
       }
     },
     "CATEGORY_PAGE": {
       "CATEGORY_HEADER": {
         "NEW_CATEGORY": "دسته‌بندی جدید",
         "EDIT_CATEGORY": "ویرایش دسته‌بندی",
-        "SEARCH_PLACEHOLDER": "Search categories...",
-        "CATEGORIES_COUNT": "{n} category | {n} categories",
+        "SEARCH_PLACEHOLDER": "جستجوی دسته‌بندی‌ها...",
+        "CATEGORIES_COUNT": "{n} دسته‌بندی | {n} دسته‌بندی",
         "BREADCRUMB": {
-          "CATEGORY_LOCALE": "Categories ({localeCode})",
-          "ACTIVE_CATEGORY": "{categoryName} ({categoryCount} articles) | {categoryName} ({categoryCount} article)"
+          "CATEGORY_LOCALE": "دسته‌بندی‌ها ({localeCode})",
+          "ACTIVE_CATEGORY": "{categoryName} ({categoryCount} مقاله) | {categoryName} ({categoryCount} مقاله)"
         }
       },
       "CATEGORY_EMPTY_STATE": {
-        "TITLE": "هیچ دسته‌بندی‌ای یافت نشد",
-        "SUBTITLE": "Categories will appear here. You can add a category by clicking the 'New Category' button."
+        "TITLE": "هیچ دسته‌بندی‌ای پیدا نشد",
+        "SUBTITLE": "دسته‌بندی‌ها اینجا نمایش داده می‌شوند. با کلیک روی دکمه «دسته‌بندی جدید» می‌توانید یک دسته‌بندی اضافه کنید."
       },
       "SEARCH_EMPTY_STATE": {
-        "TITLE": "No matching categories",
-        "SUBTITLE": "We couldn't find any categories matching your search. Try a different term."
+        "TITLE": "دسته‌بندی مطابقی پیدا نشد",
+        "SUBTITLE": "هیچ دسته‌بندی‌ای با جستجوی شما پیدا نشد. عبارت دیگری را امتحان کنید."
       },
       "CATEGORY_CARD": {
-        "ARTICLES_COUNT": "{count} article | {count} articles"
+        "ARTICLES_COUNT": "{count} مقاله | {count} مقاله"
       },
       "CATEGORY_DIALOG": {
         "CREATE": {
           "API": {
             "SUCCESS_MESSAGE": "دسته‌بندی با موفقیت ایجاد شد",
-            "ERROR_MESSAGE": "امکان ایجاد دسته‌بندی وجود ندارد"
+            "ERROR_MESSAGE": "ایجاد دسته‌بندی ممکن نشد"
           }
         },
         "EDIT": {
           "API": {
-            "SUCCESS_MESSAGE": "دسته‌بندی با موفقیت به‌روز شد",
-            "ERROR_MESSAGE": "دسته‌بندی به‌روزرسانی نمی‌شود"
+            "SUCCESS_MESSAGE": "دسته‌بندی با موفقیت به‌روزرسانی شد",
+            "ERROR_MESSAGE": "به‌روزرسانی دسته‌بندی ممکن نشد"
           }
         },
         "DELETE": {
           "API": {
             "SUCCESS_MESSAGE": "دسته‌بندی با موفقیت حذف شد",
-            "ERROR_MESSAGE": "حذف دسته‌بندی ممکن نیست"
+            "ERROR_MESSAGE": "حذف دسته‌بندی ممکن نشد"
           }
         },
         "HEADER": {
           "CREATE": "ایجاد دسته‌بندی",
           "EDIT": "ویرایش دسته‌بندی",
-          "DESCRIPTION": "ویرایش یک دسته‌بندی، اون را در پورتال عمومی به‌روز می‌کند.",
+          "DESCRIPTION": "ویرایش دسته‌بندی، آن را در پورتال عمومی به‌روزرسانی می‌کند.",
           "PORTAL": "پورتال",
-          "LOCALE": "محلی"
+          "LOCALE": "زبان"
         },
         "FORM": {
           "NAME": {
@@ -708,101 +708,101 @@
           },
           "SLUG": {
             "LABEL": "Slug",
-            "PLACEHOLDER": "Slug دسته برای آدرس ها",
-            "ERROR": "Slug مورد نیاز است",
+            "PLACEHOLDER": "Slug دسته‌بندی برای نشانی‌ها",
+            "ERROR": "Slug الزامی است",
             "HELP_TEXT": "app.chatwoot.com/hc/{portalSlug}/{localeCode}/categories/{categorySlug}"
           },
           "DESCRIPTION": {
             "LABEL": "توضیحات",
-            "PLACEHOLDER": "یک توضیح کوتاه در مورد دسته ارائه دهید.",
+            "PLACEHOLDER": "یک توضیح کوتاه درباره دسته‌بندی بنویسید.",
             "ERROR": "توضیحات الزامی است"
           }
         },
         "BUTTONS": {
-          "CREATE": "ايجاد كردن",
-          "EDIT": "اعمال شود",
-          "CANCEL": "انصراف"
+          "CREATE": "ایجاد",
+          "EDIT": "به‌روزرسانی",
+          "CANCEL": "لغو"
         }
       }
     },
     "LOCALES_PAGE": {
-      "LOCALES_COUNT": "No locales available | {n} locale | {n} locales",
-      "NEW_LOCALE_BUTTON_TEXT": "New locale",
-      "SEARCH_PLACEHOLDER": "Search locales...",
+      "LOCALES_COUNT": "هیچ زبانی موجود نیست | {n} زبان | {n} زبان",
+      "NEW_LOCALE_BUTTON_TEXT": "زبان جدید",
+      "SEARCH_PLACEHOLDER": "جستجوی زبان‌ها...",
       "SEARCH_EMPTY_STATE": {
-        "TITLE": "No matching locales",
-        "SUBTITLE": "We couldn't find any locales matching your search. Try a different term."
+        "TITLE": "هیچ زبانی مطابق جستجوی شما پیدا نشد",
+        "SUBTITLE": "هیچ زبانی با جستجوی شما پیدا نشد. عبارت دیگری را امتحان کنید."
       },
       "LOCALE_CARD": {
-        "ARTICLES_COUNT": "{count} article | {count} articles",
-        "CATEGORIES_COUNT": "{count} category | {count} categories",
+        "ARTICLES_COUNT": "{count} مقاله | {count} مقاله",
+        "CATEGORIES_COUNT": "{count} دسته‌بندی | {count} دسته‌بندی",
         "DEFAULT": "پیش‌فرض",
         "DRAFT": "پیش‌نویس",
         "DROPDOWN_MENU": {
-          "MAKE_DEFAULT": "Make default",
-          "MOVE_TO_DRAFT": "Move to draft",
-          "PUBLISH_LOCALE": "Publish locale",
-          "CUSTOMIZE_CONTENT": "Localize content",
-          "SELECT_POPULAR_CONTENT": "Select recommended content",
+          "MAKE_DEFAULT": "تعیین به‌عنوان پیش‌فرض",
+          "MOVE_TO_DRAFT": "انتقال به پیش‌نویس",
+          "PUBLISH_LOCALE": "انتشار زبان",
+          "CUSTOMIZE_CONTENT": "بومی‌سازی محتوا",
+          "SELECT_POPULAR_CONTENT": "انتخاب محتوای پیشنهادی",
           "DELETE": "حذف"
         }
       },
       "POPULAR_CONTENT_DIALOG": {
-        "TITLE": "Recommended content",
-        "DESCRIPTION": "Pick up to 3 categories and 6 articles to feature on this locale's help center home page. Drag them into the order you want visitors to see.",
-        "SEARCH": "Search...",
-        "EMPTY": "No matching results",
-        "ADD_ANOTHER": "Add another...",
-        "SLOTS_LEFT": "{count} slots left",
-        "OVERRIDING_DEFAULTS": "Overriding defaults for this locale",
-        "CONFIRM": "Save recommendations",
+        "TITLE": "محتوای پیشنهادی",
+        "DESCRIPTION": "حداکثر ۳ دسته‌بندی و ۶ مقاله برای نمایش در صفحه اصلی مرکز راهنمای این زبان انتخاب کنید. آن‌ها را به ترتیبی که می‌خواهید بازدیدکنندگان ببینند بکشید و رها کنید.",
+        "SEARCH": "جستجو...",
+        "EMPTY": "نتیجه مطابقی وجود ندارد",
+        "ADD_ANOTHER": "افزودن دیگری...",
+        "SLOTS_LEFT": "{count} جای خالی باقی مانده",
+        "OVERRIDING_DEFAULTS": "در حال بازنویسی پیش‌فرض‌ها برای این زبان",
+        "CONFIRM": "ذخیره پیشنهادها",
         "CATEGORIES": {
-          "LABEL": "Recommended categories",
-          "ARTICLES_COUNT": "No articles | {count} article | {count} articles"
+          "LABEL": "دسته‌بندی‌های پیشنهادی",
+          "ARTICLES_COUNT": "مقاله‌ای وجود ندارد | {count} مقاله | {count} مقاله"
         },
         "ARTICLES": {
-          "LABEL": "Recommended articles",
-          "IN_CATEGORY": "in {category}",
-          "UNCATEGORIZED": "دسته بندی نشده"
+          "LABEL": "مقالات پیشنهادی",
+          "IN_CATEGORY": "در {category}",
+          "UNCATEGORIZED": "بدون دسته‌بندی"
         },
         "API": {
-          "SUCCESS_MESSAGE": "Recommended content updated successfully",
-          "ERROR_MESSAGE": "Unable to update recommended content. Try again."
+          "SUCCESS_MESSAGE": "محتوای پیشنهادی با موفقیت به‌روزرسانی شد",
+          "ERROR_MESSAGE": "به‌روزرسانی محتوای پیشنهادی ممکن نشد. دوباره تلاش کنید."
         }
       },
       "CONTENT_DIALOG": {
-        "TITLE": "Localize content",
-        "DESCRIPTION": "Set values specific to this locale. Anything left blank falls back to the default locale.",
+        "TITLE": "بومی‌سازی محتوا",
+        "DESCRIPTION": "مقادیر مخصوص این زبان را تنظیم کنید. هر فیلدی که خالی بماند از زبان پیش‌فرض استفاده می‌کند.",
         "NAME": {
           "LABEL": "نام"
         },
         "PAGE_TITLE": {
-          "LABEL": "Page title"
+          "LABEL": "عنوان صفحه"
         },
         "HEADER_TEXT": {
-          "LABEL": "Header text"
+          "LABEL": "متن سربرگ"
         },
         "API": {
-          "SUCCESS_MESSAGE": "Locale content updated successfully",
-          "ERROR_MESSAGE": "Unable to update locale content. Try again."
+          "SUCCESS_MESSAGE": "محتوای زبان با موفقیت به‌روزرسانی شد",
+          "ERROR_MESSAGE": "به‌روزرسانی محتوای زبان ممکن نشد. دوباره تلاش کنید."
         }
       },
       "ADD_LOCALE_DIALOG": {
-        "TITLE": "یک محل جدید اضافه کنید",
-        "DESCRIPTION": "Select the language in which this article will be written. This will be added to your list of translations, and you can add more later.",
+        "TITLE": "افزودن زبان جدید",
+        "DESCRIPTION": "زبانی را انتخاب کنید که این مقاله به آن نوشته می‌شود. این زبان به فهرست ترجمه‌های شما افزوده می‌شود و می‌توانید بعداً زبان‌های بیشتری اضافه کنید.",
         "COMBOBOX": {
           "PLACEHOLDER": "انتخاب زبان..."
         },
         "STATUS": {
           "LABEL": "وضعیت",
           "OPTIONS": {
-            "LIVE": "منتشر شد",
+            "LIVE": "منتشرشده",
             "DRAFT": "پیش‌نویس"
           }
         },
         "API": {
-          "SUCCESS_MESSAGE": "زبان محلی با موفقیت اضافه شد",
-          "ERROR_MESSAGE": "امکان افزودن زبان محلی وجود ندارد. دوباره امتحان کنید."
+          "SUCCESS_MESSAGE": "زبان با موفقیت افزوده شد",
+          "ERROR_MESSAGE": "افزودن زبان ممکن نیست. دوباره تلاش کنید."
         }
       }
     },
@@ -813,137 +813,137 @@
           "SAVED": "ذخیره شد"
         },
         "PREVIEW": "پیش‌نمایش",
-        "PREVIEW_ERROR": "Could not open the preview. Please try again.",
-        "PREVIEW_POPUP_BLOCKED": "Allow popups for this site to open the preview.",
+        "PREVIEW_ERROR": "باز کردن پیش‌نمایش ممکن نشد. لطفاً دوباره تلاش کنید.",
+        "PREVIEW_POPUP_BLOCKED": "برای باز شدن پیش‌نمایش، پاپ‌آپ‌های این سایت را مجاز کنید.",
         "PUBLISH": "انتشار",
-        "PUBLISH_CHANGES": "Publish changes",
-        "PUBLISH_CHANGES_SUCCESS": "Changes published successfully",
-        "PUBLISH_CHANGES_ERROR": "Could not publish changes",
-        "SAVE_IN_PROGRESS": "Still saving your latest changes. Please try again in a moment.",
-        "UPLOAD_IN_PROGRESS": "A file upload is unfinished. Wait for it to finish or remove it first.",
-        "CREATE_IN_PROGRESS": "The article is still being created. Add files again in a moment.",
-        "DISCARD_CHANGES": "Discard changes",
-        "DISCARD_CHANGES_SUCCESS": "Changes discarded",
-        "DISCARD_CHANGES_ERROR": "Could not discard changes",
-        "PENDING_CHANGES": "Pending changes",
-        "VIEW_CHANGES": "View unpublished changes",
+        "PUBLISH_CHANGES": "انتشار تغییرات",
+        "PUBLISH_CHANGES_SUCCESS": "تغییرات با موفقیت منتشر شد",
+        "PUBLISH_CHANGES_ERROR": "انتشار تغییرات ممکن نشد",
+        "SAVE_IN_PROGRESS": "هنوز در حال ذخیره آخرین تغییرات شما هستیم. لطفاً کمی بعد دوباره تلاش کنید.",
+        "UPLOAD_IN_PROGRESS": "بارگذاری یک فایل تمام نشده است. صبر کنید تا تمام شود یا ابتدا آن را حذف کنید.",
+        "CREATE_IN_PROGRESS": "مقاله هنوز در حال ایجاد است. لحظاتی دیگر دوباره فایل اضافه کنید.",
+        "DISCARD_CHANGES": "لغو تغییرات",
+        "DISCARD_CHANGES_SUCCESS": "تغییرات لغو شد",
+        "DISCARD_CHANGES_ERROR": "لغو تغییرات ممکن نشد",
+        "PENDING_CHANGES": "تغییرات در انتظار",
+        "VIEW_CHANGES": "مشاهده تغییرات منتشرنشده",
         "DRAFT": "پیش‌نویس",
-        "ARCHIVE": "Archive",
-        "BACK_TO_ARTICLES": "Back to articles"
+        "ARCHIVE": "بایگانی",
+        "BACK_TO_ARTICLES": "بازگشت به مقالات"
       },
       "NEWER_VERSION": {
-        "LABEL": "Load latest version",
-        "TOOLTIP": "This article was changed by a teammate or in another tab. Click to load the latest version.",
-        "LOAD_ERROR": "Couldn't load the latest version. Try again."
+        "LABEL": "بارگذاری آخرین نسخه",
+        "TOOLTIP": "این مقاله توسط یک همکار یا در برگه دیگری تغییر کرده است. برای بارگذاری آخرین نسخه کلیک کنید.",
+        "LOAD_ERROR": "بارگذاری آخرین نسخه ممکن نشد. دوباره تلاش کنید."
       },
       "PENDING_CHANGES_POPOVER": {
-        "TITLE": "Unpublished changes",
-        "DESCRIPTION": "This article has draft changes that aren't live yet. Apply them before changing the status, or discard them?",
-        "APPLY": "Apply changes",
-        "DISCARD": "Discard changes"
+        "TITLE": "تغییرات منتشرنشده",
+        "DESCRIPTION": "این مقاله پیش‌نویس‌هایی دارد که هنوز منتشر نشده‌اند. پیش از تغییر وضعیت، آن‌ها را اعمال کنید یا کنار بگذارید؟",
+        "APPLY": "اعمال تغییرات",
+        "DISCARD": "لغو تغییرات"
       },
       "VERSION_HISTORY": {
-        "TITLE": "Version history",
-        "EMPTY": "No versions yet. A copy is saved each time you publish.",
-        "LOAD_ERROR": "Couldn't load version history. Try again.",
-        "ALL_VERSIONS": "All versions",
-        "CURRENT": "زنده",
-        "PUBLISHED_BY": "Published by {name}",
+        "TITLE": "تاریخچه نسخه‌ها",
+        "EMPTY": "هنوز نسخه‌ای وجود ندارد. هر بار که منتشر می‌کنید، یک نسخه ذخیره می‌شود.",
+        "LOAD_ERROR": "تاریخچه نسخه‌ها بارگذاری نشد. دوباره تلاش کنید.",
+        "ALL_VERSIONS": "همه نسخه‌ها",
+        "CURRENT": "منتشرشده",
+        "PUBLISHED_BY": "منتشرشده توسط {name}",
         "VERSION_META": "{name} · {title}",
-        "SAVED_BEFORE_HISTORY": "Saved before version history",
-        "RESTORE": "Restore this version",
-        "RESTORE_HINT": "Opens as a draft. Nothing goes live until you publish.",
-        "REPLACES_DRAFT": "Replaces your unpublished changes. Nothing goes live until you publish.",
-        "RESTORE_SUCCESS": "Version restored as a draft. Publish to make it live.",
-        "RESTORE_ERROR": "Couldn't restore this version. Try again.",
-        "RESTORE_IN_PROGRESS": "A version is still being restored. Add files again in a moment.",
+        "SAVED_BEFORE_HISTORY": "پیش از تاریخچه نسخه‌ها ذخیره شده",
+        "RESTORE": "بازیابی این نسخه",
+        "RESTORE_HINT": "به‌صورت پیش‌نویس باز می‌شود. تا زمانی که منتشر نکنید، چیزی منتشر نمی‌شود.",
+        "REPLACES_DRAFT": "جایگزین تغییرات منتشرنشده شما می‌شود. تا زمانی که منتشر نکنید، چیزی منتشر نمی‌شود.",
+        "RESTORE_SUCCESS": "نسخه به‌صورت پیش‌نویس بازیابی شد. برای فعال شدن آن، منتشر کنید.",
+        "RESTORE_ERROR": "بازیابی این نسخه ممکن نشد. دوباره تلاش کنید.",
+        "RESTORE_IN_PROGRESS": "یک نسخه هنوز در حال بازیابی است. لحظاتی دیگر دوباره فایل اضافه کنید.",
         "PAYWALL": {
-          "TITLE": "Unlock version history",
-          "AVAILABLE_ON": "Version history is available on Business and Enterprise plans.",
-          "UPGRADE_PROMPT": "Upgrade to see every published version of an article and restore an older one.",
-          "UPGRADE_NOW": "حالا ارتقا دهید",
-          "CANCEL_ANYTIME": "Change or cancel your plan anytime."
+          "TITLE": "باز کردن تاریخچه نسخه‌ها",
+          "AVAILABLE_ON": "تاریخچه نسخه‌ها در طرح‌های Business و Enterprise در دسترس است.",
+          "UPGRADE_PROMPT": "برای دیدن هر نسخه منتشرشده از یک مقاله و بازیابی نسخه قدیمی‌تر، ارتقا دهید.",
+          "UPGRADE_NOW": "ارتقای همین حالا",
+          "CANCEL_ANYTIME": "می‌توانید هر زمان طرح خود را تغییر یا لغو کنید."
         },
         "ENTERPRISE_PAYWALL": {
-          "AVAILABLE_ON": "Version history is available on paid self-hosted plans.",
-          "UPGRADE_PROMPT": "Upgrade your installation to see every published version of an article and restore an older one.",
-          "ASK_ADMIN": "Contact your instance administrator to upgrade."
+          "AVAILABLE_ON": "تاریخچه نسخه‌ها در طرح‌های خودمیزبان پولی در دسترس است.",
+          "UPGRADE_PROMPT": "برای دیدن هر نسخه منتشرشده از یک مقاله و بازیابی نسخه قدیمی‌تر، نصب خود را ارتقا دهید.",
+          "ASK_ADMIN": "برای ارتقا با مدیر نمونه خود تماس بگیرید."
         }
       },
       "DIFF_DIALOG": {
-        "TITLE": "Unpublished changes",
-        "DESCRIPTION": "Compare your draft against the version that's currently live.",
+        "TITLE": "تغییرات منتشرنشده",
+        "DESCRIPTION": "پیش‌نویس خود را با نسخه‌ای که هم‌اکنون منتشر شده مقایسه کنید.",
         "TITLE_LABEL": "عنوان"
       },
       "EDIT_ARTICLE": {
-        "MORE_PROPERTIES": "More properties",
-        "UNCATEGORIZED": "دسته بندی نشده",
-        "EDITOR_PLACEHOLDER": "Write your content here. Type '/' for formatting options."
+        "MORE_PROPERTIES": "ویژگی‌های بیشتر",
+        "UNCATEGORIZED": "بدون دسته‌بندی",
+        "EDITOR_PLACEHOLDER": "محتوای خود را اینجا بنویسید. برای گزینه‌های قالب‌بندی، '/' را تایپ کنید."
       },
       "ARTICLE_PROPERTIES": {
-        "ARTICLE_PROPERTIES": "Article properties",
-        "ORIGINAL_ARTICLE": "Original article",
-        "ORIGINAL_ARTICLE_PLACEHOLDER": "This is the original article",
-        "ORIGINAL_ARTICLE_SEARCH": "جستجو مقالات...",
-        "ORIGINAL_ARTICLE_EMPTY": "هیچ مقاله ای یافت نشد",
+        "ARTICLE_PROPERTIES": "ویژگی‌های مقاله",
+        "ORIGINAL_ARTICLE": "مقاله اصلی",
+        "ORIGINAL_ARTICLE_PLACEHOLDER": "این مقاله اصلی است",
+        "ORIGINAL_ARTICLE_SEARCH": "جستجوی مقالات...",
+        "ORIGINAL_ARTICLE_EMPTY": "مقاله‌ای پیدا نشد",
         "META_DESCRIPTION": "توضیحات متا",
-        "META_DESCRIPTION_PLACEHOLDER": "Add meta description",
+        "META_DESCRIPTION_PLACEHOLDER": "افزودن توضیحات متا",
         "META_TITLE": "عنوان متا",
-        "META_TITLE_PLACEHOLDER": "Add meta title",
+        "META_TITLE_PLACEHOLDER": "افزودن عنوان متا",
         "META_TAGS": "برچسب‌های متا",
-        "META_TAGS_PLACEHOLDER": "Add meta tags",
-        "SEARCH_ENGINE_VISIBILITY": "Show in search results",
-        "SEARCH_ENGINE_VISIBILITY_DESCRIPTION": "Turn off to keep this article out of Google and other search engines. It stays published and visible in your help center.",
-        "SEARCH_ENGINE_VISIBILITY_PORTAL_OVERRIDE": "Disabled because this help center is hidden from search results. Change it in Settings → SEO.",
+        "META_TAGS_PLACEHOLDER": "افزودن برچسب‌های متا",
+        "SEARCH_ENGINE_VISIBILITY": "نمایش در نتایج جستجو",
+        "SEARCH_ENGINE_VISIBILITY_DESCRIPTION": "برای اینکه این مقاله در گوگل و سایر موتورهای جستجو دیده نشود، خاموش کنید. مقاله منتشرشده باقی می‌ماند و در مرکز راهنمای شما قابل مشاهده است.",
+        "SEARCH_ENGINE_VISIBILITY_PORTAL_OVERRIDE": "غیرفعال است زیرا این مرکز راهنما از نتایج جستجو پنهان است. آن را در تنظیمات > سئو تغییر دهید.",
         "SLUG": "Slug",
-        "SLUG_PLACEHOLDER": "Add slug",
-        "SLUG_USE_TITLE": "Use title as slug",
-        "SLUG_WARNING": "The current URL will stop working, and existing links to it will break.",
-        "SLUG_UPDATE": "اعمال شود",
-        "SLUG_UPDATED": "Slug updated. The article is now available at the new URL.",
-        "SLUG_OPEN": "Open URL"
+        "SLUG_PLACEHOLDER": "افزودن Slug",
+        "SLUG_USE_TITLE": "استفاده از عنوان به‌عنوان Slug",
+        "SLUG_WARNING": "نشانی فعلی دیگر کار نخواهد کرد و پیوندهای موجود به آن خراب می‌شوند.",
+        "SLUG_UPDATE": "به‌روزرسانی",
+        "SLUG_UPDATED": "Slug به‌روزرسانی شد. مقاله اکنون در نشانی جدید در دسترس است.",
+        "SLUG_OPEN": "باز کردن نشانی"
       },
       "API": {
-        "ERROR": "خطا در هنگام ذخیره مقاله"
+        "ERROR": "خطا در ذخیره مقاله"
       }
     },
     "PORTAL_SWITCHER": {
-      "NEW_PORTAL": "New portal",
-      "PORTALS": "پورتال ها",
-      "CREATE_PORTAL": "Create and manage multiple portals",
+      "NEW_PORTAL": "پورتال جدید",
+      "PORTALS": "پورتال‌ها",
+      "CREATE_PORTAL": "ایجاد و مدیریت چند پورتال",
       "ARTICLES": "مقالات",
       "DOMAIN": "دامنه",
       "PORTAL_NAME": "نام پورتال"
     },
     "CREATE_PORTAL_DIALOG": {
-      "TITLE": "Create new portal",
-      "DESCRIPTION": "Give your portal a name and create a user-friendly URL slug. You can modify both later in the settings.",
-      "CONFIRM_BUTTON_LABEL": "ايجاد كردن",
+      "TITLE": "ایجاد پورتال جدید",
+      "DESCRIPTION": "یک نام برای پورتال خود بگذارید و یک Slug کاربرپسند برای نشانی بسازید. هر دو را بعداً در تنظیمات می‌توانید تغییر دهید.",
+      "CONFIRM_BUTTON_LABEL": "ایجاد",
       "NAME": {
         "LABEL": "نام",
-        "PLACEHOLDER": "User Guide | Chatwoot",
-        "MESSAGE": "Choose an name for your portal.",
+        "PLACEHOLDER": "راهنمای کاربر | Chatwoot",
+        "MESSAGE": "یک نام برای پورتال خود انتخاب کنید.",
         "ERROR": "نام الزامی است"
       },
       "SLUG": {
         "LABEL": "Slug",
-        "PLACEHOLDER": "user-guide",
-        "ERROR": "Slug مورد نیاز است",
-        "FORMAT_ERROR": "Please enter a valid slug, for eg: user-guide"
+        "PLACEHOLDER": "راهنمای-کاربر",
+        "ERROR": "Slug الزامی است",
+        "FORMAT_ERROR": "لطفاً یک Slug معتبر وارد کنید، مثلاً: راهنمای-کاربر"
       }
     },
     "PORTAL_SETTINGS": {
       "FORM": {
         "AVATAR": {
-          "LABEL": "آرم",
-          "ADD_DARK_MODE": "Add dark mode logo",
-          "LIGHT_MODE": "Light mode",
-          "DARK_MODE": "Dark mode",
-          "IMAGE_UPLOAD_ERROR": "تصویر ارسال نشد! دوباره امتحان کنید",
-          "IMAGE_UPLOAD_SUCCESS": "Image added successfully. Please click on save changes to save the logo",
-          "IMAGE_DELETE_SUCCESS": "تصویر با موفقیت حذف شد",
-          "IMAGE_DELETE_ERROR": "Unable to delete logo",
-          "IMAGE_UPLOAD_SIZE_ERROR": "اندازه تصویر باید کمتر از {size} مگابایت باشد"
+          "LABEL": "لوگو",
+          "ADD_DARK_MODE": "افزودن لوگوی حالت تیره",
+          "LIGHT_MODE": "حالت روشن",
+          "DARK_MODE": "حالت تیره",
+          "IMAGE_UPLOAD_ERROR": "بارگذاری تصویر ممکن نشد! دوباره تلاش کنید",
+          "IMAGE_UPLOAD_SUCCESS": "تصویر با موفقیت افزوده شد. لطفاً برای ذخیره لوگو روی «ذخیره تغییرات» کلیک کنید",
+          "IMAGE_DELETE_SUCCESS": "لوگو با موفقیت حذف شد",
+          "IMAGE_DELETE_ERROR": "حذف لوگو ممکن نیست",
+          "IMAGE_UPLOAD_SIZE_ERROR": "حجم تصویر باید کمتر از {size} مگابایت باشد"
         },
         "NAME": {
           "LABEL": "نام",
@@ -951,253 +951,274 @@
           "ERROR": "نام الزامی است"
         },
         "HEADER_TEXT": {
-          "LABEL": "Header text",
-          "PLACEHOLDER": "متن سرصفحه پورتال"
+          "LABEL": "متن سربرگ",
+          "PLACEHOLDER": "متن سربرگ پورتال"
         },
         "PAGE_TITLE": {
-          "LABEL": "Page title",
+          "LABEL": "عنوان صفحه",
           "PLACEHOLDER": "عنوان صفحه پورتال"
         },
         "HOME_PAGE_LINK": {
-          "LABEL": "Home page link",
+          "LABEL": "پیوند صفحه اصلی",
           "PLACEHOLDER": "پیوند صفحه اصلی پورتال",
-          "ERROR": "Enter a valid URL. The Home page link must start with 'http://' or 'https://'."
+          "ERROR": "یک نشانی معتبر وارد کنید. پیوند صفحه اصلی باید با «http://» یا «https://» شروع شود."
         },
         "SLUG": {
           "LABEL": "Slug",
-          "PLACEHOLDER": "Portal slug"
+          "PLACEHOLDER": "Slug پورتال"
         },
         "BRAND_COLOR": {
-          "LABEL": "Brand color"
+          "LABEL": "رنگ برند"
         },
-        "SAVE_CHANGES": "Save changes"
+        "SAVE_CHANGES": "ذخیره تغییرات"
       },
       "CONFIGURATION_FORM": {
         "CUSTOM_DOMAIN": {
           "HEADER": "دامنه سفارشی",
           "LABEL": "دامنه سفارشی:",
-          "DESCRIPTION": "You can host your portal on a custom domain. For instance, if your website is yourdomain.com and you want your portal available at docs.yourdomain.com, simply enter that in this field.",
-          "STATUS_DESCRIPTION": "Your custom portal will start working as soon as it is verified.",
+          "DESCRIPTION": "می‌توانید پورتال خود را روی یک دامنه سفارشی میزبانی کنید. برای مثال، اگر وب‌سایت شما yourdomain.com است و می‌خواهید پورتال شما در docs.yourdomain.com باشد، همان را در این فیلد وارد کنید.",
+          "STATUS_DESCRIPTION": "پورتال سفارشی شما بلافاصله پس از تأیید شدن کار خواهد کرد.",
           "PLACEHOLDER": "دامنه سفارشی پورتال",
           "EDIT_BUTTON": "ویرایش",
-          "ADD_BUTTON": "Add custom domain",
+          "ADD_BUTTON": "افزودن دامنه سفارشی",
           "STATUS": {
-            "LIVE": "زنده",
-            "PENDING": "Awaiting verification",
-            "ERROR": "Verification failed"
+            "LIVE": "فعال",
+            "PENDING": "در انتظار تأیید",
+            "ERROR": "تأیید ناموفق بود"
           },
           "DIALOG": {
-            "ADD_HEADER": "Add custom domain",
-            "EDIT_HEADER": "Edit custom domain",
-            "ADD_CONFIRM_BUTTON_LABEL": "Add domain",
-            "EDIT_CONFIRM_BUTTON_LABEL": "Update domain",
+            "ADD_HEADER": "افزودن دامنه سفارشی",
+            "EDIT_HEADER": "ویرایش دامنه سفارشی",
+            "ADD_CONFIRM_BUTTON_LABEL": "افزودن دامنه",
+            "EDIT_CONFIRM_BUTTON_LABEL": "به‌روزرسانی دامنه",
             "LABEL": "دامنه سفارشی",
             "PLACEHOLDER": "دامنه سفارشی پورتال",
-            "ERROR": "Custom domain is required",
-            "FORMAT_ERROR": "Please enter a valid domain URL e.g. docs.yourdomain.com"
+            "ERROR": "دامنه سفارشی الزامی است",
+            "FORMAT_ERROR": "لطفاً یک نشانی دامنه معتبر وارد کنید، مثلاً docs.yourdomain.com"
           },
           "DNS_CONFIGURATION_DIALOG": {
-            "HEADER": "DNS configuration",
-            "DESCRIPTION": "Log in to the account you have with your DNS provider, and add a CNAME record for subdomain pointing to chatwoot.help",
-            "COPY": "Successfully copied CNAME",
+            "HEADER": "پیکربندی DNS",
+            "DESCRIPTION": "وارد حساب کاربری خود نزد ارائه‌دهنده DNS شوید و یک رکورد CNAME برای زیردامنه‌ای که به chatwoot.help اشاره می‌کند اضافه کنید",
+            "COPY": "CNAME با موفقیت کپی شد",
             "SEND_INSTRUCTIONS": {
-              "HEADER": "Send instructions",
-              "DESCRIPTION": "If you would prefer to have someone from your development team to handle this step, you can enter email address below, and we will send them the required instructions.",
-              "PLACEHOLDER": "Enter their email",
-              "ERROR": "Enter a valid email address",
+              "HEADER": "ارسال دستورالعمل‌ها",
+              "DESCRIPTION": "اگر ترجیح می‌دهید فردی از تیم توسعه شما این مرحله را انجام دهد، می‌توانید نشانی ایمیل او را در زیر وارد کنید تا دستورالعمل‌های لازم را برایش ارسال کنیم.",
+              "PLACEHOLDER": "ایمیل آن‌ها را وارد کنید",
+              "ERROR": "یک نشانی ایمیل معتبر وارد کنید",
               "SEND_BUTTON": "ارسال"
             }
           }
         },
         "DELETE_PORTAL": {
-          "BUTTON": "Delete {portalName}",
+          "BUTTON": "حذف {portalName}",
           "HEADER": "حذف پورتال",
-          "DESCRIPTION": "Permanently delete this portal. This action is irreversible",
+          "DESCRIPTION": "این پورتال به‌طور دائم حذف می‌شود. این اقدام غیرقابل بازگشت است",
           "DIALOG": {
-            "HEADER": "Sure you want to delete {portalName}?",
-            "DESCRIPTION": "This is a permanent action that cannot be reversed.",
+            "HEADER": "مطمئن هستید که می‌خواهید {portalName} را حذف کنید؟",
+            "DESCRIPTION": "این یک اقدام دائمی است که قابل بازگشت نیست.",
             "CONFIRM_BUTTON_LABEL": "حذف"
           }
         },
-        "EDIT_CONFIGURATION": "Edit configuration"
+        "EDIT_CONFIGURATION": "ویرایش پیکربندی"
       },
       "LAYOUT_CONTENT": {
-        "HEADER": "ظاهری",
-        "DESCRIPTION": "Pick the layout that fits how your visitors read.",
+        "HEADER": "ظاهر",
+        "DESCRIPTION": "چیدمانی را انتخاب کنید که با نحوه خواندن بازدیدکنندگان شما مطابقت دارد.",
         "LAYOUT": {
           "CLASSIC": {
-            "TITLE": "Classic",
-            "DESCRIPTION": "A welcoming home page with search and featured topics."
+            "TITLE": "کلاسیک",
+            "DESCRIPTION": "یک صفحه اصلی دعوت‌کننده با جستجو و موضوعات برجسته."
           },
           "SIDEBAR": {
-            "TITLE": "Documentation",
-            "DESCRIPTION": "Side-by-side navigation that keeps every guide a click away."
+            "TITLE": "مستندات",
+            "DESCRIPTION": "ناوبری کنار هم که هر راهنما را یک کلیک دورتر نگه می‌دارد."
           }
         },
         "SOCIAL_LINKS": {
-          "HEADER": "Social links",
-          "DESCRIPTION": "Add the handle for each network and your help center builds the full link. Shown in the documentation layout footer.",
-          "PLACEHOLDER": "handle",
-          "ADD": "Add social link",
+          "HEADER": "پیوندهای اجتماعی",
+          "DESCRIPTION": "دستگیره هر شبکه را اضافه کنید تا مرکز راهنمای شما پیوند کامل را بسازد. در پاصفحه چیدمان مستندات نمایش داده می‌شود.",
+          "PLACEHOLDER": "دستگیره",
+          "ADD": "افزودن پیوند اجتماعی",
           "REMOVE": "حذف"
         },
         "FOOTER": {
-          "HEADER": "Footer",
-          "DESCRIPTION": "Add a short note and links to pages such as your privacy policy or terms. Shown at the bottom of every help center page.",
-          "TEXT_PLACEHOLDER": "© Acme Inc. All rights reserved.",
+          "HEADER": "پاصفحه",
+          "DESCRIPTION": "یک یادداشت کوتاه و پیوند به صفحاتی مانند سیاست حریم خصوصی یا شرایط اضافه کنید. در پایین هر صفحه مرکز راهنما نمایش داده می‌شود.",
+          "TEXT_PLACEHOLDER": "© Acme Inc. تمامی حقوق محفوظ است.",
           "COLUMNS": {
-            "NAME_PLACEHOLDER": "Column name (optional)",
-            "ADD": "Add column",
-            "REMOVE": "Remove column"
+            "NAME_PLACEHOLDER": "نام ستون (اختیاری)",
+            "ADD": "افزودن ستون",
+            "REMOVE": "حذف ستون"
           },
           "LINKS": {
             "LABEL_PLACEHOLDER": "برچسب",
-            "LABEL_ERROR": "Enter a label",
+            "LABEL_ERROR": "یک برچسب وارد کنید",
             "URL_PLACEHOLDER": "https://example.com/privacy",
-            "URL_ERROR": "Enter a valid URL starting with http:// or https://",
-            "ADD": "Add link",
+            "URL_ERROR": "یک نشانی معتبر که با http:// یا https:// شروع شود وارد کنید",
+            "ADD": "افزودن پیوند",
             "REMOVE": "حذف"
           }
         },
-        "SAVE": "Save changes"
+        "SAVE": "ذخیره تغییرات"
       },
       "SEO": {
-        "HEADER": "SEO",
-        "DESCRIPTION": "Control how search engines discover your help center.",
+        "HEADER": "سئو",
+        "DESCRIPTION": "کنترل کنید موتورهای جستجو چگونه مرکز راهنمای شما را پیدا کنند.",
         "SEARCH_ENGINE_VISIBILITY": {
-          "LABEL": "Show in search results",
-          "DESCRIPTION": "Let search engines like Google list this help center. When turned off, your help center works exactly the same for visitors. It just stops appearing in search engine results, which can take a few days or weeks."
+          "LABEL": "نمایش در نتایج جستجو",
+          "DESCRIPTION": "به موتورهای جستجو مانند گوگل اجازه دهید این مرکز راهنما را فهرست کنند. وقتی خاموش باشد، مرکز راهنمای شما برای بازدیدکنندگان دقیقاً همان‌طور کار می‌کند. فقط دیگر در نتایج موتورهای جستجو ظاهر نمی‌شود، که ممکن است چند روز یا چند هفته طول بکشد."
         }
       },
       "INTEGRATIONS": {
-        "HEADER": "برنامه‌های تلفیق شده",
-        "DESCRIPTION": "Connect tools that extend what your help center can do.",
+        "HEADER": "یکپارچه‌سازی‌ها",
+        "DESCRIPTION": "ابزارهایی را متصل کنید که قابلیت‌های مرکز راهنمای شما را گسترش می‌دهند.",
         "LIVE_CHAT": {
-          "TITLE": "Live chat with Chatwoot",
-          "DESCRIPTION": "Show a live chat widget on your help center so visitors can reach you while they read.",
-          "PLACEHOLDER": "Select live chat widget",
-          "NONE_OPTION": "No widget"
+          "TITLE": "چت زنده با Chatwoot",
+          "DESCRIPTION": "یک ویجت چت زنده در مرکز راهنمای خود نمایش دهید تا بازدیدکنندگان هنگام مطالعه بتوانند با شما در تماس باشند.",
+          "PLACEHOLDER": "انتخاب ویجت چت زنده",
+          "NONE_OPTION": "بدون ویجت"
         },
         "GTM": {
           "TITLE": "Google Tag Manager",
-          "DESCRIPTION": "Add analytics and marketing tags by connecting your Tag Manager container.",
+          "DESCRIPTION": "با متصل کردن کانتینر Tag Manager خود، تگ‌های تحلیلی و بازاریابی اضافه کنید.",
           "PLACEHOLDER": "GTM-XXXXXXX",
-          "HELP": "Find this in your Google Tag Manager workspace. Leave empty to disable.",
-          "INVALID": "Enter a valid container ID, for example GTM-XXXXXXX."
+          "HELP": "این شناسه را در فضای کاری Google Tag Manager خود پیدا کنید. برای غیرفعال کردن خالی بگذارید.",
+          "INVALID": "یک شناسه کانتینر معتبر وارد کنید، برای مثال GTM-XXXXXXX."
         },
         "GA4": {
           "TITLE": "Google Analytics 4",
-          "DESCRIPTION": "Measure traffic and visitor behavior on your help center with Google Analytics.",
+          "DESCRIPTION": "ترافیک و رفتار بازدیدکنندگان مرکز راهنمای خود را با Google Analytics اندازه‌گیری کنید.",
           "PLACEHOLDER": "G-XXXXXXXXXX",
-          "HELP": "Find the measurement ID under Admin → Data streams in Google Analytics. Leave empty to disable.",
-          "INVALID": "Enter a valid measurement ID, for example G-XXXXXXXXXX."
+          "HELP": "شناسه اندازه‌گیری را در بخش Admin ← Data streams در Google Analytics پیدا کنید. برای غیرفعال کردن خالی بگذارید.",
+          "INVALID": "یک شناسه اندازه‌گیری معتبر وارد کنید، برای مثال G-XXXXXXXXXX."
         },
         "HOTJAR": {
           "TITLE": "Hotjar",
-          "DESCRIPTION": "Understand how visitors use your help center with heatmaps and session recordings.",
+          "DESCRIPTION": "با نقشه‌های حرارتی و ضبط جلسات، بفهمید بازدیدکنندگان چگونه از مرکز راهنمای شما استفاده می‌کنند.",
           "PLACEHOLDER": "1234567",
-          "HELP": "Find your site ID under Sites & organizations in Hotjar. Leave empty to disable.",
-          "INVALID": "Enter a numeric Hotjar site ID."
+          "HELP": "شناسه سایت خود را در بخش Sites & organizations در Hotjar پیدا کنید. برای غیرفعال کردن خالی بگذارید.",
+          "INVALID": "یک شناسه سایت عددی Hotjar وارد کنید."
         },
         "PLAUSIBLE": {
           "TITLE": "Plausible",
-          "DESCRIPTION": "Track help center traffic with privacy-friendly Plausible Analytics.",
+          "DESCRIPTION": "ترافیک مرکز راهنما را با Plausible Analytics که به حریم خصوصی احترام می‌گذارد پیگیری کنید.",
           "PLACEHOLDER": "example.com",
-          "HELP": "Enter the domain configured in your Plausible site settings. Leave empty to disable.",
-          "INVALID": "Enter a valid domain, for example example.com."
+          "HELP": "دامنه تنظیم‌شده در تنظیمات سایت Plausible خود را وارد کنید. برای غیرفعال کردن خالی بگذارید.",
+          "INVALID": "یک دامنه معتبر وارد کنید، مثلاً example.com."
         },
         "AMPLITUDE": {
           "TITLE": "Amplitude",
-          "DESCRIPTION": "Analyze visitor behavior on your help center with Amplitude.",
+          "DESCRIPTION": "رفتار بازدیدکنندگان مرکز راهنمای خود را با Amplitude تحلیل کنید.",
           "PLACEHOLDER": "0123456789abcdef0123456789abcdef",
-          "HELP": "Find the API key in your Amplitude project settings. Leave empty to disable.",
-          "INVALID": "Enter a valid Amplitude API key."
+          "HELP": "کلید API را در تنظیمات پروژه Amplitude خود پیدا کنید. برای غیرفعال کردن خالی بگذارید.",
+          "INVALID": "یک کلید API معتبر Amplitude وارد کنید."
         },
         "CLARITY": {
           "TITLE": "Microsoft Clarity",
-          "DESCRIPTION": "Capture heatmaps and session recordings with Microsoft Clarity.",
+          "DESCRIPTION": "با Microsoft Clarity نقشه‌های حرارتی و ضبط جلسات تهیه کنید.",
           "PLACEHOLDER": "abcd1234ef",
-          "HELP": "Find the project ID in your Clarity project settings. Leave empty to disable.",
-          "INVALID": "Enter a valid Clarity project ID."
+          "HELP": "شناسه پروژه را در تنظیمات پروژه Clarity خود پیدا کنید. برای غیرفعال کردن خالی بگذارید.",
+          "INVALID": "یک شناسه پروژه معتبر Clarity وارد کنید."
         },
         "META_PIXEL": {
           "TITLE": "Meta Pixel",
-          "DESCRIPTION": "Measure ad conversions and build audiences from help center visits with Meta Pixel.",
+          "DESCRIPTION": "تبدیل‌های تبلیغاتی را اندازه بگیرید و با بازدیدهای مرکز راهنما مخاطب بسازید، با Meta Pixel.",
           "PLACEHOLDER": "123456789012345",
-          "HELP": "Find the pixel ID in Meta Events Manager. Leave empty to disable.",
-          "INVALID": "Enter a numeric pixel ID."
+          "HELP": "شناسه پیکسل را در Meta Events Manager پیدا کنید. برای غیرفعال کردن خالی بگذارید.",
+          "INVALID": "یک شناسه پیکسل عددی وارد کنید."
         },
-        "SAVE": "Save changes"
+        "SAVE": "ذخیره تغییرات"
       },
       "NAV": {
         "GENERAL": "عمومی",
         "DOMAIN": "دامنه",
-        "APPEARANCE": "ظاهری",
-        "SEO": "SEO",
-        "INTEGRATIONS": "برنامه‌های تلفیق شده"
+        "APPEARANCE": "ظاهر",
+        "SEO": "سئو",
+        "INTEGRATIONS": "یکپارچه‌سازی‌ها",
+        "ACCESS": "دسترسی"
+      },
+      "ACCESS": {
+        "HEADER": "دسترسی",
+        "DESCRIPTION": "یک گزینه انتخاب کنید که چه کسی بتواند این مرکز راهنما را بخواند.",
+        "PUBLIC": {
+          "LABEL": "عمومی",
+          "DESCRIPTION": "هر کسی که پیوند را داشته باشد می‌تواند آن را بخواند و موتورهای جستجو می‌توانند آن را فهرست کنند."
+        },
+        "PASSWORD": {
+          "LABEL": "محافظت با گذرواژه",
+          "DESCRIPTION": "بازدیدکنندگان پیش از خواندن هر محتوایی باید یک گذرواژه مشترک را وارد کنند."
+        },
+        "PASSWORD_FIELD": {
+          "LABEL": "گذرواژه",
+          "PLACEHOLDER": "یک گذرواژه وارد کنید",
+          "HELP": "این گذرواژه را با افرادی که باید دسترسی داشته باشند به اشتراک بگذارید.",
+          "CHANGE_HELP": "اگر می‌خواهید گذرواژه فعلی را نگه دارید، این فیلد را خالی بگذارید. تغییر آن همه کاربران را از سیستم خارج می‌کند."
+        },
+        "LINKED_INBOXES": "ابتدا این مرکز راهنما را از این صندوق‌های ورودی حذف کنید. بازدیدکنندگان آن‌ها نمی‌توانند آنجا گذرواژه وارد کنند.",
+        "SAVE": "ذخیره تغییرات"
       },
       "API": {
         "CREATE_PORTAL": {
           "SUCCESS_MESSAGE": "پورتال با موفقیت ایجاد شد",
-          "ERROR_MESSAGE": "Unable to create portal"
+          "ERROR_MESSAGE": "ایجاد پورتال ممکن نشد"
         },
         "UPDATE_PORTAL": {
-          "SUCCESS_MESSAGE": "پورتال با موفقیت به‌روز شد",
-          "ERROR_MESSAGE": "Unable to update portal"
+          "SUCCESS_MESSAGE": "پورتال با موفقیت به‌روزرسانی شد",
+          "ERROR_MESSAGE": "به‌روزرسانی پورتال ممکن نشد"
         }
       }
     },
     "PDF_UPLOAD": {
-      "TITLE": "Upload PDF Document",
-      "DESCRIPTION": "Upload a PDF document to automatically generate FAQs using AI",
-      "DRAG_DROP_TEXT": "Drag and drop your PDF file here, or click to select",
-      "SELECT_FILE": "Select PDF File",
-      "ADDITIONAL_CONTEXT_LABEL": "Additional Context (Optional)",
-      "ADDITIONAL_CONTEXT_PLACEHOLDER": "Provide any additional context or instructions for FAQ generation...",
-      "UPLOADING": "در حال آپلود...",
-      "UPLOAD": "Upload & Process",
+      "TITLE": "بارگذاری سند PDF",
+      "DESCRIPTION": "با بارگذاری یک سند PDF، پرسش‌های متداول را به‌طور خودکار با هوش مصنوعی بسازید",
+      "DRAG_DROP_TEXT": "فایل PDF خود را اینجا بکشید و رها کنید، یا برای انتخاب کلیک کنید",
+      "SELECT_FILE": "انتخاب فایل PDF",
+      "ADDITIONAL_CONTEXT_LABEL": "اطلاعات اضافی (اختیاری)",
+      "ADDITIONAL_CONTEXT_PLACEHOLDER": "هر زمینه یا دستورالعمل اضافی برای تولید پرسش‌های متداول را اینجا وارد کنید...",
+      "UPLOADING": "در حال بارگذاری...",
+      "UPLOAD": "بارگذاری و پردازش",
       "CANCEL": "انصراف",
-      "ERROR_INVALID_TYPE": "Please select a valid PDF file",
-      "ERROR_FILE_TOO_LARGE": "File size must be less than 512MB",
-      "ERROR_UPLOAD_FAILED": "Failed to upload PDF. Please try again."
+      "ERROR_INVALID_TYPE": "لطفاً یک فایل PDF معتبر انتخاب کنید",
+      "ERROR_FILE_TOO_LARGE": "حجم فایل باید کمتر از ۵۱۲ مگابایت باشد",
+      "ERROR_UPLOAD_FAILED": "بارگذاری PDF ممکن نشد. لطفاً دوباره تلاش کنید."
     },
     "PDF_DOCUMENTS": {
-      "TITLE": "PDF Documents",
-      "DESCRIPTION": "Manage uploaded PDF documents and generate FAQs from them",
-      "UPLOAD_PDF": "Upload PDF",
-      "UPLOAD_FIRST_PDF": "Upload your first PDF",
-      "UPLOADED_BY": "Uploaded by",
-      "GENERATE_FAQS": "Generate FAQs",
-      "GENERATING": "در حال تولید...",
-      "CONFIRM_DELETE": "Are you sure you want to delete {filename}?",
+      "TITLE": "اسناد PDF",
+      "DESCRIPTION": "مدیریت اسناد PDF بارگذاری‌شده و ساخت پرسش‌های متداول از آن‌ها",
+      "UPLOAD_PDF": "بارگذاری PDF",
+      "UPLOAD_FIRST_PDF": "اولین PDF خود را بارگذاری کنید",
+      "UPLOADED_BY": "بارگذاری‌شده توسط",
+      "GENERATE_FAQS": "ساخت پرسش‌های متداول",
+      "GENERATING": "در حال ساخت...",
+      "CONFIRM_DELETE": "آیا مطمئن هستید که می‌خواهید {filename} را حذف کنید؟",
       "EMPTY_STATE": {
-        "TITLE": "No PDF documents yet",
-        "DESCRIPTION": "Upload PDF documents to automatically generate FAQs using AI"
+        "TITLE": "هنوز سند PDF وجود ندارد",
+        "DESCRIPTION": "سندهای PDF را بارگذاری کنید تا با هوش مصنوعی پرسش‌های متداول به‌طور خودکار ساخته شوند"
       },
       "STATUS": {
-        "UPLOADED": "Ready",
-        "PROCESSING": "Processing",
-        "PROCESSED": "تکمیل شد",
-        "FAILED": "Failed"
+        "UPLOADED": "آماده",
+        "PROCESSING": "در حال پردازش",
+        "PROCESSED": "تکمیل‌شده",
+        "FAILED": "ناموفق"
       }
     },
     "CONTENT_GENERATION": {
-      "TITLE": "Content Generation",
-      "DESCRIPTION": "Upload PDF documents to automatically generate FAQ content using AI",
-      "UPLOAD_TITLE": "Upload PDF Document",
-      "DRAG_DROP": "Drag and drop your PDF file here, or click to select",
-      "SELECT_FILE": "Select PDF File",
-      "UPLOADING": "Processing document...",
-      "UPLOAD_SUCCESS": "Document processed successfully!",
-      "UPLOAD_ERROR": "Failed to upload document. Please try again.",
-      "INVALID_FILE_TYPE": "Please select a valid PDF file",
-      "FILE_TOO_LARGE": "File size must be less than 512MB",
-      "GENERATED_CONTENT": "Generated FAQ Content",
-      "PUBLISH_SELECTED": "Publish Selected",
-      "PUBLISHING": "Publishing...",
-      "FROM_DOCUMENT": "From document",
-      "NO_CONTENT": "No generated content available. Upload a PDF document to get started.",
-      "LOADING": "Loading generated content..."
+      "TITLE": "تولید محتوا",
+      "DESCRIPTION": "سندهای PDF را بارگذاری کنید تا محتوای پرسش‌های متداول به‌طور خودکار با هوش مصنوعی ساخته شود",
+      "UPLOAD_TITLE": "بارگذاری سند PDF",
+      "DRAG_DROP": "فایل PDF خود را اینجا بکشید و رها کنید، یا برای انتخاب کلیک کنید",
+      "SELECT_FILE": "انتخاب فایل PDF",
+      "UPLOADING": "در حال پردازش سند...",
+      "UPLOAD_SUCCESS": "سند با موفقیت پردازش شد!",
+      "UPLOAD_ERROR": "بارگذاری سند ممکن نشد. لطفاً دوباره تلاش کنید.",
+      "INVALID_FILE_TYPE": "لطفاً یک فایل PDF معتبر انتخاب کنید",
+      "FILE_TOO_LARGE": "حجم فایل باید کمتر از ۵۱۲ مگابایت باشد",
+      "GENERATED_CONTENT": "محتوای پرسش‌های متداول ساخته‌شده",
+      "PUBLISH_SELECTED": "انتشار موارد انتخاب‌شده",
+      "PUBLISHING": "در حال انتشار...",
+      "FROM_DOCUMENT": "از سند",
+      "NO_CONTENT": "هیچ محتوای ساخته‌شده‌ای موجود نیست. برای شروع، یک سند PDF بارگذاری کنید.",
+      "LOADING": "در حال بارگذاری محتوای ساخته‌شده..."
     }
   }
 }
