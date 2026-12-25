@@ -72,6 +72,32 @@ RSpec.describe Migration::CompanyAccountBatchJob, type: :job do
       end
     end
 
+    context 'when a company already exists for the domain under a different name' do
+      let!(:existing_company) { create(:company, account: account, name: 'Acme Inc', domain: 'acme.com') }
+      let!(:contact) do
+        create(:contact, account: account, email: 'user@gmail.com').tap do |record|
+          # Put the contact in the reported state directly: a business-domain email, no linked
+          # company yet, and a stale company_name left over from before the company existed.
+          # rubocop:disable Rails/SkipsModelValidations
+          record.update_columns(email: 'user@acme.com', company_id: nil,
+                                additional_attributes: { 'company_name' => 'Old Acme Name' })
+          # rubocop:enable Rails/SkipsModelValidations
+        end
+      end
+
+      it 'links the contact to the existing company without creating a new one' do
+        expect do
+          described_class.perform_now(account)
+        end.not_to change(Company, :count)
+        expect(contact.reload.company_id).to eq(existing_company.id)
+      end
+
+      it 'overwrites the stale company_name with the linked company name' do
+        described_class.perform_now(account)
+        expect(contact.reload.additional_attributes['company_name']).to eq('Acme Inc')
+      end
+    end
+
     context 'when multiple contacts have the same domain' do
       let!(:contact1) { create(:contact, account: account, email: 'user1@acme.com') }
       let!(:contact2) { create(:contact, account: account, email: 'user2@acme.com') }
