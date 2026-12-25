@@ -105,6 +105,8 @@ module Whatsapp::IncomingMessageServiceHelpers
   def lock_message_source_id!
     return false if messages_data.blank?
 
-    Whatsapp::MessageDedupLock.new(messages_data.first[:id]).acquire!
+    # The placeholder already holds the lock for this wamid, so its replacement takes a lock of its own.
+    lock_id = @unavailable_placeholder ? "#{messages_data.first[:id]}::unavailable_replacement" : messages_data.first[:id]
+    Whatsapp::MessageDedupLock.new(lock_id).acquire!
   end
 end
