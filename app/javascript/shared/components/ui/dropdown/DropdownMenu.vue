@@ -1,6 +1,5 @@
 <script setup>
-import { ref } from 'vue';
-import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
+import { provideDropdownMenuContext } from './provider';
 
 defineProps({
   placement: {
@@ -9,57 +8,71 @@ defineProps({
   },
 });
 
-const dropdownMenuRef = ref(null);
+const emit = defineEmits(['exitAtTop']);
 
-const dropdownMenuButtons = () => {
-  return dropdownMenuRef.value.querySelectorAll(
-    'ul.dropdown li.dropdown-menu__item .button'
+const PREVIOUS = -1;
+const NEXT = 1;
+
+// Each DropdownItem registers itself when it mounts. The order of this list
+// is the mount order, which differs from the DOM order after a filter changes.
+const registeredItems = [];
+
+const registerItem = item => {
+  registeredItems.push(item);
+};
+
+const unregisterItem = item => {
+  registeredItems.splice(registeredItems.indexOf(item), 1);
+};
+
+provideDropdownMenuContext({ registerItem, unregisterItem });
+
+const isBefore = (element, otherElement) => {
+  return Boolean(
+    element.compareDocumentPosition(otherElement) &
+      Node.DOCUMENT_POSITION_FOLLOWING
   );
 };
 
-const getActiveButtonIndex = menuButtons => {
-  const focusedButton = dropdownMenuRef.value.querySelector(
-    'ul.dropdown li.dropdown-menu__item .button:focus'
+const itemsInDomOrder = () => {
+  return [...registeredItems].sort((item, otherItem) =>
+    isBefore(item.element(), otherItem.element()) ? -1 : 1
   );
-  return Array.from(menuButtons).indexOf(focusedButton);
 };
 
-const focusButton = (menuButtons, newIndex) => {
-  if (menuButtons.length === 0) return;
-  menuButtons[newIndex].focus();
+// Moves focus one item up or down and stops at the last item.
+// ArrowUp on the first item emits exitAtTop, so a search input can take focus back.
+const moveFocus = step => {
+  const items = itemsInDomOrder();
+  const activeIndex = items.findIndex(item =>
+    item.element().contains(document.activeElement)
+  );
+  if (activeIndex === -1) return;
+
+  if (activeIndex === 0 && step === PREVIOUS) {
+    emit('exitAtTop');
+    return;
+  }
+
+  const newIndex = Math.min(activeIndex + step, items.length - 1);
+  items[newIndex].focus();
 };
 
-const focusPreviousButton = menuButtons => {
-  const activeIndex = getActiveButtonIndex(menuButtons);
-  const newIndex = activeIndex >= 1 ? activeIndex - 1 : menuButtons.length - 1;
-  focusButton(menuButtons, newIndex);
+// A search input next to the menu calls this to move focus into the menu.
+const focusFirstItem = () => {
+  const [firstItem] = itemsInDomOrder();
+  firstItem?.focus();
 };
 
-const focusNextButton = menuButtons => {
-  const activeIndex = getActiveButtonIndex(menuButtons);
-  const newIndex = activeIndex === menuButtons.length - 1 ? 0 : activeIndex + 1;
-  focusButton(menuButtons, newIndex);
-};
-
-const keyboardEvents = {
-  ArrowUp: {
-    action: () => focusPreviousButton(dropdownMenuButtons()),
-    allowOnFocusedInput: true,
-  },
-  ArrowDown: {
-    action: () => focusNextButton(dropdownMenuButtons()),
-    allowOnFocusedInput: true,
-  },
-};
-
-useKeyboardEvents(keyboardEvents);
+defineExpose({ focusFirstItem });
 </script>
 
 <template>
   <ul
-    ref="dropdownMenuRef"
     class="dropdown menu vertical"
     :class="[placement && `dropdown--${placement}`]"
+    @keydown.up.prevent="moveFocus(PREVIOUS)"
+    @keydown.down.prevent="moveFocus(NEXT)"
   >
     <slot />
   </ul>

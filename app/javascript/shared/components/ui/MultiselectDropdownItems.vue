@@ -97,11 +97,12 @@ export default {
         class="search-input"
         autofocus="true"
         :placeholder="inputPlaceholder"
+        @keydown.down.prevent="$refs.menu.focusFirstItem()"
       />
     </div>
     <div class="flex items-start justify-start flex-auto overflow-auto mt-2">
       <div class="w-full max-h-[10rem]">
-        <WootDropdownMenu>
+        <WootDropdownMenu ref="menu" @exit-at-top="$refs.searchbar.focus()">
           <WootDropdownItem
             v-for="option in filteredOptions"
             :key="`${option.assignee_type || 'User'}-${option.id}`"
