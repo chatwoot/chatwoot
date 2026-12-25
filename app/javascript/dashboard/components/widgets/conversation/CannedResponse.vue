@@ -13,6 +13,7 @@ import {
   stripUnsupportedFormatting,
 } from 'dashboard/helper/editorHelper';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
 import { getTextDirection } from 'shared/helpers/textDirection';
 import { escapeHtml } from 'shared/helpers/HTMLSanitizer';
 import FileIcon from 'dashboard/components-next/icon/FileIcon.vue';
@@ -63,7 +64,7 @@ const normalizedTerm = computed(() => normalizeForSearch(searchTerm.value));
 const highlightMatches = text =>
   searchTerm.value
     ? highlightContent(text, searchTerm.value, HIGHLIGHT_CLASS)
-    : escapeHtml(text);
+    : escapeHtml(isolateNumbers(text));
 
 const buildSnippet = text => {
   const normalizedText = normalizeForSearch(text).toLowerCase();

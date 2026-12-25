@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { MESSAGE_STATUS } from '../../constants';
 import { useMessageContext } from '../../provider.js';
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
 
 const { contentAttributes, status, sender } = useMessageContext();
 
@@ -95,7 +96,7 @@ const showMeta = computed(() => {
       </div>
       <div v-if="subject">
         {{ $t('EMAIL_HEADER.SUBJECT') }}:
-        <bdi>{{ subject }}</bdi>
+        <bdi>{{ isolateNumbers(subject) }}</bdi>
       </div>
     </template>
   </section>

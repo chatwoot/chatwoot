@@ -16,12 +16,12 @@ const props = defineProps({
   },
   searchTerm: {
     type: String,
-    default: '',
+    required: true,
   },
 });
 
 const { t } = useI18n();
-const { getPlainText } = useMessageFormatter();
+const { highlightContent } = useMessageFormatter();
 
 const { contentElement, showReadMore, showReadLess, toggleExpanded } =
   useExpandableContent();
@@ -53,35 +53,13 @@ const messageContent = computed(() => {
   return audioAttachment?.transcribedText || '';
 });
 
-const escapeHtml = html => {
-  const wrapper = document.createElement('p');
-  wrapper.textContent = html;
-  return wrapper.innerHTML;
-};
-
-const highlightedContent = computed(() => {
-  // getPlainText decodes any markdown in the source into literal text (e.g. a
-  // literal "<img ...>" in the transcript stays as visible characters rather
-  // than a tag). escapeHtml then HTML-encodes that text so the highlight
-  // <span> injected below is the only real markup in the final string passed
-  // to v-dompurify-html.
-  const plainText = getPlainText(messageContent.value || '');
-  const escapedText = escapeHtml(plainText);
-
-  const searchTerm = props.searchTerm || '';
-  if (!searchTerm) {
-    return escapedText;
-  }
-
-  const escapedSearchTerm = escapeHtml(searchTerm).replace(
-    /[.*+?^${}()|[\]\\]/g,
-    '\\$&'
-  );
-  return escapedText.replace(
-    new RegExp(`(${escapedSearchTerm})`, 'ig'),
-    '<span class="searchkey--highlight">$1</span>'
-  );
-});
+const highlightedContent = computed(() =>
+  highlightContent(
+    messageContent.value,
+    props.searchTerm,
+    'searchkey--highlight'
+  )
+);
 
 const authorText = computed(() => {
   const author = props.author || '';

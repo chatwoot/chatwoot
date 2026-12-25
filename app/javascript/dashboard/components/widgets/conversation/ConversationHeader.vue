@@ -18,6 +18,7 @@ import { useSessionVerification } from 'dashboard/composables/useSessionVerifica
 import { useAlert } from 'dashboard/composables';
 import { useI18n } from 'vue-i18n';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
 
 const props = defineProps({
   chat: {
@@ -65,7 +66,7 @@ const { isUnverifiedSession } = useSessionVerification(() => props.chat);
 
 const mailSubject = computed(() => {
   if (!isAnEmailChannel.value) return '';
-  return props.chat.additional_attributes?.mail_subject;
+  return isolateNumbers(props.chat.additional_attributes?.mail_subject);
 });
 
 const currentContact = computed(() =>

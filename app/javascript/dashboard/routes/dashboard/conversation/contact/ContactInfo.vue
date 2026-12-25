@@ -7,6 +7,7 @@ import {
   ExceptionWithMessage,
 } from 'shared/helpers/CustomErrors';
 import { useExactTimestamp } from 'shared/composables/useExactTimestamp';
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import ContactInfoRow from './ContactInfoRow.vue';
 import ViewAllConversations from './ViewAllConversations.vue';
@@ -52,6 +53,7 @@ export default {
     return {
       isAdmin,
       exactTimestamp: useExactTimestamp(),
+      isolateNumbers,
     };
   },
   data() {
@@ -272,7 +274,7 @@ export default {
           dir="auto"
           class="text-start break-words mb-0.5"
         >
-          {{ additionalAttributes.description }}
+          {{ isolateNumbers(additionalAttributes.description) }}
         </p>
         <div class="flex flex-col items-start w-full gap-1">
           <ContactInfoRow

@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
 import { dynamicTime } from 'shared/helpers/timeHelper';
 import { useExactTimestamp } from 'shared/composables/useExactTimestamp';
 
@@ -93,7 +94,7 @@ const formattedLastActivityAt = computed(() => {
           dir="auto"
           class="mb-0 text-n-slate-11 text-body-main line-clamp-2 sm:line-clamp-1 max-sm:col-start-2 max-sm:col-span-2"
         >
-          {{ description }}
+          {{ isolateNumbers(description) }}
         </p>
         <div
           v-if="details.length"
