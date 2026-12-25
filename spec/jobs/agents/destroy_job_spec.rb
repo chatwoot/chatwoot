@@ -32,6 +32,26 @@ RSpec.describe Agents::DestroyJob do
       expect(user.assigned_conversations.where(account: account).length).to eq 0
     end
 
+    it 'removes the saved filters, mentions, participations and notifications the user has in the account' do
+      conversation = account.conversations.first
+      other_account = create(:account)
+      create(:account_user, account: other_account, user: user)
+      create(:custom_filter, account: account, user: user)
+      create(:mention, account: account, conversation: conversation, user: user)
+      create(:conversation_participant, account: account, conversation: conversation, user: user)
+      create(:notification, account: account, user: user)
+      other_filter = create(:custom_filter, account: other_account, user: user)
+      other_notification = create(:notification, account: other_account, user: user)
+
+      described_class.perform_now(account, user)
+
+      user.reload
+      expect(user.custom_filters).to eq([other_filter])
+      expect(user.mentions).to be_empty
+      expect(user.conversation_participants).to be_empty
+      expect(user.notifications).to eq([other_notification])
+    end
+
     it 'invalidates saved filter snapshots when assigned conversations are unassigned' do
       account.enable_features!(:unread_count_for_filters)
 
