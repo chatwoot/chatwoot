@@ -25,6 +25,23 @@ RSpec.describe 'Confirmations API', type: :request do
       expect(Current.user).to be_nil
     end
 
+    context 'when the confirmation token is missing' do
+      let(:user_with_pending_email_change) { create(:user, account: account) }
+
+      before do
+        user_with_pending_email_change.update!(confirmation_token: nil, unconfirmed_email: 'pending-change@example.com')
+      end
+
+      it 'rejects the request without signing in a user that has no confirmation token' do
+        post user_confirmation_path, params: { confirmation_token: nil }, as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['message']).to eq('Invalid token')
+        expect(response.headers['access-token']).to be_nil
+        expect(user_with_pending_email_change.reload.email).not_to eq('pending-change@example.com')
+      end
+    end
+
     context 'when account enforces MFA' do
       before do
         skip('Skipping since MFA is not configured in this environment') unless Chatwoot.encryption_configured?
