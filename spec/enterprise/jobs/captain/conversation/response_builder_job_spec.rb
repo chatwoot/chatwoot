@@ -205,13 +205,13 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
                          updated_at: same_second)
 
         expected_messages = [
-          { content: 'Hello', role: 'user' },
-          { content: 'Earlier answer', role: 'assistant' },
-          {
+          hash_including(content: 'Hello', role: 'user'),
+          hash_including(content: 'Earlier answer', role: 'assistant'),
+          hash_including(
             content: Captain::Conversation::MessageHistoryBuilderService::RESOLUTION_MARKER,
             role: 'assistant'
-          },
-          { content: 'Fresh question', role: 'user' }
+          ),
+          hash_including(content: 'Fresh question', role: 'user')
         ]
 
         expect(mock_agent_runner_service).to receive(:generate_response).with(
@@ -239,8 +239,8 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
 
         expect(mock_agent_runner_service).to receive(:generate_response).with(
           message_history: [
-            { content: 'Hello', role: 'user' },
-            { content: deleted_content, role: 'assistant' }
+            hash_including(content: 'Hello', role: 'user'),
+            hash_including(content: deleted_content, role: 'assistant')
           ]
         )
 

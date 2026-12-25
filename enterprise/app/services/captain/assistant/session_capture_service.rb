@@ -35,7 +35,8 @@ class Captain::Assistant::SessionCaptureService
       cited_document_ids: cited_document_ids,
       document_ids: metadata[:document_ids] || [],
       scenario_ids: scenario_ids,
-      run_context: current_turn_history
+      run_context: current_turn_history,
+      trace_id: context[:captain_v2_trace_id]
     )
   end
 
