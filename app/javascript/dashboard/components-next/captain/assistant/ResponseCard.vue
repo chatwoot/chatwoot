@@ -12,6 +12,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import Policy from 'dashboard/components/policy.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
 import { getTextDirection } from 'shared/helpers/textDirection';
 
 const props = defineProps({
@@ -176,7 +177,7 @@ const handleViewConversations = () => {
         :dir="getTextDirection(question)"
         class="text-base text-n-slate-12 line-clamp-1"
       >
-        {{ question }}
+        {{ isolateNumbers(question) }}
       </span>
       <div v-if="!compact && showMenu" class="flex items-center gap-2">
         <Policy
@@ -204,7 +205,7 @@ const handleViewConversations = () => {
       :dir="getTextDirection(answer)"
       class="text-n-slate-11 text-sm line-clamp-5"
     >
-      {{ answer }}
+      {{ isolateNumbers(answer) }}
     </span>
     <div
       v-if="!compact"

@@ -12,11 +12,13 @@ const createToken = (state, type, content) => {
   return token;
 };
 
+const isText = ({ type }) => type === 'text' || type === 'text_special';
+
 // Bold and link marks show nothing, so a number can continue after them.
 // Anything else that is not text, like an image or a line break, ends it.
-const visibleText = ({ type, content, nesting }) => {
-  if (type === 'text') return content;
-  return nesting ? '' : '\n';
+const visibleText = token => {
+  if (isText(token)) return token.content;
+  return token.nesting ? '' : '\n';
 };
 
 const isolateNumbersInLine = (state, children) => {
@@ -28,8 +30,8 @@ const isolateNumbersInLine = (state, children) => {
   return children.flatMap(token => {
     const offset = lineOffset;
     lineOffset += visibleText(token).length;
-    const { type, content } = token;
-    if (type !== 'text' || !content) return [token];
+    const { content } = token;
+    if (!isText(token) || !content) return [token];
 
     const tokens = [];
     let position = 0;
@@ -50,13 +52,15 @@ const isolateNumbersInLine = (state, children) => {
       if (number.end > lineOffset) break; // Continues in the next text.
       index += 1;
     }
+    if (!tokens.length) return [token];
     return [...tokens, createToken(state, 'text', content.slice(position))];
   });
 };
 
 // Phone numbers, card numbers and dates keep their reading order in RTL text.
 export default function bidiNumbersPlugin(md) {
-  md.core.ruler.push('bidi-numbers', state => {
+  // Runs before `table-cell-lists`, which turns the text of table cells into HTML.
+  md.core.ruler.before('text_join', 'bidi-numbers', state => {
     if (!hasRTLText(state.src)) return;
     const isPersian = usesPersianDigits(state.src);
     state.tokens.forEach(token => {

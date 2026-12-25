@@ -128,6 +128,31 @@ describe('numbers in a formatted message', () => {
     ]);
   });
 
+  it('works in table cells that can hold a list', () => {
+    const formatter = new MessageFormatter(
+      '| تلفن |\n| --- |\n| 021 8877 6655 |\n| <ul><li>۰۲۱-۴۴۳۳۲۲۱۱</li></ul> |'
+    );
+    formatter.renderTableCellLists();
+
+    expect(formatter.formattedMessage).toContain(
+      '<td><bdo dir="ltr">021 8877 6655</bdo></td>'
+    );
+    expect(formatter.formattedMessage).toContain(
+      '<li><bdo dir="ltr">۰۲۱-۴۴۳۳۲۲۱۱</bdo> </li>'
+    );
+  });
+
+  it('works with escaped characters', () => {
+    const { body } = new DOMParser().parseFromString(
+      html('\\-5 درجه، تلفن 021\\-88776655'),
+      'text/html'
+    );
+    const numbers = [...body.querySelectorAll('bdo')];
+    expect(numbers.map(({ textContent }) => textContent).join('')).toBe(
+      '-5021-88776655'
+    );
+  });
+
   it('does not join numbers across code or lines', () => {
     expect(html('تلفن `021` 8877 6655')).not.toContain('<bdo');
     expect(html('تلفن 021\n8877 6655')).not.toContain('<bdo');

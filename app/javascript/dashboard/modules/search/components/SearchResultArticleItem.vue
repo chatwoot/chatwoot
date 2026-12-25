@@ -7,6 +7,7 @@ import { ARTICLE_STATUSES } from 'dashboard/helper/portalHelper';
 
 import CardLayout from 'dashboard/components-next/CardLayout.vue';
 import MessageFormatter from 'shared/helpers/MessageFormatter';
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
 import { getTextDirection } from 'shared/helpers/textDirection';
 
 const props = defineProps({
@@ -108,7 +109,7 @@ const statusTextColor = computed(() => {
           :dir="getTextDirection(truncatedContent)"
           class="text-sm leading-6 text-n-slate-11 line-clamp-2"
         >
-          {{ truncatedContent }}
+          {{ isolateNumbers(truncatedContent) }}
         </p>
       </div>
     </CardLayout>
