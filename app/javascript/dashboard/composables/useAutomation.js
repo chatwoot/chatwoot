@@ -174,6 +174,7 @@ export function useAutomation(startValue = null) {
 
     [
       'message_created',
+      'first_message_created',
       'conversation_created',
       'conversation_updated',
       'conversation_opened',
