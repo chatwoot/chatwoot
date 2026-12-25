@@ -226,6 +226,7 @@ export default {
           />
           <h3
             v-else
+            dir="auto"
             class="min-w-0 my-0 text-base capitalize truncate text-n-slate-12 cursor-pointer hover:text-n-slate-12/80"
             :title="$t('CONTACT_PANEL.CLICK_TO_EDIT')"
             @click="startEditingName"
@@ -266,7 +267,11 @@ export default {
           />
         </div>
 
-        <p v-if="additionalAttributes.description" class="break-words mb-0.5">
+        <p
+          v-if="additionalAttributes.description"
+          dir="auto"
+          class="text-start break-words mb-0.5"
+        >
           {{ additionalAttributes.description }}
         </p>
         <div class="flex flex-col items-start w-full gap-1">

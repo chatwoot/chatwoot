@@ -149,7 +149,8 @@ const handleClickOutside = () => {
             <div class="flex items-center gap-1 min-w-0 w-full">
               <span
                 :title="item.name || item.title"
-                class="text-sm text-n-slate-12 truncate min-w-0 flex-1"
+                dir="auto"
+                class="text-match-parent text-sm text-n-slate-12 truncate min-w-0 flex-1"
               >
                 {{ item.name || item.title }}
               </span>
@@ -157,7 +158,8 @@ const handleClickOutside = () => {
             <span
               v-if="item.email || item.phoneNumber"
               :title="item.email || item.phoneNumber"
-              class="text-sm text-n-slate-11 truncate min-w-0 w-full block"
+              dir="ltr"
+              class="text-match-parent text-sm text-n-slate-11 truncate min-w-0 w-full block"
             >
               {{ item.email || item.phoneNumber }}
             </span>

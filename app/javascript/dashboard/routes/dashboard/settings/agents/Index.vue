@@ -221,7 +221,10 @@ usePageCommands(() => [
               hide-offline-status
             />
             <div class="flex flex-col gap-1.5 items-start">
-              <span class="block text-heading-3 text-n-slate-12 capitalize">
+              <span
+                dir="auto"
+                class="block text-heading-3 text-n-slate-12 capitalize"
+              >
                 {{ agent.name }}
               </span>
               <div class="flex items-center gap-2">

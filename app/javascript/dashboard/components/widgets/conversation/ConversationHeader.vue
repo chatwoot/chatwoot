@@ -130,6 +130,7 @@ const copyConversationId = async () => {
       <div class="flex flex-col items-start min-w-0 ms-2 overflow-hidden">
         <div class="flex flex-row items-center max-w-full gap-1 p-0 m-0">
           <span
+            dir="auto"
             class="text-sm font-medium truncate leading-tight text-n-slate-12"
           >
             {{ currentContact.name }}
@@ -153,7 +154,8 @@ const copyConversationId = async () => {
           <span
             v-if="mailSubject"
             v-tooltip="mailSubject"
-            class="flex-1 min-w-16 truncate text-label-small text-n-slate-11"
+            dir="auto"
+            class="text-match-parent flex-1 min-w-16 truncate text-label-small text-n-slate-11"
           >
             {{ mailSubject }}
           </span>

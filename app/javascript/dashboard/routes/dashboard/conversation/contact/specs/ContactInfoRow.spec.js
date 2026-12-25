@@ -28,4 +28,10 @@ describe('ContactInfoRow', () => {
 
     expect(wrapper.find('.flag').exists()).toBe(true);
   });
+
+  it('gives the value its own direction', () => {
+    const wrapper = mountComponent({ value: '+982188776655' });
+
+    expect(wrapper.find('.truncate').attributes('dir')).toBe('auto');
+  });
 });

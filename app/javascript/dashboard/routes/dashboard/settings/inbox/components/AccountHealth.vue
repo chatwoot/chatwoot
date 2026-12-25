@@ -526,7 +526,7 @@ const handleCopyWebhookUrl = async url => {
                   v-if="healthData.display_phone_number"
                   class="text-body-main text-n-slate-10"
                 >
-                  {{ healthData.display_phone_number }}
+                  <bdi dir="ltr">{{ healthData.display_phone_number }}</bdi>
                 </p>
                 <div class="flex flex-wrap gap-2 items-center mt-2">
                   <span
