@@ -241,6 +241,8 @@ en:
       message_type:
         unsupported: 'Invalid message_type "%{message_type}". Use one of: outgoing, incoming.'
         incoming_api_inbox_only: 'message_type "incoming" is only allowed in API inboxes.'
+      status:
+        invalid_ids: 'Specify between 1 and %{max} message ids in the ids parameter'
     categories:
       locale:
         unique: should be unique in the category and portal
