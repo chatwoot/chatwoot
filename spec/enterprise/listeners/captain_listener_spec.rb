@@ -119,5 +119,29 @@ describe CaptainListener do
         csat_received_at: response.created_at
       )
     end
+
+    it 'checks a code the customer entered in the code box' do
+      box = Captain::EmailVerification::Prompt.show(conversation: conversation, assistant: assistant, email: 'maya@example.com')
+      box.update!(submitted_values: [{ name: 'code', value: '482913' }])
+      event = Events::Base.new(:message_updated, Time.current, message: box, previous_changes: box.previous_changes)
+
+      expect { listener.message_updated(event) }.to have_enqueued_job(Captain::EmailVerification::PromptJob).with(box)
+    end
+
+    it 'does not check the code again when the code box is marked as read' do
+      box = Captain::EmailVerification::Prompt.show(conversation: conversation, assistant: assistant, email: 'maya@example.com')
+      box.update!(submitted_values: [{ name: 'code', value: '482913' }])
+      box.update!(status: :read)
+      event = Events::Base.new(:message_updated, Time.current, message: box, previous_changes: box.previous_changes)
+
+      expect { listener.message_updated(event) }.not_to have_enqueued_job(Captain::EmailVerification::PromptJob)
+    end
+
+    it 'waits for a code before checking the code box' do
+      box = Captain::EmailVerification::Prompt.show(conversation: conversation, assistant: assistant, email: 'maya@example.com')
+      event = Events::Base.new(:message_updated, Time.current, message: box, previous_changes: box.previous_changes)
+
+      expect { listener.message_updated(event) }.not_to have_enqueued_job(Captain::EmailVerification::PromptJob)
+    end
   end
 end
