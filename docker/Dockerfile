@@ -57,6 +57,8 @@ ENV PATH="$PNPM_HOME:$PATH"
 WORKDIR /app
 
 COPY Gemfile Gemfile.lock ./
+# Path gems the Gemfile points at (see vendor/gems) must exist before bundle install.
+COPY vendor/gems ./vendor/gems
 
 # natively compile grpc and protobuf to support alpine musl (dialogflow-docker workflow)
 # https://github.com/googleapis/google-cloud-ruby/issues/13306
