@@ -2,11 +2,13 @@ module Enterprise::Channel::Whatsapp
   include Concerns::CallRecordingSettings
   include Concerns::CallRoutingSettings
   include Concerns::WhatsappCallHours
+  include Concerns::WhatsappCallRecordingAnnouncement
 
   def self.prepended(base)
     base.class_eval do
       validate :call_routing_settings_valid
       validate :missed_call_message_valid
+      validate :call_recording_announcement_valid
     end
   end
 
