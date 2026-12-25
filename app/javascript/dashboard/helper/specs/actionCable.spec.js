@@ -79,6 +79,28 @@ describe('ActionCableConnector - Copilot Tests', () => {
     });
   });
 
+  describe('saved folder updates', () => {
+    it('refreshes cached views only for the current account and filter type', () => {
+      actionCable.onReceived({
+        event: 'custom_filters.updated',
+        data: { account_id: 2, filter_type: 'contact' },
+      });
+      actionCable.onReceived({
+        event: 'custom_filters.updated',
+        data: { account_id: 1, filter_type: 'conversation' },
+      });
+
+      expect(mockDispatch).toHaveBeenCalledWith(
+        'customViews/get',
+        'conversation'
+      );
+      expect(mockDispatch).not.toHaveBeenCalledWith(
+        'customViews/get',
+        'contact'
+      );
+    });
+  });
+
   describe('Captain Playground event handlers', () => {
     it('registers the captain.playground.response event handler', () => {
       expect(actionCable.events['captain.playground.response']).toBe(

@@ -72,6 +72,20 @@ RSpec.describe AutomationRule do
       expect(rule.reload.monitor_availability).to eq('unavailable')
     end
 
+    it 'preserves queued deliveries and the activation boundary when a referenced label is renamed' do
+      actions = [{ 'action_name' => 'add_label', 'action_params' => ['old'] }]
+      rule = create(:automation_rule, account: account, event_name: 'monitor_matched', monitor: monitor, conditions: [], actions: actions)
+      activated_at = rule.reload.monitor_event_activated_at
+      delivery = ConversationMonitors::AutomationDelivery.create!(account: account, monitor: monitor,
+                                                                  automation_rule: rule, conversation: create(:conversation, account: account))
+
+      Labels::UpdateService.new(old_label_title: 'old', new_label_title: 'renamed', account_id: account.id).perform
+
+      expect(rule.reload.actions.first['action_params']).to eq(['renamed'])
+      expect(rule.monitor_event_activated_at).to eq(activated_at)
+      expect(delivery.reload.status).to eq('pending')
+    end
+
     it 'removes queued monitor deliveries when the linked rule is destroyed' do
       rule = create(:automation_rule, account: account, event_name: 'monitor_matched', monitor: monitor, conditions: [])
       conversation = create(:conversation, account: account)
