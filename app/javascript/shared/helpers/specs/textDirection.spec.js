@@ -25,6 +25,8 @@ describe('#getTextDirection', () => {
     ['email only', 'sanaz@example.com'],
     ['phone number', '+98 21 1234 5678'],
     ['phone number with Persian digits', '۰۲۱ ۱۲۳۴ ۵۶۷۸'],
+    ['Persian digits after a word', 'Phone:۰۲۱ call now!'],
+    ['Arabic digits after a word', 'Phone:٠٢١ call now!'],
     ['Chinese', '你好，请问有货吗？'],
   ])('returns ltr for LTR text: %s', (_, text) => {
     expect(getTextDirection(text)).toBe('ltr');

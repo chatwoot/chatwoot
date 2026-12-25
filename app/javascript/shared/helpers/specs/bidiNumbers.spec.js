@@ -115,6 +115,19 @@ describe('numbers in a formatted message', () => {
     );
   });
 
+  it('keeps every number when a text has several', () => {
+    const message = html('تلفن -1 و **-2 و 021**-88776655 و -3\n-4');
+    const numbers = [...message.matchAll(/<bdo[^>]*>([^<]*)/g)];
+    expect(numbers.map(([, number]) => number)).toEqual([
+      '-1',
+      '-2',
+      '021',
+      '-88776655',
+      '-3',
+      '-4',
+    ]);
+  });
+
   it('does not join numbers across code or lines', () => {
     expect(html('تلفن `021` 8877 6655')).not.toContain('<bdo');
     expect(html('تلفن 021\n8877 6655')).not.toContain('<bdo');

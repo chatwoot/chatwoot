@@ -24,29 +24,32 @@ const isolateNumbersInLine = (state, children) => {
   if (!numbers.length) return children;
 
   let lineOffset = 0;
+  let index = 0;
   return children.flatMap(token => {
     const offset = lineOffset;
     lineOffset += visibleText(token).length;
-    if (token.type !== 'text') return [token];
+    const { type, content } = token;
+    if (type !== 'text' || !content) return [token];
 
-    const { content } = token;
+    const tokens = [];
     let position = 0;
-    const tokens = numbers.flatMap(number => {
+    // Both lists are in order, so each number is looked at only where it is.
+    while (numbers[index]?.start < lineOffset) {
+      const number = numbers[index];
       const start = Math.max(number.start - offset, 0);
       const end = Math.min(number.end - offset, content.length);
-      if (start >= end) return [];
-
-      const before = content.slice(position, start);
-      position = end;
       const isSplit = end - start < number.end - number.start;
       const className = isSplit ? ` class="${SPLIT_NUMBER_CLASS}"` : '';
-      return [
-        createToken(state, 'text', before),
+      tokens.push(
+        createToken(state, 'text', content.slice(position, start)),
         createToken(state, 'html_inline', `<bdo dir="ltr"${className}>`),
         createToken(state, 'text', content.slice(start, end)),
-        createToken(state, 'html_inline', '</bdo>'),
-      ];
-    });
+        createToken(state, 'html_inline', '</bdo>')
+      );
+      position = end;
+      if (number.end > lineOffset) break; // Continues in the next text.
+      index += 1;
+    }
     return [...tokens, createToken(state, 'text', content.slice(position))];
   });
 };

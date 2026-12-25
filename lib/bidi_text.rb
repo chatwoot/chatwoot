@@ -1,8 +1,9 @@
 # Text direction for server-rendered pages. Keep the rules in step with
 # app/javascript/shared/helpers/textDirection.js and bidiNumbers.js.
 module BidiText
-  RTL_LETTER = /[\p{Arabic}\p{Hebrew}\p{Syriac}\p{Thaana}]/
   RTL_TEXT = /[\p{Arabic}\p{Hebrew}\p{Syriac}\p{Thaana}\u0660-\u0669]/
+  # Without the digits, which an English text can have too: "Phone:۰۲۱".
+  RTL_LETTER = /(?=\p{L})#{RTL_TEXT}/
   # Persian and Urdu have letters that Arabic does not, and digits of their own.
   PERSIAN_LETTER = /[\u067e\u0686\u0698\u06a9\u06af\u06cc]/
   RTL_WORDS_THRESHOLD = 0.4

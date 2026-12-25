@@ -16,7 +16,9 @@ describe BidiText do
     {
       'English' => 'Hello! How can I help you today?',
       'English with a Persian name' => 'Please call گودرز جعفری tomorrow morning',
-      'a Persian phone number' => '۰۲۱ ۱۲۳۴ ۵۶۷۸'
+      'a Persian phone number' => '۰۲۱ ۱۲۳۴ ۵۶۷۸',
+      'Persian digits after a word' => 'Phone:۰۲۱ call now!',
+      'Arabic digits after a word' => 'Phone:٠٢١ call now!'
     }.each do |name, text|
       it "is ltr for #{name}" do
         expect(described_class.direction(text)).to eq('ltr')

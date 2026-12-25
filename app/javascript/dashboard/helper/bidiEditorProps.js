@@ -33,9 +33,12 @@ const buildDecorations = doc => {
       OBJECT_REPLACEMENT
     );
     const blockStart = position + 1;
+    const childEnds = [];
+    node.forEach((child, offset) => childEnds.push(offset + child.nodeSize));
+    let index = 0;
     findNumberGroups(text).forEach(({ start, end }) => {
-      const first = node.childAfter(start);
-      const isSplit = end > first.offset + first.node.nodeSize;
+      while (childEnds[index] <= start) index += 1;
+      const isSplit = end > childEnds[index];
       decorations.push(
         Decoration.inline(blockStart + start, blockStart + end, {
           nodeName: 'bdo',

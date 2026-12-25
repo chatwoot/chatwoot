@@ -1,7 +1,8 @@
-const RTL_LETTER =
-  /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}]/u;
-// Arabic digits (٠-٩) belong to no script, but are laid out right to left as well.
-const ARABIC_DIGIT = /[\u0660-\u0669]/;
+// Older browsers do not count Arabic digits (٠-٩) as part of the Arabic script.
+const RTL_TEXT =
+  /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\u0660-\u0669]/u;
+// Without the digits, which an English text can have too: "Phone:۰۲۱".
+const RTL_LETTER = new RegExp(`(?=\\p{L})${RTL_TEXT.source}`, 'u');
 const LETTER = /\p{L}/u;
 const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
 
@@ -15,8 +16,7 @@ const SAMPLE_LENGTH = 1000;
 
 const getWords = text => text.split(/\s+/).filter(word => LETTER.test(word));
 
-export const hasRTLText = text =>
-  RTL_LETTER.test(text) || ARABIC_DIGIT.test(text);
+export const hasRTLText = text => RTL_TEXT.test(text);
 
 /**
  * Direction of a message based on its own text, not on the interface language.
