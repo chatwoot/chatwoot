@@ -3,6 +3,28 @@
 require 'rails_helper'
 
 shared_examples_for 'assignment_handler' do
+  describe 'asynchronous destruction' do
+    let(:account) { create(:account) }
+    let!(:conversations) { create_list(:conversation, 2, account: account) }
+
+    it 'destroys the whole conversation batch after its account has been deleted' do
+      conversation_ids = conversations.map(&:id)
+      account.destroy!
+
+      expect(Account.exists?(account.id)).to be false
+      expect do
+        ActiveRecord::DestroyAssociationAsyncJob.perform_now(
+          owner_model_name: 'Account',
+          owner_id: account.id,
+          association_class: 'Conversation',
+          association_ids: conversation_ids,
+          association_primary_key_column: 'id'
+        )
+      end.not_to raise_error
+      expect(Conversation.where(id: conversation_ids)).to be_empty
+    end
+  end
+
   describe '#update_team' do
     let(:conversation) { create(:conversation, assignee: create(:user)) }
     let(:agent) do
