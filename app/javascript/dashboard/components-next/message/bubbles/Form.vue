@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { CONTENT_TYPES } from '../constants.js';
 import { useMessageContext } from '../provider.js';
 import { useInbox } from 'dashboard/composables/useInbox';
+import { vIsolateNumbers } from 'shared/helpers/bidiNumbers';
 import { getTextDirection } from 'shared/helpers/textDirection';
 
 const { content, contentAttributes, contentType } = useMessageContext();
@@ -52,6 +53,7 @@ const formValues = computed(() => {
   <BaseBubble class="px-4 py-3" data-bubble-name="csat">
     <span
       v-dompurify-html="content"
+      v-isolate-numbers
       :dir="getTextDirection(content)"
       :title="content"
     />

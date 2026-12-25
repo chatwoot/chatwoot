@@ -2,6 +2,7 @@
 import HeaderActions from './HeaderActions.vue';
 import { computed } from 'vue';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { vIsolateNumbers } from 'shared/helpers/bidiNumbers';
 import { getTextDirection } from 'shared/helpers/textDirection';
 
 const props = defineProps({
@@ -48,6 +49,7 @@ const containerClasses = computed(() => [
     </div>
     <h2
       v-dompurify-html="introHeading"
+      v-isolate-numbers
       :dir="getTextDirection(introHeading)"
       class="mt-4 text-2xl mb-1.5 font-medium text-n-slate-12 line-clamp-4"
     />

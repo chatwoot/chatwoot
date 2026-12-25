@@ -18,6 +18,12 @@ describe('#findNumberGroups', () => {
     ['no space after the brackets', 'تلفن (۰۲۱)۸۸۷۷۶۶۵۵', ['(۰۲۱)۸۸۷۷۶۶۵۵']],
     ['area code without a zero', 'تلفن (415) 555-2671', ['(415) 555-2671']],
     [
+      'no zero',
+      'تلفن 415 555-2671 یا ۹۱۲ ۳۴۵ ۶۷۸۹',
+      ['415 555-2671', '۹۱۲ ۳۴۵ ۶۷۸۹'],
+    ],
+    ['a count before it', 'اتاق 120 021 8877 6655', ['021 8877 6655']],
+    [
       'country code and brackets',
       'با +98(21)88776655 یا +1 (415) 555-2671 تماس',
       ['+98(21)88776655', '+1 (415) 555-2671'],
@@ -55,7 +61,7 @@ describe('#findNumberGroups', () => {
     ['time and slash date', 'ساعت 14:30 در ۱۴۰۳/۰۵/۱۲'],
     ['ranges', '۳-۵ روز، سال 1402-1403'],
     ['steps', 'مراحل 1-2-3'],
-    ['separate numbers', 'سفارش 12 34 و 1024 2048'],
+    ['separate numbers', 'سفارش 12 34 و 1024 2048 و 100 200 300'],
     ['item number before a phone', '(12) 09121234567 و (۱۰۱) ۰۹۱۲۱۲۳۴۵۶۷'],
     ['hyphen after a word', 'کد کالا-5'],
     ['order code', 'سفارش ORD-2024-08-0002'],

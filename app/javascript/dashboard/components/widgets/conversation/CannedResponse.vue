@@ -189,7 +189,7 @@ onMounted(() => store.dispatch('getCannedResponse'));
     <template #preview="{ item, isStacked }">
       <div
         v-dompurify-html="formatMessage(resolveContent(item?.content || ''))"
-        :dir="getTextDirection(item?.content)"
+        :dir="getTextDirection(resolveContent(item?.content || ''))"
         class="px-4 py-3 prose prose-bubble !max-w-none prose-a:text-n-brand"
       />
       <ul

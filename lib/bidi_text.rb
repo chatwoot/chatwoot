@@ -30,10 +30,13 @@ module BidiText
     (?:#{COUNTRY_CODE}|#{AREA_CODE})[ -]
   /x
   PHONE_PART = /(?!#{DATE_AHEAD})#{DIGIT}{2,8}/
+  # 415 555 2671, 912 345 6789
+  PHONE_WITHOUT_ZERO = /#{DIGIT}{3}[ -](?!#{ZERO})#{DIGIT}{3}[ -]#{DIGIT}{4}/
   PHONE = /
     \+#{DIGIT}{7,15}|
     (?=[+(]?(?:[ ()-]{0,3}#{DIGIT}){7})(?:#{PHONE_START})
-    #{PHONE_PART}(?:[ -]#{PHONE_PART}){0,4}
+    #{PHONE_PART}(?:[ -]#{PHONE_PART}){0,4}|
+    #{PHONE_WITHOUT_ZERO}
   /x
   SIGNED = %r{[+\-\u2212]#{DIGIT}+(?:[.,:/\u066b\u066c]#{DIGIT}+)*}
 

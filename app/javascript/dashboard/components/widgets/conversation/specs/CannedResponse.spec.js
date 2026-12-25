@@ -66,6 +66,16 @@ describe('CannedResponse', () => {
     expect(wrapper.text()).toContain('Hello Jane Doe, thanks for writing in.');
   });
 
+  it('shows the preview in the direction of the text with its variables', () => {
+    const direction = contactName =>
+      mountPicker({ contactName, content: '{{contact.name}}!' })
+        .find('.prose-bubble')
+        .attributes('dir');
+
+    expect(direction('ساناز')).toBe('rtl');
+    expect(direction('Jane Doe')).toBe('ltr');
+  });
+
   it('hands over the response with its files when it is selected', async () => {
     const wrapper = mountPicker({ files: [pdf] });
 

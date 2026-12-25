@@ -17,10 +17,12 @@ const PHONE_START =
   `(?:${COUNTRY_CODE}[ -]?\\(${DIGIT}{1,5}|\\((?:${AREA_CODE}|${AREA_CODE_WITHOUT_ZERO}))\\)[ -]?|` +
   `(?:${COUNTRY_CODE}|${AREA_CODE})[ -]`;
 const PHONE_PART = `(?!${DATE_AHEAD})${DIGIT}{2,8}`;
+// 415 555 2671, 912 345 6789
+const PHONE_WITHOUT_ZERO = `${DIGIT}{3}[ -](?!${ZERO})${DIGIT}{3}[ -]${DIGIT}{4}`;
 const PHONE =
   `\\+${DIGIT}{7,15}|` +
   `(?=[+(]?(?:[ ()-]{0,3}${DIGIT}){7})(?:${PHONE_START})` +
-  `${PHONE_PART}(?:[ -]${PHONE_PART}){0,4}`;
+  `${PHONE_PART}(?:[ -]${PHONE_PART}){0,4}|${PHONE_WITHOUT_ZERO}`;
 const SIGNED = `[+\\-\\u2212]${DIGIT}+(?:[.,:/\\u066b\\u066c]${DIGIT}+)*`;
 
 // The character before is matched too, since older Safari has no lookbehind.
@@ -93,7 +95,7 @@ export const isolateNumbersInElement = root => {
   while (walker.nextNode()) texts.push(walker.currentNode);
 
   texts.forEach(text => {
-    if (text.parentElement.matches('style')) return;
+    if (text.parentElement.matches('style, bdo')) return;
 
     const { data } = text;
     const parts = document.createDocumentFragment();
@@ -110,4 +112,10 @@ export const isolateNumbersInElement = root => {
     parts.append(data.slice(position));
     text.replaceWith(parts);
   });
+};
+
+// For an element whose HTML comes from `v-dompurify-html`, placed after it.
+export const vIsolateNumbers = {
+  mounted: isolateNumbersInElement,
+  updated: isolateNumbersInElement,
 };

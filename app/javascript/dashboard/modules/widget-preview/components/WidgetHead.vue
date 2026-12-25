@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
 import { getTextDirection } from 'shared/helpers/textDirection';
 
 const props = defineProps({
@@ -59,7 +60,7 @@ const isDefaultScreen = computed(() => {
           :dir="getTextDirection(config.welcomeHeading)"
           class="mb-2 text-2xl break-words text-n-slate-12"
         >
-          {{ config.welcomeHeading }}
+          {{ isolateNumbers(config.welcomeHeading) }}
         </h2>
         <p
           v-dompurify-html="formatMessage(config.welcomeTagline)"
