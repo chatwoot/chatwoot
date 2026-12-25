@@ -73,6 +73,8 @@
 - Use Tailwind utilities; do not introduce custom/scoped CSS or inline styles. Refer to `tailwind.config.js` for colors and use existing typography utilities.
 - Use logical utilities (`ms`, `me`, `start`, `end`) for direction-aware layouts. Use `rem` for arbitrary CSS dimensions, preserving native numeric values required by chart/SVG APIs.
 - Extract repeated or domain-specific strings, thresholds, colors, and durations into named constants. Use shared request-cancellation utilities instead of local `AbortController` logic.
+- When you add or change a reusable component in `components-next/` (inputs, buttons, dropdowns, cards), add or update its story: `<Name>.story.vue` next to the component, with a `<Story title="Components/<Name>">` and one `<Variant>` per relevant state. Page- and feature-specific components do not need one. Story first, spec only if the component has logic worth testing. Preview with `pnpm story:dev`.
+- When a feature needs a store that does not exist yet, create it with Pinia (`defineStore`) in `dashboard/stores/`, following `stores/calls.js`. Keep changes to an existing Vuex module in Vuex; do not migrate it as part of unrelated work.
 
 ## Translations and Branding
 
