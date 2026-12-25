@@ -27,6 +27,9 @@ The modern customer support platform, an open-source alternative to Intercom, Ze
   <a href="https://marketplace.digitalocean.com/apps/chatwoot?refcode=f2238426a2a8" alt="Deploy to DigitalOcean">
      <img width="200" alt="Deploy to DO" src="https://www.deploytodo.com/do-btn-blue.svg"/>
   </a>
+  <a href="https://appdonia.com/self-host/chatwoot" alt="Deploy on Appdonia">
+     <img width="160" alt="Deploy on Appdonia" src="https://appdonia.com/images/badges/deploy-on-appdonia.svg"/>
+  </a>
 </p>
 
 <img src="./.github/screenshots/dashboard.png#gh-light-mode-only" width="100%" alt="Chat dashboard dark mode"/>
