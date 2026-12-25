@@ -81,6 +81,7 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
 
   def external_ticket
     raise Pundit::NotAuthorizedError unless Current.account.feature_enabled?('crm_perfex_sync')
+    return render json: { error: 'crm_not_configured' }, status: :unprocessable_entity unless Crm::Perfex::Config.for(Current.account).configured?
 
     contact_id = @conversation.contact.additional_attributes.dig('external', 'perfex_contact_id')
     return render json: { error: 'contact not matched with crm' }, status: :unprocessable_entity if contact_id.blank?

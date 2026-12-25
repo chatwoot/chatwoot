@@ -1,5 +1,6 @@
 class Integrations::App
   include Linear::IntegrationHelper
+  TRANSLATABLE_FORM_ATTRIBUTES = %w[label help placeholder].freeze
   attr_accessor :params
 
   def initialize(params)
@@ -34,6 +35,18 @@ class Integrations::App
     Array(params[:visible_properties]).map(&:to_s)
   end
 
+  # Form items may carry `label_i18n_key` / `help_i18n_key` so the settings form is translated.
+  def settings_form_schema
+    Array(params[:settings_form_schema]).map do |item|
+      item = item.to_h
+      TRANSLATABLE_FORM_ATTRIBUTES.each do |attribute|
+        key = item.delete("#{attribute}_i18n_key")
+        item[attribute] = I18n.t(key) if key.present?
+      end
+      item
+    end
+  end
+
   # There is no way to get the account_id from the linear callback
   # so we are using the generate_linear_token method to generate a token and encode it in the state parameter
   def encode_state
@@ -60,12 +73,10 @@ class Integrations::App
       account.feature_enabled?('linear_integration') && GlobalConfigService.load('LINEAR_CLIENT_ID', nil).present?
     when 'shopify'
       shopify_enabled?(account)
-    when 'leadsquared'
-      account.feature_enabled?('crm_integration')
     when 'notion'
       notion_enabled?(account)
     else
-      true
+      params[:feature_flag].blank? || account.feature_enabled?(params[:feature_flag])
     end
   end
 

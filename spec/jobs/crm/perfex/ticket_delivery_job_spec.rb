@@ -8,6 +8,7 @@ RSpec.describe Crm::Perfex::TicketDeliveryJob do
   before do
     allow(Crm::Perfex::Api::TicketClient).to receive(:new).and_return(ticket_client)
     allow(ticket_client).to receive(:create_ticket).and_return('success' => true)
+    allow(Resolv).to receive(:getaddresses).and_return(['93.184.216.34'])
   end
 
   describe '#perform' do
@@ -20,18 +21,17 @@ RSpec.describe Crm::Perfex::TicketDeliveryJob do
       end
       let(:conversation) { create(:conversation, account: account, contact: contact) }
 
-      before { contact.update!(company: company) }
+      before do
+        create(:integrations_hook, :perfex, account: account)
+        contact.update!(company: company)
+      end
 
       it 'creates a ticket with CRM references and records the delivery' do
         allow(ticket_client).to receive(:create_ticket).and_return(
           'success' => true, 'data' => { 'ticketid' => 77 }
         )
 
-        with_modified_env(EXTERNAL_TICKET_SYSTEM_URL: 'https://crm.techxanh.com/rest_api/v1/',
-                           EXTERNAL_TICKET_SYSTEM_API_KEY: 'test-key',
-                           EXTERNAL_TICKET_DEPARTMENT_ID: '1') do
-          perform_enqueued_jobs { described_class.perform_later(conversation, 'Escalate please') }
-        end
+        perform_enqueued_jobs { described_class.perform_later(conversation, 'Escalate please') }
 
         expect(ticket_client).to have_received(:create_ticket).with(
           hash_including(userid: '10', contactid: '1', department: '1',
@@ -45,11 +45,7 @@ RSpec.describe Crm::Perfex::TicketDeliveryJob do
       it 'falls back to the plain subject when the contact has no company' do
         contact.update!(company_id: nil)
 
-        with_modified_env(EXTERNAL_TICKET_SYSTEM_URL: 'https://crm.techxanh.com/rest_api/v1/',
-                           EXTERNAL_TICKET_SYSTEM_API_KEY: 'test-key',
-                           EXTERNAL_TICKET_DEPARTMENT_ID: '1') do
-          perform_enqueued_jobs { described_class.perform_later(conversation, 'note') }
-        end
+        perform_enqueued_jobs { described_class.perform_later(conversation, 'note') }
 
         expect(ticket_client).to have_received(:create_ticket).with(
           hash_including(subject: "[Tekomi Chatbot] #{contact.reload.name}", userid: '10', contactid: '1')
@@ -59,10 +55,7 @@ RSpec.describe Crm::Perfex::TicketDeliveryJob do
       it 'clears any stale failure markers on a successful delivery' do
         conversation.update!(custom_attributes: { 'crm_ticket_error' => 'old', 'keep' => 'me' })
 
-        with_modified_env(EXTERNAL_TICKET_SYSTEM_URL: 'https://crm.techxanh.com/rest_api/v1/',
-                           EXTERNAL_TICKET_SYSTEM_API_KEY: 'test-key') do
-          perform_enqueued_jobs { described_class.perform_later(conversation, 'note') }
-        end
+        perform_enqueued_jobs { described_class.perform_later(conversation, 'note') }
 
         attrs = conversation.reload.custom_attributes
         expect(attrs['keep']).to eq('me')
@@ -80,17 +73,14 @@ RSpec.describe Crm::Perfex::TicketDeliveryJob do
       let(:conversation) { create(:conversation, account: account, contact: contact) }
 
       before do
+        create(:integrations_hook, :perfex, account: account)
         allow(ticket_client).to receive(:create_ticket).and_raise(
           Crm::Perfex::Api::BaseClient::ApiError.new('crm down', 503, nil)
         )
       end
 
       it 'retries and finally persists an error marker on the conversation' do
-        with_modified_env(EXTERNAL_TICKET_SYSTEM_URL: 'https://crm.techxanh.com/rest_api/v1/',
-                           EXTERNAL_TICKET_SYSTEM_API_KEY: 'test-key',
-                           EXTERNAL_TICKET_DEPARTMENT_ID: '1') do
-          perform_enqueued_jobs { described_class.perform_later(conversation, 'note') }
-        end
+        perform_enqueued_jobs { described_class.perform_later(conversation, 'note') }
 
         attrs = conversation.reload.custom_attributes
         expect(attrs['crm_ticket_error']).to eq('crm down')

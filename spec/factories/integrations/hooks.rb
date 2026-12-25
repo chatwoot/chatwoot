@@ -38,6 +38,19 @@ FactoryBot.define do
       reference_id { 'test-store.myshopify.com' }
     end
 
+    trait :perfex do
+      app_id { 'perfex' }
+      before(:create) { |hook| hook.account.enable_features!('crm_perfex_sync') }
+
+      settings do
+        {
+          'system_url' => 'https://crm.example.com/rest_api/v1/',
+          'api_key' => 'test-key',
+          'department_id' => '1'
+        }
+      end
+    end
+
     trait :leadsquared do
       app_id { 'leadsquared' }
       settings do

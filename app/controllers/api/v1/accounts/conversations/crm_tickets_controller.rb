@@ -3,19 +3,15 @@ class Api::V1::Accounts::Conversations::CrmTicketsController < Api::V1::Accounts
 
   def index
     entries = Crm::Perfex::ConversationTickets.entries(@conversation.custom_attributes)
-    return render json: { payload: [] } if entries.empty? || !Crm::Perfex::Config.configured?
+    config = Crm::Perfex::Config.for(Current.account)
+    return render json: { payload: [] } if entries.empty? || !config.configured?
 
-    render json: { payload: fetch_tickets(entries) }
+    render json: { payload: fetch_tickets(config.ticket_client, entries) }
   end
 
   private
 
-  def fetch_tickets(entries)
-    client = Crm::Perfex::Api::TicketClient.new(
-      base_url: Crm::Perfex::Config.system_url,
-      api_key: Crm::Perfex::Config.api_key
-    )
-
+  def fetch_tickets(client, entries)
     # A ticket deleted in the CRM must not blank out the rest of the panel.
     entries.reverse.filter_map { |entry| fetch_one(client, entry) }
   end

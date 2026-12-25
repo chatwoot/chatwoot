@@ -4,7 +4,10 @@ RSpec.describe Crm::Perfex::ContactMatcherService do
   let(:contact_client) { instance_double(Crm::Perfex::Api::ContactClient) }
   let(:customer_client) { instance_double(Crm::Perfex::Api::CustomerClient, show: { 'success' => true, 'data' => {} }) }
   let(:perfex_contacts) { [] }
-  let(:service) { described_class.new(contact_client: contact_client, customer_client: customer_client) }
+  let(:config) do
+    instance_double(Crm::Perfex::Config, account: account, contact_client: contact_client, customer_client: customer_client)
+  end
+  let(:service) { described_class.new(config) }
   let(:company) do
     create(:company, account: account,
                      additional_attributes: { 'external' => { 'perfex_customer_id' => '10' } })
@@ -27,7 +30,7 @@ RSpec.describe Crm::Perfex::ContactMatcherService do
            'email' => 'JANE@x.com', 'phonenumber' => '0901234567' }]
       end
 
-      it 'links the CRM ids and company without overwriting local fields' do
+      it 'links the CRM ids and company without overwriting local fields', :aggregate_failures do
         expect(service.match_one(contact)).to eq(contact)
 
         attrs = contact.reload.additional_attributes
@@ -98,8 +101,8 @@ RSpec.describe Crm::Perfex::ContactMatcherService do
       end
 
       it 'crawls the CRM only once across matcher instances' do
-        described_class.new(contact_client: contact_client, customer_client: customer_client).match_one(contact)
-        described_class.new(contact_client: contact_client, customer_client: customer_client).match_one(contact.reload)
+        described_class.new(config).match_one(contact)
+        described_class.new(config).match_one(contact.reload)
 
         expect(contact_client).to have_received(:fetch_all_contacts).once
       end

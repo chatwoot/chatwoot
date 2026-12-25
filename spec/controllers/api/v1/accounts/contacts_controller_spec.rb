@@ -834,12 +834,12 @@ RSpec.describe 'Contacts API', type: :request do
           c
         end
 
-        with_modified_env(EXTERNAL_TICKET_SYSTEM_URL: 'https://crm.techxanh.com/rest_api/v1/',
-                           EXTERNAL_TICKET_SYSTEM_API_KEY: 'test-key') do
-          post "/api/v1/accounts/#{account.id}/contacts/#{contact.id}/match_crm",
-               headers: admin.create_new_auth_token,
-               as: :json
-        end
+        allow(Resolv).to receive(:getaddresses).and_return(['93.184.216.34'])
+        create(:integrations_hook, :perfex, account: account)
+
+        post "/api/v1/accounts/#{account.id}/contacts/#{contact.id}/match_crm",
+             headers: admin.create_new_auth_token,
+             as: :json
 
         expect(response).to have_http_status(:success)
         expect(response.parsed_body.dig('external', 'perfex_contact_id')).to eq('1')
