@@ -181,6 +181,34 @@ describe WebhookListener do
         ).once
         listener.conversation_created(conversation_created_event)
       end
+
+      it 'sends the first message of the conversation even when a reply already exists' do
+        webhook = create(:webhook, inbox: inbox, account: account)
+        create(:message, message_type: 'outgoing', content: 'Automation reply', account: account, inbox: inbox, conversation: conversation)
+        expect(WebhookJob).to receive(:perform_later).with(
+          webhook.url,
+          hash_including(messages: [hash_including(id: message.id)]),
+          :account_webhook,
+          hash_including(secret: webhook.secret)
+        ).once
+        listener.conversation_created(conversation_created_event)
+      end
+
+      it 'sends the contact message when a reply was saved before it' do
+        # Telegram media: the conversation is committed, media is downloaded, then the contact message is saved.
+        webhook = create(:webhook, inbox: inbox, account: account)
+        media_conversation = create(:conversation, account: account, inbox: inbox)
+        create(:message, message_type: 'outgoing', content: 'Automation reply', account: account, inbox: inbox, conversation: media_conversation)
+        contact_message = create(:message, message_type: 'incoming', account: account, inbox: inbox, conversation: media_conversation)
+        event = Events::Base.new(event_name, Time.zone.now, conversation: media_conversation)
+        expect(WebhookJob).to receive(:perform_later).with(
+          webhook.url,
+          hash_including(messages: [hash_including(id: contact_message.id)]),
+          :account_webhook,
+          hash_including(secret: webhook.secret)
+        ).once
+        listener.conversation_created(event)
+      end
     end
 
     context 'when inbox is an API Channel' do
