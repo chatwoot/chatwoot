@@ -1,4 +1,4 @@
-import { getTextDirection } from '../textDirection';
+import { getHTMLDirection, getTextDirection } from '../textDirection';
 
 describe('#getTextDirection', () => {
   it.each([
@@ -42,5 +42,21 @@ describe('#getTextDirection', () => {
   it('decides by the beginning of a long text', () => {
     const text = 'Hello there. '.repeat(100) + 'سلام '.repeat(1000);
     expect(getTextDirection(text)).toBe('ltr');
+  });
+});
+
+describe('#getHTMLDirection', () => {
+  it.each([
+    [
+      'rtl',
+      '<style>p { color: red }</style><p>&#1587;&#1604;&#1575;&#1605;</p>',
+    ],
+    ['rtl', '<div>&nbsp;</div><p>سلام</p><p>Chatwoot</p>'],
+    ['ltr', '<p>Hello</p><p>سلام</p><p>and</p><p>welcome</p>'],
+    ['ltr', 'Hello &amp; welcome'],
+    [undefined, ''],
+    [undefined, null],
+  ])('is %s for %s', (direction, html) => {
+    expect(getHTMLDirection(html)).toBe(direction);
   });
 });

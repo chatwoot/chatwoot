@@ -42,3 +42,19 @@ export const getTextDirection = text => {
 
   return isRTL ? 'rtl' : 'ltr';
 };
+
+/**
+ * Direction of the text in an HTML document, such as an email.
+ *
+ * @param {string} html
+ * @returns {'rtl'|'ltr'|undefined}
+ */
+export const getHTMLDirection = html => {
+  // The space keeps the words of neighbouring blocks apart.
+  const { body } = new DOMParser().parseFromString(
+    (html || '').replace(/</g, ' <'),
+    'text/html'
+  );
+  body.querySelectorAll('style, script').forEach(element => element.remove());
+  return getTextDirection(body.textContent.replace(/\s+/g, ' '));
+};

@@ -85,6 +85,33 @@ describe('Email bubble', () => {
     expect(wrapper.find(`[dir="${dir}"] > .letter-render`).exists()).toBe(true);
   });
 
+  it('follows the visible reply, not the collapsed history', async () => {
+    const wrapper = mountBubble({
+      email: {
+        htmlContent: {
+          full: '<style>p { color: red }</style><p>سلام!</p><p>ارسال شد.</p><div class="gmail_quote">Hello, has my order been shipped yet?</div>',
+        },
+        textContent: { full: 'Hello, has my order been shipped yet?' },
+      },
+    });
+    expect(wrapper.find('[dir="rtl"] > .letter-render').exists()).toBe(true);
+  });
+
+  it('keeps phone numbers of an RTL email in order', () => {
+    const full =
+      '<p>تلفن: <a href="tel:02188776655">021 8877 6655</a> یا ۰۲۱-۴۴۳۳۲۲۱۱</p>';
+    const wrapper = mountBubble({
+      email: { htmlContent: { full }, textContent: { full: 'تلفن' } },
+    });
+    const letter = wrapper.find('.letter-render');
+
+    expect(letter.findAll('bdo[dir="ltr"]').map(bdo => bdo.text())).toEqual([
+      '021 8877 6655',
+      '۰۲۱-۴۴۳۳۲۲۱۱',
+    ]);
+    expect(letter.text()).toBe('تلفن: 021 8877 6655 یا ۰۲۱-۴۴۳۳۲۲۱۱');
+  });
+
   describe('text colours set by the sender', () => {
     const DARK_BUBBLE = 'rgb(39, 42, 45)';
     const LIGHT_BUBBLE = 'rgb(232, 232, 236)';

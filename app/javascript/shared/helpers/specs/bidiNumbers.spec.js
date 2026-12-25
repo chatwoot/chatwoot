@@ -1,4 +1,8 @@
-import { findNumberGroups, isolateNumbers } from '../bidiNumbers';
+import {
+  findNumberGroups,
+  isolateNumbers,
+  isolateNumbersInElement,
+} from '../bidiNumbers';
 import MessageFormatter from '../MessageFormatter';
 
 const found = text =>
@@ -82,6 +86,28 @@ describe('#isolateNumbers', () => {
       expect(isolateNumbers(text)).toBe(text);
     }
   );
+});
+
+describe('#isolateNumbersInElement', () => {
+  const isolated = html => {
+    const root = document.createElement('div');
+    root.innerHTML = html;
+    isolateNumbersInElement(root);
+    return root.innerHTML;
+  };
+
+  it('wraps every number of an RTL text', () => {
+    expect(isolated('<p>تلفن 021-88776655 تا <b>1403-05-12</b>، -5</p>')).toBe(
+      '<p>تلفن <bdo dir="ltr">021-88776655</bdo> تا <b><bdo dir="ltr">1403-05-12</bdo></b>، <bdo dir="ltr">-5</bdo></p>'
+    );
+  });
+
+  it.each([
+    '<p>Call 021-88776655</p>',
+    '<style>p { margin: -5; }</style><p>سلام</p>',
+  ])('does not change %s', html => {
+    expect(isolated(html)).toBe(html);
+  });
 });
 
 describe('numbers in a formatted message', () => {

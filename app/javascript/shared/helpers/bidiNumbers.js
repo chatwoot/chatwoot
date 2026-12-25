@@ -78,3 +78,36 @@ export const isolateNumbers = text => {
       `${before ?? beforeSigned}${OPEN}${number ?? signed}${CLOSE}`
   );
 };
+
+/**
+ * Does the same for HTML that is already on the page, such as an email, by
+ * wrapping the numbers in <bdo>.
+ *
+ * @param {Element} root
+ */
+export const isolateNumbersInElement = root => {
+  if (!hasRTLText(root.textContent)) return;
+
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const texts = [];
+  while (walker.nextNode()) texts.push(walker.currentNode);
+
+  texts.forEach(text => {
+    if (text.parentElement.matches('style')) return;
+
+    const { data } = text;
+    const parts = document.createDocumentFragment();
+    let position = 0;
+    findNumberGroups(data).forEach(({ start, end }) => {
+      const number = document.createElement('bdo');
+      number.dir = 'ltr';
+      number.textContent = data.slice(start, end);
+      parts.append(data.slice(position, start), number);
+      position = end;
+    });
+    if (!position) return;
+
+    parts.append(data.slice(position));
+    text.replaceWith(parts);
+  });
+};
