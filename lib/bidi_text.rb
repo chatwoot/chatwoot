@@ -21,11 +21,18 @@ module BidiText
   HYPHENATED = /(?=(?:-?#{DIGIT}){6})#{DIGIT}{1,8}(?:-#{DIGIT}{1,8}){2,4}/
   DATE_AHEAD = /(?=#{DIGIT}{4}-#{DIGIT}{1,2}-)/
   COUNTRY_CODE = /\+#{DIGIT}{1,4}(?:[ -]#{DIGIT}(?!#{DIGIT}))?/
-  AREA_CODE = /\(?#{ZERO}#{DIGIT}{0,4}\)?/
+  AREA_CODE = /#{ZERO}#{DIGIT}{0,4}/
+  # (415) 555-2671. Other numbers in brackets mostly count things: "(12) 0912...".
+  AREA_CODE_WITHOUT_ZERO = /#{DIGIT}{3}(?=\)[ -]?(?!#{ZERO})#{DIGIT}{3}[ -]#{DIGIT}{2})/
+  PHONE_START = /
+    (?:#{COUNTRY_CODE}[ -]?\(#{DIGIT}{1,5}|\((?:#{AREA_CODE}|#{AREA_CODE_WITHOUT_ZERO}))\)[ -]?|
+    (?:#{COUNTRY_CODE}|#{AREA_CODE})[ -]
+  /x
+  PHONE_PART = /(?!#{DATE_AHEAD})#{DIGIT}{2,8}/
   PHONE = /
     \+#{DIGIT}{7,15}|
-    (?=[+(]?(?:[ ()-]{0,3}#{DIGIT}){7})(?:#{COUNTRY_CODE}|#{AREA_CODE})
-    (?:[ -](?!#{DATE_AHEAD})\(?#{DIGIT}{2,8}\)?){1,5}
+    (?=[+(]?(?:[ ()-]{0,3}#{DIGIT}){7})(?:#{PHONE_START})
+    #{PHONE_PART}(?:[ -]#{PHONE_PART}){0,4}
   /x
   SIGNED = %r{[+\-\u2212]#{DIGIT}+(?:[.,:/\u066b\u066c]#{DIGIT}+)*}
 

@@ -2,6 +2,7 @@ import {
   ArticleMarkdownTransformer,
   EditorState,
   fullSchema,
+  EditorView,
 } from '@chatwoot/prosemirror-schema';
 import {
   createDirectionAttributes,
@@ -32,6 +33,26 @@ describe('createNumberDecorations', () => {
   it('marks a paragraph that holds only a number when the text is RTL', () => {
     expect(decoratedText('شماره ما:\n\n+98 21 8877 6655')).toEqual([
       '+98 21 8877 6655',
+    ]);
+  });
+
+  it('joins the parts of a number that is partly bold', () => {
+    const view = new EditorView(null, {
+      state: stateFor('**021**-88776655 تلفن 021-88776655'),
+      decorations: createNumberDecorations(),
+    });
+    const numbers = [...view.dom.querySelectorAll('bdo')];
+    view.destroy();
+
+    expect(numbers.map(({ textContent }) => textContent)).toEqual([
+      '021',
+      '-88776655',
+      '021-88776655',
+    ]);
+    expect(numbers.map(({ className }) => className)).toEqual([
+      '[unicode-bidi:bidi-override]',
+      '[unicode-bidi:bidi-override]',
+      '',
     ]);
   });
 

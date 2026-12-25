@@ -11,6 +11,18 @@ describe('#findNumberGroups', () => {
     ['Arabic digits', 'رقمي ٠٢١-٨٨٧٧٦٦٥٥', ['٠٢١-٨٨٧٧٦٦٥٥']],
     ['spaces', 'با ۰۹۱۲ ۳۴۵ ۶۷۸۹ تماس بگیرید', ['۰۹۱۲ ۳۴۵ ۶۷۸۹']],
     ['area code in brackets', 'تلفن (021) 88776655', ['(021) 88776655']],
+    ['no space after the brackets', 'تلفن (۰۲۱)۸۸۷۷۶۶۵۵', ['(۰۲۱)۸۸۷۷۶۶۵۵']],
+    ['area code without a zero', 'تلفن (415) 555-2671', ['(415) 555-2671']],
+    [
+      'country code and brackets',
+      'با +98(21)88776655 یا +1 (415) 555-2671 تماس',
+      ['+98(21)88776655', '+1 (415) 555-2671'],
+    ],
+    [
+      'brackets of the sentence',
+      '(تلفن 021-88776655) یا 021-44332211 (10 خط) یا (021 88776655)',
+      ['021-88776655', '021-44332211', '021 88776655'],
+    ],
     ['no space before it', 'تلفن:021-88776655', ['021-88776655']],
     ['no space after it', 'با 021-88776655تماس', ['021-88776655']],
     ['country code', 'با +98 21 8877 6655 تماس', ['+98 21 8877 6655']],
@@ -40,6 +52,7 @@ describe('#findNumberGroups', () => {
     ['ranges', '۳-۵ روز، سال 1402-1403'],
     ['steps', 'مراحل 1-2-3'],
     ['separate numbers', 'سفارش 12 34 و 1024 2048'],
+    ['item number before a phone', '(12) 09121234567 و (۱۰۱) ۰۹۱۲۱۲۳۴۵۶۷'],
     ['hyphen after a word', 'کد کالا-5'],
     ['order code', 'سفارش ORD-2024-08-0002'],
     ['link', 'https://example.com/021-88776655'],
@@ -90,6 +103,21 @@ describe('numbers in a formatted message', () => {
     expect(html('شماره‌ها:\n\n- 021-88776655')).toContain(
       '<bdo dir="ltr">021-88776655</bdo>'
     );
+  });
+
+  it('joins the parts of a number that is partly bold or linked', () => {
+    const open = '<bdo dir="ltr" class="[unicode-bidi:bidi-override]">';
+    expect(html('**021** 8877 6655 تلفن')).toContain(
+      `<strong>${open}021</bdo></strong>${open} 8877 6655</bdo> تلفن`
+    );
+    expect(html('تلفن +98 21 **8877** 6655 و 1403-05-12')).toContain(
+      `تلفن ${open}+98 21 </bdo><strong>${open}8877</bdo></strong>${open} 6655</bdo> و <bdo dir="ltr">1403-05-12</bdo>`
+    );
+  });
+
+  it('does not join numbers across code or lines', () => {
+    expect(html('تلفن `021` 8877 6655')).not.toContain('<bdo');
+    expect(html('تلفن 021\n8877 6655')).not.toContain('<bdo');
   });
 
   it('does not touch code, links or LTR messages', () => {

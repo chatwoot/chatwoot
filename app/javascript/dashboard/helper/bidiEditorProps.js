@@ -2,6 +2,7 @@ import { Decoration, DecorationSet } from 'prosemirror-view';
 import {
   findNumberGroups,
   PERSIAN_LIST_CLASS,
+  SPLIT_NUMBER_CLASS,
   usesPersianDigits,
 } from 'shared/helpers/bidiNumbers';
 import { getTextDirection, hasRTLText } from 'shared/helpers/textDirection';
@@ -33,10 +34,13 @@ const buildDecorations = doc => {
     );
     const blockStart = position + 1;
     findNumberGroups(text).forEach(({ start, end }) => {
+      const first = node.childAfter(start);
+      const isSplit = end > first.offset + first.node.nodeSize;
       decorations.push(
         Decoration.inline(blockStart + start, blockStart + end, {
           nodeName: 'bdo',
           dir: 'ltr',
+          ...(isSplit && { class: SPLIT_NUMBER_CLASS }),
         })
       );
     });

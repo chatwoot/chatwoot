@@ -1,6 +1,7 @@
 import {
   findNumberGroups,
   PERSIAN_LIST_CLASS,
+  SPLIT_NUMBER_CLASS,
   usesPersianDigits,
 } from '../bidiNumbers';
 import { hasRTLText } from '../textDirection';
@@ -11,22 +12,43 @@ const createToken = (state, type, content) => {
   return token;
 };
 
-const isolateNumbersInToken = (state, token) => {
-  if (token.type !== 'text') return [token];
+// Bold and link marks show nothing, so a number can continue after them.
+// Anything else that is not text, like an image or a line break, ends it.
+const visibleText = ({ type, content, nesting }) => {
+  if (type === 'text') return content;
+  return nesting ? '' : '\n';
+};
 
-  const { content } = token;
-  let position = 0;
-  const tokens = findNumberGroups(content).flatMap(({ start, end }) => {
-    const before = content.slice(position, start);
-    position = end;
-    return [
-      createToken(state, 'text', before),
-      createToken(state, 'html_inline', '<bdo dir="ltr">'),
-      createToken(state, 'text', content.slice(start, end)),
-      createToken(state, 'html_inline', '</bdo>'),
-    ];
+const isolateNumbersInLine = (state, children) => {
+  const numbers = findNumberGroups(children.map(visibleText).join(''));
+  if (!numbers.length) return children;
+
+  let lineOffset = 0;
+  return children.flatMap(token => {
+    const offset = lineOffset;
+    lineOffset += visibleText(token).length;
+    if (token.type !== 'text') return [token];
+
+    const { content } = token;
+    let position = 0;
+    const tokens = numbers.flatMap(number => {
+      const start = Math.max(number.start - offset, 0);
+      const end = Math.min(number.end - offset, content.length);
+      if (start >= end) return [];
+
+      const before = content.slice(position, start);
+      position = end;
+      const isSplit = end - start < number.end - number.start;
+      const className = isSplit ? ` class="${SPLIT_NUMBER_CLASS}"` : '';
+      return [
+        createToken(state, 'text', before),
+        createToken(state, 'html_inline', `<bdo dir="ltr"${className}>`),
+        createToken(state, 'text', content.slice(start, end)),
+        createToken(state, 'html_inline', '</bdo>'),
+      ];
+    });
+    return [...tokens, createToken(state, 'text', content.slice(position))];
   });
-  return [...tokens, createToken(state, 'text', content.slice(position))];
 };
 
 // Phone numbers, card numbers and dates keep their reading order in RTL text.
@@ -39,9 +61,7 @@ export default function bidiNumbersPlugin(md) {
         token.attrJoin('class', PERSIAN_LIST_CLASS);
       }
       if (token.type !== 'inline') return;
-      token.children = token.children.flatMap(child =>
-        isolateNumbersInToken(state, child)
-      );
+      token.children = isolateNumbersInLine(state, token.children);
     });
   });
 }

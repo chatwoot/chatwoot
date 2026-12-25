@@ -10,11 +10,17 @@ const POSTAL_CODE = `${DIGIT}{5}-${DIGIT}{5}`;
 const HYPHENATED = `(?=(?:-?${DIGIT}){6})${DIGIT}{1,8}(?:-${DIGIT}{1,8}){2,4}`;
 const DATE_AHEAD = `(?=${DIGIT}{4}-${DIGIT}{1,2}-)`;
 const COUNTRY_CODE = `\\+${DIGIT}{1,4}(?:[ -]${DIGIT}(?!${DIGIT}))?`;
-const AREA_CODE = `\\(?${ZERO}${DIGIT}{0,4}\\)?`;
+const AREA_CODE = `${ZERO}${DIGIT}{0,4}`;
+// (415) 555-2671. Other numbers in brackets mostly count things: "(12) 0912...".
+const AREA_CODE_WITHOUT_ZERO = `${DIGIT}{3}(?=\\)[ -]?(?!${ZERO})${DIGIT}{3}[ -]${DIGIT}{2})`;
+const PHONE_START =
+  `(?:${COUNTRY_CODE}[ -]?\\(${DIGIT}{1,5}|\\((?:${AREA_CODE}|${AREA_CODE_WITHOUT_ZERO}))\\)[ -]?|` +
+  `(?:${COUNTRY_CODE}|${AREA_CODE})[ -]`;
+const PHONE_PART = `(?!${DATE_AHEAD})${DIGIT}{2,8}`;
 const PHONE =
   `\\+${DIGIT}{7,15}|` +
-  `(?=[+(]?(?:[ ()-]{0,3}${DIGIT}){7})(?:${COUNTRY_CODE}|${AREA_CODE})` +
-  `(?:[ -](?!${DATE_AHEAD})\\(?${DIGIT}{2,8}\\)?){1,5}`;
+  `(?=[+(]?(?:[ ()-]{0,3}${DIGIT}){7})(?:${PHONE_START})` +
+  `${PHONE_PART}(?:[ -]${PHONE_PART}){0,4}`;
 const SIGNED = `[+\\-\\u2212]${DIGIT}+(?:[.,:/\\u066b\\u066c]${DIGIT}+)*`;
 
 // The character before is matched too, since older Safari has no lookbehind.
@@ -42,6 +48,10 @@ export const findNumberGroups = text =>
     const start = match.index + (match[1] ?? match[3]).length;
     return { start, end: match.index + match[0].length };
   });
+
+// Joins the parts of a number that is partly bold or linked, since the browser
+// isolates each <bdo> and draws them from right to left.
+export const SPLIT_NUMBER_CLASS = '[unicode-bidi:bidi-override]';
 
 // Persian and Urdu have letters that Arabic does not, and digits of their own.
 const PERSIAN_LETTER = /[\u067e\u0686\u0698\u06a9\u06af\u06cc]/;
