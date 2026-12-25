@@ -174,6 +174,30 @@ RSpec.describe Inbox do
       inbox.remove_members(non_members.map(&:id))
       expect(inbox.reload.inbox_members.size).to eq(3)
     end
+
+    it 'enqueues cleanup only for members actually removed after the transaction commits' do
+      job = Inboxes::UnassignRemovedMembersJob
+      non_member = create(:user)
+      conversation = create(:conversation, inbox: inbox, account: inbox.account, assignee: users.first)
+
+      expect do
+        described_class.transaction do
+          inbox.remove_members([users.first.id, non_member.id])
+          expect(job).not_to have_been_enqueued
+        end
+      end.to have_enqueued_job(job).with(inbox, [users.first.id]).once
+      expect(conversation.reload.assignee_id).to eq(users.first.id)
+    end
+
+    it 'does not enqueue cleanup if the removal rolls back' do
+      expect do
+        described_class.transaction do
+          inbox.remove_members([users.first.id])
+          raise ActiveRecord::Rollback
+        end
+      end.not_to have_enqueued_job(Inboxes::UnassignRemovedMembersJob)
+      expect(inbox.reload.members).to include(users.first)
+    end
   end
 
   describe 'agent availability' do

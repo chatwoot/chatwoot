@@ -106,7 +106,7 @@ class Inbox < ApplicationRecord
   # @return [void]
   def remove_members(user_ids)
     removed_members = inbox_members.where(user_id: user_ids).destroy_all
-    update_account_cache if removed_members.any?
+    ::Inboxes::RemoveMembers.new(self, removed_members).perform
   end
 
   # Sanitizes inbox name for balanced email provider compatibility
