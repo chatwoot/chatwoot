@@ -59,6 +59,7 @@ const handleContactAction = ({ action }) => {
 <template>
   <div v-on-clickaway="() => (showActionsDropdown = false)" class="relative">
     <Button
+      :aria-label="t('CONTACTS_LAYOUT.HEADER.ACTIONS.MORE_ACTIONS')"
       icon="i-lucide-ellipsis-vertical"
       color="slate"
       variant="ghost"
