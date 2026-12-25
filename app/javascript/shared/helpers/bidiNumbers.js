@@ -27,6 +27,7 @@ const NUMBER_GROUPS = new RegExp(
 // Left-to-right isolate and override, and the characters that close them.
 const OPEN = '\u2066\u202d';
 const CLOSE = '\u202c\u2069';
+export const DIRECTION_CHARACTERS = `[${OPEN}${CLOSE}]`;
 
 /**
  * Numbers that the browser draws in the wrong order next to RTL text, e.g.
