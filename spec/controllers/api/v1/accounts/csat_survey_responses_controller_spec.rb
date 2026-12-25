@@ -149,6 +149,111 @@ RSpec.describe 'CSAT Survey Responses API', type: :request do
         expect(response_data['total_sent_messages_count']).to eq 0
         expect(response_data['ratings_count']).to eq({ '1' => 2 })
       end
+
+      it 'applies the inbox filter to the sent survey count' do
+        inbox = create(:inbox, account: account)
+        other_inbox = create(:inbox, account: account)
+        conversation = create(:conversation, account: account, inbox: inbox)
+        other_conversation = create(:conversation, account: account, inbox: other_inbox)
+        create(:message, account: account, conversation: conversation, content_type: 'input_csat')
+        create(:message, account: account, conversation: other_conversation, content_type: 'input_csat')
+        create(:csat_survey_response, account: account, conversation: conversation)
+
+        get "/api/v1/accounts/#{account.id}/csat_survey_responses/metrics",
+            params: { inbox_id: inbox.id },
+            headers: administrator.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        response_data = response.parsed_body
+        expect(response_data['total_count']).to eq 1
+        expect(response_data['total_sent_messages_count']).to eq 1
+      end
+
+      it 'applies the team filter to the sent survey count' do
+        team = create(:team, account: account)
+        other_team = create(:team, account: account)
+        conversation = create(:conversation, account: account, team: team)
+        other_conversation = create(:conversation, account: account, team: other_team)
+        create(:message, account: account, conversation: conversation, content_type: 'input_csat')
+        create(:message, account: account, conversation: other_conversation, content_type: 'input_csat')
+        create(:csat_survey_response, account: account, conversation: conversation)
+
+        get "/api/v1/accounts/#{account.id}/csat_survey_responses/metrics",
+            params: { team_id: team.id },
+            headers: administrator.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        response_data = response.parsed_body
+        expect(response_data['total_count']).to eq 1
+        expect(response_data['total_sent_messages_count']).to eq 1
+      end
+
+      it 'applies the agent filter to the sent survey count' do
+        agent = create(:user, account: account, role: :agent)
+        other_agent = create(:user, account: account, role: :agent)
+        conversation = create(:conversation, account: account, assignee: agent)
+        other_conversation = create(:conversation, account: account, assignee: other_agent)
+        create(:message, account: account, conversation: conversation, content_type: 'input_csat')
+        create(:message, account: account, conversation: other_conversation, content_type: 'input_csat')
+        create(:csat_survey_response, account: account, conversation: conversation, assigned_agent: agent)
+
+        get "/api/v1/accounts/#{account.id}/csat_survey_responses/metrics",
+            params: { user_ids: [agent.id] },
+            headers: administrator.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        response_data = response.parsed_body
+        expect(response_data['total_count']).to eq 1
+        expect(response_data['total_sent_messages_count']).to eq 1
+      end
+
+      it 'keeps answered surveys attributed to the responding agent after reassignment' do
+        agent = create(:user, account: account, role: :agent)
+        other_agent = create(:user, account: account, role: :agent)
+        conversation = create(:conversation, account: account, assignee: agent)
+        message = create(:message, account: account, conversation: conversation, content_type: 'input_csat')
+        create(:csat_survey_response, account: account, conversation: conversation, message: message, assigned_agent: agent)
+        conversation.update!(assignee: other_agent)
+
+        get "/api/v1/accounts/#{account.id}/csat_survey_responses/metrics",
+            params: { user_ids: [agent.id] },
+            headers: administrator.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        response_data = response.parsed_body
+        expect(response_data['total_count']).to eq 1
+        expect(response_data['total_sent_messages_count']).to eq 1
+
+        get "/api/v1/accounts/#{account.id}/csat_survey_responses/metrics",
+            params: { user_ids: [other_agent.id] },
+            headers: administrator.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        response_data = response.parsed_body
+        expect(response_data['total_count']).to eq 0
+        expect(response_data['total_sent_messages_count']).to eq 0
+      end
+
+      it 'does not apply the rating filter to the sent survey count' do
+        conversation = create(:conversation, account: account)
+        create(:message, account: account, conversation: conversation, content_type: 'input_csat')
+        create(:csat_survey_response, account: account, conversation: conversation, rating: 5)
+
+        get "/api/v1/accounts/#{account.id}/csat_survey_responses/metrics",
+            params: { rating: 5 },
+            headers: administrator.create_new_auth_token,
+            as: :json
+
+        expect(response).to have_http_status(:success)
+        response_data = response.parsed_body
+        expect(response_data['total_count']).to eq 1
+        expect(response_data['total_sent_messages_count']).to eq 1
+      end
     end
   end
 

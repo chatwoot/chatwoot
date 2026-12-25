@@ -30,7 +30,27 @@ class Api::V1::Accounts::CsatSurveyResponsesController < Api::V1::Accounts::Base
   def set_total_sent_messages_count
     @csat_messages = Current.account.messages.input_csat
     @csat_messages = @csat_messages.where(created_at: range) if range.present?
-    @total_sent_messages_count = @csat_messages.count
+    @csat_messages = @csat_messages.where(inbox_id: params[:inbox_id]) if params[:inbox_id].present?
+    @total_sent_messages_count = sent_messages_count
+  end
+
+  def sent_messages_count
+    messages = @csat_messages
+    messages = messages.joins(:conversation) if params[:team_id].present? || params[:user_ids].present?
+    messages = messages.where(conversations: { team_id: params[:team_id] }) if params[:team_id].present?
+
+    return messages.count if params[:user_ids].blank?
+
+    # Answered surveys stay attributed to the agent recorded on the response,
+    # so reassigning the conversation later cannot move a response out of that
+    # agent's sent count. Pending surveys follow the conversation's assignee.
+    answered = messages.joins(:csat_survey_response)
+                       .where(csat_survey_responses: { assigned_agent_id: params[:user_ids] })
+                       .count
+    unanswered = messages.where.missing(:csat_survey_response)
+                         .where(conversations: { assignee_id: params[:user_ids] })
+                         .count
+    answered + unanswered
   end
 
   def set_csat_survey_responses
