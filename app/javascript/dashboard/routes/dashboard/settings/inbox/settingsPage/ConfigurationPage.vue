@@ -390,7 +390,7 @@ export default {
     </SettingsFieldSection>
   </div>
   <div v-else-if="isAnEmailChannel">
-    <div>
+    <div v-if="!inbox.imap_enabled">
       <SettingsFieldSection
         :label="$t('INBOX_MGMT.SETTINGS_POPUP.FORWARD_EMAIL_TITLE')"
         :help-text="
@@ -414,7 +414,12 @@ export default {
       </SettingsFieldSection>
     </div>
     <ImapSettings :inbox="inbox" />
-    <SmtpSettings :inbox="inbox" />
+    <SmtpSettings
+      :inbox="inbox"
+      :class="{
+        'border-t border-n-weak pt-4 mt-2': !inbox.imap_enabled,
+      }"
+    />
   </div>
   <div v-else-if="isAWhatsAppChannel && !isATwilioChannel">
     <div v-if="inbox.provider_config">

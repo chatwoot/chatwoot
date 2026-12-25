@@ -42,6 +42,43 @@ const mountComponent = inbox =>
   });
 
 describe('ConfigurationPage', () => {
+  it('shows the forwarding address after IMAP is disabled, even with a saved server', async () => {
+    const inbox = {
+      channel_type: 'Channel::Email',
+      forwarding_enabled: true,
+      forward_to_email: 'inbox@mail.example.com',
+      imap_enabled: true,
+      imap_address: 'imap.example.com',
+    };
+    const wrapper = mountComponent(inbox);
+    expect(wrapper.find('woot-code-stub').exists()).toBe(false);
+    await wrapper.setProps({ inbox: { ...inbox, imap_enabled: false } });
+
+    expect(wrapper.get('woot-code-stub').attributes('script')).toBe(
+      inbox.forward_to_email
+    );
+    expect(wrapper.findComponent({ name: 'ImapSettings' }).exists()).toBe(true);
+  });
+
+  it.each([true, false])(
+    'keeps IMAP setup available for unconfigured inboxes when forwarding availability is %s',
+    forwardingEnabled => {
+      const wrapper = mountComponent({
+        channel_type: 'Channel::Email',
+        forwarding_enabled: forwardingEnabled,
+        imap_enabled: false,
+        imap_address: '',
+      });
+
+      expect(wrapper.findComponent({ name: 'ImapSettings' }).exists()).toBe(
+        true
+      );
+      expect(wrapper.findComponent({ name: 'SmtpSettings' }).exists()).toBe(
+        true
+      );
+    }
+  );
+
   it.each([false, true])(
     'shows SMTP settings for email inboxes when IMAP is %s',
     imapEnabled => {
