@@ -37,5 +37,11 @@ RSpec.context 'with valid schedule.yml' do
         expect(resolution_cron).to eq('* * * * *')
       end
     end
+
+    it 'falls back to every 5 minutes when AUTO_RESOLVE_CRON is blank' do
+      with_modified_env AUTO_RESOLVE_CRON: '' do
+        expect(resolution_cron).to eq('*/5 * * * *')
+      end
+    end
   end
 end
