@@ -51,7 +51,7 @@ gem 'gmail_xoauth'
 gem 'net-smtp',  '~> 0.3.4'
 # Prevent CSV injection
 gem 'csv-safe'
-gem 'rubyzip', '~> 3.7', require: false
+gem 'rubyzip', '~> 3.9', require: false
 
 ##-- for active storage --##
 gem 'aws-sdk-s3', require: false
@@ -189,7 +189,7 @@ gem 'omniauth-oauth2'
 gem 'audited', '~> 5.8'
 
 # need for google auth
-gem 'omniauth', '>= 2.1.2'
+gem 'omniauth', '>= 2.4.3'
 gem 'omniauth-saml'
 gem 'omniauth-google-oauth2', '>= 1.1.3'
 gem 'omniauth-rails_csrf_protection', '~> 1.0', '>= 1.0.2'
@@ -239,7 +239,7 @@ group :development do
   gem 'squasher'
 
   # profiling
-  gem 'rack-mini-profiler', '>= 3.2.0', require: false
+  gem 'rack-mini-profiler', '~> 5.0', '>= 5.0.2', require: false
   gem 'stackprof'
   # Should install the associated chrome extension to view query logs
   gem 'meta_request', '>= 0.8.3'

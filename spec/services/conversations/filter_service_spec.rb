@@ -1043,4 +1043,40 @@ describe Conversations::FilterService do
       expect(result[:conversations].count).to eq 1
     end
   end
+
+  describe 'malformed condition keys' do
+    def perform_with(condition)
+      params = { payload: [condition.with_indifferent_access] }
+      filter_service.new(params, user_1, account).perform
+    end
+
+    it 'rejects a non-string attribute_key' do
+      condition = { attribute_key: %w[status conversation_type], filter_operator: 'equal_to', values: ['platinum'] }
+
+      expect { perform_with(condition) }.to raise_error(CustomExceptions::CustomFilter::InvalidValue)
+    end
+
+    it 'rejects a non-string custom_attribute_type' do
+      condition = {
+        attribute_key: 'conversation_type',
+        filter_operator: 'equal_to',
+        custom_attribute_type: ['conversation_attribute'],
+        values: ['platinum']
+      }
+
+      expect { perform_with(condition) }.to raise_error(CustomExceptions::CustomFilter::InvalidValue)
+    end
+
+    it 'rejects a non-string filter_operator' do
+      condition = { attribute_key: 'status', filter_operator: ['equal_to'], values: ['open'] }
+
+      expect { perform_with(condition) }.to raise_error(CustomExceptions::CustomFilter::InvalidValue)
+    end
+
+    it 'rejects a non-string query_operator through the AND/OR allowlist' do
+      condition = { attribute_key: 'status', filter_operator: 'equal_to', query_operator: ['AND'], values: ['open'] }
+
+      expect { perform_with(condition) }.to raise_error(CustomExceptions::CustomFilter::InvalidQueryOperator)
+    end
+  end
 end
