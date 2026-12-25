@@ -2,8 +2,8 @@
  * SDK library build.
  *
  * vite-plugin-ruby pulls every entrypoint as input, but the SDK needs to ship
- * as a single IIFE file (`inlineDynamicImports: true`), which is incompatible
- * with multiple entrypoints. So the SDK gets its own pipeline:
+ * as a single IIFE file, which is incompatible with multiple entrypoints. So
+ * the SDK gets its own pipeline:
  *
  *   vite build --config vite.lib.config.ts  → public/packs/js/sdk.js
  *
@@ -47,12 +47,11 @@ export default defineConfig({
   plugins: [compressedSdkPlugin],
   build: {
     copyPublicDir: false,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         dir: 'public/packs',
         entryFileNames: chunkInfo =>
           chunkInfo.name === 'sdk' ? 'js/sdk.js' : '[name].js',
-        inlineDynamicImports: true,
       },
     },
     lib: {

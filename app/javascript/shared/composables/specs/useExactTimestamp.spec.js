@@ -1,4 +1,4 @@
-import messages from 'dashboard/i18n';
+import { supportedLocales } from 'dashboard/i18n';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -8,9 +8,6 @@ vi.mock('vue-i18n');
 
 // Feb 10 2021, 3:35:43 PM UTC
 const TIMESTAMP = 1612971343;
-
-// The languages the dashboard registers, so a newly shipped one is covered.
-const LOCALES = Object.keys(messages);
 
 describe('useExactTimestamp', () => {
   // Expectations are in UTC; vitest runs with TZ=UTC in CI.
@@ -56,7 +53,8 @@ describe('useExactTimestamp', () => {
     expect(useExactTimestamp()(TIMESTAMP)).toContain('۲۰۲۱');
   });
 
-  it.each(LOCALES)('formats a timestamp in %s', localeCode => {
+  // The languages the dashboard registers, so a newly shipped one is covered.
+  it.each(supportedLocales)('formats a timestamp in %s', localeCode => {
     vi.mocked(useI18n).mockReturnValue({ locale: ref(localeCode) });
     const exactTimestamp = useExactTimestamp();
     // Each locale renders digits in its own numbering system, so build the
@@ -120,9 +118,8 @@ describe('useExactTimestamp', () => {
     const exactTimestampIn = async (timeZone, options) => {
       mockTimeZone(timeZone);
       vi.resetModules();
-      const { useExactTimestamp: freshComposable } = await import(
-        '../useExactTimestamp'
-      );
+      const { useExactTimestamp: freshComposable } =
+        await import('../useExactTimestamp');
       return freshComposable(options);
     };
 
@@ -208,9 +205,8 @@ describe('useExactTimestamp', () => {
     it('leaves the default format without a zone label', async () => {
       mockTimeZone('Asia/Kolkata');
       vi.resetModules();
-      const { useExactTimestamp: freshComposable } = await import(
-        '../useExactTimestamp'
-      );
+      const { useExactTimestamp: freshComposable } =
+        await import('../useExactTimestamp');
       // Both variants from the same module instance, so this also proves the
       // formatter cache keeps the two apart.
       expect(freshComposable()(WINTER_TIMESTAMP)).toMatch(

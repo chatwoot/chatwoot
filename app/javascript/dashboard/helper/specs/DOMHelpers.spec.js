@@ -13,12 +13,12 @@ describe('loadScript', () => {
     });
     window = dom.window;
     document = window.document;
-    global.document = document;
+    vi.stubGlobal('document', document);
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
-    delete global.document;
+    vi.unstubAllGlobals();
   });
 
   it('should load a script successfully', async () => {

@@ -8,9 +8,9 @@
 - **Install dependencies**: `bundle install && pnpm install`
 - **Run development**: `pnpm dev` or `overmind start -f Procfile.dev`
 - **Lint Ruby**: `bundle exec rubocop <changed Ruby files>`; use autocorrection only when intended and inspect its diff.
-- **Lint JS/Vue**: `pnpm exec eslint <changed JS/Vue files>`; `pnpm eslint` checks the full frontend.
+- **Lint and format JS/Vue**: `pnpm lint` checks formatting (Oxfmt), then runs Oxlint and ESLint on the full frontend. `pnpm lint:fix` fixes and formats. For quick feedback on changed files, run `pnpm exec oxlint <files>` and `pnpm exec eslint <files>`. ESLint skips every rule listed in `.oxlintrc.json`, so run both.
 - **Test Ruby**: `bundle exec rspec spec/path/to/file_spec.rb` (append `:LINE_NUMBER` for one example).
-- **Test JS**: `pnpm test <test path>` or `pnpm test:watch`.
+- **Test JS**: `pnpm test <test path>` or `pnpm test:watch`. After an edit, `TZ=UTC pnpm exec vitest run --since-last-run` runs only the specs that load the changed files. Its first run covers the full suite. Run the full `pnpm test` before finishing.
 - **Seed data**: `bundle exec rails db:seed` for minimal data; `bundle exec rails search:setup_test_data` for search/load scenarios. For richer account data, Super Admin → Accounts → Seed enqueues `Internal::SeedAccountJob`, which uses `Seeders::AccountSeeder`.
 
 ## Readability and Scope

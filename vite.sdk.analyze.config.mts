@@ -18,10 +18,9 @@ export default defineConfig({
     outDir: 'tmp/bundle-analysis/sdk',
     emptyOutDir: true,
     copyPublicDir: false,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         entryFileNames: 'sdk.js',
-        inlineDynamicImports: true,
       },
     },
     lib: {

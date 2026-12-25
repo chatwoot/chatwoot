@@ -18,8 +18,8 @@
     "Shopify.ruby-lsp",
     // Vue
     "Vue.volar",
-    // Prettier
-    "esbenp.prettier-vscode",
+    // Oxfmt and Oxlint
+    "oxc.oxc-vscode",
     // Dot Env
     "mikestead.dotenv",
     // HTML CSS Support
