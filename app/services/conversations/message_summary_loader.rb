@@ -21,7 +21,7 @@ class Conversations::MessageSummaryLoader
     @conversations_by_id = conversations.index_by(&:id)
   end
 
-  # Returns the given conversations, so a controller can wrap the query that loads its page
+  # Returns the given conversations
   def perform
     return @conversations if @conversations_by_id.empty?
 
