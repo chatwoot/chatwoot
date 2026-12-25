@@ -679,19 +679,6 @@ export default {
   overflow: auto;
 }
 
-// Code reads left to right in every language.
-.ProseMirror {
-  pre,
-  code {
-    direction: ltr;
-    unicode-bidi: isolate;
-  }
-
-  pre {
-    text-align: left;
-  }
-}
-
 .ProseMirror .cw-embed-preview {
   max-width: 36rem;
   margin: 0.5rem 0 1rem;

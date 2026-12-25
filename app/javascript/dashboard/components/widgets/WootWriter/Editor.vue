@@ -1167,37 +1167,19 @@ useEmitter(BUS_EVENTS.INSERT_INTO_RICH_EDITOR, content => {
       @apply text-n-slate-12;
     }
 
-    // Code reads left to right in every language.
-    pre,
-    code {
-      direction: ltr;
-      unicode-bidi: isolate;
-    }
-
-    pre {
-      text-align: left;
-    }
-
     // The package styles only the left side, which hides the markers of RTL lists
     // and puts the quote bar at the end of RTL quotes.
     ul,
     ol {
-      padding-left: 0;
-      padding-inline-start: var(--space-normal);
+      @apply ps-4 pe-0;
     }
 
     li {
-      padding-left: 0;
-      padding-inline-start: var(--space-smaller);
+      @apply ps-1 pe-0;
     }
 
     blockquote {
-      @apply border-n-slate-7;
-
-      padding-left: 0;
-      padding-inline-start: var(--space-small);
-      border-left-width: 0;
-      border-inline-start-width: var(--space-smaller);
+      @apply border-n-slate-7 border-s-4 border-e-0 ps-2 pe-0;
 
       p {
         @apply text-n-slate-11;

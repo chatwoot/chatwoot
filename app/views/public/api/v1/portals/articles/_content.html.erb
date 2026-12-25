@@ -11,7 +11,6 @@
             <%= link_class %>
             <%= '[&_ol]:list-[persian]' if BidiText.persian_digits?(@article.content) %>
             [&_li>p]:m-0
-            [&_:is(pre,code)]:[direction:ltr] [&_code]:[unicode-bidi:isolate] [&_pre]:text-left
             [&_.tableWrapper]:overflow-x-auto [&_.tableWrapper]:mb-4 [&_.tableWrapper]:rounded-lg [&_.tableWrapper]:border [&_.tableWrapper]:border-solid [&_.tableWrapper]:border-n-weak
             [&_table]:!my-0 [&_table]:!min-w-full [&_table]:!border-separate [&_table]:!border-spacing-0
             [&_th]:!bg-n-slate-2 [&_th]:!text-n-slate-12 [&_th]:!font-semibold [&_th]:!text-start [&_th]:!px-3 [&_th]:!py-2 [&_th]:!border-0 [&_th]:!border-b [&_th]:!border-solid [&_th]:!border-n-weak

@@ -166,8 +166,6 @@ const tailwindConfig = {
               padding: '0.2em 0.4em',
               borderRadius: '4px',
               fontSize: '0.95em',
-              direction: 'ltr',
-              unicodeBidi: 'isolate',
               '&::before': {
                 content: `none`,
               },
@@ -180,8 +178,6 @@ const tailwindConfig = {
               padding: '1em',
               borderRadius: '6px',
               overflowX: 'auto',
-              direction: 'ltr',
-              textAlign: 'left',
             },
             table: {
               width: '100%',
@@ -344,8 +340,16 @@ const tailwindConfig = {
       addVariant('touch', '@media (pointer: coarse)');
     }),
     plugin(({ addBase, addUtilities }) => {
-      // A field starts at the side of its own text, e.g. an email in an RTL page.
-      addBase({ 'input, textarea:not([dir])': { unicodeBidi: 'plaintext' } });
+      addBase({
+        // A field starts at the side of its own text, e.g. an email in an RTL page.
+        'input, textarea:not([dir])': { unicodeBidi: 'plaintext' },
+        // Code reads left to right in every language.
+        'pre, code': {
+          direction: 'ltr',
+          textAlign: 'left',
+          unicodeBidi: 'isolate',
+        },
+      });
       // Keeps the alignment of the page on a name that has its own `dir`.
       // Chromium only knows the prefixed value.
       addUtilities({

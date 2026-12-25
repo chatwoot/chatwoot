@@ -123,19 +123,12 @@ select:not(.reset-base) {
   @apply [color-scheme:dark];
 }
 
-// Code reads left to right in every language.
-pre,
-code {
-  direction: ltr;
-  unicode-bidi: isolate;
-}
-
 p code {
   @apply bg-n-slate-3 dark:bg-n-alpha-2 text-n-slate-11 text-sm inline-block rounded py-px px-1;
 }
 
 pre {
-  @apply text-left bg-n-slate-3 dark:bg-n-alpha-2 text-n-slate-11 overflow-y-auto rounded-md p-2 mt-1 mb-2 block leading-[1.5] whitespace-pre-wrap;
+  @apply bg-n-slate-3 dark:bg-n-alpha-2 text-n-slate-11 overflow-y-auto rounded-md p-2 mt-1 mb-2 block leading-[1.5] whitespace-pre-wrap;
 
   code {
     @apply bg-transparent text-n-slate-11 p-0 text-sm;
