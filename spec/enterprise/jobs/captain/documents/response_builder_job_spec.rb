@@ -42,6 +42,24 @@ RSpec.describe Captain::Documents::ResponseBuilderJob, type: :job do
       end
     end
 
+    context 'when standard FAQ generation has a transport failure' do
+      before do
+        allow(faq_generator).to receive(:generate).and_raise(Faraday::TimeoutError.new('execution expired'))
+      end
+
+      it 're-raises the error and replaces existing responses only after a successful retry' do
+        existing_response = create(:captain_assistant_response, documentable: document, assistant: assistant, edited: false)
+
+        expect { described_class.new.perform(document) }.to raise_error(Faraday::TimeoutError, 'execution expired')
+        expect(document.responses.reload).to contain_exactly(existing_response)
+
+        allow(faq_generator).to receive(:generate).and_return(faqs)
+        described_class.new.perform(document)
+
+        expect(document.responses.reload.pluck(:question, :answer)).to match_array(faqs.map { |faq| faq.values_at('question', 'answer') })
+      end
+    end
+
     context 'when the document is deleted while FAQs are being generated' do
       before do
         allow(faq_generator).to receive(:generate) do
