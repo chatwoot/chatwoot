@@ -85,6 +85,14 @@ describe AutomationRuleListener do
         expect(AutomationRules::ActionService).to have_received(:new).twice
       end
 
+      it 'runs the rules by id, not in the order the database returns them' do
+        lower_id_rule = create(:automation_rule, id: automation_rule.id - 1, event_name: 'conversation_updated', account: account)
+        allow(condition_match).to receive(:present?).and_return(true)
+        listener.conversation_updated(event)
+        expect(AutomationRules::ActionService).to have_received(:new).with(lower_id_rule, account, conversation).ordered
+        expect(AutomationRules::ActionService).to have_received(:new).with(automation_rule, account, conversation).ordered
+      end
+
       it 'does not call AutomationRules::ActionService if performed by automation' do
         event.data[:performed_by] = automation_rule
         allow(condition_match).to receive(:present?).and_return(true)
