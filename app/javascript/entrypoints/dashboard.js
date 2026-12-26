@@ -27,6 +27,7 @@ import {
 import FluentIcon from 'shared/components/FluentIcon/DashboardIcon.vue';
 import VueDOMPurifyHTML from 'vue-dompurify-html';
 import { domPurifyConfig } from 'shared/helpers/HTMLSanitizer.js';
+import { separateDate, setCalendarLocale } from 'shared/helpers/calendar';
 
 import { vResizeObserver } from '@vueuse/components';
 import { directive as onClickaway } from 'vue3-click-away';
@@ -39,7 +40,9 @@ const i18n = createI18n({
   locale: 'en',
   fallbackLocale: 'en',
   messages: i18nMessages,
+  postTranslation: separateDate,
 });
+setCalendarLocale(i18n.global.locale);
 
 sync(store, router);
 

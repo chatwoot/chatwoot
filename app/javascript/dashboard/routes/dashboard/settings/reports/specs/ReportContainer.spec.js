@@ -1,5 +1,7 @@
 import { shallowMount } from '@vue/test-utils';
+import { ref } from 'vue';
 import { formatTime } from '@chatwoot/utils';
+import { setCalendarLocale } from 'shared/helpers/calendar';
 import { useAlert } from 'dashboard/composables';
 import ReportContainer from '../ReportContainer.vue';
 
@@ -23,12 +25,13 @@ describe('ReportContainer.vue', () => {
     data,
     reportKey = 'conversations_count',
     role = 'administrator',
+    period = 'day',
   } = {}) =>
     shallowMount(ReportContainer, {
       props: {
         from: 1621103400,
         to: 1621621800,
-        groupBy: { period: 'day' },
+        groupBy: { period },
         reportType: 'inbox',
         selectedItemId: 1,
         businessHours: true,
@@ -241,5 +244,27 @@ describe('ReportContainer.vue', () => {
     expect(drawer.props('bucketTimestamp')).toBe(1621276200);
     expect(drawer.props('canPrev')).toBe(true);
     expect(drawer.props('canNext')).toBe(false);
+  });
+
+  it.each([
+    ['day', [2026, 11, 2], '۱۱ آذر'],
+    ['week', [2026, 10, 28], '۷ آذر - ۱۳ آذر'],
+    ['month', [2026, 10, 22], 'آذر'],
+    ['month', [2025, 10, 22], 'آذر ۱۴۰۴'],
+    ['year', [2026, 2, 21], '۱۴۰۵'],
+  ])('labels the bars of a %s report in Persian', (period, start, label) => {
+    vi.useFakeTimers().setSystemTime(new Date(2026, 11, 25)); // 4 Dey 1405
+    const locale = ref('fa');
+    setCalendarLocale(locale);
+    const wrapper = mountComponent({
+      period,
+      dataPoint: { value: 2, timestamp: new Date(...start).getTime() / 1000 },
+    });
+    const { categories } = wrapper.vm.getChartData({
+      KEY: 'conversations_count',
+    });
+    expect(categories).toEqual([label]);
+    locale.value = 'en';
+    vi.useRealTimers();
   });
 });

@@ -1,6 +1,11 @@
 <script setup>
 import { computed } from 'vue';
-import { format, getMonth, setMonth, startOfMonth } from 'date-fns';
+import {
+  getMonth,
+  setMonth,
+  startOfMonth,
+} from 'dashboard/helper/calendarMonths';
+import { format } from 'shared/helpers/calendar';
 import {
   yearName,
   CALENDAR_TYPES,

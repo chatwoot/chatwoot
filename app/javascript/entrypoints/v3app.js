@@ -10,6 +10,7 @@ import {
 import App from '../v3/App.vue';
 import router, { initalizeRouter } from '../v3/views/index';
 import store from '../v3/store';
+import { setCalendarLocale } from 'shared/helpers/calendar';
 import FluentIcon from 'shared/components/FluentIcon/DashboardIcon.vue';
 // import { emitter } from '../shared/helpers/mitt';
 
@@ -23,6 +24,7 @@ const i18n = createI18n({
   fallbackLocale: 'en',
   messages: i18nMessages,
 });
+setCalendarLocale(i18n.global.locale);
 
 const app = createApp(App);
 app.use(i18n);

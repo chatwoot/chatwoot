@@ -2,6 +2,7 @@
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import inboxMixin from 'shared/mixins/inboxMixin';
+import { format, isPersian } from 'shared/helpers/calendar';
 import SettingsToggleSection from 'dashboard/components-next/Settings/SettingsToggleSection.vue';
 import SettingsFieldSection from 'dashboard/components-next/Settings/SettingsFieldSection.vue';
 import WootMessageEditor from 'dashboard/components/widgets/WootWriter/Editor.vue';
@@ -55,6 +56,12 @@ export default {
   },
   computed: {
     ...mapGetters({ uiFlags: 'inboxes/getUIFlags' }),
+    // The Persian week starts on Saturday.
+    weekSlots() {
+      if (!isPersian()) return this.timeSlots;
+      const saturday = this.timeSlots.filter(({ day }) => day === 6);
+      return [...saturday, ...this.timeSlots.filter(({ day }) => day !== 6)];
+    },
     hasError() {
       if (!this.isBusinessHoursEnabled) return false;
       return this.timeSlots.filter(slot => slot.from && !slot.valid).length > 0;
@@ -106,6 +113,12 @@ export default {
       this.timeZone =
         this.timeZones.find(item => timeZone === item.value) ||
         DEFAULT_TIMEZONE;
+    },
+    dayName(day) {
+      // 1 January 2023 is a Sunday.
+      return isPersian()
+        ? format(new Date(2023, 0, 1 + day), 'EEEE')
+        : this.dayNames[day];
     },
     onSlotUpdate(slotIndex, slotData) {
       this.timeSlots = this.timeSlots.map(item =>
@@ -204,9 +217,9 @@ export default {
             </thead>
             <tbody class="divide-y divide-n-weak">
               <BusinessDay
-                v-for="timeSlot in timeSlots"
+                v-for="timeSlot in weekSlots"
                 :key="timeSlot.day"
-                :day-name="dayNames[timeSlot.day]"
+                :day-name="dayName(timeSlot.day)"
                 :time-slot="timeSlot"
                 @update="data => onSlotUpdate(timeSlot.day, data)"
               />

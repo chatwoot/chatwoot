@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import formatDistanceStrict from 'date-fns/formatDistanceStrict';
 
+import { distanceLocale } from 'shared/helpers/calendar';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import { formatDate, isActiveImport } from '../importStatus';
 import { importSourceFor } from '../importSources';
@@ -43,7 +44,9 @@ const runDuration = computed(() => {
       : props.dataImport?.updated_at);
   if (!finishedAt) return '-';
 
-  return formatDistanceStrict(new Date(startedAt), new Date(finishedAt));
+  return formatDistanceStrict(new Date(startedAt), new Date(finishedAt), {
+    locale: distanceLocale(),
+  });
 });
 
 const items = computed(() => [

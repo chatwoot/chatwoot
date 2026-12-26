@@ -33,8 +33,11 @@ export const getters = {
   isRTL: ($state, _getters, rootState, rootGetters) => {
     const accountId = Number(rootState.route?.params?.accountId);
     const userLocale = rootGetters?.getUISettings?.locale;
+    // The profile knows the locale before the account itself is loaded
     const accountLocale =
-      accountId && findRecordById($state, accountId)?.locale;
+      accountId &&
+      (findRecordById($state, accountId)?.locale ??
+        rootGetters?.getCurrentAccount?.locale);
 
     // Prefer user locale; fallback to account locale
     const effectiveLocale = userLocale ?? accountLocale;

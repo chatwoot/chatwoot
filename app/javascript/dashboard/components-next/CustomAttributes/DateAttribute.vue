@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue';
 import { parseISO } from 'date-fns';
 import { useI18n } from 'vue-i18n';
+import { formatNumericDate } from 'dashboard/helper/calendarMonths';
 import { useVuelidate } from '@vuelidate/core';
 import { required } from '@vuelidate/validators';
 import Input from 'dashboard/components-next/input/Input.vue';
@@ -36,7 +37,7 @@ const v$ = useVuelidate(rules, { editedValue });
 
 const formattedDate = computed(() => {
   return props.attribute.value
-    ? new Date(props.attribute.value).toLocaleDateString()
+    ? formatNumericDate(new Date(props.attribute.value))
     : t('CONTACTS_LAYOUT.SIDEBAR.ATTRIBUTES.TRIGGER.INPUT');
 });
 

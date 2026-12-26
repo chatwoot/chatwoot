@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { format } from 'date-fns';
+import { format } from 'shared/helpers/calendar';
 import { useStore } from 'dashboard/composables/store';
 import EnterpriseAccountAPI from 'dashboard/api/enterprise/account';
 import { useBranding } from 'shared/composables/useBranding';

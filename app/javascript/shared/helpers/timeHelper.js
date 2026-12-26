@@ -1,13 +1,17 @@
 import {
-  format,
-  isSameYear,
-  isThisYear,
   isToday,
   isYesterday,
   fromUnixTime,
   formatDistanceToNow,
   differenceInDays,
 } from 'date-fns';
+import {
+  distanceLocale,
+  format,
+  isPersian,
+  isSameYear,
+  withoutSuffix,
+} from './calendar';
 
 /**
  * Formats a Unix timestamp into a human-readable time format.
@@ -48,7 +52,7 @@ export const relativeDayTimestamp = (time, yesterdayLabel) => {
   const date = fromUnixTime(time);
   if (isToday(date)) return format(date, 'h:mm a');
   if (isYesterday(date)) return yesterdayLabel;
-  if (isThisYear(date)) return format(date, 'MMM d');
+  if (isSameYear(date, new Date())) return format(date, 'MMM d');
   return format(date, 'MMM d, yyyy');
 };
 
@@ -59,7 +63,10 @@ export const relativeDayTimestamp = (time, yesterdayLabel) => {
  */
 export const dynamicTime = time => {
   const unixTime = fromUnixTime(time);
-  return formatDistanceToNow(unixTime, { addSuffix: true });
+  return formatDistanceToNow(unixTime, {
+    addSuffix: true,
+    locale: distanceLocale(),
+  });
 };
 
 /**
@@ -80,6 +87,8 @@ export const dateFormat = (time, df = 'MMM d, yyyy') => {
  * @returns {string} Shortened time description.
  */
 export const shortTimestamp = (time, withAgo = false) => {
+  if (isPersian()) return withAgo ? time : withoutSuffix(time);
+
   // This function takes a time string and converts it to a short time string
   // with the following format: 1m, 1h, 1d, 1mo, 1y
   // The function also takes an optional boolean parameter withAgo

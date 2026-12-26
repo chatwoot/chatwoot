@@ -1,3 +1,5 @@
+import { ref } from 'vue';
+import { setCalendarLocale } from 'shared/helpers/calendar';
 import {
   findSnoozeTime,
   snoozedReopenTime,
@@ -11,6 +13,116 @@ import {
 } from '../snoozeHelpers';
 
 describe('#Snooze Helpers', () => {
+  describe('in Persian', () => {
+    const locale = ref('fa');
+    beforeEach(() => {
+      locale.value = 'fa';
+      setCalendarLocale(locale);
+    });
+    afterEach(() => {
+      locale.value = 'en';
+    });
+
+    it('starts the next week on Saturday', () => {
+      // From Friday 4 and Saturday 5 Dey 1405
+      expect(findStartOfNextWeek(new Date(2026, 11, 25))).toEqual(
+        new Date(2026, 11, 26)
+      );
+      expect(findStartOfNextWeek(new Date(2026, 11, 26))).toEqual(
+        new Date(2027, 0, 2)
+      );
+    });
+
+    it('finds the first Saturday of the next Solar Hijri month', () => {
+      // 1 Bahman 1405 is Thursday, 21 January 2027
+      expect(findStartOfNextMonth(new Date(2026, 11, 25))).toEqual(
+        new Date(2027, 0, 23)
+      );
+    });
+
+    it.each([
+      ['۲۰ دی', new Date(2027, 0, 10, 9)],
+      ['۲ دی', new Date(2027, 11, 23, 9)], // already past, so the next one
+      ['1405/10/20', new Date(2027, 0, 10, 9)],
+      ['۲۰ دی ۱۰:۳۰', new Date(2027, 0, 10, 10, 30)],
+      ['20 دی ساعت 10', new Date(2027, 0, 10, 10)],
+      ['۴ دی ساعت ۱۸:۰۰', new Date(2026, 11, 25, 18)], // later today
+      ['هفته بعد', new Date(2026, 11, 26, 9)],
+      ['هفته بعد ساعت ۱۴', new Date(2026, 11, 26, 14)],
+    ])('reads the typed date %s', (typed, date) => {
+      const [suggestion] = generateSnoozeSuggestions(
+        typed,
+        new Date(2026, 11, 25, 12),
+        {
+          locale: 'fa',
+          translations: { RELATIVE: { NEXT_WEEK: 'هفته بعد' } },
+        }
+      );
+      expect(suggestion.date).toEqual(date);
+      expect(suggestion.label).toBe(typed);
+      expect(suggestion.resolve()).toBe(date.getTime() / 1000);
+    });
+
+    it.each([
+      ['دوشنبه ساعت ۹', new Date(2026, 11, 28, 9)],
+      ['دوشنبه ۱۰:۳۰', new Date(2026, 11, 28, 10, 30)],
+    ])('reads the time after the day in %s', (typed, date) => {
+      const now = new Date(2026, 11, 25, 12);
+      const [suggestion] = generateSnoozeSuggestions(typed, now, {
+        locale: 'fa',
+      });
+      expect(suggestion.date).toEqual(date);
+    });
+
+    it.each([
+      // From 4 Dey 1405
+      ['2 months', new Date(2027, 1, 23, 12)], // 4 Esfand
+      ['next year', new Date(2027, 11, 25, 9)], // 4 Dey 1406
+      ['31 days', new Date(2027, 0, 25, 12)], // 5 Bahman
+    ])('counts %s in the Solar Hijri calendar', (typed, date) => {
+      const now = new Date(2026, 11, 25, 12);
+      vi.useFakeTimers({ now });
+      const [suggestion] = generateSnoozeSuggestions(typed, now);
+      expect(suggestion.date).toEqual(date);
+      expect(suggestion.resolve()).toBe(date.getTime() / 1000);
+      vi.useRealTimers();
+    });
+
+    it.each(['۳۱ مهر', '۳۱ مهر ساعت ۹', '۲۰ دی عصر'])(
+      'suggests nothing for %s',
+      typed => {
+        const now = new Date(2026, 11, 25, 12);
+        expect(generateSnoozeSuggestions(typed, now, { locale: 'fa' })).toEqual(
+          []
+        );
+      }
+    );
+
+    it('leaves everything else that is typed to the parser', () => {
+      const now = new Date(2026, 11, 25, 12);
+      const options = { locale: 'fa' };
+      expect(generateSnoozeSuggestions('2 days ', now, options)[0].label).toBe(
+        '2 days'
+      );
+      expect(
+        generateSnoozeSuggestions('2026-12-30', now, options)[0].date
+      ).toEqual(new Date(2026, 11, 30, 9));
+      expect(
+        generateSnoozeSuggestions('۲ ساعت ۳۰ دقیقه', now, {
+          ...options,
+          translations: { UNITS: { HOURS: 'ساعت', MINUTES: 'دقیقه' } },
+        })[0].date
+      ).toEqual(new Date(2026, 11, 25, 14, 30));
+      expect(generateSnoozeSuggestions('1404/01/01', now, options)).toEqual([]);
+    });
+
+    it('shows the reopening time in the Solar Hijri calendar', () => {
+      expect(snoozedReopenTime(new Date(2020, 2, 20, 9, 0))).toBe(
+        '۱ فروردین ۱۳۹۹، ۹:۰۰'
+      );
+    });
+  });
+
   describe('findStartOfNextWeek', () => {
     it('should return first working day of next week if a date is passed', () => {
       const today = new Date('06/16/2023');

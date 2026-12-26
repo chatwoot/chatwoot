@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { ref } from 'vue';
+import { setCalendarLocale } from 'shared/helpers/calendar';
 
 import Form from '../Form.vue';
 
@@ -35,5 +37,19 @@ describe('PreChat Form getValidation', () => {
     expect(
       validationFor({ type: 'email', name: 'emailAddress' }, true)
     ).toEqual([['required'], ['email']]);
+  });
+});
+
+describe('PreChat Form findFieldType', () => {
+  it('asks for dates in the Solar Hijri calendar only in Persian', () => {
+    const locale = ref('en');
+    setCalendarLocale(locale);
+    const fieldType = Form.methods.findFieldType;
+
+    expect(fieldType('date')).toBe('date');
+    locale.value = 'fa';
+    expect(fieldType('date')).toMatchObject({ type: 'input' });
+    expect(fieldType('text')).toBe('text');
+    locale.value = 'en';
   });
 });

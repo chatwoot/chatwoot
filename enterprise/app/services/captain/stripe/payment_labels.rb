@@ -24,7 +24,7 @@ class Captain::Stripe::PaymentLabels
 
   def label(charge, time_format = nil)
     paid_at = Time.at(charge.created).utc
-    date = I18n.l(paid_at.to_date, format: :long, locale: @locale)
+    date = @locale.to_s == 'fa' ? PersianDate.format(paid_at) : I18n.l(paid_at.to_date, format: :long, locale: @locale)
     date = t('date_with_time', date: date, time: paid_at.strftime(time_format)) if time_format
     amount = Captain::Stripe::Money.format(Captain::Stripe::RefundRules.refundable_amount(charge), charge.currency)
     description = charge.description.to_s.squish.truncate(MAX_DESCRIPTION_LENGTH)
