@@ -249,6 +249,8 @@ describe('ReportContainer.vue', () => {
   it.each([
     ['day', [2026, 11, 2], '۱۱ آذر'],
     ['week', [2026, 10, 28], '۷ آذر - ۱۳ آذر'],
+    // The first week of a report that starts on a Tuesday
+    ['week', [2026, 11, 1], '۷ آذر - ۱۳ آذر'],
     ['month', [2026, 10, 22], 'آذر'],
     ['month', [2025, 10, 22], 'آذر ۱۴۰۴'],
     ['year', [2026, 2, 21], '۱۴۰۵'],

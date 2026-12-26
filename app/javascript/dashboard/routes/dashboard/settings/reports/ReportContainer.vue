@@ -2,7 +2,7 @@
 import { mapGetters } from 'vuex';
 import { useReportMetrics } from 'dashboard/composables/useReportMetrics';
 import { GROUP_BY_FILTER } from './constants';
-import fromUnixTime from 'date-fns/fromUnixTime';
+import { addDays, fromUnixTime, startOfWeek } from 'date-fns';
 import { format, isPersian, isSameYear } from 'shared/helpers/calendar';
 import { formatTime, periodEnd } from 'dashboard/helper/reportPeriods';
 import { useAlert } from 'dashboard/composables';
@@ -129,17 +129,12 @@ export default {
       const data = this.accountReport.data[metric.KEY];
       const categories = data.map(element => {
         if (this.groupBy?.period === GROUP_BY_FILTER[2].period) {
-          let week_date = new Date(fromUnixTime(element.timestamp));
           // Weeks start on Saturday for Persian and on Sunday otherwise.
-          const day_of_week = (week_date.getDay() + (isPersian() ? 1 : 0)) % 7;
-          const first_day = week_date.getDate() - day_of_week;
-          const last_day = first_day + 6;
-          const week_first_date = new Date(week_date.setDate(first_day));
-          const week_last_date = new Date(week_date.setDate(last_day));
-          return `${format(week_first_date, 'dd-MMM')} - ${format(
-            week_last_date,
-            'dd-MMM'
-          )}`;
+          const start = startOfWeek(fromUnixTime(element.timestamp), {
+            weekStartsOn: isPersian() ? 6 : 0,
+          });
+          const end = addDays(start, 6);
+          return `${format(start, 'dd-MMM')} - ${format(end, 'dd-MMM')}`;
         }
         if (this.groupBy?.period === GROUP_BY_FILTER[3].period) {
           const month = fromUnixTime(element.timestamp);
