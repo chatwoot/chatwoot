@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { ref } from 'vue';
+import { h, ref } from 'vue';
 import { setCalendarLocale } from 'shared/helpers/calendar';
 import DateInput from '../DateInput.vue';
 
@@ -95,6 +95,24 @@ describe('DateInput', () => {
 
       await days[4].trigger('click');
       expect(lastValue(wrapper)).toBe('2026-12-23');
+    });
+
+    it('does not submit the form around it with its buttons', async () => {
+      const onSubmit = vi.fn(event => event.preventDefault());
+      const wrapper = mount(() => h('form', { onSubmit }, h(DateInput)), {
+        attachTo: document.body,
+      });
+      const press = index =>
+        wrapper.findAll('[popover] button').at(index).trigger('click');
+      await wrapper.get('input').trigger('click');
+      await press(0); // previous month
+      await press(-1); // next month
+      await press(2); // year view
+      await press(-1); // a year, which opens the months
+      await press(-1); // a month, which opens the days
+      expect(wrapper.find('[popover] .cursor-pointer').exists()).toBe(true);
+      expect(onSubmit).not.toHaveBeenCalled();
+      wrapper.unmount();
     });
 
     it('closes only the calendar with the first Escape', async () => {

@@ -5,47 +5,35 @@ import { formatTime as formatEnglishTime } from '@chatwoot/utils';
 import { isPersian, localizeDigits } from 'shared/helpers/calendar';
 import {
   addMonths,
-  addYears,
   getMonth,
   startOfMonth,
-  subMonths,
   weekStartsOn,
 } from './calendarMonths';
 
 const PERSIAN_UNITS = { Day: 'روز', Hr: 'ساعت', Min: 'دقیقه', Sec: 'ثانیه' };
 
-const PERIODS = {
-  week: {
-    startOf: date => startOfWeek(date, { weekStartsOn: weekStartsOn() }),
-    next: start => addDays(start, 7),
-  },
-  month: { startOf: startOfMonth, next: start => addMonths(start, 1) },
-  year: {
-    startOf: date => startOfMonth(subMonths(date, getMonth(date))),
-    next: start => addYears(start, 1),
-  },
+const PERIOD_ENDS = {
+  week: date => addDays(startOfWeek(date, { weekStartsOn: weekStartsOn() }), 7),
+  month: date => startOfMonth(addMonths(date, 1)),
+  year: date => startOfMonth(addMonths(date, 12 - getMonth(date))),
 };
 
-const persianPeriod = period => (isPersian() ? PERIODS[period] : undefined);
+// The end of the Solar Hijri period around a time, which the API cannot tell from its name.
+export const periodEnd = (timestamp, period) =>
+  isPersian() && PERIOD_ENDS[period]
+    ? getUnixTime(PERIOD_ENDS[period](fromUnixTime(timestamp)))
+    : undefined;
 
-// The starts of the Solar Hijri periods of a report, the first of which may be before it.
+// The first period starts with the report, because the charts leave out what is before it.
 export const periodStarts = ({ groupBy, from, to }) => {
-  const period = persianPeriod(groupBy);
-  if (!period) return undefined;
+  if (!periodEnd(from, groupBy)) return undefined;
 
   const starts = [];
-  let start = period.startOf(fromUnixTime(from));
-  while (getUnixTime(start) < to) {
-    starts.push(getUnixTime(start));
-    start = period.next(start);
+  for (let start = from; start < to; start = periodEnd(start, groupBy)) {
+    starts.push(start);
   }
   return starts.join(',');
 };
-
-// The end of a Solar Hijri bar, which the API cannot tell from the period's name.
-export const periodEnd = (timestamp, period) =>
-  persianPeriod(period) &&
-  getUnixTime(persianPeriod(period).next(fromUnixTime(timestamp)));
 
 // "3 Hr 56 Min", and «۳ ساعت ۵۶ دقیقه» for Persian.
 export const formatTime = seconds => {

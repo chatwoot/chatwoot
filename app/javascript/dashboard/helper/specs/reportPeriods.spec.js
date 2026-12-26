@@ -25,10 +25,9 @@ describe('reportPeriods', () => {
   ])('starts a new %s on the right day', (groupBy, last, first, start) => {
     const from = unix(...last);
     const to = unix(...first);
-    expect(periodStarts({ groupBy, from, to })).toBe(`${unix(...start)}`);
-    expect(periodStarts({ groupBy, from, to: to + 1 })).toBe(
-      `${unix(...start)},${to}`
-    );
+    expect(periodStarts({ groupBy, from, to })).toBe(`${from}`);
+    expect(periodStarts({ groupBy, from, to: to + 1 })).toBe(`${from},${to}`);
+    expect(periodEnd(from, groupBy)).toBe(to);
     expect(periodEnd(unix(...start), groupBy)).toBe(to);
   });
 

@@ -30,11 +30,11 @@ describe('#actions', () => {
 
     it.each([
       ['en', undefined],
-      // 1 Aban, 1 Azar and 1 Dey 1405
+      // The start of the report on 3 Aban, 1 Azar and 1 Dey 1405
       [
         'fa',
         [
-          [2026, 9, 23],
+          [2026, 9, 25],
           [2026, 10, 22],
           [2026, 11, 22],
         ]
@@ -47,7 +47,7 @@ describe('#actions', () => {
         const locale = ref(language);
         setCalendarLocale(locale);
         const commit = vi.fn();
-        const data = [{ timestamp: unix(2026, 10, 22), value: 4 }];
+        const data = [{ timestamp: report.from, value: 4 }];
         axios.get.mockResolvedValue({ data });
         actions.fetchAccountReport({ commit }, report);
         await flushPromises();

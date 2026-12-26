@@ -41,6 +41,7 @@ const onClickSetView = (type, mode) => {
 <template>
   <div class="flex items-start justify-between w-full h-9">
     <NextButton
+      type="button"
       slate
       ghost
       xs
@@ -51,6 +52,7 @@ const onClickSetView = (type, mode) => {
     <div class="flex items-center gap-1">
       <button
         v-if="firstButtonLabel"
+        type="button"
         class="p-0 text-sm font-medium text-center text-n-slate-12 hover:text-n-brand"
         @click.stop="onClickSetView(calendarType, viewMode)"
       >
@@ -58,6 +60,7 @@ const onClickSetView = (type, mode) => {
       </button>
       <button
         v-if="buttonLabel"
+        type="button"
         class="p-0 text-sm font-medium text-center text-n-slate-12"
         :class="{ 'hover:text-n-brand': viewMode }"
         @click.stop="onClickSetView(calendarType, YEAR)"
@@ -66,6 +69,7 @@ const onClickSetView = (type, mode) => {
       </button>
     </div>
     <NextButton
+      type="button"
       slate
       ghost
       xs
