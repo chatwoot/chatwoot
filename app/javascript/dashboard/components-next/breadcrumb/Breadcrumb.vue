@@ -35,7 +35,7 @@ const onClick = (item, index) => {
         <Icon
           v-if="index > 0"
           icon="i-lucide-chevron-right"
-          class="flex-shrink-0 mx-2 size-4 text-n-slate-11 dark:text-n-slate-11"
+          class="flex-shrink-0 mx-2 size-4 text-n-slate-11 dark:text-n-slate-11 rtl:rotate-180"
         />
 
         <!-- Render as button for all except the last item -->
