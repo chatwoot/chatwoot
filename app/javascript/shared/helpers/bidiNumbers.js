@@ -3,32 +3,40 @@ import { getTextDirection, hasRTLText } from './textDirection';
 // Latin, Arabic (٠-٩) and Persian (۰-۹) digits.
 const DIGIT = '[0-9\\u0660-\\u0669\\u06f0-\\u06f9]';
 const ZERO = '[0\\u0660\\u06f0]';
+// With the kinds that keep a number on one line, such as &nbsp; in emails.
+const SPACE = '[ \\u00a0\\u2007\\u202f]';
+const HYPHEN = '[\\u2010\\u2011-]';
+const SEPARATOR = `(?:${SPACE}|${HYPHEN})`;
 
-const CARD = `${DIGIT}{4}(?: ${DIGIT}{4}){3}`;
-const POSTAL_CODE = `${DIGIT}{5}-${DIGIT}{5}`;
+const CARD = `${DIGIT}{4}(?:${SPACE}${DIGIT}{4}){3}`;
+const POSTAL_CODE = `${DIGIT}{5}${HYPHEN}${DIGIT}{5}`;
 // 1403-05-12, 415-555-2671. Six digits or more, so "1-2-3" is left alone.
-const HYPHENATED = `(?=(?:-?${DIGIT}){6})${DIGIT}{1,8}(?:-${DIGIT}{1,8}){2,4}`;
-const DATE_AHEAD = `(?=${DIGIT}{4}-${DIGIT}{1,2}-)`;
-const COUNTRY_CODE = `\\+${DIGIT}{1,4}(?:[ -]${DIGIT}(?!${DIGIT}))?`;
+const HYPHENATED = `(?=(?:${HYPHEN}?${DIGIT}){6})${DIGIT}{1,8}(?:${HYPHEN}${DIGIT}{1,8}){2,4}`;
+const DATE_AHEAD = `(?=${DIGIT}{4}${HYPHEN}${DIGIT}{1,2}${HYPHEN})`;
+const COUNTRY_CODE = `\\+${DIGIT}{1,4}(?:${SEPARATOR}${DIGIT}(?!${DIGIT}))?`;
+// The 1 of "1 415 555 2671" and "1 (415) 555-2671".
+const LEADING_ONE = `(?:[1\\u0661\\u06f1]${SEPARATOR})?`;
 const AREA_CODE = `${ZERO}${DIGIT}{0,4}`;
+const THREE_DIGITS = `(?!${ZERO})${DIGIT}{3}`;
 // (415) 555-2671. Other numbers in brackets mostly count things: "(12) 0912...".
-const AREA_CODE_WITHOUT_ZERO = `${DIGIT}{3}(?=\\)[ -]?(?!${ZERO})${DIGIT}{3}[ -]${DIGIT}{2})`;
+const AREA_CODE_WITHOUT_ZERO = `${THREE_DIGITS}(?=\\)${SEPARATOR}?${THREE_DIGITS}${SEPARATOR}${DIGIT}{2})`;
 const PHONE_START =
-  `(?:${COUNTRY_CODE}[ -]?\\(${DIGIT}{1,5}|\\((?:${AREA_CODE}|${AREA_CODE_WITHOUT_ZERO}))\\)[ -]?|` +
-  `(?:${COUNTRY_CODE}|${AREA_CODE})[ -]`;
+  `(?:${COUNTRY_CODE}${SEPARATOR}?\\(${DIGIT}{1,5}|\\(${AREA_CODE}|` +
+  `${LEADING_ONE}\\(${AREA_CODE_WITHOUT_ZERO})\\)${SEPARATOR}?|` +
+  `(?:${COUNTRY_CODE}|${AREA_CODE})${SEPARATOR}`;
 const PHONE_PART = `(?!${DATE_AHEAD})${DIGIT}{2,8}`;
 // 415 555 2671, 912 345 6789
-const PHONE_WITHOUT_ZERO = `${DIGIT}{3}[ -](?!${ZERO})${DIGIT}{3}[ -]${DIGIT}{4}`;
+const PHONE_WITHOUT_ZERO = `${LEADING_ONE}${THREE_DIGITS}${SEPARATOR}${THREE_DIGITS}${SEPARATOR}${DIGIT}{4}`;
 const PHONE =
   `\\+${DIGIT}{7,15}|` +
-  `(?=[+(]?(?:[ ()-]{0,3}${DIGIT}){7})(?:${PHONE_START})` +
-  `${PHONE_PART}(?:[ -]${PHONE_PART}){0,4}|${PHONE_WITHOUT_ZERO}`;
+  `(?=[+(]?(?:(?:${SEPARATOR}|[()]){0,3}${DIGIT}){7})(?:${PHONE_START})` +
+  `${PHONE_PART}(?:${SEPARATOR}${PHONE_PART}){0,4}|${PHONE_WITHOUT_ZERO}`;
 const SIGNED = `[+\\-\\u2212]${DIGIT}+(?:[.,:/\\u066b\\u066c]${DIGIT}+)*`;
 
 // The character before is matched too, since older Safari has no lookbehind.
 const NUMBER_GROUPS = new RegExp(
-  `(?:(^|[^\\w\\u0660-\\u0669\\u06f0-\\u06f9+\\-/@=&#%])(${CARD}|${HYPHENATED}|${POSTAL_CODE}|${PHONE})|` +
-    `(^|[\\s([«"':،؛])(${SIGNED}))(?!-?${DIGIT}|[A-Za-z_])`,
+  `(?:(^|[^\\w\\u0660-\\u0669\\u06f0-\\u06f9\\u2010\\u2011+\\-/@=&#%])(${CARD}|${HYPHENATED}|${POSTAL_CODE}|${PHONE})|` +
+    `(^|[\\s([«"':،؛])(${SIGNED}))(?!${HYPHEN}?${DIGIT}|[A-Za-z_])`,
   'g'
 );
 

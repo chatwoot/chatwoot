@@ -22,7 +22,25 @@ describe('#findNumberGroups', () => {
       'تلفن 415 555-2671 یا ۹۱۲ ۳۴۵ ۶۷۸۹',
       ['415 555-2671', '۹۱۲ ۳۴۵ ۶۷۸۹'],
     ],
-    ['a count before it', 'اتاق 120 021 8877 6655', ['021 8877 6655']],
+    [
+      'a leading 1',
+      'تلفن 1 415 555 2671 یا 1 (415) 555-2671',
+      ['1 415 555 2671', '1 (415) 555-2671'],
+    ],
+    [
+      'spaces and hyphens that do not break',
+      'تلفن +1\u00a0415\u00a0555\u00a02671 یا (021)\u00a08877\u202f6655 یا 021\u201188776655',
+      [
+        '+1\u00a0415\u00a0555\u00a02671',
+        '(021)\u00a08877\u202f6655',
+        '021\u201188776655',
+      ],
+    ],
+    [
+      'a count before it',
+      'اتاق 120 021 8877 6655، اتاق 1 021 887 7665',
+      ['021 8877 6655', '021 887 7665'],
+    ],
     [
       'country code and brackets',
       'با +98(21)88776655 یا +1 (415) 555-2671 تماس',
@@ -105,6 +123,12 @@ describe('#isolateNumbersInElement', () => {
   it('wraps every number of an RTL text', () => {
     expect(isolated('<p>تلفن 021-88776655 تا <b>1403-05-12</b>، -5</p>')).toBe(
       '<p>تلفن <bdo dir="ltr">021-88776655</bdo> تا <b><bdo dir="ltr">1403-05-12</bdo></b>، <bdo dir="ltr">-5</bdo></p>'
+    );
+  });
+
+  it('keeps a number with &nbsp; in it together', () => {
+    expect(isolated('<p>+1&nbsp;415&nbsp;555&nbsp;2671 تلفن</p>')).toBe(
+      '<p><bdo dir="ltr">+1&nbsp;415&nbsp;555&nbsp;2671</bdo> تلفن</p>'
     );
   });
 
