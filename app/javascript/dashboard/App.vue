@@ -66,10 +66,15 @@ export default {
       getAccount: 'accounts/getAccount',
       isRTL: 'accounts/isRTL',
       currentUser: 'getCurrentUser',
+      userAccount: 'getCurrentAccount',
       authUIFlags: 'getAuthUIFlags',
     }),
     hideOnOnboardingView() {
       return !isOnOnboardingView(this.$route);
+    },
+    // If user locale is set, use it; otherwise use account locale
+    profileLocale() {
+      return this.uiSettings?.locale || this.userAccount.locale;
     },
   },
 
@@ -86,10 +91,7 @@ export default {
   mounted() {
     this.initializeColorTheme();
     this.listenToThemeChanges();
-    // If user locale is set, use it; otherwise use account locale
-    this.setLocale(
-      this.uiSettings?.locale || window.chatwootConfig.selectedLocale
-    );
+    this.setLocale(this.profileLocale || window.chatwootConfig.selectedLocale);
   },
   unmounted() {
     if (this.reconnectService) {
@@ -110,6 +112,8 @@ export default {
       }
     },
     async initializeAccount() {
+      // Pages read the calendar while they are created, so the language is set before that
+      this.setLocale(this.profileLocale);
       await this.$store.dispatch('accounts/get');
       this.$store.dispatch('setActiveAccount', {
         accountId: this.currentAccountId,

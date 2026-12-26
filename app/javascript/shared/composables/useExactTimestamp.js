@@ -12,9 +12,9 @@ const formatterFor = (locale, timeStyle) => {
       new Intl.DateTimeFormat(locale, {
         dateStyle: 'medium',
         timeStyle,
-        // `fa` and `th` would otherwise use the Solar Hijri and Buddhist
-        // calendars, dating this differently to the relative time it annotates.
-        calendar: 'gregory',
+        // `th` would otherwise use the Buddhist calendar, dating this differently
+        // to the dates around it. Those are Solar Hijri in `fa`.
+        calendar: locale === 'fa' ? 'persian' : 'gregory',
       })
     );
   }

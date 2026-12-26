@@ -12,19 +12,23 @@ import {
 } from './helpers/DatePickerHelper';
 import {
   isValid,
-  startOfMonth,
   subDays,
   startOfDay,
   endOfDay,
+  differenceInCalendarWeeks,
+} from 'date-fns';
+import { calendarLocale, localizeDigits } from 'shared/helpers/calendar';
+import {
+  startOfMonth,
   subMonths,
   addMonths,
   isSameMonth,
   differenceInCalendarMonths,
-  differenceInCalendarWeeks,
   setMonth,
   setYear,
   getWeek,
-} from 'date-fns';
+  weekStartsOn,
+} from 'dashboard/helper/calendarMonths';
 import { useAlert } from 'dashboard/composables';
 import DatePickerButton from './components/DatePickerButton.vue';
 import CalendarDateInput from './components/CalendarDateInput.vue';
@@ -101,7 +105,7 @@ const canNavigateNext = computed(() => {
 const navigationLabel = computed(() => {
   const range = selectedRange.value;
   if (range === DATE_RANGE_TYPES.MONTH_TO_DATE) {
-    return new Intl.DateTimeFormat(navigator.language, {
+    return new Intl.DateTimeFormat(calendarLocale() || navigator.language, {
       month: 'long',
     }).format(selectedStartDate.value);
   }
@@ -110,7 +114,7 @@ const navigationLabel = computed(() => {
     const isCurrentWeek =
       selectedStartDate.value.getTime() === currentWeekRange.start.getTime();
     if (isCurrentWeek) return null;
-    const weekNumber = getWeek(selectedStartDate.value, { weekStartsOn: 1 });
+    const weekNumber = localizeDigits(getWeek(selectedStartDate.value));
     return t('DATE_PICKER.WEEK_NUMBER', { weekNumber });
   }
   return null;
@@ -164,7 +168,7 @@ watch(
           monthOffset.value = differenceInCalendarWeeks(
             newDateRange[0],
             current.start,
-            { weekStartsOn: 1 }
+            { weekStartsOn: weekStartsOn() }
           );
         } else {
           monthOffset.value = differenceInCalendarMonths(
@@ -323,7 +327,7 @@ const resetDatePicker = () => {
 
 const emitDateRange = () => {
   if (!isValid(selectedStartDate.value) || !isValid(selectedEndDate.value)) {
-    useAlert('Please select a valid time range');
+    useAlert(t('DATE_PICKER.ERRORS.INVALID_RANGE'));
   } else {
     showDatePicker.value = false;
     emit('dateRangeChanged', [

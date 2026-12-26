@@ -1,6 +1,9 @@
+import { weekStartsOn } from 'dashboard/helper/calendarMonths';
+
 // A short summary of an inbox's weekly hours, Monday first, such as "Mon–Fri 09:00–18:00", with
-// days that share the same hours grouped together and closed days left out
-const WEEK = [1, 2, 3, 4, 5, 6, 0];
+// days that share the same hours grouped together and closed days left out. For Persian the
+// week starts on Saturday
+const week = () => [0, 1, 2, 3, 4, 5, 6].map(day => (day + weekStartsOn()) % 7);
 
 const pad = value => String(value ?? 0).padStart(2, '0');
 
@@ -21,7 +24,7 @@ export const businessHoursSummary = (workingHours, { locale, allDayLabel }) => {
     (workingHours || []).map(day => [day.day_of_week, day])
   );
   const groups = [];
-  WEEK.forEach((dayOfWeek, position) => {
+  week().forEach((dayOfWeek, position) => {
     const day = byDay[dayOfWeek];
     const hours = day && hoursOf(day, allDayLabel);
     if (!hours) return;

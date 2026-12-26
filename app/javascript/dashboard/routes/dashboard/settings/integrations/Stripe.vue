@@ -3,6 +3,7 @@ import { computed, ref, onMounted } from 'vue';
 import { useEventListener } from '@vueuse/core';
 import { useRoute } from 'vue-router';
 import { useStore, useFunctionGetter } from 'dashboard/composables/store';
+import { formatNumericDate } from 'dashboard/helper/calendarMonths';
 import { useBranding } from 'shared/composables/useBranding';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useCaptain } from 'dashboard/composables/useCaptain';
@@ -263,7 +264,7 @@ onMounted(async () => {
                 {{ $t('STRIPE_INTEGRATION.CONNECTED_ON') }}
               </dt>
               <dd class="m-0">
-                {{ new Date(account.connected_at).toLocaleDateString() }}
+                {{ formatNumericDate(new Date(account.connected_at)) }}
               </dd>
             </dl>
             <div class="px-6 pb-6">

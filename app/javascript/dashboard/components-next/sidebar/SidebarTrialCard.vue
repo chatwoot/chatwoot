@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { format } from 'date-fns';
+import { format } from 'shared/helpers/calendar';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useTrialStatus } from 'dashboard/composables/useTrialStatus';

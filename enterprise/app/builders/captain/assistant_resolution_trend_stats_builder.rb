@@ -6,7 +6,6 @@ class Captain::AssistantResolutionTrendStatsBuilder
 
   DAILY_GRANULARITY_THRESHOLD = 15.days
   DAYS_PER_WEEK = 7
-  WEEK_START = Captain::AssistantStatsWindow::WEEK_START
 
   attr_reader :assistant, :account
 
@@ -86,7 +85,7 @@ class Captain::AssistantResolutionTrendStatsBuilder
   def next_bucket_starts_at(starts_at)
     return starts_at.beginning_of_day + 1.day if granularity == :day
 
-    starts_at.beginning_of_week(WEEK_START) + 1.week
+    starts_at.beginning_of_week(window.week_start) + 1.week
   end
 
   def bucket_counts(buckets)

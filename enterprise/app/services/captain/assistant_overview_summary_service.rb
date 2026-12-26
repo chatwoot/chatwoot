@@ -1,4 +1,6 @@
 class Captain::AssistantOverviewSummaryService < Captain::BaseTaskService
+  include CalendarHelper
+
   RESPONSE_SCHEMA = Captain::AssistantOverviewSummarySchema
 
   pattr_initialize [:account!, :assistant!, { range: Captain::AssistantStatsWindow::DEFAULT_RANGE, timezone_offset: nil }]
@@ -26,7 +28,7 @@ class Captain::AssistantOverviewSummaryService < Captain::BaseTaskService
       'assistant_overview_summary',
       assistant_name: assistant.name,
       language: account.locale_english_name,
-      report_data: JSON.pretty_generate(report_data)
+      report_data: JSON.pretty_generate(quotable_report_data)
     )
   end
 
@@ -37,6 +39,11 @@ class Captain::AssistantOverviewSummaryService < Captain::BaseTaskService
       resolution_flow: Captain::AssistantResolutionFlowBuilder.new(assistant, range, timezone_offset).build,
       resolution_trend: Captain::AssistantResolutionTrendStatsBuilder.new(assistant, range, timezone_offset).metrics
     }
+  end
+
+  # The model quotes these dates in its points, so they come in the calendar of the viewer.
+  def quotable_report_data
+    report_data.deep_transform_values { |value| value.is_a?(Date) ? calendar_date(value, '%F') : value }
   end
 
   def stats_window

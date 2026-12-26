@@ -5,6 +5,7 @@ import { formatDistanceToNow, getUnixTime, parseISO } from 'date-fns';
 import { useAlert } from 'dashboard/composables';
 import authAPI from 'dashboard/api/auth';
 import { useExactTimestamp } from 'shared/composables/useExactTimestamp';
+import { distanceLocale } from 'shared/helpers/calendar';
 import AnalyticsHelper from 'dashboard/helper/AnalyticsHelper';
 import { SESSION_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
@@ -17,7 +18,10 @@ const loading = ref(false);
 
 const relativeTime = dateStr => {
   if (!dateStr) return '';
-  return formatDistanceToNow(parseISO(dateStr), { addSuffix: true });
+  return formatDistanceToNow(parseISO(dateStr), {
+    addSuffix: true,
+    locale: distanceLocale(),
+  });
 };
 
 const exactTime = dateStr =>

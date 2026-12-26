@@ -5,11 +5,13 @@ import { BUS_EVENTS } from 'shared/constants/busEvents';
 import MultiselectDropdown from 'shared/components/ui/MultiselectDropdown.vue';
 import HelperTextPopup from 'dashboard/components/ui/HelperTextPopup.vue';
 import { isSafeHttpLink } from 'shared/helpers/documentHelper';
+import { formatNumericDate } from 'dashboard/helper/calendarMonths';
 import { getRegexp } from 'shared/helpers/Validators';
 import { useVuelidate } from '@vuelidate/core';
 import { emitter } from 'shared/helpers/mitt';
 
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import DateInput from 'dashboard/components/ui/DatePicker/DateInput.vue';
 
 const DATE_FORMAT = 'yyyy-MM-dd';
 
@@ -18,6 +20,7 @@ export default {
     MultiselectDropdown,
     HelperTextPopup,
     NextButton,
+    DateInput,
   },
   props: {
     label: { type: String, required: true },
@@ -48,7 +51,7 @@ export default {
     displayValue() {
       if (this.isAttributeTypeDate) {
         return this.value
-          ? new Date(this.value || new Date()).toLocaleDateString()
+          ? formatNumericDate(new Date(this.value || new Date()))
           : '---';
       }
       if (this.isAttributeTypeCheckbox) {
@@ -241,7 +244,18 @@ export default {
     <div v-if="notAttributeTypeCheckboxAndList">
       <div v-if="isEditing" v-on-clickaway="onClickAway">
         <div class="flex items-center w-full mb-2">
+          <DateInput
+            v-if="isAttributeTypeDate"
+            ref="inputfield"
+            v-model="editedValue"
+            type="date"
+            class="!h-8 ltr:!rounded-r-none rtl:!rounded-l-none !mb-0 !text-sm"
+            :class="{ error: v$.editedValue.$error }"
+            @blur="v$.editedValue.$touch"
+            @keyup.enter="onUpdate"
+          />
           <input
+            v-else
             ref="inputfield"
             v-model="editedValue"
             :type="inputType"

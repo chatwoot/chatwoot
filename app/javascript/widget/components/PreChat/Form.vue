@@ -1,14 +1,21 @@
 <script>
+import { defineAsyncComponent } from 'vue';
 import CustomButton from 'shared/components/Button.vue';
 import Spinner from 'shared/components/Spinner.vue';
 import { mapGetters } from 'vuex';
 import { getContrastingTextColor } from '@chatwoot/utils';
 import { isEmptyObject } from 'widget/helpers/utils';
 import { getRegexp } from 'shared/helpers/Validators';
+import { isPersian } from 'shared/helpers/calendar';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
 import configMixin from 'widget/mixins/configMixin';
 import { FormKit, createInput } from '@formkit/vue';
 import PhoneInput from 'widget/components/Form/PhoneInput.vue';
+
+// Loaded only for a Persian form that asks for a date.
+const persianDateInput = createInput(
+  defineAsyncComponent(() => import('widget/components/Form/DateInput.vue'))
+);
 
 export default {
   components: {
@@ -216,6 +223,9 @@ export default {
       }
       if (type === 'list') {
         return 'select';
+      }
+      if (type === 'date' && isPersian()) {
+        return persianDateInput;
       }
 
       return type;

@@ -2,9 +2,9 @@
 import { computed } from 'vue';
 import { HeatmapChart } from '@chatwoot/viz';
 
-import format from 'date-fns/format';
 import getDay from 'date-fns/getDay';
 
+import { format, localizeDigits } from 'shared/helpers/calendar';
 import { groupHeatmapByDay } from 'helpers/ReportsDataHelper';
 import { useI18n } from 'vue-i18n';
 
@@ -54,7 +54,7 @@ const DAYS_OF_WEEK = [
 
 const columns = Array.from({ length: 24 }, (_, hour) => ({
   id: hour,
-  label: `${String(hour).padStart(2, '0')}:00`,
+  label: localizeDigits(`${String(hour).padStart(2, '0')}:00`),
 }));
 
 const QUANTILES = [0.2, 0.4, 0.6, 0.8, 0.9, 0.99];

@@ -1,4 +1,8 @@
+import { ref } from 'vue';
+import { setCalendarLocale } from 'shared/helpers/calendar';
 import {
+  DATE_RANGE_TYPES,
+  getRangeAtOffset,
   monthName,
   yearName,
   getIntlDateFormatForLocale,
@@ -305,5 +309,54 @@ describe('getActiveDateRange', () => {
     const range = getActiveDateRange('unknown', new Date());
     expect(range.start).toEqual(new Date(currentDate));
     expect(range.end).toEqual(new Date(currentDate));
+  });
+});
+
+describe('in Persian', () => {
+  const locale = ref('fa');
+  // Friday, 4 Dey 1405
+  const today = new Date(2026, 11, 25, 15, 0);
+
+  beforeEach(() => {
+    locale.value = 'fa';
+    setCalendarLocale(locale);
+  });
+  afterEach(() => {
+    locale.value = 'en';
+  });
+
+  it('names the Solar Hijri month and year', () => {
+    expect(monthName(today)).toBe('دی');
+    expect(yearName(today)).toBe('۱۴۰۵');
+  });
+
+  it('fills the weeks of the month from Saturday', () => {
+    const weeks = getWeeksForMonth(today);
+    expect(weeks[0][0]).toEqual(new Date(2026, 11, 19)); // 28 Azar
+    expect(weeks[0][3]).toEqual(new Date(2026, 11, 22)); // 1 Dey
+  });
+
+  it('finds the last day of a month even when the first one has the same Gregorian day', () => {
+    expect(isLastDayOfMonth(new Date(2026, 3, 21))).toBe(false); // 1 Ordibehesht
+    expect(isLastDayOfMonth(new Date(2026, 4, 21))).toBe(true); // 31 Ordibehesht
+  });
+
+  it('starts this week on Saturday and this month on the 1st', () => {
+    expect(getActiveDateRange('thisWeek', today).start).toEqual(
+      new Date(2026, 11, 19)
+    );
+    expect(getActiveDateRange('monthToDate', today).start).toEqual(
+      new Date(2026, 11, 22)
+    );
+  });
+
+  it('covers the whole previous Solar Hijri month', () => {
+    const { start, end } = getRangeAtOffset(
+      DATE_RANGE_TYPES.MONTH_TO_DATE,
+      -1,
+      today
+    );
+    expect(start).toEqual(new Date(2026, 10, 22)); // 1 Azar
+    expect(end).toEqual(new Date(2026, 11, 21, 23, 59, 59, 999)); // 30 Azar
   });
 });

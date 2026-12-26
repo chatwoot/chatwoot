@@ -124,7 +124,10 @@ class V2::Reports::DrilldownBuilder
     end
   end
 
+  # A caller with another calendar, such as Solar Hijri, says itself where its bucket ends.
   def bucket_end_for(bucket_start)
+    return Time.zone.at(params[:bucket_until].to_i) if params[:bucket_until].present?
+
     {
       'hour' => bucket_start + 1.hour,
       'day' => bucket_start + 1.day,

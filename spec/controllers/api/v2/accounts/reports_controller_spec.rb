@@ -58,6 +58,17 @@ RSpec.describe Api::V2::Accounts::ReportsController, type: :request do
         end
       end
 
+      it 'groups the data by the given period starts' do
+        starts = [Time.utc(2024, 1, 1), Time.utc(2024, 1, 15)].map(&:to_i)
+
+        get "/api/v2/accounts/#{account.id}/reports",
+            params: { metric: 'conversations_count', type: 'account', group_by: 'month', period_starts: starts.join(','),
+                      since: starts.first.to_s, until: Time.utc(2024, 2, 1).to_i.to_s },
+            headers: admin.create_new_auth_token, as: :json
+
+        expect(response.parsed_body.pluck('timestamp', 'value')).to eq(starts.zip([1, 5]))
+      end
+
       describe 'timezone_offset does not affect summary report totals' do
         let(:base_time) { Time.utc(2024, 1, 15, 12, 0) }
         let(:summary_params) do

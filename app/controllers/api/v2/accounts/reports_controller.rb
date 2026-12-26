@@ -132,17 +132,12 @@ class Api::V2::Accounts::ReportsController < Api::V1::Accounts::BaseController
   end
 
   def report_params
-    common_params.merge({
-                          metric: params[:metric],
-                          since: params[:since],
-                          until: params[:until],
-                          timezone_offset: params[:timezone_offset]
-                        })
+    common_params.merge(params.permit(:metric, :period_starts, :since, :until, :timezone_offset).to_h.symbolize_keys)
   end
 
   def drilldown_params
     permitted_params = params.permit(
-      :metric, :id, :since, :until, :group_by, :timezone_offset, :bucket_timestamp, :page, :per_page
+      :metric, :id, :since, :until, :group_by, :timezone_offset, :bucket_timestamp, :bucket_until, :page, :per_page
     ).to_h.symbolize_keys
     permitted_params.merge(
       type: (params[:type].presence || 'account').to_sym,

@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue';
-import { getYear, addYears, subYears } from 'date-fns';
+import { getYear } from 'dashboard/helper/calendarMonths';
+import { localizeDigits } from 'shared/helpers/calendar';
 import { CALENDAR_TYPES } from '../helpers/DatePickerHelper';
 
 import CalendarAction from './CalendarAction.vue';
@@ -47,11 +48,11 @@ const activeYear = computed(() => {
 });
 
 const onClickPrev = () => {
-  startYear.value = subYears(new Date(startYear.value, 0, 1), 10).getFullYear();
+  startYear.value -= 10;
 };
 
 const onClickNext = () => {
-  startYear.value = addYears(new Date(startYear.value, 0, 1), 10).getFullYear();
+  startYear.value += 10;
 };
 
 const selectYear = year => {
@@ -63,7 +64,7 @@ const selectYear = year => {
   <div class="flex flex-col w-full gap-2 max-h-[312px]">
     <CalendarAction
       :calendar-type="calendarType"
-      :button-label="`${firstYear} - ${lastYear}`"
+      :button-label="localizeDigits(`${firstYear} - ${lastYear}`)"
       @prev="onClickPrev"
       @next="onClickNext"
     />
@@ -72,6 +73,7 @@ const selectYear = year => {
       <button
         v-for="year in years"
         :key="year"
+        type="button"
         class="p-2 text-sm font-medium text-center text-n-slate-12 w-[144px] h-10 rounded-lg py-2.5 px-2"
         :class="{
           'bg-n-brand text-white hover:bg-n-blue-10': year === activeYear,
@@ -79,7 +81,7 @@ const selectYear = year => {
         }"
         @click.stop="selectYear(year)"
       >
-        {{ year }}
+        {{ localizeDigits(year) }}
       </button>
     </div>
   </div>

@@ -1,7 +1,8 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { format, parseISO } from 'date-fns';
+import { parseISO } from 'date-fns';
+import { format } from 'shared/helpers/calendar';
 
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
