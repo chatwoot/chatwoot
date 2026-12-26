@@ -1009,6 +1009,28 @@ describe('stripUnsupportedFormatting', () => {
     });
   });
 
+  describe.each(['Channel::Telegram', 'Channel::Api'])(
+    'when a canned response is inserted on %s',
+    channel => {
+      const { marks, nodes } = FORMATTING[channel];
+      const channelSchema = buildMessageSchema(marks, nodes);
+
+      it('keeps the markers of ordered and bullet lists', () => {
+        const content =
+          'Steps:\n\n1. first\n2. second\n\nNotes:\n\n- one\n- two';
+        expect(stripUnsupportedFormatting(content, channelSchema)).toBe(
+          content
+        );
+      });
+
+      it('still strips a blockquote', () => {
+        expect(stripUnsupportedFormatting('> quote', channelSchema)).toBe(
+          'quote'
+        );
+      });
+    }
+  );
+
   describe('when schema has no formatting support (eg:SMS channel)', () => {
     const emptySchema = {
       marks: {},
