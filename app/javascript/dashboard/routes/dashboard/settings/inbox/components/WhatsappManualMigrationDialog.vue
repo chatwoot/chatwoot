@@ -461,7 +461,9 @@ defineExpose({ open, close });
                   {{ copy.phoneNumber }}
                 </dt>
                 <dd class="m-0 text-sm font-medium text-n-slate-12">
-                  {{ form.displayPhoneNumber || inbox.phone_number }}
+                  <bdi dir="ltr">
+                    {{ form.displayPhoneNumber || inbox.phone_number }}
+                  </bdi>
                 </dd>
               </div>
               <div>

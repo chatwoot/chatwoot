@@ -12,8 +12,6 @@
   </span>
 </div>
 
-<h1 class="text-3xl font-semibold leading-normal md:tracking-normal md:text-4xl text-slate-900 dark:text-white">
-  <%= I18n.t('public_portal.search.results_for', query: @query) %>
-</h1>
+<%= bidi_tag :h1, I18n.t('public_portal.search.results_for', query: @query), class: 'text-3xl font-semibold leading-normal md:tracking-normal md:text-4xl text-slate-900 dark:text-white' %>
 
 <%= render 'public/api/v1/portals/search/form', input_class: search_input_class, plain: plain %>

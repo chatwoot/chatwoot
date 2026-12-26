@@ -7,6 +7,7 @@ import { useI18n } from 'vue-i18n';
 import { messageTimestamp } from 'shared/helpers/timeHelper';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
 import MessageFormatter from 'shared/helpers/MessageFormatter';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import {
   isSafeHttpLink,
   formatDocumentLink,
@@ -368,6 +369,7 @@ onUnmounted(closeUsage);
               <div
                 v-else
                 v-dompurify-html="formattedDocumentContent"
+                :dir="getTextDirection(documentContent)"
                 class="prose prose-sm max-w-none break-words text-n-slate-12 prose-p:my-2 prose-headings:mb-2 prose-headings:mt-4 prose-a:text-n-blue-11 prose-ul:my-2 prose-ol:my-2 prose-li:my-1 prose-img:hidden"
               />
             </div>

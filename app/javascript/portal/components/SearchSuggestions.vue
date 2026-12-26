@@ -2,6 +2,7 @@
 import { ref, computed, nextTick } from 'vue';
 import { useKeyboardNavigableList } from 'dashboard/composables/useKeyboardNavigableList';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { getTextDirection } from 'shared/helpers/textDirection';
 
 export default {
   props: {
@@ -52,6 +53,7 @@ export default {
       isSearchItemActive,
       highlightContent,
       getPlainText,
+      getTextDirection,
     };
   },
 
@@ -105,11 +107,13 @@ export default {
           <span class="min-w-0 flex-1 flex flex-col gap-1">
             <span
               v-dompurify-html="prepareContent(getPlainText(article.title))"
-              class="block text-base font-520 text-n-slate-12 truncate"
+              :dir="getTextDirection(article.title)"
+              class="text-start block text-base font-520 text-n-slate-12 truncate"
             />
             <span
               v-dompurify-html="prepareContent(article.content)"
-              class="block text-sm text-n-slate-11 line-clamp-1"
+              :dir="getTextDirection(article.content)"
+              class="text-start block text-sm text-n-slate-11 line-clamp-1"
             />
           </span>
         </a>

@@ -85,6 +85,7 @@ const cancelEdit = () => {
         :is="href && value ? 'a' : 'span'"
         :href="href && value ? href : undefined"
         :title="value || undefined"
+        dir="auto"
         class="min-w-0 text-sm truncate text-n-slate-11"
         :class="{ 'hover:underline': href && value }"
       >

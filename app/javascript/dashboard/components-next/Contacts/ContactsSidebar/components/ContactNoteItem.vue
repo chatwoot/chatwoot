@@ -5,6 +5,7 @@ import { dynamicTime } from 'shared/helpers/timeHelper';
 import { useExactTimestamp } from 'shared/composables/useExactTimestamp';
 import { useToggle } from '@vueuse/core';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 
@@ -100,6 +101,7 @@ onMounted(() => {
     <p
       ref="noteContentRef"
       v-dompurify-html="formatMessage(note.content || '')"
+      :dir="getTextDirection(note.content)"
       class="mb-0 prose-sm prose-p:text-sm prose-p:leading-relaxed prose-p:mb-1 prose-p:mt-0 prose-ul:mb-1 prose-ul:mt-0 text-n-slate-12"
       :class="{
         'line-clamp-4': collapsible && !isExpanded && needsCollapse,

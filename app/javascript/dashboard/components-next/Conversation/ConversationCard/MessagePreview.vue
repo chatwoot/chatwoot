@@ -2,6 +2,8 @@
 import { computed } from 'vue';
 import { MESSAGE_TYPE } from 'widget/helpers/constants';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 
 const props = defineProps({
@@ -49,11 +51,15 @@ const isMessagePrivate = computed(() => {
   return isPrivate;
 });
 
-const parsedLastMessage = computed(() => {
+const lastMessageText = computed(() => {
   const { content_attributes: contentAttributes } = props.message;
   const { email: { subject } = {} } = contentAttributes || {};
-  return getPlainText(subject || props.message.content);
+  return subject || props.message.content;
 });
+
+const parsedLastMessage = computed(() =>
+  isolateNumbers(getPlainText(lastMessageText.value))
+);
 
 const lastMessageFileType = computed(() => {
   const [{ file_type: fileType } = {}] = props.message.attachments;
@@ -71,6 +77,14 @@ const attachmentMessageContent = computed(() => {
 const isMessageSticker = computed(() => {
   return props.message && props.message.content_type === 'sticker';
 });
+
+// The text is cut off at its own end, not at the end of the interface language.
+// Attachment labels are interface text, so they keep the interface direction.
+const lastMessageDirection = computed(() =>
+  props.message.content && !isMessageSticker.value
+    ? getTextDirection(lastMessageText.value)
+    : undefined
+);
 </script>
 
 <template>
@@ -101,7 +115,8 @@ const isMessageSticker = computed(() => {
     </template>
 
     <span
-      class="min-w-0 text-body-main"
+      :dir="lastMessageDirection"
+      class="text-start min-w-0 text-body-main"
       :class="multiLine ? 'line-clamp-2' : 'truncate'"
     >
       <!-- Case for previous and conversation conversation card -->
@@ -109,17 +124,17 @@ const isMessageSticker = computed(() => {
         <Icon
           v-if="isMessagePrivate"
           icon="i-lucide-lock-keyhole"
-          class="inline-block align-middle size-3.5 ltr:mr-1 rtl:ml-1"
+          class="inline-block align-middle size-3.5 me-1"
         />
         <Icon
           v-else-if="messageByAgent"
           icon="i-lucide-undo-2"
-          class="inline-block align-middle size-3.5 ltr:mr-1 rtl:ml-1"
+          class="inline-block align-middle size-3.5 me-1"
         />
         <Icon
           v-else-if="isMessageAnActivity"
           icon="i-lucide-info"
-          class="inline-block align-middle size-3.5 ltr:mr-1 rtl:ml-1"
+          class="inline-block align-middle size-3.5 me-1"
         />
       </template>
       <span

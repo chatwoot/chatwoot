@@ -20,17 +20,13 @@
              href="<%= generate_article_link(@portal.slug, article.slug, @theme_from_params, plain) %>">
             <div class="flex flex-col gap-5">
               <div class="flex flex-col gap-1">
-                <h3 class="text-lg text-slate-900 tracking-[0.28px] dark:text-slate-50 font-semibold">
-                  <%= article.title %>
-                </h3>
-                <p class="text-base font-normal text-slate-600 dark:text-slate-200 line-clamp-2 break-all">
-                  <%= render_category_content(article.content) %>
-                </p>
+                <%= bidi_tag :h3, article.title, class: 'text-lg text-slate-900 tracking-[0.28px] dark:text-slate-50 font-semibold' %>
+                <%= bidi_tag :p, render_category_content(article.content), class: 'text-base font-normal text-slate-600 dark:text-slate-200 line-clamp-2 break-all' %>
               </div>
               <div class="flex flex-row items-center gap-2">
                 <% if article.category.present? %>
                   <span class="text-sm text-slate-600 dark:text-slate-400 font-medium">
-                    <%= article.category.name %>
+                    <%= bidi_tag :span, article.category.name %>
                   </span>
                   <span class="text-slate-600 dark:text-slate-400">•</span>
                 <% end %>
@@ -47,13 +43,13 @@
         <div class="flex justify-center mt-6">
           <nav class="inline-flex">
             <% if @articles.prev_page %>
-              <a href="<%= url_for(pagination_params.merge(page: @articles.prev_page)) %>" class="px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-l-md text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
+              <a href="<%= url_for(pagination_params.merge(page: @articles.prev_page)) %>" class="px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-s-md text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
                 <%= I18n.t('public_portal.common.previous') %>
               </a>
             <% end %>
 
             <% if @articles.next_page %>
-              <a href="<%= url_for(pagination_params.merge(page: @articles.next_page)) %>" class="px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-r-md text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
+              <a href="<%= url_for(pagination_params.merge(page: @articles.next_page)) %>" class="px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-e-md text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
                 <%= I18n.t('public_portal.common.next') %>
               </a>
             <% end %>

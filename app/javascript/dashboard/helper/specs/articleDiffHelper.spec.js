@@ -37,6 +37,16 @@ describe('articleDiffHelper', () => {
       );
     });
 
+    it('treats a number between direction characters as one word', () => {
+      const result = renderInlineDiff(
+        'تلفن \u2066\u202d021 8877\u202c\u2069',
+        'تلفن \u2066\u202d021 4433\u202c\u2069'
+      );
+      expect(result.replace(/ class="[^"]*"/g, '')).toBe(
+        'تلفن <del>\u2066\u202d021 8877\u202c\u2069</del> <ins>\u2066\u202d021 4433\u202c\u2069</ins>'
+      );
+    });
+
     it('escapes markup when diffing plain text', () => {
       const result = renderInlineDiff('a', 'a <b>');
       expect(result).toContain('&lt;b&gt;');

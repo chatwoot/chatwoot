@@ -9,7 +9,6 @@ import PublicArticleSearch from './components/PublicArticleSearch.vue';
 import TableOfContents from './components/TableOfContents.vue';
 import SidebarThemeToggle from './components/SidebarThemeToggle.vue';
 import { initializeTheme } from './portalThemeHelper.js';
-import { getLanguageDirection } from 'dashboard/components/widgets/conversation/advancedFilterItems/languages.js';
 
 export const getHeadingsfromTheArticle = () => {
   const rows = [];
@@ -21,7 +20,7 @@ export const getHeadingsfromTheArticle = () => {
     element.className = 'scroll-mt-24 heading';
 
     const permalink = document.createElement('a');
-    permalink.className = 'permalink text-slate-600 ml-3';
+    permalink.className = 'permalink text-slate-600 ms-3';
     permalink.href = `#${slug}`;
     permalink.title = headingText;
     permalink.dataset.turbo = 'false';
@@ -155,22 +154,10 @@ export const InitializationHelpers = {
     });
   },
 
-  setDirectionAttribute: () => {
-    const htmlElement = document.querySelector('html');
-    // If direction is already applied through props, do not apply again (iframe case)
-    const hasDirApplied = htmlElement.getAttribute('data-dir-applied');
-    if (!htmlElement || hasDirApplied) return;
-
-    const localeFromHtml = htmlElement.lang;
-    htmlElement.dir =
-      localeFromHtml && getLanguageDirection(localeFromHtml) ? 'rtl' : 'ltr';
-  },
-
   initializeThemesInPortal: initializeTheme,
 
   initialize: () => {
     openExternalLinksInNewTab();
-    InitializationHelpers.setDirectionAttribute();
     if (window.portalConfig.isPlainLayoutEnabled === 'true') {
       InitializationHelpers.appendPlainParamToURLs();
     } else {

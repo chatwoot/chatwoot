@@ -7,6 +7,7 @@ import {
   ExceptionWithMessage,
 } from 'shared/helpers/CustomErrors';
 import { useExactTimestamp } from 'shared/composables/useExactTimestamp';
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import ContactInfoRow from './ContactInfoRow.vue';
 import ViewAllConversations from './ViewAllConversations.vue';
@@ -52,6 +53,7 @@ export default {
     return {
       isAdmin,
       exactTimestamp: useExactTimestamp(),
+      isolateNumbers,
     };
   },
   data() {
@@ -226,6 +228,7 @@ export default {
           />
           <h3
             v-else
+            dir="auto"
             class="min-w-0 my-0 text-base capitalize truncate text-n-slate-12 cursor-pointer hover:text-n-slate-12/80"
             :title="$t('CONTACT_PANEL.CLICK_TO_EDIT')"
             @click="startEditingName"
@@ -266,8 +269,12 @@ export default {
           />
         </div>
 
-        <p v-if="additionalAttributes.description" class="break-words mb-0.5">
-          {{ additionalAttributes.description }}
+        <p
+          v-if="additionalAttributes.description"
+          dir="auto"
+          class="text-start break-words mb-0.5"
+        >
+          {{ isolateNumbers(additionalAttributes.description) }}
         </p>
         <div class="flex flex-col items-start w-full gap-1">
           <ContactInfoRow

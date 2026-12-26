@@ -17,7 +17,9 @@ const DEL_CLASS = '!bg-n-ruby-5 !text-n-ruby-12 !line-through rounded px-0.5';
 // and all new as added.
 const MAX_DIFF_TOKENS = 2000;
 
-const tokenizeWords = value => (value || '').match(/\S+/g) || [];
+// A number between direction characters is one word, even with spaces in it.
+const tokenizeWords = value =>
+  (value || '').match(/(?:\u2066.*?\u2069|\S)+/g) || [];
 
 const escapeHtml = value =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

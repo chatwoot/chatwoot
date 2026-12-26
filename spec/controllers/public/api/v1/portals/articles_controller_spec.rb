@@ -26,6 +26,38 @@ RSpec.describe 'Public Articles API', type: :request do
     create(:article, category: category_2, portal: portal, account_id: account.id, author_id: agent.id, status: :draft)
   end
 
+  describe 'text direction' do
+    let(:persian_text) { 'سلام، شماره پشتیبانی 021-88776655 است.' }
+
+    { 'classic' => {}, 'documentation' => {}, 'plain' => { show_plain_layout: true } }.each do |layout, query|
+      it "follows the article and not the page in the #{layout} layout" do
+        portal.update!(config: portal.config.merge('layout' => layout)) unless layout == 'plain'
+        article.update!(title: 'iPhone 15 در انبار موجود است!', content: persian_text)
+
+        get "/hc/#{portal.slug}/articles/#{article.slug}", params: query
+
+        page = Nokogiri::HTML5(response.body)
+        expect(page.at_css('html')['dir']).to eq('ltr')
+        expect(page.at_css('h1')['dir']).to eq('rtl')
+        expect(page.at_css('#cw-article-content')['dir']).to eq('rtl')
+        expect(page.at_css('#cw-article-content bdo[dir="ltr"]').text).to eq('021-88776655')
+      end
+    end
+
+    it 'renders the page of an RTL language right to left, with an English article left to right' do
+      portal.update!(config: portal.config.merge('allowed_locales' => %w[en es fa]))
+      persian_category = create(:category, name: 'شروع', portal: portal, account_id: account.id, locale: 'fa', slug: 'start')
+      article.update!(category: persian_category, title: 'How to start?', content: 'Open the settings page.')
+
+      get "/hc/#{portal.slug}/articles/#{article.slug}"
+
+      page = Nokogiri::HTML5(response.body)
+      expect(page.at_css('html')['dir']).to eq('rtl')
+      expect(page.at_css('h1')['dir']).to eq('ltr')
+      expect(page.at_css('#cw-article-content')['dir']).to eq('ltr')
+    end
+  end
+
   describe 'GET /public/api/v1/portals/:slug/articles' do
     it 'Fetch all articles in the portal' do
       get "/hc/#{portal.slug}/#{category.locale}/categories/#{category.slug}/articles"

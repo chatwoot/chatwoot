@@ -13,6 +13,8 @@ import {
   stripUnsupportedFormatting,
 } from 'dashboard/helper/editorHelper';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import { escapeHtml } from 'shared/helpers/HTMLSanitizer';
 import FileIcon from 'dashboard/components-next/icon/FileIcon.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
@@ -62,7 +64,7 @@ const normalizedTerm = computed(() => normalizeForSearch(searchTerm.value));
 const highlightMatches = text =>
   searchTerm.value
     ? highlightContent(text, searchTerm.value, HIGHLIGHT_CLASS)
-    : escapeHtml(text);
+    : escapeHtml(isolateNumbers(text));
 
 const buildSnippet = text => {
   const normalizedText = normalizeForSearch(text).toLowerCase();
@@ -188,6 +190,7 @@ onMounted(() => store.dispatch('getCannedResponse'));
     <template #preview="{ item, isStacked }">
       <div
         v-dompurify-html="formatMessage(resolveContent(item?.content || ''))"
+        :dir="getTextDirection(resolveContent(item?.content || ''))"
         class="px-4 py-3 prose prose-bubble !max-w-none prose-a:text-n-brand"
       />
       <ul

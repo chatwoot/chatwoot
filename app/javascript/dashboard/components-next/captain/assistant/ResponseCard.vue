@@ -12,6 +12,8 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import Policy from 'dashboard/components/policy.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
+import { getTextDirection } from 'shared/helpers/textDirection';
 
 const props = defineProps({
   id: {
@@ -171,8 +173,11 @@ const handleViewConversations = () => {
       <Checkbox v-model="modelValue" />
     </div>
     <div class="flex relative justify-between w-full gap-1">
-      <span class="text-base text-n-slate-12 line-clamp-1">
-        {{ question }}
+      <span
+        :dir="getTextDirection(question)"
+        class="text-base text-n-slate-12 line-clamp-1"
+      >
+        {{ isolateNumbers(question) }}
       </span>
       <div v-if="!compact && showMenu" class="flex items-center gap-2">
         <Policy
@@ -196,8 +201,11 @@ const handleViewConversations = () => {
         </Policy>
       </div>
     </div>
-    <span class="text-n-slate-11 text-sm line-clamp-5">
-      {{ answer }}
+    <span
+      :dir="getTextDirection(answer)"
+      class="text-n-slate-11 text-sm line-clamp-5"
+    >
+      {{ isolateNumbers(answer) }}
     </span>
     <div
       v-if="!compact"
@@ -283,6 +291,7 @@ const handleViewConversations = () => {
             </span>
             <span
               v-else-if="documentable.type === 'User'"
+              dir="auto"
               class="truncate"
               :title="documentable.available_name"
             >

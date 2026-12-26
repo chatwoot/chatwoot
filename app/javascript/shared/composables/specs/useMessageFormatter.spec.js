@@ -113,6 +113,23 @@ describe('useMessageFormatter', () => {
       expect(result.trim()).toBe(expected);
     });
 
+    it.each([
+      ['تلفن', '\u2066\u202d+98 21 8877 6655\u202c\u2069 <b>تلفن</b>'],
+      ['8877', '\u2066\u202d+98 21 <b>8877</b> 6655\u202c\u2069 تلفن'],
+      ['6655 تلفن', '\u2066\u202d+98 21 8877 <b>6655\u202c\u2069 تلفن</b>'],
+    ])('should keep numbers in reading order around "%s"', (term, expected) => {
+      const result = messageFormatter.highlightContent(
+        '+98 21 8877 6655 تلفن',
+        term,
+        'highlight'
+      );
+      expect(result.trim()).toBe(
+        expected
+          .replace('<b>', '<span class="highlight">')
+          .replace('</b>', '</span>')
+      );
+    });
+
     it('should escape markup in content and search term', () => {
       const result = messageFormatter.highlightContent(
         'Jane &lt;img src=x&gt; & Co',

@@ -4,10 +4,12 @@
     link_class is layout-specific: classic/plain default to always-underlined default-color
     links; documentation overrides with the portal-colored, underline-on-hover style. %>
 <div id="cw-article-content"
+     dir="<%= text_direction(@article.content) %>"
      class="prose dark:prose-invert max-w-none break-words
             prose-headings:font-620
             prose-p:font-420 prose-li:font-420 prose-blockquote:font-420 prose-td:font-420
             <%= link_class %>
+            <%= '[&_ol]:list-[persian]' if BidiText.persian_digits?(@article.content) %>
             [&_li>p]:m-0
             [&_.tableWrapper]:overflow-x-auto [&_.tableWrapper]:mb-4 [&_.tableWrapper]:rounded-lg [&_.tableWrapper]:border [&_.tableWrapper]:border-solid [&_.tableWrapper]:border-n-weak
             [&_table]:!my-0 [&_table]:!min-w-full [&_table]:!border-separate [&_table]:!border-spacing-0

@@ -214,7 +214,8 @@ const selectedModel = computed({
       />
 
       <h4
-        class="text-heading-3 my-0 capitalize truncate text-n-slate-12 font-medium w-32 flex-shrink-0"
+        dir="auto"
+        class="text-match-parent text-heading-3 my-0 capitalize truncate text-n-slate-12 font-medium w-32 flex-shrink-0"
         :class="orderClass('name')"
       >
         {{ currentContact.name }}

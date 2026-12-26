@@ -18,6 +18,7 @@ import { useSessionVerification } from 'dashboard/composables/useSessionVerifica
 import { useAlert } from 'dashboard/composables';
 import { useI18n } from 'vue-i18n';
 import { copyTextToClipboard } from 'shared/helpers/clipboard';
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
 
 const props = defineProps({
   chat: {
@@ -65,7 +66,7 @@ const { isUnverifiedSession } = useSessionVerification(() => props.chat);
 
 const mailSubject = computed(() => {
   if (!isAnEmailChannel.value) return '';
-  return props.chat.additional_attributes?.mail_subject;
+  return isolateNumbers(props.chat.additional_attributes?.mail_subject);
 });
 
 const currentContact = computed(() =>
@@ -130,6 +131,7 @@ const copyConversationId = async () => {
       <div class="flex flex-col items-start min-w-0 ms-2 overflow-hidden">
         <div class="flex flex-row items-center max-w-full gap-1 p-0 m-0">
           <span
+            dir="auto"
             class="text-sm font-medium truncate leading-tight text-n-slate-12"
           >
             {{ currentContact.name }}
@@ -153,7 +155,8 @@ const copyConversationId = async () => {
           <span
             v-if="mailSubject"
             v-tooltip="mailSubject"
-            class="flex-1 min-w-16 truncate text-label-small text-n-slate-11"
+            dir="auto"
+            class="text-match-parent flex-1 min-w-16 truncate text-label-small text-n-slate-11"
           >
             {{ mailSubject }}
           </span>

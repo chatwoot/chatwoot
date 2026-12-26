@@ -18,12 +18,12 @@
                <% end %>
                <h3 class="text-xl text-slate-800 dark:text-slate-50 font-semibold leading-relaxed hover:cursor-pointer hover:underline">
                   <a href="<%= generate_category_link(category_link_params) %>">
-                  <%= category.name %>
+                  <%= bidi_tag :span, category.name %>
                   </a>
                </h3>
             </div>
             <% if category.description.present? %>
-            <span class="text-base text-slate-600 dark:text-slate-400"><%= category.description %></span>
+            <%= bidi_tag :span, category.description, class: 'text-base text-slate-600 dark:text-slate-400' %>
             <% end %>
          </div>
       </div>
@@ -36,7 +36,7 @@
          <% category.published_articles.order(position: :asc).take(5).each do |article| %>
          <a class="leading-7 text-slate-700 dark:text-slate-100" href="<%= generate_article_link(portal.slug, article.slug, @theme_from_params, true) %>">
             <div class="flex justify-between hover:cursor-pointer items-start py-1 rounded-lg gap-6 hover:underline">
-               <%= article.title %>
+               <%= bidi_tag :span, article.title %>
                <span class="flex items-center font-normal mt-1.5">
                   <%= render partial: 'icons/chevron-right' %>
                </span>

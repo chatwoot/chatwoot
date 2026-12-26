@@ -1,5 +1,6 @@
 import MessageFormatter from '../helpers/MessageFormatter';
 import { escapeHtml } from '../helpers/HTMLSanitizer';
+import { DIRECTION_CHARACTERS, isolateNumbers } from '../helpers/bidiNumbers';
 
 /**
  * A composable providing utility functions for message formatting.
@@ -78,7 +79,10 @@ export const useMessageFormatter = () => {
     searchTerm = '',
     highlightClass = ''
   ) => {
-    const plainTextContent = getPlainText(content).normalize('NFC');
+    // Isolated before it is cut into parts, which may have no RTL text left in them
+    const plainTextContent = isolateNumbers(
+      getPlainText(content).normalize('NFC')
+    );
     const normalizedContent = normalizeForSearch(plainTextContent);
     // Accents NFC can't combine (like "g\u0303") shorten the text, so its indexes would be off
     if (normalizedContent.length !== plainTextContent.length) {
@@ -87,11 +91,13 @@ export const useMessageFormatter = () => {
 
     const term = normalizeForSearch(searchTerm);
     // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions#escaping
-    const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const escapedTerm = [...term]
+      .map(character => character.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .join(`${DIRECTION_CHARACTERS}*`);
     const regex = new RegExp(escapedTerm, 'gi');
-    const cuts = [...normalizedContent.matchAll(regex)].flatMap(({ index }) => [
-      index,
-      index + term.length,
+    const cuts = [...normalizedContent.matchAll(regex)].flatMap(match => [
+      match.index,
+      match.index + match[0].length,
     ]);
 
     // Odd parts are the matches, sliced from the original so they keep their accents

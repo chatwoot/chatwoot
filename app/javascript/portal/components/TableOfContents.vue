@@ -1,10 +1,16 @@
 <script>
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
+import { getTextDirection } from 'shared/helpers/textDirection';
+
 export default {
   props: {
     rows: {
       type: Array,
       default: () => [],
     },
+  },
+  setup() {
+    return { getTextDirection, isolateNumbers };
   },
   data() {
     return {
@@ -116,7 +122,9 @@ export default {
                 class="font-medium text-sm tracking-[0.28px] cursor-pointer"
                 :class="elementTextStyles(element)"
               >
-                {{ element.title }}
+                <span :dir="getTextDirection(element.title)">
+                  {{ isolateNumbers(element.title) }}
+                </span>
               </a>
             </p>
           </li>
