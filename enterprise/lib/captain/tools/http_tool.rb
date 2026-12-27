@@ -62,10 +62,13 @@ class Captain::Tools::HttpTool < Captain::Tools::BasePublicTool
     failure_result(may_have_run ? OUTCOME_UNKNOWN : 'An error occurred while executing the request', tool_context.state)
   end
 
-  # SafeFetch wraps connection errors and keeps the original as the cause. A connection can also drop during the TLS
-  # handshake, before the request is sent, and OpenSSL names SSL_connect in those errors.
+  # SafeFetch wraps connection errors and keeps the original as the cause. It marks the ones from before the request was
+  # sent, except on connections that ssrf_filter opens. Those use no proxy, so only the TLS handshake can fail this way,
+  # and OpenSSL names SSL_connect in those errors.
   def answer_unread?(error)
     error = error.cause if error.is_a?(SafeFetch::FetchError)
+    return false if error.is_a?(SafeFetch::RequestNotSent)
+
     UNREAD_ANSWER_ERRORS.any? { |error_class| error.is_a?(error_class) } && error.message.exclude?('SSL_connect')
   end
 

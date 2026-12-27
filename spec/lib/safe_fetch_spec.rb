@@ -582,6 +582,36 @@ RSpec.describe SafeFetch do
       end
     end
 
+    context 'with a connection that fails on a private network request' do
+      include LoopbackServerHelpers
+
+      let(:requests) { [] }
+      let(:port) { start_https_server(requests) { nil } }
+      let(:url) { "https://#{LoopbackServerHelpers::HOST}:#{port}/orders" }
+
+      # Callers choose between skipping and retrying by the error class, so marking an error must not change its class
+      it 'marks an error from before the request and keeps its class' do
+        { '' => ['SafeFetch::FetchError', EOFError], "nonsense\r\n\r\n" => ['Net::HTTPBadResponse', nil] }.each do |reply, (error_class, cause)|
+          with_modified_env('http_proxy' => start_proxy([], reply)) do
+            expect { described_class.fetch(url, method: :post) { nil } }.to raise_error do |error|
+              expect(error.class.name).to eq(error_class)
+              expect(error.cause).to be_a(cause) if cause
+              expect(error.cause || error).to be_a(SafeFetch::RequestNotSent)
+            end
+          end
+        end
+        expect(requests).to be_empty
+      end
+
+      it 'does not mark an error from after the request' do
+        expect { described_class.fetch(url, method: :post) { nil } }.to raise_error do |error|
+          expect(error.cause).to be_a(Net::ReadTimeout)
+          expect(error.cause).not_to be_a(SafeFetch::RequestNotSent)
+        end
+        expect(requests).to eq(['POST /orders HTTP/1.1'])
+      end
+    end
+
     context 'with non-2xx upstream responses' do
       it 'raises HttpError on non-2xx responses' do
         stub_request(:get, url).to_return(status: 404, body: '', headers: {})

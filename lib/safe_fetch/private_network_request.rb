@@ -1,6 +1,7 @@
 class SafeFetch::PrivateNetworkRequest
   def initialize(options)
     @options = options
+    @request_started = false
   end
 
   def perform(&)
@@ -38,15 +39,21 @@ class SafeFetch::PrivateNetworkRequest
     ip_addresses
   end
 
+  # Net::HTTP yields only once the TCP connection, the proxy tunnel and the TLS handshake are done. After a redirect, an
+  # earlier request was already sent, so @request_started stays true.
   def fetch_once(uri, ip_address, original_uri, &)
     request = build_request(uri)
     strip_sensitive_headers!(request, original_uri, uri)
     validate_request!(request)
 
     Net::HTTP.start(uri.hostname, uri.port, **http_options(uri, ip_address)) do |http|
+      @request_started = true
       response = http.request(request, &)
       return response, redirect_location(response, uri)
     end
+  rescue StandardError => e
+    e.extend(SafeFetch::RequestNotSent) unless @request_started
+    raise
   end
 
   def build_request(uri)

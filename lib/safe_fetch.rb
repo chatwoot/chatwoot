@@ -23,6 +23,10 @@ module SafeFetch
   class UnsupportedContentTypeError < Error; end
   class UnsupportedMethodError < Error; end
 
+  # Added to an error that came before any request was sent. The error keeps its class, so callers rescue it as before.
+  # An error without it may still have come before the request, because ssrf_filter does not say when it failed.
+  module RequestNotSent; end
+
   def self.fetch(url, **, &)
     raise ArgumentError, 'block required' unless block_given?
 
