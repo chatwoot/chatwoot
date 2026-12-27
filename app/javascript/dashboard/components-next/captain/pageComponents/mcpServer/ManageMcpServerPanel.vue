@@ -2,6 +2,7 @@
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
+import { useMapGetter } from 'dashboard/composables/store';
 import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
 import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 import McpServersAPI from 'dashboard/api/captain/mcpServers';
@@ -21,6 +22,7 @@ const props = defineProps({
 const emit = defineEmits(['saved']);
 
 const { t } = useI18n();
+const isRTL = useMapGetter('accounts/isRTL');
 // The panel is reused across servers, so opening another server cancels the earlier tool request
 const { run, isPending: isLoadingTools } = useAbortableRequest();
 
@@ -291,7 +293,7 @@ defineExpose({ open });
           v-if="currentStepIndex > 0"
           ghost
           slate
-          icon="i-lucide-arrow-left"
+          :icon="isRTL ? 'i-lucide-arrow-right' : 'i-lucide-arrow-left'"
           :label="t('CAPTAIN.MCP_SERVERS.DIALOG.BACK')"
           :disabled="isBusy"
           @click="back"

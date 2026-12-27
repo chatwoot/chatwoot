@@ -81,6 +81,8 @@ const showArticleActionMenu = ref(false);
 
 const pendingChangesPopoverRef = useTemplateRef('pendingChangesPopoverRef');
 
+const isRTL = useMapGetter('accounts/isRTL');
+
 // Per-article update flag the store already maintains.
 const articleUiFlags = useMapGetter('articles/uiFlags');
 const isUpdatingArticle = computed(
@@ -287,7 +289,7 @@ const onDraftFailed = error => {
   <div class="flex items-center justify-between gap-4 h-20">
     <Button
       :label="t('HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.BACK_TO_ARTICLES')"
-      icon="i-lucide-chevron-left"
+      :icon="isRTL ? 'i-lucide-chevron-right' : 'i-lucide-chevron-left'"
       variant="link"
       color="slate"
       size="sm"

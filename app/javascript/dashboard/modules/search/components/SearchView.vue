@@ -48,6 +48,7 @@ const conversationRecords = useMapGetter(
 const messageRecords = useMapGetter('conversationSearch/getMessageRecords');
 const articleRecords = useMapGetter('conversationSearch/getArticleRecords');
 const uiFlags = useMapGetter('conversationSearch/getUIFlags');
+const isRTL = useMapGetter('accounts/isRTL');
 
 const addTypeToRecords = (records, type) =>
   records.value.map(item => ({ ...useCamelCase(item, { deep: true }), type }));
@@ -387,7 +388,7 @@ onUnmounted(() => {
     <div class="flex w-full p-4">
       <NextButton
         :label="t('GENERAL_SETTINGS.BACK')"
-        icon="i-lucide-chevron-left"
+        :icon="isRTL ? 'i-lucide-chevron-right' : 'i-lucide-chevron-left'"
         faded
         primary
         sm
