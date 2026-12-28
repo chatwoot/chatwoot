@@ -2,6 +2,9 @@ class MessageTemplates::Template::OutOfOffice
   pattr_initialize [:conversation!]
 
   def self.perform_if_applicable(conversation)
+    # Every caller (inbox hooks and the Captain handoff) must keep automated replies off public comment threads
+    return if conversation.instagram_comment?
+
     inbox = conversation.inbox
     return unless inbox.out_of_office?
     return if inbox.out_of_office_message.blank?

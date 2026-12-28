@@ -351,6 +351,20 @@ RSpec.describe Captain::Tools::HandoffTool, type: :model do
         ooo_message = conversation.messages.template.last
         expect(ooo_message.content).to eq('We are currently closed. Please leave your email.')
       end
+
+      it 'does not post the out of office message publicly on an Instagram comment' do
+        instagram_inbox = create(:channel_instagram, account: account).inbox
+        instagram_inbox.update!(working_hours_enabled: true, out_of_office_message: 'We are currently closed.')
+        instagram_inbox.working_hours.find_by(day_of_week: Time.current.in_time_zone(instagram_inbox.timezone).wday)
+                       .update!(closed_all_day: true, open_all_day: false)
+        comment_conversation = create(:conversation, account: account, inbox: instagram_inbox, contact: contact, status: :pending,
+                                                     additional_attributes: { type: 'instagram_comment', instagram_media_id: 'media-1' })
+        comment_context = Struct.new(:state).new({ conversation: { id: comment_conversation.id } })
+
+        expect do
+          tool.perform(comment_context, reason: 'Customer needs help')
+        end.not_to(change { comment_conversation.messages.template.count })
+      end
     end
 
     context 'when within business hours' do
