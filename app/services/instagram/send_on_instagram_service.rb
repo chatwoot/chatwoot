@@ -13,6 +13,8 @@ class Instagram::SendOnInstagramService < Instagram::BaseSendService
     # The Comments API only accepts text. Fail explicitly instead of publishing the text
     # and silently dropping the attachments.
     return mark_comment_reply_unsupported if message.content.blank? || message.attachments.any?
+    # Automated senders (bots, automations, templates) never publish public replies
+    return mark_comment_reply_failed(I18n.t('errors.instagram.comment_reply.agent_only')) unless message.sender.is_a?(User)
 
     comment_id = reply_target_comment_id
     return mark_comment_reply_failed(I18n.t('errors.instagram.comment_reply.invalid_target')) if comment_id.blank?

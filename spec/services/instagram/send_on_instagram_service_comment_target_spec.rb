@@ -314,6 +314,23 @@ describe Instagram::SendOnInstagramService do
       expect(HTTParty).to have_received(:post).once
     end
 
+    {
+      'an agent bot' => -> { outgoing_reply(sender: create(:agent_bot)) },
+      'an automation' => -> { create(:message, :bot_message, account: account, inbox: inbox, conversation: conversation, content: 'Auto reply') }
+    }.each do |sender_description, build_reply|
+      it "does not publish a public reply sent by #{sender_description}" do
+        allow(HTTParty).to receive(:post)
+        incoming_comment('comment-a')
+        reply = instance_exec(&build_reply)
+
+        deliver(reply)
+
+        expect(HTTParty).not_to have_received(:post)
+        expect(reply.reload.status).to eq('failed')
+        expect(reply.external_error).to eq(I18n.t('errors.instagram.comment_reply.agent_only'))
+      end
+    end
+
     [EOFError, Net::HTTPBadResponse].each do |error_class|
       it "marks the reply unconfirmed when the connection fails with #{error_class}" do
         allow(HTTParty).to receive(:post).and_raise(error_class)

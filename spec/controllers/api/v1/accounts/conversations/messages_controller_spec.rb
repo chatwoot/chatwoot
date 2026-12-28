@@ -602,7 +602,7 @@ RSpec.describe 'Conversation Messages API', type: :request do
 
         let(:message) do
           create(:message, account: account, inbox: instagram_inbox, conversation: comment_conversation,
-                           message_type: :template, status: :failed, content: 'A public template reply',
+                           message_type: :template, status: :failed, content: 'A public template reply', sender: agent,
                            content_attributes: { in_reply_to: target_comment.id, external_error: 'Temporary failure',
                                                  instagram_comment_id: 'comment-original',
                                                  in_reply_to_external_id: 'comment-original' })

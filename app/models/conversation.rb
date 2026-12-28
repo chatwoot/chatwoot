@@ -342,6 +342,8 @@ class Conversation < ApplicationRecord
 
   def determine_conversation_status
     self.status = :resolved and return if contact.blocked?
+    # Public comment threads are answered by agents, never by a bot
+    return if instagram_comment?
 
     return handle_campaign_status if campaign.present?
 
