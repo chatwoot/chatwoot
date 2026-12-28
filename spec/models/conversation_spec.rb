@@ -1335,4 +1335,25 @@ RSpec.describe Conversation do
       expect(build(:conversation, additional_attributes: { 'type' => 'instagram_comment' })).not_to be_instagram_comment
     end
   end
+
+  describe 'Instagram comment thread scopes' do
+    let(:inbox) { create(:channel_instagram).inbox }
+    let!(:media_thread) do
+      create(:conversation, inbox: inbox, additional_attributes: { 'type' => 'instagram_comment', 'instagram_media_id' => 'media-1' })
+    end
+    let!(:other_media_thread) do
+      create(:conversation, inbox: inbox, additional_attributes: { 'type' => 'instagram_comment', 'instagram_media_id' => 'media-2' })
+    end
+    let!(:dm_without_type) { create(:conversation, inbox: inbox, additional_attributes: {}) }
+    let!(:dm_with_type) { create(:conversation, inbox: inbox, additional_attributes: { 'type' => 'instagram_direct_message' }) }
+
+    it 'finds only the comment thread of the given media' do
+      expect(inbox.conversations.instagram_comment_threads('media-1')).to contain_exactly(media_thread)
+    end
+
+    it 'excludes comment threads while keeping conversations with an absent or other type' do
+      expect(inbox.conversations.without_instagram_comment_threads).to contain_exactly(dm_without_type, dm_with_type)
+      expect(other_media_thread).to be_persisted
+    end
+  end
 end

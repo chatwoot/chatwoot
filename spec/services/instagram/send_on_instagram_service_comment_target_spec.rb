@@ -107,6 +107,18 @@ describe Instagram::SendOnInstagramService do
       expect_target(outgoing_reply(content_attributes: { in_reply_to: older.id, instagram_comment_id: 'comment-b' }), 'comment-a')
     end
 
+    it 'publishes a reply to a nested comment under its top-level comment' do
+      incoming_comment('comment-a', created_at: 2.minutes.ago)
+      nested = incoming_comment('comment-a1', content_attributes: { type: 'instagram_comment', instagram_comment_id: 'comment-a1',
+                                                                    instagram_media_id: 'media-1', instagram_parent_comment_id: 'comment-a' })
+
+      reply = outgoing_reply(content_attributes: { in_reply_to: nested.id })
+
+      expect_target(reply, 'comment-a')
+      expect(reply.content_attributes['in_reply_to']).to eq(nested.id)
+      expect(reply.content_attributes['in_reply_to_external_id']).to eq('comment-a1')
+    end
+
     it 'breaks equal creation timestamps by message identifier when no target is selected' do
       timestamp = 1.minute.ago
       incoming_comment('comment-a', created_at: timestamp)

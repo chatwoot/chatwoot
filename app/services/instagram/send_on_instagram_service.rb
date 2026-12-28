@@ -53,8 +53,8 @@ class Instagram::SendOnInstagramService < Instagram::BaseSendService
   end
 
   def comment_target_metadata_matches?(target, comment_id)
-    target.content_attributes['type'] == 'instagram_comment' && target.source_id == comment_id &&
-      target.content_attributes['instagram_comment_id'] == comment_id && target.content_attributes['instagram_media_id'].present? &&
+    target.content_attributes['type'] == 'instagram_comment' && target.instagram_comment_reply_destination == comment_id &&
+      target.content_attributes['instagram_comment_id'] == target.source_id && target.content_attributes['instagram_media_id'].present? &&
       target.content_attributes['instagram_media_id'] == message.conversation.additional_attributes['instagram_media_id']
   end
 

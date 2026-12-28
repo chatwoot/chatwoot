@@ -17,7 +17,7 @@ class Messages::Instagram::MessageBuilder < Messages::Instagram::BaseMessageBuil
   end
 
   def find_conversation_scope
-    super.where("additional_attributes ->> 'type' IS DISTINCT FROM ?", 'instagram_comment')
+    super.without_instagram_comment_threads
   end
 
   def get_story_object_from_source_id(source_id)

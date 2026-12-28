@@ -23,7 +23,7 @@ class Messages::InReplyToMessageBuilder
     target = nil unless valid_instagram_comment?(target)
     message.content_attributes[:in_reply_to] = target&.id
     message.content_attributes[:in_reply_to_external_id] = target&.source_id
-    message.content_attributes[:instagram_comment_id] = target&.content_attributes&.dig('instagram_comment_id')
+    message.content_attributes[:instagram_comment_id] = target&.instagram_comment_reply_destination
     return if target
 
     message.status = :failed
