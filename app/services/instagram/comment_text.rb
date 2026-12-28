@@ -73,7 +73,7 @@ class Instagram::CommentText < Instagram::WebhooksBaseService
   def commenter_user
     {
       'id' => commenter_id,
-      'name' => @comment.dig(:from, :username).presence || "IG User #{commenter_id}",
+      'name' => @comment.dig(:from, :username).presence || fallback_contact_name(commenter_id),
       'username' => @comment.dig(:from, :username)
     }.with_indifferent_access
   end

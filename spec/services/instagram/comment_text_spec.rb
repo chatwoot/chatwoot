@@ -40,6 +40,17 @@ describe Instagram::CommentText do
       end
     end
 
+    it 'keeps the contact\'s other social profiles' do
+      described_class.new(comment_value, channel).perform
+      contact = inbox.contacts.last
+      contact.update!(additional_attributes: contact.additional_attributes.merge('social_profiles' => { 'instagram' => 'cliente_teste',
+                                                                                                        'facebook' => 'cliente.fb' }))
+
+      described_class.new(comment_value('id' => 'comment-2'), channel).perform
+
+      expect(contact.reload.additional_attributes['social_profiles']).to eq('instagram' => 'cliente_teste', 'facebook' => 'cliente.fb')
+    end
+
     it 'ignores comments authored by the connected account itself' do
       described_class.new(comment_value('from' => { 'id' => channel.instagram_id, 'username' => 'self' }), channel).perform
 
