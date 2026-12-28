@@ -28,17 +28,11 @@ const mountPicker = ({
   attachmentChannel = { channelType: 'Channel::WebWidget' },
   content = 'Hello {{contact.name}}, thanks for writing in.',
   files,
+  responses = [{ id: 1, short_code: 'greet', content, files }],
 } = {}) => {
   const store = createStore({
     getters: {
-      getCannedResponses: () => [
-        {
-          id: 1,
-          short_code: 'greet',
-          content,
-          files,
-        },
-      ],
+      getCannedResponses: () => responses,
       getUIFlags: () => ({ fetchingList: false }),
       'accounts/isRTL': () => false,
     },
@@ -55,7 +49,7 @@ const mountPicker = ({
   });
 };
 
-const listItem = wrapper => wrapper.find('li');
+const listItem = wrapper => wrapper.find('li[role="option"]');
 
 describe('CannedResponse', () => {
   it('does not match the contact name filled into a variable', () => {
@@ -80,6 +74,63 @@ describe('CannedResponse', () => {
     expect(wrapper.emitted('replace')).toEqual([
       ['Hello {{contact.name}}, thanks for writing in.', [pdf]],
     ]);
+  });
+
+  it('lists the personal responses first, each kind under its heading', () => {
+    const wrapper = mountPicker({
+      responses: [
+        { id: 1, short_code: 'refund-policy', content: 'Within 30 days' },
+        {
+          id: 2,
+          short_code: 'refund-eta',
+          content: 'Five to seven days',
+          visibility: 'personal',
+        },
+      ],
+    });
+
+    expect(wrapper.findAll('li').map(node => node.text())).toEqual([
+      'CANNED_MGMT.TABS.PERSONAL',
+      expect.stringContaining('/refund-eta'),
+      'CANNED_MGMT.TABS.SHARED',
+      expect.stringContaining('/refund-policy'),
+    ]);
+  });
+
+  describe('with a personal and a shared response that share a prefix', () => {
+    const responses = [
+      { id: 1, short_code: 'refund', content: 'Shared refund policy' },
+      {
+        id: 2,
+        short_code: 'refund-notes',
+        content: 'My refund notes',
+        visibility: 'personal',
+      },
+    ];
+    const highlighted = wrapper =>
+      wrapper.find('li[aria-selected="true"]').text();
+
+    it('keeps personal first and highlights the exact short code match', () => {
+      const wrapper = mountPicker({ searchKey: 'Refund', responses });
+
+      expect(listItem(wrapper).text()).toContain('/refund-notes');
+      expect(highlighted(wrapper)).toContain('/refund\n');
+    });
+
+    it('highlights the exact match once the last letter is typed', async () => {
+      const wrapper = mountPicker({ searchKey: 'refun', responses });
+      expect(highlighted(wrapper)).toContain('/refund-notes');
+
+      await wrapper.find('input').setValue('refund');
+
+      expect(highlighted(wrapper)).toContain('/refund\n');
+    });
+
+    it('highlights the first response when no short code matches exactly', () => {
+      const wrapper = mountPicker({ searchKey: 'ref', responses });
+
+      expect(highlighted(wrapper)).toContain('/refund-notes');
+    });
   });
 
   it('marks a response that has files', () => {

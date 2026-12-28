@@ -203,7 +203,7 @@
             "PLACEHOLDER": "Seleziona un modello"
           },
           "EMPTY_STATE": "Seleziona una casella per caricare i suoi modelli approvati",
-          "NO_TEMPLATES": "Questa casella non ha modelli approvati utilizzabili in una campagna",
+          "NO_TEMPLATES": "Questa casella di posta non ha modelli approvati",
           "HEADER_LABEL": "Intestazione",
           "INVALID_MEDIA_URL": "Inserisci un URL HTTP o HTTPS valido.",
           "HEADER_PLACEHOLDER": "Inserisci l'intestazione {type}",

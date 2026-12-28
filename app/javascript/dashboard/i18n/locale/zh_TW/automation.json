@@ -162,7 +162,12 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "選擇團隊",
       "EMAIL_INPUT_PLACEHOLDER": "輸入電子郵件",
       "URL_INPUT_PLACEHOLDER": "輸入 URL",
-      "INSERT_CONTACT_EMAIL": "Use contact's email"
+      "INSERT_CONTACT_EMAIL": "Use contact's email",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_LABEL": "WhatsApp inbox",
+        "INBOX_PLACEHOLDER": "請選擇一個收件匣",
+        "INBOX_HELP": "The template is sent only on conversations in this inbox, even after the 24-hour reply window closes."
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "啟用自動化規則",
@@ -190,7 +195,8 @@
       "VALUE_MUST_BE_BETWEEN_1_AND_998": "值必須介於 1 到 998 之間",
       "ACTION_PARAMETERS_REQUIRED": "動作參數為必填",
       "ATLEAST_ONE_CONDITION_REQUIRED": "至少需要一個條件",
-      "ATLEAST_ONE_ACTION_REQUIRED": "至少需要一個動作"
+      "ATLEAST_ONE_ACTION_REQUIRED": "至少需要一個動作",
+      "WHATSAPP_TEMPLATE_INCOMPLETE": "Select an inbox and a template, and fill in every template value"
     },
     "NONE_OPTION": "無",
     "LAST_RESPONDING_AGENT": "Last Responding Agent",
@@ -218,6 +224,7 @@
       "SEND_ATTACHMENT": "傳送附件",
       "SEND_MESSAGE": "傳送訊息",
       "ADD_PRIVATE_NOTE": "新增私人備註",
+      "SEND_WHATSAPP_TEMPLATE": "Send a WhatsApp Template",
       "CHANGE_PRIORITY": "變更優先順序",
       "ADD_SLA": "新增 SLA",
       "OPEN_CONVERSATION": "開啟對話",

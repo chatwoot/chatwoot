@@ -1,5 +1,6 @@
-import { nextTick } from 'vue';
-import { shallowMount } from '@vue/test-utils';
+import { nextTick, reactive } from 'vue';
+import { flushPromises, shallowMount } from '@vue/test-utils';
+import CaptainScenarios from 'dashboard/api/captain/scenarios';
 import Accordion from 'dashboard/components-next/Accordion/Accordion.vue';
 import AddNewRulesInput from 'dashboard/components-next/captain/assistant/AddNewRulesInput.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -7,7 +8,14 @@ import InlineInput from 'dashboard/components-next/inline-input/InlineInput.vue'
 import TabBar from 'dashboard/components-next/tabbar/TabBar.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import PlaygroundTestSetup from './PlaygroundTestSetup.vue';
+import ScenarioToolSuggestions from './ScenarioToolSuggestions.vue';
 
+vi.mock('vue-router', () => ({
+  useRoute: () => ({ params: { assistantId: '7' } }),
+}));
+vi.mock('dashboard/api/captain/scenarios', () => ({
+  default: { suggestTools: vi.fn() },
+}));
 vi.mock('vue-i18n', () => ({
   useI18n: () => ({
     t: (key, params = {}) =>
@@ -58,12 +66,12 @@ const buildSession = overrides => ({
   ...overrides,
 });
 
+const stubs = { Accordion: false, PlaygroundTemporaryScenarioForm: false };
+
 const mountSetup = (overrides = {}) =>
   shallowMount(PlaygroundTestSetup, {
     props: { session: buildSession(overrides) },
-    global: {
-      stubs: { Accordion: false },
-    },
+    global: { stubs },
   });
 
 const selectTab = async (wrapper, id) => {
@@ -132,6 +140,7 @@ describe('PlaygroundTestSetup', () => {
           instruction: 'Follow the refund policy',
           included: true,
           isSaving: false,
+          toolReview: { suggestions: [], reviewedInstruction: null },
         },
       ],
     });
@@ -149,6 +158,129 @@ describe('PlaygroundTestSetup', () => {
     );
   });
 
+  describe('saving a temporary scenario permanently', () => {
+    const instruction = 'Ask for the order number, then hand off to a human.';
+    const phrase = 'hand off to a human';
+
+    const mountWithScenario = () => {
+      CaptainScenarios.suggestTools.mockReset();
+      CaptainScenarios.suggestTools.mockResolvedValue({
+        data: {
+          suggestions: [
+            {
+              tool_id: 'handoff',
+              tool_title: 'Handoff to Human',
+              phrase,
+              replacement: `${phrase} [@Handoff to Human](tool://handoff)`,
+            },
+          ],
+        },
+      });
+      const session = reactive(
+        buildSession({
+          isAdmin: true,
+          temporaryScenarios: [
+            {
+              clientId: 'temporary-1',
+              title: 'Refund request',
+              description: 'Customer asks for a refund',
+              instruction,
+              included: true,
+              isSaving: false,
+              toolReview: { suggestions: [], reviewedInstruction: null },
+            },
+          ],
+        })
+      );
+      const wrapper = shallowMount(PlaygroundTestSetup, {
+        props: { session },
+        global: { stubs },
+      });
+      return { session, wrapper };
+    };
+
+    const clickSave = async wrapper => {
+      wrapper
+        .findAllComponents(Button)
+        .find(
+          button =>
+            button.props('label') ===
+            'CAPTAIN.PLAYGROUND.SETUP.SCENARIOS.ADD_PERMANENTLY'
+        )
+        .vm.$emit('click');
+      await flushPromises();
+    };
+
+    it('links missing tools for review before saving', async () => {
+      const { session, wrapper } = mountWithScenario();
+      await selectTab(wrapper, 'scenarios');
+
+      await clickSave(wrapper);
+
+      expect(CaptainScenarios.suggestTools).toHaveBeenCalledWith(
+        expect.objectContaining({ assistantId: '7', instruction })
+      );
+      expect(session.temporaryScenarios[0].instruction).toBe(
+        'Ask for the order number, then hand off to a human [@Handoff to Human](tool://handoff).'
+      );
+      expect(session.saveTemporaryScenario).not.toHaveBeenCalled();
+
+      await clickSave(wrapper);
+
+      expect(CaptainScenarios.suggestTools).toHaveBeenCalledTimes(1);
+      expect(session.saveTemporaryScenario).toHaveBeenCalledWith(
+        session.temporaryScenarios[0]
+      );
+    });
+
+    it('saves without the link when the admin removes it', async () => {
+      const { session, wrapper } = mountWithScenario();
+      await selectTab(wrapper, 'scenarios');
+      await clickSave(wrapper);
+
+      wrapper
+        .findComponent(ScenarioToolSuggestions)
+        .vm.$emit('remove', 'handoff');
+      await nextTick();
+      await clickSave(wrapper);
+
+      expect(CaptainScenarios.suggestTools).toHaveBeenCalledTimes(1);
+      expect(session.temporaryScenarios[0].instruction).toBe(instruction);
+      expect(session.saveTemporaryScenario).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the review open when the admin switches tabs or collapses the scenario', async () => {
+      const { session, wrapper } = mountWithScenario();
+      await selectTab(wrapper, 'scenarios');
+      await clickSave(wrapper);
+
+      await selectTab(wrapper, 'knowledge');
+      await selectTab(wrapper, 'scenarios');
+      const toggleButton = () =>
+        wrapper
+          .findAllComponents(Button)
+          .find(button =>
+            button
+              .attributes('aria-controls')
+              ?.startsWith('temporary-scenario-')
+          );
+      toggleButton().vm.$emit('click');
+      await nextTick();
+      toggleButton().vm.$emit('click');
+      await nextTick();
+
+      wrapper
+        .findComponent(ScenarioToolSuggestions)
+        .vm.$emit('remove', 'handoff');
+      await nextTick();
+      await clickSave(wrapper);
+
+      expect(CaptainScenarios.suggestTools).toHaveBeenCalledTimes(1);
+      expect(session.temporaryScenarios[0].instruction).toBe(instruction);
+      expect(session.saveTemporaryScenario).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('collapses and expands temporary scenarios', async () => {
     const wrapper = mountSetup({
       temporaryScenarios: [
@@ -159,6 +291,7 @@ describe('PlaygroundTestSetup', () => {
           instruction: 'Follow the refund policy',
           included: true,
           isSaving: false,
+          toolReview: { suggestions: [], reviewedInstruction: null },
         },
       ],
     });
@@ -340,6 +473,7 @@ describe('PlaygroundTestSetup', () => {
           instruction: 'Follow policy',
           included: true,
           isSaving: false,
+          toolReview: { suggestions: [], reviewedInstruction: null },
         },
       ],
     });

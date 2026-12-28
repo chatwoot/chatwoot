@@ -26,6 +26,37 @@ RSpec.describe AdministratorNotifications::AccountNotificationMailer do
     end
   end
 
+  describe '#trial_ending' do
+    let(:notice) do
+      {
+        'account_name' => 'Acme <Support>', 'trial_end' => Time.utc(2026, 12, 24, 12).to_i, 'has_card' => false, 'cancelled' => false,
+        'plan_name' => 'Business', 'free_plan_name' => 'Hacker'
+      }
+    end
+
+    it 'tells an account without a card to add one before the trial ends' do
+      mail = mailer.trial_ending(notice)
+      body = mail.html_part&.decoded || mail.body.decoded
+
+      expect(mail.subject).to eq('Your Chatwoot free trial ends on December 24, 2026')
+      expect(body).to include('<strong>Acme &lt;Support&gt;</strong> ends on <strong>December 24, 2026</strong>')
+      expect(body).to include('To keep Business, add a card before then.', 'Add a card')
+    end
+
+    it 'tells an account with a card when the first payment is charged' do
+      body = mailer.trial_ending(notice.merge('has_card' => true)).body.decoded
+
+      expect(body).to include('Your <strong>Business</strong> plan starts that day', 'Review your plan or cancel')
+    end
+
+    it 'tells a cancelled trial that it moves to the free plan' do
+      body = mailer.trial_ending(notice.merge('has_card' => true, 'cancelled' => true)).body.decoded
+
+      expect(body).to include('moves to the free Hacker plan when it ends', 'Review your billing')
+      expect(body).not_to include('Review your plan or cancel')
+    end
+  end
+
   describe '#format_deletion_date' do
     it 'formats a valid date string' do
       date_str = '2024-12-31T12:00:00Z'

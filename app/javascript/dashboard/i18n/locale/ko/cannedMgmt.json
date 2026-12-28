@@ -3,14 +3,33 @@
     "HEADER": "미리 준비된 답변",
     "LEARN_MORE": "미리 준비된 답변에 대해 알아보기",
     "DESCRIPTION": "미리 준비된 응답은 대화에 신속하게 응답할 수 있도록 도와주는 미리 작성된 응답 템플릿입니다. 에이전트는 대화 중에 '/' 문자 뒤에 단축 코드를 입력하여 미리 준비된 응답을 삽입할 수 있습니다. ",
-    "COUNT": "{n}개의 미리 준비된 응답 | {n}개의 미리 준비된 응답",
     "HEADER_BTN_TXT": "미리 준비된 응답 추가",
     "LOADING": "미리 준비된 응답을 가져오는 중...",
     "SEARCH_PLACEHOLDER": "미리 준비된 응답 검색...",
     "NO_RESULTS": "검색과 일치하는 미리 준비된 응답이 없습니다",
     "SEARCH_404": "이 쿼리와 일치하는 항목이 없습니다.",
+    "TABS": {
+      "PERSONAL": "My responses",
+      "SHARED": "Shared",
+      "ALL": "모두"
+    },
+    "VISIBILITY": {
+      "LABEL": "Who can use this response",
+      "PERSONAL": {
+        "LABEL": "Only me",
+        "DESCRIPTION": "Visible to you only. Other agents and admins won't see it.",
+        "BADGE": "Personal"
+      },
+      "SHARED": {
+        "LABEL": "Everyone",
+        "DESCRIPTION": "All agents in this account can use it.",
+        "BADGE": "Shared"
+      }
+    },
     "LIST": {
       "404": "이 계정에는 미리 준비된 답변이 없습니다.",
+      "NO_PERSONAL": "You don't have any personal canned responses yet. Only you can see the ones you add.",
+      "NO_SHARED": "There are no shared canned responses in this account.",
       "TITLE": "미리 준비된 답변 관리",
       "DESC": "미리 준비된 응답은 대화에 빠르게 답변을 보낼 수 있는 미리 정의된 응답 템플릿입니다.",
       "TABLE_HEADER": {
@@ -43,24 +62,45 @@
     },
     "EDIT": {
       "TITLE": "미리 준비된 응답 수정",
-      "CANCEL_BUTTON_TEXT": "취소",
-      "FORM": {
-        "SHORT_CODE": {
-          "LABEL": "단축 코드",
-          "PLACEHOLDER": "단축 코드를 입력하십시오.",
-          "ERROR": "단축 코드가 필요합니다."
-        },
-        "CONTENT": {
-          "LABEL": "메시지",
-          "PLACEHOLDER": "나중에 템플릿으로 사용할 메시지를 작성하십시오.",
-          "ERROR": "메시지가 필요합니다."
-        },
-        "SUBMIT": "제출"
-      },
       "BUTTON_TEXT": "수정",
       "API": {
         "SUCCESS_MESSAGE": "미리 준비된 응답이 성공적으로 업데이트되었습니다.",
         "ERROR_MESSAGE": "Woot 서버에 연결할 수 없습니다. 다시 시도하십시오."
+      }
+    },
+    "FILES": {
+      "LABEL": "Attachments",
+      "ADD": "Add file",
+      "REMOVE": "Remove file",
+      "UPLOADING": "업로드 중...",
+      "UPLOAD_ERROR": "Could not upload {fileName}. Please try again.",
+      "TYPE_NOT_SUPPORTED": "{fileName} is not a supported file type.",
+      "LIMIT": "A canned response can have up to {count} files.",
+      "NOTE": "Formatting, images and files are adapted to each channel when this response is inserted into a reply. Check the preview to see what customers receive."
+    },
+    "PREVIEW": {
+      "TITLE": "Customer preview",
+      "EMPTY": "Write a message to see what customers receive.",
+      "STATUS": {
+        "UNCHANGED": "Sent as written",
+        "ADJUSTED": "Adjusted for this channel",
+        "BLOCKED": "Some content can't be sent"
+      },
+      "SHOW_MORE": "Show {count} more",
+      "SHOW_LESS": "Show less",
+      "CHANGES": {
+        "BOLD": "Bold is removed. The words stay.",
+        "ITALIC": "Italic is removed. The words stay.",
+        "CODE": "Code formatting is removed. The text stays.",
+        "STRIKETHROUGH": "Strikethrough is removed. The text stays.",
+        "QUOTE": "Quote formatting is removed. The text stays.",
+        "LINK": "Links are shown as text followed by the URL.",
+        "LIST": "Lists are sent as plain lines.",
+        "IMAGE_MOVED": "Images are moved out of the text and sent as separate messages after it.",
+        "IMAGE_ATTACHED": "Images are moved out of the text and sent as attachments.",
+        "IMAGE_BLOCKED": "Images this channel can't send are removed from the text.",
+        "FILE_SEPARATE": "Files are sent as separate messages after the text.",
+        "FILE_BLOCKED": "{fileName} can't be sent on this channel."
       }
     },
     "DELETE": {

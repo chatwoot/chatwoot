@@ -9,8 +9,6 @@ module Captain::Assistant::RunnerStateHelper
     custom_attributes additional_attributes
   ].freeze
 
-  CONTACT_INBOX_STATE_ATTRIBUTES = %i[id hmac_verified].freeze
-
   CAMPAIGN_STATE_ATTRIBUTES = %i[id title message campaign_type description].freeze
 
   private
@@ -41,7 +39,7 @@ module Captain::Assistant::RunnerStateHelper
   end
 
   def build_contact_inbox_state(state)
-    state[:contact_inbox] = slice_attrs(@conversation.contact_inbox, CONTACT_INBOX_STATE_ATTRIBUTES)
+    state[:contact_inbox] = { id: @conversation.contact_inbox.id, hmac_verified: @conversation.contact_inbox.verified? }
     state[:verified_email] = Captain::EmailVerification.new(@conversation).verified_email
   end
 

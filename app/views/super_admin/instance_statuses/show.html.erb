@@ -3,7 +3,8 @@
   status_icons = {
     "Postgres alive" => "i-logos-postgresql",
     "Redis alive" => "i-logos-redis",
-    "Database Migrations" => "i-lucide-database-zap"
+    "Database Migrations" => "i-lucide-database-zap",
+    "Secret key base" => "i-lucide-shield-check"
   }
 %>
 
@@ -15,7 +16,7 @@
       <div class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 px-5 py-4">
         <%= render "icon_tile", icon: status_icons[key] %>
         <h2 class="text-heading-3"><%= key %></h2>
-        <%= render "badge", label: value.to_s.titleize, tone: (value.to_s.in?(%w[true completed]) ? :success : :danger) %>
+        <%= render "badge", label: value.to_s.titleize, tone: (value.to_s.in?(%w[true completed configured]) ? :success : :danger) %>
       </div>
     <% end %>
   </div>

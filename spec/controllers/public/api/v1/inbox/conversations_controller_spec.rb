@@ -27,6 +27,32 @@ RSpec.describe 'Public Inbox Contact Conversations API', type: :request do
       expect(data.first['uuid']).to eq contact.conversations.first.uuid
     end
 
+    context 'when the contact is token identified' do
+      let!(:other_conversation) { create(:conversation, contact: contact) }
+
+      before do
+        contact.assign_verified_attributes({ identifier: 'user-1' }, source: 'jwt')
+        contact.save!
+      end
+
+      def conversation_uuids
+        get "/public/api/v1/inboxes/#{api_channel.identifier}/contacts/#{contact_inbox.source_id}/conversations"
+        response.parsed_body.pluck('uuid')
+      end
+
+      it 'returns every conversation of the contact to a session that proved its identifier' do
+        contact_inbox.update!(verified_identifier: 'user-1')
+
+        expect(conversation_uuids).to eq([other_conversation.uuid])
+      end
+
+      it 'returns only its own conversations to an HMAC session' do
+        contact_inbox.update!(hmac_verified: true)
+
+        expect(conversation_uuids).to be_empty
+      end
+    end
+
     it 'does not return any private or activity message' do
       conversation = create(:conversation, contact_inbox: contact_inbox)
       create(:message, account: conversation.account, inbox: conversation.inbox, conversation: conversation, content: 'message-1')

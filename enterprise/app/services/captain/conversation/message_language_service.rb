@@ -12,7 +12,9 @@ class Captain::Conversation::MessageLanguageService
   def perform
     return message.source_language if message.source_language.present?
 
-    language = translator.language(message.content)
+    context = translator.recent_context(conversation, before_message: message)
+    @detection = translator.detect(message.content, context: context)
+    language = @detection[:language]
     return if language.blank?
 
     message.with_lock { message.update!(source_language: language) }
@@ -20,10 +22,16 @@ class Captain::Conversation::MessageLanguageService
     language
   end
 
+  def translatable?
+    @detection.nil? || @detection[:translatable]
+  end
+
   private
 
   def translator
-    @translator ||= Captain::Conversation::TranslatorService.new(account: conversation.account)
+    @translator ||= Captain::Conversation::TranslatorService.new(
+      account: conversation.account, conversation_display_id: conversation.display_id
+    )
   end
 
   # Any recent message can change the result, because the dashboard detects messages in parallel and the newest

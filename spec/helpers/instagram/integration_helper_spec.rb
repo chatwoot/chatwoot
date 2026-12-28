@@ -60,6 +60,10 @@ RSpec.describe Instagram::IntegrationHelper do
       expect(payload[:sub]).to eq(account_id)
       expect(payload[:iat]).to eq(current_time.to_i)
     end
+
+    it 'returns a different nonce for each call' do
+      expect(token_payload(account_id)[:nonce]).not_to eq(token_payload(account_id)[:nonce])
+    end
   end
 
   describe '#verify_instagram_token' do

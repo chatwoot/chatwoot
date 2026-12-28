@@ -728,7 +728,7 @@ RSpec.describe Conversation do
         last_message_at: nil,
         inbox_id: conversation.inbox_id,
         status: conversation.status,
-        contact_inbox: conversation.contact_inbox,
+        contact_inbox: conversation.contact_inbox.as_json(except: :verified_identifier),
         timestamp: conversation.last_activity_at.to_i,
         anonymous_caller: false,
         can_reply: true,

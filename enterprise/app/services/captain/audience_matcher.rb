@@ -65,7 +65,7 @@ class Captain::AudienceMatcher
   end
 
   def hmac_verified?
-    @conversation.contact_inbox&.hmac_verified || false
+    @conversation.contact_inbox&.verified? || false
   end
 
   # labels is a has-tag check, booleans cast the expected string, phone numbers

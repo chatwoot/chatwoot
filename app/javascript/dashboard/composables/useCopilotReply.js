@@ -87,6 +87,8 @@ export function useCopilotReply() {
   const isGenerating = ref(false);
   const isContentReady = ref(false);
   const generatedContent = ref('');
+  const agentNote = ref('');
+  const noReplyReason = ref(null);
   const followUpContext = ref(null);
   const abortController = ref(null);
   // The action whose text was last accepted into the editor, for send analytics.
@@ -133,10 +135,28 @@ export function useCopilotReply() {
     isGenerating.value = false;
     isContentReady.value = false;
     generatedContent.value = '';
+    agentNote.value = '';
+    noReplyReason.value = null;
     followUpContext.value = null;
     currentAction.value = null;
     followUpCount.value = 0;
     trackedConversationId.value = null;
+  }
+
+  function dismissNoReplyReason() {
+    noReplyReason.value = null;
+  }
+
+  /**
+   * Aborts an in-flight generation without clearing an existing finished draft.
+   */
+  function cancelGeneration() {
+    if (abortController.value) {
+      abortController.value.abort();
+      abortController.value = null;
+    }
+    isGenerating.value = false;
+    isContentReady.value = Boolean(generatedContent.value);
   }
 
   /**
@@ -158,7 +178,7 @@ export function useCopilotReply() {
    * @param {string} action - The action type
    * @param {string} data - The content to process
    */
-  async function execute(action, data) {
+  async function execute(action, data, { isPrivateNote = false } = {}) {
     if (action === 'ask_copilot') {
       openCopilot(COPILOT_OPEN_SOURCES.REPLY_EDITOR);
       return;
@@ -179,8 +199,11 @@ export function useCopilotReply() {
         message: content,
         followUpContext: newContext,
         errorType,
+        noReplyReason: reason,
+        agentNote: note,
       } = await processEvent(action, data, {
         signal: requestController.signal,
+        isPrivateNote,
       });
 
       if (requestController.signal.aborted) return;
@@ -192,6 +215,7 @@ export function useCopilotReply() {
       }
 
       generatedContent.value = content;
+      agentNote.value = note || '';
       followUpContext.value = newContext;
       if (content) {
         showEditor.value = true;
@@ -199,6 +223,12 @@ export function useCopilotReply() {
         const eventKey = `${getEventPrefix(action)}_USED`;
         useTrack(
           CAPTAIN_EVENTS[eventKey],
+          buildPayload(action, trackedConversationId.value)
+        );
+      } else if (reason !== undefined) {
+        noReplyReason.value = reason;
+        useTrack(
+          CAPTAIN_EVENTS.REPLY_SUGGESTION_NOT_NEEDED,
           buildPayload(action, trackedConversationId.value)
         );
       } else if (errorType && errorType !== CAPTAIN_ERROR_TYPES.ABORTED) {
@@ -243,7 +273,7 @@ export function useCopilotReply() {
    * Sends a follow-up message to refine the current generated content.
    * @param {string} message - The follow-up message from the user
    */
-  async function sendFollowUp(message) {
+  async function sendFollowUp(message, { isPrivateNote = false } = {}) {
     if (!followUpContext.value || !message.trim()) return;
 
     const requestController = new AbortController();
@@ -265,6 +295,7 @@ export function useCopilotReply() {
       } = await followUp({
         followUpContext: followUpContext.value,
         message,
+        isPrivateNote,
         signal: requestController.signal,
       });
 
@@ -347,6 +378,8 @@ export function useCopilotReply() {
     // Reset state without tracking dismiss
     showEditor.value = false;
     generatedContent.value = '';
+    agentNote.value = '';
+    noReplyReason.value = null;
     followUpContext.value = null;
     currentAction.value = null;
     followUpCount.value = 0;
@@ -360,6 +393,8 @@ export function useCopilotReply() {
     isGenerating,
     isContentReady,
     generatedContent,
+    agentNote,
+    noReplyReason,
     followUpContext,
     acceptedAction,
 
@@ -368,6 +403,8 @@ export function useCopilotReply() {
     editorTransitionKey,
 
     reset,
+    cancelGeneration,
+    dismissNoReplyReason,
     toggleEditor,
     setContentReady,
     execute,

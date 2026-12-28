@@ -39,7 +39,7 @@ class Public::Api::V1::InboxesController < PublicController
   def set_conversation
     return if params[:conversation_id].blank?
 
-    @conversation = if @contact_inbox.hmac_verified?
+    @conversation = if @contact_inbox.verified?
                       @contact_inbox.contact.conversations.find_by!(display_id: params[:conversation_id])
                     else
                       @contact_inbox.conversations.find_by!(display_id: params[:conversation_id])

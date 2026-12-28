@@ -141,13 +141,45 @@ RSpec.describe 'Public Categories API', type: :request do
     it 'excludes translations from other portals' do
       category = portal.categories.first
       foreign_portal = create(:portal, config: { allowed_locales: %w[en es] })
-      foreign_category = create(:category, portal: foreign_portal, locale: 'es', associated_category_id: category.id)
+      foreign_category = create(:category, portal: foreign_portal, locale: 'es')
+      foreign_category.update_column(:associated_category_id, category.id) # rubocop:disable Rails/SkipsModelValidations
 
       get "/hc/#{portal.slug}/en/categories/#{category.slug}"
 
       expect(response).to have_http_status(:success)
       expect(response.body).to include(%(value="/hc/#{portal.slug}/es"))
       expect(response.body).not_to include("/hc/#{portal.slug}/es/categories/#{foreign_category.slug}")
+    end
+
+    [['classic', {}], ['documentation', {}], ['classic', { show_plain_layout: true }]].each do |layout, params|
+      it "lists only this portal's articles in the #{layout} layout#{' (plain embed)' if params.present?}" do
+        portal.update!(config: portal.config.merge('layout' => layout))
+        category = portal.categories.first
+        create(:article, category: category, portal: portal, account_id: account.id, title: 'Own portal article')
+        foreign_author = create(:user, name: 'ForeignAuthor', display_name: 'ForeignAuthor')
+        foreign_article = create(:article, portal: create(:portal), author: foreign_author, title: 'Other portal article')
+        foreign_article.update_column(:category_id, category.id) # rubocop:disable Rails/SkipsModelValidations
+
+        get "/hc/#{portal.slug}/#{category.locale}/categories/#{category.slug}", params: params
+
+        expect(response).to have_http_status(:success)
+        expect(response.body).to include('Own portal article')
+        expect(response.body).not_to include('Other portal article')
+        expect(response.body).not_to include('ForeignAuthor')
+      end
+    end
+
+    it "counts only this portal's articles in the categories JSON" do
+      category = portal.categories.first
+      create(:article, category: category, portal: portal, account_id: account.id)
+      foreign_article = create(:article, portal: create(:portal))
+      foreign_article.update_column(:category_id, category.id) # rubocop:disable Rails/SkipsModelValidations
+
+      get "/hc/#{portal.slug}/#{category.locale}/categories.json"
+
+      expect(response).to have_http_status(:success)
+      payload = response.parsed_body['payload'].find { |c| c['slug'] == category.slug }
+      expect(payload['meta']['articles_count']).to eq(1)
     end
 
     it 'does not show the authors line when the only author has been deleted' do

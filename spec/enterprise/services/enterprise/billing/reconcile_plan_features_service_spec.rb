@@ -37,6 +37,27 @@ describe Enterprise::Billing::ReconcilePlanFeaturesService do
       end
     end
 
+    context 'with article version history' do
+      %w[Business Enterprise].each do |plan|
+        it "enables article version history for #{plan}" do
+          account.update!(custom_attributes: { 'plan_name' => plan, 'subscription_status' => 'active' })
+
+          described_class.new(account: account).perform
+
+          expect(account.reload).to be_feature_enabled('article_version_history')
+        end
+      end
+
+      it 'disables article version history after downgrading to Startups' do
+        account.enable_features!('article_version_history')
+        account.update!(custom_attributes: { 'plan_name' => 'Startups', 'subscription_status' => 'active' })
+
+        described_class.new(account: account).perform
+
+        expect(account.reload).not_to be_feature_enabled('article_version_history')
+      end
+    end
+
     context 'with campaigns and analytics' do
       %w[Business Enterprise].each do |plan|
         it "enables campaigns and analytics for #{plan}" do

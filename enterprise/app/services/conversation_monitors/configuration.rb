@@ -9,6 +9,7 @@ class ConversationMonitors::Configuration
   MAX_CUSTOMER_CONTEXT_BYTES = 4_000
   LIVE_MESSAGE_LIMIT = 5
   MAX_REQUEST_BYTES = 60_000
+  TRACE_SAMPLE_PERCENT = 5
 
   def self.enabled?(account)
     ChatwootApp.enterprise? && account.feature_enabled?('reports') && account.feature_enabled?('conversation_monitors')

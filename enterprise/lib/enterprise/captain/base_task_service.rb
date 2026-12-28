@@ -22,7 +22,7 @@ module Enterprise::Captain::BaseTaskService
   end
 
   def successful_result?(result)
-    result.is_a?(Hash) && result[:message].present? && !result[:error]
+    result.is_a?(Hash) && !result[:error] && (result[:message].present? || result.key?(:no_reply_reason))
   end
 
   def increment_usage

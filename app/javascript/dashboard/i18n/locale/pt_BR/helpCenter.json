@@ -48,7 +48,7 @@
         "UPLOAD_FAILED": "Falha no upload",
         "RATE_LIMITED": "Limite de uploads atingido. Tente novamente em alguns minutos.",
         "RETRY": "Tentar novamente",
-        "REMOVE": "Excluir",
+        "REMOVE": "Remover",
         "CANCEL": "Cancelar upload",
         "ERROR_FILE_SIZE": "O tamanho da imagem deve ser menor que {size}MB",
         "ERROR_ATTACHMENT_FILE_SIZE": "O tamanho do arquivo deve ser menor que {size}MB",
@@ -619,7 +619,6 @@
         "CATEGORY_PLACEHOLDER": "Selecione uma categoria",
         "OPTIONAL": "(opcional)",
         "CONFIRM": "Traduzir",
-        "SELECT_ALL": "Selecionar todos ({count})",
         "SELECTED_COUNT": "{count} selecionado",
         "CLEAR_SELECTION": "Limpar seleção",
         "TRANSLATE_BUTTON": "Traduzir",
@@ -638,6 +637,8 @@
         "TRANSLATE": "Traduzir",
         "MOVE_TO_CATEGORY": "Categoria",
         "DELETE": "Excluir",
+        "SELECT_ALL_MATCHING": "Selecionar todos os {count} artigos",
+        "ALL_IN_PROGRESS": "Processando {count} artigos em segundo plano. Isso pode levar alguns instantes.",
         "STATUS_SUCCESS": "Artigos atualizados com sucesso",
         "STATUS_ERROR": "Falha ao atualizar artigos",
         "STATUS_SKIPPED": "1 artigo com alterações não publicadas foi ignorado — abra-o para publicar ou descartar as alterações. | {count} artigos com alterações não publicadas foram ignorados — abra-os para publicar ou descartar as alterações.",
@@ -841,6 +842,34 @@
         "APPLY": "Aplicar alterações",
         "DISCARD": "Descartar alterações"
       },
+      "VERSION_HISTORY": {
+        "TITLE": "Histórico de versões",
+        "EMPTY": "Ainda não há versões. Uma cópia é salva a cada publicação.",
+        "LOAD_ERROR": "Não foi possível carregar o histórico de versões. Tente novamente.",
+        "ALL_VERSIONS": "Todas as versões",
+        "CURRENT": "Em tempo real",
+        "PUBLISHED_BY": "Publicado por {name}",
+        "VERSION_META": "{name} · {title}",
+        "SAVED_BEFORE_HISTORY": "Salvo antes do histórico de versões",
+        "RESTORE": "Restaurar esta versão",
+        "RESTORE_HINT": "Abre como rascunho. As alterações só entrarão em vigor após a publicação.",
+        "REPLACES_DRAFT": "Substitui suas alterações não publicadas. As alterações só entrarão em vigor após a publicação.",
+        "RESTORE_SUCCESS": "Versão restaurada como rascunho. Publique para disponibilizá-la.",
+        "RESTORE_ERROR": "Não foi possível restaurar esta versão. Tente novamente.",
+        "RESTORE_IN_PROGRESS": "Uma versão ainda está sendo restaurada. Tente adicionar os arquivos novamente em instantes.",
+        "PAYWALL": {
+          "TITLE": "Desbloquear o histórico de versões",
+          "AVAILABLE_ON": "O histórico de versões está disponível nos planos Business e Enterprise.",
+          "UPGRADE_PROMPT": "Faça upgrade para visualizar todas as versões publicadas de um artigo e restaurar uma versão anterior.",
+          "UPGRADE_NOW": "Atualizar agora",
+          "CANCEL_ANYTIME": "Altere ou cancele seu plano a qualquer momento."
+        },
+        "ENTERPRISE_PAYWALL": {
+          "AVAILABLE_ON": "O histórico de versões está disponível nos planos pagos com hospedagem própria.",
+          "UPGRADE_PROMPT": "Faça upgrade da sua instalação para ver todas as versões publicadas de um artigo e restaurar uma versão anterior.",
+          "ASK_ADMIN": "Entre em contato com o administrador da instância para fazer o upgrade."
+        }
+      },
       "DIFF_DIALOG": {
         "TITLE": "Alterações não publicadas",
         "DESCRIPTION": "Compare seu rascunho com a versão atualmente publicada.",
@@ -1022,12 +1051,12 @@
             "REMOVE": "Remover coluna"
           },
           "LINKS": {
-            "LABEL_PLACEHOLDER": "Nome do campo",
+            "LABEL_PLACEHOLDER": "Rótulo",
             "LABEL_ERROR": "Insira um rótulo",
             "URL_PLACEHOLDER": "https://exemplo.com/privacidade",
             "URL_ERROR": "Insira uma URL válida que comece com http:// ou https://",
             "ADD": "Adicionar link",
-            "REMOVE": "Excluir"
+            "REMOVE": "Remover"
           }
         },
         "SAVE": "Salvar Alterações"

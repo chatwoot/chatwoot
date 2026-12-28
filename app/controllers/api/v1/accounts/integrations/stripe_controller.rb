@@ -31,13 +31,14 @@ class Api::V1::Accounts::Integrations::StripeController < Api::V1::Accounts::Int
     conversation = Current.account.conversations.find_by!(display_id: conversation_id)
     authorize conversation, :show?
     hook = Current.account.hooks.find_by!(app_id: 'stripe', status: :enabled)
-    render json: Integrations::Stripe::CustomerSummary.new(connection: Integrations::Stripe::Connection.new(hook),
+    connection = Integrations::Stripe::Connection.new(hook)
+    render json: Integrations::Stripe::CustomerSummary.new(connection: connection,
                                                            contact: conversation.contact).perform(customer_id: params[:customer_id])
-  rescue Integrations::Stripe::Connection::ReauthorizationRequired, ::Stripe::AuthenticationError
-    hook.prompt_reauthorization!
+  rescue Integrations::Stripe::Connection::ReauthorizationRequired, ::Stripe::AuthenticationError => e
+    connection&.prompt_reauthorization_if_needed(e)
     render json: { error: 'stripe_reauthorization_required' }, status: :unprocessable_entity
   rescue OAuth2::Error => e
-    hook.prompt_reauthorization! if e.code == 'invalid_grant'
+    connection&.prompt_reauthorization_if_needed(e)
     render json: { error: 'stripe_unavailable' }, status: :unprocessable_entity
   rescue ::Stripe::StripeError, Faraday::TimeoutError, Faraday::ConnectionFailed => e
     render_customer_failure(e)

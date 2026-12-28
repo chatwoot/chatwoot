@@ -5,5 +5,5 @@ json.description category.description
 json.position category.position
 
 json.meta do
-  json.articles_count category.articles.published.size
+  json.articles_count category.published_articles.size
 end

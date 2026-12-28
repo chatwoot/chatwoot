@@ -162,7 +162,12 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "Выберите команды",
       "EMAIL_INPUT_PLACEHOLDER": "Введите адрес электронной почты",
       "URL_INPUT_PLACEHOLDER": "Введите URL-адрес",
-      "INSERT_CONTACT_EMAIL": "Use contact's email"
+      "INSERT_CONTACT_EMAIL": "Use contact's email",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_LABEL": "WhatsApp inbox",
+        "INBOX_PLACEHOLDER": "Выберите электронную почту",
+        "INBOX_HELP": "The template is sent only on conversations in this inbox, even after the 24-hour reply window closes."
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "Включить правило автоматизации",
@@ -190,7 +195,8 @@
       "VALUE_MUST_BE_BETWEEN_1_AND_998": "Значение должно быть в диапазоне от 1 до 998",
       "ACTION_PARAMETERS_REQUIRED": "Необходимо указать параметры действия",
       "ATLEAST_ONE_CONDITION_REQUIRED": "Необходимо указать хотя бы одно условие",
-      "ATLEAST_ONE_ACTION_REQUIRED": "Необходимо указать хотя бы одно действие"
+      "ATLEAST_ONE_ACTION_REQUIRED": "Необходимо указать хотя бы одно действие",
+      "WHATSAPP_TEMPLATE_INCOMPLETE": "Select an inbox and a template, and fill in every template value"
     },
     "NONE_OPTION": "Нет",
     "LAST_RESPONDING_AGENT": "Последний ответ агента",
@@ -218,6 +224,7 @@
       "SEND_ATTACHMENT": "Отправить вложение",
       "SEND_MESSAGE": "Отправить сообщение",
       "ADD_PRIVATE_NOTE": "Добавить приватную заметку",
+      "SEND_WHATSAPP_TEMPLATE": "Send a WhatsApp Template",
       "CHANGE_PRIORITY": "Изменить приоритет",
       "ADD_SLA": "Добавить SLA",
       "OPEN_CONVERSATION": "Открыть диалог",

@@ -200,6 +200,7 @@ RSpec.describe 'Api::V1::Accounts::Portals', type: :request do
             ],
             'default_locale' => 'en',
             'layout' => 'documentation',
+            'visibility' => 'public',
             'social_profiles' => {},
             'footer_text' => nil,
             'footer_columns' => [],
@@ -252,6 +253,34 @@ RSpec.describe 'Api::V1::Accounts::Portals', type: :request do
             params: { portal: { config: { footer_columns: { name: 'Legal', links: { label: 'Imprint' } } } } },
             headers: admin.create_new_auth_token,
             as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
+      it 'allows administrators to password protect the portal' do
+        put "/api/v1/accounts/#{account.id}/portals/#{portal.slug}",
+            params: { portal: { password: 'opensesame1', config: { visibility: 'private_with_password' } } },
+            headers: admin.create_new_auth_token
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['config']['visibility']).to eq('private_with_password')
+        expect(response.body).not_to include('password_digest')
+        expect(portal.reload.authenticate('opensesame1')).to eq(portal)
+      end
+
+      it 'rejects password protection without a password' do
+        put "/api/v1/accounts/#{account.id}/portals/#{portal.slug}",
+            params: { portal: { config: { visibility: 'private_with_password' } } },
+            headers: admin.create_new_auth_token
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(portal.reload.visibility).to eq('public')
+      end
+
+      it 'rejects an unsupported visibility' do
+        put "/api/v1/accounts/#{account.id}/portals/#{portal.slug}",
+            params: { portal: { config: { visibility: 'secret' } } },
+            headers: admin.create_new_auth_token
 
         expect(response).to have_http_status(:unprocessable_entity)
       end

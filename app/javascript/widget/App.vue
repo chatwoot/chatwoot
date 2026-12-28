@@ -395,5 +395,6 @@ export default {
 </template>
 
 <style lang="scss">
+@config '../../../tailwind.widget.config.js';
 @import 'widget/assets/scss/woot.scss';
 </style>

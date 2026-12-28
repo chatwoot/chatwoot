@@ -203,7 +203,7 @@
             "PLACEHOLDER": "Odaberi predložak"
           },
           "EMPTY_STATE": "Odaberite pretinac za učitavanje njegovih odobrenih predložaka",
-          "NO_TEMPLATES": "Ovaj pretinac nema odobrenih predložaka koji se mogu koristiti u kampanji",
+          "NO_TEMPLATES": "Ovaj pretinac nema odobrenih predložaka",
           "HEADER_LABEL": "Header",
           "INVALID_MEDIA_URL": "Unesite valjan HTTP ili HTTPS URL.",
           "HEADER_PLACEHOLDER": "Unesite zaglavlje vrste {type}",

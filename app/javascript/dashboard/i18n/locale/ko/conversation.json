@@ -13,7 +13,21 @@
     "404": "죄송합니다. 대화를 찾을 수 없습니다. 다시 시도해 주십시오.",
     "SWITCH_VIEW_LAYOUT": "레이아웃 전환",
     "DASHBOARD_APP_TAB_MESSAGES": "메시지",
-    "UNVERIFIED_SESSION": "이 사용자의 신원이 확인되지 않았습니다",
+    "UNVERIFIED_VISITOR": {
+      "BADGE": "Unverified",
+      "TITLE": "Unverified visitor",
+      "DESCRIPTION": "Your website did not send a verified identity for this chat, so Chatwoot cannot confirm who this visitor is.",
+      "ADVICE": "Do not open links or log in from this chat. Confirm who the visitor is before you share account details."
+    },
+    "UNVERIFIED_LINK": {
+      "TITLE": "Open this link?",
+      "DESCRIPTION": "This link came from an unverified visitor. Check where it goes before you open it.",
+      "TEXT_MISMATCH": "The link text shows {shown}, but the link goes to {destination}.",
+      "CONFIRM": "Open {domain}",
+      "COPY": "Copy link",
+      "COPIED": "Link copied",
+      "DONT_ASK_AGAIN": "Don't ask again for {domain}"
+    },
     "NO_MESSAGE_1": "어라! 받은 메시지함에 고객의 메시지가 없는 것 같습니다.",
     "NO_MESSAGE_2": " 페이지에 메시지를 보내기 위해서!",
     "NO_INBOX_1": "안녕하세요! 아직 받은 메시지함을 하나도 추가하지 않은 것 같습니다.",

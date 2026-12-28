@@ -3,14 +3,33 @@
     "HEADER": "Respostas Prontas",
     "LEARN_MORE": "Saiba mais sobre respostas prontas",
     "DESCRIPTION": "Respostas prontas são modelos de resposta pré-escritas que te ajudam a responder rapidamente a uma conversa. Os agentes podem digitar o caractere ' /' seguido pelo atalho para inserir uma resposta pronta durante uma conversa. ",
-    "COUNT": "{n} resposta pronta | {n} respostas prontas",
     "HEADER_BTN_TXT": "Adicionar resposta pronta",
     "LOADING": "Buscando respostas prontas...",
     "SEARCH_PLACEHOLDER": "Pesquisar respostas prontas...",
     "NO_RESULTS": "Nenhuma resposta pronta encontrada correspondente à sua busca",
     "SEARCH_404": "Não há itens correspondentes a esta consulta.",
+    "TABS": {
+      "PERSONAL": "Minhas respostas",
+      "SHARED": "Compartilhadas",
+      "ALL": "Todos"
+    },
+    "VISIBILITY": {
+      "LABEL": "Quem pode usar esta resposta",
+      "PERSONAL": {
+        "LABEL": "Somente eu",
+        "DESCRIPTION": "Visível apenas para você. Outros agentes e administradores não verão esta resposta.",
+        "BADGE": "Pessoal"
+      },
+      "SHARED": {
+        "LABEL": "Todos",
+        "DESCRIPTION": "Todos os agentes desta conta podem usar esta resposta.",
+        "BADGE": "Compartilhada"
+      }
+    },
     "LIST": {
       "404": "Não há respostas prontas disponíveis nesta conta.",
+      "NO_PERSONAL": "Você ainda não tem respostas prontas pessoais. Só você pode ver as que adicionar.",
+      "NO_SHARED": "Não há respostas prontas compartilhadas nesta conta.",
       "TITLE": "Gerenciar Respostas Prontas",
       "DESC": "Respostas Prontas são modelos de resposta predefinidas que podem ser usados para enviar respostas rapidamente durante conversas.",
       "TABLE_HEADER": {
@@ -43,24 +62,45 @@
     },
     "EDIT": {
       "TITLE": "Editar resposta pronta",
-      "CANCEL_BUTTON_TEXT": "Cancelar",
-      "FORM": {
-        "SHORT_CODE": {
-          "LABEL": "Atalho",
-          "PLACEHOLDER": "Por favor, insira um atalho.",
-          "ERROR": "O atalho é obrigatório."
-        },
-        "CONTENT": {
-          "LABEL": "Mensagem",
-          "PLACEHOLDER": "Por favor, escreva a mensagem que deseja salvar como um modelo para usar posteriormente.",
-          "ERROR": "A mensagem é obrigatória."
-        },
-        "SUBMIT": "Enviar"
-      },
       "BUTTON_TEXT": "Alterar",
       "API": {
         "SUCCESS_MESSAGE": "Resposta pronta atualizada com sucesso.",
         "ERROR_MESSAGE": "Não foi possível conectar ao servidor Woot. Por favor, tente novamente."
+      }
+    },
+    "FILES": {
+      "LABEL": "Anexos",
+      "ADD": "Adicionar arquivo",
+      "REMOVE": "Remover arquivo",
+      "UPLOADING": "Enviando...",
+      "UPLOAD_ERROR": "Não foi possível enviar {fileName}. Por favor, tente novamente.",
+      "TYPE_NOT_SUPPORTED": "O tipo de arquivo de {fileName} não é compatível.",
+      "LIMIT": "Uma resposta pronta pode ter até {count} arquivos.",
+      "NOTE": "A formatação, as imagens e os arquivos são adaptados a cada canal quando você insere esta resposta pronta em uma mensagem. Confira na prévia o que os clientes recebem."
+    },
+    "PREVIEW": {
+      "TITLE": "Prévia do cliente",
+      "EMPTY": "Escreva uma mensagem para ver o que os clientes recebem.",
+      "STATUS": {
+        "UNCHANGED": "Enviado como foi escrito",
+        "ADJUSTED": "Adaptado para este canal",
+        "BLOCKED": "Parte do conteúdo não pode ser enviada"
+      },
+      "SHOW_MORE": "Mostrar mais {count}",
+      "SHOW_LESS": "Mostrar menos",
+      "CHANGES": {
+        "BOLD": "O texto é mantido, mas perde o negrito.",
+        "ITALIC": "O texto é mantido, mas perde o itálico.",
+        "CODE": "O texto é mantido, mas perde a formatação de código.",
+        "STRIKETHROUGH": "O texto é mantido, mas perde o tachado.",
+        "QUOTE": "O texto é mantido, mas perde a formatação de citação.",
+        "LINK": "Os links aparecem como texto seguido da URL.",
+        "LIST": "Os itens da lista são enviados como linhas de texto simples.",
+        "IMAGE_MOVED": "As imagens são retiradas do texto e enviadas em mensagens separadas depois dele.",
+        "IMAGE_ATTACHED": "As imagens são retiradas do texto e enviadas como anexos.",
+        "IMAGE_BLOCKED": "As imagens que este canal não consegue enviar são removidas do texto.",
+        "FILE_SEPARATE": "Os arquivos são enviados em mensagens separadas depois do texto.",
+        "FILE_BLOCKED": "Não é possível enviar {fileName} neste canal."
       }
     },
     "DELETE": {

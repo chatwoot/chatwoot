@@ -162,7 +162,12 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "Selecione times",
       "EMAIL_INPUT_PLACEHOLDER": "Insira o e-mail",
       "URL_INPUT_PLACEHOLDER": "Insira a URL",
-      "INSERT_CONTACT_EMAIL": "Usar o e-mail do contato"
+      "INSERT_CONTACT_EMAIL": "Usar o e-mail do contato",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_LABEL": "Caixa de entrada do WhatsApp",
+        "INBOX_PLACEHOLDER": "Selecione uma caixa de entrada",
+        "INBOX_HELP": "O modelo é enviado apenas nas conversas desta caixa de entrada, mesmo após o fechamento da janela de resposta de 24 horas."
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "Ativar regra de automação",
@@ -190,7 +195,8 @@
       "VALUE_MUST_BE_BETWEEN_1_AND_998": "O valor deve ser entre 1 e 998",
       "ACTION_PARAMETERS_REQUIRED": "Os parâmetros de ação são necessários",
       "ATLEAST_ONE_CONDITION_REQUIRED": "Pelo menos uma condição é necessária",
-      "ATLEAST_ONE_ACTION_REQUIRED": "Pelo menos uma ação é necessária"
+      "ATLEAST_ONE_ACTION_REQUIRED": "Pelo menos uma ação é necessária",
+      "WHATSAPP_TEMPLATE_INCOMPLETE": "Selecione uma caixa de entrada e um modelo e preencha todos os valores do modelo"
     },
     "NONE_OPTION": "Nenhuma",
     "LAST_RESPONDING_AGENT": "Último Agente que Respondeu",
@@ -218,6 +224,7 @@
       "SEND_ATTACHMENT": "Enviar Anexo",
       "SEND_MESSAGE": "Enviar Mensagem",
       "ADD_PRIVATE_NOTE": "Adicionar uma Nota Privada",
+      "SEND_WHATSAPP_TEMPLATE": "Enviar um modelo do WhatsApp",
       "CHANGE_PRIORITY": "Alterar Prioridade",
       "ADD_SLA": "Adicionar SLA",
       "OPEN_CONVERSATION": "Abrir conversa",

@@ -121,7 +121,7 @@
           "NOTME": "Open conversations assigned to others"
         },
         "ALERT_COMBINATIONS": {
-          "NONE": "You haven't selected any options, you won't receive any audio alerts.",
+          "NONE": "You haven't selected any options, you won't receive audio alerts for new messages.",
           "ASSIGNED": "You'll receive alerts for conversations assigned to you.",
           "UNASSIGNED": "You'll receive alerts for any unassigned conversations.",
           "NOTME": "You'll receive alerts for conversations assigned to others.",
@@ -135,6 +135,10 @@
           "NONE": "None",
           "ASSIGNED": "Assigned Conversations",
           "ALL_CONVERSATIONS": "All Conversations"
+        },
+        "ASSIGNMENT_ALERTS": {
+          "TITLE": "Alert events for assignments",
+          "CONVERSATION_ASSIGNED": "A conversation is assigned to me"
         },
         "DEFAULT_TONE": {
           "TITLE": "Alert tone:"
@@ -250,7 +254,7 @@
     "CONTACT_SUPPORT": "Contact support",
     "SELECTOR_SUBTITLE": "Select an account from the following list",
     "PROFILE_SETTINGS": "Profile settings",
-    "YEAR_IN_REVIEW": "Year in Review",
+    "YEAR_IN_REVIEW": "Your {year}, wrapped",
     "KEYBOARD_SHORTCUTS": "Keyboard shortcuts",
     "APPEARANCE": "Change appearance",
     "SUPER_ADMIN_CONSOLE": "SuperAdmin console",
@@ -318,6 +322,13 @@
   },
   "SIDEBAR": {
     "NO_ITEMS": "No items",
+    "TRIAL": {
+      "TITLE": "{plan} trial",
+      "DAYS_LEFT": "Ends today | 1 day left | {days} days left",
+      "TOOLTIP_NO_CARD": "Add a card to unlock email inboxes and Captain",
+      "TOOLTIP": "Your paid plan starts on {date}",
+      "TOOLTIP_CANCELLED": "Cancelled. You can use the trial until {date}"
+    },
     "CURRENTLY_VIEWING_ACCOUNT": "Currently viewing:",
     "SWITCH": "Switch",
     "INBOX_VIEW": "Inbox View",
@@ -763,7 +774,20 @@
       "SEAT_COUNT": "Number of seats",
       "RENEWS_ON": "Renews on",
       "CANCELS_ON": "Cancels on",
+      "TRIAL_ENDS_ON": "Trial ends on",
       "CURRENCY": "Currency"
+    },
+    "TRIAL": {
+      "ADD_CARD": {
+        "TITLE": "Unlock email inboxes and Captain AI",
+        "DESCRIPTION": "Add a payment method to try these features for free. You won't be charged until your trial ends.",
+        "BUTTON": "Add a card"
+      },
+      "ENDED": {
+        "TITLE": "Your free trial has ended",
+        "DESCRIPTION": "No card was added, so your account moved to the free Hacker plan. Choose a paid plan to get email inboxes, Captain and the other paid features back.",
+        "BUTTON": "Choose a plan"
+      }
     },
     "CURRENCY": {
       "SELECT": {

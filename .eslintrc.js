@@ -4,8 +4,7 @@ module.exports = {
     'prettier',
     'plugin:vue/vue3-recommended',
     'plugin:vitest-globals/recommended',
-    // use recommended-legacy when upgrading the plugin to v4
-    'plugin:@intlify/vue-i18n/recommended',
+    'plugin:@intlify/vue-i18n/recommended-legacy',
   ],
   overrides: [
     {
@@ -163,7 +162,6 @@ module.exports = {
           '^multiselect',
           '^router-link',
           '^router-view',
-          '^ninja-keys',
           '^FormulateForm',
           '^FormulateInput',
           '^highlightjs',

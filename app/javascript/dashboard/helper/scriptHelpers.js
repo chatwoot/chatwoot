@@ -20,6 +20,7 @@ export const initializeAudioAlerts = user => {
     always_play_audio_alert: alwaysPlayAudioAlert,
     enable_audio_alerts: audioAlertType,
     alert_if_unread_assigned_conversation_exist: alertIfUnreadConversationExist,
+    alert_on_conversation_assignment: alertOnConversationAssignment,
     notification_tone: audioAlertTone,
     // UI Settings can be undefined initially as we don't send the
     // entire payload for the user during the signup process.
@@ -31,6 +32,7 @@ export const initializeAudioAlerts = user => {
     audioAlertTone: audioAlertTone || 'ding',
     alwaysPlayAudioAlert: alwaysPlayAudioAlert || false,
     alertIfUnreadConversationExist: alertIfUnreadConversationExist || false,
+    alertOnConversationAssignment: alertOnConversationAssignment || false,
   });
 };
 

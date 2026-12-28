@@ -4,7 +4,7 @@ class Conversations::EventDataPresenter < SimpleDelegator
       additional_attributes: additional_attributes,
       **push_reply_state,
       channel: inbox.try(:channel_type),
-      contact_inbox: contact_inbox,
+      contact_inbox: push_contact_inbox,
       id: display_id,
       inbox_id: inbox_id,
       messages: push_messages,
@@ -56,13 +56,23 @@ class Conversations::EventDataPresenter < SimpleDelegator
     }
   end
 
+  # Sends the values of the session and not the record. A queued job loads a record again when it runs,
+  # so its hmac_verified could differ from the one in meta. The proven identifier stays out of the payload.
+  def push_contact_inbox
+    contact_inbox&.as_json(except: :verified_identifier)&.merge('hmac_verified' => session_verified?)
+  end
+
+  def session_verified?
+    contact_inbox&.verified?(contact)
+  end
+
   def push_meta
     {
       sender: contact.push_event_data,
       assignee: assigned_entity&.push_event_data,
       assignee_type: assignee_type,
       team: team&.push_event_data,
-      hmac_verified: contact_inbox&.hmac_verified,
+      hmac_verified: session_verified?,
       participant_ids: conversation_participants.pluck(:user_id)
     }
   end

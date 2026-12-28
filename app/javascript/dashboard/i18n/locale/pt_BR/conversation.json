@@ -13,7 +13,21 @@
     "404": "Desculpe, não conseguimos encontrar a conversa. Por favor, tente novamente",
     "SWITCH_VIEW_LAYOUT": "Alternar o layout",
     "DASHBOARD_APP_TAB_MESSAGES": "Mensagens",
-    "UNVERIFIED_SESSION": "A identidade deste usuário não foi verificada",
+    "UNVERIFIED_VISITOR": {
+      "BADGE": "Não verificado",
+      "TITLE": "Visitante não verificado",
+      "DESCRIPTION": "Seu site não enviou uma identidade verificada para esta conversa, por isso o Chatwoot não consegue confirmar quem é o visitante.",
+      "ADVICE": "Não abra links nem faça login a partir desta conversa. Confirme a identidade do visitante antes de compartilhar dados da conta."
+    },
+    "UNVERIFIED_LINK": {
+      "TITLE": "Abrir este link?",
+      "DESCRIPTION": "Este link foi enviado por um visitante não verificado. Confira o destino antes de abri-lo.",
+      "TEXT_MISMATCH": "O texto do link mostra {shown}, mas o link leva a {destination}.",
+      "CONFIRM": "Abrir {domain}",
+      "COPY": "Copiar link",
+      "COPIED": "Link copiado",
+      "DONT_ASK_AGAIN": "Não perguntar novamente para {domain}"
+    },
     "NO_MESSAGE_1": "Oh oh! Parece que não há mensagens de clientes na sua caixa de entrada.",
     "NO_MESSAGE_2": " para enviar uma mensagem para sua página!",
     "NO_INBOX_1": "Hola! Parece que você não adicionou nenhuma caixa de entrada ainda.",
