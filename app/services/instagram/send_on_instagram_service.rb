@@ -1,4 +1,6 @@
 class Instagram::SendOnInstagramService < Instagram::BaseSendService
+  BOT_SENDER_TYPES = %w[AgentBot Captain::Assistant].freeze
+
   private
 
   # Instagram comment conversations reply publicly via the Comments API,
@@ -13,8 +15,7 @@ class Instagram::SendOnInstagramService < Instagram::BaseSendService
     # The Comments API only accepts text. Fail explicitly instead of publishing the text
     # and silently dropping the attachments.
     return mark_comment_reply_unsupported if message.content.blank? || message.attachments.any?
-    # Automated senders (bots, automations, templates) never publish public replies
-    return mark_comment_reply_failed(I18n.t('errors.instagram.comment_reply.agent_only')) unless message.sender.is_a?(User)
+    return mark_comment_reply_failed(I18n.t('errors.instagram.comment_reply.sender_not_allowed')) unless public_reply_sender_allowed?
 
     comment_id = reply_target_comment_id
     return mark_comment_reply_failed(I18n.t('errors.instagram.comment_reply.invalid_target')) if comment_id.blank?
@@ -32,6 +33,14 @@ class Instagram::SendOnInstagramService < Instagram::BaseSendService
       body: { message: message.outgoing_content },
       timeout: 10
     )
+  end
+
+  # Agents can always reply. Bots need ENABLE_INSTAGRAM_COMMENT_BOT_REPLIES. Messages without a
+  # sender (templates, automation rules) are never published under a comment.
+  def public_reply_sender_allowed?
+    return true if message.sender.is_a?(User)
+
+    BOT_SENDER_TYPES.include?(message.sender_type) && Channel::Instagram.comment_bot_replies_enabled?
   end
 
   def mark_comment_reply_unsupported

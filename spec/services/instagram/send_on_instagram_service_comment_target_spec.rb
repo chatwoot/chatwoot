@@ -327,7 +327,33 @@ describe Instagram::SendOnInstagramService do
 
         expect(HTTParty).not_to have_received(:post)
         expect(reply.reload.status).to eq('failed')
-        expect(reply.external_error).to eq(I18n.t('errors.instagram.comment_reply.agent_only'))
+        expect(reply.external_error).to eq(I18n.t('errors.instagram.comment_reply.sender_not_allowed'))
+      end
+    end
+
+    context 'when bots are allowed to reply to comments' do
+      around { |example| with_instagram_comment_bot_replies_enabled(&example) }
+
+      it 'publishes a public reply sent by an agent bot' do
+        api_response = instance_double(HTTParty::Response, success?: true, parsed_response: { 'id' => 'bot-public-reply' })
+        allow(HTTParty).to receive(:post).and_return(api_response)
+        incoming_comment('comment-a')
+        reply = outgoing_reply(sender: create(:agent_bot))
+
+        deliver(reply)
+
+        expect(reply.reload.source_id).to eq('bot-public-reply')
+      end
+
+      it 'still does not publish automated messages without a sender' do
+        allow(HTTParty).to receive(:post)
+        incoming_comment('comment-a')
+        reply = create(:message, :bot_message, account: account, inbox: inbox, conversation: conversation, content: 'Auto reply')
+
+        deliver(reply)
+
+        expect(HTTParty).not_to have_received(:post)
+        expect(reply.reload.external_error).to eq(I18n.t('errors.instagram.comment_reply.sender_not_allowed'))
       end
     end
 

@@ -63,6 +63,11 @@ class Channel::Instagram < ApplicationRecord
     ActiveModel::Type::Boolean.new.cast(GlobalConfigService.load('ENABLE_INSTAGRAM_CHANNEL_COMMENTS', false)) == true
   end
 
+  # Opt-in for bots (agent bots, Captain) to handle comment threads and reply publicly
+  def self.comment_bot_replies_enabled?
+    ActiveModel::Type::Boolean.new.cast(GlobalConfigService.load('ENABLE_INSTAGRAM_COMMENT_BOT_REPLIES', false)) == true
+  end
+
   # Tokens granted before comment management was requested cannot subscribe to `comments`.
   # Fall back to the messaging fields so direct messages keep working; reauthorizing the
   # inbox grants the new permission and resubscribes with comments.

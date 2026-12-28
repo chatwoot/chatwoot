@@ -7,6 +7,13 @@ module InstagramCommentsHelper
   ensure
     GlobalConfig.clear_cache
   end
+
+  def with_instagram_comment_bot_replies_enabled(&)
+    GlobalConfig.clear_cache
+    with_modified_env(ENABLE_INSTAGRAM_COMMENT_BOT_REPLIES: 'true', &)
+  ensure
+    GlobalConfig.clear_cache
+  end
 end
 
 RSpec.configure do |config|
