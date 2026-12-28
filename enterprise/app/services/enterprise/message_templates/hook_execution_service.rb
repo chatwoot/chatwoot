@@ -1,7 +1,7 @@
 module Enterprise::MessageTemplates::HookExecutionService
   def trigger_templates
     super
-    return if conversation.instagram_comment?
+    return if conversation.instagram_comment? && !Channel::Instagram.comment_bot_replies_enabled?
     return unless captain_conversation_message?
 
     # Eligibility is demand-level: every inbound customer message in a
