@@ -27,7 +27,7 @@ class Messages::InReplyToMessageBuilder
     return if target
 
     message.status = :failed
-    message.content_attributes[:external_error] = 'Instagram comment reply target is invalid or missing.'
+    message.content_attributes[:external_error] = I18n.t('errors.instagram.comment_reply.invalid_target')
   end
 
   def selected_instagram_comment

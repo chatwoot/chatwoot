@@ -106,6 +106,14 @@ RSpec.describe AutomationRules::ActionService do
         expect(message_builder).not_to receive(:perform)
         described_class.new(rule, account, conversation).perform
       end
+
+      it 'will not reply publicly to an Instagram comment with a DM rule' do
+        instagram_inbox = create(:channel_instagram, account: account).inbox
+        conversation = create(:conversation, account: account, inbox: instagram_inbox,
+                                             additional_attributes: { type: 'instagram_comment', instagram_media_id: 'media-1' })
+        expect(message_builder).not_to receive(:perform)
+        described_class.new(rule, account, conversation).perform
+      end
     end
 
     describe '#perform with send_email_to_team action' do

@@ -15,24 +15,25 @@ class Instagram::SendOnInstagramService < Instagram::BaseSendService
     return mark_comment_reply_unsupported if message.content.blank? || message.attachments.any?
 
     comment_id = reply_target_comment_id
-    return mark_comment_reply_failed('Instagram comment reply target is invalid or missing.') if comment_id.blank?
+    return mark_comment_reply_failed(I18n.t('errors.instagram.comment_reply.invalid_target')) if comment_id.blank?
 
-    response = HTTParty.post(
+    process_comment_response(post_comment_reply(comment_id))
+  rescue Timeout::Error, SocketError, SystemCallError, OpenSSL::SSL::SSLError, EOFError, Net::HTTPBadResponse => e
+    Rails.logger.warn("Instagram comment reply transport error: #{e.class} : message ##{message.id}")
+    mark_comment_reply_failed(I18n.t('errors.instagram.comment_reply.unconfirmed'))
+  end
+
+  def post_comment_reply(comment_id)
+    HTTParty.post(
       "#{channel.base_uri}/#{comment_id}/replies",
       query: { access_token: channel.access_token },
       body: { message: message.outgoing_content },
       timeout: 10
     )
-    process_comment_response(response)
-  rescue Timeout::Error, SocketError, SystemCallError, OpenSSL::SSL::SSLError => e
-    Rails.logger.warn("Instagram comment reply transport error: #{e.class} : message ##{message.id}")
-    mark_comment_reply_failed('Instagram comment reply could not be confirmed. Check Instagram before retrying.')
   end
 
   def mark_comment_reply_unsupported
-    Messages::StatusUpdateService.new(
-      message, 'failed', 'Instagram comment replies support text only; attachments are not supported.'
-    ).perform
+    Messages::StatusUpdateService.new(message, 'failed', I18n.t('errors.instagram.comment_reply.text_only')).perform
   end
 
   # Only use the destination persisted when the reply was created. Missing or
@@ -64,7 +65,7 @@ class Instagram::SendOnInstagramService < Instagram::BaseSendService
 
   def process_comment_response(response)
     parsed = response.parsed_response
-    return mark_comment_reply_failed('Instagram Comments API returned an invalid response.') if invalid_comment_response?(response, parsed)
+    return mark_comment_reply_failed(I18n.t('errors.instagram.comment_reply.invalid_response')) if invalid_comment_response?(response, parsed)
 
     if response.success? && parsed['error'].blank?
       message.update!(source_id: parsed['id'])
@@ -74,7 +75,7 @@ class Instagram::SendOnInstagramService < Instagram::BaseSendService
       Messages::StatusUpdateService.new(message, 'failed', error).perform
     end
   rescue JSON::ParserError
-    mark_comment_reply_failed('Instagram Comments API returned an invalid response.')
+    mark_comment_reply_failed(I18n.t('errors.instagram.comment_reply.invalid_response'))
   end
 
   def invalid_comment_response?(response, parsed)

@@ -313,6 +313,19 @@ describe Instagram::SendOnInstagramService do
       expect(reply.external_error).not_to include('do-not-expose')
       expect(HTTParty).to have_received(:post).once
     end
+
+    [EOFError, Net::HTTPBadResponse].each do |error_class|
+      it "marks the reply unconfirmed when the connection fails with #{error_class}" do
+        allow(HTTParty).to receive(:post).and_raise(error_class)
+        reply = outgoing_reply
+
+        expect { deliver(reply) }.not_to raise_error
+
+        expect(reply.reload.status).to eq('failed')
+        expect(reply.external_error).to eq(I18n.t('errors.instagram.comment_reply.unconfirmed'))
+        expect(reply.source_id).to be_blank
+      end
+    end
   end
 
   describe 'direct-message isolation' do
