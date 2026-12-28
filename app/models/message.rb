@@ -128,6 +128,10 @@ class Message < ApplicationRecord
   scope :today, -> { where("date_trunc('day', created_at) = ?", Date.current) }
   scope :not_forwarded, -> { where("(messages.content_attributes #>> '{}')::jsonb -> 'forwarded_message_id' IS NULL") }
   scope :voice_calls, -> { where(content_type: :voice_call) }
+  scope :awaiting_contact_input, lambda {
+    where(private: false, message_type: %i[outgoing template],
+          content_type: %i[input_text input_textarea input_email input_select form input_csat])
+  }
   scope :without_missed_call_messages, lambda {
     where(Arel::Nodes::InfixOperation.new('->>', arel_table[:additional_attributes], Arel::Nodes.build_quoted('missed_call_message')).eq(nil))
   }
@@ -263,6 +267,12 @@ class Message < ApplicationRecord
   # Use elapsed seconds so each configured day is 24 hours, including across daylight saving changes.
   def csat_survey_expired?
     input_csat? && Time.current >= created_at + inbox.csat_response_window_days.days.in_seconds
+  end
+
+  # Instagram only accepts replies on top-level comments, so a reply to a
+  # nested comment is published under its parent comment.
+  def instagram_comment_reply_destination
+    content_attributes['instagram_parent_comment_id'].presence || source_id
   end
 
   def forwarded?

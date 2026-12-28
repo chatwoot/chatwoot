@@ -1,3 +1,4 @@
+/* global axios */
 import ApiClient from './ApiClient';
 
 class ContactNotes extends ApiClient {
@@ -10,9 +11,9 @@ class ContactNotes extends ApiClient {
     return `${this.baseUrl()}/contacts/${this.contactId}/notes`;
   }
 
-  get(contactId) {
+  get(contactId, page = 1) {
     this.contactId = contactId;
-    return super.get();
+    return axios.get(this.url, { params: { page } });
   }
 
   create(contactId, content) {

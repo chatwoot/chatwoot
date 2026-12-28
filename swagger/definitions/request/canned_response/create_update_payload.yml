@@ -8,6 +8,11 @@ properties:
     type: string
     description: Short Code for quick access of the canned response
     example: 'welcome'
+  visibility:
+    type: string
+    enum: ['shared', 'personal']
+    description: Who can use the canned response. A shared response is available to everyone in the account, a personal one only to the user who made it personal. New responses are shared unless this is set.
+    example: 'personal'
   files:
     type: array
     description: Signed ids of the uploaded files to attach, up to 15. The list replaces the files already attached; send an empty list to remove them all, or leave it out to keep them.

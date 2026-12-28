@@ -124,9 +124,12 @@ const editAgent = async () => {
   try {
     const payload = {
       id: props.id,
-      name: agentName.value,
       availability: agentAvailability.value,
     };
+
+    if (agentName.value !== props.name) {
+      payload.name = agentName.value;
+    }
 
     if (selectedRole.value.name.startsWith('custom_')) {
       payload.custom_role_id = selectedRole.value.id;
@@ -139,7 +142,9 @@ const editAgent = async () => {
     useAlert(t('AGENT_MGMT.EDIT.API.SUCCESS_MESSAGE'));
     emit('close');
   } catch (error) {
-    useAlert(t('AGENT_MGMT.EDIT.API.ERROR_MESSAGE'));
+    useAlert(
+      error?.response?.data?.error || t('AGENT_MGMT.EDIT.API.ERROR_MESSAGE')
+    );
   }
 };
 

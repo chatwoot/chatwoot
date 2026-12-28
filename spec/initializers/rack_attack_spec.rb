@@ -112,6 +112,34 @@ describe 'Rack::Attack auth throttles' do
     end
   end
 
+  describe 'portal_unlock/ip' do
+    it 'counts help center password attempts by ip and portal' do
+      key = throttle_key('portal_unlock/ip', form_env({ 'password' => 'x' }, '/hc/docs/unlock'))
+
+      expect(key).to eq("#{ip}:/hc/docs/unlock")
+    end
+
+    it 'counts attempts with an extension or trailing slash in the same bucket' do
+      %w[/hc/docs/unlock.json /hc/docs/unlock.xml /hc/docs/unlock/].each do |path|
+        expect(throttle_key('portal_unlock/ip', form_env({ 'password' => 'x' }, path))).to eq("#{ip}:/hc/docs/unlock")
+      end
+    end
+
+    it 'counts attempts with a percent-encoded slug in the same bucket' do
+      expect(throttle_key('portal_unlock/ip', form_env({ 'password' => 'x' }, '/hc/%64ocs/unlock'))).to eq("#{ip}:/hc/docs/unlock")
+    end
+
+    it 'keys on the client ip behind a proxy, not a client-supplied Forwarded header' do
+      env = form_env({ 'password' => 'x' }, '/hc/docs/unlock')
+      env.merge!('REMOTE_ADDR' => '10.0.0.1', 'HTTP_X_FORWARDED_FOR' => ip, 'HTTP_FORWARDED' => 'for=198.51.100.9')
+      expect(throttle_key('portal_unlock/ip', env)).to eq("#{ip}:/hc/docs/unlock")
+    end
+
+    it 'skips other help center requests' do
+      expect(throttle_key('portal_unlock/ip', form_env({ 'query' => 'x' }, '/hc/docs/en/search'))).to be_nil
+    end
+  end
+
   describe 'super_admin_login/ip' do
     it 'counts password sign-ins by ip' do
       env = form_env({ 'super_admin' => { 'email' => 'a@b.com', 'password' => 'x' } }, '/super_admin/sign_in')

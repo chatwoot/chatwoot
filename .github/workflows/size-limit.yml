@@ -50,6 +50,7 @@ jobs:
         run: bundle exec rake assets:precompile
         env:
           RAILS_ENV: production
+          SECRET_KEY_BASE_DUMMY: 1
 
       - name: Size Check
         run: pnpm run size

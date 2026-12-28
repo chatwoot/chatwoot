@@ -37,6 +37,7 @@ class Enterprise::Billing::ReconcilePlanFeaturesService
     conversation_monitors
     company_enrichment
     delayed_automations
+    article_version_history
   ].freeze
   ENTERPRISE_PLAN_FEATURES = %w[audit_logs disable_branding saml].freeze
   PREMIUM_PLAN_FEATURES = (STARTUP_PLAN_FEATURES + BUSINESS_PLAN_FEATURES + ENTERPRISE_PLAN_FEATURES).freeze
@@ -59,7 +60,13 @@ class Enterprise::Billing::ReconcilePlanFeaturesService
   def current_plan_features
     return [] if default_plan?
     return Enterprise::Billing::PlanConfiguration.current_plan!(account).fetch('features') + PAID_PLAN_FEATURES if shopify_billing?
+    # A trial without a card holds back the features that need one, until a payment method is added.
+    return stripe_plan_features - Enterprise::Billing::TrialService::CARD_REQUIRED_FEATURES if account.cloud_trial_state == 'no_card'
 
+    stripe_plan_features
+  end
+
+  def stripe_plan_features
     case account.custom_attributes['plan_name']
     when 'Startups' then STARTUP_PLAN_FEATURES
     when 'Business' then STARTUP_PLAN_FEATURES + BUSINESS_PLAN_FEATURES

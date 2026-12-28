@@ -59,9 +59,9 @@
   },
   "POWERED_BY": "Používame Chatwoot",
   "EMAIL_PLACEHOLDER": "Zadajte svoj e-mail",
-  "TRANSLATING": "Translating",
-  "VIEW_ORIGINAL": "View original",
-  "VIEW_TRANSLATION": "View translation",
+  "TRANSLATING": "Prekladá sa",
+  "VIEW_ORIGINAL": "Zobraziť originál",
+  "VIEW_TRANSLATION": "Zobraziť preklad",
   "CHAT_PLACEHOLDER": "Zadajte svoju správu",
   "TODAY": "Dnes",
   "YESTERDAY": "Včera",
@@ -110,14 +110,14 @@
     "ARIA_LABEL": "Emoji picker"
   },
   "EMOJI_ICON_PICKER": {
-    "SEARCH_EMOJI": "Search emoji…",
-    "FREQUENTLY_USED": "Frequently used",
-    "NO_EMOJI": "No emoji match your search"
+    "SEARCH_EMOJI": "Hľadať emoji…",
+    "FREQUENTLY_USED": "Často používané",
+    "NO_EMOJI": "Žiadne emoji nezodpovedá hľadaniu"
   },
   "CSAT": {
     "TITLE": "Ohodnoťte konverzáciu",
     "SUBMITTED_TITLE": "Thank you for submitting the rating",
-    "EXPIRED_TITLE": "This survey has expired and is no longer accepting ratings",
+    "EXPIRED_TITLE": "Platnosť tohto hodnotenia vypršala a už neprijíma odpovede",
     "PLACEHOLDER": "Povedzte nám viac..."
   },
   "EMAIL_TRANSCRIPT": {
@@ -134,7 +134,7 @@
   "PORTAL": {
     "POPULAR_ARTICLES": "Popular Articles",
     "VIEW_ALL_ARTICLES": "Zobraziť všetky články",
-    "IFRAME_ERROR": "URL is empty or invalid. Unable to display content.",
+    "IFRAME_ERROR": "URL je prázdna alebo neplatná. Obsah sa nedá zobraziť.",
     "IFRAME_LOAD_ERROR": "There was an error loading the article, please refresh the page and try again."
   },
   "ATTACHMENTS": {

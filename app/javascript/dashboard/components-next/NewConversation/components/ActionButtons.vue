@@ -6,6 +6,7 @@ import { useFileUpload } from 'dashboard/composables/useFileUpload';
 import { vOnClickOutside } from '@vueuse/components';
 import { useEventListener } from '@vueuse/core';
 import { ALLOWED_FILE_TYPES } from 'shared/constants/messages';
+import { isEscape } from 'shared/helpers/KeyboardHelpers';
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
 import FileUpload from 'vue-upload-component';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -188,6 +189,16 @@ const onPaste = e => {
 };
 
 useEventListener(document, 'paste', onPaste);
+
+const closeEmojiPickerOnEscape = event => {
+  if (!isEscape(event) || !isEmojiPickerOpen.value) return;
+  event.stopPropagation();
+  isEmojiPickerOpen.value = false;
+};
+
+useEventListener(document, 'keydown', closeEmojiPickerOnEscape, {
+  capture: true,
+});
 </script>
 
 <template>

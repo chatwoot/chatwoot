@@ -8,6 +8,7 @@ import { useI18n } from 'vue-i18n';
 import { useStoreGetters, useStore } from 'dashboard/composables/store';
 import { picoSearch } from '@chatwoot/pico-search';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { VISIBILITY } from 'dashboard/helper/cannedResponseHelper';
 import {
   usePageCommands,
   recordCommands,
@@ -15,6 +16,8 @@ import {
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
+import Label from 'dashboard/components-next/label/Label.vue';
+import TabBar from 'dashboard/components-next/tabbar/TabBar.vue';
 import {
   BaseTable,
   BaseTableRow,
@@ -38,21 +41,76 @@ const showDeleteConfirmationPopup = ref(false);
 const activeResponse = ref({});
 const cannedResponseAPI = ref({ message: '' });
 
+const ALL_TAB = 'all';
+
 const sortOrder = ref('asc');
 const searchQuery = ref('');
+const activeTab = ref(VISIBILITY.PERSONAL);
 
 const records = computed(() =>
   getters.getSortedCannedResponses.value(sortOrder.value)
 );
 
+const tabs = computed(() => {
+  const personal = records.value.filter(
+    record => record.visibility === VISIBILITY.PERSONAL
+  );
+  const shared = records.value.filter(
+    record => record.visibility !== VISIBILITY.PERSONAL
+  );
+
+  return [
+    {
+      key: VISIBILITY.PERSONAL,
+      label: t('CANNED_MGMT.TABS.PERSONAL'),
+      count: personal.length,
+      records: personal,
+    },
+    {
+      key: VISIBILITY.SHARED,
+      label: t('CANNED_MGMT.TABS.SHARED'),
+      count: shared.length,
+      records: shared,
+    },
+    {
+      key: ALL_TAB,
+      label: t('CANNED_MGMT.TABS.ALL'),
+      count: records.value.length,
+      records: records.value,
+    },
+  ];
+});
+
+const activeTabIndex = computed(() =>
+  tabs.value.findIndex(tab => tab.key === activeTab.value)
+);
+
+const tabRecords = computed(() => tabs.value[activeTabIndex.value].records);
+
 const filteredRecords = computed(() => {
   const query = searchQuery.value.trim();
-  if (!query) return records.value;
-  return picoSearch(records.value, query, [
+  if (!query) return tabRecords.value;
+  return picoSearch(tabRecords.value, query, [
     { name: 'short_code', weight: 4 },
     'content',
   ]);
 });
+
+const noDataMessage = computed(() => {
+  if (tabRecords.value.length) {
+    return searchQuery.value ? t('CANNED_MGMT.NO_RESULTS') : '';
+  }
+  return activeTab.value === VISIBILITY.PERSONAL
+    ? t('CANNED_MGMT.LIST.NO_PERSONAL')
+    : t('CANNED_MGMT.LIST.NO_SHARED');
+});
+
+const newResponse = computed(() => ({
+  visibility:
+    activeTab.value === VISIBILITY.SHARED
+      ? VISIBILITY.SHARED
+      : VISIBILITY.PERSONAL,
+}));
 const uiFlags = computed(() => getters.getUIFlags.value);
 
 const deleteConfirmText = computed(
@@ -181,10 +239,12 @@ usePageCommands(() => [
         :search-placeholder="$t('CANNED_MGMT.SEARCH_PLACEHOLDER')"
         feature-name="canned_responses"
       >
-        <template v-if="records?.length" #count>
-          <span class="text-body-main text-n-slate-11">
-            {{ $t('CANNED_MGMT.COUNT', { n: records.length }) }}
-          </span>
+        <template #tabs>
+          <TabBar
+            :tabs="tabs"
+            :initial-active-tab="activeTabIndex"
+            @tab-changed="activeTab = $event.key"
+          />
         </template>
         <template #actions>
           <Button
@@ -200,13 +260,7 @@ usePageCommands(() => [
       <BaseTable
         :headers="tableHeaders"
         :items="filteredRecords"
-        :no-data-message="
-          !records.length
-            ? $t('CANNED_MGMT.LIST.404')
-            : searchQuery
-              ? $t('CANNED_MGMT.NO_RESULTS')
-              : ''
-        "
+        :no-data-message="noDataMessage"
       >
         <template #header-0>
           <button
@@ -239,9 +293,24 @@ usePageCommands(() => [
             <template #default>
               <BaseTableCell class="max-w-0">
                 <div class="flex flex-col gap-2 min-w-0">
-                  <span class="text-heading-3 text-n-slate-12 truncate block">
-                    {{ cannedItem.short_code }}
-                  </span>
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-heading-3 text-n-slate-12 truncate">
+                      {{ cannedItem.short_code }}
+                    </span>
+                    <Label
+                      compact
+                      :label="
+                        cannedItem.visibility === VISIBILITY.PERSONAL
+                          ? $t('CANNED_MGMT.VISIBILITY.PERSONAL.BADGE')
+                          : $t('CANNED_MGMT.VISIBILITY.SHARED.BADGE')
+                      "
+                      :color="
+                        cannedItem.visibility === VISIBILITY.PERSONAL
+                          ? 'blue'
+                          : 'slate'
+                      "
+                    />
+                  </div>
                   <p class="text-body-main text-n-slate-11 line-clamp-5">
                     {{ getPlainText(cannedItem.content) }}
                   </p>
@@ -273,7 +342,11 @@ usePageCommands(() => [
         </template>
       </BaseTable>
     </template>
-    <CannedResponseDialog v-if="showAddPopup" @close="hideAddPopup" />
+    <CannedResponseDialog
+      v-if="showAddPopup"
+      :canned-response="newResponse"
+      @close="hideAddPopup"
+    />
     <CannedResponseDialog
       v-if="showEditPopup"
       :canned-response="activeResponse"

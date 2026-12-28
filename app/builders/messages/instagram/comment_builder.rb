@@ -33,14 +33,13 @@ class Messages::Instagram::CommentBuilder
 
   # Group all comments from the same media + contact into a single conversation,
   # keeping comment threads separate from direct-message conversations.
-  # additional_attributes is a `json` column, so we match in Ruby instead of
-  # relying on the Postgres `->>` operator (unreliable here).
   def find_open_conversation
     @inbox.conversations
           .where(contact_id: contact.id)
           .where.not(status: :resolved)
+          .instagram_comment_threads(media_id)
           .order(created_at: :desc)
-          .find { |conv| conv.additional_attributes['instagram_media_id'] == media_id }
+          .first
   end
 
   def build_conversation

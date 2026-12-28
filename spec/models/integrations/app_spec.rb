@@ -49,14 +49,8 @@ RSpec.describe Integrations::App do
     end
 
     context 'when the app is slack' do
-      it 'returns the action URL with client_id and redirect_uri' do
-        allow(GlobalConfigService).to receive(:load).and_call_original
-        allow(GlobalConfigService).to receive(:load).with('SLACK_CLIENT_ID', nil).and_return('dummy_client_id')
-
-        expect(app.action).to include('client_id=dummy_client_id')
-        expect(app.action).to include(
-          "/app/accounts/#{account.id}/settings/integrations/slack"
-        )
+      it 'leaves authorization to the Slack auth endpoint' do
+        expect(app.action).to be_nil
       end
     end
 

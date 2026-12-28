@@ -23,6 +23,8 @@ RSpec.describe ConversationMonitors::DecisionService do
                                  .to_return(status: 200, body: response_body.to_json)
   end
 
+  after { GlobalConfig.clear_cache }
+
   it 'counts a successful provider call without Redis token accounting' do
     allow(Redis::Alfred).to receive(:with).and_raise(Redis::CannotConnectError, 'test outage')
 
@@ -77,6 +79,7 @@ RSpec.describe ConversationMonitors::DecisionService do
     allow(ChatwootApp).to receive(:otel_enabled?).and_return(true)
     allow(OpentelemetryConfig).to receive(:tracer).and_return(tracer)
     allow(tracer).to receive(:in_span).and_yield(span)
+    stub_const('ConversationMonitors::Configuration::TRACE_SAMPLE_PERCENT', 100)
 
     result = client.evaluate(state: state, monitors: [monitor])
 

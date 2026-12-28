@@ -9,6 +9,8 @@ const mocks = vi.hoisted(() => ({
   enabled: true,
   query: {},
   installationName: undefined,
+  captainEnabled: false,
+  captainStripeEnabled: false,
 }));
 
 vi.mock('@vueuse/core', async importOriginal => {
@@ -46,6 +48,14 @@ vi.mock('dashboard/composables/store', async () => {
       computed(() => ({ installationName: mocks.installationName })),
   };
 });
+vi.mock('dashboard/composables/useCaptain', () => ({
+  useCaptain: () => ({ captainEnabled: { value: mocks.captainEnabled } }),
+}));
+vi.mock('dashboard/composables/useAccount', () => ({
+  useAccount: () => ({
+    isCloudFeatureEnabled: () => mocks.captainStripeEnabled,
+  }),
+}));
 vi.mock('dashboard/api/integrations/stripe', () => ({
   default: { get: vi.fn(), connect: vi.fn(), disconnect: vi.fn() },
 }));
@@ -61,6 +71,11 @@ describe('Stripe integration settings', () => {
         template: '<div><slot name="header"/><slot name="body"/></div>',
       },
       BaseSettingsHeader: true,
+      Dialog: {
+        template:
+          '<button data-test="confirm-disconnect" @click="$emit(\'confirm\')" />',
+        methods: { open() {}, close() {} },
+      },
     },
   };
 
@@ -68,6 +83,8 @@ describe('Stripe integration settings', () => {
     mocks.enabled = true;
     mocks.query = {};
     mocks.installationName = undefined;
+    mocks.captainEnabled = false;
+    mocks.captainStripeEnabled = false;
     IntegrationsAPI.get.mockResolvedValue({
       data: { payload: [{ id: 'stripe', enabled: true }] },
     });
@@ -144,6 +161,8 @@ describe('Stripe integration settings', () => {
     );
     IntegrationsAPI.get.mockResolvedValueOnce({ data: { payload: [] } });
     await wrapper.get('button').trigger('click');
+    expect(StripeAPI.disconnect).not.toHaveBeenCalled();
+    await wrapper.get('[data-test="confirm-disconnect"]').trigger('click');
     await flushPromises();
     expect(StripeAPI.disconnect).toHaveBeenCalled();
     expect(wrapper.find('button').exists()).toBe(false);
@@ -202,6 +221,7 @@ describe('Stripe integration settings', () => {
     IntegrationsAPI.get.mockRejectedValue(new Error('request failed'));
 
     await wrapper.get('button').trigger('click');
+    await wrapper.get('[data-test="confirm-disconnect"]').trigger('click');
     await flushPromises();
 
     expect(mocks.commit).toHaveBeenCalledWith(
@@ -224,6 +244,7 @@ describe('Stripe integration settings', () => {
     wrapper = mount(Stripe, { global });
     await flushPromises();
     await wrapper.get('button').trigger('click');
+    await wrapper.get('[data-test="confirm-disconnect"]').trigger('click');
     await flushPromises();
     expect(StripeAPI.disconnect).toHaveBeenCalledOnce();
     expect(mocks.commit).not.toHaveBeenCalledWith(
@@ -260,6 +281,7 @@ describe('Stripe integration settings', () => {
         data: { payload: [{ id: 'stripe', enabled: false }] },
       });
       await wrapper.get('button').trigger('click');
+      await wrapper.get('[data-test="confirm-disconnect"]').trigger('click');
       await flushPromises();
       mocks.commit.mockClear();
 
@@ -280,4 +302,95 @@ describe('Stripe integration settings', () => {
       expect(wrapper.find('[role="alert"]').exists()).toBe(false);
     }
   );
+
+  it('remounts Captain settings when the Stripe connection changes on focus', async () => {
+    mocks.captainEnabled = true;
+    mocks.captainStripeEnabled = true;
+    let mounts = 0;
+
+    wrapper = mount(Stripe, {
+      global: {
+        ...global,
+        stubs: {
+          ...global.stubs,
+          StripeCaptainSettings: {
+            mounted() {
+              mounts += 1;
+            },
+            template: '<div class="captain-settings-stub" />',
+          },
+        },
+      },
+    });
+    await flushPromises();
+    expect(mounts).toBe(1);
+
+    StripeAPI.get.mockResolvedValueOnce({
+      data: {
+        account_id: 'acct_live',
+        connected_at: '2026-09-11T00:00:00Z',
+        mode: 'live',
+      },
+    });
+    window.dispatchEvent(new Event('focus'));
+    await flushPromises();
+
+    expect(mounts).toBe(2);
+  });
+
+  it('hides Captain controls and sidebar status in cleanup_only mode on cold load and focus transition', async () => {
+    mocks.captainEnabled = true;
+    mocks.captainStripeEnabled = true;
+    let mounts = 0;
+    const stubbedGlobal = {
+      ...global,
+      stubs: {
+        ...global.stubs,
+        StripeCaptainSettings: {
+          mounted() {
+            mounts += 1;
+          },
+          template: '<div class="captain-settings-stub" />',
+        },
+      },
+    };
+
+    IntegrationsAPI.get.mockResolvedValueOnce({
+      data: { payload: [{ id: 'stripe', enabled: false, cleanup_only: true }] },
+    });
+    wrapper = mount(Stripe, { global: stubbedGlobal });
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('STRIPE_INTEGRATION.UNAVAILABLE');
+    expect(wrapper.text()).not.toContain(
+      'STRIPE_INTEGRATION.SIDEBAR.BILLING_CARD.VISIBLE'
+    );
+    expect(wrapper.find('.captain-settings-stub').exists()).toBe(false);
+    expect(wrapper.get('button').text()).toContain(
+      'STRIPE_INTEGRATION.DISCONNECT'
+    );
+    expect(mounts).toBe(0);
+    wrapper.unmount();
+
+    IntegrationsAPI.get.mockResolvedValueOnce({
+      data: { payload: [{ id: 'stripe', enabled: true }] },
+    });
+    wrapper = mount(Stripe, { global: stubbedGlobal });
+    await flushPromises();
+    expect(wrapper.find('.captain-settings-stub').exists()).toBe(true);
+    expect(mounts).toBe(1);
+
+    IntegrationsAPI.get.mockResolvedValueOnce({
+      data: { payload: [{ id: 'stripe', enabled: false, cleanup_only: true }] },
+    });
+    window.dispatchEvent(new Event('focus'));
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('STRIPE_INTEGRATION.UNAVAILABLE');
+    expect(wrapper.text()).not.toContain(
+      'STRIPE_INTEGRATION.SIDEBAR.BILLING_CARD.VISIBLE'
+    );
+    expect(wrapper.find('.captain-settings-stub').exists()).toBe(false);
+    expect(mounts).toBe(1);
+  });
 });

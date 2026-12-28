@@ -6,7 +6,11 @@ class Whatsapp::IncomingMessageBaseService
   include ::Whatsapp::IncomingMessageIdentifierHelper
   include ::Whatsapp::IncomingContactMessageHandler
 
-  pattr_initialize [:inbox!, :params!, :outgoing_echo, { locked_sender_id: nil }]
+  class ConversationRequiresLockError < StandardError; end
+
+  # existing_conversation_only: set when the job runs without the per-contact mutex. A new conversation
+  # could then race the lock holder's not-yet-committed one, so creating it is left to a locked retry.
+  pattr_initialize [:inbox!, :params!, :outgoing_echo, { locked_sender_id: nil, existing_conversation_only: false }]
 
   def perform
     processed_params
@@ -125,7 +129,14 @@ class Whatsapp::IncomingMessageBaseService
                     end
     return if @conversation
 
+    raise_conversation_requires_lock! if existing_conversation_only
+
     @conversation = ::Conversation.create!(conversation_params)
+  end
+
+  def raise_conversation_requires_lock!
+    Whatsapp::MessageDedupLock.new(messages_data.first[:id]).release!
+    raise ConversationRequiresLockError, "Conversation for #{messages_data.first[:id]} needs the sender lock"
   end
 
   def attach_files

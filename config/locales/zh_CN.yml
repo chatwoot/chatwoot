@@ -17,6 +17,12 @@
 #To learn more, please read the Rails Internationalization guide
 #available at https://guides.rubyonrails.org/i18n.html.
 zh_CN:
+  mailers:
+    data_export:
+      subject: "Your %{type} export is ready"
+      types:
+        contacts: 联系人
+        conversations: 会话
   instagram:
     no_accounts: 'No Instagram accounts were shared. Connect again and select an Instagram professional account.'
     connection_expired: 'This Instagram connection has expired. Please start again.'
@@ -93,8 +99,11 @@ zh_CN:
     sessions:
       cannot_revoke_current: You cannot revoke the current session.
   errors:
+    agents:
+      shared_name_update: 'This agent belongs to multiple accounts. Their name can only be changed from their profile.'
     installation_config:
       invalid_dpa_signing_url: 'DPA Signing URL must be an HTTPS link to %{host}.'
+      invalid_billing_help: 'Billing Help must be a JSON object of markdown by locale, e.g. {"en": "..."}.'
     bandwidth:
       token_request_failed: "Unable to reach Bandwidth authentication. Please try again later."
       invalid_configuration: 'Provide a valid Bandwidth account ID, application ID, client ID, and client secret.'
@@ -144,6 +153,7 @@ zh_CN:
       not_found: 未找到分配策略
     attachments:
       invalid: 无效的附件
+      too_many: 'cannot be more than %{limit}'
     upload:
       missing_input: '未提供文件或 URL'
       invalid_url: '提供的 URL 无效'
@@ -173,6 +183,9 @@ zh_CN:
         invalid: 错误的数据类型
       csv:
         blank_format_marker: 'Record %{row_number} has a blank %{column} value. Keep %{version} in this column for every row. Import new contacts in a separate CSV without this column.'
+    contact_identity:
+      signing_key:
+        limit_reached: 'An inbox can have at most %{limit} signing keys'
     contacts:
       import:
         failed: 文件为空
@@ -197,6 +210,9 @@ zh_CN:
     messages:
       search:
         time_range_limit_exceeded: '仅可搜索最近 %{days} 天的消息'
+      message_type:
+        unsupported: 'Invalid message_type "%{message_type}". Use one of: outgoing, incoming.'
+        incoming_api_inbox_only: 'message_type "incoming" is only allowed in API inboxes.'
     categories:
       locale:
         unique: 在类别和门户中应该是唯一的
@@ -216,6 +232,7 @@ zh_CN:
         verification_failed: '目前无法验证 Cloudflare RealtimeKit 凭据，请重试。'
     slack:
       invalid_channel_id: '无效的Slack频道。请重试'
+      invalid_oauth_state: 'The Slack connection attempt could not be verified. Click Connect to try again.'
     whatsapp:
       token_exchange_failed: '无法使用授权码换取访问令牌，请重试。'
       invalid_token_permissions: '访问令牌不具备 WhatsApp 所需的权限。'
@@ -572,6 +589,8 @@ zh_CN:
     upgrade: '升级您的计划以启用 Captain AI'
     disabled: '此账户已禁用 Captain AI。'
     api_key_missing: 'Captain AI API 密钥未配置。'
+    reply_suggestion:
+      failed: 'Could not write a reply suggestion. Please try again.'
     copilot:
       using_tool: '使用工具 %{function_name}'
       approval_superseded: 'The agent sent a new message instead of approving this change.'

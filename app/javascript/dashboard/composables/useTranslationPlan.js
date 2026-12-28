@@ -1,8 +1,7 @@
 import { computed } from 'vue';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useConfig } from 'dashboard/composables/useConfig';
-
-const FREE_CLOUD_PLAN = 'hacker';
+import { FREE_CLOUD_PLAN } from 'dashboard/constants/billing';
 
 export function useTranslationPlan() {
   const { currentAccount, isOnChatwootCloud } = useAccount();

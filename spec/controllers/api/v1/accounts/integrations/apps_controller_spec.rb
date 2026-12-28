@@ -58,7 +58,7 @@ RSpec.describe 'Integration Apps API', type: :request do
         expect(apps['action']).to eql(first_app.action)
       end
 
-      it 'returns slack app with appropriate redirect url when configured' do
+      it 'lists the configured Slack app without issuing an OAuth URL' do
         allow(GlobalConfigService).to receive(:load).and_call_original
         allow(GlobalConfigService).to receive(:load).with('SLACK_CLIENT_ID', nil).and_return('client_id')
         allow(GlobalConfigService).to receive(:load).with('SLACK_CLIENT_SECRET', nil).and_return('client_secret')
@@ -70,7 +70,8 @@ RSpec.describe 'Integration Apps API', type: :request do
         expect(response).to have_http_status(:success)
         apps = response.parsed_body['payload']
         slack_app = apps.find { |app| app['id'] == 'slack' }
-        expect(slack_app['action']).to include('client_id=client_id')
+        expect(slack_app).to be_present
+        expect(slack_app['action']).to be_nil
       end
 
       it 'omits Shopify when the installation switch is disabled' do

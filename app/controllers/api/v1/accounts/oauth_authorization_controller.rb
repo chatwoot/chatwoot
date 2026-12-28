@@ -1,4 +1,6 @@
 class Api::V1::Accounts::OauthAuthorizationController < Api::V1::Accounts::BaseController
+  include OauthBrowserState
+
   before_action :check_authorization
 
   protected
@@ -11,8 +13,8 @@ class Api::V1::Accounts::OauthAuthorizationController < Api::V1::Accounts::BaseC
     # The sgid purpose doubles as a return hint: onboarding tags it so the callback
     # can route the user back to inbox setup. The purpose is part of the signed
     # payload (tamper-proof), and a non-onboarding request keeps the default
-    # purpose, leaving callers like Notion byte-identical.
-    Current.account.to_sgid(expires_in: 15.minutes, for: state_purpose).to_s
+    # purpose.
+    Current.account.to_sgid(expires_in: 15.minutes, for: state_purpose, nonce: SecureRandom.hex(16)).to_s
   end
 
   def state_purpose

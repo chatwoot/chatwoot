@@ -52,7 +52,8 @@ RSpec.describe 'Enterprise Google OAuth attribution', type: :request do
     redirect_url = 'settings/billing?plan_handle=growth&shop=store.myshopify.com'
 
     with_modified_env FRONTEND_URL: 'http://www.example.com' do
-      get '/omniauth/google_oauth2/callback', params: { state: redirect_url }
+      post '/omniauth/google_oauth2', params: { redirect_url: redirect_url }
+      get '/omniauth/google_oauth2/callback'
       follow_redirect!
     end
 
@@ -61,11 +62,12 @@ RSpec.describe 'Enterprise Google OAuth attribution', type: :request do
     expect(query).to include('email', 'sso_auth_token')
   end
 
-  it 'does not preserve an external URL from Google OAuth state' do
+  it 'does not preserve an external redirect URL from the Google sign in request' do
     create(:user, email: email)
 
     with_modified_env FRONTEND_URL: 'http://www.example.com' do
-      get '/omniauth/google_oauth2/callback', params: { state: 'https://example.com/redirect' }
+      post '/omniauth/google_oauth2', params: { redirect_url: 'https://example.com/redirect' }
+      get '/omniauth/google_oauth2/callback'
       follow_redirect!
     end
 

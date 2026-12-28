@@ -1136,6 +1136,16 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
       )
     end
 
+    it 'marks the contact inbox as verified for a session that proved the identifier of the contact' do
+      conversation.contact.assign_verified_attributes({ identifier: 'user-1' }, source: 'jwt')
+      conversation.contact.save!
+      conversation.contact_inbox.update!(verified_identifier: 'user-1')
+
+      state = service.send(:build_state)
+
+      expect(state[:contact_inbox]).to eq(id: conversation.contact_inbox.id, hmac_verified: true)
+    end
+
     it 'always includes contact attributes in state for tool access' do
       state = service.send(:build_state)
 

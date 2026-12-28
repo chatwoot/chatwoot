@@ -33,6 +33,9 @@ describe Messages::Instagram::MessageBuilder do
         account.inboxes.destroy_all
         account.destroy!
       end
+      # The builder creates this config on first load; without a transaction it would leak into later specs.
+      InstallationConfig.where(name: 'INSTAGRAM_API_VERSION').destroy_all
+      GlobalConfig.invalidate_cache('INSTAGRAM_API_VERSION')
     end
 
     it 'allows another writer to lock the conversation during the download' do

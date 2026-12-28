@@ -203,7 +203,7 @@
             "PLACEHOLDER": "Select a template"
           },
           "EMPTY_STATE": "Vælg en indbakke for at indlæse de godkendte skabeloner",
-          "NO_TEMPLATES": "Denne indbakke har ingen godkendte skabeloner, der kan bruges i en kampagne",
+          "NO_TEMPLATES": "Denne indbakke har ingen godkendte skabeloner",
           "HEADER_LABEL": "Overskrift",
           "INVALID_MEDIA_URL": "Indtast en gyldig HTTP eller HTTPS URL.",
           "HEADER_PLACEHOLDER": "Indtast {type} overskrift",

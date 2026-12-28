@@ -45,6 +45,34 @@ RSpec.describe '/api/v1/widget/conversations/toggle_typing', type: :request do
       end
     end
 
+    context 'when the contact is token identified' do
+      before do
+        contact.assign_verified_attributes({ identifier: 'user-1' }, source: 'jwt')
+        contact.save!
+        contact_inbox.update!(verified_identifier: 'user-1')
+      end
+
+      def conversation_id_for_second_session
+        get '/api/v1/widget/conversations',
+            headers: { 'X-Auth-Token' => token_without_conversation },
+            params: { website_token: web_widget.website_token },
+            as: :json
+        response.parsed_body['id']
+      end
+
+      it 'returns the conversation of another session that proved the same identifier' do
+        second_session.update!(verified_identifier: 'user-1')
+
+        expect(conversation_id_for_second_session).to eq(conversation.display_id)
+      end
+
+      it 'does not return it to an HMAC session' do
+        second_session.update!(hmac_verified: true)
+
+        expect(conversation_id_for_second_session).to be_nil
+      end
+    end
+
     context 'with a conversation but invalid source id' do
       it 'returns the correct conversation params' do
         allow(Rails.configuration.dispatcher).to receive(:dispatch)

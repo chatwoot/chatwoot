@@ -114,6 +114,7 @@ export function usePlaygroundSession({ assistantId }) {
       instruction: '',
       included: true,
       isSaving: false,
+      toolReview: { suggestions: [], reviewedInstruction: null },
     });
   };
 

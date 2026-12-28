@@ -438,7 +438,7 @@
   },
   "DATA_IMPORTS": {
     "HEADER": "Dados",
-    "DESCRIPTION": "Importe os dados dos seus clientes e gerencie as exportações de contatos.",
+    "DESCRIPTION": "Importe dados de clientes e gerencie as exportações de contatos e conversas.",
     "LOADING": "Carregando importações e exportações",
     "DEFAULT_IMPORT_NAME": "Importação do Intercom",
     "DEFAULT_IMPORT_NAMES": {
@@ -579,12 +579,12 @@
       "COMPLETED": "Concluído",
       "COMPLETED_WITH_ERRORS": "Concluído com erros",
       "FAILED": "Falha",
-      "ABANDONED": "Cancelado"
+      "ABANDONED": "Abandonada"
     }
   },
   "DATA_EXPORTS": {
     "INITIATOR": "Iniciado por {name} em {date}",
-    "TITLE": "Exportação de contatos",
+    "TITLE": "Exportação de dados",
     "NEW": "Exportar contatos",
     "START": "Iniciar exportação",
     "EMPTY": "Nenhuma exportação",
@@ -592,31 +592,36 @@
     "FILTERED_CONTACTS": "Contatos que correspondem aos filtros atuais",
     "SCOPE": "Contatos a exportar: {scope}",
     "DESCRIPTION": "Exporte os contatos selecionados para CSV. Os dados são coletados no momento da exportação.",
-    "PROCESSED": "{count} contatos exportados",
-    "ESTIMATE": "Total estimado: {count}. Esse número pode mudar enquanto os contatos são atualizados.",
-    "DOWNLOAD": "Baixar CSV",
-    "RERUN": "Executar novamente",
-    "STALLED": "Esta exportação parou de informar o progresso. Execute-a novamente para criar uma nova exportação.",
-    "EXPIRED": "Este download expirou. Execute a exportação novamente para criar um novo arquivo.",
+    "DOWNLOAD": "Baixar arquivo",
+    "STALLED": "Esta exportação parou de informar o progresso. Tente novamente para reiniciá-la.",
+    "EXPIRED": "Este arquivo expirou. Inicie uma nova exportação para baixar dados atualizados.",
     "RETENTION": "Os arquivos de exportação ficam disponíveis por 30 dias após a conclusão.",
     "ERROR": "Não foi possível carregar ou iniciar esta exportação. Por favor, tente novamente.",
     "LOAD_ERROR": "Não foi possível carregar esta exportação. Por favor, tente novamente.",
     "RETRY": "Tentar novamente",
+    "SLOT_AVAILABLE": "Sua exportação não foi iniciada porque as duas vagas estavam ocupadas. Agora há uma vaga disponível. Por favor, tente novamente.",
+    "RETRY_UNAVAILABLE": "Não é mais possível tentar esta exportação novamente.",
     "LOAD_OLDER": "Carregar exportações anteriores",
     "LOAD_OLDER_ERROR": "Não foi possível carregar exportações anteriores. Tente novamente.",
     "DOWNLOAD_ERROR": "Este arquivo não está mais disponível. Atualize a página para ver o status atual.",
     "DRAFT_UNAVAILABLE": "A seleção para exportação está indisponível ou expirou. Volte para Contatos e selecione Exportar novamente. Nenhuma exportação foi iniciada.",
-    "EMPTY_DESCRIPTION": "Exporte seus contatos para um arquivo CSV. O histórico de exportações e os downloads aparecerão aqui.",
+    "EMPTY_DESCRIPTION": "Suas exportações aparecerão aqui quando você solicitar uma.",
     "NOTIFICATION": "Enviaremos um e-mail quando seu CSV estiver pronto. Você também pode acompanhar o progresso e baixar o arquivo aqui.",
     "FILE_FORMAT": "Arquivo CSV (.csv)",
-    "SELECTION": "Contatos",
+    "SELECTION": "Seleção",
     "PROGRESS": "Progresso da exportação",
     "FILE_READY": "Sua exportação está pronta",
-    "IN_PROGRESS": "Preparando seu CSV. Você pode sair desta página enquanto a exportação está em andamento.",
+    "IN_PROGRESS": "Estamos preparando sua exportação. Enviaremos um e-mail quando o arquivo estiver pronto.",
     "TABLE": {
       "EXPORTED": "Exportado",
       "COUNT": "Exibindo {count} exportação | Exibindo {count} exportações"
-    }
+    },
+    "EXPIRES": "Disponível até {date}.",
+    "CONTACT_COUNT": "{done} de {total} contatos",
+    "CONVERSATION_COUNT": "{done} de {total} conversas",
+    "CANCEL": "Cancelar",
+    "MOVE_UP": "Mover {column} para cima",
+    "MOVE_DOWN": "Mover {column} para baixo"
   },
   "CAPTAIN_SETTINGS": {
     "TITLE": "Configurações do Captain",
@@ -776,6 +781,9 @@
       "DESCRIPTION": "Veja suas faturas anteriores, edite seus detalhes de cobrança, ou cancele sua assinatura.",
       "BUTTON_TXT": "Ir para o portal de cobrança"
     },
+    "HELP": {
+      "TITLE": "Suporte Dedicado"
+    },
     "LEGAL_COMPLIANCE": {
       "TITLE": "Jurídico e Conformidade",
       "DPA": {
@@ -817,7 +825,7 @@
       "PER_MONTH": "{price} / mês",
       "PER_YEAR": "{price} / ano",
       "TRIAL_ENDS_ON": "O período de teste termina em",
-      "RENEWS_ON": "Renovações em",
+      "RENEWS_ON": "Renova em",
       "ACCESS_UNTIL": "Acesso até",
       "LAST_VERIFIED": "Última verificação",
       "VIEW_PLANS": "Ver planos na Shopify",

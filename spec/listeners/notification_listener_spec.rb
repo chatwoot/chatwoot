@@ -239,5 +239,43 @@ describe NotificationListener do
         listener.assignee_changed(event)
       end
     end
+
+    context 'when the event is processed after the conversation was reassigned' do
+      it 'does not notify the current assignee' do
+        event = Events::Base.new(
+          event_name,
+          Time.zone.now,
+          conversation: conversation,
+          notifiable_assignee_change: true,
+          changed_attributes: { assignee_id: [nil, first_agent.id] }.with_indifferent_access
+        )
+
+        expect(NotificationBuilder).not_to receive(:new)
+
+        listener.assignee_changed(event)
+      end
+    end
+
+    context 'when the assignee from the event still owns the conversation' do
+      it 'notifies the assignee' do
+        notification_builder_mock = instance_double(NotificationBuilder, perform: true)
+        event = Events::Base.new(
+          event_name,
+          Time.zone.now,
+          conversation: conversation,
+          notifiable_assignee_change: true,
+          changed_attributes: { assignee_id: [nil, user.id] }.with_indifferent_access
+        )
+
+        expect(NotificationBuilder).to receive(:new).with(
+          notification_type: 'conversation_assignment',
+          user: user,
+          account: account,
+          primary_actor: conversation
+        ).and_return(notification_builder_mock)
+
+        listener.assignee_changed(event)
+      end
+    end
   end
 end

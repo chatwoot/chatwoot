@@ -211,9 +211,9 @@ class ActionCableListener < BaseListener
 
   # A verified session also reaches the contact's other verified sessions, in any inbox that still exists
   def session_contact_inboxes(contact_inbox)
-    return [contact_inbox] unless contact_inbox.hmac_verified?
+    return [contact_inbox] unless contact_inbox.verified?
 
-    contact_inbox.contact.contact_inboxes.where(hmac_verified: true).where.associated(:inbox).includes(:inbox).to_a
+    ContactInbox.verified_for(contact_inbox.contact).where.associated(:inbox).includes(:inbox).to_a
   end
 
   # contact: { tokens:, data: } sends contact sessions their payload in the same job

@@ -72,6 +72,40 @@ RSpec.describe Captain::JevClient do
     expect(WebMock).to have_requested(:post, 'https://openrouter.ai/api/v1/systemone').once
   end
 
+  context 'when the call falls outside the trace sample' do
+    let(:client) { described_class.new(account_id: account.id, conversation_id: 42, feature: 'conversation_monitors', trace_sample_percent: 0) }
+    let(:tracer) { instance_double(OpenTelemetry::Trace::Tracer) }
+
+    before do
+      allow(ChatwootApp).to receive(:otel_enabled?).and_return(true)
+      allow(OpentelemetryConfig).to receive(:tracer).and_return(tracer)
+    end
+
+    it 'does not record a successful call' do
+      response = { model: 'typesafe/jev-1.14-20261014', answers: { test: { type: 'noul', noul: 0.9 } } }
+      stub_request(:post, 'https://openrouter.ai/api/v1/systemone').to_return(status: 200, body: response.to_json)
+      allow(tracer).to receive(:in_span)
+
+      expect(client.call(body: body)).to eq(response.deep_stringify_keys)
+      expect(tracer).not_to have_received(:in_span)
+    end
+
+    it 'records a failed call with its request' do
+      stub_request(:post, 'https://openrouter.ai/api/v1/systemone').to_return(status: 429, body: 'busy')
+      attributes = {}
+      span = instance_double(OpenTelemetry::Trace::Span, 'status=': nil)
+      allow(span).to receive(:set_attribute) { |name, value| attributes[name] = value }
+      allow(tracer).to receive(:in_span).and_yield(span)
+
+      expect { client.call(body: body) }.to raise_error(described_class::HTTPError)
+      expect(tracer).to have_received(:in_span).with('llm.jev.conversation_monitors', kind: :client,
+                                                                                      start_timestamp: an_instance_of(ActiveSupport::TimeWithZone))
+      expect(attributes).to include('langfuse.observation.input' => body, 'langfuse.observation.metadata.trace_sample_percent' => 0)
+      expect(span).to have_received(:status=).with(an_instance_of(OpenTelemetry::Trace::Status))
+      expect(WebMock).to have_requested(:post, 'https://openrouter.ai/api/v1/systemone').once
+    end
+  end
+
   context 'when tracing fails' do
     let(:response) { { model: 'typesafe/jev-1.14-20261014', answers: { test: { type: 'noul', noul: 0.9 } } } }
     let(:tracer) { instance_double(OpenTelemetry::Trace::Tracer) }

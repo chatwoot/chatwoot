@@ -43,8 +43,7 @@ class Integrations::App
   def action
     case params[:id]
     when 'slack'
-      client_id = GlobalConfigService.load('SLACK_CLIENT_ID', nil)
-      "#{params[:action]}&client_id=#{client_id}&redirect_uri=#{self.class.slack_integration_url}"
+      nil
     when 'linear'
       build_linear_action
     when 'shopify'

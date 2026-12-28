@@ -39,6 +39,7 @@ const metricFor = (key, label, hint, score) => ({
   key,
   label,
   hint,
+  hintNote: t('CAPTAIN.OVERVIEW.V2.CSAT.HINT_NOTE'),
   value: formatScore(score?.current),
   trend: formatTrend(score?.trend),
   trendGood: Number(score?.trend || 0) === 0 ? null : score.trend > 0,

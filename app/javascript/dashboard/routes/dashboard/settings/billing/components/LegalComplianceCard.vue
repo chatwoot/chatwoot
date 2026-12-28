@@ -39,7 +39,7 @@ const openExternalLink = url => {
           )
         "
       >
-        <ButtonV4 sm solid blue @click="openExternalLink(dpaSigningUrl)">
+        <ButtonV4 sm faded slate @click="openExternalLink(dpaSigningUrl)">
           {{ $t('BILLING_SETTINGS.LEGAL_COMPLIANCE.DPA.BUTTON_TXT') }}
         </ButtonV4>
       </BillingHeader>

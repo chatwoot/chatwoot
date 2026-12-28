@@ -1,6 +1,7 @@
 <script setup>
 import {
   computed,
+  provide,
   reactive,
   ref,
   useTemplateRef,
@@ -25,12 +26,16 @@ import {
   getReplyVariables,
   resolveVariablesInMessage,
 } from 'dashboard/helper/editorHelper';
+import { getCannedAttachments } from 'dashboard/helper/cannedResponseHelper';
 import { formatQuotedEmailDate } from 'dashboard/helper/quotedEmailHelper';
 import {
   buildForwardedEmailHtml,
   textToHtml,
 } from 'dashboard/helper/forwardEmailHelper';
-import { createContactSearcher } from 'dashboard/components-next/NewConversation/helpers/composeConversationHelper';
+import {
+  createContactSearcher,
+  prepareAttachmentPayload,
+} from 'dashboard/components-next/NewConversation/helpers/composeConversationHelper';
 import MessageFormatter from 'shared/helpers/MessageFormatter';
 
 import ContextMenu from 'dashboard/components/ui/ContextMenu.vue';
@@ -50,6 +55,12 @@ defineProps({
 });
 
 const emit = defineEmits(['close']);
+
+const NESTED_OVERLAY_SELECTORS = [
+  '.ProseMirror-prompt',
+  'dialog.ProseMirror-prompt-backdrop',
+  '[data-popover-content]',
+];
 
 const { t } = useI18n();
 const store = useStore();
@@ -85,6 +96,9 @@ const variables = computed(() =>
 const sendWithSignature = computed(() =>
   fetchSignatureFlagFromUISettings(INBOX_TYPES.EMAIL)
 );
+
+const attachmentChannel = ref({ channelType: INBOX_TYPES.EMAIL });
+provide('attachmentChannel', attachmentChannel);
 
 const attachmentName = ({ dataUrl }) => {
   const { base, type } = getFileInfo(dataUrl);
@@ -141,8 +155,21 @@ const forwardedHtml = buildForwardedEmailHtml({
 });
 
 const bodyRef = useTemplateRef('bodyRef');
+const activeRecipientField = ref(null);
 
-useKeyboardEvents({ '$mod+z': () => bodyRef.value.undo() });
+const closeOnEscape = event => {
+  if (event.target.closest(NESTED_OVERLAY_SELECTORS.join(','))) return;
+  if (activeRecipientField.value) {
+    activeRecipientField.value = null;
+    return;
+  }
+  emit('close');
+};
+
+useKeyboardEvents({
+  '$mod+z': () => bodyRef.value.undo(),
+  Escape: { action: closeOnEscape, allowOnFocusedInput: true },
+});
 
 // Keeps pasted and dropped files out of the reply box while this composer is open
 onMounted(() => emitter.emit(BUS_EVENTS.NEW_CONVERSATION_MODAL, true));
@@ -152,7 +179,6 @@ const searchContacts = createContactSearcher();
 const contacts = ref([]);
 const isSearching = ref(false);
 const showBcc = ref(false);
-const activeRecipientField = ref(null);
 
 const closeRecipientDropdown = field => {
   if (activeRecipientField.value === field) activeRecipientField.value = null;
@@ -186,6 +212,21 @@ const onRemoveSignature = signature => {
   state.message = removeSignature(state.message, signature, INBOX_TYPES.EMAIL);
 };
 
+const attachCannedFiles = response => {
+  const { attachments: cannedFiles } = getCannedAttachments(
+    response,
+    attachmentChannel.value
+  );
+  state.attachedFiles = [
+    ...state.attachedFiles,
+    ...cannedFiles.map(file => ({
+      resource: { ...file, id: file.signed_id },
+      thumb: file.file_url,
+      blobSignedId: file.signed_id,
+    })),
+  ];
+};
+
 const canSend = computed(() => state.toEmails.length > 0);
 
 const forwardEmail = () => {
@@ -214,10 +255,9 @@ const forwardEmail = () => {
     forwardedAttachmentIds: forwardedFiles.map(
       file => file.forwardedAttachmentId
     ),
-    files: uploadedFiles.map(file =>
+    files: prepareAttachmentPayload(
+      uploadedFiles,
       globalConfig.value.directUploadsEnabled
-        ? file.blobSignedId
-        : file.resource.file
     ),
     sender: {
       name: currentUser.value.name,
@@ -233,9 +273,7 @@ const forwardEmail = () => {
     <div
       v-on-click-outside="[
         () => emit('close'),
-        {
-          ignore: ['.ProseMirror-prompt', 'dialog.ProseMirror-prompt-backdrop'],
-        },
+        { ignore: NESTED_OVERLAY_SELECTORS },
       ]"
       class="w-full md:w-[42rem] divide-y divide-n-strong overflow-visible transition-all duration-300 ease-in-out top-full flex flex-col bg-n-alpha-3 border border-n-strong shadow-sm backdrop-blur-[100px] rounded-xl min-w-0 max-h-[calc(100vh-8rem)] cursor-default"
     >
@@ -299,6 +337,7 @@ const forwardEmail = () => {
             :send-with-signature="sendWithSignature"
             :channel-type="INBOX_TYPES.EMAIL"
             :variables="variables"
+            @attach-canned-files="attachCannedFiles"
           />
           <EditableEmailBody
             ref="bodyRef"

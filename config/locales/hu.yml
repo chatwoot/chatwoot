@@ -17,6 +17,12 @@
 #To learn more, please read the Rails Internationalization guide
 #available at https://guides.rubyonrails.org/i18n.html.
 hu:
+  mailers:
+    data_export:
+      subject: "Your %{type} export is ready"
+      types:
+        contacts: kontakt
+        conversations: beszélgetés
   instagram:
     no_accounts: 'Nem lett megosztva Instagram fiók. Csatlakozzon újra, és válasszon egy professzionális Instagram fiókot.'
     connection_expired: 'Ez az Instagram kapcsolat lejárt. Kezdje újra.'
@@ -93,8 +99,11 @@ hu:
     sessions:
       cannot_revoke_current: A jelenlegi munkamenet visszavonása nem lehetséges.
   errors:
+    agents:
+      shared_name_update: 'This agent belongs to multiple accounts. Their name can only be changed from their profile.'
     installation_config:
       invalid_dpa_signing_url: 'DPA Signing URL must be an HTTPS link to %{host}.'
+      invalid_billing_help: 'Billing Help must be a JSON object of markdown by locale, e.g. {"en": "..."}.'
     bandwidth:
       token_request_failed: "Nem érhető el a Bandwidth hitelesítési szolgáltatása. Próbálja újra később."
       invalid_configuration: 'Adjon meg érvényes Bandwidth fiókazonosítót, alkalmazásazonosítót, kliensazonosítót és klienstitkot.'
@@ -144,6 +153,7 @@ hu:
       not_found: Assignment policy not found
     attachments:
       invalid: Invalid attachment
+      too_many: 'cannot be more than %{limit}'
     upload:
       missing_input: 'No file or URL provided'
       invalid_url: 'Invalid URL provided'
@@ -174,6 +184,9 @@ hu:
         invalid: Hibás adattípus
       csv:
         blank_format_marker: '%{row_number}. rekordban üres a következő érték: %{column}. Ebben az oszlopban minden sornál tartsa meg ezt: %{version}. Az új kontaktokat külön, ezt az oszlopot nem tartalmazó CSV fájlból importálja.'
+    contact_identity:
+      signing_key:
+        limit_reached: 'An inbox can have at most %{limit} signing keys'
     contacts:
       import:
         failed: A fájl üres
@@ -198,6 +211,9 @@ hu:
     messages:
       search:
         time_range_limit_exceeded: 'Search is limited to the last %{days} days'
+      message_type:
+        unsupported: 'Invalid message_type "%{message_type}". Use one of: outgoing, incoming.'
+        incoming_api_inbox_only: 'message_type "incoming" is only allowed in API inboxes.'
     categories:
       locale:
         unique: egyedinek kell lennie a kategóriában a portálon
@@ -217,6 +233,7 @@ hu:
         verification_failed: 'A Cloudflare RealtimeKit hitelesítő adatok ellenőrzése most nem sikerült. Próbálja újra.'
     slack:
       invalid_channel_id: 'Érvénytelen Slack csatorna. Kérjük, próbálja újra'
+      invalid_oauth_state: 'The Slack connection attempt could not be verified. Click Connect to try again.'
     whatsapp:
       token_exchange_failed: 'Failed to exchange code for access token. Please try again.'
       invalid_token_permissions: 'The access token does not have the required permissions for WhatsApp.'
@@ -573,6 +590,8 @@ hu:
     upgrade: 'Frissítse csomagját a Captain AI használatának engedélyezéséhez'
     disabled: 'A Captain AI le van tiltva ezen a fiókon.'
     api_key_missing: 'A Captain AI API kulcs nincs konfigurálva.'
+    reply_suggestion:
+      failed: 'Could not write a reply suggestion. Please try again.'
     copilot:
       using_tool: '%{function_name} eszköz használata'
       approval_superseded: 'Az ügynök a módosítás jóváhagyása helyett új üzenetet küldött.'

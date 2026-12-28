@@ -37,6 +37,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  defaultSelectedIndex: {
+    type: Number,
+    default: 0,
+  },
 });
 
 const emit = defineEmits(['select', 'close', 'removeTrigger']);
@@ -58,7 +62,7 @@ const hasPreview = computed(() => Boolean(slots.preview));
 
 const caretAnchorRef = useTemplateRef('caretAnchorRef');
 const pickerRef = useTemplateRef('pickerRef');
-const selectedIndex = ref(0);
+const selectedIndex = ref(props.defaultSelectedIndex);
 
 const caretAnchor = useElementBounding(caretAnchorRef);
 const { width: windowWidth, height: windowHeight } = useWindowSize();
@@ -172,9 +176,12 @@ const onListItemSelection = index => {
 };
 
 watch(
-  () => items.value.map(item => item.id).join(),
+  [
+    () => items.value.map(item => item.id).join(),
+    () => props.defaultSelectedIndex,
+  ],
   () => {
-    selectedIndex.value = 0;
+    selectedIndex.value = props.defaultSelectedIndex;
     adjustScroll();
   }
 );

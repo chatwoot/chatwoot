@@ -97,26 +97,16 @@ class DeviseOverrides::OmniauthCallbacksController < DeviseTokenAuth::OmniauthCa
   end
 
   def oauth_context
-    @oauth_context ||= parse_google_oauth_context(params[:state].to_s)
+    @oauth_context ||= parse_google_oauth_context(omniauth_params.to_h)
   end
 
-  def get_redirect_route(devise_mapping)
-    route = super
-    return route unless params[:provider] == 'google_oauth2' && oauth_context.present?
-
-    # Keep the continuation on this callback's redirect instead of sharing it across tabs in the session.
-    "#{route}?#{URI.encode_www_form(state: oauth_context.to_json)}"
-  end
-
-  def parse_google_oauth_context(state)
-    context = state.start_with?('{') ? JSON.parse(state) : { 'redirect_url' => state }
+  def parse_google_oauth_context(request_params)
+    context = request_params.slice('redirect_url', 'sso_account_id')
     redirect_url = context['redirect_url']
     context.delete('redirect_url') unless redirect_url.is_a?(String) && allowed_google_oauth_redirect?(redirect_url)
     account_id = context['sso_account_id']
     context.delete('sso_account_id') unless account_id.is_a?(String) && account_id.match?(/\A[1-9]\d*\z/)
-    context.slice('redirect_url', 'sso_account_id')
-  rescue JSON::ParserError
-    {}
+    context
   end
 
   def allowed_google_oauth_redirect?(redirect_url)

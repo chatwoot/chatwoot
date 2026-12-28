@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, nextTick, onMounted } from 'vue';
+import { ref, computed, nextTick, onMounted, watch } from 'vue';
 import { useVuelidate } from '@vuelidate/core';
 import { required } from '@vuelidate/validators';
 import { useI18n } from 'vue-i18n';
@@ -25,11 +25,17 @@ import {
   REFERRAL_SOURCE_OPTIONS,
   USER_ROLE_OPTIONS,
 } from './shared/constants';
+import {
+  SUPPORTED_BILLING_CURRENCIES,
+  BILLING_CURRENCY_CONFIG,
+  currencyForLocale,
+} from 'dashboard/constants/billing';
 
 const { t } = useI18n();
 const router = useRouter();
 const store = useStore();
-const { accountId, currentAccount, finishOnboarding } = useAccount();
+const { accountId, currentAccount, finishOnboarding, isOnChatwootCloud } =
+  useAccount();
 
 // Where each onboarding cursor routes. The backend owns which steps run where;
 // the frontend just follows the cursor it advanced us to (no deployment checks).
@@ -44,6 +50,8 @@ const timezone = ref('');
 const companySize = ref('');
 const industry = ref('');
 const referralSource = ref('');
+const billingCurrency = ref('');
+const hasPickedCurrency = ref(false);
 const isSubmitting = ref(false);
 const isEditingWebsite = ref(false);
 const websiteInput = ref(null);
@@ -71,6 +79,34 @@ const v$ = useVuelidate(validationRules, {
   industry,
   referralSource,
 });
+
+const showBillingCurrency = computed(
+  () =>
+    isOnChatwootCloud.value &&
+    currentAccount.value?.billing_provider === 'stripe' &&
+    Boolean(currentAccount.value?.custom_attributes?.billing_currency)
+);
+
+const currencyOptions = computed(() =>
+  SUPPORTED_BILLING_CURRENCIES.map(code => ({
+    value: code,
+    label: t(BILLING_CURRENCY_CONFIG[code].i18nLabelKey),
+  }))
+);
+
+watch(
+  locale,
+  value => {
+    if (!hasPickedCurrency.value)
+      billingCurrency.value = currencyForLocale(value);
+  },
+  { immediate: true }
+);
+
+const onCurrencyChange = value => {
+  hasPickedCurrency.value = true;
+  billingCurrency.value = value;
+};
 
 const userName = computed(() => currentUser.value?.name || '');
 const userEmail = computed(() => currentUser.value?.email || '');
@@ -116,6 +152,10 @@ onMounted(() => {
 const enableWebsiteEditing = () => {
   isEditingWebsite.value = true;
   nextTick(() => websiteInput.value?.focus());
+};
+
+const handleWebsiteFocus = () => {
+  if (!website.value) isEditingWebsite.value = true;
 };
 
 const handleWebsiteEnter = () => {
@@ -168,6 +208,9 @@ const handleSubmit = async () => {
       timezone: timezone.value,
       referral_source: referralSource.value,
       user_role: userRole.value,
+      ...(showBillingCurrency.value && {
+        billing_currency: billingCurrency.value,
+      }),
       onboarding_step: 'account_details',
     });
 
@@ -288,6 +331,7 @@ const handleSubmit = async () => {
                   'w-auto text-end px-1 py-0.5 -my-0.5 mx-0 placeholder:text-n-slate-9 rounded',
                   { 'animate-shake': showErrorOnFields && v$.website.$error },
                 ]"
+                @focus="handleWebsiteFocus"
                 @enter-press="handleWebsiteEnter"
                 @blur="isEditingWebsite = false"
               />
@@ -309,6 +353,17 @@ const handleSubmit = async () => {
               v-model="locale"
               :has-error="showErrorOnFields && v$.locale.$error"
               :options="languageOptions"
+            />
+          </OnboardingFormRow>
+          <OnboardingFormRow
+            v-if="showBillingCurrency"
+            :title="t('ONBOARDING_NEXT.FIELDS.CURRENCY')"
+            icon="i-lucide-banknote"
+          >
+            <OnboardingFormSelect
+              :model-value="billingCurrency"
+              :options="currencyOptions"
+              @update:model-value="onCurrencyChange"
             />
           </OnboardingFormRow>
           <OnboardingFormRow
