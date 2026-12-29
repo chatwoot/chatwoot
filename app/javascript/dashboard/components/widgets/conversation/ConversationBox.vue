@@ -4,6 +4,7 @@ import ConversationHeader from './ConversationHeader.vue';
 import DashboardAppFrame from '../DashboardApp/Frame.vue';
 import EmptyState from './EmptyState/EmptyState.vue';
 import MessagesView from './MessagesView.vue';
+import WooCommerceOrdersTab from './WooCommerceOrdersTab.vue';
 
 export default {
   components: {
@@ -11,6 +12,7 @@ export default {
     DashboardAppFrame,
     EmptyState,
     MessagesView,
+    WooCommerceOrdersTab,
   },
   props: {
     inboxId: {
@@ -39,19 +41,51 @@ export default {
       currentChat: 'getSelectedChat',
       dashboardApps: 'dashboardApps/getRecords',
     }),
+    woocommerceIntegration() {
+      return this.$store.getters['integrations/getIntegration']('woocommerce');
+    },
     dashboardAppTabs() {
-      return [
+      const tabs = [
         {
           key: 'messages',
           index: 0,
           name: this.$t('CONVERSATION.DASHBOARD_APP_TAB_MESSAGES'),
         },
-        ...this.dashboardApps.map((dashboardApp, index) => ({
-          key: `dashboard-${dashboardApp.id}`,
-          index: index + 1,
-          name: dashboardApp.title,
-        })),
       ];
+      if (this.woocommerceIntegration.enabled) {
+        tabs.push({
+          key: 'woocommerce-orders',
+          index: tabs.length,
+          name: this.$t('CONVERSATION.WOOCOMMERCE_ORDERS_TAB'),
+        });
+      }
+      this.dashboardApps.forEach(dashboardApp => {
+        tabs.push({
+          key: `dashboard-${dashboardApp.id}`,
+          index: tabs.length,
+          name: dashboardApp.title,
+        });
+      });
+      return tabs;
+    },
+    dashboardAppIndexOffset() {
+      return this.woocommerceIntegration.enabled ? 2 : 1;
+    },
+    isWooCommerceOrdersTabActive() {
+      return (
+        this.woocommerceIntegration.enabled &&
+        this.activeIndex === 1 &&
+        this.currentChat.id
+      );
+    },
+    showConversationTabs() {
+      return Boolean(
+        this.currentChat.id &&
+          (this.dashboardApps.length || this.woocommerceIntegration.enabled)
+      );
+    },
+    contactId() {
+      return this.currentChat.meta?.sender?.id;
     },
     showContactPanel() {
       return this.isContactPanelOpen && this.currentChat.id;
@@ -77,6 +111,7 @@ export default {
   mounted() {
     this.fetchLabels();
     this.$store.dispatch('dashboardApps/get');
+    this.$store.dispatch('integrations/get');
   },
   methods: {
     fetchLabels() {
@@ -104,11 +139,12 @@ export default {
       :chat="currentChat"
       :show-back-button="isOnExpandedLayout && !isInboxView"
       :class="{
-        'border-b border-b-n-weak !pt-2': !dashboardApps.length,
+        'border-b border-b-n-weak !pt-2':
+          !dashboardApps.length && !woocommerceIntegration.enabled,
       }"
     />
     <woot-tabs
-      v-if="dashboardApps.length && currentChat.id"
+      v-if="showConversationTabs"
       :index="activeIndex"
       class="h-10"
       @change="onDashboardAppTabChange"
@@ -134,11 +170,16 @@ export default {
       />
       <slot />
     </div>
+    <WooCommerceOrdersTab
+      v-if="isWooCommerceOrdersTabActive && contactId"
+      class="flex-1 min-h-0 overflow-y-auto"
+      :contact-id="contactId"
+    />
     <DashboardAppFrame
       v-for="(dashboardApp, index) in dashboardApps"
-      v-show="activeIndex - 1 === index"
+      v-show="activeIndex - dashboardAppIndexOffset === index"
       :key="currentChat.id + '-' + dashboardApp.id"
-      :is-visible="activeIndex - 1 === index"
+      :is-visible="activeIndex - dashboardAppIndexOffset === index"
       :config="dashboardApps[index].content"
       :position="index"
       :current-chat="currentChat"

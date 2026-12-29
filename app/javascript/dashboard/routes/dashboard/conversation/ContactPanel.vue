@@ -23,6 +23,7 @@ import SharedFiles from './SharedFiles.vue';
 import Draggable from 'vuedraggable';
 import MacrosList from './Macros/List.vue';
 import ShopifyOrdersList from 'dashboard/components/widgets/conversation/ShopifyOrdersList.vue';
+import WooCommerceOrdersList from 'dashboard/components/widgets/conversation/WooCommerceOrdersList.vue';
 import SidebarActionsHeader from 'dashboard/components-next/SidebarActionsHeader.vue';
 import LinearIssuesList from 'dashboard/components/widgets/conversation/linear/IssuesList.vue';
 import LinearSetupCTA from 'dashboard/components/widgets/conversation/linear/LinearSetupCTA.vue';
@@ -57,6 +58,14 @@ const shopifyIntegration = useFunctionGetter(
 
 const isShopifyFeatureEnabled = computed(
   () => shopifyIntegration.value.enabled
+);
+
+const woocommerceIntegration = useFunctionGetter(
+  'integrations/getIntegration',
+  'woocommerce'
+);
+const isWooCommerceFeatureEnabled = computed(
+  () => woocommerceIntegration.value.enabled
 );
 
 const { isCloudFeatureEnabled } = useAccount();
@@ -305,6 +314,24 @@ onMounted(() => {
               "
             >
               <ShopifyOrdersList :contact-id="contactId" />
+            </AccordionItem>
+          </div>
+          <div
+            v-else-if="
+              element.name === 'woocommerce_orders' &&
+              isWooCommerceFeatureEnabled
+            "
+          >
+            <AccordionItem
+              :title="$t('CONVERSATION_SIDEBAR.ACCORDION.WOOCOMMERCE_ORDERS')"
+              :is-open="isContactSidebarItemOpen('is_woocommerce_orders_open')"
+              compact
+              @toggle="
+                value =>
+                  toggleSidebarUIState('is_woocommerce_orders_open', value)
+              "
+            >
+              <WooCommerceOrdersList :contact-id="contactId" />
             </AccordionItem>
           </div>
           <div
