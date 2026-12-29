@@ -17,7 +17,10 @@ RSpec.describe WooCommerce::OrderLookup do
     }
   end
 
-  before { allow(WooCommerce::Client).to receive(:new).with(hook: hook).and_return(client) }
+  before do
+    allow(WooCommerce::Client).to receive(:new).with(hook: hook).and_return(client)
+    allow(client).to receive(:get).and_return([])
+  end
 
   def stub_customer_lookup(customers)
     allow(client).to receive(:get).with('/wp-json/wc/v3/customers', email: contact.email).and_return(customers)
@@ -60,6 +63,18 @@ RSpec.describe WooCommerce::OrderLookup do
     stub_customer_lookup([])
     stub_search('customer@example.com', [])
     stub_search('+972552611696', [guest_order, unrelated])
+
+    result = described_class.new(hook: hook, contact: contact).perform
+
+    expect(result.map { |item| item[:id] }).to eq([88])
+  end
+
+  it 'finds guest orders billed in local form when the E.164 phone search returns nothing' do
+    guest_order = order.merge('id' => 88, 'billing' => { 'email' => 'guest@example.com', 'phone' => '0552611696' })
+    stub_customer_lookup([])
+    stub_search('customer@example.com', [])
+    stub_search('+972552611696', [])
+    stub_search('0552611696', [guest_order])
 
     result = described_class.new(hook: hook, contact: contact).perform
 

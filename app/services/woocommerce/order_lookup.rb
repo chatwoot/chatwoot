@@ -34,10 +34,27 @@ class WooCommerce::OrderLookup
   end
 
   def searched_orders
-    searches = [contact.email, contact.phone_number].compact_blank
+    searches = [contact.email, *phone_search_terms].compact_blank.uniq
     searches.flat_map do |term|
       Array(client.get('/wp-json/wc/v3/orders', search: term, per_page: ORDER_LIMIT, orderby: 'date', order: 'desc'))
     end
+  end
+
+  def phone_search_terms
+    phone = contact.phone_number
+    return [] if phone.blank?
+
+    terms = [phone]
+    digits = phone.gsub(/\D/, '')
+    terms << digits if digits.present?
+
+    parsed = TelephoneNumber.parse(phone)
+    if parsed.valid?
+      national_digits = parsed.national_number.to_s.gsub(/\D/, '')
+      terms << national_digits if national_digits.present?
+    end
+
+    terms.compact_blank.uniq
   end
 
   def matches_contact?(order)
