@@ -1,6 +1,6 @@
 class Api::V1::Accounts::Integrations::WooCommerceController < Api::V1::Accounts::Integrations::BaseController
   before_action :ensure_woocommerce_enabled
-  before_action :check_authorization
+  before_action :check_authorization, except: [:orders]
   before_action :fetch_store, only: [:update_store, :destroy_store]
 
   def stores
@@ -20,6 +20,16 @@ class Api::V1::Accounts::Integrations::WooCommerceController < Api::V1::Accounts
   def destroy_store
     @hook.destroy!
     head :ok
+  end
+
+  def orders
+    contact = Current.account.contacts.find_by(id: params[:contact_id])
+    if contact.blank? || (contact.email.blank? && contact.phone_number.blank?)
+      return render json: { error: 'Contact information missing' }, status: :unprocessable_entity
+    end
+
+    authorize(contact, :show?)
+    render json: { stores: WooCommerce::AccountOrderLookup.new(account: Current.account, contact: contact).perform }
   end
 
   private
