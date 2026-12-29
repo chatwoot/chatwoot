@@ -11,6 +11,7 @@ import Linear from './Linear.vue';
 import Stripe from './Stripe.vue';
 import Notion from './Notion.vue';
 import Shopify from './Shopify.vue';
+import WooCommerce from './WooCommerce.vue';
 import GoogleTranslate from './GoogleTranslate.vue';
 
 export const redirectShopifyIfUnavailable = async (to, _from, next) => {
@@ -134,6 +135,14 @@ export default {
           },
           beforeEnter: redirectShopifyIfUnavailable,
           props: route => ({ error: route.query.error }),
+        },
+        {
+          path: 'woocommerce',
+          name: 'settings_integrations_woocommerce',
+          component: WooCommerce,
+          meta: {
+            permissions: ['administrator'],
+          },
         },
         {
           path: ':integration_id',

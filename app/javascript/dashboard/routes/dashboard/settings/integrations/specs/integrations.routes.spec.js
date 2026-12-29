@@ -31,6 +31,7 @@ vi.mock('../Stripe.vue', () => ({ default: {} }));
 vi.mock('../Linear.vue', () => ({ default: {} }));
 vi.mock('../Notion.vue', () => ({ default: {} }));
 vi.mock('../Shopify.vue', () => ({ default: {} }));
+vi.mock('../WooCommerce.vue', () => ({ default: {} }));
 vi.mock('../GoogleTranslate.vue', () => ({ default: {} }));
 
 describe('integration settings routes', () => {
@@ -38,6 +39,25 @@ describe('integration settings routes', () => {
     mocks.dispatch.mockReset();
     mocks.getAccount.mockReset().mockReturnValue({ id: 1 });
     mocks.isFeatureEnabled.mockReset();
+  });
+
+  it('registers WooCommerce before the integration catch-all', () => {
+    const children = integrationsRoutes.routes.flatMap(
+      route => route.children || []
+    );
+    const woocommerceIndex = children.findIndex(
+      route => route.name === 'settings_integrations_woocommerce'
+    );
+    const catchAllIndex = children.findIndex(
+      route => route.name === 'settings_applications_integration'
+    );
+
+    expect(woocommerceIndex).toBeGreaterThan(-1);
+    expect(woocommerceIndex).toBeLessThan(catchAllIndex);
+    expect(children[woocommerceIndex].path).toBe('woocommerce');
+    expect(children[woocommerceIndex].meta.permissions).toEqual([
+      'administrator',
+    ]);
   });
 
   it('protects the Shopify route with the shared availability guard', () => {
