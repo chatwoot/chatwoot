@@ -1,7 +1,7 @@
 <script>
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
-import SettingsFieldSection from 'dashboard/components-next/Settings/SettingsFieldSection.vue';
+import SettingsToggleSection from 'dashboard/components-next/Settings/SettingsToggleSection.vue';
 import { useVuelidate } from '@vuelidate/core';
 import { required, minLength } from '@vuelidate/validators';
 import InputRadioGroup from './components/InputRadioGroup.vue';
@@ -10,7 +10,7 @@ import NextButton from 'dashboard/components-next/button/Button.vue';
 
 export default {
   components: {
-    SettingsFieldSection,
+    SettingsToggleSection,
     InputRadioGroup,
     SingleSelectDropdown,
     NextButton,
@@ -157,23 +157,13 @@ export default {
 </script>
 
 <template>
-  <SettingsFieldSection
-    :label="$t('INBOX_MGMT.SMTP.TITLE')"
-    :help-text="$t('INBOX_MGMT.SMTP.SUBTITLE')"
-    class="[&>div]:!items-start [&>div>label]:mt-1 mb-4"
-  >
-    <form @submit.prevent="updateInbox">
-      <label for="toggle-enable-smtp">
-        <input
-          v-model="isSMTPEnabled"
-          type="checkbox"
-          name="toggle-enable-smtp"
-          class="ltr:mr-1 rtl:ml-1"
-        />
-        {{ $t('INBOX_MGMT.SMTP.TOGGLE_AVAILABILITY') }}
-      </label>
-      <p>{{ $t('INBOX_MGMT.SMTP.TOGGLE_HELP') }}</p>
-      <div v-if="isSMTPEnabled" class="mb-6">
+  <form class="flex flex-col gap-4" @submit.prevent="updateInbox">
+    <SettingsToggleSection
+      v-model="isSMTPEnabled"
+      :header="$t('INBOX_MGMT.SMTP.TOGGLE_AVAILABILITY')"
+      :description="$t('INBOX_MGMT.SMTP.TOGGLE_HELP')"
+    >
+      <template v-if="isSMTPEnabled" #editor>
         <woot-input
           v-model="address"
           :class="{ error: v$.address.$error }"
@@ -235,13 +225,15 @@ export default {
           :options="authMechanisms"
           :action="handleAuthMechanismChange"
         />
-      </div>
+      </template>
+    </SettingsToggleSection>
+    <div class="flex justify-end">
       <NextButton
         type="submit"
         :label="$t('INBOX_MGMT.SMTP.UPDATE')"
         :is-loading="uiFlags.isUpdatingSMTP"
         :disabled="(v$.$invalid && isSMTPEnabled) || uiFlags.isUpdatingSMTP"
       />
-    </form>
-  </SettingsFieldSection>
+    </div>
+  </form>
 </template>

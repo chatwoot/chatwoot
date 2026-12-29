@@ -367,6 +367,17 @@ RSpec.describe 'Accounts API', type: :request do
         expect(response.parsed_body['latest_chatwoot_version']).to eq('4.16.1')
       end
 
+      it 'recognizes an env-only forwarding domain when the installation setting is blank' do
+        account.update!(domain: nil)
+        InstallationConfig.find_or_initialize_by(name: 'MAILER_INBOUND_EMAIL_DOMAIN').update!(value: '')
+
+        with_modified_env MAILER_INBOUND_EMAIL_DOMAIN: 'mail.example.com' do
+          get "/api/v1/accounts/#{account.id}", headers: admin.create_new_auth_token, as: :json
+          expect(response.parsed_body['inbound_email_domain_present']).to be true
+          expect(account.inbound_email_domain).to eq('mail.example.com')
+        end
+      end
+
       it 'exposes the Shopify account feature when the installation switch is enabled' do
         account.enable_features!('shopify_integration')
         allow(GlobalConfigService).to receive(:load).and_call_original

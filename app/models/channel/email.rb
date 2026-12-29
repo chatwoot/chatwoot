@@ -73,9 +73,44 @@ class Channel::Email < ApplicationRecord
     imap_enabled && imap_address == 'imap.gmail.com'
   end
 
+  def forwarding_address(domain)
+    return if domain.blank?
+    return forward_to_email unless pending_forwarding_address?
+
+    # A domain can become available via ENV, without an account update callback.
+    # Persist the address before exposing it: inbound routing matches the stored value.
+    with_lock do
+      update!(forward_to_email: "#{forward_to_email.partition('@').first}@#{domain}") if pending_forwarding_address?
+      forward_to_email
+    end
+  end
+
+  def imap_fetchable?
+    imap_enabled? && !imap_setup_pending? && !reauthorization_required?
+  end
+
+  def after_inbox_members_saved
+    return unless imap_setup_pending?
+
+    with_lock do
+      return unless imap_setup_pending?
+
+      update!(provider_config: provider_config.except('imap_setup_pending'))
+    end
+  end
+
   private
 
+  def imap_setup_pending?
+    provider_config&.dig('imap_setup_pending')
+  end
+
   def ensure_forward_to_email
-    self.forward_to_email ||= "#{SecureRandom.hex}@#{account.inbound_email_domain}"
+    self.forward_to_email ||= [SecureRandom.hex, account.inbound_email_domain.presence].compact.join('@')
+  end
+
+  def pending_forwarding_address?
+    # Older inboxes without a domain stored the generated token followed by @ or @false.
+    forward_to_email.match?(/\A[0-9a-f]{32}(?:@(?:false)?)?\z/)
   end
 end

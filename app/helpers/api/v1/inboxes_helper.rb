@@ -5,14 +5,19 @@ module Api::V1::InboxesHelper
     permitted_params[:name]
   end
 
-  def validate_email_channel(attributes)
-    channel_data = permitted_params(attributes)[:channel]
-
+  def validate_email_channel(channel_data)
     validate_imap(channel_data)
     validate_smtp(channel_data)
   end
 
   private
+
+  def defer_imap_fetch_for_setup(channel)
+    return unless channel.is_a?(Channel::Email) && channel.imap_enabled?
+    return unless ActiveModel::Type::Boolean.new.cast(params[:defer_imap_fetch])
+
+    channel.provider_config = { 'imap_setup_pending' => true }
+  end
 
   def validate_imap(channel_data)
     return unless channel_data.key?('imap_enabled') && channel_data[:imap_enabled]

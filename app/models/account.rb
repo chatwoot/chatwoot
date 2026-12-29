@@ -153,8 +153,7 @@ class Account < ApplicationRecord
   end
 
   def inbound_email_domain
-    domain.presence || GlobalConfig.get('MAILER_INBOUND_EMAIL_DOMAIN')['MAILER_INBOUND_EMAIL_DOMAIN'] || ENV.fetch('MAILER_INBOUND_EMAIL_DOMAIN',
-                                                                                                                   false)
+    domain.presence || GlobalConfig.get_value('MAILER_INBOUND_EMAIL_DOMAIN').presence || ENV.fetch('MAILER_INBOUND_EMAIL_DOMAIN', false)
   end
 
   def support_email
