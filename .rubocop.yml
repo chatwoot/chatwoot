@@ -152,6 +152,10 @@ Style/HashSyntax:
   EnforcedStyle: no_mixed_keys
   EnforcedShorthandSyntax: never
 
+RSpec/SpecFilePathFormat:
+  CustomTransform:
+    WooCommerce: woocommerce
+
 RSpec/NestedGroups:
   Enabled: true
   Max: 4

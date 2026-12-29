@@ -3,7 +3,7 @@ class WooCommerce::StoreUrl
 
   def self.normalize(url)
     uri = URI.parse(url.to_s.strip)
-    path = uri.path.to_s.sub(%r{/\z}, '')
+    path = uri.path.to_s.delete_suffix('/')
     "#{uri.scheme}://#{uri.host}#{port_segment(uri)}#{path}"
   rescue URI::InvalidURIError
     url.to_s
