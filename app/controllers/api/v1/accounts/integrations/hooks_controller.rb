@@ -3,6 +3,7 @@ class Api::V1::Accounts::Integrations::HooksController < Api::V1::Accounts::Inte
   before_action :check_authorization
   before_action :ensure_shopify_enabled, if: :shopify_hook?
   before_action :reject_stripe_hook
+  before_action :reject_woocommerce_hook
 
   def create
     @hook = Current.account.hooks.create!(permitted_params)
@@ -40,6 +41,13 @@ class Api::V1::Accounts::Integrations::HooksController < Api::V1::Accounts::Inte
     return unless app_id == 'stripe'
 
     # Stripe credentials and connection changes are managed by its OAuth and disconnect endpoints.
+    head :not_found
+  end
+
+  def reject_woocommerce_hook
+    app_id = action_name == 'create' ? permitted_params[:app_id] : @hook.app_id
+    return unless app_id == 'woocommerce'
+
     head :not_found
   end
 
