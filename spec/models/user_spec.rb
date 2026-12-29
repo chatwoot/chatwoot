@@ -147,6 +147,16 @@ RSpec.describe User do
     end
   end
 
+  describe '#serializable_hash' do
+    let(:user) { create(:user) }
+
+    it 'leaves out the two factor secret and backup codes' do
+      expect(user.serializable_hash.keys).not_to include('otp_secret', 'otp_backup_codes')
+      expect(user.as_json.keys).not_to include('otp_secret', 'otp_backup_codes')
+      expect(user.as_json(except: [:email]).keys).not_to include('otp_secret', 'otp_backup_codes', 'email')
+    end
+  end
+
   describe '2FA/MFA functionality' do
     before do
       skip('Skipping since MFA is not configured in this environment') unless Chatwoot.encryption_configured?

@@ -19,14 +19,7 @@ module Enterprise::DeviseOverrides::OmniauthCallbacksController
   def omniauth_failure
     return super unless params[:strategy] == 'saml'
 
-    relay_state = saml_relay_state
-    error = params[:message] || 'authentication-failed'
-
-    if for_mobile?(relay_state)
-      redirect_to_mobile_error(error)
-    else
-      redirect_to login_page_url(error: "saml-#{error}", redirect_url: saml_redirect_url(relay_state), sso_account_id: extract_saml_account_id)
-    end
+    handle_saml_auth_error(saml_relay_state, 'saml-authentication-failed')
   end
 
   private

@@ -166,6 +166,8 @@ class User < ApplicationRecord
   end
 
   def serializable_hash(options = nil)
+    options = options&.dup || {}
+    options[:except] = Array(options[:except]) + %i[otp_secret otp_backup_codes]
     super(options).merge(confirmed: confirmed?)
   end
 

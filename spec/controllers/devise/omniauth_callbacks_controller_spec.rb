@@ -22,6 +22,19 @@ RSpec.describe 'DeviseOverrides::OmniauthCallbacksController', type: :request do
     allow(Account::SignUpEmailValidationService).to receive(:new).and_return(email_validation_service)
   end
 
+  describe '#omniauth_failure' do
+    %w[/omniauth/failure /auth/failure].each do |path|
+      it "redirects #{path} to the login page with a fixed error" do
+        with_modified_env FRONTEND_URL: 'http://www.example.com' do
+          get path, params: { message: 'custom message', strategy: 'google_oauth2', omniauth_window_type: 'newWindow' }
+
+          expect(response).to redirect_to('http://www.example.com/app/login?error=access-denied')
+          expect(response.body).not_to include('custom message')
+        end
+      end
+    end
+  end
+
   describe '#omniauth_sucess' do
     before do
       GlobalConfig.clear_cache
