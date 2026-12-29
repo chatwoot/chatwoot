@@ -65,6 +65,8 @@ class Integrations::App
       linear_enabled?(account)
     when 'shopify'
       shopify_enabled?(account)
+    when 'woocommerce'
+      WooCommerce::FeatureGate.enabled?(account: account)
     when 'leadsquared'
       account.feature_enabled?('crm_integration')
     when 'notion'
@@ -93,7 +95,7 @@ class Integrations::App
       account.webhooks.exists?
     when 'dashboard_apps'
       account.dashboard_apps.exists?
-    when 'shopify', 'stripe'
+    when 'shopify', 'stripe', 'woocommerce'
       account.hooks.exists?(app_id: id, status: :enabled)
     else
       account.hooks.exists?(app_id: id)

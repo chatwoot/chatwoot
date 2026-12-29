@@ -348,3 +348,7 @@
   enabled: false
   premium: true
   column: feature_flags_ext_1
+- name: woocommerce_integration
+  display_name: WooCommerce Integration
+  enabled: false
+  column: feature_flags_ext_1
