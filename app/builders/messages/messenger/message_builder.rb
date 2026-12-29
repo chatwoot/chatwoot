@@ -29,14 +29,9 @@ class Messages::Messenger::MessageBuilder
   end
 
   def attach_file(attachment, file_url)
-    attachment_file = Down.download(
-      file_url
-    )
-    attachment.file.attach(
-      io: attachment_file,
-      filename: attachment_file.original_filename,
-      content_type: attachment_file.content_type
-    )
+    media_key = instagram_media_key(attachment, file_url)
+    attachment.file.attach(stored_instagram_media(media_key) || downloaded_file(file_url))
+    Redis::Alfred.setex(media_key, attachment.file.blob.id, INSTAGRAM_MEDIA_TTL) if media_key
     # The Attachment row is saved before the blob is attached, so the
     # after_create_commit broadcast bails on `file.attached?`. Re-fire here
     # for audio so the bubble updates without waiting on transcription.
@@ -117,6 +112,30 @@ class Messages::Messenger::MessageBuilder
   end
 
   private
+
+  INSTAGRAM_MEDIA_TTL = 30.days
+
+  # Instagram identifies shared media (a post, reel or story) by the same asset_id in every conversation it is sent to.
+  # Remembering its blob stores the media once, however many contacts reply to the same post or ad.
+  def instagram_media_key(attachment, file_url)
+    uri = URI.parse(file_url)
+    return unless uri.host == 'lookaside.fbsbx.com' && uri.path.start_with?('/ig_messaging_cdn')
+
+    asset_id = Rack::Utils.parse_query(uri.query)['asset_id']
+    format(Redis::Alfred::INSTAGRAM_MEDIA_BLOB, account_id: attachment.account_id, asset_id: asset_id) if asset_id.to_s.match?(/\A\d+\z/)
+  end
+
+  # The row lock keeps the blob from being purged until this message is saved. Other messages can take it at the same time.
+  def stored_instagram_media(media_key)
+    blob_id = Redis::Alfred.get(media_key) if media_key
+    blob = ActiveStorage::Blob.lock('FOR KEY SHARE').find_by(id: blob_id) if blob_id
+    blob if blob&.service&.exist?(blob.key)
+  end
+
+  def downloaded_file(file_url)
+    file = Down.download(file_url)
+    { io: file, filename: file.original_filename, content_type: file.content_type }
+  end
 
   # Facebook may send attachment types that don't directly match our file_type enum.
   # Map known aliases to their canonical enum values.

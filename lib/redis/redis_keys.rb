@@ -96,6 +96,9 @@ module Redis::RedisKeys
   CAPTAIN_DOCUMENT_SYNC_MUTEX = 'CAPTAIN_DOCUMENT_SYNC_LOCK::%<document_id>s'.freeze
   CAPTAIN_CONVERSATION_FAQ_MUTEX = 'CAPTAIN_CONVERSATION_FAQ_LOCK::%<assistant_id>s::%<language>s'.freeze
 
+  # Blob that stores a media shared on Instagram, by Meta's asset_id
+  INSTAGRAM_MEDIA_BLOB = 'INSTAGRAM_MEDIA_BLOB::%<account_id>d::%<asset_id>s'.freeze
+
   ## Auto Assignment Keys
   # Sorted set of conversation ids assigned to an agent, scored by assignment time, for rate limiting
   ASSIGNMENT_KEY = 'ASSIGNMENT::%<inbox_id>d::AGENT::%<agent_id>d'.freeze

@@ -207,6 +207,102 @@ describe Messages::Instagram::MessageBuilder do
       )
     end
 
+    context 'when the shared media comes from the Instagram CDN' do
+      def share_media(sender_id, asset_id, signature)
+        messaging = build(:instagram_shared_reel_event).with_indifferent_access[:entry][0]['messaging'][0]
+        messaging['sender']['id'] = sender_id
+        messaging['message']['mid'] = "mid-#{sender_id}"
+        url = "https://lookaside.fbsbx.com/ig_messaging_cdn/?asset_id=#{asset_id}&signature=#{signature}"
+        messaging['message']['attachments'][0]['payload']['url'] = url
+        create_instagram_contact_for_sender(sender_id, instagram_inbox)
+        described_class.new(messaging, instagram_inbox).perform
+        Message.find_by!(source_id: "mid-#{sender_id}").attachments.first
+      end
+
+      let!(:cdn_request) do
+        stub_request(:get, %r{https://lookaside\.fbsbx\.com/ig_messaging_cdn/})
+          .to_return(status: 200, body: 'video', headers: { 'Content-Type' => 'video/mp4' })
+      end
+
+      it 'stores the same media once for every contact that shares it' do
+        first = share_media('Sender-id-1', '18361831903241223', 'one')
+        second = share_media('Sender-id-2', '18361831903241223', 'two')
+
+        expect(second.file.blob).to eq(first.file.blob)
+        expect(second.file.download).to eq('video')
+        expect(cdn_request).to have_been_requested.once
+      end
+
+      it 'stores different media separately' do
+        first = share_media('Sender-id-1', '18361831903241223', 'one')
+        second = share_media('Sender-id-2', '18062006164610127', 'two')
+
+        expect(second.file.blob).not_to eq(first.file.blob)
+      end
+
+      it 'does not share the media between accounts' do
+        first = share_media('Sender-id-1', '18361831903241223', 'one')
+        other_account = create(:account)
+        other_inbox = create(:inbox, account: other_account, channel: create(:channel_instagram, account: other_account), greeting_enabled: false)
+        messaging = { sender: { id: 'Sender-id-3' }, recipient: { id: 'other' }, timestamp: 1,
+                      message: { mid: 'mid-3', attachments: [{ type: 'ig_reel', payload: { url: first.external_url } }] } }.with_indifferent_access
+        create_instagram_contact_for_sender('Sender-id-3', other_inbox)
+        described_class.new(messaging, other_inbox).perform
+
+        expect(Message.find_by!(source_id: 'mid-3').attachments.first.file.blob).not_to eq(first.file.blob)
+      end
+
+      it 'downloads the media again when the stored file is gone' do
+        first = share_media('Sender-id-1', '18361831903241223', 'one')
+        first.file.blob.service.delete(first.file.blob.key)
+
+        second = share_media('Sender-id-2', '18361831903241223', 'two')
+
+        expect(second.file.blob).not_to eq(first.file.blob)
+        expect(second.file.download).to eq('video')
+      end
+
+      it 'downloads the media again after its last message is deleted' do
+        first = share_media('Sender-id-1', '18361831903241223', 'one')
+        first_key = first.file.blob.key
+        perform_enqueued_jobs(only: ActiveStorage::PurgeJob) { first.message.destroy! }
+
+        second = share_media('Sender-id-2', '18361831903241223', 'two')
+
+        expect(second.file.blob.key).not_to eq(first_key)
+        expect(second.file.download).to eq('video')
+      end
+
+      it 'leaves no stored file behind when another attachment of the message fails' do
+        messaging = build(:instagram_shared_reel_event).with_indifferent_access[:entry][0]['messaging'][0]
+        shared = { type: 'ig_reel', payload: { url: 'https://lookaside.fbsbx.com/ig_messaging_cdn/?asset_id=18361831903241223' } }
+        broken = { type: 'image', payload: { url: 'https://www.example.com/broken.jpeg' } }
+        messaging['message']['attachments'] = [shared, broken].map(&:with_indifferent_access)
+        create_instagram_contact_for_sender(messaging['sender']['id'], instagram_inbox)
+        stub_request(:get, 'https://www.example.com/broken.jpeg').to_return(status: 404)
+        allow(ActiveStorage::Blob.service).to receive(:upload).and_call_original
+
+        described_class.new(messaging, instagram_inbox).perform
+
+        expect(instagram_inbox.messages.count).to eq(0)
+        expect(ActiveStorage::Blob.service).not_to have_received(:upload)
+        expect(share_media('Sender-id-2', '18361831903241223', 'two').file.download).to eq('video')
+      end
+
+      it 'keeps the file while another message still uses it' do
+        first = share_media('Sender-id-1', '18361831903241223', 'one')
+        second = share_media('Sender-id-2', '18361831903241223', 'two')
+
+        perform_enqueued_jobs(only: ActiveStorage::PurgeJob) { first.message.destroy! }
+        expect(second.reload.file.download).to eq('video')
+
+        blob = second.file.blob
+        perform_enqueued_jobs(only: ActiveStorage::PurgeJob) { second.message.destroy! }
+        expect(ActiveStorage::Blob.exists?(blob.id)).to be(false)
+        expect(blob.service.exist?(blob.key)).to be(false)
+      end
+    end
+
     it 'creates message with story id' do
       messaging = instagram_story_reply_event[:entry][0]['messaging'][0]
       create_instagram_contact_for_sender(messaging['sender']['id'], instagram_inbox)
