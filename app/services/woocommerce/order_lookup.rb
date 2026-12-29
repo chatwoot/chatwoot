@@ -64,12 +64,21 @@ class WooCommerce::OrderLookup
     email_match || phone_match
   end
 
+  def utc_created_at(value)
+    return if value.blank?
+
+    timestamp = value.to_s
+    return timestamp if timestamp.end_with?('Z') || timestamp.match?(/[+-]\d{2}:?\d{2}\z/)
+
+    "#{timestamp}Z"
+  end
+
   def format_order(order)
     {
       id: order['id'],
       number: order['number'].to_s,
       status: order['status'],
-      created_at: order['date_created_gmt'],
+      created_at: utc_created_at(order['date_created_gmt']),
       total: order['total'],
       currency: order['currency'],
       billing_email: order.dig('billing', 'email'),

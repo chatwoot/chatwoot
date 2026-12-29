@@ -154,6 +154,64 @@ describe('WooCommerceOrdersList', () => {
     );
   });
 
+  it('ignores a slower previous-contact response after switching conversations', async () => {
+    const previousRequest = Promise.withResolvers();
+    WooCommerceAPI.getOrders.mockImplementation((contactId, signal) => {
+      if (contactId === 5) {
+        if (signal) {
+          signal.addEventListener('abort', () => {
+            const error = new Error('canceled');
+            error.name = 'CanceledError';
+            error.code = 'ERR_CANCELED';
+            previousRequest.reject(error);
+          });
+        }
+        return previousRequest.promise;
+      }
+
+      return Promise.resolve({
+        data: {
+          stores: [
+            {
+              id: 13,
+              name: 'Current Store',
+              error: null,
+              orders: [orderPayload({ id: 2, number: '2' })],
+            },
+          ],
+        },
+      });
+    });
+
+    const wrapper = mountList({ contactId: 5 });
+    await wrapper.setProps({ contactId: 6 });
+    await flushPromises();
+
+    expect(WooCommerceAPI.getOrders).toHaveBeenCalledWith(
+      6,
+      expect.any(AbortSignal)
+    );
+    expect(wrapper.text()).toContain('Current Store');
+    expect(wrapper.text()).not.toContain('Previous Store');
+
+    previousRequest.resolve({
+      data: {
+        stores: [
+          {
+            id: 12,
+            name: 'Previous Store',
+            error: null,
+            orders: [orderPayload({ id: 1, number: '1' })],
+          },
+        ],
+      },
+    });
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('Current Store');
+    expect(wrapper.text()).not.toContain('Previous Store');
+  });
+
   it('links the order number to the WooCommerce admin URL', async () => {
     WooCommerceAPI.getOrders.mockResolvedValue({
       data: {

@@ -47,7 +47,7 @@ RSpec.describe WooCommerce::OrderLookup do
       id: 1234,
       number: '1234',
       status: 'processing',
-      created_at: '2026-12-01T10:00:00',
+      created_at: '2026-12-01T10:00:00Z',
       total: '199.00',
       currency: 'ILS',
       billing_email: 'customer@example.com',
@@ -55,6 +55,17 @@ RSpec.describe WooCommerce::OrderLookup do
       admin_url: 'https://buyshop.co.il/wp-admin/admin.php?page=wc-orders&action=edit&id=1234',
       line_items: [{ name: 'Product name', quantity: 1, total: '199.00' }]
     )
+  end
+
+  it 'emits unzoned WooCommerce GMT timestamps as UTC' do
+    stub_customer_lookup([{ 'id' => 9 }])
+    stub_customer_orders(9, [order])
+    stub_search('customer@example.com', [])
+    stub_search('+972552611696', [])
+
+    result = described_class.new(hook: hook, contact: contact).perform
+
+    expect(result.first[:created_at]).to eq('2026-12-01T10:00:00Z')
   end
 
   it 'includes guest orders matched by phone and drops unrelated search hits' do

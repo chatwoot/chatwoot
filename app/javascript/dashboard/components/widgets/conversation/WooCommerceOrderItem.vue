@@ -25,11 +25,16 @@ const STATUS_CLASSES = {
 
 const expanded = ref(false);
 
+const HAS_EXPLICIT_OFFSET = /Z$|[+-]\d{2}:?\d{2}$/;
+
 const formattedDate = computed(() => {
   if (!props.order.created_at) {
     return '';
   }
-  return format(new Date(props.order.created_at), 'MMM d, yyyy');
+  const timestamp = HAS_EXPLICIT_OFFSET.test(props.order.created_at)
+    ? props.order.created_at
+    : `${props.order.created_at}Z`;
+  return format(new Date(timestamp), 'MMM d, yyyy');
 });
 
 const formattedTotal = computed(() => {

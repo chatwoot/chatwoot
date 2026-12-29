@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { useFunctionGetter } from 'dashboard/composables/store';
+import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import WooCommerceAPI from 'dashboard/api/integrations/woocommerce';
 import WooCommerceOrderItem from './WooCommerceOrderItem.vue';
@@ -25,8 +26,8 @@ const hasSearchableInfo = computed(
   () => !!contact.value?.email || !!contact.value?.phone_number
 );
 
+const { run, abort, isPending } = useAbortableRequest();
 const stores = ref([]);
-const loading = ref(true);
 const error = ref('');
 const isGenericError = computed(
   () => error.value === 'CONVERSATION_SIDEBAR.WOOCOMMERCE.ERROR'
@@ -41,18 +42,20 @@ const ordersForStore = store => {
 };
 
 const fetchOrders = async () => {
-  loading.value = true;
   error.value = '';
   stores.value = [];
 
   try {
-    const response = await WooCommerceAPI.getOrders(props.contactId);
+    const response = await run(signal =>
+      WooCommerceAPI.getOrders(props.contactId, signal)
+    );
+    if (!response) {
+      return;
+    }
     stores.value = response.data.stores || [];
   } catch (e) {
     error.value =
       e.response?.data?.error || 'CONVERSATION_SIDEBAR.WOOCOMMERCE.ERROR';
-  } finally {
-    loading.value = false;
   }
 };
 
@@ -60,7 +63,7 @@ watch(
   [() => props.contactId, hasSearchableInfo],
   () => {
     if (!hasSearchableInfo.value) {
-      loading.value = false;
+      abort();
       error.value = '';
       stores.value = [];
       return;
@@ -76,7 +79,7 @@ watch(
     <div v-if="!hasSearchableInfo" class="text-center text-n-slate-12">
       {{ $t('CONVERSATION_SIDEBAR.WOOCOMMERCE.MISSING_CONTACT') }}
     </div>
-    <div v-else-if="loading" class="flex justify-center items-center p-4">
+    <div v-else-if="isPending" class="flex justify-center items-center p-4">
       <Spinner size="32" class="text-n-brand" />
     </div>
     <div v-else-if="error" class="text-center text-n-ruby-12">

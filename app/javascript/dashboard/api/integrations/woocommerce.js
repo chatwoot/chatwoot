@@ -22,9 +22,10 @@ class WooCommerceAPI extends ApiClient {
     return axios.delete(`${this.url}/stores/${id}`);
   }
 
-  getOrders(contactId) {
+  getOrders(contactId, signal) {
     return axios.get(`${this.url}/orders`, {
       params: { contact_id: contactId },
+      signal,
     });
   }
 }

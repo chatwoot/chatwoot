@@ -13,6 +13,10 @@ RSpec.describe WooCommerce::PhoneMatcher do
     expect(described_class.match?('+972552611696', '0501111111')).to be(false)
   end
 
+  it 'does not match distinct numbers that share an 8-digit suffix' do
+    expect(described_class.match?('+15552611696', '0552611696')).to be(false)
+  end
+
   it 'does not match blank values' do
     expect(described_class.match?('+972552611696', nil)).to be(false)
   end
