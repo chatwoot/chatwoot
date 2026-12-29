@@ -136,4 +136,55 @@ describe Email::SendOnEmailService do
       end
     end
   end
+
+  describe '#perform with channel email limits' do
+    let(:account) { create(:account, custom_attributes: { 'trial_started_at' => 1.day.ago.iso8601, 'subscription_status' => 'trialing' }) }
+    let(:message) do
+      create(:message, account: account, conversation: conversation, message_type: 'outgoing',
+                       content_attributes: { to_emails: ['a@example.com'], cc_emails: ['b@example.com'], bcc_emails: ['c@example.com'] })
+    end
+    let(:mailer_context) { instance_double(ConversationReplyMailer) }
+    let(:delivery) { instance_double(ActionMailer::MessageDelivery, deliver_now: instance_double(Mail::Message, message_id: 'id')) }
+
+    before do
+      allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+      InstallationConfig.where(name: 'ACCOUNT_CHANNEL_EMAILS_LIMIT').first_or_create(value: 4)
+      allow(ConversationReplyMailer).to receive(:with).and_return(mailer_context)
+      allow(mailer_context).to receive(:email_reply).and_return(delivery)
+    end
+
+    it 'sends and counts every recipient' do
+      service.perform
+
+      expect(delivery).to have_received(:deliver_now)
+      expect(account.channel_emails_sent_today).to eq(3)
+    end
+
+    it 'marks the message failed without sending when the limit is reached' do
+      account.reserve_channel_email_send_capacity(2)
+
+      service.perform
+
+      expect(mailer_context).not_to have_received(:email_reply)
+      expect(message.reload.status).to eq('failed')
+      expect(message.external_error).to eq(I18n.t('errors.account.email_limit_exceeded'))
+    end
+
+    it 'does not count inboxes that send through their own SMTP server' do
+      email_channel.update!(smtp_enabled: true)
+
+      service.perform
+
+      expect(delivery).to have_received(:deliver_now)
+      expect(account.channel_emails_sent_today).to eq(0)
+    end
+
+    it 'does not send for a suspended account' do
+      account.suspended!
+
+      service.perform
+
+      expect(mailer_context).not_to have_received(:email_reply)
+    end
+  end
 end

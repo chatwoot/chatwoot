@@ -130,6 +130,11 @@
   description: 'Per-plan daily email sending limits as JSON'
   value:
   type: code
+- name: ACCOUNT_CHANNEL_EMAILS_LIMIT
+  display_title: 'Trial Account Email Channel Sending Limit (Daily)'
+  description: 'Maximum number of email channel recipients a trial or free account can send to per day through the installation mailer'
+  value: 100
+  locked: false
 # ------- End of Email Related Config ------- #
 
 # ------- Facebook Channel Related Config ------- #

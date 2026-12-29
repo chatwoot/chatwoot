@@ -231,6 +231,28 @@ RSpec.describe 'Conversation Messages API', type: :request do
         end
       end
 
+      context 'when a trial account reaches the email channel limit' do
+        let(:inbox) { create(:channel_email, account: account).inbox }
+
+        before do
+          account.update!(custom_attributes: { 'trial_started_at' => 1.day.ago.iso8601, 'subscription_status' => 'trialing' })
+          allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+          InstallationConfig.where(name: 'ACCOUNT_CHANNEL_EMAILS_LIMIT').first_or_create(value: 1)
+          account.reserve_channel_email_send_capacity(1)
+        end
+
+        it 'rejects the reply' do
+          post api_v1_account_conversation_messages_url(account_id: account.id, conversation_id: conversation.display_id),
+               params: { content: 'Hello', to_emails: 'someone@example.com' },
+               headers: agent.create_new_auth_token,
+               as: :json
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response.parsed_body['error']).to eq(I18n.t('errors.account.email_limit_exceeded'))
+          expect(conversation.messages.outgoing).to be_empty
+        end
+      end
+
       context 'when message_type is not a message type name' do
         [0, 1, 2, 3, '0', 'unknown'].each do |message_type|
           it "rejects message_type #{message_type.inspect}" do

@@ -130,4 +130,51 @@ RSpec.describe AccountEmailRateLimitable do
       end
     end
   end
+
+  describe 'channel email limit' do
+    let(:account) { create(:account, custom_attributes: { 'trial_started_at' => 1.day.ago.iso8601, 'subscription_status' => 'trialing' }) }
+
+    before do
+      allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+      InstallationConfig.where(name: 'ACCOUNT_CHANNEL_EMAILS_LIMIT').first_or_create(value: 3)
+    end
+
+    it 'reserves recipients without exceeding the limit' do
+      expect(account.reserve_channel_email_send_capacity(2)).to be true
+      expect(account.reserve_channel_email_send_capacity(2)).to be false
+      expect(account.reserve_channel_email_send_capacity(1)).to be true
+      expect(account.channel_emails_sent_today).to eq(3)
+    end
+
+    it 'keeps a separate counter from the account email limit' do
+      account.reserve_channel_email_send_capacity(2)
+
+      expect(account.emails_sent_today).to eq(0)
+    end
+
+    it 'checks the limit without reserving' do
+      expect(account.within_channel_email_rate_limit?(3)).to be true
+      expect(account.within_channel_email_rate_limit?(4)).to be false
+      expect(account.channel_emails_sent_today).to eq(0)
+    end
+
+    context 'when the account is not rate limited' do
+      let(:account) { create(:account) }
+
+      it 'does not reserve or track channel email capacity' do
+        expect(account.reserve_channel_email_send_capacity(5)).to be true
+        expect(account.channel_emails_sent_today).to eq(0)
+      end
+    end
+
+    context 'when self-hosted' do
+      before { allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(false) }
+
+      it 'does not reserve or track channel email capacity' do
+        expect(account.reserve_channel_email_send_capacity(5)).to be true
+        expect(account.within_channel_email_rate_limit?(5)).to be true
+        expect(account.channel_emails_sent_today).to eq(0)
+      end
+    end
+  end
 end
