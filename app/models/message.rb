@@ -266,7 +266,7 @@ class Message < ApplicationRecord
 
   def email_recipients
     to_emails = content_attributes[:to_emails].presence || [conversation.contact&.email]
-    (Array(to_emails) + Array(content_attributes[:cc_emails]) + Array(content_attributes[:bcc_emails])).compact_blank.uniq
+    (Array(to_emails) + Array(content_attributes[:cc_emails]) + Array(content_attributes[:bcc_emails])).compact_blank
   end
 
   # Use elapsed seconds so each configured day is 24 hours, including across daylight saving changes.

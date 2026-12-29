@@ -254,29 +254,35 @@ describe Messages::MessageBuilder do
       end
 
       context 'when the account has a channel email limit' do
-        let(:account) { create(:account, custom_attributes: { 'trial_started_at' => 1.day.ago.iso8601, 'subscription_status' => 'trialing' }) }
-
         before do
           allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+          allow(conversation.account).to receive(:channel_email_rate_limited?).and_return(true)
           InstallationConfig.where(name: 'ACCOUNT_CHANNEL_EMAILS_LIMIT').first_or_create(value: 3)
         end
 
         it 'raises when the daily limit is reached' do
-          account.reserve_channel_email_send_capacity(2)
+          conversation.account.reserve_channel_email_send_capacity(2)
 
-          expect { message_builder }.to raise_error(StandardError, I18n.t('errors.account.email_limit_exceeded'))
+          expect { message_builder }.to raise_error(CustomExceptions::Account::EmailLimitExceeded)
         end
 
         it 'raises when a message has too many recipients' do
           params = ActionController::Parameters.new({ content: 'test', bcc_emails: (1..11).map { |i| "user#{i}@example.com" }.join(',') })
 
           expect { described_class.new(user, conversation, params).perform }
-            .to raise_error(StandardError, I18n.t('errors.messages.email_recipients_limit_exceeded', count: 10))
+            .to raise_error(ActiveRecord::RecordInvalid, /#{I18n.t('errors.messages.email_recipients_limit_exceeded', count: 10)}/)
         end
 
         it 'still saves a private note at the limit' do
-          account.reserve_channel_email_send_capacity(3)
+          conversation.account.reserve_channel_email_send_capacity(3)
           params = ActionController::Parameters.new({ content: 'test', cc_emails: 'a@example.com', private: true })
+
+          expect(described_class.new(user, conversation, params).perform).to be_persisted
+        end
+
+        it 'still saves a message that came from the channel at the limit' do
+          conversation.account.reserve_channel_email_send_capacity(3)
+          params = ActionController::Parameters.new({ content: 'test', source_id: 'external-id' })
 
           expect(described_class.new(user, conversation, params).perform).to be_persisted
         end

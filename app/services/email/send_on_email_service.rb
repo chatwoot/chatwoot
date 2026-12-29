@@ -7,8 +7,8 @@ class Email::SendOnEmailService < Base::SendOnChannelService
 
   def perform_reply
     return unless message.email_notifiable_message?
-    return unless message.account.active?
-    return mark_email_limit_reached unless channel_email_capacity_reserved?
+    return mark_failed(I18n.t('errors.account.suspended')) unless message.account.active?
+    return mark_failed(I18n.t('errors.account.email_limit_exceeded')) unless channel_email_capacity_reserved?
 
     deliver_reply
   rescue StandardError => e
@@ -23,12 +23,13 @@ class Email::SendOnEmailService < Base::SendOnChannelService
   end
 
   def channel_email_capacity_reserved?
-    return true unless channel.sends_via_installation_mailer?
+    return true unless channel.sends_via_installation_mailer? && message.account.channel_email_limit_enforced?
 
-    message.account.reserve_channel_email_send_capacity(message.email_recipients.size)
+    recipient_count = message.email_recipients.size
+    recipient_count <= Account::MAX_CHANNEL_EMAIL_RECIPIENTS && message.account.reserve_channel_email_send_capacity(recipient_count)
   end
 
-  def mark_email_limit_reached
-    Messages::StatusUpdateService.new(message, 'failed', I18n.t('errors.account.email_limit_exceeded')).perform
+  def mark_failed(error)
+    Messages::StatusUpdateService.new(message, 'failed', error).perform
   end
 end

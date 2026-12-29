@@ -132,10 +132,9 @@ RSpec.describe AccountEmailRateLimitable do
   end
 
   describe 'channel email limit' do
-    let(:account) { create(:account, custom_attributes: { 'trial_started_at' => 1.day.ago.iso8601, 'subscription_status' => 'trialing' }) }
-
     before do
       allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+      allow(account).to receive(:channel_email_rate_limited?).and_return(true)
       InstallationConfig.where(name: 'ACCOUNT_CHANNEL_EMAILS_LIMIT').first_or_create(value: 3)
     end
 
@@ -159,7 +158,7 @@ RSpec.describe AccountEmailRateLimitable do
     end
 
     context 'when the account is not rate limited' do
-      let(:account) { create(:account) }
+      before { allow(account).to receive(:channel_email_rate_limited?).and_return(false) }
 
       it 'does not reserve or track channel email capacity' do
         expect(account.reserve_channel_email_send_capacity(5)).to be true

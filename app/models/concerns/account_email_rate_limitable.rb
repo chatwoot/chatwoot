@@ -49,7 +49,7 @@ module AccountEmailRateLimitable
   end
 
   def channel_email_rate_limit
-    GlobalConfig.get(CHANNEL_EMAIL_LIMIT_CONFIG_KEY)[CHANNEL_EMAIL_LIMIT_CONFIG_KEY]&.to_i || default_limit
+    GlobalConfig.get_value(CHANNEL_EMAIL_LIMIT_CONFIG_KEY)&.to_i || default_limit
   end
 
   def channel_emails_sent_today

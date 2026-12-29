@@ -116,13 +116,14 @@ class Messages::MessageBuilder
 
     recipient_count = @message.email_recipients.size
     if recipient_count > Account::MAX_CHANNEL_EMAIL_RECIPIENTS
-      raise StandardError, I18n.t('errors.messages.email_recipients_limit_exceeded', count: Account::MAX_CHANNEL_EMAIL_RECIPIENTS)
+      @message.errors.add(:base, I18n.t('errors.messages.email_recipients_limit_exceeded', count: Account::MAX_CHANNEL_EMAIL_RECIPIENTS))
+      raise ActiveRecord::RecordInvalid, @message
     end
-    raise StandardError, I18n.t('errors.account.email_limit_exceeded') unless @account.within_channel_email_rate_limit?(recipient_count)
+    raise CustomExceptions::Account::EmailLimitExceeded.new({}) unless @account.within_channel_email_rate_limit?(recipient_count)
   end
 
   def channel_email_limit_applies?
-    email_inbox? && @message.email_notifiable_message? &&
+    email_inbox? && @message.email_notifiable_message? && @message.source_id.blank? &&
       @conversation.inbox.channel.sends_via_installation_mailer? && @account.channel_email_limit_enforced?
   end
 
