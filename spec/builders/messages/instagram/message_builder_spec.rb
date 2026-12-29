@@ -252,12 +252,41 @@ describe Messages::Instagram::MessageBuilder do
         expect(Message.find_by!(source_id: 'mid-3').attachments.first.file.blob).not_to eq(first.file.blob)
       end
 
-      it 'keeps the message when another job stores the media first' do
+      it 'downloads the media again when the stored file is gone' do
         first = share_media('Sender-id-1', '18361831903241223', 'one')
-        allow(ActiveStorage::Blob).to receive(:find_by).and_call_original
-        allow(ActiveStorage::Blob).to receive(:find_by).with(key: first.file.blob.key).and_return(nil)
+        first.file.blob.service.delete(first.file.blob.key)
 
-        expect(share_media('Sender-id-2', '18361831903241223', 'two').file.blob).to eq(first.file.blob)
+        second = share_media('Sender-id-2', '18361831903241223', 'two')
+
+        expect(second.file.blob).not_to eq(first.file.blob)
+        expect(second.file.download).to eq('video')
+      end
+
+      it 'downloads the media again after its last message is deleted' do
+        first = share_media('Sender-id-1', '18361831903241223', 'one')
+        first_key = first.file.blob.key
+        perform_enqueued_jobs(only: ActiveStorage::PurgeJob) { first.message.destroy! }
+
+        second = share_media('Sender-id-2', '18361831903241223', 'two')
+
+        expect(second.file.blob.key).not_to eq(first_key)
+        expect(second.file.download).to eq('video')
+      end
+
+      it 'leaves no stored file behind when another attachment of the message fails' do
+        messaging = build(:instagram_shared_reel_event).with_indifferent_access[:entry][0]['messaging'][0]
+        shared = { type: 'ig_reel', payload: { url: 'https://lookaside.fbsbx.com/ig_messaging_cdn/?asset_id=18361831903241223' } }
+        broken = { type: 'image', payload: { url: 'https://www.example.com/broken.jpeg' } }
+        messaging['message']['attachments'] = [shared, broken].map(&:with_indifferent_access)
+        create_instagram_contact_for_sender(messaging['sender']['id'], instagram_inbox)
+        stub_request(:get, 'https://www.example.com/broken.jpeg').to_return(status: 404)
+        allow(ActiveStorage::Blob.service).to receive(:upload).and_call_original
+
+        described_class.new(messaging, instagram_inbox).perform
+
+        expect(instagram_inbox.messages.count).to eq(0)
+        expect(ActiveStorage::Blob.service).not_to have_received(:upload)
+        expect(share_media('Sender-id-2', '18361831903241223', 'two').file.download).to eq('video')
       end
 
       it 'keeps the file while another message still uses it' do
