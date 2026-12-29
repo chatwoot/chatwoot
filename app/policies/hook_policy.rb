@@ -22,4 +22,20 @@ class HookPolicy < ApplicationPolicy
   def destroy?
     @account_user.administrator?
   end
+
+  def stores?
+    create?
+  end
+
+  def create_store?
+    create?
+  end
+
+  def update_store?
+    update?
+  end
+
+  def destroy_store?
+    destroy?
+  end
 end

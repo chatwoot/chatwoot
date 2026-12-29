@@ -15,4 +15,11 @@
 #   inflect.acronym 'RESTful'
 # end
 
-Rails.autoloaders.main.inflector.inflect('woocommerce' => 'WooCommerce')
+ActiveSupport::Inflector.inflections(:en) do |inflect|
+  inflect.acronym 'WooCommerce'
+end
+
+Rails.autoloaders.main.inflector.inflect(
+  'woocommerce' => 'WooCommerce',
+  'woocommerce_controller' => 'WooCommerceController'
+)
