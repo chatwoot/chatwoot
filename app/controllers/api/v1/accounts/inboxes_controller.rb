@@ -100,6 +100,7 @@ class Api::V1::Accounts::InboxesController < Api::V1::Accounts::BaseController
 
   def create_channel
     return unless allowed_channel_types.include?(permitted_params[:channel][:type])
+    raise Pundit::NotAuthorizedError if permitted_params[:channel][:type] == 'email' && !Current.account.feature_enabled?('channel_email')
 
     account_channels_method.create!(permitted_params(channel_type_from_params::EDITABLE_ATTRS)[:channel].except(:type))
   end

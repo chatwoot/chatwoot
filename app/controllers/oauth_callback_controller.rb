@@ -77,6 +77,8 @@ class OauthCallbackController < ApplicationController
   end
 
   def create_channel_with_inbox
+    raise Pundit::NotAuthorizedError unless account.feature_enabled?('channel_email')
+
     ActiveRecord::Base.transaction do
       channel_email = Channel::Email.create!(email: users_data['email'], account: account)
 
