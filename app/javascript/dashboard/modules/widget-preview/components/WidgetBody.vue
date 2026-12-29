@@ -12,7 +12,7 @@ defineProps({
     <div>
       <div>
         <div
-          class="items-end flex justify-end ml-auto mb-1 mt-0 max-w-[85%] text-right"
+          class="items-end flex justify-end rtl:justify-start ml-auto mb-1 mt-0 max-w-[85%] text-right"
         >
           <div
             class="rounded-[1.25rem] rounded-br-[0.25rem] text-white dark:text-white text-sm px-4 py-3"
@@ -26,7 +26,7 @@ defineProps({
       </div>
 
       <div
-        class="shadow rounded-[1.25rem] rounded-bl-[0.25rem] px-4 py-3 inline-block text-sm text-n-slate-12 bg-n-background dark:bg-n-solid-3"
+        class="shadow rounded-[1.25rem] rounded-bl-[0.25rem] px-4 py-3 w-fit mr-auto text-sm text-n-slate-12 bg-n-background dark:bg-n-solid-3"
       >
         <div>
           <p class="m-0">

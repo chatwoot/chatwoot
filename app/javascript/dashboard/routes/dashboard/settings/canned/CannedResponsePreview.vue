@@ -224,14 +224,17 @@ const visibleChanges = computed(() =>
           </p>
           <div
             v-else
-            class="flex flex-col flex-shrink-0 gap-3 px-4 py-3 text-sm rounded-xl ltr:rounded-br-sm rtl:rounded-bl-sm bg-n-solid-blue text-n-slate-12"
+            class="flex flex-col flex-shrink-0 gap-3 px-4 py-3 text-sm rounded-xl rounded-br-sm bg-n-solid-blue text-n-slate-12"
           >
             <span
               v-if="preview.content.trim()"
               v-dompurify-html="formattedContent"
               class="prose prose-bubble"
             />
-            <div v-if="images.length" class="flex flex-wrap justify-end gap-2">
+            <div
+              v-if="images.length"
+              class="flex flex-wrap justify-end rtl:justify-start gap-2"
+            >
               <img
                 v-for="(image, index) in images"
                 :key="index"
@@ -242,7 +245,7 @@ const visibleChanges = computed(() =>
             </div>
             <div
               v-if="documents.length"
-              class="flex flex-wrap justify-end gap-2"
+              class="flex flex-wrap justify-end rtl:justify-start gap-2"
             >
               <FileChip
                 v-for="file in documents"
