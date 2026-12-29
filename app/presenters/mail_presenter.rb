@@ -40,7 +40,7 @@ class MailPresenter < SimpleDelegator
   end
 
   def text_content
-    @decoded_text_content = mail_content(text_part) || ''
+    @decoded_text_content = mail_body('text/plain')
 
     encoding = @decoded_text_content.encoding
 
@@ -49,22 +49,21 @@ class MailPresenter < SimpleDelegator
     return {} if @decoded_text_content.blank? || !text_mail_body?
 
     @text_content ||= {
-      full: mail_content(text_part),
+      full: mail_body('text/plain'),
       reply: @decoded_text_content,
       quoted: body.force_encoding(encoding).encode('UTF-8')
     }
   end
 
   def html_content
-    encoded = mail_content(html_part) || ''
-    @decoded_html_content = ::HtmlParser.parse_reply(encoded)
+    @decoded_html_content = ::HtmlParser.parse_reply(mail_body('text/html'))
 
     return {} if @decoded_html_content.blank? || !html_mail_body?
 
     body = EmailReplyTrimmer.trim(@decoded_html_content)
 
     @html_content ||= {
-      full: mail_content(html_part),
+      full: mail_body('text/html'),
       reply: @decoded_html_content,
       quoted: body
     }
@@ -181,6 +180,15 @@ class MailPresenter < SimpleDelegator
   end
 
   private
+
+  # Some mail clients split the body around an attached file, so one email can have several text or html parts.
+  # The mail gem's text_part and html_part return only the first one, so join them all.
+  def mail_body(mime_type)
+    body_parts = mail.all_parts.select { |part| part.mime_type == mime_type && !part.attachment? }
+    return mail_content(nil) || '' if body_parts.empty?
+
+    body_parts.map { |part| mail_content(part) }.compact_blank.join("\n")
+  end
 
   # The mail gem only lists attachments found inside parts.
   # An email whose whole body is a file has no parts, so it is its own attachment.
