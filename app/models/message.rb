@@ -264,6 +264,11 @@ class Message < ApplicationRecord
     true
   end
 
+  def email_recipients
+    to_emails = content_attributes[:to_emails].presence || [conversation.contact&.email]
+    (Array(to_emails) + Array(content_attributes[:cc_emails]) + Array(content_attributes[:bcc_emails])).compact_blank
+  end
+
   # Use elapsed seconds so each configured day is 24 hours, including across daylight saving changes.
   def csat_survey_expired?
     input_csat? && Time.current >= created_at + inbox.csat_response_window_days.days.in_seconds

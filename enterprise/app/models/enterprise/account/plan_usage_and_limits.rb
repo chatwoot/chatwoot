@@ -68,6 +68,10 @@ module Enterprise::Account::PlanUsageAndLimits # rubocop:disable Metrics/ModuleL
     account_limit || plan_email_limit || global_limit || default_limit
   end
 
+  def channel_email_rate_limited?
+    in_cloud_trial? || free_plan?
+  end
+
   def subscribed_features
     return current_billing_plan&.fetch('features', []) || [] if shopify_billing?
 

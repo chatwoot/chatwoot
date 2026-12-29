@@ -25,6 +25,7 @@ class Messages::MessageBuilder
     @message = @conversation.messages.build(message_params)
     process_attachments
     process_emails
+    validate_channel_email_limits
     # When the message has no quoted content, it will just be rendered as a regular message
     # The frontend is equipped to handle this case
     process_email_content
@@ -108,6 +109,22 @@ class Messages::MessageBuilder
     @message.content_attributes[:bcc_emails] = bcc_emails
     @message.content_attributes[:to_emails] = to_emails
     @message.content_attributes[:email] = { subject: @params[:subject] } if @params[:subject].present? && !@private
+  end
+
+  def validate_channel_email_limits
+    return unless channel_email_limit_applies?
+
+    recipient_count = @message.email_recipients.size
+    if recipient_count > Account::MAX_CHANNEL_EMAIL_RECIPIENTS
+      @message.errors.add(:base, I18n.t('errors.messages.email_recipients_limit_exceeded', count: Account::MAX_CHANNEL_EMAIL_RECIPIENTS))
+      raise ActiveRecord::RecordInvalid, @message
+    end
+    raise CustomExceptions::Account::EmailLimitExceeded.new({}) unless @account.within_channel_email_rate_limit?(recipient_count)
+  end
+
+  def channel_email_limit_applies?
+    email_inbox? && @message.email_notifiable_message? && @message.source_id.blank? &&
+      @conversation.inbox.channel.sends_via_installation_mailer? && @account.channel_email_limit_enforced?
   end
 
   def process_email_content
