@@ -55,6 +55,33 @@ RSpec.describe AutomationRules::ProcessPendingExecutionJob do
     expect(conversation.reload.label_list).to be_empty
   end
 
+  it 'skips with rule_inactive when the rule was deleted' do
+    row = pending_execution
+    rule.delete
+    job.perform(AutomationRulePendingExecution.find(row.id))
+
+    expect(row.reload).to be_skipped
+    expect(row.skip_reason).to eq('rule_inactive')
+  end
+
+  it 'skips with conversation_gone when the conversation was deleted before the row came due' do
+    row = pending_execution
+    conversation.delete
+    job.perform(AutomationRulePendingExecution.find(row.id))
+
+    expect(row.reload).to be_skipped
+    expect(row.skip_reason).to eq('conversation_gone')
+  end
+
+  it 'skips with expired when the conversation was deleted and the row is past the due window' do
+    row = pending_execution.tap { |r| r.update!(due_at: 4.days.ago) }
+    conversation.delete
+    job.perform(AutomationRulePendingExecution.find(row.id))
+
+    expect(row.reload).to be_skipped
+    expect(row.skip_reason).to eq('expired')
+  end
+
   it 'pauses (keeps pending) while the account flag is off, then fires when re-enabled' do
     account.disable_features!('delayed_automations')
     job.perform(pending_execution.reload)
