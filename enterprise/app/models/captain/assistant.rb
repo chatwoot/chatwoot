@@ -105,6 +105,13 @@ class Captain::Assistant < ApplicationRecord
     response_window == 'business_hours' ? !inbox.out_of_office? : inbox.out_of_office?
   end
 
+  # Captain keeps replying after its handoff while the inbox is closed, until a human agent replies.
+  def covers_handoff?(conversation)
+    return false unless config['reply_after_handoff_outside_business_hours'] && conversation.open? && conversation.inbox.out_of_office?
+
+    conversation_outcomes.where(conversation: conversation, ended_at: nil, first_human_reply_at: nil).where.not(handoff_at: nil).exists?
+  end
+
   def auto_resolve_mode
     config.fetch('auto_resolve_mode') { account&.captain_auto_resolve_mode || 'evaluated' }
   end

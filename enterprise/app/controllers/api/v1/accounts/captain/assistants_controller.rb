@@ -140,7 +140,7 @@ class Api::V1::Accounts::Captain::AssistantsController < Api::V1::Accounts::Base
       :resolution_message, :instructions, :temperature, :auto_resolve_mode,
       :response_window
     ]
-    assistant_config_attributes += [:auto_resolve_after, :send_inactivity_resolution_message]
+    assistant_config_attributes += [:auto_resolve_after, :send_inactivity_resolution_message, :reply_after_handoff_outside_business_hours]
 
     permitted = params.require(:assistant).permit(:name, :description, :avatar,
                                                   config: assistant_config_attributes)

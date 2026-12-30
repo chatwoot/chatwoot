@@ -232,6 +232,34 @@ RSpec.describe MessageTemplates::HookExecutionService do
     end
   end
 
+  context 'when Captain covers a handed off conversation outside business hours' do
+    before do
+      assistant.update!(config: assistant.config.merge('reply_after_handoff_outside_business_hours' => true))
+      inbox.update!(working_hours_enabled: true, out_of_office_message: 'We are closed')
+      inbox.working_hours.find_each { |working_hour| working_hour.update!(closed_all_day: true, open_all_day: false) }
+      create(:conversation_outcome, account: account, assistant: assistant, inbox: inbox, conversation: conversation,
+                                    started_at: 1.hour.ago, handoff_at: 30.minutes.ago)
+      conversation.update!(status: :open)
+    end
+
+    it 'schedules a response without sending an out of office message' do
+      expect(Captain::Conversation::ResponseBuilderJob).to receive(:perform_later).with(conversation, assistant, kind_of(Integer))
+
+      create(:message, conversation: conversation, message_type: :incoming, account: account)
+
+      expect(conversation.messages.template).to be_empty
+    end
+
+    it 'leaves the conversation to the human agents when the usage limit is reached' do
+      allow(conversation.inbox).to receive(:captain_active?).and_return(false)
+      expect(Captain::Conversation::ResponseBuilderJob).not_to receive(:perform_later)
+
+      create(:message, conversation: conversation, message_type: :incoming, account: account)
+
+      expect(conversation.messages.outgoing).to be_empty
+    end
+  end
+
   context 'when the contact is inside the assistant audience' do
     before do
       assistant.update!(config: assistant.config.merge('audience' => {

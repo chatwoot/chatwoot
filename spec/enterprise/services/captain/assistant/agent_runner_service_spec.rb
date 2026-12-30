@@ -1117,6 +1117,12 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
       expect(state[:channel_type]).to eq(inbox.channel_type)
     end
 
+    it 'tells the agent when the conversation is already handed off' do
+      allow(assistant).to receive(:covers_handoff?).with(conversation).and_return(true)
+
+      expect(service.send(:build_state)[:conversation]).to include(handed_off: true)
+    end
+
     it 'includes labels from a persisted conversation' do
       conversation.label_list.add('lang_en')
       conversation.save!

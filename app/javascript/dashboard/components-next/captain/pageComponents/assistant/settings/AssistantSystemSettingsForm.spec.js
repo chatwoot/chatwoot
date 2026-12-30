@@ -19,6 +19,7 @@ const assistant = {
     auto_resolve_mode: 'evaluated',
     auto_resolve_after: 75,
     send_inactivity_resolution_message: true,
+    reply_after_handoff_outside_business_hours: false,
   },
 };
 
@@ -44,7 +45,7 @@ describe('AssistantSystemSettingsForm', () => {
     ).toBe(true);
     expect(modeCards[0].props('isActive')).toBe(true);
     expect(wrapper.findAllComponents(DurationSelect)).toHaveLength(1);
-    expect(wrapper.findAllComponents(Switch)).toHaveLength(1);
+    expect(wrapper.findAllComponents(Switch)).toHaveLength(2);
     expect(wrapper.text()).toContain(
       'CAPTAIN.ASSISTANTS.FORM.INACTIVITY_RESOLUTION.REVIEW_AFTER'
     );
@@ -57,7 +58,7 @@ describe('AssistantSystemSettingsForm', () => {
     await nextTick();
 
     expect(wrapper.findAllComponents(DurationSelect)).toHaveLength(0);
-    expect(wrapper.findAllComponents(Switch)).toHaveLength(0);
+    expect(wrapper.findAllComponents(Switch)).toHaveLength(1);
     expect(wrapper.text()).toContain(
       'CAPTAIN.ASSISTANTS.FORM.INACTIVITY_RESOLUTION.PENDING_INFO'
     );
@@ -90,6 +91,21 @@ describe('AssistantSystemSettingsForm', () => {
     });
   });
 
+  it('saves replies after a handoff', async () => {
+    const wrapper = mountComponent();
+
+    wrapper.findAllComponents(Switch)[1].vm.$emit('update:modelValue', true);
+    await nextTick();
+    await submitForm(wrapper);
+
+    expect(wrapper.emitted('submit')[0][0]).toEqual({
+      config: {
+        ...assistant.config,
+        reply_after_handoff_outside_business_hours: true,
+      },
+    });
+  });
+
   it('shows the warning in always resolve mode', async () => {
     const wrapper = mountComponent();
 
@@ -97,7 +113,7 @@ describe('AssistantSystemSettingsForm', () => {
     await nextTick();
 
     expect(wrapper.findAllComponents(DurationSelect)).toHaveLength(1);
-    expect(wrapper.findAllComponents(Switch)).toHaveLength(1);
+    expect(wrapper.findAllComponents(Switch)).toHaveLength(2);
     expect(wrapper.text()).toContain(
       'CAPTAIN.ASSISTANTS.FORM.INACTIVITY_RESOLUTION.ALWAYS_WARNING'
     );

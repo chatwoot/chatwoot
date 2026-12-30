@@ -9,7 +9,7 @@ module Enterprise::MessageTemplates::HookExecutionService
     # otherwise the coverage denominator only ever contains conversations
     # Captain was already about to answer.
     track_captain_eligibility
-    return unless conversation.pending?
+    return unless captain_handling_conversation?
     return perform_handoff unless inbox.captain_active?
 
     Captain::Conversation::ResponseSchedulerService.new(message: message).perform
@@ -74,7 +74,9 @@ module Enterprise::MessageTemplates::HookExecutionService
   end
 
   def captain_handling_conversation?
-    conversation.pending? && captain_assistant_configured?
+    return false unless captain_assistant_configured?
+
+    conversation.pending? || (inbox.captain_active? && inbox.captain_assistant.covers_handoff?(conversation))
   end
 
   def captain_assistant_configured?

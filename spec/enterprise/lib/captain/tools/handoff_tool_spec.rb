@@ -249,6 +249,13 @@ RSpec.describe Captain::Tools::HandoffTool, type: :model do
         end
       end
 
+      it 'tells the model the conversation is already handed off while it covers for the team' do
+        conversation.open!
+        allow(assistant).to receive(:covers_handoff?).with(conversation).and_return(true)
+
+        expect { expect(tool.perform(tool_context, reason: 'Test')).to start_with('Already waiting') }.not_to change(Message, :count)
+      end
+
       context 'when handoff fails' do
         before do
           # Mock the conversation lookup and handoff failure

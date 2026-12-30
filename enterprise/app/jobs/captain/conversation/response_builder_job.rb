@@ -13,7 +13,8 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob
     @assistant = assistant
     @responding_to_message_id = responding_to_message_id
 
-    return log_non_pending unless conversation_pending?
+    @covering_handoff = covering_handoff?
+    return log_non_pending unless @covering_handoff || conversation_pending?
 
     Current.executed_by = @assistant
 
@@ -41,8 +42,9 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob
     @run_result = runner_service.last_run_result
 
     @v2_handoff_tool_completed = runner_service.handoff_completed?
+    @response_discarded = runner_service.response_discarded?
     return process_response if v2_handoff_tool_completed?
-    return if runner_service.response_discarded? || newer_customer_message_arrived?
+    return if @response_discarded || newer_customer_message_arrived?
 
     refund_prompt = Conversation.uncached { Captain::Stripe::RefundPrompt.shown_after(@conversation, last_message_id) }
     refund_prompt ? process_refund_prompt_response(refund_prompt) : process_response
@@ -61,11 +63,11 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob
     # top-level handle_error path only sees exceptions raised outside the runner.
     record_v2_response_failure(@response['error_reason']) if v2_generation_errored?
 
-    if v2_handoff_tool_fired?
+    if v2_handoff_tool_fired? && !@covering_handoff
       process_v2_handoff_response
     elsif v2_generation_errored?
       process_error_handoff
-    elsif conversation_pending?
+    elsif conversation_pending? || covering_handoff?
       process_standard_response
     end
   end
@@ -75,7 +77,7 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob
     ActiveRecord::Base.transaction do
       next if newer_customer_message_arrived?
 
-      message = create_messages
+      message = create_messages(preserve_waiting_since: @covering_handoff)
       Rails.logger.info("[CAPTAIN][ResponseBuilderJob] Incrementing response usage for #{account.id}")
       account.increment_response_usage
     end
@@ -111,8 +113,9 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob
 
   def process_v2_handoff
     # HandoffTool already ran bot_handoff! + OOO inside the agent loop. Preserve
-    # waiting_since so this message doesn't clear the timestamp it left in place.
+    # waiting_since so these messages don't clear the timestamp it left in place.
     I18n.with_locale(@assistant.account.locale) do
+      create_messages(preserve_waiting_since: true) unless @response_discarded || v2_generation_errored? || @response['response'].blank?
       create_handoff_message(preserve_waiting_since: true)
     end
   end

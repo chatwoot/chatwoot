@@ -22,7 +22,7 @@ class Captain::Tools::HandoffTool < Captain::Tools::BasePublicTool
     # Use existing handoff mechanism from ResponseBuilderJob
     handoff_result = trigger_handoff(tool_context, conversation, reason, reason_category)
     return failure_result('Handoff skipped because a newer customer message arrived', tool_context.state) if handoff_result == :stale
-    return failure_result('Handoff skipped because the conversation changed', tool_context.state) unless handoff_result == :completed
+    return failure_result(conversation_changed_message(conversation), tool_context.state) unless handoff_result == :completed
 
     "Conversation handed off to human support team#{" (Reason: #{reason})" if reason}"
   rescue StandardError => e
@@ -31,6 +31,12 @@ class Captain::Tools::HandoffTool < Captain::Tools::BasePublicTool
   end
 
   private
+
+  def conversation_changed_message(conversation)
+    return 'Handoff skipped because the conversation changed' unless @assistant.covers_handoff?(conversation)
+
+    'Already waiting for a human agent. No one has joined yet, and the team replies during business hours'
+  end
 
   def trigger_handoff(tool_context, conversation, reason, reason_category)
     note = nil

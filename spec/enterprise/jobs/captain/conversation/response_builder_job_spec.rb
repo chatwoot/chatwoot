@@ -467,11 +467,66 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
       end
     end
 
+    context 'when Captain covers a handed off conversation' do
+      let(:waiting_since) { 2.hours.ago }
+
+      before do
+        conversation.update!(status: :open, waiting_since: waiting_since)
+        allow(assistant).to receive(:covers_handoff?).and_return(true)
+      end
+
+      it 'replies and keeps the conversation waiting for a human agent' do
+        described_class.perform_now(conversation, assistant, responding_to_message.id)
+
+        expect(conversation.messages.outgoing.pluck(:content)).to eq(['Hey, welcome to Captain V2'])
+        expect(conversation.reload).to be_open
+        expect(conversation.waiting_since).to be_within(1.second).of(waiting_since)
+      end
+
+      it 'sends the reply instead of another handoff message when the agent calls the handoff tool again' do
+        allow(mock_agent_runner_service).to receive(:generate_response)
+          .and_return({ 'response' => 'An agent will reply in the morning', 'handoff_tool_called' => true })
+
+        described_class.perform_now(conversation, assistant, responding_to_message.id)
+
+        expect(conversation.messages.outgoing.pluck(:content)).to eq(['An agent will reply in the morning'])
+      end
+
+      it 'does not send the reply when a human agent takes over during generation' do
+        allow(assistant).to receive(:covers_handoff?).and_return(true, false)
+
+        described_class.perform_now(conversation, assistant, responding_to_message.id)
+
+        expect(conversation.messages.outgoing).to be_empty
+      end
+
+      it 'stays silent when generation fails' do
+        allow(mock_agent_runner_service).to receive(:generate_response)
+          .and_return({ 'error' => true, 'error_reason' => 'standard_error' })
+
+        described_class.perform_now(conversation, assistant, responding_to_message.id)
+
+        expect(conversation.messages.outgoing).to be_empty
+      end
+    end
+
     context 'when captain_v2 handoff tool fires during agent execution' do
       before do
         allow(account).to receive(:feature_enabled?).and_return(false)
         allow(account).to receive(:feature_enabled?).with('captain_integration').and_return(true)
         allow(mock_agent_runner_service).to receive(:handoff_completed?).and_return(true)
+      end
+
+      it 'sends the generated reply before the handoff message' do
+        allow(mock_agent_runner_service).to receive(:generate_response) do
+          conversation.update!(status: :open)
+          { 'response' => 'Please keep the damaged item', 'handoff_tool_called' => true }
+        end
+
+        described_class.perform_now(conversation, assistant)
+
+        expect(conversation.messages.outgoing.where(private: false).order(:id).pluck(:content))
+          .to eq(['Please keep the damaged item', I18n.t('conversations.captain.handoff')])
       end
 
       it 'creates a public handoff message after the generated response is discarded' do

@@ -28,8 +28,9 @@ module Captain::Assistant::RunnerStateHelper
   end
 
   def build_conversation_state(state)
-    state[:conversation] = slice_attrs(@conversation, CONVERSATION_STATE_ATTRIBUTES)
-    state[:conversation][:label_list] = @conversation.label_list.to_a
+    state[:conversation] = slice_attrs(@conversation, CONVERSATION_STATE_ATTRIBUTES).merge(
+      label_list: @conversation.label_list.to_a, handed_off: @assistant.covers_handoff?(@conversation)
+    )
     state[:channel_type] = @conversation.inbox&.channel_type
     state[:message_length_limit] = Captain::MessageLengthLimit.for(@conversation)
     state[:can_verify_email] = can_verify_email?

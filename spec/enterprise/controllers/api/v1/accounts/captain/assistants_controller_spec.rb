@@ -292,6 +292,7 @@ RSpec.describe 'Api::V1::Accounts::Captain::Assistants', type: :request do
                     auto_resolve_mode: 'evaluated',
                     auto_resolve_after: 61,
                     send_inactivity_resolution_message: false,
+                    reply_after_handoff_outside_business_hours: true,
                     resolution_message: 'Saved closing message'
                   }
                 }
@@ -304,6 +305,7 @@ RSpec.describe 'Api::V1::Accounts::Captain::Assistants', type: :request do
           auto_resolve_mode: 'evaluated',
           auto_resolve_after: 60,
           send_inactivity_resolution_message: false,
+          reply_after_handoff_outside_business_hours: true,
           resolution_message: 'Saved closing message'
         )
       end
