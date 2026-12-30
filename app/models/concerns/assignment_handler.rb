@@ -4,7 +4,7 @@ module AssignmentHandler
 
   included do
     before_save :ensure_assignee_is_from_team
-    after_commit :notify_assignment_change, :process_assignment_changes
+    after_commit :notify_assignment_change, :process_assignment_changes, on: %i[create update]
   end
 
   private
@@ -44,11 +44,13 @@ module AssignmentHandler
   end
 
   def process_assignment_activities
-    user_name = Current.user.name if Current.user.present?
-    if saved_change_to_team_id?
-      create_team_change_activity(user_name)
-    elsif saved_change_to_assignee_id?
-      create_assignee_change_activity(user_name)
+    I18n.with_locale(account.locale) do
+      user_name = Current.user.name if Current.user.present?
+      if saved_change_to_team_id?
+        create_team_change_activity(user_name)
+      elsif saved_change_to_assignee_id?
+        create_assignee_change_activity(user_name)
+      end
     end
   end
 
