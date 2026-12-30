@@ -21,7 +21,7 @@ trigger_scheduled_items_job:
 
 # executed At every 5th minute by default, AUTO_RESOLVE_CRON overrides it
 trigger_conversations_resolution_job:
-  cron: <%= ENV.fetch('AUTO_RESOLVE_CRON', '*/5 * * * *').to_json %>
+  cron: <%= (ENV['AUTO_RESOLVE_CRON'].presence || '*/5 * * * *').to_json %>
   class: 'Account::ConversationsResolutionSchedulerJob'
   queue: scheduled_jobs
 
