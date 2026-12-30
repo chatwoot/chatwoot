@@ -17,11 +17,13 @@ const TRANSLATABLE_CONTENT_TYPES = [
 ];
 
 // Only text is translated: call bubbles, cards and forms carry fixed labels, and html mail keeps its markup.
+// An unsupported placeholder shows a fixed notice too, until the real message fills it.
 export const isTranslatable = message =>
   isContactSide(message.message_type, message.sender?.type) &&
   TRANSLATABLE_CONTENT_TYPES.includes(message.content_type) &&
   !!message.content &&
   !message.content_attributes?.deleted &&
+  !message.content_attributes?.is_unsupported &&
   !message.content_attributes?.email?.html_content?.full;
 
 // Stored with another language, a message stays translated after the thread switched to the agent language.
