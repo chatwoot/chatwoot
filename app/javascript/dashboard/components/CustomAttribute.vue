@@ -8,6 +8,7 @@ import { isSafeHttpLink } from 'shared/helpers/documentHelper';
 import { getRegexp } from 'shared/helpers/Validators';
 import { useVuelidate } from '@vuelidate/core';
 import { emitter } from 'shared/helpers/mitt';
+import { parseDateAttribute } from 'dashboard/helper/dateAttributeValue';
 
 import NextButton from 'dashboard/components-next/button/Button.vue';
 
@@ -48,7 +49,7 @@ export default {
     displayValue() {
       if (this.isAttributeTypeDate) {
         return this.value
-          ? new Date(this.value || new Date()).toLocaleDateString()
+          ? parseDateAttribute(this.value).toLocaleDateString()
           : '---';
       }
       if (this.isAttributeTypeCheckbox) {
@@ -58,7 +59,10 @@ export default {
     },
     formattedValue() {
       return this.isAttributeTypeDate
-        ? format(this.value ? new Date(this.value) : new Date(), DATE_FORMAT)
+        ? format(
+            this.value ? parseDateAttribute(this.value) : new Date(),
+            DATE_FORMAT
+          )
         : this.value;
     },
     listOptions() {

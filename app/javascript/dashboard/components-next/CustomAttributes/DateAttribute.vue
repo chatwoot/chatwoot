@@ -6,6 +6,10 @@ import { useVuelidate } from '@vuelidate/core';
 import { required } from '@vuelidate/validators';
 import Input from 'dashboard/components-next/input/Input.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
+import {
+  parseDateAttribute,
+  toDateInputValue,
+} from 'dashboard/helper/dateAttributeValue';
 
 const props = defineProps({
   attribute: {
@@ -36,7 +40,7 @@ const v$ = useVuelidate(rules, { editedValue });
 
 const formattedDate = computed(() => {
   return props.attribute.value
-    ? new Date(props.attribute.value).toLocaleDateString()
+    ? parseDateAttribute(props.attribute.value).toLocaleDateString()
     : t('CONTACTS_LAYOUT.SIDEBAR.ATTRIBUTES.TRIGGER.INPUT');
 });
 
@@ -45,9 +49,9 @@ const hasError = computed(() => v$.value.$errors.length > 0);
 const defaultDateValue = computed({
   get() {
     const existingDate = editedValue.value ?? props.attribute.value;
-    if (existingDate) return new Date(existingDate).toISOString().slice(0, 10);
+    if (existingDate) return toDateInputValue(parseDateAttribute(existingDate));
     return isEditingValue.value && !hasError.value
-      ? new Date().toISOString().slice(0, 10)
+      ? toDateInputValue(new Date())
       : '';
   },
   set(value) {
