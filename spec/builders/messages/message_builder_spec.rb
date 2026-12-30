@@ -136,7 +136,7 @@ describe Messages::MessageBuilder do
       params = ActionController::Parameters.new({ content: 'test', message_type: 0 })
 
       expect { described_class.new(user, non_api_conversation, params).perform }
-        .to raise_error('Incoming messages are only allowed in Api inboxes')
+        .to raise_error('message_type "incoming" is only allowed in API inboxes.')
       expect(non_api_conversation.messages.count).to eq(0)
     end
   end
