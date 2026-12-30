@@ -175,6 +175,7 @@ export default {
 <template>
   <div class="relative phone-input--wrap">
     <div
+      dir="ltr"
       class="flex items-center justify-start border-none outline outline-1 rounded-lg bg-n-alpha-black2"
       :class="
         error
@@ -194,7 +195,7 @@ export default {
       </div>
       <span
         v-if="activeDialCode"
-        class="flex py-2 ltr:pl-2 rtl:pr-2 text-base font-normal leading-normal text-n-slate-12"
+        class="flex py-2 ps-2 text-base font-normal leading-normal text-n-slate-12"
       >
         {{ activeDialCode }}
       </span>
@@ -238,21 +239,22 @@ export default {
         v-for="(country, index) in filteredCountriesBySearch"
         ref="dropdownItem"
         :key="index"
-        class="flex items-center px-1 py-0 cursor-pointer h-7 hover:bg-n-alpha-1 dark:hover:bg-n-alpha-2"
+        class="flex items-center gap-1 px-1 py-0 cursor-pointer h-7 hover:bg-n-alpha-1 dark:hover:bg-n-alpha-2"
         :class="{
           'bg-n-alpha-1 dark:bg-n-alpha-2': country.id === activeCountryCode,
           'bg-n-alpha-1 dark:bg-n-alpha-2': index === selectedIndex,
         }"
         @click="onSelectCountry(country)"
       >
-        <span class="mr-1 text-base">{{ country.emoji }}</span>
+        <span class="text-base">{{ country.emoji }}</span>
 
         <span
+          dir="auto"
           class="max-w-[7.5rem] overflow-hidden text-ellipsis whitespace-nowrap"
         >
           {{ country.name }}
         </span>
-        <span class="ml-1 text-xs text-n-slate-11">
+        <span dir="ltr" class="text-xs text-n-slate-11">
           {{ country.dial_code }}
         </span>
       </div>

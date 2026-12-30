@@ -142,7 +142,10 @@ const handleAvatarDelete = async () => {
         @delete="handleAvatarDelete"
       />
       <div class="flex flex-col gap-1">
-        <h3 class="text-base font-medium text-n-slate-12">
+        <h3
+          dir="auto"
+          class="text-match-parent text-base font-medium text-n-slate-12"
+        >
           {{ selectedContact?.name }}
         </h3>
         <div class="flex flex-col gap-1.5">

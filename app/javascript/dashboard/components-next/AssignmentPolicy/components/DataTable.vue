@@ -70,6 +70,7 @@ const handleNavigate = item => {
           rounded-full
         />
         <span
+          dir="auto"
           class="text-sm text-n-slate-12 truncate min-w-0 group-hover:text-n-blue-11 dark:group-hover:text-n-blue-10 transition-colors"
         >
           {{ item.name }}
@@ -83,6 +84,7 @@ const handleNavigate = item => {
       <div class="flex items-start gap-2 col-span-1">
         <span
           :title="item.email || item.phoneNumber"
+          dir="ltr"
           class="text-sm text-n-slate-12 truncate min-w-0"
         >
           {{ item.email || item.phoneNumber }}

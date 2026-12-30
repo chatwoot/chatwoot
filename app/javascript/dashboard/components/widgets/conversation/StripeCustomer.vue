@@ -99,11 +99,18 @@ watch(
               class="flex flex-col gap-0.5 min-w-0 text-xs text-n-slate-11"
               :title="summary.customer.id"
             >
-              <span class="text-sm font-medium truncate text-n-slate-12">
+              <span
+                dir="auto"
+                class="text-match-parent text-sm font-medium truncate text-n-slate-12"
+              >
                 {{ summary.customer.name }}
               </span>
               <span class="truncate">{{ summary.customer.email }}</span>
-              <span v-if="summary.customer.phone">
+              <span
+                v-if="summary.customer.phone"
+                dir="ltr"
+                class="text-match-parent"
+              >
                 {{ summary.customer.phone }}
               </span>
             </div>

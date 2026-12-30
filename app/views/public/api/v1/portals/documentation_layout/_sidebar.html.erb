@@ -43,16 +43,16 @@
           <% else %>
             <span class="i-lucide-folder size-4 text-n-slate-10" aria-hidden="true"></span>
           <% end %>
-          <a href="<%= category_url %>" class="flex-1 truncate"><%= sidebar_category.name %></a>
-          <span class="i-lucide-chevron-right size-3 text-n-slate-10 transition-transform group-open:rotate-90" aria-hidden="true"></span>
+          <%= bidi_tag :a, sidebar_category.name, href: category_url, class: 'flex-1 truncate text-match-parent' %>
+          <span class="i-lucide-chevron-right size-3 text-n-slate-10 transition-transform rtl:rotate-180 group-open:rotate-90 rtl:group-open:rotate-90" aria-hidden="true"></span>
         </summary>
-        <ul class="mt-1 mb-2 ms-4 ps-3 border-l border-n-weak space-y-px">
+        <ul class="mt-1 mb-2 ms-4 ps-3 border-s border-n-weak space-y-px">
           <% category_articles.each do |sidebar_article| %>
             <% is_current_article = current_article_slug == sidebar_article.slug %>
             <li>
               <a href="<%= public_portal_article_path(portal.slug, sidebar_article.slug) %>"
-                 class="relative -ms-[13px] ps-3 block py-1.5 text-sm leading-snug truncate transition <%= is_current_article ? 'text-n-portal font-medium border-l-2 border-n-portal' : 'text-n-slate-11 hover:text-n-slate-12 border-l-2 border-transparent' %>">
-                <%= sidebar_article.title %>
+                 class="relative -ms-[13px] ps-3 block py-1.5 text-sm leading-snug transition <%= is_current_article ? 'text-n-portal font-medium border-s-2 border-n-portal' : 'text-n-slate-11 hover:text-n-slate-12 border-s-2 border-transparent' %>">
+                <%= bidi_tag :span, sidebar_article.title, class: 'block truncate text-match-parent' %>
               </a>
             </li>
           <% end %>
@@ -70,15 +70,15 @@
         <summary class="flex items-center gap-2 px-3 py-2 text-sm rounded-md cursor-pointer list-none select-none <%= is_uncategorized_active ? 'text-n-portal font-semibold' : 'text-n-slate-12 font-medium' %> hover:bg-n-alpha-2 transition">
           <span class="i-lucide-square-dashed size-4 text-n-slate-10" aria-hidden="true"></span>
           <span class="flex-1 truncate"><%= I18n.t('public_portal.header.uncategorized') %></span>
-          <span class="i-lucide-chevron-right size-3 text-n-slate-10 transition-transform group-open:rotate-90" aria-hidden="true"></span>
+          <span class="i-lucide-chevron-right size-3 text-n-slate-10 transition-transform rtl:rotate-180 group-open:rotate-90 rtl:group-open:rotate-90" aria-hidden="true"></span>
         </summary>
-        <ul class="mt-1 mb-2 ms-4 ps-3 border-l border-n-weak space-y-px">
+        <ul class="mt-1 mb-2 ms-4 ps-3 border-s border-n-weak space-y-px">
           <% uncategorized_articles.each do |sidebar_article| %>
             <% is_current_article = current_article_slug == sidebar_article.slug %>
             <li>
               <a href="<%= public_portal_article_path(portal.slug, sidebar_article.slug) %>"
-                 class="relative -ms-[13px] ps-3 block py-1.5 text-sm leading-snug truncate transition <%= is_current_article ? 'text-n-portal font-medium border-l-2 border-n-portal' : 'text-n-slate-11 hover:text-n-slate-12 border-l-2 border-transparent' %>">
-                <%= sidebar_article.title %>
+                 class="relative -ms-[13px] ps-3 block py-1.5 text-sm leading-snug transition <%= is_current_article ? 'text-n-portal font-medium border-s-2 border-n-portal' : 'text-n-slate-11 hover:text-n-slate-12 border-s-2 border-transparent' %>">
+                <%= bidi_tag :span, sidebar_article.title, class: 'block truncate text-match-parent' %>
               </a>
             </li>
           <% end %>

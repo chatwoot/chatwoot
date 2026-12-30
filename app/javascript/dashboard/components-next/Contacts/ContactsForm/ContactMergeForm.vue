@@ -100,7 +100,10 @@ const { t } = useI18n();
           rounded-full
         />
         <div class="flex flex-col w-full min-w-0 gap-1">
-          <span class="text-sm leading-4 truncate text-n-slate-11">
+          <span
+            dir="auto"
+            class="text-match-parent text-sm leading-4 truncate text-n-slate-11"
+          >
             {{ selectedContact.name }}
           </span>
           <span class="text-sm leading-4 truncate text-n-slate-11">

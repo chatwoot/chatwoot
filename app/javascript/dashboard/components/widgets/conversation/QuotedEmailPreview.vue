@@ -8,6 +8,7 @@ import {
   useTemplateRef,
 } from 'vue';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import { useI18n } from 'vue-i18n';
 import { useEmitter } from 'dashboard/composables/emitter';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
@@ -123,6 +124,7 @@ onBeforeUnmount(() => requestEditorHeight(0));
         <p v-if="header" class="mb-1">{{ header }}</p>
         <div
           v-dompurify-html="formattedQuotedEmailText"
+          :dir="getTextDirection(quotedEmailText)"
           class="w-full max-w-none break-words border-s-2 border-n-slate-6 ps-3 prose prose-sm dark:prose-invert"
         />
       </div>

@@ -83,6 +83,7 @@ const toggleSenderNameType = key => {
           <div class="flex items-center gap-1">
             <span
               v-if="isKeyOptionFriendly(keyOption.key)"
+              dir="auto"
               class="text-body-main text-n-slate-12"
             >
               {{ keyOption.preview.senderName }}
@@ -93,7 +94,7 @@ const toggleSenderNameType = key => {
             >
               {{ t('INBOX_MGMT.EDIT.SENDER_NAME_SECTION.FRIENDLY.FROM') }}
             </span>
-            <span class="text-body-main text-n-slate-12">
+            <span dir="auto" class="text-body-main text-n-slate-12">
               {{ props.businessName || keyOption.preview.businessName }}
             </span>
           </div>

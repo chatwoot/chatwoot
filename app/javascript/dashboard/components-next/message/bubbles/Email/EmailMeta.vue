@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { MESSAGE_STATUS } from '../../constants';
 import { useMessageContext } from '../../provider.js';
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
 
 const { contentAttributes, status, sender } = useMessageContext();
 
@@ -76,10 +77,7 @@ const showMeta = computed(() => {
         :class="hasError ? 'text-n-ruby-11' : 'text-n-slate-12'"
       >
         <template v-if="senderName">
-          <span>
-            {{ senderName }}
-          </span>
-          &lt;{{ fromEmail[0] }}&gt;
+          <bdi>{{ senderName }} &lt;{{ fromEmail[0] }}&gt;</bdi>
         </template>
         <template v-else>
           {{ fromEmail[0] }}
@@ -98,7 +96,7 @@ const showMeta = computed(() => {
       </div>
       <div v-if="subject">
         {{ $t('EMAIL_HEADER.SUBJECT') }}:
-        {{ subject }}
+        <bdi>{{ isolateNumbers(subject) }}</bdi>
       </div>
     </template>
   </section>

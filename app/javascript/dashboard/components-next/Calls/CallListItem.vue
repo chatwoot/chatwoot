@@ -96,6 +96,7 @@ const conversationRoute = computed(() => ({
       />
       <span
         v-tooltip.top="{ content: contactName, delay: { show: 500, hide: 0 } }"
+        dir="auto"
         class="text-heading-3 font-medium truncate text-n-slate-12 min-w-0"
       >
         {{ contactName }}
@@ -121,7 +122,10 @@ const conversationRoute = computed(() => ({
           :size="20"
           rounded-full
         />
-        <span class="text-body-main truncate text-n-slate-12 min-w-0">
+        <span
+          dir="auto"
+          class="text-body-main truncate text-n-slate-12 min-w-0"
+        >
           {{ call.agent.name }}
         </span>
       </template>
@@ -130,7 +134,7 @@ const conversationRoute = computed(() => ({
       </span>
       <span class="w-px h-3 bg-n-strong shrink-0" />
       <Icon :icon="providerIcon" class="size-4 text-n-slate-11 shrink-0" />
-      <span class="text-body-main truncate text-n-slate-11 min-w-0">
+      <span dir="auto" class="text-body-main truncate text-n-slate-11 min-w-0">
         {{ call.inbox.name }}
       </span>
       <span
@@ -177,6 +181,7 @@ const conversationRoute = computed(() => ({
       />
       <span
         v-tooltip.top="{ content: contactName, delay: { show: 500, hide: 0 } }"
+        dir="auto"
         class="text-heading-3 font-medium truncate text-n-slate-12"
       >
         {{ contactName }}
@@ -208,6 +213,7 @@ const conversationRoute = computed(() => ({
                 content: call.agent.name,
                 delay: { show: 500, hide: 0 },
               }"
+              dir="auto"
               class="text-body-main truncate text-n-slate-12 min-w-0"
             >
               {{ call.agent.name }}
@@ -236,7 +242,7 @@ const conversationRoute = computed(() => ({
       class="flex items-center gap-1 justify-end w-40 min-w-4 shrink-[100] py-3.5"
     >
       <Icon :icon="providerIcon" class="size-4 text-n-slate-11 shrink-0" />
-      <span class="text-body-main truncate text-n-slate-11 min-w-0">
+      <span dir="auto" class="text-body-main truncate text-n-slate-11 min-w-0">
         {{ call.inbox.name }}
       </span>
     </div>

@@ -46,7 +46,8 @@ const rowTitle = computed(() =>
   </span>
   <div
     :title="rowTitle"
-    class="flex-1 truncate min-w-0"
+    dir="auto"
+    class="text-match-parent flex-1 truncate min-w-0"
     data-test-id="channel-leaf-label"
   >
     {{ label }}

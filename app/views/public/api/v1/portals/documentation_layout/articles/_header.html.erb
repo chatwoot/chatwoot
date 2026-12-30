@@ -2,9 +2,7 @@
 <% last_updated_on = article.updated_at.strftime("%b %-d, %Y") %>
 <header class="mb-12 border-b border-n-weak">
   <div class="flex items-start justify-between gap-4">
-    <h1 class="text-3xl md:text-4xl leading-snug font-620 tracking-tight text-n-slate-12 min-w-0">
-      <%= article.title %>
-    </h1>
+    <%= bidi_tag :h1, article.title, class: 'flex-1 text-3xl md:text-4xl leading-snug font-620 tracking-tight text-n-slate-12 min-w-0' %>
     <% if article.published? %>
       <div class="shrink-0 mt-1">
         <%= render 'public/api/v1/portals/documentation_layout/articles/actions',
@@ -19,7 +17,7 @@
                  size: :lg,
                  border: 'border border-solid border-n-weak' %>
       <div>
-        <p class="text-sm font-medium text-n-slate-12"><%= article.author.available_name %></p>
+        <p class="text-sm font-medium text-n-slate-12"><bdi><%= article.author.available_name %></bdi></p>
         <p class="mt-0.5 text-xs text-n-slate-11">
           <%= I18n.t('public_portal.common.last_updated_on', last_updated_on: last_updated_on) %>
         </p>

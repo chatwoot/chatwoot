@@ -1,4 +1,7 @@
 <script setup>
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
+import { getTextDirection } from 'shared/helpers/textDirection';
+
 const props = defineProps({
   link: {
     type: String,
@@ -22,9 +25,10 @@ const onClick = () => {
     @click="onClick"
   >
     <button
-      class="underline-offset-2 leading-6 ltr:text-left rtl:text-right text-base"
+      :dir="getTextDirection(title)"
+      class="underline-offset-2 leading-6 text-start text-base"
     >
-      {{ title }}
+      {{ isolateNumbers(title) }}
     </button>
     <span class="i-lucide-chevron-right text-base shrink-0 rtl:rotate-180" />
   </div>

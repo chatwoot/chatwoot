@@ -1,6 +1,7 @@
 <script>
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
 import { getContrastingTextColor } from '@chatwoot/utils';
+import { getTextDirection } from 'shared/helpers/textDirection';
 
 export default {
   name: 'UserMessageBubble',
@@ -18,6 +19,7 @@ export default {
     const { formatMessage } = useMessageFormatter();
     return {
       formatMessage,
+      getTextDirection,
     };
   },
   computed: {
@@ -30,10 +32,15 @@ export default {
 
 <template>
   <div
-    v-dompurify-html="formatMessage(message, false)"
-    class="chat-bubble user message-content"
+    class="chat-bubble user"
     :style="{ background: widgetColor, color: textColor }"
-  />
+  >
+    <div
+      v-dompurify-html="formatMessage(message, false)"
+      :dir="getTextDirection(message)"
+      class="message-content text-start"
+    />
+  </div>
 </template>
 
 <style lang="scss" scoped>
@@ -51,7 +58,7 @@ export default {
   }
 
   :deep(blockquote) {
-    @apply bg-transparent border-n-slate-7 ltr:border-l-2 rtl:border-r-2 border-solid;
+    @apply bg-transparent border-n-slate-7 border-s-2 border-solid;
 
     p {
       @apply text-n-slate-5 dark:text-n-slate-12/90;

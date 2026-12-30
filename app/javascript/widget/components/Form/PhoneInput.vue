@@ -166,6 +166,7 @@ function onSelect() {
 <template>
   <div class="relative mt-2 phone-input--wrap">
     <div
+      dir="ltr"
       class="flex items-center justify-start outline-none phone-input rounded-lg box-border bg-n-background dark:bg-n-alpha-2 border-none outline outline-1 outline-offset-[-1px] text-sm w-full text-n-slate-12 focus-within:outline-n-brand focus-within:ring-1 focus-within:ring-n-brand"
       :class="{
         'outline-n-ruby-8 dark:outline-n-ruby-8 hover:outline-n-ruby-9 dark:hover:outline-n-ruby-9':
@@ -174,7 +175,7 @@ function onSelect() {
       }"
     >
       <div
-        class="flex items-center justify-between h-[2.625rem] px-2 py-2 cursor-pointer bg-n-alpha-1 dark:bg-n-solid-1 ltr:rounded-bl-lg rtl:rounded-br-lg ltr:rounded-tl-lg rtl:rounded-tr-lg min-w-[3.6rem] w-[3.6rem]"
+        class="flex items-center justify-between h-[2.625rem] px-2 py-2 cursor-pointer bg-n-alpha-1 dark:bg-n-solid-1 rounded-s-lg min-w-[3.6rem] w-[3.6rem]"
         @click="toggleCountryDropdown"
       >
         <h5 v-if="activeCountry.emoji" class="mb-0 text-xl">
@@ -183,10 +184,7 @@ function onSelect() {
         <FluentIcon v-else icon="globe" class="fluent-icon" size="20" />
         <FluentIcon icon="chevron-down" class="fluent-icon" size="12" />
       </div>
-      <span
-        v-if="activeDialCode"
-        class="py-2 ltr:pl-2 rtl:pr-2 text-base text-n-slate-11"
-      >
+      <span v-if="activeDialCode" class="py-2 ps-2 text-base text-n-slate-11">
         {{ activeDialCode }}
       </span>
       <input
@@ -222,7 +220,7 @@ function onSelect() {
       <div
         v-for="(country, index) in items"
         :key="index"
-        class="flex items-center h-8 px-2 py-2 rounded cursor-pointer country-dropdown--item text-n-slate-12 dark:hover:bg-n-solid-2 hover:bg-n-alpha-2"
+        class="flex items-center gap-2 h-8 px-2 py-2 rounded cursor-pointer country-dropdown--item text-n-slate-12 dark:hover:bg-n-solid-2 hover:bg-n-alpha-2"
         :class="[
           country.id === activeCountryCode &&
             'active bg-n-alpha-1 dark:bg-n-solid-1',
@@ -230,13 +228,11 @@ function onSelect() {
         ]"
         @click="onSelectCountry(country)"
       >
-        <span v-if="country.emoji" class="mr-2 text-xl">{{
-          country.emoji
-        }}</span>
-        <span class="text-sm leading-5 truncate">
+        <span v-if="country.emoji" class="text-xl">{{ country.emoji }}</span>
+        <span dir="auto" class="text-sm leading-5 truncate">
           {{ country.name }}
         </span>
-        <span class="ml-2 text-xs">{{ country.dial_code }}</span>
+        <span dir="ltr" class="text-xs">{{ country.dial_code }}</span>
       </div>
       <div v-if="items.length === 0">
         <span

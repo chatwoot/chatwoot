@@ -66,6 +66,30 @@ describe('CannedResponse', () => {
     expect(wrapper.text()).toContain('Hello Jane Doe, thanks for writing in.');
   });
 
+  it.each(['', 'تلفن'])(
+    'keeps a phone number in order when the search is "%s"',
+    searchKey => {
+      const wrapper = mountPicker({
+        searchKey,
+        content: '021 8877 6655 تلفن',
+      });
+
+      expect(listItem(wrapper).text()).toContain(
+        '\u2066\u202d021 8877 6655\u202c\u2069 تلفن'
+      );
+    }
+  );
+
+  it('shows the preview in the direction of the text with its variables', () => {
+    const direction = contactName =>
+      mountPicker({ contactName, content: '{{contact.name}}!' })
+        .find('.prose-bubble')
+        .attributes('dir');
+
+    expect(direction('ساناز')).toBe('rtl');
+    expect(direction('Jane Doe')).toBe('ltr');
+  });
+
   it('hands over the response with its files when it is selected', async () => {
     const wrapper = mountPicker({ files: [pdf] });
 

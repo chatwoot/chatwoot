@@ -164,7 +164,7 @@ const handleDelete = () => {
 
       <div class="flex flex-col flex-1 min-w-0 gap-1.5">
         <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <h1 class="break-words text-heading-1 text-n-slate-12">
+          <h1 dir="auto" class="break-words text-heading-1 text-n-slate-12">
             {{ displayName }}
           </h1>
           <button

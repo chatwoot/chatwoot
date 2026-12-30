@@ -266,13 +266,8 @@ const handleSubMenuItemClick = (parentItem, subItem) => {
 .selection-menu {
   position: absolute !important;
 
-  // Default/LTR: position from left
+  // The editor sets only one side, based on the direction of the text
   left: var(--selection-left);
-
-  // RTL: position from right instead
-  [dir='rtl'] & {
-    left: auto;
-    right: var(--selection-right);
-  }
+  right: var(--selection-right);
 }
 </style>

@@ -8,6 +8,8 @@ import { allowedCssProperties } from 'lettersanitizer';
 import Icon from 'next/icon/Icon.vue';
 import { EmailQuoteExtractor } from 'dashboard/helper/emailQuoteExtractor.js';
 import { makeTextReadable } from 'dashboard/helper/emailTextContrast';
+import { isolateNumbersInElement } from 'shared/helpers/bidiNumbers';
+import { getHTMLDirection } from 'shared/helpers/textDirection';
 import FormattedContent from 'next/message/bubbles/Text/FormattedContent.vue';
 import BaseBubble from 'next/message/bubbles/Base.vue';
 import AttachmentChips from 'next/message/chips/AttachmentChips.vue';
@@ -34,7 +36,12 @@ const showQuotedMessage = ref(false);
 const contentContainer = useTemplateRef('contentContainer');
 const isDarkTheme = ref(document.body.classList.contains('dark'));
 
-const vReadableText = { mounted: el => makeTextReadable(el) };
+const vReadableText = {
+  mounted: el => {
+    makeTextReadable(el);
+    isolateNumbersInElement(el);
+  },
+};
 
 useMutationObserver(
   document.body,
@@ -104,6 +111,13 @@ const hasQuotedMessage = computed(
   () => !isForwarded.value && EmailQuoteExtractor.hasQuotes(fullHTML.value)
 );
 
+// The quoted history can be in another language than the visible reply.
+const direction = computed(() =>
+  getHTMLDirection(
+    showQuotedMessage.value ? fullHTML.value : unquotedHTML.value
+  )
+);
+
 // Ensure unique keys for <Letter> when toggling between original and translated views.
 // This forces Vue to re-render the component and update content correctly.
 const translationKeySuffix = computed(() => {
@@ -139,6 +153,7 @@ const handleSeeOriginal = () => {
     />
     <section ref="contentContainer" class="p-3">
       <div
+        :dir="direction"
         :class="{
           'max-h-[400px] overflow-hidden relative': !isExpanded && isExpandable,
           'overflow-y-scroll relative': isExpanded,
@@ -249,8 +264,8 @@ const handleSeeOriginal = () => {
 }
 
 // Email clients (Gmail, Outlook) hardcode dir="ltr" on wrapper elements.
-// In RTL apps this forces email content LTR regardless of actual text.
-[dir='rtl'] .letter-render [dir='ltr'] {
+// It says nothing about the actual text, whose direction is set on the wrapper.
+[dir='rtl'] .letter-render [dir='ltr']:not(bdo) {
   direction: inherit;
 }
 </style>

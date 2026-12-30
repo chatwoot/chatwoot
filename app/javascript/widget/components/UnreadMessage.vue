@@ -1,5 +1,6 @@
 <script>
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import TranslatingContent from 'widget/components/TranslatingContent.vue';
 import configMixin from '../mixins/configMixin';
@@ -48,6 +49,7 @@ export default {
       getPlainText,
       truncateMessage,
       highlightContent,
+      getTextDirection,
     };
   },
   computed: {
@@ -124,7 +126,8 @@ export default {
       <TranslatingContent :translating="translating" :translated="translated">
         <div
           v-dompurify-html="formatMessage(message, false)"
-          class="message-content"
+          :dir="getTextDirection(message)"
+          class="message-content text-start"
         />
       </TranslatingContent>
     </button>

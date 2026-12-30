@@ -1,5 +1,6 @@
 import MarkdownIt from 'markdown-it';
 import mila from 'markdown-it-link-attributes';
+import bidiNumbersPlugin from './markdownIt/bidiNumbers';
 import mentionPlugin from './markdownIt/link';
 import linkifyHardBreakPlugin from './markdownIt/linkifyHardBreak';
 import { sanitizePixelValue } from './sanitizeData';
@@ -102,6 +103,7 @@ const createMarkdownInstance = (linkify = true) => {
     .use(imgResizeManager)
     .use(fillEmptyTableCells)
     .use(linkifyHardBreakPlugin)
+    .use(bidiNumbersPlugin)
     .use(mila, {
       attrs: {
         class: 'link',
@@ -152,7 +154,7 @@ class MessageFormatter {
         TWITTER_HASH_REPLACEMENT
       );
     }
-    return this.md.render(updatedMessage);
+    return this.md.render(updatedMessage, { fullText: this.fullText });
   }
 
   disableImageRendering() {
@@ -162,6 +164,12 @@ class MessageFormatter {
 
   renderTableCellLists() {
     this.md.use(tableCellLists);
+  }
+
+  // A block of an RTL text can be nothing but a phone number, so the language is
+  // read from the full text.
+  renderAsPartOf(fullText) {
+    this.fullText = fullText;
   }
 
   get formattedMessage() {

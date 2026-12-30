@@ -12,6 +12,7 @@ import {
   adaptCannedResponse,
 } from 'dashboard/helper/cannedResponseHelper';
 import MessageFormatter from 'shared/helpers/MessageFormatter';
+import { getTextDirection } from 'shared/helpers/textDirection';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import ChannelIcon from 'dashboard/components-next/icon/ChannelIcon.vue';
@@ -229,6 +230,7 @@ const visibleChanges = computed(() =>
             <span
               v-if="preview.content.trim()"
               v-dompurify-html="formattedContent"
+              :dir="getTextDirection(preview.content)"
               class="prose prose-bubble"
             />
             <div v-if="images.length" class="flex flex-wrap justify-end gap-2">

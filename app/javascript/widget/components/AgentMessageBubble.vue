@@ -1,5 +1,6 @@
 <script>
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import ChatCard from 'shared/components/ChatCard.vue';
 import ChatForm from 'shared/components/ChatForm.vue';
 import ChatOptions from 'shared/components/ChatOptions.vue';
@@ -41,6 +42,7 @@ export default {
       getPlainText,
       truncateMessage,
       highlightContent,
+      getTextDirection,
     };
   },
   data() {
@@ -121,7 +123,8 @@ export default {
       <TranslatingContent :translating="translating" :translated="hasOriginal">
         <div
           v-dompurify-html="formatMessage(displayedMessage, false)"
-          class="message-content text-n-slate-12 [&>ul:not(:last-child)]:mb-4 [&>ol:not(:last-child)]:mb-4"
+          :dir="getTextDirection(displayedMessage)"
+          class="message-content text-start text-n-slate-12 [&>ul:not(:last-child)]:mb-4 [&>ol:not(:last-child)]:mb-4"
         />
       </TranslatingContent>
       <button

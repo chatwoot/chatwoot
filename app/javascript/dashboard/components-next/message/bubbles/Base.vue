@@ -10,6 +10,7 @@ import { useMessageContext } from '../provider.js';
 import { useI18n } from 'vue-i18n';
 
 import MessageFormatter from 'shared/helpers/MessageFormatter.js';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import { MESSAGE_VARIANTS, ORIENTATION } from '../constants';
 
@@ -130,6 +131,7 @@ const replyToPreview = computed(() => {
     >
       <div
         v-dompurify-html="replyToPreview"
+        :dir="getTextDirection(inReplyTo.content)"
         class="prose prose-bubble line-clamp-2"
       />
     </div>

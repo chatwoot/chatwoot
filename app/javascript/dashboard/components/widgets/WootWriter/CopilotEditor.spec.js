@@ -83,6 +83,17 @@ describe('CopilotEditor', () => {
     );
   });
 
+  it.each([
+    ['Hello! Your order was shipped.', 'ltr'],
+    ['سلام! سفارش شما ارسال شد.', 'rtl'],
+  ])('shows the draft "%s" in its own direction', (draft, direction) => {
+    mountEditor({ generatedContent: draft });
+
+    expect(wrapper.find('.copilot-suggestion p').attributes('dir')).toBe(
+      direction
+    );
+  });
+
   it('does not render the agent note banner when agentNote is empty', () => {
     mountEditor({ generatedContent: 'Customer-facing draft' });
 

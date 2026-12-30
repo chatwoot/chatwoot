@@ -60,7 +60,7 @@
       <% if footer_text || active_socials.any? %>
         <div class="flex flex-col items-start gap-5">
           <% if footer_text %>
-            <p class="text-sm text-n-slate-10 max-w-xs"><%= footer_text %></p>
+            <%= bidi_tag :p, footer_text, class: 'text-sm text-n-slate-10 max-w-xs' %>
           <% end %>
           <% if active_socials.any? %>
             <div class="-m-2"><%= social_links %></div>
@@ -91,7 +91,7 @@
   <footer class="mt-auto px-6 md:px-10 py-6 border-t border-solid border-n-weak flex items-center justify-between gap-4 flex-wrap">
     <div class="flex flex-col items-start gap-2">
       <% if footer_text %>
-        <p class="text-sm text-n-slate-10 max-w-xs"><%= footer_text %></p>
+        <%= bidi_tag :p, footer_text, class: 'text-sm text-n-slate-10 max-w-xs' %>
       <% end %>
       <%= branding %>
     </div>

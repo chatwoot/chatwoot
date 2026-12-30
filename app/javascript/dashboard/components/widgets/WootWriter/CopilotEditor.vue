@@ -23,6 +23,7 @@ import {
 import { useI18n } from 'vue-i18n';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
 import { isComposing } from 'shared/helpers/KeyboardHelpers';
+import { getTextDirection } from 'shared/helpers/textDirection';
 
 import NextButton from 'dashboard/components-next/button/Button.vue';
 
@@ -267,6 +268,7 @@ onBeforeUnmount(() => {
     >
       <p
         v-dompurify-html="formatMessage(generatedContent, false)"
+        :dir="getTextDirection(generatedContent)"
         class="text-n-iris-12 text-sm prose-sm font-normal"
       />
     </div>

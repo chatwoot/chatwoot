@@ -113,6 +113,35 @@ describe('useMessageFormatter', () => {
       expect(result.trim()).toBe(expected);
     });
 
+    it.each([
+      ['تلفن', '\u2066\u202d+98 21 8877 6655\u202c\u2069 <b>تلفن</b>'],
+      ['8877', '\u2066\u202d+98 21 <b>8877</b> 6655\u202c\u2069 تلفن'],
+      ['6655 تلفن', '\u2066\u202d+98 21 8877 <b>6655\u202c\u2069 تلفن</b>'],
+    ])('should keep numbers in reading order around "%s"', (term, expected) => {
+      const result = messageFormatter.highlightContent(
+        '+98 21 8877 6655 تلفن',
+        term,
+        'highlight'
+      );
+      expect(result.trim()).toBe(
+        expected
+          .replace('<b>', '<span class="highlight">')
+          .replace('</b>', '</span>')
+      );
+    });
+
+    // A lone accent is nothing to search for either
+    it.each(['', '\u0301'])('should highlight nothing for "%s"', term => {
+      const result = messageFormatter.highlightContent(
+        'R&D 021 8877 6655 تلفن',
+        term,
+        'highlight'
+      );
+      expect(result.trim()).toBe(
+        'R&amp;D \u2066\u202d021 8877 6655\u202c\u2069 تلفن'
+      );
+    });
+
     it('should escape markup in content and search term', () => {
       const result = messageFormatter.highlightContent(
         'Jane &lt;img src=x&gt; & Co',

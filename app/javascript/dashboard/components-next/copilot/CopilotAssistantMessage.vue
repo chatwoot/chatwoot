@@ -7,6 +7,7 @@ import { useTrack } from 'dashboard/composables';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import { COPILOT_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 import MessageFormatter from 'shared/helpers/MessageFormatter.js';
+import { getTextDirection } from 'shared/helpers/textDirection';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import BarChart from 'shared/components/charts/BarChart.vue';
@@ -60,7 +61,10 @@ const contentParts = computed(() =>
     .split(CHART_MARKER_PATTERN)
     .map((part, index) => {
       if (index % 2 === 1) return { charts: chartsFor(part) };
-      return { html: new MessageFormatter(part).formattedMessage };
+      return {
+        html: new MessageFormatter(part).formattedMessage,
+        dir: getTextDirection(part),
+      };
     })
     .filter(part => part.charts?.length || part.html?.trim())
 );
@@ -118,6 +122,7 @@ const useCopilotResponse = () => {
         <div
           v-else
           v-dompurify-html="part.html"
+          :dir="part.dir"
           class="prose prose-bubble !max-w-none break-words prose-a:text-n-blue-11 prose-a:underline"
           @click="openConversation"
         />

@@ -104,7 +104,7 @@ const isEmpty = computed(() => props.deliveries.length === 0);
                     class="inline-flex items-center max-w-full gap-1 transition-colors w-fit text-heading-3 text-n-slate-12 hover:text-n-blue-11 hover:underline underline-offset-2"
                     :title="t('CONTACTS_LAYOUT.CARD.VIEW_DETAILS')"
                   >
-                    <span class="truncate">
+                    <span dir="auto" class="truncate">
                       {{ delivery.contact.name || '-' }}
                     </span>
                     <span
@@ -113,7 +113,8 @@ const isEmpty = computed(() => props.deliveries.length === 0);
                     />
                   </RouterLink>
                   <span
-                    class="tabular-nums truncate text-label-small text-n-slate-11"
+                    dir="ltr"
+                    class="text-match-parent tabular-nums truncate text-label-small text-n-slate-11"
                   >
                     {{ delivery.contact.phone_number || '-' }}
                   </span>

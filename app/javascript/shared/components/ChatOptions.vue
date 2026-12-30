@@ -1,6 +1,7 @@
 <script>
 import ChatOption from 'shared/components/ChatOption.vue';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { getTextDirection } from 'shared/helpers/textDirection';
 
 export default {
   components: {
@@ -29,6 +30,7 @@ export default {
     const { formatMessage } = useMessageFormatter();
     return {
       formatMessage,
+      getTextDirection,
     };
   },
   methods: {
@@ -49,7 +51,8 @@ export default {
     <h4 class="text-n-slate-12 text-sm font-normal my-1 leading-[1.5]">
       <div
         v-dompurify-html="formatMessage(title, false)"
-        class="text-n-slate-12"
+        :dir="getTextDirection(title)"
+        class="text-n-slate-12 text-start"
       />
     </h4>
     <ul v-if="!hideFields" class="w-full">

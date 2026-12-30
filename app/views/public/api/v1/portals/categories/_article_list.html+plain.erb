@@ -14,8 +14,8 @@
       >
         <div class="flex flex-col gap-5">
           <div class="flex flex-col gap-1">
-            <h3 class="text-lg text-slate-900 tracking-[0.28px] dark:text-slate-50 font-semibold group-hover:underline"><%= article.title %></h3>
-            <p class="text-base font-normal text-slate-600 dark:text-slate-200 line-clamp-1 break-all"><%= render_category_content(article.content) %></p>
+            <%= bidi_tag :h3, article.title, class: 'text-lg text-slate-900 tracking-[0.28px] dark:text-slate-50 font-semibold group-hover:underline' %>
+            <%= bidi_tag :p, render_category_content(article.content), class: 'text-base font-normal text-slate-600 dark:text-slate-200 line-clamp-1 break-all' %>
           </div>
           <span class="text-sm text-slate-600 dark:text-slate-400 font-medium flex items-center"><%= I18n.t('public_portal.common.last_updated_on', last_updated_on: article.updated_at.strftime("%b %d, %Y")) %></span>
         </div>

@@ -1744,4 +1744,35 @@ describe('FullEditor', () => {
       expect(wrapper.vm.contentFromEditor().trim()).toBe(markdown);
     });
   });
+  describe('writing direction', () => {
+    it.each([
+      ['Persian', 'iPhone 15 در انبار موجود است!', 'rtl'],
+      ['English', '## Getting started\n\nOpen the settings page.', 'ltr'],
+    ])(
+      'shows a %s article in its own direction',
+      (_, modelValue, direction) => {
+        mountEditor({ modelValue });
+
+        expect(view.dom.getAttribute('dir')).toBe(direction);
+      }
+    );
+
+    it('follows the text while typing', () => {
+      mountEditor();
+      expect(view.dom.hasAttribute('dir')).toBe(false);
+
+      type('سلام');
+      expect(view.dom.getAttribute('dir')).toBe('rtl');
+    });
+
+    it('shows numbers in reading order without changing the article', () => {
+      mountEditor();
+      type('تلفن 021-88776655 است');
+
+      const number = view.dom.querySelector('bdo');
+      expect(number.getAttribute('dir')).toBe('ltr');
+      expect(number.textContent).toBe('021-88776655');
+      expect(lastEmittedValue()).toBe('تلفن 021-88776655 است');
+    });
+  });
 });

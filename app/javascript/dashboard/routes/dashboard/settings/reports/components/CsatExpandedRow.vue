@@ -5,6 +5,7 @@ import { useStore } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Editor from 'dashboard/components-next/Editor/Editor.vue';
 import CsatReviewNotesPaywall from './CsatReviewNotesPaywall.vue';
@@ -94,6 +95,7 @@ const saveReviewNotes = async () => {
           >
             <p
               v-dompurify-html="formatMessage(response.csat_review_notes || '')"
+              :dir="getTextDirection(response.csat_review_notes)"
               class="flex-1 text-sm text-n-slate-12 prose-sm prose-p:text-sm prose-p:leading-relaxed prose-p:mb-1 prose-p:mt-0"
             />
             <i

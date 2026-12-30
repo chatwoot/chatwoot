@@ -10,6 +10,8 @@ import TimeAgo from 'dashboard/components/ui/TimeAgo.vue';
 import { frontendURL, conversationUrl } from 'dashboard/helper/URLHelper';
 import { dynamicTime, shortTimestamp } from 'shared/helpers/timeHelper';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
+import { getTextDirection } from 'shared/helpers/textDirection';
 
 const props = defineProps({
   record: {
@@ -260,9 +262,10 @@ const openRecord = () => {
 
     <p
       v-if="showPreview"
+      :dir="getTextDirection(previewText)"
       class="mt-2 line-clamp-1 text-sm leading-5 text-n-slate-12"
     >
-      {{ getPlainText(previewText || '') }}
+      {{ isolateNumbers(getPlainText(previewText || '')) }}
     </p>
 
     <div class="mt-2 grid grid-cols-3 gap-2">

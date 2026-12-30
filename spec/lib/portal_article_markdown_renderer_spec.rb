@@ -449,4 +449,22 @@ describe PortalArticleMarkdownRenderer do
       expect(output).not_to include('vbscript:')
     end
   end
+
+  describe 'numbers in RTL text' do
+    def render_article(markdown)
+      ChatwootMarkdownRenderer.new(markdown).render_article
+    end
+
+    it 'keeps phone numbers and dates in reading order' do
+      expect(render_article('تلفن **۰۲۱-۸۸۷۷۶۶۵۵** تا 1403-05-12')).to include(
+        '<strong><bdo dir="ltr">۰۲۱-۸۸۷۷۶۶۵۵</bdo></strong> تا <bdo dir="ltr">1403-05-12</bdo>'
+      )
+    end
+
+    it 'does not touch code, image descriptions or LTR articles' do
+      expect(render_article('کد `021-88776655`')).to include('<code>021-88776655</code>')
+      expect(render_article('سلام ![تلفن 021-88776655](https://example.com/a.png)')).to include('alt="تلفن 021-88776655"')
+      expect(render_article('Call 021-88776655')).to eq("<p>Call 021-88776655</p>\n")
+    end
+  end
 end

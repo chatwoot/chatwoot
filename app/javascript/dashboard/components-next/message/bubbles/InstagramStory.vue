@@ -6,6 +6,7 @@ import Icon from 'next/icon/Icon.vue';
 import BaseBubble from 'next/message/bubbles/Base.vue';
 
 import MessageFormatter from 'shared/helpers/MessageFormatter.js';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import { MESSAGE_VARIANTS, ATTACHMENT_TYPES } from '../constants';
 
 const emit = defineEmits(['error']);
@@ -48,7 +49,12 @@ const onVideoLoadError = () => {
     <p v-if="isStoryReply" class="mb-1 text-xs text-n-slate-11">
       {{ t('COMPONENTS.FILE_BUBBLE.INSTAGRAM_STORY_REPLY') }}
     </p>
-    <div v-if="content" v-dompurify-html="formattedContent" class="mb-2" />
+    <div
+      v-if="content"
+      v-dompurify-html="formattedContent"
+      :dir="getTextDirection(content)"
+      class="mb-2"
+    />
     <img
       v-if="!hasImgStoryError"
       class="rounded-lg max-w-80 skip-context-menu"

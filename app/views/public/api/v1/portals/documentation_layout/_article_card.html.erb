@@ -4,9 +4,9 @@
   <% if show_category && article.category %>
     <span class="inline-flex items-center gap-1 self-start text-xs font-medium text-n-slate-11 mb-3">
       <% if article.category.icon.present? %><span><%= render_emoji_or_icon(article.category.icon, article.category.icon_color) %></span><% end %>
-      <%= article.category.name %>
+      <%= bidi_tag :span, article.category.name %>
     </span>
   <% end %>
-  <h3 class="text-base font-620 text-n-slate-12 group-hover:text-n-portal transition"><%= article.title %></h3>
-  <p class="mt-2 text-sm leading-relaxed text-n-slate-11 line-clamp-2"><%= render_category_content(article.content) %></p>
+  <%= bidi_tag :h3, article.title, class: 'text-base font-620 text-n-slate-12 group-hover:text-n-portal transition' %>
+  <%= bidi_tag :p, render_category_content(article.content), class: 'mt-2 text-sm leading-relaxed text-n-slate-11 line-clamp-2' %>
 </a>

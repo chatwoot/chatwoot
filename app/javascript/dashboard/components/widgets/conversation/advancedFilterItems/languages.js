@@ -743,9 +743,21 @@ export const getLanguageName = (languageCode = '') => {
   return languageObj.name || '';
 };
 
-export const getLanguageDirection = (languageCode = '') => {
-  const rtlLanguageIds = ['ar', 'as', 'fa', 'he', 'ku', 'ur'];
-  return rtlLanguageIds.includes(languageCode);
-};
+const RTL_LANGUAGE_IDS = [
+  'ar',
+  'dv',
+  'fa',
+  'he',
+  'ku',
+  'ps',
+  'sd',
+  'ug',
+  'ur',
+  'yi',
+];
+
+// Accepts region codes as well, e.g. `ur_IN` or `fa-IR`.
+export const getLanguageDirection = (languageCode = '') =>
+  RTL_LANGUAGE_IDS.includes(languageCode.split(/[_-]/)[0]);
 
 export default languages;

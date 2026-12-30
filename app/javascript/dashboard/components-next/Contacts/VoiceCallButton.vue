@@ -238,9 +238,15 @@ const onPickInbox = async inbox => {
         >
           <div class="flex items-center gap-2">
             <span class="i-ri-phone-fill text-n-slate-10" />
-            <span class="text-sm text-n-slate-12">{{ inbox.name }}</span>
+            <span dir="auto" class="text-sm text-n-slate-12">
+              {{ inbox.name }}
+            </span>
           </div>
-          <span v-if="inbox.phone_number" class="text-xs text-n-slate-10">
+          <span
+            v-if="inbox.phone_number"
+            dir="ltr"
+            class="text-xs text-n-slate-10"
+          >
             {{ inbox.phone_number }}
           </span>
         </button>

@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useStore } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
 import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
 import categoriesAPI from 'dashboard/api/helpCenter/categories.js';
 
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
@@ -235,7 +236,7 @@ defineExpose({ dialogRef });
               rel="noopener noreferrer"
               class="inline-flex items-center gap-1 text-sm text-n-amber-12 underline underline-offset-2 hover:text-n-amber-11 truncate"
             >
-              {{ article.title }}
+              <bdi class="truncate">{{ isolateNumbers(article.title) }}</bdi>
               <Icon icon="i-lucide-external-link" class="size-3 shrink-0" />
             </a>
           </div>

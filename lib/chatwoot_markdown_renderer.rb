@@ -11,7 +11,7 @@ class ChatwootMarkdownRenderer
   end
 
   def render_article(followed_hosts: nil)
-    markdown_renderer = PortalArticleMarkdownRenderer.new(followed_hosts: followed_hosts)
+    markdown_renderer = PortalArticleMarkdownRenderer.new(followed_hosts: followed_hosts, isolate_numbers: BidiText.rtl_text?(@content))
     doc = CommonMarker.render_doc(@content, :DEFAULT, [:table])
     html = markdown_renderer.render(doc)
 

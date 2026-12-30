@@ -5,6 +5,7 @@ import { CSAT_RATINGS, CSAT_DISPLAY_TYPES } from 'shared/constants/messages';
 import FluentIcon from 'shared/components/FluentIcon/Index.vue';
 import StarRating from 'shared/components/StarRating.vue';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import { getContrastingTextColor } from '@chatwoot/utils';
 
 const CSAT_SURVEY_EXPIRED_ERROR_CODE = 'csat_survey_expired';
@@ -35,7 +36,7 @@ export default {
   },
   setup() {
     const { formatMessage } = useMessageFormatter();
-    return { formatMessage };
+    return { formatMessage, getTextDirection };
   },
   data() {
     return {
@@ -151,6 +152,7 @@ export default {
   >
     <h6
       v-dompurify-html="formattedTitle"
+      :dir="getTextDirection(title)"
       class="text-n-slate-12 text-sm font-medium pt-5 px-2.5 text-center prose prose-bubble"
     />
     <div v-if="isEmojiType" class="ratings flex justify-around py-5 px-4">

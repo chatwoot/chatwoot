@@ -151,7 +151,10 @@ const handleAvatarHover = isHovered => {
         </div>
         <div class="flex flex-col gap-0.5 flex-1">
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span class="text-base font-medium truncate text-n-slate-12">
+            <span
+              dir="auto"
+              class="text-base font-medium truncate text-n-slate-12"
+            >
               {{ name }}
             </span>
             <span class="inline-flex items-center gap-1">
@@ -161,6 +164,7 @@ const handleAvatarHover = isHovered => {
               />
               <span
                 v-if="additionalAttributes?.companyName"
+                dir="auto"
                 class="text-sm truncate text-n-slate-11"
               >
                 {{ additionalAttributes.companyName }}
@@ -176,7 +180,11 @@ const handleAvatarHover = isHovered => {
               </span>
             </div>
             <div v-if="email" class="w-px h-3 truncate bg-n-slate-6" />
-            <span v-if="phoneNumber" class="text-sm truncate text-n-slate-11">
+            <span
+              v-if="phoneNumber"
+              dir="ltr"
+              class="text-sm truncate text-n-slate-11"
+            >
               {{ phoneNumber }}
             </span>
             <div v-if="phoneNumber" class="w-px h-3 truncate bg-n-slate-6" />

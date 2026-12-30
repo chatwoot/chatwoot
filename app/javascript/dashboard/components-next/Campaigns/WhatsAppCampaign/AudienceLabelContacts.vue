@@ -154,11 +154,17 @@ const handleSearch = useDebounceFn(() => {
                 :size="24"
                 rounded-full
               />
-              <span class="min-w-0 truncate text-body-main text-n-slate-12">
+              <span
+                dir="auto"
+                class="min-w-0 truncate text-body-main text-n-slate-12"
+              >
                 {{ contact.name }}
               </span>
             </div>
-            <span class="truncate shrink-0 text-body-main text-n-slate-11">
+            <span
+              dir="ltr"
+              class="truncate shrink-0 text-body-main text-n-slate-11"
+            >
               {{ contact.phone_number || contact.email }}
             </span>
           </div>
@@ -245,11 +251,17 @@ const handleSearch = useDebounceFn(() => {
                 :size="24"
                 rounded-full
               />
-              <span class="min-w-0 truncate text-body-main text-n-slate-12">
+              <span
+                dir="auto"
+                class="min-w-0 truncate text-body-main text-n-slate-12"
+              >
                 {{ contact.name }}
               </span>
             </div>
-            <span class="truncate shrink-0 text-body-main text-n-slate-11">
+            <span
+              dir="ltr"
+              class="truncate shrink-0 text-body-main text-n-slate-11"
+            >
               {{ contact.phone_number || contact.email }}
             </span>
           </div>

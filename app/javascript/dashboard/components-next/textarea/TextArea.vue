@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, onMounted, nextTick, watch } from 'vue';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import {
   appendSignature,
   removeSignature,
@@ -167,6 +168,7 @@ onMounted(() => {
         :id="id"
         ref="textareaRef"
         :value="modelValue"
+        :dir="getTextDirection(modelValue)"
         :placeholder="placeholder"
         :maxlength="showCharacterCount ? maxLength : undefined"
         :class="[

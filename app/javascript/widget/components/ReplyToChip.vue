@@ -1,5 +1,7 @@
 <script>
 import FluentIcon from 'shared/components/FluentIcon/Index.vue';
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
+import { getTextDirection } from 'shared/helpers/textDirection';
 
 export default {
   name: 'AgentMessage',
@@ -11,6 +13,9 @@ export default {
       type: Object,
       default: () => {},
     },
+  },
+  setup() {
+    return { getTextDirection, isolateNumbers };
   },
   data() {
     return {
@@ -53,8 +58,8 @@ export default {
     @click="navigateTo(replyTo.id)"
   >
     <FluentIcon icon="arrow-reply" size="12" class="flex-shrink-0" />
-    <div class="truncate max-w-[8rem]">
-      {{ replyTo.content || replyToAttachment }}
+    <div :dir="getTextDirection(replyTo.content)" class="truncate max-w-[8rem]">
+      {{ isolateNumbers(replyTo.content) || replyToAttachment }}
     </div>
   </button>
 </template>

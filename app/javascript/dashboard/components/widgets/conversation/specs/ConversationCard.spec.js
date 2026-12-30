@@ -59,6 +59,23 @@ describe('ConversationCard', () => {
     expect(wrapper.findComponent({ name: 'CardLabels' }).exists()).toBe(false);
   });
 
+  it.each(['گودرز جعفری', 'Goudarz Jafari'])(
+    'lets the name "%s" decide its own direction',
+    name => {
+      const wrapper = mountComponent({}, { name });
+
+      expect(wrapper.find('.conversation--user[dir="auto"]').text()).toBe(name);
+    }
+  );
+
+  it('keeps the room for the unread badge out of the preview, which has its own direction', () => {
+    const message = { id: 1, content: 'Hello', message_type: 0 };
+    const wrapper = mountComponent({ messages: [message], unread_count: 1 });
+
+    const preview = wrapper.findComponent({ name: 'MessagePreview' });
+    expect(preview.classes().join(' ')).not.toMatch(/ltr:|rtl:/);
+  });
+
   it('uses the bot icon for a Captain assignee', () => {
     const wrapper = mountComponent(
       { meta: { assignee_type: 'Captain::Assistant' } },

@@ -34,7 +34,6 @@ const applyDirection = () => {
       iframe.value.contentDocument || iframe.value.contentWindow?.document;
     if (doc?.documentElement) {
       doc.documentElement.dir = direction.value;
-      doc.documentElement.setAttribute('data-dir-applied', 'true');
     }
   } catch (e) {
     // error

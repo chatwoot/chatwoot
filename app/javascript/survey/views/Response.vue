@@ -7,6 +7,7 @@ import Feedback from 'survey/components/Feedback.vue';
 import Banner from 'survey/components/Banner.vue';
 import StarRating from 'shared/components/StarRating.vue';
 import { useMessageFormatter } from 'shared/composables/useMessageFormatter';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import { getSurveyDetails, updateSurvey } from 'survey/api/survey';
 
 import { CSAT_DISPLAY_TYPES } from 'shared/constants/messages';
@@ -23,7 +24,7 @@ export default {
   },
   setup() {
     const { formatMessage } = useMessageFormatter();
-    return { formatMessage };
+    return { formatMessage, getTextDirection };
   },
   data() {
     return {
@@ -178,6 +179,7 @@ export default {
         <div
           v-if="!isRatingSubmitted"
           v-dompurify-html="formattedMessageContent"
+          :dir="getTextDirection(messageContent)"
           class="mb-8 text-lg leading-relaxed text-n-slate-12 prose prose-bubble"
         />
         <Banner

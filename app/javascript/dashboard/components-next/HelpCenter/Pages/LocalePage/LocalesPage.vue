@@ -58,7 +58,7 @@ const hasResults = computed(() => filteredLocales.value?.length > 0);
     <template #header-actions>
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-4">
-          <span class="text-sm font-medium text-n-slate-12">
+          <span dir="auto" class="text-sm font-medium text-n-slate-12">
             {{ $t('HELP_CENTER.LOCALES_PAGE.LOCALES_COUNT', localeCount) }}
           </span>
         </div>

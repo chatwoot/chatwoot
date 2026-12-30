@@ -116,7 +116,10 @@ const headers = computed(() => [
                 rounded-full
                 class="flex-shrink-0"
               />
-              <h4 class="text-heading-3 mb-0 text-n-slate-12 truncate">
+              <h4
+                dir="auto"
+                class="text-heading-3 mb-0 text-n-slate-12 truncate"
+              >
                 {{ agent.name }}
               </h4>
             </div>

@@ -117,7 +117,7 @@ const redirectToPortalHomePage = () => {
             {{ portal.custom_domain || '' }}
           </span>
         </div>
-        <span class="text-sm font-medium truncate text-n-slate-12">
+        <span dir="auto" class="text-sm font-medium truncate text-n-slate-12">
           {{ portal.name || '' }}
         </span>
         <Avatar

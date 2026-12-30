@@ -1,6 +1,8 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { isolateNumbers } from 'shared/helpers/bidiNumbers';
+import { getTextDirection } from 'shared/helpers/textDirection';
 import { useToggle } from '@vueuse/core';
 
 import CardLayout from 'dashboard/components-next/CardLayout.vue';
@@ -93,9 +95,12 @@ const handleAction = ({ action, value }) => {
               :color="iconColor"
               class="shrink-0 size-4"
             />
-            <span class="truncate">{{ title }}</span>
+            <span :dir="getTextDirection(title)" class="truncate">
+              {{ isolateNumbers(title) }}
+            </span>
           </span>
           <span
+            dir="auto"
             class="inline-flex items-center justify-center h-6 px-2 py-1 text-xs text-center border rounded-lg bg-n-slate-1 whitespace-nowrap shrink-0 text-n-slate-11 border-n-slate-4"
           >
             {{
@@ -127,10 +132,11 @@ const handleAction = ({ action, value }) => {
       </div>
     </div>
     <span
-      class="text-sm line-clamp-3"
+      :dir="getTextDirection(description)"
+      class="text-start text-sm line-clamp-3"
       :class="hasDescription ? 'text-n-slate-11' : 'text-n-slate-9'"
     >
-      {{ description }}
+      {{ isolateNumbers(description) }}
     </span>
   </CardLayout>
 </template>

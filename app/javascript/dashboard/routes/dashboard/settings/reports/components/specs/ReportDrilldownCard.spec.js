@@ -174,6 +174,26 @@ describe('ReportDrilldownCard.vue', () => {
     expect(wrapper.text()).toContain('4d • 4d');
   });
 
+  it('keeps phone numbers of an RTL message in order', () => {
+    const wrapper = mount(ReportDrilldownCard, {
+      props: {
+        record: {
+          ...record,
+          message: { ...record.message, content: 'تلفن **021 8877 6655**' },
+        },
+      },
+      global: {
+        directives: {
+          tooltip: {},
+        },
+      },
+    });
+
+    expect(wrapper.text()).toContain(
+      'تلفن \u2066\u202d021 8877 6655\u202c\u2069'
+    );
+  });
+
   it('renders event time alongside TimeAgo for event-backed conversation rows', () => {
     const wrapper = mountCard({
       record: {
