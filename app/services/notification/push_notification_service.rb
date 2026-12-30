@@ -130,6 +130,9 @@ class Notification::PushNotificationService
   end
 
   def fcm_options(subscription)
+    card = conversation_card_data(subscription)
+    return { token: subscription.subscription_attributes['push_token'], data: card, android: fcm_android_options } if card
+
     {
       'token': subscription.subscription_attributes['push_token'],
       'data': fcm_data,
@@ -140,6 +143,43 @@ class Notification::PushNotificationService
         analytics_label: 'Label'
       }
     }
+  end
+
+  def conversation_card_data(subscription)
+    attributes = subscription.subscription_attributes
+    return unless ENV['CHATWOOT_ANDROID_CONVERSATION_CARDS'] == '1'
+    return unless attributes['android_conversation_cards'] == 'v1' && attributes['devicePlatform'] == 'Android'
+    return unless %w[assigned_conversation_new_message participating_conversation_new_message conversation_mention].include?(notification.notification_type)
+
+    message = notification.secondary_actor
+    return unless message.is_a?(Message) && message.conversation_id == conversation.id
+
+    ids = [conversation.account_id, conversation.display_id, message.id, user.id]
+    return unless ids.all? { |id| id.is_a?(Integer) && id.positive? } && message.created_at
+
+    uri = URI.parse(push_url)
+    return unless %w[http https].include?(uri.scheme) && uri.host && !uri.userinfo
+
+    origin = "#{uri.scheme}://#{uri.host}"
+    origin += ":#{uri.port}" if uri.port != uri.default_port
+    title = conversation.contact&.name.presence || notification.push_message_title
+    data = {
+      cw_card: 'v1',
+      cw_account: ids[0].to_s,
+      cw_conversation: ids[1].to_s,
+      cw_message: ids[2].to_s,
+      cw_recipient: ids[3].to_s,
+      cw_created_ms: (message.created_at.to_r * 1000).to_i.to_s,
+      cw_title: title.to_s.byteslice(0, 256).to_s.scrub(''),
+      cw_body: notification.push_message_body.to_s.byteslice(0, 2048).to_s.scrub(''),
+      cw_origin: origin
+    }
+    return if data[:cw_title].blank? || data[:cw_body].blank?
+    return if JSON.generate(data).bytesize > 3500
+
+    data
+  rescue URI::InvalidURIError
+    nil
   end
 
   def fcm_data
