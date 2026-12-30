@@ -54,4 +54,26 @@ describe OnlineStatusTracker do
       expect(Redis::Alfred.zscore(format(Redis::Alfred::ONLINE_PRESENCE_CONTACTS, account_id: account.id), offline_contact.id)).to be_nil
     end
   end
+
+  describe '.load_presences' do
+    let(:online_contact) { create(:contact, account: account) }
+    let(:offline_contact) { create(:contact, account: account) }
+
+    before do
+      described_class.update_presence(account.id, 'Contact', online_contact.id)
+      described_class.update_presence(account.id, 'User', user1.id)
+      described_class.set_status(account.id, user1.id, 'busy')
+    end
+
+    it 'reads what get_presence and get_status read, in one round trip' do
+      allow(Redis::Alfred).to receive(:pipelined).and_call_original
+
+      presences = described_class.load_presences(account.id, contact_ids: [online_contact.id, offline_contact.id], user_ids: [user1.id, user2.id])
+
+      expect(Redis::Alfred).to have_received(:pipelined).once
+      expect(presences[:contacts].transform_values(&:online)).to eq(online_contact.id => true, offline_contact.id => false)
+      expect(presences[:users][user1.id]).to eq(described_class::Presence.new(online: true, status: 'busy'))
+      expect(presences[:users][user2.id].online).to be(false)
+    end
+  end
 end
