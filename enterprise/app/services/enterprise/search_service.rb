@@ -17,6 +17,32 @@ module Enterprise::SearchService
 
   private
 
+  def filter_messages_with_like
+    return super unless restricted_conversation_access? && current_account.feature_enabled?('advanced_search')
+
+    filter_restricted_messages_with_like
+  end
+
+  def filter_restricted_messages_with_like
+    apply_message_filters(message_base_query).joins(:conversation)
+                                             .where(Messages::SearchTextCondition.new("%#{search_query}%").build)
+                                             .reorder(created_at: :desc, id: :desc)
+                                             .page(params[:page])
+                                             .per(15)
+  end
+
+  def should_run_advanced_search?
+    super && !restricted_conversation_access?
+  end
+
+  def permission_filter_required?
+    super || restricted_conversation_access?
+  end
+
+  def restricted_conversation_access?
+    account_user&.agent? && account_user.custom_role_id.present? && account_user.permissions.exclude?('conversation_manage')
+  end
+
   def build_where_conditions
     conditions = { account_id: current_account.id }
     conditions[:inbox_id] = accessable_inbox_ids unless should_skip_inbox_filtering?
@@ -53,23 +79,8 @@ module Enterprise::SearchService
     where_conditions[:created_at] = time_conditions if time_conditions.any?
   end
 
-  def cap_until_time(until_param)
-    max_future = 90.days.from_now
-    requested_time = Time.zone.at(until_param.to_i)
-
-    [requested_time, max_future].min
-  end
-
   def enforce_time_limit(since_param)
-    max_lookback = Limits::MESSAGE_SEARCH_TIME_RANGE_LIMIT_DAYS.days.ago
-
-    if since_param.present?
-      requested_time = Time.zone.at(since_param.to_i)
-      # Silently cap to max_lookback if requested time is too far back
-      [requested_time, max_lookback].max
-    else
-      max_lookback
-    end
+    since_param.present? ? cap_since_time(since_param) : search_window_start
   end
 
   def apply_inbox_filter(where_conditions)

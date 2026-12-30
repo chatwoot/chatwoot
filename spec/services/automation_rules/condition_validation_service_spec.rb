@@ -58,6 +58,26 @@ RSpec.describe AutomationRules::ConditionValidationService do
       end
     end
 
+    context 'with a Captain condition' do
+      it 'accepts the Captain operators' do
+        rule.conditions = [
+          { 'values' => ['the customer wants a refund'], 'attribute_key' => 'captain_condition',
+            'query_operator' => nil, 'filter_operator' => 'detects' }
+        ]
+
+        expect(described_class.new(rule).perform).to be(true)
+      end
+
+      it 'rejects other operators' do
+        rule.conditions = [
+          { 'values' => ['the customer wants a refund'], 'attribute_key' => 'captain_condition',
+            'query_operator' => nil, 'filter_operator' => 'contains' }
+        ]
+
+        expect(described_class.new(rule).perform).to be(false)
+      end
+    end
+
     context 'with "attribute_changed" filter operator' do
       before do
         rule.conditions = [
@@ -110,6 +130,68 @@ RSpec.describe AutomationRules::ConditionValidationService do
       end
 
       it 'returns false for missing custom attribute' do
+        expect(described_class.new(rule).perform).to be(false)
+      end
+    end
+
+    context 'with non-string condition keys' do
+      before do
+        create(:custom_attribute_definition,
+               attribute_key: 'custom_attr_priority',
+               account: account,
+               attribute_model: 'conversation_attribute',
+               attribute_display_type: 'list',
+               attribute_values: %w[P0 P1 P2])
+      end
+
+      it 'returns false for a non-string attribute_key' do
+        rule.conditions = [
+          {
+            'values' => ['P0'],
+            'attribute_key' => %w[status custom_attr_priority],
+            'filter_operator' => 'equal_to',
+            'custom_attribute_type' => 'conversation_attribute'
+          }
+        ]
+
+        expect(described_class.new(rule).perform).to be(false)
+      end
+
+      it 'returns false for a non-string custom_attribute_type' do
+        rule.conditions = [
+          {
+            'values' => ['P0'],
+            'attribute_key' => 'custom_attr_priority',
+            'filter_operator' => 'equal_to',
+            'custom_attribute_type' => ['conversation_attribute']
+          }
+        ]
+
+        expect(described_class.new(rule).perform).to be(false)
+      end
+
+      it 'returns false for a non-string filter_operator' do
+        rule.conditions = [
+          {
+            'values' => ['open'],
+            'attribute_key' => 'status',
+            'filter_operator' => ['equal_to']
+          }
+        ]
+
+        expect(described_class.new(rule).perform).to be(false)
+      end
+
+      it 'returns false for a non-string query_operator' do
+        rule.conditions = [
+          {
+            'values' => ['open'],
+            'attribute_key' => 'status',
+            'filter_operator' => 'equal_to',
+            'query_operator' => []
+          }
+        ]
+
         expect(described_class.new(rule).perform).to be(false)
       end
     end

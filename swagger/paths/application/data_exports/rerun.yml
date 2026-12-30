@@ -1,0 +1,28 @@
+tags:
+  - Contacts
+operationId: dataExportRerun
+summary: Run a previous contact export again
+deprecated: true
+description: Creates a new contact export using the saved selection. Migrate to POST /api/v1/accounts/{account_id}/data_exports with the previous entry's export_options.
+security:
+  - userBearerAuth: []
+  - userApiKey: []
+responses:
+  '200':
+    description: Newly created export.
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/data_export'
+  '401':
+    description: Contact export permission required.
+  '404':
+    description: Export unavailable in this account.
+  '409':
+    description: Both account export slots are occupied.
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/data_export_capacity_conflict'
+  '422':
+    description: The export is still running or its selection is invalid.

@@ -6,7 +6,11 @@ import {
   getUserPermissions,
   hasPermissions,
 } from 'dashboard/helper/permissionsHelper';
-import { PREMIUM_FEATURES } from 'dashboard/featureFlags';
+import {
+  CLOUD_PAYWALLED_FEATURES,
+  PREMIUM_FEATURES,
+  TRIAL_CARD_REQUIRED_FEATURES,
+} from 'dashboard/featureFlags';
 
 import { INSTALLATION_TYPES } from 'dashboard/constants/installationTypes';
 
@@ -19,7 +23,15 @@ export function usePolicy() {
   );
 
   const { isEnterprise, enterprisePlanName } = useConfig();
-  const { accountId } = useAccount();
+  const { accountId, currentAccount } = useAccount();
+
+  const isTrialWithoutCard = computed(() => {
+    const attributes = currentAccount.value?.custom_attributes || {};
+    return (
+      attributes.subscription_status === 'trialing' &&
+      attributes.trial_state === 'no_card'
+    );
+  });
 
   const getUserPermissionsForAccount = () => {
     return getUserPermissions(user.value, accountId.value);
@@ -49,6 +61,11 @@ export function usePolicy() {
 
     return true;
   };
+
+  const isCloudPaywalledFeature = featureFlag =>
+    CLOUD_PAYWALLED_FEATURES.includes(featureFlag) ||
+    (isTrialWithoutCard.value &&
+      TRIAL_CARD_REQUIRED_FEATURES.includes(featureFlag));
 
   const isPremiumFeature = featureFlag => {
     if (!featureFlag) return true;
@@ -81,7 +98,11 @@ export function usePolicy() {
     // or if the feature is a premium one like SLA to show a paywall
     // the paywall should be managed by the individual component
     if (isOnChatwootCloud.value) {
-      return isFeatureFlagEnabled(flag) || isPremiumFeature(flag);
+      return (
+        isFeatureFlagEnabled(flag) ||
+        isPremiumFeature(flag) ||
+        isCloudPaywalledFeature(flag)
+      );
     }
 
     if (isEnterprise) {
@@ -111,6 +132,10 @@ export function usePolicy() {
     if (isACustomBrandedInstance.value) {
       // custom branded instances never show paywall
       return false;
+    }
+
+    if (isCloudPaywalledFeature(flag)) {
+      return isOnChatwootCloud.value && !isFeatureFlagEnabled(flag);
     }
 
     if (isPremiumFeature(flag)) {

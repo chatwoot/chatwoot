@@ -1,7 +1,7 @@
 {
   "TEAMS_SETTINGS": {
     "NEW_TEAM": "Create new team",
-    "HEADER": "Teams",
+    "HEADER": "Timovi",
     "LOADING": "Fetching teams",
     "DESCRIPTION": "Teams allow you to organize agents into groups based on their responsibilities. An agent can belong to multiple teams. When working collaboratively, you can assign conversations to specific teams.",
     "LEARN_MORE": "Learn more about teams",
@@ -10,7 +10,7 @@
     "NO_RESULTS": "No teams found matching your search",
     "LIST": {
       "404": "There are no teams created on this account.",
-      "EDIT_TEAM": "Edit team",
+      "EDIT_TEAM": "Uredi tim",
       "NONE": "Nijedno"
     },
     "CREATE_FLOW": {
@@ -24,7 +24,7 @@
         "DESC": "Add Agents to your newly created team. This lets you collaborate as a team on conversations, get notified on new events in the same conversation."
       },
       "WIZARD_CREATE": {
-        "TITLE": "Create",
+        "TITLE": "Izradi",
         "BODY": "Create a new team of agents."
       },
       "WIZARD_ADD_AGENTS": {
@@ -32,7 +32,7 @@
         "BODY": "Add agents to the team."
       },
       "WIZARD_FINISH": {
-        "TITLE": "Finish",
+        "TITLE": "Završi",
         "BODY": "You are all set to go!"
       }
     },
@@ -40,7 +40,7 @@
       "CREATE": {
         "TITLE": "Edit your team details",
         "DESC": "Edit title and description to your team.",
-        "BUTTON_TEXT": "Update team"
+        "BUTTON_TEXT": "Ažuriraj tim"
       },
       "AGENTS": {
         "BUTTON_TEXT": "Update agents in team",
@@ -58,7 +58,7 @@
         "BODY": "Edit agents in your team."
       },
       "EDIT_WIZARD_FINISH": {
-        "TITLE": "Finish",
+        "TITLE": "Završi",
         "ROUTE": "settings_teams_edit_finish",
         "BODY": "You are all set to go!"
       }
@@ -68,7 +68,7 @@
     },
     "AGENTS": {
       "AGENT": "Agent",
-      "EMAIL": "Email",
+      "EMAIL": "E-pošta",
       "BUTTON_TEXT": "Add agents",
       "ADD_AGENTS": "Adding Agents to your Team...",
       "SELECT": "select",
@@ -87,7 +87,7 @@
     "FINISH": {
       "TITLE": "Your team is ready!",
       "MESSAGE": "You can now collaborate as a team on conversations. Happy supporting ",
-      "BUTTON_TEXT": "Finish"
+      "BUTTON_TEXT": "Završi"
     },
     "DELETE": {
       "BUTTON_TEXT": "Izbriši",
@@ -99,16 +99,16 @@
         "TITLE": "Are you sure you want to delete the team?",
         "PLACE_HOLDER": "Please type {teamName} to confirm",
         "MESSAGE": "Deleting the team will remove the team assignment from the conversations assigned to this team.",
-        "YES": "Delete ",
+        "YES": "Izbriši",
         "NO": "Odustani"
       }
     },
-    "SETTINGS": "Settings",
+    "SETTINGS": "Postavke",
     "FORM": {
-      "UPDATE": "Update team",
-      "CREATE": "Create team",
+      "UPDATE": "Ažuriraj tim",
+      "CREATE": "Izradi tim",
       "NAME": {
-        "LABEL": "Team name",
+        "LABEL": "Naziv tima",
         "PLACEHOLDER": "Example: Sales, Customer Support"
       },
       "DESCRIPTION": {
@@ -118,7 +118,7 @@
       "AUTO_ASSIGN": {
         "LABEL": "Allow auto assign for this team."
       },
-      "SUBMIT_CREATE": "Create team"
+      "SUBMIT_CREATE": "Izradi tim"
     }
   }
 }

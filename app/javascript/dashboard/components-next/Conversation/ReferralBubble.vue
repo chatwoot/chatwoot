@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { isSafeHttpLink } from 'shared/helpers/documentHelper';
 
 /**
  * Renders a contextual card at the top of a WhatsApp conversation when the
@@ -33,7 +34,10 @@ const mediaThumbnail = computed(
 
 const headline = computed(() => props.referral?.headline || '');
 const body = computed(() => props.referral?.body || '');
-const sourceUrl = computed(() => props.referral?.source_url || '');
+const sourceUrl = computed(() => {
+  const url = props.referral?.source_url || '';
+  return isSafeHttpLink(url) ? url : '';
+});
 const sourceType = computed(() => props.referral?.source_type || 'ad');
 const welcomeText = computed(() => props.referral?.welcome_message?.text || '');
 
@@ -89,7 +93,7 @@ watch(
 
         <a
           v-if="showMedia"
-          :href="sourceUrl"
+          :href="sourceUrl || undefined"
           target="_blank"
           rel="noopener noreferrer"
           class="block relative bg-n-slate-3"

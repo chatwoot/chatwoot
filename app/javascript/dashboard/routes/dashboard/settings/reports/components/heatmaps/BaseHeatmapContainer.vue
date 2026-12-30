@@ -1,9 +1,15 @@
 <script setup>
-import { onMounted, ref, computed, watch } from 'vue';
+import { onMounted, ref, shallowRef, computed, watch } from 'vue';
 import { useToggle } from '@vueuse/core';
+import ReportsAPI from 'dashboard/api/reports';
+import { useAlert } from 'dashboard/composables';
+import { useAbortableRequest } from 'dashboard/composables/useAbortableRequest';
+import { useAdmin } from 'dashboard/composables/useAdmin';
+import { clampDataBetweenTimeline } from 'helpers/ReportsDataHelper';
 import MetricCard from '../overview/MetricCard.vue';
 import BaseHeatmap from './BaseHeatmap.vue';
 import HeatmapDateRangeSelector from './HeatmapDateRangeSelector.vue';
+import ReportDrilldownDrawer from '../ReportDrilldownDrawer.vue';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useLiveRefresh } from 'dashboard/composables/useLiveRefresh';
 import differenceInCalendarDays from 'date-fns/differenceInCalendarDays';
@@ -31,21 +37,9 @@ const props = defineProps({
     type: String,
     required: true,
   },
-  storeGetter: {
-    type: String,
-    required: true,
-  },
-  storeAction: {
-    type: String,
-    required: true,
-  },
   downloadAction: {
     type: String,
     default: '',
-  },
-  uiFlagKey: {
-    type: String,
-    required: true,
   },
   colorScheme: {
     type: String,
@@ -56,9 +50,12 @@ const props = defineProps({
 const store = useStore();
 const { t } = useI18n();
 
-const uiFlags = useMapGetter('getOverviewUIFlags');
-const heatmapData = useMapGetter(props.storeGetter);
 const inboxes = useMapGetter('inboxes/getInboxes');
+const { isAdmin } = useAdmin();
+const { run, isPending: isLoading } = useAbortableRequest();
+const report = shallowRef(null);
+const drilldown = ref(null);
+const heatmapData = computed(() => report.value?.data ?? []);
 
 const selectedFrom = ref(null);
 const selectedTo = ref(null);
@@ -112,7 +109,6 @@ const selectedInboxFilter = computed(() => {
   );
 });
 
-const isLoading = computed(() => uiFlags.value[props.uiFlagKey]);
 const isResolutionHeatmap = computed(
   () => props.metric === 'resolutions_count'
 );
@@ -183,8 +179,7 @@ const downloadHeatmapData = () => {
     return;
   }
 
-  // Generate CSV from store data
-  if (!heatmapData.value || heatmapData.value.length === 0) {
+  if (heatmapData.value.length === 0) {
     return;
   }
 
@@ -218,11 +213,7 @@ const downloadHeatmapData = () => {
 
 const [showInboxDropdown, toggleInboxDropdown] = useToggle();
 
-const fetchHeatmapData = () => {
-  if (isLoading.value) {
-    return;
-  }
-
+const fetchHeatmapData = async () => {
   const range = resolveActiveRange();
   if (!range) {
     return;
@@ -234,17 +225,45 @@ const fetchHeatmapData = () => {
     metric: props.metric,
     from: getUnixTime(from),
     to: getUnixTime(to),
+    type: selectedInbox.value ? 'inbox' : 'account',
+    id: selectedInbox.value?.id,
     groupBy: 'hour',
     businessHours: false,
   };
 
-  // Add inbox filtering if an inbox is selected
-  if (selectedInbox.value) {
-    params.type = 'inbox';
-    params.id = selectedInbox.value.id;
+  try {
+    await run(async signal => {
+      const { data } = await ReportsAPI.getReports({ ...params, signal });
+      if (signal.aborted) return;
+
+      report.value = {
+        params,
+        data: clampDataBetweenTimeline(data, params.from, params.to),
+      };
+    });
+  } catch {
+    useAlert(t('REPORT.DATA_FETCHING_FAILED'));
+  }
+};
+
+const openDrilldown = cell => {
+  if (!report.value) return;
+  if (!isAdmin.value) {
+    useAlert(t('REPORT.DRILLDOWN.ADMIN_ONLY'));
+    return;
   }
 
-  store.dispatch(props.storeAction, params);
+  drilldown.value = {
+    ...report.value.params,
+    metricName: props.title,
+    bucketTimestamp: cell.timestamp,
+    bucketValue: cell.value,
+    bucketLabel: format(cell.date, 'MMM d, yyyy HH:mm'),
+  };
+};
+
+const closeDrilldown = () => {
+  drilldown.value = null;
 };
 
 const handleInboxAction = ({ value }) => {
@@ -254,7 +273,9 @@ const handleInboxAction = ({ value }) => {
     : null;
 };
 
-const { startRefetching } = useLiveRefresh(fetchHeatmapData);
+const { startRefetching } = useLiveRefresh(() => {
+  if (!drilldown.value && !isLoading.value) fetchHeatmapData();
+});
 
 const handleRangeTypeChange = type => {
   isMonthFilter.value = type === 'month';
@@ -264,23 +285,11 @@ const handleMonthOffsetChange = offset => {
   currentMonthOffset.value = offset;
 };
 
-watch(
-  () => [selectedFrom.value, selectedTo.value],
-  ([from, to]) => {
-    if (from && to) {
-      fetchHeatmapData();
-    }
-  }
-);
-
-watch(
-  () => selectedInbox.value,
-  () => {
-    if (selectedRange.value) {
-      fetchHeatmapData();
-    }
-  }
-);
+watch([selectedRange, selectedInbox], () => {
+  closeDrilldown();
+  report.value = null;
+  fetchHeatmapData();
+});
 
 onMounted(() => {
   store.dispatch('inboxes/get');
@@ -333,11 +342,18 @@ onMounted(() => {
       <BaseHeatmap
         :heatmap-data="heatmapData"
         :number-of-rows="numberOfRows"
-        :is-loading="isLoading"
+        :is-loading="isLoading && !report"
         :color-scheme="colorScheme"
         :aria-label="heatmapAriaLabel"
         :format-value="formatHeatmapValue"
+        @cell-click="openDrilldown"
       />
     </MetricCard>
+    <ReportDrilldownDrawer
+      :open="!!drilldown"
+      v-bind="drilldown"
+      :show-navigation="false"
+      @close="closeDrilldown"
+    />
   </div>
 </template>

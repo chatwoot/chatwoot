@@ -15,13 +15,13 @@ RSpec.describe Captain::Tools::SearchDocumentationService do
 
   describe '#description' do
     it 'returns the service description' do
-      expect(service.description).to eq('Search and retrieve documentation from knowledge base')
+      expect(service.description).to start_with("Search the business's own approved FAQs")
     end
   end
 
-  describe '#parameters' do
+  describe '#parameters_schema' do
     it 'defines query parameter' do
-      expect(service.parameters.keys).to contain_exactly(:query)
+      expect(service.parameters_schema.fetch('properties').keys).to contain_exactly('query')
     end
   end
 

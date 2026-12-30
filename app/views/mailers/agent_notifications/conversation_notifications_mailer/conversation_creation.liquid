@@ -1,8 +1,8 @@
-<p>Hi {{user.available_name}}</p>
+<p>Hi {{ user.available_name | escape }}</p>
 
 <p>
-  A new conversation (<a href="{{ action_url }}">#{{conversation.display_id}}</a>) has been created in {{ inbox.name }}.
-  <strong>{{ conversation.contact_name }}</strong> wrote:
+  A new conversation (<a href="{{ action_url }}">#{{conversation.display_id}}</a>) has been created in {{ inbox.name | escape }}.
+  <strong>{{ conversation.contact_name | escape }}</strong> wrote:
 </p>
 
 {% for chat_message in conversation.recent_messages %}
@@ -11,7 +11,7 @@
       {% if chat_message.sender == user.available_name %}
         You
       {% else %}
-        {{chat_message.sender}}
+        {{ chat_message.sender | escape }}
       {% endif %}
     </h4>
   </div>

@@ -1,5 +1,9 @@
 class OauthCallbackController < ApplicationController
+  include OauthBrowserState
+
   def show
+    return redirect_to '/' unless oauth_state_from_browser?(provider_name)
+
     @response = oauth_client.auth_code.get_token(
       oauth_code,
       redirect_uri: "#{base_url}/#{provider_name}/callback"

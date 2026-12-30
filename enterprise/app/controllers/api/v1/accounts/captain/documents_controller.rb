@@ -32,7 +32,7 @@ class Api::V1::Accounts::Captain::DocumentsController < Api::V1::Accounts::BaseC
   end
 
   def sync
-    return render_could_not_create_error(I18n.t('captain.documents.sync_not_supported_for_pdf')) unless @document.syncable?
+    return render_could_not_create_error(I18n.t('captain.documents.sync_not_supported_for_file')) unless @document.syncable?
     return render_could_not_create_error(I18n.t('captain.documents.sync_only_available_documents')) unless @document.available?
 
     @document.update!(
@@ -57,7 +57,7 @@ class Api::V1::Accounts::Captain::DocumentsController < Api::V1::Accounts::BaseC
   private
 
   def set_documents
-    @documents = Current.account.captain_documents.with_attached_pdf_file.includes(:assistant)
+    @documents = Current.account.captain_documents.with_attached_pdf_file.with_attached_markdown_file.includes(:assistant)
   end
 
   def filtered_documents
@@ -120,7 +120,8 @@ class Api::V1::Accounts::Captain::DocumentsController < Api::V1::Accounts::BaseC
     return scope if search_key.blank?
 
     query = "%#{ActiveRecord::Base.sanitize_sql_like(search_key)}%"
-    scope.where('captain_documents.name ILIKE :query OR captain_documents.external_link ILIKE :query', query: query)
+    documents = Captain::Document.arel_table
+    scope.where(documents[:name].matches(query).or(documents[:external_link].matches(query)))
   end
 
   def apply_sort(scope, sort)
@@ -153,10 +154,12 @@ class Api::V1::Accounts::Captain::DocumentsController < Api::V1::Accounts::BaseC
   def current_sync_interval
     return @current_sync_interval if defined?(@current_sync_interval)
 
-    @current_sync_interval = Current.account.captain_document_sync_interval
+    # Documents of an assistant with auto-sync turned off are never due, so they must not show as stale.
+    selected_assistant = Current.account.captain_assistants.find_by(id: permitted_params[:assistant_id])
+    @current_sync_interval = Current.account.captain_document_sync_interval unless selected_assistant&.feature_document_auto_sync == false
   end
 
   def document_params
-    params.require(:document).permit(:name, :external_link, :assistant_id, :pdf_file)
+    params.require(:document).permit(:name, :external_link, :assistant_id, :pdf_file, :markdown_content)
   end
 end

@@ -245,37 +245,48 @@ describe('#actions', () => {
     });
   });
 
-  describe('#updateArticleMeta', () => {
-    it('sends correct actions if API is success', async () => {
-      axios.get.mockResolvedValue({
-        data: {
-          payload: articleList,
-          meta: {
-            all_articles_count: 56,
-            archived_articles_count: 7,
-            articles_count: 56,
-            current_page: '1', // This is not needed, it cause pagination issues.
-            draft_articles_count: 24,
-            mine_articles_count: 44,
-            published_count: 25,
-          },
-        },
+  describe('#restoreVersion', () => {
+    it('commits the article returned by the API', async () => {
+      axios.post.mockResolvedValue({
+        data: { payload: { id: 1, draft_content: '30 days' } },
       });
-      await actions.updateArticleMeta(
+      const articleId = await actions.restoreVersion(
         { commit },
-        { pageNumber: 1, portalSlug: 'test', locale: 'en' }
+        { portalSlug: 'room-rental', articleId: 1, versionId: 5 }
+      );
+      expect(articleId).toBe(1);
+      expect(axios.post).toHaveBeenCalledWith(
+        '/api/v1/portals/room-rental/articles/1/versions/5/restore'
       );
       expect(commit.mock.calls).toEqual([
         [
-          types.default.SET_ARTICLES_META,
-          {
-            allArticlesCount: 56,
-            archivedArticlesCount: 7,
-            articlesCount: 56,
-            draftArticlesCount: 24,
-            mineArticlesCount: 44,
-            publishedCount: 25,
-          },
+          types.default.UPDATE_ARTICLE_FLAG,
+          { uiFlags: { isUpdating: true }, articleId: 1 },
+        ],
+        [types.default.UPDATE_ARTICLE, { id: 1, draftContent: '30 days' }],
+        [
+          types.default.UPDATE_ARTICLE_FLAG,
+          { uiFlags: { isUpdating: false }, articleId: 1 },
+        ],
+      ]);
+    });
+
+    it('throws and clears the updating flag if the API fails', async () => {
+      axios.post.mockRejectedValue({ message: 'Not found' });
+      await expect(
+        actions.restoreVersion(
+          { commit },
+          { portalSlug: 'room-rental', articleId: 1, versionId: 5 }
+        )
+      ).rejects.toThrow(Error);
+      expect(commit.mock.calls).toEqual([
+        [
+          types.default.UPDATE_ARTICLE_FLAG,
+          { uiFlags: { isUpdating: true }, articleId: 1 },
+        ],
+        [
+          types.default.UPDATE_ARTICLE_FLAG,
+          { uiFlags: { isUpdating: false }, articleId: 1 },
         ],
       ]);
     });

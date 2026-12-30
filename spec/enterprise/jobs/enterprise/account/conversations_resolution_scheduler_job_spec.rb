@@ -14,19 +14,11 @@ RSpec.describe Account::ConversationsResolutionSchedulerJob, type: :job do
         create(:captain_inbox, captain_assistant: assistant, inbox: email_inbox)
       end
 
-      it 'enqueues resolution jobs only for non-email inboxes with captain enabled' do
-        expect do
-          described_class.perform_now
-        end.to have_enqueued_job(Captain::InboxPendingConversationsResolutionJob)
-          .with(regular_inbox)
-          .exactly(:once)
-      end
+      it 'enqueues resolution jobs for email inboxes as well as other inboxes' do
+        described_class.perform_now
 
-      it 'does not enqueue resolution jobs for email inboxes even with captain enabled' do
-        expect do
-          described_class.perform_now
-        end.not_to have_enqueued_job(Captain::InboxPendingConversationsResolutionJob)
-          .with(email_inbox)
+        expect(Captain::InboxPendingConversationsResolutionJob).to have_been_enqueued.with(regular_inbox).exactly(:once)
+        expect(Captain::InboxPendingConversationsResolutionJob).to have_been_enqueued.with(email_inbox).exactly(:once)
       end
     end
 
@@ -44,6 +36,19 @@ RSpec.describe Account::ConversationsResolutionSchedulerJob, type: :job do
         end.not_to have_enqueued_job(Captain::InboxPendingConversationsResolutionJob)
           .with(regular_inbox)
       end
+    end
+
+    it 'schedules Captain auto-resolution despite an existing cross-account Dialogflow hook' do
+      regular_inbox = create(:inbox, account: account)
+      create(:captain_inbox, captain_assistant: assistant, inbox: regular_inbox)
+      foreign_account = create(:account)
+      hook = create(:integrations_hook, :dialogflow, account: foreign_account, inbox: create(:inbox, account: foreign_account))
+      # Reproduce rows accepted before inbox ownership validation was added.
+      Integrations::Hook.where(id: hook.id).update_all(inbox_id: regular_inbox.id) # rubocop:disable Rails/SkipsModelValidations
+
+      expect do
+        described_class.perform_now
+      end.to have_enqueued_job(Captain::InboxPendingConversationsResolutionJob).with(regular_inbox).exactly(:once)
     end
 
     context 'when account uses legacy disabled settings key' do
@@ -66,7 +71,9 @@ RSpec.describe Account::ConversationsResolutionSchedulerJob, type: :job do
     it 'does not enqueue resolution jobs for inboxes with an external bot' do
       regular_inbox = create(:inbox, account: account)
       create(:captain_inbox, captain_assistant: assistant, inbox: regular_inbox)
-      create(:agent_bot_inbox, inbox: regular_inbox, agent_bot: create(:agent_bot, account: account))
+      connection = create(:agent_bot_inbox, inbox: regular_inbox, agent_bot: create(:agent_bot, account: account), status: :inactive)
+      # Keep coverage for existing duplicate connections until they are eliminated.
+      connection.update_column(:status, AgentBotInbox.statuses[:active]) # rubocop:disable Rails/SkipsModelValidations
 
       expect do
         described_class.perform_now

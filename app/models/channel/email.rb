@@ -73,6 +73,10 @@ class Channel::Email < ApplicationRecord
     imap_enabled && imap_address == 'imap.gmail.com'
   end
 
+  def sends_via_installation_mailer?
+    !smtp_enabled && !(imap_enabled && (google? || microsoft?))
+  end
+
   private
 
   def ensure_forward_to_email

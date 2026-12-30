@@ -76,6 +76,19 @@ describe('useExactTimestamp', () => {
     expect(exactTimestamp('')).toBe('');
   });
 
+  describe('with showSeconds', () => {
+    it('adds the seconds to the time', () => {
+      const exactTimestamp = useExactTimestamp({ showSeconds: true });
+      expect(exactTimestamp(TIMESTAMP)).toMatch(/^Feb 10, 2021, 3:35:43\sPM$/);
+    });
+
+    it('keeps the clock convention of the dashboard language', () => {
+      vi.mocked(useI18n).mockReturnValue({ locale: ref('de') });
+      const exactTimestamp = useExactTimestamp({ showSeconds: true });
+      expect(exactTimestamp(TIMESTAMP)).toBe('10.02.2021, 15:35:43');
+    });
+  });
+
   describe('with showTimeZone', () => {
     // Nov 27 2025, 15:35:53 UTC — late November keeps northern zones on
     // standard time.
@@ -94,14 +107,18 @@ describe('useExactTimestamp', () => {
     // Browsers default Intl to the agent's zone, but vitest workers cannot
     // switch the process zone at runtime, so simulate the agent's zone by
     // injecting an explicit timeZone into the formatters the composable
-    // builds. Fresh module per case, as its formatter cache is locale-keyed.
-    const exactTimestampIn = async (timeZone, options) => {
+    // builds.
+    const mockTimeZone = timeZone => {
       dateTimeFormatSpy = vi
         .spyOn(Intl, 'DateTimeFormat')
-        .mockImplementation(
-          (locale, formatOptions) =>
-            new RealDateTimeFormat(locale, { ...formatOptions, timeZone })
-        );
+        .mockImplementation(function mockDateTimeFormat(locale, formatOptions) {
+          return new RealDateTimeFormat(locale, { ...formatOptions, timeZone });
+        });
+    };
+
+    // Import a fresh module per case as the formatter cache is keyed by locale.
+    const exactTimestampIn = async (timeZone, options) => {
+      mockTimeZone(timeZone);
       vi.resetModules();
       const { useExactTimestamp: freshComposable } = await import(
         '../useExactTimestamp'
@@ -189,13 +206,7 @@ describe('useExactTimestamp', () => {
     });
 
     it('leaves the default format without a zone label', async () => {
-      dateTimeFormatSpy = vi.spyOn(Intl, 'DateTimeFormat').mockImplementation(
-        (locale, formatOptions) =>
-          new RealDateTimeFormat(locale, {
-            ...formatOptions,
-            timeZone: 'Asia/Kolkata',
-          })
-      );
+      mockTimeZone('Asia/Kolkata');
       vi.resetModules();
       const { useExactTimestamp: freshComposable } = await import(
         '../useExactTimestamp'

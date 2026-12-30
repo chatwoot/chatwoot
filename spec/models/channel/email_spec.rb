@@ -46,4 +46,25 @@ RSpec.describe Channel::Email do
       expect(channel.google?).to be(true)
     end
   end
+
+  describe '#sends_via_installation_mailer?' do
+    it 'returns true for a forwarding inbox' do
+      expect(channel.sends_via_installation_mailer?).to be(true)
+    end
+
+    it 'returns false when SMTP is enabled' do
+      channel.smtp_enabled = true
+      expect(channel.sends_via_installation_mailer?).to be(false)
+    end
+
+    it 'returns false for an OAuth inbox with IMAP enabled' do
+      channel.assign_attributes(imap_enabled: true, provider: 'google')
+      expect(channel.sends_via_installation_mailer?).to be(false)
+    end
+
+    it 'returns true for an IMAP inbox without SMTP or OAuth' do
+      channel.imap_enabled = true
+      expect(channel.sends_via_installation_mailer?).to be(true)
+    end
+  end
 end

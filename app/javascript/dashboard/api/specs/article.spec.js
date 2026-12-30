@@ -59,6 +59,35 @@ describe('#PortalAPI', () => {
       window.axios = originalAxios;
     });
 
+    it('#getVersions', () => {
+      articlesAPI.getVersions({ portalSlug: 'room-rental', articleId: 1 });
+      expect(axiosMock.get).toHaveBeenCalledWith(
+        '/api/v1/portals/room-rental/articles/1/versions'
+      );
+    });
+
+    it('#getVersion', () => {
+      articlesAPI.getVersion({
+        portalSlug: 'room-rental',
+        articleId: 1,
+        versionId: 5,
+      });
+      expect(axiosMock.get).toHaveBeenCalledWith(
+        '/api/v1/portals/room-rental/articles/1/versions/5'
+      );
+    });
+
+    it('#restoreVersion', () => {
+      articlesAPI.restoreVersion({
+        portalSlug: 'room-rental',
+        articleId: 1,
+        versionId: 5,
+      });
+      expect(axiosMock.post).toHaveBeenCalledWith(
+        '/api/v1/portals/room-rental/articles/1/versions/5/restore'
+      );
+    });
+
     it('#getArticle', () => {
       articlesAPI.getArticle({
         id: 1,
@@ -90,9 +119,10 @@ describe('#PortalAPI', () => {
       articlesAPI.searchArticles({
         query: 'test',
         portalSlug: 'room-rental',
+        status: 'published',
       });
       expect(axiosMock.get).toHaveBeenCalledWith(
-        '/api/v1/portals/room-rental/articles?query=test'
+        '/api/v1/portals/room-rental/articles?status=published&query=test'
       );
     });
   });
@@ -180,6 +210,34 @@ describe('#PortalAPI', () => {
       expect(axiosMock.patch).toHaveBeenCalledWith(
         '/api/v1/portals/room-rental/articles/bulk_actions/update_category',
         { ids: [1, 2, 3], category_id: 7 }
+      );
+    });
+
+    it('#bulkUpdateStatus targets every article matching the list filters', () => {
+      articlesAPI.bulkUpdateStatus({
+        portalSlug: 'room-rental',
+        filters: {
+          locale: 'en',
+          status: 0,
+          authorId: '5',
+          categorySlug: 'billing',
+          query: 'refund',
+        },
+        status: 'published',
+      });
+      expect(axiosMock.patch).toHaveBeenCalledWith(
+        '/api/v1/portals/room-rental/articles/bulk_actions/update_status',
+        {
+          select_all: true,
+          filters: {
+            locale: 'en',
+            status: 0,
+            author_id: '5',
+            category_slug: 'billing',
+            query: 'refund',
+          },
+          status: 'published',
+        }
       );
     });
   });

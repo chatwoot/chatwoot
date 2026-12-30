@@ -21,6 +21,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  isLoading: {
+    type: Boolean,
+    default: false,
+  },
   collapsible: {
     type: Boolean,
     default: false,
@@ -88,6 +92,8 @@ onMounted(() => {
         size="xs"
         icon="i-lucide-trash"
         class="opacity-0 group-hover/note:opacity-100"
+        :is-loading="isLoading"
+        :disabled="isLoading"
         @click="handleDelete"
       />
     </div>

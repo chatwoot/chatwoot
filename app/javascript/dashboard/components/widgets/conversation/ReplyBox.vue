@@ -1,5 +1,10 @@
 <script>
-import { defineAsyncComponent, getCurrentInstance, useTemplateRef } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  getCurrentInstance,
+  useTemplateRef,
+} from 'vue';
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import { useUISettings } from 'dashboard/composables/useUISettings';
@@ -7,6 +12,7 @@ import { useTrack } from 'dashboard/composables';
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
 
 import ReplyToMessage from './ReplyToMessage.vue';
+import NextButton from 'dashboard/components-next/button/Button.vue';
 import AttachmentPreview from 'dashboard/components/widgets/AttachmentsPreview.vue';
 import ReplyTopPanel from 'dashboard/components/widgets/WootWriter/ReplyTopPanel.vue';
 import ReplyEmailHead from './ReplyEmailHead.vue';
@@ -23,20 +29,17 @@ import AudioRecorder from 'dashboard/components/widgets/WootWriter/AudioRecorder
 import { AUDIO_FORMATS } from 'shared/constants/messages';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import { CMD_AI_ASSIST } from 'dashboard/helper/commandbar/events';
-import {
-  getMessageVariables,
-  getUndefinedVariablesInMessage,
-} from '@chatwoot/utils';
+import { getUndefinedVariablesInMessage } from '@chatwoot/utils';
 import WhatsappTemplates from './WhatsappTemplates/Modal.vue';
 import ContentTemplates from './ContentTemplates/ContentTemplatesModal.vue';
 import { MESSAGE_MAX_LENGTH } from 'shared/helpers/MessageTypeHelper';
+import { isComposing } from 'shared/helpers/KeyboardHelpers';
 import inboxMixin, { INBOX_FEATURES } from 'shared/mixins/inboxMixin';
 import { trimContent, debounce, getRecipients } from '@chatwoot/utils';
 import wootConstants from 'dashboard/constants/globals';
 import {
   extractQuotedEmailText,
   buildQuotedEmailHeader,
-  truncatePreviewText,
   appendQuotedTextToMessage,
 } from 'dashboard/helper/quotedEmailHelper';
 import {
@@ -48,14 +51,18 @@ import {
   appendSignature,
   removeSignature,
   getEffectiveChannelType,
-  getAgentVariables,
-  getContactVariables,
+  getReplyVariables,
+  stripUnsupportedMarkdown,
 } from 'dashboard/helper/editorHelper';
+import { adaptCannedResponse } from 'dashboard/helper/cannedResponseHelper';
 import { useCopilotReply } from 'dashboard/composables/useCopilotReply';
 import { useMacroExecution } from 'dashboard/composables/useMacroExecution';
 import ConversationResolveAttributesModal from 'dashboard/components-next/ConversationWorkflow/ConversationResolveAttributesModal.vue';
 import { useKbd } from 'dashboard/composables/utils/useKbd';
 import { isFileTypeAllowedForChannel } from 'shared/helpers/FileHelper';
+import { isAIAssigneeType } from 'dashboard/helper/agentHelper';
+import { getLastMessage } from 'dashboard/helper/conversationHelper';
+import { CONTENT_TYPES } from 'dashboard/components-next/message/constants';
 
 import { LOCAL_STORAGE_KEYS } from 'dashboard/constants/localStorage';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
@@ -74,6 +81,7 @@ export default {
     ReplyBoxBanner,
     EmojiIconPicker,
     MessageSignatureMissingAlert,
+    NextButton,
     ReplyBottomPanel,
     ReplyEmailHead,
     ReplyToMessage,
@@ -87,14 +95,15 @@ export default {
     ConversationResolveAttributesModal,
   },
   mixins: [inboxMixin, fileUploadMixin],
+  provide() {
+    return { attachmentChannel: computed(() => this.attachmentChannel) };
+  },
   emits: ['toggleEditorSize'],
   setup() {
     const {
       uiSettings,
       isEditorHotKeyEnabled,
       fetchSignatureFlagFromUISettings,
-      setQuotedReplyFlagForInbox,
-      fetchQuotedReplyFlagFromUISettings,
     } = useUISettings();
 
     const messageEditor = useTemplateRef('messageEditor');
@@ -106,19 +115,28 @@ export default {
     const { proxy } = getCurrentInstance();
     useKeyboardEvents({
       Escape: {
-        action: () => proxy.hideEmojiPicker(),
-        allowOnFocusedInput: true,
-      },
-      '$mod+KeyK': {
         action: e => {
-          e.preventDefault();
-          const ninja = document.querySelector('ninja-keys');
-          ninja.open();
+          if (proxy.showEmojiPicker) {
+            proxy.hideEmojiPicker();
+            return;
+          }
+          if (e?.defaultPrevented || !copilot.isGenerating.value) return;
+          if (
+            document.querySelector('.modal-mask, [role="dialog"], dialog[open]')
+          ) {
+            return;
+          }
+          if (copilot.generatedContent.value) {
+            copilot.cancelGeneration();
+          } else {
+            copilot.reset();
+          }
         },
         allowOnFocusedInput: true,
       },
       Enter: {
         action: e => {
+          if (isComposing(e)) return;
           if (proxy.isAValidEvent('enter')) {
             proxy.onSendReply();
             e.preventDefault();
@@ -127,12 +145,28 @@ export default {
         allowOnFocusedInput: true,
       },
       '$mod+Enter': {
-        action: () => {
+        action: e => {
+          if (isComposing(e)) return;
           if (copilot.isActive.value && proxy.isFocused) {
             proxy.onSubmitCopilotReply();
           } else if (proxy.isAValidEvent('cmd_enter')) {
             proxy.onSendReply();
           }
+        },
+        allowOnFocusedInput: true,
+      },
+      '$mod+KeyZ': {
+        action: e => {
+          // The editor prevents default only when its own history undid a
+          // step; inputs keep their native undo. Shift means redo.
+          if (e.defaultPrevented || e.shiftKey) return;
+          if (['INPUT', 'TEXTAREA'].includes(e.target?.tagName)) return;
+          // Only act inside the composer, or with nothing focused (right
+          // after clicking remove); never hijack another editor's undo.
+          const inComposer =
+            e.target instanceof Element && !!e.target.closest('.reply-box');
+          if (!inComposer && e.target !== document.body) return;
+          if (proxy.restoreQuotedEmail()) e.preventDefault();
         },
         allowOnFocusedInput: true,
       },
@@ -142,8 +176,6 @@ export default {
       uiSettings,
       isEditorHotKeyEnabled,
       fetchSignatureFlagFromUISettings,
-      setQuotedReplyFlagForInbox,
-      fetchQuotedReplyFlagFromUISettings,
       messageEditor,
       copilot,
       shortcutKey,
@@ -166,8 +198,10 @@ export default {
       bccEmails: '',
       ccEmails: '',
       toEmails: '',
+      subject: '',
       doAutoSaveDraft: () => {},
       showWhatsAppTemplatesModal: false,
+      requestContactInfoTemplatesOnly: false,
       showContentTemplatesModal: false,
       updateEditorSelectionWith: '',
       undefinedVariableMessage: '',
@@ -180,6 +214,7 @@ export default {
       showArticleSearchPopover: false,
       hasRecordedAudio: false,
       copilotAcceptedMessages: {},
+      isQuoteRemoved: false,
     };
   },
   computed: {
@@ -234,8 +269,15 @@ export default {
     canSendPublicReply() {
       return (
         this.isWithinMessagingWindow &&
-        !this.isBotOwnedPendingConversation &&
+        !this.isAIOwnedPendingConversation &&
         !this.isInstagramReplyRestricted
+      );
+    },
+    isVoiceCallConversation() {
+      if (!this.currentChat.messages) return false;
+      return (
+        getLastMessage(this.currentChat)?.content_type ===
+        CONTENT_TYPES.VOICE_CALL
       );
     },
     isInstagramReplyRestricted() {
@@ -251,7 +293,7 @@ export default {
         return true;
       }
 
-      return this.isBotOwnedPendingConversation
+      return this.isAIOwnedPendingConversation
         ? this.isPrivate
         : this.replyType === REPLY_EDITOR_MODES.NOTE;
     },
@@ -275,10 +317,10 @@ export default {
       );
       return !!stripped.trim();
     },
-    isBotOwnedPendingConversation() {
+    isAIOwnedPendingConversation() {
       return (
         this.currentChat?.status === wootConstants.STATUS_TYPE.PENDING &&
-        this.currentChat?.meta?.assignee_type === 'AgentBot'
+        isAIAssigneeType(this.currentChat?.meta?.assignee_type)
       );
     },
     inboxId() {
@@ -383,6 +425,19 @@ export default {
         (this.isATiktokChannel && tiktokAttachmentSupported)
       );
     },
+    attachmentChannel() {
+      if (!this.showFileUpload && !this.isOnPrivateNote) return null;
+
+      return {
+        channelType: this.isOnPrivateNote
+          ? 'Context::PrivateNote'
+          : this.channelType,
+        medium: this.inbox?.medium,
+        conversationType: this.conversationType,
+        isInstagramChannel: this.isAnInstagramChannel,
+        isOnPrivateNote: this.isOnPrivateNote,
+      };
+    },
     replyButtonLabel() {
       let sendMessageText = this.$t('CONVERSATION.REPLYBOX.SEND');
       if (this.isPrivate) {
@@ -465,30 +520,17 @@ export default {
       return AUDIO_FORMATS.WAV;
     },
     messageVariables() {
-      const variables = getMessageVariables({
+      return getReplyVariables({
         conversation: this.currentChat,
         contact: this.currentContact,
         inbox: this.inbox,
+        user: this.currentUser,
       });
-      // Match the backend drops: names are Ruby-capitalized and
-      // {{agent.*}} is the message sender, not the assignee.
-      return {
-        ...variables,
-        ...getContactVariables(this.currentContact),
-        ...getAgentVariables(this.currentUser),
-      };
     },
     connectedPortalSlug() {
       const { help_center: portal = {} } = this.inbox;
       const { slug = '' } = portal;
       return slug;
-    },
-    quotedReplyPreference() {
-      if (!this.isAnEmailChannel) {
-        return false;
-      }
-
-      return !!this.fetchQuotedReplyFlagFromUISettings(this.channelType);
     },
     lastEmailWithQuotedContent() {
       if (!this.isAnEmailChannel) {
@@ -505,16 +547,18 @@ export default {
     quotedEmailText() {
       return extractQuotedEmailText(this.lastEmailWithQuotedContent);
     },
-    quotedEmailPreviewText() {
-      return truncatePreviewText(this.quotedEmailText, 80);
+    quotedEmailHeader() {
+      return buildQuotedEmailHeader(
+        this.lastEmailWithQuotedContent,
+        this.currentContact,
+        this.inbox
+      );
     },
-    shouldShowQuotedReplyToggle() {
-      return this.isAnEmailChannel && !this.isOnPrivateNote;
-    },
-    shouldShowQuotedPreview() {
+    shouldIncludeQuotedEmail() {
       return (
-        this.shouldShowQuotedReplyToggle &&
-        this.quotedReplyPreference &&
+        this.isAnEmailChannel &&
+        !this.isOnPrivateNote &&
+        !this.isQuoteRemoved &&
         !!this.quotedEmailText
       );
     },
@@ -536,8 +580,14 @@ export default {
         // This prevents overwriting user input (e.g., CC/BCC fields) when performing actions
         // like self-assign or other updates that do not actually change the conversation context
         this.setCCAndToEmailsFromLastChat();
+        this.subject = '';
         // Reset Copilot editor state (includes cancelling ongoing generation)
         this.copilot.reset();
+        // Default to a note on calls so a reply is not sent as SMS by accident.
+        // Only on open, so an agent who switches to reply keeps it.
+        if (this.isVoiceCallConversation) {
+          this.replyType = REPLY_EDITOR_MODES.NOTE;
+        }
       }
 
       if (this.isInstagramReplyRestricted) {
@@ -571,6 +621,7 @@ export default {
       if (conversationId !== oldConversationId) {
         this.switchDraftContext(conversationId, this.effectiveReplyMode);
         this.resetRecorderAndClearAttachments();
+        this.isQuoteRemoved = false;
       }
     },
     message() {
@@ -592,7 +643,7 @@ export default {
   },
 
   mounted() {
-    if (this.isInstagramReplyRestricted) {
+    if (this.isInstagramReplyRestricted || this.isVoiceCallConversation) {
       this.replyType = REPLY_EDITOR_MODES.NOTE;
     }
 
@@ -625,20 +676,32 @@ export default {
       BUS_EVENTS.NEW_CONVERSATION_MODAL,
       this.onNewConversationModalActive
     );
-    emitter.on(BUS_EVENTS.INSERT_INTO_NORMAL_EDITOR, this.addIntoEditor);
     emitter.on(CMD_AI_ASSIST, this.executeCopilotAction);
+    emitter.on(
+      BUS_EVENTS.INSERT_INTO_RICH_EDITOR,
+      this.onInsertWhileCopilotActive
+    );
+    emitter.on(BUS_EVENTS.ATTACH_CANNED_FILES, this.attachCannedFiles);
   },
   unmounted() {
     document.removeEventListener('paste', this.onPaste);
     emitter.off(BUS_EVENTS.TOGGLE_REPLY_TO_MESSAGE, this.onReplyToMessage);
-    emitter.off(BUS_EVENTS.INSERT_INTO_NORMAL_EDITOR, this.addIntoEditor);
     emitter.off(
       BUS_EVENTS.NEW_CONVERSATION_MODAL,
       this.onNewConversationModalActive
     );
     emitter.off(CMD_AI_ASSIST, this.executeCopilotAction);
+    emitter.off(
+      BUS_EVENTS.INSERT_INTO_RICH_EDITOR,
+      this.onInsertWhileCopilotActive
+    );
+    emitter.off(BUS_EVENTS.ATTACH_CANNED_FILES, this.attachCannedFiles);
   },
   methods: {
+    openContactInfoTemplateModal() {
+      this.requestContactInfoTemplatesOnly = true;
+      this.showWhatsAppTemplatesModal = true;
+    },
     getDraftKey(
       conversationId = this.conversationIdByRoute,
       replyType = this.effectiveReplyMode
@@ -647,14 +710,18 @@ export default {
     },
     getCopilotAcceptedMessage(replyType = this.effectiveReplyMode) {
       const key = this.getDraftKey(this.conversationIdByRoute, replyType);
-      return this.copilotAcceptedMessages[key] || '';
+      return this.copilotAcceptedMessages[key] || null;
     },
-    setCopilotAcceptedMessage(message, replyType = this.effectiveReplyMode) {
+    setCopilotAcceptedMessage(
+      message,
+      action,
+      replyType = this.effectiveReplyMode
+    ) {
       const key = this.getDraftKey(this.conversationIdByRoute, replyType);
-      this.copilotAcceptedMessages[key] = trimContent(
-        message || '',
-        this.maxLength
-      );
+      this.copilotAcceptedMessages[key] = {
+        content: trimContent(message || '', this.maxLength),
+        action,
+      };
     },
     clearCopilotAcceptedMessage(replyType = this.effectiveReplyMode) {
       const key = this.getDraftKey(this.conversationIdByRoute, replyType);
@@ -673,34 +740,26 @@ export default {
 
       useTrack(CONVERSATION_EVENTS.INSERT_ARTICLE_LINK);
     },
-    toggleQuotedReply() {
-      if (!this.isAnEmailChannel) {
-        return;
-      }
-
-      const nextValue = !this.quotedReplyPreference;
-      this.setQuotedReplyFlagForInbox(this.channelType, nextValue);
+    removeQuotedEmail() {
+      this.isQuoteRemoved = true;
     },
-    shouldIncludeQuotedEmail() {
-      return (
-        this.quotedReplyPreference &&
-        this.shouldShowQuotedReplyToggle &&
-        !!this.quotedEmailText
-      );
+    restoreQuotedEmail() {
+      if (!this.isQuoteRemoved) {
+        return false;
+      }
+      this.isQuoteRemoved = false;
+      return true;
     },
     getMessageWithQuotedEmailText(message) {
-      if (!this.shouldIncludeQuotedEmail()) {
+      if (!this.shouldIncludeQuotedEmail) {
         return message;
       }
 
-      const quotedText = this.quotedEmailText || '';
-      const header = buildQuotedEmailHeader(
-        this.lastEmailWithQuotedContent,
-        this.currentContact,
-        this.inbox
+      return appendQuotedTextToMessage(
+        message,
+        this.quotedEmailText,
+        this.quotedEmailHeader
       );
-
-      return appendQuotedTextToMessage(message, quotedText, header);
     },
     resetRecorderAndClearAttachments() {
       // Reset audio recorder UI state
@@ -843,10 +902,12 @@ export default {
       }
     },
     openWhatsappTemplateModal() {
+      this.requestContactInfoTemplatesOnly = false;
       this.showWhatsAppTemplatesModal = true;
     },
     hideWhatsappTemplatesModal() {
       this.showWhatsAppTemplatesModal = false;
+      this.requestContactInfoTemplatesOnly = false;
     },
     openContentTemplateModal() {
       this.showContentTemplatesModal = true;
@@ -886,13 +947,15 @@ export default {
 
         if (!this.isPrivate) {
           this.clearEmailField();
+          this.isQuoteRemoved = false;
         }
 
         this.clearMessage();
         this.hideEmojiPicker();
+        this.copilot.dismissNoReplyReason();
       }
     },
-    sendMessageAsMultipleMessages(message, copilotAcceptedMessage = '') {
+    sendMessageAsMultipleMessages(message, copilotAcceptedMessage = null) {
       const messages = this.getMultipleMessagesPayload(message);
       messages.forEach(messagePayload => {
         this.sendMessage(
@@ -904,7 +967,7 @@ export default {
     },
     sendMessageAnalyticsData(
       isPrivate,
-      { editorMessage = '', copilotAcceptedMessage = '' } = {}
+      { editorMessage = '', copilotAcceptedMessage = null } = {}
     ) {
       const normalizeForComparison = message => {
         let normalizedMessage = message || '';
@@ -925,7 +988,7 @@ export default {
       };
 
       const normalizedAcceptedMessage = normalizeForComparison(
-        copilotAcceptedMessage
+        copilotAcceptedMessage?.content
       );
       const normalizedEditorMessage = normalizeForComparison(editorMessage);
 
@@ -935,6 +998,7 @@ export default {
           channelType: this.channelType,
           editedBeforeSend:
             normalizedAcceptedMessage !== normalizedEditorMessage,
+          aiAction: copilotAcceptedMessage.action,
           isPrivate,
         });
       }
@@ -975,7 +1039,7 @@ export default {
     async sendMessage(
       messagePayload,
       editorMessage = '',
-      copilotAcceptedMessage = ''
+      copilotAcceptedMessage = null
     ) {
       try {
         await this.$store.dispatch(
@@ -1028,7 +1092,14 @@ export default {
       this.onFocus();
     },
     executeCopilotAction(action, data) {
-      this.copilot.execute(action, data);
+      this.copilot.execute(action, data, {
+        isPrivateNote: this.isOnPrivateNote,
+      });
+    },
+    sendCopilotFollowUp(message) {
+      this.copilot.sendFollowUp(message, {
+        isPrivateNote: this.isOnPrivateNote,
+      });
     },
     clearMessage() {
       this.message = '';
@@ -1139,6 +1210,24 @@ export default {
         });
       };
     },
+    // Canned response files are already uploaded, so they attach by signed id
+    attachCannedFiles(response) {
+      if (!this.attachmentChannel) return;
+
+      const { attachments } = adaptCannedResponse(
+        response,
+        this.attachmentChannel
+      );
+      attachments.forEach(file => {
+        this.attachedFiles.push({
+          currentChatId: this.currentChat.id,
+          resource: file,
+          isPrivate: this.isPrivate,
+          thumb: file.file_url,
+          blobSignedId: file.signed_id,
+        });
+      });
+    },
     removeAttachment(attachments) {
       this.attachedFiles = attachments;
     },
@@ -1162,9 +1251,8 @@ export default {
         let caption =
           this.isAnInstagramChannel || this.isATiktokChannel ? '' : message;
         this.attachedFiles.forEach(attachment => {
-          const attachedFile = this.globalConfig.directUploadsEnabled
-            ? attachment.blobSignedId
-            : attachment.resource.file;
+          const attachedFile =
+            attachment.blobSignedId || attachment.resource.file;
           let attachmentPayload = {
             conversationId: this.currentChat.id,
             files: [attachedFile],
@@ -1214,6 +1302,13 @@ export default {
         private: this.isPrivate,
         sender: this.sender,
       };
+      // Tells the server whether the reply ends with the thread added here, so
+      // transcripts never strip a quote the agent wrote.
+      if (this.isAnEmailChannel && !this.isPrivate) {
+        messagePayload.contentAttributes = {
+          email_quote_appended: messageWithQuote !== message,
+        };
+      }
       messagePayload = this.setReplyToInPayload(messagePayload);
 
       if (this.attachedFiles && this.attachedFiles.length) {
@@ -1225,7 +1320,9 @@ export default {
               messagePayload.isVoiceMessage = true;
             }
           } else {
-            messagePayload.files.push(attachment.resource.file);
+            messagePayload.files.push(
+              attachment.blobSignedId || attachment.resource.file
+            );
           }
         });
       }
@@ -1240,6 +1337,10 @@ export default {
 
       if (this.toEmails && !this.isOnPrivateNote) {
         messagePayload.toEmails = this.toEmails;
+      }
+
+      if (this.subject && !this.isOnPrivateNote) {
+        messagePayload.subject = this.subject;
       }
       return messagePayload;
     },
@@ -1322,7 +1423,31 @@ export default {
     onSubmitCopilotReply() {
       const acceptedMessage = this.copilot.accept();
       this.message = acceptedMessage;
-      this.setCopilotAcceptedMessage(acceptedMessage);
+      this.setCopilotAcceptedMessage(
+        acceptedMessage,
+        this.copilot.acceptedAction.value
+      );
+    },
+    onInsertWhileCopilotActive(content) {
+      if (!this.copilot.isActive.value) return;
+      this.copilot.reset();
+      const channelType = getEffectiveChannelType(
+        this.channelType,
+        this.inbox?.medium || ''
+      );
+      const insert = stripUnsupportedMarkdown(
+        content,
+        this.isPrivate ? 'Context::PrivateNote' : channelType,
+        false
+      );
+      const body = removeSignature(
+        this.message,
+        this.messageSignature,
+        channelType
+      );
+      this.message = this.toggleSignatureForDraft(
+        body.trim() ? `${body.trimEnd()}\n${insert}` : insert
+      );
     },
   },
 };
@@ -1382,9 +1507,11 @@ export default {
         />
         <ReplyEmailHead
           v-if="showReplyHead && isDefaultEditorMode"
+          :key="currentChat.id"
           v-model:cc-emails="ccEmails"
           v-model:bcc-emails="bccEmails"
           v-model:to-emails="toEmails"
+          v-model:subject="subject"
         />
         <AudioRecorder
           v-if="showAudioRecorderEditor"
@@ -1396,18 +1523,51 @@ export default {
           @play="recordingAudioState = 'playing'"
           @pause="recordingAudioState = 'paused'"
         />
+        <div
+          v-if="
+            copilot.noReplyReason.value !== null &&
+            !copilot.isActive.value &&
+            !showAudioRecorderEditor
+          "
+          class="mt-2 mb-1 flex items-start gap-2 rounded-lg bg-n-amber-3 ps-2.5 pe-1.5 py-2 text-xs leading-5 text-n-amber-11"
+          data-testid="copilot-no-reply-note"
+        >
+          <span class="flex h-5 shrink-0 items-center">
+            <span class="i-lucide-info size-3.5" />
+          </span>
+          <span dir="auto" class="flex-1 leading-5">
+            <span class="font-medium">
+              {{ $t('INTEGRATION_SETTINGS.OPEN_AI.AGENT_NOTE_LABEL') }}
+            </span>
+            {{
+              $t('INTEGRATION_SETTINGS.OPEN_AI.NO_REPLY_NEEDED', {
+                reason: copilot.noReplyReason.value,
+              }).trim()
+            }}
+          </span>
+          <NextButton
+            ghost
+            xs
+            amber
+            icon="i-lucide-x"
+            class="shrink-0 -my-0.5 text-n-amber-11"
+            :aria-label="$t('GENERAL.CLOSE')"
+            @click="copilot.dismissNoReplyReason()"
+          />
+        </div>
         <CopilotEditorSection
           v-if="copilot.isActive.value && !showAudioRecorderEditor"
           :show-copilot-editor="copilot.showEditor.value"
           :is-generating-content="copilot.isGenerating.value"
           :generated-content="copilot.generatedContent.value"
+          :agent-note="copilot.agentNote.value"
           :placeholder="$t('CONVERSATION.FOOTER.COPILOT_MSG_INPUT')"
           @focus="onFocus"
           @blur="onBlur"
           @clear-selection="clearEditorSelection"
           @close="copilot.showEditor.value = false"
           @content-ready="copilot.setContentReady"
-          @send="copilot.sendFollowUp"
+          @send="sendCopilotFollowUp"
         />
         <WootMessageEditor
           v-else-if="!showAudioRecorderEditor"
@@ -1415,12 +1575,13 @@ export default {
           v-model="message"
           :conversation-id="conversationId"
           :editor-id="editorStateId"
-          class="input popover-prosemirror-menu"
+          class="input popover-prosemirror-menu resizable-editor-split"
           :is-private="isOnPrivateNote"
           :placeholder="messagePlaceHolder"
           :update-selection-with="updateEditorSelectionWith"
           :min-height="4"
           :disabled="isEditorDisabled"
+          enable-insert-events
           :enable-macros="isMacrosEnabled"
           enable-variables
           :variables="messageVariables"
@@ -1437,17 +1598,20 @@ export default {
           @toggle-variables-menu="toggleVariablesMenu"
           @toggle-macros-menu="toggleMacrosMenu"
           @execute-macro="onExecuteMacro"
+          @attach-canned-files="attachCannedFiles"
           @clear-selection="clearEditorSelection"
           @execute-copilot-action="executeCopilotAction"
-        />
-
-        <QuotedEmailPreview
-          v-if="shouldShowQuotedPreview && isDefaultEditorMode"
-          :quoted-email-text="quotedEmailText"
-          :preview-text="quotedEmailPreviewText"
-          class="mb-2"
-          @toggle="toggleQuotedReply"
-        />
+        >
+          <template #footer>
+            <QuotedEmailPreview
+              v-if="shouldIncludeQuotedEmail"
+              :key="conversationId"
+              :quoted-email-text="quotedEmailText"
+              :header="quotedEmailHeader"
+              @remove="removeQuotedEmail"
+            />
+          </template>
+        </WootMessageEditor>
 
         <div
           v-if="hasAttachments && isDefaultEditorMode"
@@ -1485,7 +1649,7 @@ export default {
         key="copilot-bottom-panel"
         :is-generating-content="copilot.isButtonDisabled.value"
         @submit="onSubmitCopilotReply"
-        @cancel="copilot.reset"
+        @cancel="() => copilot.reset()"
       />
       <ReplyBottomPanel
         v-else
@@ -1509,8 +1673,6 @@ export default {
         :show-audio-recorder="showAudioRecorder"
         :show-emoji-picker="showEmojiPicker"
         :show-file-upload="showFileUpload"
-        :show-quoted-reply-toggle="shouldShowQuotedReplyToggle"
-        :quoted-reply-enabled="quotedReplyPreference"
         :toggle-audio-recorder-play-pause="toggleAudioRecorderPlayPause"
         :toggle-audio-recorder="toggleAudioRecorder"
         :toggle-emoji-picker="toggleEmojiPicker"
@@ -1520,7 +1682,7 @@ export default {
         @select-whatsapp-template="openWhatsappTemplateModal"
         @select-content-template="openContentTemplateModal"
         @toggle-insert-article="toggleInsertArticle"
-        @toggle-quoted-reply="toggleQuotedReply"
+        @request-contact-info-template="openContactInfoTemplateModal"
       />
     </Transition>
 
@@ -1528,6 +1690,7 @@ export default {
       :inbox-id="inbox.id"
       :show="showWhatsAppTemplatesModal"
       :send-rendered-content="isAPIInbox"
+      :request-contact-info-only="requestContactInfoTemplatesOnly"
       @close="hideWhatsappTemplatesModal"
       @on-send="onSendWhatsAppReply"
       @cancel="hideWhatsappTemplatesModal"

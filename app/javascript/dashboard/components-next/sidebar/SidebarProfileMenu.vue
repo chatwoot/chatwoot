@@ -1,11 +1,12 @@
 <script setup>
-import { computed } from 'vue';
+import { ref, computed } from 'vue';
 import Auth from 'dashboard/api/auth';
 import { useMapGetter } from 'dashboard/composables/store';
 import { useI18n } from 'vue-i18n';
 import Avatar from 'next/avatar/Avatar.vue';
 import SidebarProfileMenuStatus from './SidebarProfileMenuStatus.vue';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import { isVoiceCallEnabled } from 'dashboard/helper/inbox';
 
 import {
   DropdownContainer,
@@ -14,6 +15,10 @@ import {
   DropdownItem,
 } from 'next/dropdown-menu/base';
 import CustomBrandPolicyWrapper from '../../components/CustomBrandPolicyWrapper.vue';
+import { useCommandBar } from '@chatwoot/jumpbar';
+import YearInReviewModal from 'dashboard/components-next/year-in-review/YearInReviewModal.vue';
+import { REVIEW_YEAR } from 'dashboard/components-next/year-in-review/slides';
+import { useYearInReview } from 'dashboard/components-next/year-in-review/useYearInReview';
 
 defineProps({
   isCollapsed: { type: Boolean, default: false },
@@ -26,14 +31,21 @@ defineOptions({
 });
 
 const { t } = useI18n();
+const commandBar = useCommandBar();
 
 const currentUser = useMapGetter('getCurrentUser');
 const currentUserAvailability = useMapGetter('getCurrentUserAvailability');
+const inboxes = useMapGetter('inboxes/getInboxes');
 const accountId = useMapGetter('getCurrentAccountId');
 const globalConfig = useMapGetter('globalConfig/get');
 const isFeatureEnabledonAccount = useMapGetter(
   'accounts/isFeatureEnabledonAccount'
 );
+
+const showYearInReviewModal = ref(false);
+const { isAvailable: isYearInReviewAvailable } = useYearInReview();
+
+const hasVoiceInbox = computed(() => inboxes.value.some(isVoiceCallEnabled));
 
 const showChatSupport = computed(() => {
   return (
@@ -52,6 +64,15 @@ const toggleChatSupport = () => {
 
 const menuItems = computed(() => {
   return [
+    {
+      show: isYearInReviewAvailable.value,
+      showOnCustomBrandedInstance: false,
+      label: t('SIDEBAR_ITEMS.YEAR_IN_REVIEW', { year: REVIEW_YEAR }),
+      icon: 'i-lucide-gift',
+      click: () => {
+        showYearInReviewModal.value = true;
+      },
+    },
     {
       show: showChatSupport.value,
       showOnCustomBrandedInstance: false,
@@ -80,10 +101,7 @@ const menuItems = computed(() => {
       showOnCustomBrandedInstance: true,
       label: t('SIDEBAR_ITEMS.APPEARANCE'),
       icon: 'i-lucide-palette',
-      click: () => {
-        const ninja = document.querySelector('ninja-keys');
-        ninja.open({ parent: 'appearance_settings' });
-      },
+      click: () => commandBar.open({ page: 'appearance_settings' }),
     },
     {
       show: true,
@@ -161,7 +179,7 @@ const allowedMenuItems = computed(() => {
       </button>
     </template>
     <DropdownBody class="bottom-12 z-50 mb-2 w-80 ltr:left-0 rtl:right-0">
-      <SidebarProfileMenuStatus />
+      <SidebarProfileMenuStatus :has-voice-inbox="hasVoiceInbox" />
       <DropdownSeparator />
       <template v-for="item in allowedMenuItems" :key="item.label">
         <CustomBrandPolicyWrapper
@@ -172,4 +190,9 @@ const allowedMenuItems = computed(() => {
       </template>
     </DropdownBody>
   </DropdownContainer>
+
+  <YearInReviewModal
+    :show="showYearInReviewModal"
+    @close="showYearInReviewModal = false"
+  />
 </template>

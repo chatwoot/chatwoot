@@ -1,11 +1,12 @@
 require 'rails_helper'
 
 describe ContactIdentifyAction do
-  subject(:contact_identify) { described_class.new(contact: contact, params: params).perform }
+  subject(:contact_identify) { described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform }
 
   let!(:account) { create(:account) }
   let(:custom_attributes) { { test: 'test', test1: 'test1' } }
   let!(:contact) { create(:contact, account: account, custom_attributes: custom_attributes) }
+  let!(:contact_inbox) { create(:contact_inbox, contact: contact, inbox: create(:inbox, account: account)) }
   let(:params) do
     { name: 'test', identifier: 'test_id', additional_attributes: { location: 'Bengaulru', company_name: 'Meta' },
       custom_attributes: { test: 'new test', test2: 'test2' } }
@@ -32,20 +33,20 @@ describe ContactIdentifyAction do
       create(:contact, account: account, identifier: '', email: 'test@test.com',
                        additional_attributes: { location: 'Bengaulru', company_name: 'Meta', social_profiles: { linkedin: 'saras' } })
       params = { email: 'test@test.com', additional_attributes: { social_profiles: { twitter: 'saras' } } }
-      result = described_class.new(contact: contact, params: params).perform
+      result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
       expect(result.additional_attributes['social_profiles']).to eq({ 'linkedin' => 'saras', 'twitter' => 'saras' })
     end
 
     it 'enqueues avatar job when valid avatar url parameter is passed' do
       params = { name: 'test', avatar_url: 'https://chatwoot-assets.local/sample.png' }
       expect(Avatar::AvatarFromUrlJob).to receive(:perform_later).with(contact, params[:avatar_url]).once
-      described_class.new(contact: contact, params: params).perform
+      described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
     end
 
     it 'does not enqueue avatar job when invalid avatar url parameter is passed' do
       params = { name: 'test', avatar_url: 'invalid-url' }
       expect(Avatar::AvatarFromUrlJob).not_to receive(:perform_later)
-      described_class.new(contact: contact, params: params).perform
+      described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
     end
 
     context 'when contact with same identifier exists' do
@@ -62,7 +63,7 @@ describe ContactIdentifyAction do
       it 'merges the current contact to email contact' do
         existing_email_contact = create(:contact, account: account, email: 'test@test.com', name: 'old name')
         params = { name: 'new name', email: 'test@test.com' }
-        result = described_class.new(contact: contact, params: params).perform
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
         expect(result.id).to eq existing_email_contact.id
         expect(result.name).to eq 'new name'
         expect { contact.reload }.to raise_error(ActiveRecord::RecordNotFound)
@@ -71,7 +72,7 @@ describe ContactIdentifyAction do
       it 'will not merge the current contact to email contact if identifier of email contact is different' do
         existing_email_contact = create(:contact, account: account, identifier: '1', email: 'test@test.com')
         params = { identifier: '2', email: 'test@test.com' }
-        result = described_class.new(contact: contact, params: params).perform
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
         expect(result.id).not_to eq existing_email_contact.id
         expect(result.identifier).to eq params[:identifier]
         expect(result.email).to be_nil
@@ -82,7 +83,7 @@ describe ContactIdentifyAction do
       it 'merges the current contact to phone_number contact' do
         existing_phone_number_contact = create(:contact, account: account, phone_number: '+919999888877')
         params = { phone_number: '+919999888877' }
-        result = described_class.new(contact: contact, params: params).perform
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
         expect(result.id).to eq existing_phone_number_contact.id
         expect(result.name).to eq existing_phone_number_contact.name
         expect { contact.reload }.to raise_error(ActiveRecord::RecordNotFound)
@@ -91,7 +92,7 @@ describe ContactIdentifyAction do
       it 'will not merge the current contact to phone contact if identifier of phone contact is different' do
         existing_phone_number_contact = create(:contact, account: account, identifier: '1', phone_number: '+919999888877')
         params = { identifier: '2', phone_number: '+919999888877' }
-        result = described_class.new(contact: contact, params: params).perform
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
         expect(result.id).not_to eq existing_phone_number_contact.id
         expect(result.identifier).to eq params[:identifier]
         expect(result.email).to be_nil
@@ -100,10 +101,162 @@ describe ContactIdentifyAction do
       it 'will not overide the phone contacts email when params contains different email' do
         existing_phone_number_contact = create(:contact, account: account, email: '1@test.com', phone_number: '+919999888877')
         params = { email: '2@test.com', phone_number: '+919999888877' }
-        result = described_class.new(contact: contact, params: params).perform
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
         expect(result.id).not_to eq existing_phone_number_contact.id
         expect(result.email).to eq params[:email]
         expect(result.phone_number).to be_nil
+      end
+    end
+
+    context 'when a request without an identifier matches an identified contact' do
+      it 'merges into the identified contact via a matching email' do
+        identified_contact = create(:contact, account: account, identifier: 'customer-1', email: 'customer@test.com', name: 'Customer')
+        params = { email: 'customer@test.com', name: 'New name' }
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
+        expect(result.id).to eq identified_contact.id
+        expect(identified_contact.reload.name).to eq 'New name'
+      end
+
+      it 'merges into the identified contact via a matching phone_number' do
+        identified_contact = create(:contact, account: account, identifier: 'customer-1', phone_number: '+919999888877')
+        params = { phone_number: '+919999888877' }
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
+        expect(result.id).to eq identified_contact.id
+        expect { contact.reload }.to raise_error(ActiveRecord::RecordNotFound)
+      end
+
+      it 'does not merge into the identified contact on an inbox that requires identity validation' do
+        contact_inbox.inbox.channel.update!(hmac_mandatory: true)
+        identified_contact = create(:contact, account: account, identifier: 'customer-1', email: 'customer@test.com', name: 'Customer')
+
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: { email: 'customer@test.com', name: 'Visitor' }).perform
+
+        expect(result.id).to eq contact.id
+        expect(result.email).to be_nil
+        expect(identified_contact.reload.name).to eq 'Customer'
+      end
+
+      it 'does not merge a contact that has its own identifier into another identified contact' do
+        contact.update!(identifier: 'visitor-1')
+        contact_inbox.update!(hmac_verified: true)
+        identified_contact = create(:contact, account: account, identifier: 'customer-1', email: 'customer@test.com')
+
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: { email: 'customer@test.com' }).perform
+
+        expect(result.id).to eq contact.id
+        expect(contact_inbox.reload.contact_id).to eq contact.id
+        expect(identified_contact.reload).to be_present
+      end
+
+      it 'does not merge a verified session whose contact has no identifier' do
+        contact_inbox.update!(hmac_verified: true)
+        identified_contact = create(:contact, account: account, identifier: 'customer-1', email: 'customer@test.com')
+
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: { email: 'customer@test.com' }).perform
+
+        expect(result.id).to eq contact.id
+        expect(contact_inbox.reload.contact_id).to eq contact.id
+        expect(identified_contact.reload).to be_present
+      end
+    end
+
+    context 'when a trusted source has verified values of the contact' do
+      def verified_contact(attributes)
+        customer = create(:contact, { account: account, identifier: 'customer-1' }.merge(attributes))
+        customer.assign_verified_attributes(attributes, source: 'jwt')
+        customer.save!
+        customer
+      end
+
+      it 'does not let a visitor who merges into the contact change its verified values' do
+        customer = verified_contact(name: 'Customer', email: 'customer@test.com', phone_number: '+919999888877')
+        params = { email: 'customer@test.com', name: 'Visitor', phone_number: '+911111111111' }
+
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
+
+        expect(result.id).to eq customer.id
+        expect(customer.reload).to have_attributes(name: 'Customer', email: 'customer@test.com', phone_number: '+919999888877')
+        expect(%w[name email phone_number].map { |attribute| customer.attribute_verified?(attribute) }).to all(be(true))
+      end
+
+      it 'lets the visitor change a value that is not verified' do
+        customer = verified_contact(email: 'customer@test.com')
+        customer.update!(name: 'Customer')
+
+        described_class.new(contact: contact, contact_inbox: contact_inbox, params: { email: 'customer@test.com', name: 'Visitor' }).perform
+
+        expect(customer.reload.name).to eq 'Visitor'
+        expect(customer.attribute_verified?(:name)).to be(false)
+        expect(customer.attribute_verified?(:email)).to be(true)
+      end
+
+      it 'does not merge into the contact of a phone number when that contact has another email' do
+        contact.update!(identifier: 'visitor-1')
+        contact.assign_verified_attributes({ email: 'visitor@test.com' }, source: 'jwt')
+        contact.save!
+        phone_contact = create(:contact, account: account, phone_number: '+919999888877', email: 'other@test.com')
+        params = { identifier: 'visitor-1', email: 'visitor@test.com', phone_number: '+919999888877' }
+
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
+
+        expect(result.id).to eq contact.id
+        expect(contact.reload.phone_number).to be_nil
+        expect(phone_contact.reload.email).to eq 'other@test.com'
+      end
+
+      [
+        { name: 'phone number', holder: { phone_number: '+919999888877' } },
+        { name: 'email', holder: { email: 'other@test.com' } }
+      ].each do |match|
+        it "does not merge a contact with a verified value into an unidentified contact that holds the requested #{match[:name]}" do
+          contact.assign_verified_attributes({ identifier: 'visitor-1' }, source: 'jwt')
+          contact.save!
+          holder = create(:contact, account: account, **match[:holder])
+
+          result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: match[:holder].merge(name: 'Visitor'),
+                                       retain_original_contact_name: true).perform
+
+          expect(result.id).to eq contact.id
+          expect(contact.reload).to have_attributes(identifier: 'visitor-1', name: 'Visitor', email: nil, phone_number: nil)
+          expect(holder.reload).to have_attributes(match[:holder])
+        end
+      end
+
+      it 'does not match another contact through a verified value of the contact it merged into' do
+        customer = verified_contact(email: 'customer@test.com')
+        other_contact = create(:contact, account: account, email: 'other@test.com')
+        params = { identifier: 'customer-1', email: 'other@test.com' }
+
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
+
+        expect(result.id).to eq customer.id
+        expect(customer.reload.email).to eq 'customer@test.com'
+        expect(other_contact.reload.email).to eq 'other@test.com'
+      end
+
+      it 'does not match another contact through a value the visitor cannot change' do
+        contact.update!(identifier: 'visitor-1')
+        contact.assign_verified_attributes({ email: 'visitor@test.com' }, source: 'jwt')
+        contact.save!
+        other_contact = create(:contact, account: account, email: 'other@test.com')
+
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: { email: 'other@test.com' }).perform
+
+        expect(result.id).to eq contact.id
+        expect(contact.reload.email).to eq 'visitor@test.com'
+        expect(other_contact.reload).to be_present
+      end
+
+      it 'does not let a visitor move a contact with a verified identifier to another identifier' do
+        contact.assign_verified_attributes({ identifier: 'visitor-1' }, source: 'jwt')
+        contact.save!
+        other_contact = create(:contact, account: account, identifier: 'customer-9')
+
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: { identifier: 'customer-9' }).perform
+
+        expect(result.id).to eq contact.id
+        expect(contact.reload.identifier).to eq 'visitor-1'
+        expect(other_contact.reload).to be_present
       end
     end
 
@@ -111,7 +264,7 @@ describe ContactIdentifyAction do
       it 'updates the attributes of contact passed in to identify action' do
         create(:contact, account: account, identifier: '')
         params = { identifier: '', name: 'new name' }
-        result = described_class.new(contact: contact, params: params).perform
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
         expect(result.id).to eq contact.id
         expect(result.name).to eq 'new name'
       end
@@ -121,7 +274,7 @@ describe ContactIdentifyAction do
       it 'will not update the name of the existing contact' do
         existing_email_contact = create(:contact, account: account, name: 'old name', email: 'test@test.com')
         params = { email: 'test@test.com', name: 'new name' }
-        result = described_class.new(contact: contact, params: params, retain_original_contact_name: true).perform
+        result = described_class.new(contact: contact, contact_inbox: contact_inbox, params: params, retain_original_contact_name: true).perform
         expect(result.id).to eq existing_email_contact.id
         expect(result.name).to eq 'old name'
         expect { contact.reload }.to raise_error(ActiveRecord::RecordNotFound)
@@ -132,7 +285,7 @@ describe ContactIdentifyAction do
       it 'will not update the name of the existing contact' do
         params = { email: 'blah blah blah', name: 'new name' }
         expect do
-          described_class.new(contact: contact, params: params, retain_original_contact_name: true).perform
+          described_class.new(contact: contact, contact_inbox: contact_inbox, params: params, retain_original_contact_name: true).perform
         end.to raise_error(ActiveRecord::RecordInvalid)
       end
     end
@@ -140,14 +293,14 @@ describe ContactIdentifyAction do
     context 'when discard_invalid_attrs is set to true' do
       it 'will not update the name of the existing contact' do
         params = { phone_number: 'blahblah blah', name: 'new name' }
-        described_class.new(contact: contact, params: params, discard_invalid_attrs: true).perform
+        described_class.new(contact: contact, contact_inbox: contact_inbox, params: params, discard_invalid_attrs: true).perform
         expect(contact.reload.name).to eq 'new name'
         expect(contact.phone_number).to be_nil
       end
 
       it 'discards a phone number that has text prefixed to a valid number' do
         params = { phone_number: 'abc+12312312321', name: 'new name' }
-        described_class.new(contact: contact, params: params, discard_invalid_attrs: true).perform
+        described_class.new(contact: contact, contact_inbox: contact_inbox, params: params, discard_invalid_attrs: true).perform
         expect(contact.reload.name).to eq 'new name'
         expect(contact.phone_number).to be_nil
       end
@@ -160,7 +313,7 @@ describe ContactIdentifyAction do
 
         # any_instance is needed because merge lookup can reassign @contact to a different Ruby object
         expect_any_instance_of(Contact).not_to receive(:save!) # rubocop:disable RSpec/AnyInstance
-        described_class.new(contact: contact, params: params).perform
+        described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
       end
 
       it 'still enqueues avatar job even when attributes have not changed' do
@@ -168,7 +321,7 @@ describe ContactIdentifyAction do
         params = { name: 'test', avatar_url: 'https://chatwoot-assets.local/sample.png' }
 
         expect(Avatar::AvatarFromUrlJob).to receive(:perform_later).with(contact, params[:avatar_url]).once
-        described_class.new(contact: contact, params: params).perform
+        described_class.new(contact: contact, contact_inbox: contact_inbox, params: params).perform
       end
     end
   end

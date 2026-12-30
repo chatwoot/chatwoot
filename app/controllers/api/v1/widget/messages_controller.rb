@@ -2,6 +2,7 @@ class Api::V1::Widget::MessagesController < Api::V1::Widget::BaseController
   before_action :prevent_reply_to_resolved_conversation, only: [:create]
   before_action :set_conversation, only: [:create]
   before_action :set_message, only: [:update]
+  before_action :prevent_expired_csat_survey_update, only: [:update]
 
   def index
     @messages = conversation.nil? ? [] : message_finder.perform
@@ -16,9 +17,10 @@ class Api::V1::Widget::MessagesController < Api::V1::Widget::BaseController
   def update
     if @message.content_type == 'input_email'
       @message.update!(submitted_email: contact_email)
-      ContactIdentifyAction.new(
+      @contact = ContactIdentifyAction.new(
         contact: @contact,
         params: { email: contact_email, name: contact_name },
+        contact_inbox: @contact_inbox,
         retain_original_contact_name: true
       ).perform
     else
@@ -50,6 +52,13 @@ class Api::V1::Widget::MessagesController < Api::V1::Widget::BaseController
     return if inbox.allow_messages_after_resolved
 
     render json: { error: I18n.t('errors.conversations.resolved') }, status: :forbidden
+  end
+
+  def prevent_expired_csat_survey_update
+    return unless @message.csat_survey_expired?
+
+    error = I18n.t('errors.csat_survey.expired', count: @message.inbox.csat_response_window_days)
+    render json: { error: error, error_code: 'csat_survey_expired' }, status: :unprocessable_entity
   end
 
   def set_conversation
@@ -97,6 +106,6 @@ class Api::V1::Widget::MessagesController < Api::V1::Widget::BaseController
     # which means a visitor with more than one open thread could not edit a message in any
     # but their most recent one. Scoping across all of the visitor's conversations keeps the
     # happy path correct for that future multi-conversation widget flow.
-    @message = Message.where(conversation_id: conversations.select(:id)).find(permitted_params[:id])
+    @message = Message.where(conversation_id: conversations.select(:id)).awaiting_contact_input.find(permitted_params[:id])
   end
 end

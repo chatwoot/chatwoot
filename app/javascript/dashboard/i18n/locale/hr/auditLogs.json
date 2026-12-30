@@ -7,6 +7,37 @@
     "LEARN_MORE": "Learn more about audit logs",
     "SEARCH_404": "Ne postoji rezultat za zadano pretraživanje",
     "SIDEBAR_TXT": "<p><b>Audit Logovi</b> </p><p> Audit Logovi su tragovi događaja i akcija u Chatwoot sustavu. </p>",
+    "COUNT": "{n} događaj | {n} događaja",
+    "FILTERS": {
+      "SEARCH_PLACEHOLDER": "Pretraživanje po imenu ili e-pošti",
+      "ALL_EVENTS": "Svi događaji",
+      "DATE_RANGE": "Raspon datuma",
+      "CLEAR_ALL": "Očisti filtre",
+      "EVENT_TYPE_GROUPS": {
+        "ACCESS": "Pristup",
+        "AGENTS_TEAMS": "Agenti i timovi",
+        "CONFIGURATION": "Konfiguracija",
+        "CONVERSATIONS": "Razgovori"
+      },
+      "EVENT_TYPES": {
+        "SIGN_IN_OUT": "Prijava / odjava",
+        "AGENTS": "Agenti",
+        "TEAMS": "Timovi",
+        "TEAM_MEMBERS": "Članovi tima",
+        "INBOX_MEMBERS": "Suradnici ulaznog sandučića",
+        "ACCOUNT": "Postavke računa",
+        "INBOXES": "Pretinci",
+        "WEBHOOKS": "Webhooks",
+        "AUTOMATION_RULES": "Pravila automatizacije",
+        "MACROS": "Makronaredbe",
+        "CONVERSATION_DELETIONS": "Brisanja razgovora",
+        "MESSAGE_DELETIONS": "Brisanja poruka"
+      },
+      "SORT": {
+        "NEWEST": "Najnovije prvo",
+        "OLDEST": "Najstarije prvo"
+      }
+    },
     "LIST": {
       "404": "Na ovom korisničkom računu nema dostupnih Audit Logova.",
       "TITLE": "Upravljanje Audit Logovima",
@@ -14,7 +45,8 @@
       "TABLE_HEADER": {
         "ACTIVITY": "Korisnik",
         "TIME": "Akcija",
-        "IP_ADDRESS": "IP adresa"
+        "IP_ADDRESS": "IP adresa",
+        "LOCATION": "Lokacija"
       }
     },
     "API": {
@@ -72,6 +104,9 @@
     },
     "CONVERSATION": {
       "DELETE": "{agentName} deleted conversation #{id}"
+    },
+    "MESSAGE": {
+      "DELETE": "{agentName} izbrisao/la je poruku u razgovoru #{conversationId}"
     }
   }
 }

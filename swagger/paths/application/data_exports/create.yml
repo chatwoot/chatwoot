@@ -1,0 +1,34 @@
+tags:
+  - Contacts
+  - Conversations
+operationId: contactExportCreate
+summary: Create a data export
+description: Queue a private file. Contacts accept the existing flat body or defaults. Conversation exports require an administrator with Reports enabled.
+security:
+  - userBearerAuth: []
+  - userApiKey: []
+requestBody:
+  required: false
+  content:
+    application/json:
+      schema:
+        oneOf:
+          - $ref: '#/components/schemas/contact_export_options'
+          - $ref: '#/components/schemas/conversation_export_options'
+responses:
+  '200':
+    description: Export entry.
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/data_export'
+  '401':
+    description: Authentication or export permission required.
+  '422':
+    description: Invalid export options.
+  '409':
+    description: Both account export slots are occupied.
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/data_export_capacity_conflict'

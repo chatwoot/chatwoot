@@ -149,6 +149,14 @@ RSpec.describe Captain::AudienceMatcher do
         expect(matches?(leaf('hmac_verified', 'equal_to', 'false'))).to be(false)
       end
 
+      it 'matches a session that proved the identifier of a token identified contact' do
+        conversation.contact.assign_verified_attributes({ identifier: 'user-1' }, source: 'jwt')
+        conversation.contact.save!
+        conversation.contact_inbox.update!(verified_identifier: 'user-1')
+
+        expect(matches?(leaf('hmac_verified', 'equal_to', 'true'))).to be(true)
+      end
+
       it 'treats an unverified contact inbox as not logged in' do
         conversation.contact_inbox.update!(hmac_verified: false)
         expect(matches?(leaf('hmac_verified', 'equal_to', 'false'))).to be(true)

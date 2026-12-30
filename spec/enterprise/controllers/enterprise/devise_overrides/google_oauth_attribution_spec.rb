@@ -47,6 +47,34 @@ RSpec.describe 'Enterprise Google OAuth attribution', type: :request do
     expect(attribution['last_touch']).to include('source' => 'github', 'source_type' => 'referral')
   end
 
+  it 'returns an existing user to Shopify billing after Google OAuth' do
+    create(:user, email: email)
+    redirect_url = 'settings/billing?plan_handle=growth&shop=store.myshopify.com'
+
+    with_modified_env FRONTEND_URL: 'http://www.example.com' do
+      post '/omniauth/google_oauth2', params: { redirect_url: redirect_url }
+      get '/omniauth/google_oauth2/callback'
+      follow_redirect!
+    end
+
+    query = URI.decode_www_form(URI.parse(response.location).query).to_h
+    expect(query['redirect_url']).to eq(redirect_url)
+    expect(query).to include('email', 'sso_auth_token')
+  end
+
+  it 'does not preserve an external redirect URL from the Google sign in request' do
+    create(:user, email: email)
+
+    with_modified_env FRONTEND_URL: 'http://www.example.com' do
+      post '/omniauth/google_oauth2', params: { redirect_url: 'https://example.com/redirect' }
+      get '/omniauth/google_oauth2/callback'
+      follow_redirect!
+    end
+
+    query = URI.decode_www_form(URI.parse(response.location).query).to_h
+    expect(query).not_to have_key('redirect_url')
+  end
+
   def encoded_cookie(payload)
     Base64.urlsafe_encode64(payload.to_json, padding: false)
   end

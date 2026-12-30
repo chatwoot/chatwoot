@@ -9,7 +9,7 @@ json.website_channel_config do
   json.enabled_languages available_locales_with_name
   json.locale @web_widget.account.locale
   json.out_of_office_message @web_widget.inbox.out_of_office_message
-  json.portal @web_widget.inbox.portal
+  json.portal @web_widget.inbox.portal&.widget_data
   json.pre_chat_form_enabled @web_widget.pre_chat_form_enabled
   json.pre_chat_form_options @web_widget.pre_chat_form_options
   json.reply_time @web_widget.reply_time
@@ -25,11 +25,8 @@ json.website_channel_config do
 end
 
 json.contact do
-  json.email @contact.email
   json.id @contact.id
-  json.identifier @contact.identifier
-  json.name @contact.name
-  json.phone_number @contact.phone_number
+  json.merge! @contact.widget_presence_data
   json.pubsub_token @contact_inbox.pubsub_token
 end
 

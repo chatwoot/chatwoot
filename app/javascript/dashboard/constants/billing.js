@@ -3,7 +3,15 @@
 // SUPPORTED_BILLING_CURRENCIES, and add its label key under
 // BILLING_SETTINGS.CURRENCY.OPTIONS in the locale files.
 
+// Chatwoot Cloud's free plan, as stored in the account's plan_name.
+export const FREE_CLOUD_PLAN = 'hacker';
+
 export const DEFAULT_BILLING_CURRENCY = 'usd';
+
+export const LOCALE_DEFAULT_CURRENCY = { pt_BR: 'brl' };
+
+export const currencyForLocale = locale =>
+  LOCALE_DEFAULT_CURRENCY[locale] || DEFAULT_BILLING_CURRENCY;
 
 // Order here drives the order of the currency toggle in the UI.
 export const SUPPORTED_BILLING_CURRENCIES = ['usd', 'brl'];
@@ -33,3 +41,14 @@ export const formatCurrencyAmount = (amount, code, options = {}) => {
     ...options,
   }).format(amount);
 };
+
+// External legal and compliance resources linked from the billing page.
+export const LEGAL_COMPLIANCE_LINKS = {
+  TRUST_CENTER_URL: 'https://trust.chatwoot.com',
+};
+
+// Free trial: the sidebar trial card turns urgent this many days before the trial ends.
+export const TRIAL_ENDING_SOON_DAYS = 3;
+
+// Free trial: how often the trial countdown re-reads the clock.
+export const TRIAL_CLOCK_INTERVAL_MS = 60 * 1000;

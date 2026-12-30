@@ -4,8 +4,13 @@
 class Whatsapp::IncomingMessageBaseService
   include ::Whatsapp::IncomingMessageServiceHelpers
   include ::Whatsapp::IncomingMessageIdentifierHelper
+  include ::Whatsapp::IncomingContactMessageHandler
 
-  pattr_initialize [:inbox!, :params!, :outgoing_echo, { locked_sender_id: nil }]
+  class ConversationRequiresLockError < StandardError; end
+
+  # existing_conversation_only: set when the job runs without the per-contact mutex. A new conversation
+  # could then race the lock holder's not-yet-committed one, so creating it is left to a locked retry.
+  pattr_initialize [:inbox!, :params!, :outgoing_echo, { locked_sender_id: nil, existing_conversation_only: false }]
 
   def perform
     processed_params
@@ -89,15 +94,6 @@ class Whatsapp::IncomingMessageBaseService
     @message.save!
   end
 
-  def create_contact_messages(message)
-    message['contacts'].each do |contact|
-      # Pass source_id from parent message since contact objects don't have :id
-      create_message(contact, source_id: message[:id], content_attributes_source: message)
-      attach_contact(contact)
-      @message.save!
-    end
-  end
-
   def create_regular_message(message)
     create_message(message, source_id: message[:id])
     attach_files
@@ -133,7 +129,14 @@ class Whatsapp::IncomingMessageBaseService
                     end
     return if @conversation
 
+    raise_conversation_requires_lock! if existing_conversation_only
+
     @conversation = ::Conversation.create!(conversation_params)
+  end
+
+  def raise_conversation_requires_lock!
+    Whatsapp::MessageDedupLock.new(messages_data.first[:id]).release!
+    raise ConversationRequiresLockError, "Conversation for #{messages_data.first[:id]} needs the sender lock"
   end
 
   def attach_files
@@ -200,26 +203,6 @@ class Whatsapp::IncomingMessageBaseService
     end
 
     content_attrs
-  end
-
-  def attach_contact(contact)
-    phones = contact[:phones]
-    phones = [{ phone: 'Phone number is not available' }] if phones.blank?
-
-    name_info = contact['name'] || {}
-    contact_meta = {
-      firstName: name_info['first_name'],
-      lastName: name_info['last_name']
-    }.compact
-
-    phones.each do |phone|
-      @message.attachments.new(
-        account_id: @message.account_id,
-        file_type: file_content_type(message_type),
-        fallback_title: phone[:phone].to_s,
-        meta: contact_meta
-      )
-    end
   end
 
   def update_contact_with_profile_name(contact_params)

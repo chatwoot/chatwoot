@@ -35,6 +35,8 @@ class Notification::PushTestService
       test_browser_push(subscription)
     elsif subscription.fcm?
       test_fcm(subscription)
+    elsif subscription.apns_voip?
+      result(subscription, 'apns_voip', :skipped, 'VoIP tokens only ring calls; a test would show an incoming call on the device')
     else
       result(subscription, subscription.subscription_type.to_s, :skipped, 'Unknown subscription type')
     end
@@ -42,6 +44,7 @@ class Notification::PushTestService
 
   def test_browser_push(subscription)
     return result(subscription, 'browser_push', :skipped, 'VAPID keys not configured') unless VapidService.public_key
+    return result(subscription, 'browser_push', :skipped, 'Unsupported push service endpoint') unless subscription.supported_browser_push_endpoint?
 
     WebPush.payload_send(**browser_push_payload(subscription))
     result(subscription, 'browser_push', :success, 'Web push accepted by endpoint')

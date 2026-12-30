@@ -126,18 +126,41 @@ RSpec.describe Captain::FollowUpService do
       expect(prompt).to include('reply suggestion')
     end
 
-    it 'describes label_suggestion action' do
-      session = { 'event_name' => 'label_suggestion' }
-      prompt = service.send(:build_follow_up_system_prompt, session)
-
-      expect(prompt).to include('label suggestion')
-    end
-
     it 'uses event_name directly for unknown actions' do
       session = { 'event_name' => 'custom_action' }
       prompt = service.send(:build_follow_up_system_prompt, session)
 
       expect(prompt).to include('custom_action')
+    end
+
+    it 'tells the model which formatting the conversation channel can send' do
+      prompt = service.send(:build_follow_up_system_prompt, { 'event_name' => 'improve' })
+
+      expect(prompt).to include('Format with only bold, italic, inline code, links, strikethrough,')
+    end
+
+    context 'without a conversation' do
+      let(:service) { described_class.new(account: account, follow_up_context: follow_up_context, user_message: user_message) }
+
+      it 'adds no formatting rule' do
+        prompt = service.send(:build_follow_up_system_prompt, { 'event_name' => 'improve' })
+
+        expect(prompt).not_to include('Format with only')
+      end
+    end
+
+    context 'when refining a private note on a plain text channel' do
+      let(:inbox) { create(:channel_sms, account: account).inbox }
+      let(:service) do
+        described_class.new(account: account, follow_up_context: follow_up_context, user_message: user_message,
+                            conversation_display_id: conversation.display_id, private_note: true)
+      end
+
+      it 'tells the model the private note formats instead' do
+        prompt = service.send(:build_follow_up_system_prompt, { 'event_name' => 'fix_spelling_grammar' })
+
+        expect(prompt).to include('Format with only bold, italic, inline code, links, strikethrough,')
+      end
     end
   end
 
@@ -155,7 +178,6 @@ RSpec.describe Captain::FollowUpService do
       expect(service.send(:describe_previous_action, 'improve')).to eq('message improvement')
       expect(service.send(:describe_previous_action, 'summarize')).to eq('conversation summary')
       expect(service.send(:describe_previous_action, 'reply_suggestion')).to eq('reply suggestion')
-      expect(service.send(:describe_previous_action, 'label_suggestion')).to eq('label suggestion')
     end
 
     it 'returns event name for unknown operations' do

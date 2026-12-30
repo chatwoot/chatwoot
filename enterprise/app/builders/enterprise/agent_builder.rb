@@ -10,14 +10,27 @@ module Enterprise::AgentBuilder
   private
 
   def validate_saml_invitation!
-    return unless account.saml_enabled?
-
     existing_user = User.from_email(email)
     return unless existing_user
-    return unless existing_user.account_users.where.not(account_id: account.id).exists?
+    return unless account.saml_enabled? || existing_user.provider == 'saml'
 
-    existing_user.errors.add(:base, I18n.t('errors.saml.multi_account_invitation_not_allowed'))
+    other_account_users = existing_user.account_users.where.not(account_id: account.id)
+    return unless other_account_users.exists?
+    return if saml_invitation_allowed?(existing_user, other_account_users)
+
+    existing_user.errors.add(:base, I18n.t(saml_invitation_error_key))
     raise ActiveRecord::RecordInvalid, existing_user
+  end
+
+  def saml_invitation_allowed?(existing_user, other_account_users)
+    account.saml_enabled? &&
+      account.feature_enabled?('saml') &&
+      other_account_users.where.not(account_id: inviter.account_users.administrator.select(:account_id)).none? &&
+      account.saml_settings.trusted_by_accounts_of?(existing_user)
+  end
+
+  def saml_invitation_error_key
+    account.saml_enabled? ? 'errors.saml.multi_account_invitation_not_allowed' : 'errors.saml.saml_user_invitation_not_allowed'
   end
 
   def convert_to_saml_provider(user)

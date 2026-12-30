@@ -101,10 +101,7 @@ const label = computed(() => {
 const fullLabel = computed(() => {
   if (isSyncing.value) return t('CAPTAIN.DOCUMENTS.SYNC_STATUS.SYNCING');
   if (isStaleSync.value) return t('CAPTAIN.DOCUMENTS.SYNC_STATUS.STALE_SYNC');
-  if (isFailed.value)
-    return t('CAPTAIN.DOCUMENTS.SYNC_STATUS.FAILED', {
-      error: errorLabel.value,
-    });
+  if (isFailed.value) return errorLabel.value;
   if (hasBeenSynced.value)
     return t('CAPTAIN.DOCUMENTS.SYNC_STATUS.SYNCED', {
       time: exactTimestamp(props.lastSyncedAt),

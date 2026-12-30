@@ -8,6 +8,7 @@
       "NO_NOTIFICATIONS": "אין התראות",
       "NOTE": "התראות מכל תיבות הדואר הנכנס שאליהן נרשמת",
       "NO_MESSAGES_AVAILABLE": "אופס! לא ניתן לאחזר הודעות",
+      "CONVERSATION_UNAVAILABLE": "Conversation no longer available",
       "SNOOZED_UNTIL": "מושתק עד",
       "SNOOZED_UNTIL_TOMORROW": "נמנם עד מחר",
       "SNOOZED_UNTIL_NEXT_WEEK": "נמנם עד שבוע הבא"
@@ -25,7 +26,8 @@
       "PARTICIPATING_CONVERSATION_NEW_MESSAGE": "הודעה חדשה בשיחה שבה אתה משתתף",
       "SLA_MISSED_FIRST_RESPONSE": "יעד SLA - תגובה ראשונה הוחמץ עבור שיחה",
       "SLA_MISSED_NEXT_RESPONSE": "יעד SLA - תגובה הבאה הוחמץ עבור שיחה",
-      "SLA_MISSED_RESOLUTION": "יעד SLA - סגירה הוחמץ עבור שיחה"
+      "SLA_MISSED_RESOLUTION": "יעד SLA - סגירה הוחמץ עבור שיחה",
+      "VOICE_CALL_MISSED": "שיחה שלא נענתה"
     },
     "TYPES_NEXT": {
       "CONVERSATION_MENTION": "אוזכר",
@@ -36,6 +38,7 @@
       "SLA_MISSED_RESOLUTION": "הפרת SLA",
       "PARTICIPATING_CONVERSATION_NEW_MESSAGE": "הודעה חדשה",
       "ASSIGNED_CONVERSATION_NEW_MESSAGE": "הודעה חדשה",
+      "VOICE_CALL_MISSED": "שיחה שלא נענתה",
       "SNOOZED_UNTIL": "מושתק למשך {time}",
       "SNOOZED_ENDS": "ההשתקה הסתיימה"
     },

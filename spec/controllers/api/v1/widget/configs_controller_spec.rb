@@ -33,6 +33,19 @@ RSpec.describe '/api/v1/widget/config', type: :request do
       end
     end
 
+    context 'with a help center linked to the inbox' do
+      it 'returns only the portal fields the widget needs' do
+        portal = create(:portal, account: account, slug: 'docs', config: { allowed_locales: %w[en es] })
+        web_widget.inbox.update!(portal: portal)
+
+        post '/api/v1/widget/config', params: params, as: :json
+
+        expect(response.parsed_body['website_channel_config']['portal']).to eq(
+          'slug' => 'docs', 'config' => { 'allowed_locales' => %w[en es] }
+        )
+      end
+    end
+
     context 'with correct website token and valid X-Auth-Token' do
       it 'returns widget config along with the same contact' do
         expect do
@@ -48,6 +61,23 @@ RSpec.describe '/api/v1/widget/config', type: :request do
         expect(response_data['contact']['pubsub_token']).to eq(contact_inbox.pubsub_token)
       end
 
+      it 'returns only presence flags for the contact details' do
+        contact.update!(name: 'Jane', email: 'jane@example.com', phone_number: '+15555550100', identifier: 'jane-id')
+
+        post '/api/v1/widget/config',
+             params: params,
+             headers: { 'X-Auth-Token' => token },
+             as: :json
+
+        expect(response.parsed_body['contact']).to eq(
+          'id' => contact.id,
+          'has_email' => true,
+          'has_name' => true,
+          'has_phone_number' => true,
+          'pubsub_token' => contact_inbox.pubsub_token
+        )
+      end
+
       it 'returns 401 if account is suspended' do
         account.update!(status: :suspended)
 
@@ -57,6 +87,22 @@ RSpec.describe '/api/v1/widget/config', type: :request do
              as: :json
 
         expect(response).to have_http_status(:unauthorized)
+      end
+
+      it 'returns only the portal fields the widget reads' do
+        portal = create(:portal, account: account, custom_domain: 'help.example.com',
+                                 config: { allowed_locales: ['en'], draft_locales: ['fr'] })
+        web_widget.inbox.update!(portal: portal)
+
+        post '/api/v1/widget/config',
+             params: params,
+             headers: { 'X-Auth-Token' => token },
+             as: :json
+
+        expect(response.parsed_body['website_channel_config']['portal']).to eq(
+          'slug' => portal.slug,
+          'config' => { 'allowed_locales' => ['en'] }
+        )
       end
     end
 

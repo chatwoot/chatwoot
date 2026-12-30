@@ -31,10 +31,11 @@ class SearchService
   end
 
   def filter_conversations
-    conversations_query = current_account.conversations.where(inbox_id: accessable_inbox_ids)
-                                         .joins('INNER JOIN contacts ON conversations.contact_id = contacts.id')
-                                         .where("cast(conversations.display_id as text) ILIKE :search OR contacts.name ILIKE :search OR contacts.email
-                            ILIKE :search OR contacts.phone_number ILIKE :search OR contacts.identifier ILIKE :search", search: "%#{search_query}%")
+    conversations_query = accessible_conversations
+                          .joins('INNER JOIN contacts ON conversations.contact_id = contacts.id')
+                          .where("cast(conversations.display_id as text) ILIKE :search OR contacts.name ILIKE :search OR contacts.email
+                            ILIKE :search OR contacts.phone_number ILIKE :search OR contacts.identifier ILIKE :search
+                            OR conversations.additional_attributes->>'mail_subject' ILIKE :search", search: "%#{search_query}%")
 
     if current_account.feature_enabled?('advanced_search')
       conversations_query = apply_time_filter(conversations_query,
@@ -57,9 +58,10 @@ class SearchService
   end
 
   def advanced_search_with_fallback
-    advanced_search
-  rescue Faraday::ConnectionFailed, Searchkick::Error, Elasticsearch::Transport::Transport::Error => e
+    advanced_search.load
+  rescue Faraday::Error, Searchkick::Error, OpenSearch::Transport::Transport::Error => e
     Rails.logger.warn("Elasticsearch unavailable, falling back to SQL search: #{e.message}")
+    ChatwootExceptionTracker.new(e, user: current_user, account: current_account).capture_exception
     use_gin_search ? filter_messages_with_gin : filter_messages_with_like
   end
 
@@ -105,9 +107,30 @@ class SearchService
   end
 
   def message_base_query
-    query = current_account.messages.where('created_at >= ?', 3.months.ago)
+    query = current_account.messages.where('messages.created_at >= ?', search_window_start)
     query = query.where(inbox_id: accessable_inbox_ids) unless should_skip_inbox_filtering?
+    query = query.where(conversation_id: accessible_conversations.select(:id)) if restricted_conversation_access?
     query
+  end
+
+  def accessible_conversations
+    @accessible_conversations ||= if permission_filter_required?
+                                    Conversations::PermissionFilterService.new(
+                                      current_account.conversations,
+                                      current_user,
+                                      current_account
+                                    ).perform
+                                  else
+                                    current_account.conversations
+                                  end
+  end
+
+  def permission_filter_required?
+    !should_skip_inbox_filtering?
+  end
+
+  def restricted_conversation_access?
+    false
   end
 
   def apply_message_filters(query)
@@ -189,12 +212,15 @@ class SearchService
     query
   end
 
+  def search_window_start
+    Limits.search_time_range_limit_days.days.ago
+  end
+
   def cap_since_time(since_param)
-    max_lookback = 90.days.ago
     requested_time = Time.zone.at(since_param.to_i)
 
-    # Silently cap to max_lookback if requested time is too far back
-    [requested_time, max_lookback].max
+    # Silently cap to the search window start if requested time is too far back
+    [requested_time, search_window_start].max
   end
 
   def cap_until_time(until_param)

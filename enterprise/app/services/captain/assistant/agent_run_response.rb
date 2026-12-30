@@ -2,7 +2,7 @@ module Captain::Assistant::AgentRunResponse
   private
 
   def process_agent_result(run_result)
-    Rails.logger.info "[Captain V2] Agent result: #{run_result.inspect}"
+    log_agent_result(run_result)
     model_output = run_result.output
     structured_response = if model_output.is_a?(Hash)
                             model_output.with_indifferent_access
@@ -16,6 +16,14 @@ module Captain::Assistant::AgentRunResponse
     structured_response['agent_name'] = run_result.context&.dig(:current_agent)
     structured_response['handoff_tool_called'] = run_result.context&.dig(:captain_v2_handoff_tool_called) || false
     structured_response
+  end
+
+  def log_agent_result(run_result)
+    Rails.logger.info(
+      "[Captain V2] Agent result: success=#{run_result.try(:success?)} " \
+      "agent=#{run_result.context&.dig(:current_agent)} " \
+      "handoff=#{run_result.context&.dig(:captain_v2_handoff_tool_called) || false}"
+    )
   end
 
   def rewrite_oversized_response(run_result)

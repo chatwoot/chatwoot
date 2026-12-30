@@ -13,4 +13,8 @@ RSpec.describe Internal::TriggerHourlyScheduledItemsJob do
 
     perform_job
   end
+
+  it 'enqueues export recovery once on the housekeeping queue' do
+    expect { perform_job }.to have_enqueued_job(Internal::RecoverDataExportsJob).on_queue('housekeeping').once
+  end
 end

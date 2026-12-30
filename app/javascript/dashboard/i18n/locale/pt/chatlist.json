@@ -45,12 +45,10 @@
     },
     "CHAT_TIME_STAMP": {
       "CREATED": {
-        "LATEST": "Criado",
         "OLDEST": "Criada em:"
       },
       "LAST_ACTIVITY": {
-        "NOT_ACTIVE": "Última atividade:",
-        "ACTIVE": "Última atividade"
+        "NOT_ACTIVE": "Última atividade:"
       }
     },
     "SORT_ORDER_ITEMS": {
@@ -59,6 +57,12 @@
       },
       "last_activity_at_desc": {
         "TEXT": "Última Atividade: Mais recentes primeiro"
+      },
+      "last_message_at_desc": {
+        "TEXT": "Last message: Newest first"
+      },
+      "last_message_at_asc": {
+        "TEXT": "Last message: Oldest first"
       },
       "created_at_desc": {
         "TEXT": "Criado em: Mais recentes primeiro"

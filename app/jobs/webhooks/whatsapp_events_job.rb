@@ -1,9 +1,11 @@
 class Webhooks::WhatsappEventsJob < MutexApplicationJob
+  MESSAGING_ACCOUNT_FIELDS = %w[messages calls smb_message_echoes].freeze
+
   queue_as :low
   # Retry budget (19 × 2s = 38s) must exceed the 30s lock TTL set in `perform`, otherwise
   # a webhook that arrives just after the lock is acquired can exhaust retries before the
-  # holder finishes and silently drop its message.
-  retry_on LockAcquisitionError, wait: 2.seconds, attempts: 20
+  # holder finishes. Once retries run out, process without the lock instead of dropping the webhook.
+  retry_on_lock_conflict wait: 2.seconds, attempts: 20, on_exhaustion: :process_without_lock
 
   def perform(params = {})
     channel = find_channel_from_whatsapp_business_payload(params)
@@ -13,6 +15,7 @@ class Webhooks::WhatsappEventsJob < MutexApplicationJob
       return
     end
 
+    track_messaging_account(channel, params)
     sender_id = contact_sender_id(params)
     return process_events(channel, params) if sender_id.blank?
 
@@ -24,6 +27,17 @@ class Webhooks::WhatsappEventsJob < MutexApplicationJob
     with_lock(key, 30.seconds) do
       process_events(channel, params, sender_id)
     end
+  end
+
+  # No locked_sender_id: the job holds no lock here, so identity rotation takes its own.
+  # Appends to an existing conversation only; creating one raises and is retried under the lock.
+  def process_without_lock(params = {})
+    Rails.logger.warn("[#{self.class.name}] Processing without lock after lock retry exhaustion")
+    channel = find_channel_from_whatsapp_business_payload(params)
+    return if channel_is_inactive?(channel)
+
+    @without_lock = true
+    process_events(channel, params)
   end
 
   def process_events(channel, params, locked_sender_id = nil)
@@ -82,21 +96,38 @@ class Webhooks::WhatsappEventsJob < MutexApplicationJob
   end
 
   def handle_message_echo(channel, params)
-    Whatsapp::IncomingMessageWhatsappCloudService.new(inbox: channel.inbox, params: params, outgoing_echo: true).perform
+    Whatsapp::IncomingMessageWhatsappCloudService.new(inbox: channel.inbox, params: params, outgoing_echo: true,
+                                                      **without_lock_options).perform
   end
 
   def handle_message_events(channel, params, locked_sender_id = nil)
     case channel.provider
     when 'whatsapp_cloud'
-      service_params = { inbox: channel.inbox, params: params }
+      service_params = { inbox: channel.inbox, params: params, **without_lock_options }
       service_params[:locked_sender_id] = locked_sender_id if locked_sender_id.present?
       Whatsapp::IncomingMessageWhatsappCloudService.new(**service_params).perform
     else
-      Whatsapp::IncomingMessageService.new(inbox: channel.inbox, params: params).perform
+      Whatsapp::IncomingMessageService.new(inbox: channel.inbox, params: params, **without_lock_options).perform
     end
   end
 
   private
+
+  def without_lock_options
+    @without_lock ? { existing_conversation_only: true } : {}
+  end
+
+  # Cloud API messages, statuses, calls and Business app echoes arrive through the Messaging account our app subscribed to,
+  # named in entry.id. Other fields such as account_update can name a different business.
+  # The stored account is confirmed for sends; any other one is noted so template sync can switch to it.
+  def track_messaging_account(channel, params)
+    return unless channel.provider == 'whatsapp_cloud' && params[:object] == 'whatsapp_business_account'
+    return unless MESSAGING_ACCOUNT_FIELDS.include?(params.dig(:entry, 0, :changes, 0, :field))
+
+    messaging_account_id = params.dig(:entry, 0, :id)
+    channel.confirm_messaging_account(messaging_account_id)
+    channel.record_webhook_messaging_account(messaging_account_id)
+  end
 
   # Echo payloads reverse the fields — `from` is the business number and `to` is the contact.
   # Returns nil for status-only webhooks so they bypass the lock.

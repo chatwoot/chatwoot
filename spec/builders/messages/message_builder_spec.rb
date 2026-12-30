@@ -91,6 +91,22 @@ describe Messages::MessageBuilder do
     end
   end
 
+  describe '#perform when message_type is not a message type name' do
+    let(:channel_api) { create(:channel_api, account: account) }
+    let(:conversation) { create(:conversation, inbox: channel_api.inbox, account: account) }
+
+    [0, 1, 2, 3, '0', 'unknown'].each do |message_type|
+      context "when message_type is #{message_type.inspect}" do
+        let(:params) { ActionController::Parameters.new({ content: 'test', message_type: message_type }) }
+
+        it 'raises without creating a message' do
+          expect { message_builder }.to raise_error("Invalid message_type \"#{message_type}\". Use one of: outgoing, incoming.")
+          expect(conversation.messages.count).to eq(0)
+        end
+      end
+    end
+  end
+
   describe '#perform when message_type is incoming' do
     context 'when channel is not api' do
       let(:params) do
@@ -101,7 +117,7 @@ describe Messages::MessageBuilder do
       end
 
       it 'creates throws error when channel is not api' do
-        expect { message_builder }.to raise_error 'Incoming messages are only allowed in Api inboxes'
+        expect { message_builder }.to raise_error 'message_type "incoming" is only allowed in API inboxes.'
       end
     end
 
@@ -178,6 +194,17 @@ describe Messages::MessageBuilder do
       end
     end
 
+    context 'when forwarding a message in a non email inbox' do
+      let(:params) do
+        ActionController::Parameters.new({ content: 'test', to_emails: 'vendor@example.com',
+                                           content_attributes: { forwarded_message_id: message_for_reply.id }.to_json })
+      end
+
+      it 'rejects the message' do
+        expect { message_builder }.to raise_error 'Forwarded emails need an email inbox'
+      end
+    end
+
     context 'when email channel messages' do
       let!(:channel_email) { create(:channel_email, account: account) }
       let(:inbox_member) { create(:inbox_member, inbox: channel_email.inbox) }
@@ -207,6 +234,129 @@ describe Messages::MessageBuilder do
 
         expect(message.content_attributes[:cc_emails]).to eq ['test1@test.com', 'test2@test.com', 'test3@test.com']
         expect(message.content_attributes[:bcc_emails]).to eq ['test1@test.com', 'test2@test.com', 'test3@test.com']
+      end
+
+      it 'saves the subject on the message' do
+        params = ActionController::Parameters.new({ content: 'test', subject: 'Refund approved' })
+
+        message = described_class.new(user, conversation, params).perform
+
+        expect(message.content_attributes.dig(:email, :subject)).to eq 'Refund approved'
+        expect(message.content_attributes.dig(:email, :html_content, :full)).to be_present
+      end
+
+      it 'does not save a blank subject' do
+        params = ActionController::Parameters.new({ content: 'test', subject: ' ' })
+
+        message = described_class.new(user, conversation, params).perform
+
+        expect(message.content_attributes[:email]).not_to have_key(:subject)
+      end
+
+      context 'when the account has a channel email limit' do
+        before do
+          allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+          allow(conversation.account).to receive(:channel_email_rate_limited?).and_return(true)
+          InstallationConfig.where(name: 'ACCOUNT_CHANNEL_EMAILS_LIMIT').first_or_create(value: 3)
+        end
+
+        it 'raises when the daily limit is reached' do
+          conversation.account.reserve_channel_email_send_capacity(2)
+
+          expect { message_builder }.to raise_error(CustomExceptions::Account::EmailLimitExceeded)
+        end
+
+        it 'raises when a message has too many recipients' do
+          params = ActionController::Parameters.new({ content: 'test', bcc_emails: (1..11).map { |i| "user#{i}@example.com" }.join(',') })
+
+          expect { described_class.new(user, conversation, params).perform }
+            .to raise_error(ActiveRecord::RecordInvalid, /#{I18n.t('errors.messages.email_recipients_limit_exceeded', count: 10)}/)
+        end
+
+        it 'still saves a private note at the limit' do
+          conversation.account.reserve_channel_email_send_capacity(3)
+          params = ActionController::Parameters.new({ content: 'test', cc_emails: 'a@example.com', private: true })
+
+          expect(described_class.new(user, conversation, params).perform).to be_persisted
+        end
+
+        it 'still saves a message that came from the channel at the limit' do
+          conversation.account.reserve_channel_email_send_capacity(3)
+          params = ActionController::Parameters.new({ content: 'test', source_id: 'external-id' })
+
+          expect(described_class.new(user, conversation, params).perform).to be_persisted
+        end
+      end
+
+      it 'does not save the subject on a private note' do
+        params = ActionController::Parameters.new({ content: 'test', subject: 'Refund approved', private: true })
+
+        message = described_class.new(user, conversation, params).perform
+
+        expect(message.content_attributes[:email]).to be_nil
+      end
+
+      context 'when forwarding a message' do
+        let(:forwarded_message) { create(:message, conversation: conversation, account: account, message_type: :incoming) }
+        let(:forwarded_attachment) do
+          attachment = forwarded_message.attachments.new(account_id: account.id, file_type: :image)
+          attachment.file.attach(io: Rails.root.join('spec/assets/avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+          attachment.save!
+          attachment
+        end
+        let(:params) do
+          ActionController::Parameters.new({
+                                             content: 'Forwarding this',
+                                             private: 'false',
+                                             to_emails: 'vendor@example.com',
+                                             email_html_content: '<p>Forwarding this</p><p>Edited body</p>',
+                                             content_attributes: { forwarded_message_id: forwarded_message.id }.to_json,
+                                             forwarded_attachment_ids: [forwarded_attachment.id]
+                                           })
+        end
+
+        it 'copies the selected attachments of the forwarded message' do
+          message = message_builder
+
+          expect(message.content_attributes[:forwarded_message_id]).to eq forwarded_message.id
+          expect(message.content_attributes[:to_emails]).to eq ['vendor@example.com']
+          expect(message.attachments.map { |attachment| attachment.file.blob }).to eq [forwarded_attachment.file.blob]
+        end
+
+        it 'keeps the edited html when the private flag arrives as a multipart string' do
+          message = message_builder
+
+          expect(message.private).to be(false)
+          expect(message.content_attributes.dig(:email, :html_content, :reply)).to eq('<p>Forwarding this</p><p>Edited body</p>')
+        end
+
+        it 'rejects a private forward' do
+          params[:private] = true
+
+          expect { message_builder }.to raise_error 'Forwarded emails cannot be private'
+        end
+
+        it 'ignores attachments that do not belong to the forwarded message' do
+          other_message = create(:message, conversation: conversation, account: account)
+          other_attachment = other_message.attachments.new(account_id: account.id, file_type: :image)
+          other_attachment.file.attach(io: Rails.root.join('spec/assets/avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+          other_attachment.save!
+          params[:forwarded_attachment_ids] = [other_attachment.id]
+
+          expect(message_builder.attachments).to be_empty
+        end
+
+        it 'raises when the forwarded message belongs to another conversation' do
+          params[:content_attributes] = { forwarded_message_id: create(:message, account: account).id }.to_json
+
+          expect { message_builder }.to raise_error(ActiveRecord::RecordNotFound)
+        end
+
+        it 'raises when no recipient is given' do
+          params[:to_emails] = ''
+
+          expect { message_builder }.to raise_error(StandardError, 'Forwarded emails need a recipient')
+        end
       end
 
       context 'when custom email content is provided' do

@@ -12,13 +12,35 @@ describe('#IFrameHelper', () => {
       expect(
         IFrameHelper.isAValidEvent({
           data: 'chatwoot-widget:{"event":"config-set","locale":"fr","position":"left","hideMessageBubble":false,"showPopoutButton":true}',
+          source: window.parent,
         })
       ).toEqual(true);
       expect(
         IFrameHelper.isAValidEvent({
           data: '{"event":"config-set","locale":"fr","position":"left","hideMessageBubble":false,"showPopoutButton":true}',
+          source: window.parent,
         })
       ).toEqual(false);
+    });
+
+    it('returns false for events from other windows', () => {
+      const otherFrame = document.createElement('iframe');
+      document.body.appendChild(otherFrame);
+
+      expect(
+        IFrameHelper.isAValidEvent({
+          data: 'chatwoot-widget:{"event":"set-user","identifier":"1"}',
+          source: otherFrame.contentWindow,
+        })
+      ).toEqual(false);
+      expect(
+        IFrameHelper.isAValidEvent({
+          data: 'chatwoot-widget:{"event":"set-user","identifier":"1"}',
+          source: null,
+        })
+      ).toEqual(false);
+
+      otherFrame.remove();
     });
   });
   describe('#getMessage', () => {

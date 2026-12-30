@@ -18,6 +18,9 @@ const ALERT_DURATION = 10000;
 const ALERT_PATH_PREFIX = '/audio/dashboard/';
 const DEFAULT_TONE = 'ding';
 const DEFAULT_ALERT_TYPE = ['none'];
+const CONVERSATION_ASSIGNMENT = 'conversation_assignment';
+const BOT_HANDOFF = 'bot_handoff';
+const HANDOFF_AND_ASSIGNMENT_ALERT_WINDOW = 10000;
 
 export class DashboardAudioNotificationHelper {
   constructor(store) {
@@ -28,11 +31,13 @@ export class DashboardAudioNotificationHelper {
 
     this.notificationConfig = {
       audioAlertType: DEFAULT_ALERT_TYPE,
+      alertOnConversationAssignment: false,
       playAlertOnlyWhenHidden: true,
       alertIfUnreadConversationExist: false,
     };
 
     this.recurringNotificationTimer = null;
+    this.handoffAndAssignmentEvents = new Map();
 
     this.audioConfig = {
       audio: null,
@@ -70,12 +75,14 @@ export class DashboardAudioNotificationHelper {
     currentUser,
     alwaysPlayAudioAlert,
     alertIfUnreadConversationExist,
+    alertOnConversationAssignment,
     audioAlertType = DEFAULT_ALERT_TYPE,
     audioAlertTone = DEFAULT_TONE,
   }) => {
     this.notificationConfig = {
       ...this.notificationConfig,
       audioAlertType: audioAlertType.split('+').filter(Boolean),
+      alertOnConversationAssignment,
       playAlertOnlyWhenHidden: !alwaysPlayAudioAlert,
       alertIfUnreadConversationExist: alertIfUnreadConversationExist,
     };
@@ -88,7 +95,7 @@ export class DashboardAudioNotificationHelper {
       tone: audioAlertTone,
     };
 
-    if (previousAudioTone !== audioAlertTone) {
+    if (!this.audioConfig.audio || previousAudioTone !== audioAlertTone) {
       this.intializeAudio();
     }
 
@@ -127,11 +134,16 @@ export class DashboardAudioNotificationHelper {
   };
 
   playAudioEvery30Seconds = () => {
-    const { audioAlertType, alertIfUnreadConversationExist } =
-      this.notificationConfig;
+    const {
+      audioAlertType,
+      alertOnConversationAssignment,
+      alertIfUnreadConversationExist,
+    } = this.notificationConfig;
 
     //  Audio alert is disabled dismiss the timer
-    if (audioAlertType.includes('none')) return;
+    if (audioAlertType.includes('none') && !alertOnConversationAssignment) {
+      return;
+    }
 
     // If unread conversation flag is disabled, dismiss the timer
     if (!alertIfUnreadConversationExist) return;
@@ -168,12 +180,79 @@ export class DashboardAudioNotificationHelper {
     return shouldPlayAudio.some(Boolean);
   };
 
-  onNewMessage = message => {
-    // If the user does not have the permission to view the conversation, then dismiss the alert
-    // FIX ME: There shouldn't be a new message if the user has no access to the conversation.
-    if (!this.store.hasConversationPermission(this.currentUser)) {
+  triggerAlert = message => {
+    if (!this.store.hasConversationPermission(this.currentUser)) return;
+    if (!this.shouldNotifyOnMessage(message)) return;
+
+    this.alertForConversation(message.conversation_id);
+  };
+
+  alertForConversation = conversationId => {
+    if (WindowVisibilityHelper.isWindowVisible()) {
+      const isConversationOpen = this.store.isMessageFromCurrentConversation({
+        conversation_id: conversationId,
+      });
+      if (isConversationOpen) return;
+      if (this.notificationConfig.playAlertOnlyWhenHidden) return;
+    }
+
+    this.playAudioAlert();
+    showBadgeOnFavicon();
+    this.playAudioEvery30Seconds();
+  };
+
+  alertOnceForHandoffAndAssignment = (conversationId, event) => {
+    const lastEvent = this.handoffAndAssignmentEvents.get(conversationId);
+    this.handoffAndAssignmentEvents.set(conversationId, {
+      event,
+      at: Date.now(),
+    });
+
+    const isPairedWithLastEvent =
+      lastEvent &&
+      lastEvent.event !== event &&
+      Date.now() - lastEvent.at < HANDOFF_AND_ASSIGNMENT_ALERT_WINDOW;
+    if (isPairedWithLastEvent) return;
+
+    this.alertForConversation(conversationId);
+  };
+
+  onNewNotification = notification => {
+    if (notification.notification_type !== CONVERSATION_ASSIGNMENT) return;
+    if (!this.notificationConfig.alertOnConversationAssignment) return;
+
+    this.alertOnceForHandoffAndAssignment(
+      notification.primary_actor.id,
+      CONVERSATION_ASSIGNMENT
+    );
+  };
+
+  onConversationBotHandoff = conversation => {
+    // Adapt the handoff once to the existing audio-filter contract. Bot IDs
+    // must not be treated as human assignees, even when their IDs overlap.
+    const handoff = {
+      conversation_id: conversation.id,
+      conversation: {
+        assignee_id:
+          conversation.meta?.assignee_type === 'User'
+            ? conversation.meta.assignee?.id
+            : null,
+      },
+    };
+    if (!this.store.hasConversationPermission(this.currentUser)) return;
+    if (!this.shouldNotifyOnMessage(handoff)) return;
+
+    if (!this.notificationConfig.alertOnConversationAssignment) {
+      this.alertForConversation(conversation.id);
       return;
     }
+    this.alertOnceForHandoffAndAssignment(conversation.id, BOT_HANDOFF);
+  };
+
+  onNewMessage = message => {
+    // Captain notes are context, not requests for attention. Only the dedicated
+    // handoff event alerts agents, regardless of when its explanatory note arrives.
+    if (message.private && message.sender?.type === 'captain_assistant') return;
 
     // If the conversation status is pending, then dismiss the alert
     // This case is common for all audio event types
@@ -186,31 +265,13 @@ export class DashboardAudioNotificationHelper {
       return;
     }
 
-    if (!this.shouldNotifyOnMessage(message)) {
-      return;
-    }
-
     // If the message type is not incoming or private, then dismiss the alert
     const { message_type: messageType, private: isPrivate } = message;
     if (messageType !== MESSAGE_TYPE.INCOMING && !isPrivate) {
       return;
     }
 
-    if (WindowVisibilityHelper.isWindowVisible()) {
-      // If the user looking at the conversation, then dismiss the alert
-      if (this.store.isMessageFromCurrentConversation(message)) {
-        return;
-      }
-
-      // If the user has disabled alerts when active on the dashboard, the dismiss the alert
-      if (this.notificationConfig.playAlertOnlyWhenHidden) {
-        return;
-      }
-    }
-
-    this.playAudioAlert();
-    showBadgeOnFavicon();
-    this.playAudioEvery30Seconds();
+    this.triggerAlert(message);
   };
 }
 

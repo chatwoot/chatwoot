@@ -85,6 +85,136 @@ RSpec.describe Portal do
           expect(portal.config['locale_translations']).to eq({ 'es' => { 'name' => 'Centro' } })
         end
       end
+
+      context 'with footer settings' do
+        let(:footer_columns) { [{ name: 'Legal', links: [{ label: 'Imprint', url: 'https://example.com/imprint' }] }] }
+
+        it 'allows footer text and columns of http(s) links' do
+          portal.update(config: { footer_text: '© Acme GmbH', footer_columns: footer_columns })
+
+          expect(portal).to be_valid
+          expect(portal.config['footer_text']).to eq('© Acme GmbH')
+          expect(portal.config['footer_columns']).to eq(
+            [{ 'name' => 'Legal', 'links' => [{ 'label' => 'Imprint', 'url' => 'https://example.com/imprint' }] }]
+          )
+        end
+
+        it 'rejects a footer link whose url is not http(s)' do
+          portal.update(config: { footer_columns: [{ name: 'Legal', links: [{ label: 'Imprint', url: 'javascript:alert(1)' }] }] })
+          expect(portal).not_to be_valid
+
+          multiline_url = "javascript:alert(1)\nhttps://example.com"
+          portal.reload.update(config: { footer_columns: [{ name: 'Legal', links: [{ label: 'Imprint', url: multiline_url }] }] })
+          expect(portal).not_to be_valid
+        end
+
+        it 'rejects a footer link whose url has no host' do
+          portal.update(config: { footer_columns: [{ name: 'Legal', links: [{ label: 'Imprint', url: 'https://?' }] }] })
+
+          expect(portal).not_to be_valid
+        end
+
+        it 'rejects a footer link with a blank label' do
+          portal.update(config: { footer_columns: [{ name: 'Legal', links: [{ label: ' ', url: 'https://example.com/imprint' }] }] })
+
+          expect(portal).not_to be_valid
+        end
+
+        it 'rejects more columns or links than the limits' do
+          links = Array.new(PortalConfigSchema::FOOTER_LINK_LIMIT + 1) { |index| { label: "Link #{index}", url: "https://example.com/#{index}" } }
+          portal.update(config: { footer_columns: [{ name: 'Legal', links: links }] })
+          expect(portal).not_to be_valid
+
+          portal.reload.update(config: { footer_columns: Array.new(PortalConfigSchema::FOOTER_COLUMN_LIMIT + 1) { footer_columns.first } })
+          expect(portal).not_to be_valid
+        end
+      end
+    end
+  end
+
+  describe '#layout' do
+    let(:account) { create(:account) }
+
+    it 'stores the documentation layout on a new portal' do
+      portal = create(:portal, account_id: account.id)
+
+      expect(portal.reload.config['layout']).to eq('documentation')
+    end
+
+    it 'keeps the layout chosen while creating the portal' do
+      portal = create(:portal, account_id: account.id, config: { layout: 'classic' })
+
+      expect(portal.reload.layout).to eq('classic')
+    end
+
+    it 'keeps a portal without a stored layout on classic when it is saved again' do
+      portal = build(:portal, account_id: account.id)
+      portal.save!(validate: false)
+
+      portal.update!(name: 'Renamed portal')
+
+      expect(portal.reload.layout).to eq('classic')
+      expect(portal.config).not_to have_key('layout')
+    end
+  end
+
+  describe '#widget_data' do
+    it 'exposes only the slug and allowed locales' do
+      portal = create(:portal, slug: 'docs', custom_domain: 'docs.example.com', config: { allowed_locales: %w[en es] })
+
+      expect(portal.widget_data).to eq(slug: 'docs', config: { allowed_locales: %w[en es] })
+    end
+  end
+
+  describe 'password protection' do
+    let(:portal) { create(:portal) }
+
+    it 'is public by default' do
+      expect(portal.visibility).to eq('public')
+      expect(portal.password_protected?).to be(false)
+    end
+
+    it 'requires a password to become password protected' do
+      portal.update(config: { visibility: 'private_with_password' })
+
+      expect(portal.errors[:password]).to include("can't be blank")
+    end
+
+    it 'rejects an unsupported visibility' do
+      portal.update(config: { visibility: 'secret' })
+
+      expect(portal).not_to be_valid
+    end
+
+    it 'cannot be password protected while linked to an inbox' do
+      create(:inbox, account: portal.account, portal: portal)
+
+      portal.update(config: { visibility: 'private_with_password' }, password: 'opensesame1')
+
+      expect(portal.errors[:base]).to include('Remove this help center from its inboxes before password protecting it')
+    end
+
+    context 'when password protected' do
+      before { portal.update!(config: { visibility: 'private_with_password' }, password: 'opensesame1') }
+
+      it 'authenticates the password' do
+        expect(portal.password_protected?).to be(true)
+        expect(portal.authenticate('opensesame1')).to eq(portal)
+        expect(portal.authenticate('wrong-password')).to be(false)
+      end
+
+      it 'keeps the password when other settings change' do
+        portal.reload.update!(name: 'Renamed', config: { layout: 'documentation' })
+
+        expect(portal.reload.password_protected?).to be(true)
+        expect(portal.authenticate('opensesame1')).to eq(portal)
+      end
+
+      it 'removes the password when made public' do
+        portal.update!(config: { visibility: 'public' })
+
+        expect(portal.reload.password_digest).to be_nil
+      end
     end
   end
 
@@ -148,6 +278,73 @@ RSpec.describe Portal do
       portal = create(:portal, account_id: account.id, name: 'Help Center', page_title: 'Help Center | Acme')
 
       expect(portal.display_title).to eq('Help Center | Acme')
+    end
+  end
+
+  describe '#help_center_url' do
+    let(:portal) { build(:portal) }
+
+    it 'uses the custom domain over the configured Help Center URL and adds https' do
+      portal.custom_domain = 'docs.example.com'
+
+      with_modified_env(HELPCENTER_URL: 'https://help.example.com') do
+        expect(portal.help_center_url).to eq('https://docs.example.com')
+      end
+    end
+
+    it 'uses HELPCENTER_URL before FRONTEND_URL and drops a trailing slash' do
+      with_modified_env(HELPCENTER_URL: 'https://help.example.com/', FRONTEND_URL: 'https://app.example.com') do
+        expect(portal.help_center_url).to eq('https://help.example.com')
+      end
+    end
+  end
+
+  describe 'search indexing' do
+    let!(:account) { create(:account) }
+    let(:author) { create(:user, account: account) }
+    let!(:portal) { create(:portal, account_id: account.id) }
+    let!(:visible_article) { create(:article, portal: portal, account: account, author: author, status: :published) }
+    let!(:hidden_article) do
+      create(:article, portal: portal, account: account, author: author, status: :published, meta: { 'noindex' => true })
+    end
+
+    before { create(:article, portal: portal, account: account, author: author, status: :draft) }
+
+    it 'is enabled by default' do
+      expect(portal.search_indexing_disabled?).to be(false)
+    end
+
+    it 'returns published articles that are not hidden from search' do
+      expect(portal.search_indexable_articles).to contain_exactly(visible_article)
+      expect(portal.search_indexable_articles).not_to include(hidden_article)
+    end
+
+    it 'leaves out articles whose public locale is a draft or not allowed' do
+      portal.update!(config: portal.config.merge('allowed_locales' => %w[en es fr], 'draft_locales' => ['es']))
+      draft_locale_article = create(:article, portal: portal, account: account, author: author, status: :published, locale: 'es')
+      removed_locale_article = create(:article, portal: portal, account: account, author: author, status: :published, locale: 'de')
+      public_category = create(:category, portal: portal, account: account, locale: 'fr', slug: 'public-fr')
+      draft_category = create(:category, portal: portal, account: account, locale: 'es', slug: 'draft-es')
+      in_public_category = create(:article, portal: portal, account: account, author: author, status: :published,
+                                            locale: 'es', category: public_category)
+      in_draft_category = create(:article, portal: portal, account: account, author: author, status: :published,
+                                           locale: 'en', category: draft_category)
+
+      expect(portal.search_indexable_articles).to include(visible_article, in_public_category)
+      expect(portal.search_indexable_articles).not_to include(draft_locale_article, removed_locale_article, in_draft_category)
+    end
+
+    it 'returns no articles when the portal is hidden from search' do
+      portal.update!(config: portal.config.merge('disable_search_indexing' => true))
+
+      expect(portal.search_indexing_disabled?).to be(true)
+      expect(portal.search_indexable_articles).to be_empty
+    end
+
+    it 'rejects a non-boolean disable_search_indexing value' do
+      portal.config = portal.config.merge('disable_search_indexing' => 'true')
+
+      expect(portal).not_to be_valid
     end
   end
 end

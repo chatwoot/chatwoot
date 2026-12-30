@@ -31,15 +31,15 @@ class AutomationRulePendingExecution < ApplicationRecord
   # Terminal rows are purged after this to keep the table bounded.
   RETENTION_WINDOW = 30.days
 
-  belongs_to :automation_rule
-  belongs_to :conversation
+  belongs_to :automation_rule, optional: true
+  belongs_to :conversation, optional: true
   belongs_to :account
   belongs_to :message, optional: true
 
   # `processing` is claimed but not yet acting, so it is safe to reclaim and retry. `executing`
   # means the actions are running: a row that dies there is never replayed, because the actions
   # are customer-facing (messages, emails, webhooks) and repeating them is worse than dropping them.
-  enum status: { pending: 0, processing: 1, executed: 2, skipped: 3, executing: 4 }
+  enum :status, { pending: 0, processing: 1, executed: 2, skipped: 3, executing: 4 }
 
   # Processing rows whose worker died: the claim renews updated_at, so a lock past the timeout is abandoned.
   scope :stale_processing, -> { processing.where(updated_at: ...STALE_PROCESSING_TIMEOUT.ago) }

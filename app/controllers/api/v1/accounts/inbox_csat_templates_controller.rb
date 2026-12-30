@@ -1,5 +1,6 @@
 class Api::V1::Accounts::InboxCsatTemplatesController < Api::V1::Accounts::BaseController
   before_action :fetch_inbox
+  before_action :authorize_template_management, only: [:create, :analyze]
   before_action :validate_whatsapp_channel
   before_action :validate_captain_enabled, only: [:analyze]
 
@@ -47,6 +48,10 @@ class Api::V1::Accounts::InboxCsatTemplatesController < Api::V1::Accounts::BaseC
   def fetch_inbox
     @inbox = Current.account.inboxes.find(params[:inbox_id])
     authorize @inbox, :show?
+  end
+
+  def authorize_template_management
+    authorize @inbox, :update?
   end
 
   def validate_whatsapp_channel

@@ -67,6 +67,70 @@ describe('useEditableAutomation', () => {
     ]);
   });
 
+  it('rehydrates a long text condition as its text', () => {
+    const automation = {
+      event_name: 'message_created',
+      conditions: [
+        {
+          attribute_key: 'captain_condition',
+          filter_operator: 'detects',
+          values: ['the customer wants a refund'],
+          query_operator: null,
+        },
+      ],
+      actions: [],
+    };
+    const automationTypes = {
+      message_created: {
+        conditions: [{ key: 'captain_condition', inputType: 'long_text' }],
+      },
+    };
+
+    const { formatAutomation } = useEditableAutomation();
+    const result = formatAutomation(automation, [], automationTypes, []);
+
+    expect(result.conditions[0].values).toBe('the customer wants a refund');
+  });
+
+  it('round trips a saved WhatsApp template action unchanged', () => {
+    const templateParams = {
+      inbox_id: 2,
+      content: 'Hi {{1}}',
+      template_params: {
+        name: 'order_followup',
+        language: 'en',
+        processed_params: { body: { 1: '{{contact.name}}' } },
+      },
+    };
+    const automation = {
+      name: 'Follow up',
+      description: 'Send a template',
+      event_name: 'conversation_updated',
+      conditions: [],
+      actions: [
+        {
+          action_name: 'send_whatsapp_template',
+          action_params: [templateParams],
+        },
+      ],
+    };
+    const automationActionTypes = [
+      { key: 'send_whatsapp_template', inputType: 'whatsapp_template' },
+    ];
+
+    const { formatAutomation } = useEditableAutomation();
+    const formatted = formatAutomation(
+      automation,
+      [],
+      {},
+      automationActionTypes
+    );
+
+    expect(generateAutomationPayload(formatted).actions).toEqual(
+      automation.actions
+    );
+  });
+
   it('rehydrates last responding agent as a selected action option', () => {
     const automation = {
       event_name: 'conversation_created',

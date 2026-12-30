@@ -9,7 +9,7 @@
       <main class="flex flex-col min-h-screen main-content" role="main">
         <%= render 'public/api/v1/portals/header', portal: @portal %>
         <%= yield %>
-        <%= render 'public/api/v1/portals/footer' unless @portal.account.feature_enabled?('disable_branding') %>
+        <%= render 'public/api/v1/portals/footer' %>
       </main>
     </div>
     <%= render 'layouts/portal_scripts' %>

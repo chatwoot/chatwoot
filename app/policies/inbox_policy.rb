@@ -78,6 +78,10 @@ class InboxPolicy < ApplicationPolicy
     @account_user.administrator?
   end
 
+  def rotate_hmac_token?
+    @account_user.administrator?
+  end
+
   def enable_whatsapp_calling?
     @account_user.administrator?
   end
@@ -91,6 +95,10 @@ class InboxPolicy < ApplicationPolicy
   end
 
   def set_call_recording?
+    @account_user.administrator?
+  end
+
+  def set_whatsapp_callback_permission?
     @account_user.administrator?
   end
 end
