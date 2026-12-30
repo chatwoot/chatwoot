@@ -40,6 +40,19 @@ RSpec.describe Campaigns::SendWhatsappBatchJob do
     expect(campaign.reload).to be_completed
   end
 
+  it 'enqueues the next batch after releasing the campaign lock' do
+    contacts = create_list(:contact, 3, account: account)
+    contacts.each { |contact| contact.update_labels([label.title]) }
+    campaign.processing!
+    key = format(Redis::Alfred::WHATSAPP_CAMPAIGN_MUTEX, campaign_id: campaign.id)
+    lock_held_when_enqueued = nil
+    allow(described_class).to receive(:perform_later) { lock_held_when_enqueued = Redis::LockManager.new.locked?(key) }
+
+    described_class.perform_now(campaign)
+
+    expect(lock_held_when_enqueued).to be(false)
+  end
+
   it 'uses current label membership for subsequent batches' do
     contacts = create_list(:contact, 3, account: account)
     contacts.each { |contact| contact.update_labels([label.title]) }
