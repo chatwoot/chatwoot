@@ -102,6 +102,7 @@ export default {
     </button>
     <button
       class="button transparent compact close-button"
+      :aria-label="$t('UNREAD_VIEW.CLOSE_MESSAGES_BUTTON')"
       :class="{
         'rn-close-button': isRNWebView,
       }"
