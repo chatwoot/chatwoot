@@ -32,7 +32,7 @@ describe('WooCommerceOrdersTab', () => {
     WooCommerceAPI.getOrders.mockReset();
   });
 
-  it('expands line items for the full order history', async () => {
+  it('shows product details without an expand toggle', async () => {
     WooCommerceAPI.getOrders.mockResolvedValue({
       data: {
         stores: [
@@ -50,8 +50,28 @@ describe('WooCommerceOrdersTab', () => {
                 currency: 'ILS',
                 admin_url:
                   'https://buyshop.co.il/wp-admin/admin.php?page=wc-orders&action=edit&id=1234',
+                billing: {
+                  first_name: 'Ada',
+                  last_name: 'Lovelace',
+                  email: 'customer@example.com',
+                },
+                shipping: {
+                  first_name: 'Ada',
+                  last_name: 'Lovelace',
+                  city: 'Tel Aviv',
+                },
+                shipping_lines: [
+                  { method_title: 'Home delivery', total: '29.00' },
+                ],
                 line_items: [
-                  { name: 'Product name', quantity: 1, total: '199.00' },
+                  {
+                    name: 'Product name',
+                    quantity: 1,
+                    total: '199.00',
+                    sku: 'SKU-1',
+                    image_url:
+                      'https://buyshop.co.il/wp-content/uploads/product.jpg',
+                  },
                 ],
               },
             ],
@@ -62,11 +82,13 @@ describe('WooCommerceOrdersTab', () => {
 
     const wrapper = mountTab();
     await flushPromises();
-    await wrapper
-      .get('[data-testid="woocommerce-order-toggle"]')
-      .trigger('click');
 
+    expect(
+      wrapper.find('[data-testid="woocommerce-order-toggle"]').exists()
+    ).toBe(false);
+    expect(wrapper.text()).toContain('Ada Lovelace');
     expect(wrapper.text()).toContain('Product name');
+    expect(wrapper.text()).toContain('Home delivery');
   });
 
   it('renders the full order list instead of the compact five-order cap', async () => {
@@ -99,39 +121,5 @@ describe('WooCommerceOrdersTab', () => {
     expect(wrapper.findAll('[data-testid="woocommerce-order"]')).toHaveLength(
       6
     );
-  });
-
-  it('hides line items until the order is expanded', async () => {
-    WooCommerceAPI.getOrders.mockResolvedValue({
-      data: {
-        stores: [
-          {
-            id: 12,
-            name: 'BuyShop',
-            error: null,
-            orders: [
-              {
-                id: 1234,
-                number: '1234',
-                status: 'processing',
-                created_at: '2026-12-01T10:00:00Z',
-                total: '199.00',
-                currency: 'ILS',
-                admin_url:
-                  'https://buyshop.co.il/wp-admin/admin.php?page=wc-orders&action=edit&id=1234',
-                line_items: [
-                  { name: 'Product name', quantity: 1, total: '199.00' },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-    });
-
-    const wrapper = mountTab();
-    await flushPromises();
-
-    expect(wrapper.text()).not.toContain('Product name');
   });
 });

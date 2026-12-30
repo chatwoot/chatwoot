@@ -212,6 +212,41 @@ describe('WooCommerceOrdersList', () => {
     expect(wrapper.text()).not.toContain('Previous Store');
   });
 
+  it('keeps the compact sidebar free of buyer, shipping, and product cards', async () => {
+    WooCommerceAPI.getOrders.mockResolvedValue({
+      data: {
+        stores: [
+          {
+            id: 12,
+            name: 'BuyShop',
+            error: null,
+            orders: [
+              orderPayload({
+                billing: { first_name: 'Ada', last_name: 'Lovelace' },
+                shipping: { city: 'Tel Aviv' },
+                shipping_lines: [
+                  { method_title: 'Home delivery', total: '29.00' },
+                ],
+                line_items: [
+                  { name: 'Product name', quantity: 1, total: '10.00' },
+                ],
+              }),
+            ],
+          },
+        ],
+      },
+    });
+
+    const wrapper = mountList();
+    await flushPromises();
+
+    expect(
+      wrapper.find('[data-testid="woocommerce-order-buyer"]').exists()
+    ).toBe(false);
+    expect(wrapper.text()).not.toContain('Ada Lovelace');
+    expect(wrapper.text()).not.toContain('Product name');
+  });
+
   it('links the order number to the WooCommerce admin URL', async () => {
     WooCommerceAPI.getOrders.mockResolvedValue({
       data: {

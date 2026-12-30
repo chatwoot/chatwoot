@@ -110,7 +110,7 @@ watch(
             v-for="order in ordersForStore(store)"
             :key="order.id"
             :order="order"
-            :expandable="!compact"
+            :detailed="!compact"
           />
         </div>
       </section>

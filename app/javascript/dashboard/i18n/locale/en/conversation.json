@@ -554,8 +554,10 @@
       "ERROR": "Error loading orders",
       "NO_ORDERS": "No orders found",
       "MISSING_CONTACT": "Add an email or phone number to this contact to look up WooCommerce orders",
-      "EXPAND": "Show line items",
-      "COLLAPSE": "Hide line items",
+      "BUYER": "Buyer",
+      "SHIPPING": "Shipping",
+      "PRODUCTS": "Products",
+      "SKU": "SKU {sku}",
       "LINE_ITEM_QUANTITY": "Qty {quantity}",
       "STATUS": {
         "PENDING": "Pending",

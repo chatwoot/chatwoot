@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, reactive } from 'vue';
 import { format } from 'date-fns';
 
 const props = defineProps({
@@ -7,7 +7,7 @@ const props = defineProps({
     type: Object,
     required: true,
   },
-  expandable: {
+  detailed: {
     type: Boolean,
     default: false,
   },
@@ -23,9 +23,8 @@ const STATUS_CLASSES = {
   failed: 'bg-n-ruby-5 text-n-ruby-12',
 };
 
-const expanded = ref(false);
-
 const HAS_EXPLICIT_OFFSET = /Z$|[+-]\d{2}:?\d{2}$/;
+const failedImages = reactive({});
 
 const formattedDate = computed(() => {
   if (!props.order.created_at) {
@@ -37,19 +36,67 @@ const formattedDate = computed(() => {
   return format(new Date(timestamp), 'MMM d, yyyy');
 });
 
-const formattedTotal = computed(() => {
+const formatCurrency = amount => {
   return new Intl.NumberFormat('en', {
     style: 'currency',
     currency: props.order.currency || 'USD',
-  }).format(props.order.total);
-});
+  }).format(amount);
+};
+
+const formattedTotal = computed(() => formatCurrency(props.order.total));
 
 const statusClass = computed(() => {
   return STATUS_CLASSES[props.order.status] || 'bg-n-solid-3 text-n-slate-12';
 });
 
+const presentValues = values => values.filter(value => value);
+
+const personName = person => {
+  return presentValues([person?.first_name, person?.last_name]).join(' ');
+};
+
+const personAddress = person => {
+  return presentValues([
+    person?.address_1,
+    person?.address_2,
+    person?.city,
+    person?.state,
+    person?.postcode,
+    person?.country,
+  ]).join(', ');
+};
+
+const billing = computed(() => props.order.billing || {});
+const shipping = computed(() => props.order.shipping || {});
+const shippingLines = computed(() => props.order.shipping_lines || []);
 const lineItems = computed(() => props.order.line_items || []);
-const hasLineItems = computed(() => lineItems.value.length > 0);
+
+const buyerName = computed(() => personName(billing.value));
+const buyerAddress = computed(() => personAddress(billing.value));
+const hasBuyer = computed(() => {
+  return Boolean(
+    buyerName.value ||
+      billing.value.company ||
+      billing.value.email ||
+      billing.value.phone ||
+      buyerAddress.value
+  );
+});
+
+const shippingName = computed(() => personName(shipping.value));
+const shippingAddress = computed(() => personAddress(shipping.value));
+const hasShipping = computed(() => {
+  return Boolean(
+    shippingName.value ||
+      shipping.value.company ||
+      shippingAddress.value ||
+      shippingLines.value.length
+  );
+});
+
+const hideImage = index => {
+  failedImages[index] = true;
+};
 </script>
 
 <template>
@@ -107,43 +154,77 @@ const hasLineItems = computed(() => lineItems.value.length > 0);
         {{ formattedTotal }}
       </span>
     </div>
-    <button
-      v-if="expandable && hasLineItems"
-      type="button"
-      data-testid="woocommerce-order-toggle"
-      class="flex items-center gap-1 text-sm text-n-slate-11"
-      :aria-expanded="expanded"
-      @click="expanded = !expanded"
+    <div
+      v-if="detailed && hasBuyer"
+      data-testid="woocommerce-order-buyer"
+      class="flex flex-col gap-1 text-sm text-n-slate-11"
     >
-      <i
-        class="size-4"
-        :class="expanded ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
-      />
-      <span v-if="expanded">
-        {{ $t('CONVERSATION_SIDEBAR.WOOCOMMERCE.COLLAPSE') }}
-      </span>
-      <span v-else>
-        {{ $t('CONVERSATION_SIDEBAR.WOOCOMMERCE.EXPAND') }}
-      </span>
-    </button>
-    <ul
-      v-if="expanded && hasLineItems"
-      class="m-0 flex flex-col gap-1 ps-0 list-none"
+      <h5 class="m-0 text-sm font-medium text-n-slate-12">
+        {{ $t('CONVERSATION_SIDEBAR.WOOCOMMERCE.BUYER') }}
+      </h5>
+      <p v-if="buyerName" class="m-0">{{ buyerName }}</p>
+      <p v-if="billing.company" class="m-0">{{ billing.company }}</p>
+      <p v-if="billing.email" class="m-0">{{ billing.email }}</p>
+      <p v-if="billing.phone" class="m-0">{{ billing.phone }}</p>
+      <p v-if="buyerAddress" class="m-0">{{ buyerAddress }}</p>
+    </div>
+    <div
+      v-if="detailed && hasShipping"
+      data-testid="woocommerce-order-shipping"
+      class="flex flex-col gap-1 text-sm text-n-slate-11"
     >
-      <li
+      <h5 class="m-0 text-sm font-medium text-n-slate-12">
+        {{ $t('CONVERSATION_SIDEBAR.WOOCOMMERCE.SHIPPING') }}
+      </h5>
+      <p v-if="shippingName" class="m-0">{{ shippingName }}</p>
+      <p v-if="shipping.company" class="m-0">{{ shipping.company }}</p>
+      <p v-if="shippingAddress" class="m-0">{{ shippingAddress }}</p>
+      <p
+        v-for="(line, index) in shippingLines"
+        :key="`${line.method_title}-${index}`"
+        class="m-0"
+      >
+        {{ line.method_title }}
+        <span v-if="line.total"> · {{ formatCurrency(line.total) }}</span>
+      </p>
+    </div>
+    <div
+      v-if="detailed && lineItems.length"
+      data-testid="woocommerce-order-products"
+      class="flex flex-col gap-2"
+    >
+      <h5 class="m-0 text-sm font-medium text-n-slate-12">
+        {{ $t('CONVERSATION_SIDEBAR.WOOCOMMERCE.PRODUCTS') }}
+      </h5>
+      <div
         v-for="(item, index) in lineItems"
         :key="`${item.name}-${index}`"
-        class="flex justify-between gap-2 text-sm text-n-slate-11"
+        data-testid="woocommerce-order-product"
+        class="flex items-start gap-2"
       >
-        <span class="truncate">{{ item.name }}</span>
-        <span class="shrink-0">
-          {{
-            $t('CONVERSATION_SIDEBAR.WOOCOMMERCE.LINE_ITEM_QUANTITY', {
-              quantity: item.quantity,
-            })
-          }}
-        </span>
-      </li>
-    </ul>
+        <img
+          v-if="item.image_url && !failedImages[index]"
+          data-testid="woocommerce-order-product-image"
+          :src="item.image_url"
+          :alt="item.name"
+          class="size-10 rounded object-cover"
+          @error="hideImage(index)"
+        />
+        <div class="min-w-0 flex-1">
+          <p class="m-0 text-sm text-n-slate-12 truncate">{{ item.name }}</p>
+          <p v-if="item.sku" class="m-0 text-sm text-n-slate-11">
+            {{ $t('CONVERSATION_SIDEBAR.WOOCOMMERCE.SKU', { sku: item.sku }) }}
+          </p>
+          <p class="m-0 text-sm text-n-slate-11">
+            {{
+              $t('CONVERSATION_SIDEBAR.WOOCOMMERCE.LINE_ITEM_QUANTITY', {
+                quantity: item.quantity,
+              })
+            }}
+            · {{ formatCurrency(item.total) }}
+          </p>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
