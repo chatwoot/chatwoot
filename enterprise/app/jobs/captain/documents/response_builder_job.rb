@@ -2,8 +2,6 @@ class Captain::Documents::ResponseBuilderJob < ApplicationJob
   queue_as :low
 
   def perform(document, options = {})
-    reset_previous_responses(document)
-
     faqs = generate_faqs(document, options)
     create_responses_from_faqs(faqs, document)
   end
@@ -53,6 +51,7 @@ class Captain::Documents::ResponseBuilderJob < ApplicationJob
 
   def create_responses_from_faqs(faqs, document)
     document.with_lock do
+      reset_previous_responses(document)
       faqs.each { |faq| create_response(faq, document) }
     end
   rescue ActiveRecord::RecordNotFound
