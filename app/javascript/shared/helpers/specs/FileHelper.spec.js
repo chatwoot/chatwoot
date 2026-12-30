@@ -146,6 +146,31 @@ describe('#File Helpers', () => {
           })
         ).toBe(true);
       });
+
+      it('should match extensions regardless of case', () => {
+        const file = { name: 'Report.XLSX', type: '', size: 1000 };
+        expect(
+          isFileTypeAllowedForChannel(file, {
+            channelType: 'Channel::Whatsapp',
+          })
+        ).toBe(true);
+      });
+
+      it('should match mixed-case extensions in private notes', () => {
+        const file = { name: 'certificate.Pfx', type: '', size: 1000 };
+        expect(
+          isFileTypeAllowedForChannel(file, { isOnPrivateNote: true })
+        ).toBe(true);
+      });
+
+      it('should still reject an uppercase extension that is not allowed', () => {
+        const file = { name: 'setup.EXE', type: '', size: 1000 };
+        expect(
+          isFileTypeAllowedForChannel(file, {
+            channelType: 'Channel::Whatsapp',
+          })
+        ).toBe(false);
+      });
     });
 
     describe('Instagram special handling', () => {

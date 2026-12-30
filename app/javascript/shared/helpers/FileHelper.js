@@ -69,11 +69,12 @@ export const isFileTypeAllowedForChannel = (file, options = {}) => {
 
   // Convert to array and validate
   const allowedTypesArray = allowedFileTypes.split(',').map(t => t.trim());
-  const fileExtension = `.${file.name.split('.').pop()}`;
+  // Extensions are matched without regard to case, like the accept attribute
+  const fileExtension = `.${file.name.split('.').pop()}`.toLowerCase();
 
   return allowedTypesArray.some(allowedType => {
     // Check for exact file extension match
-    if (allowedType === fileExtension) return true;
+    if (allowedType.toLowerCase() === fileExtension) return true;
 
     // Check for wildcard MIME type (e.g., image/*)
     if (allowedType.endsWith('/*')) {
