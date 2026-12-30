@@ -4,6 +4,15 @@ class Captain::Documents::SinglePageFetcher
   CONTENT_MAX_LENGTH = 200_000
   TITLE_MAX_LENGTH = 255 # captain_documents.name is a varchar(255)
 
+  def self.http_error_code(status_code)
+    case status_code
+    when 404 then 'not_found'
+    when 401, 403 then 'access_denied'
+    when 408, 504 then 'timeout'
+    else 'fetch_failed'
+    end
+  end
+
   def initialize(url)
     @url = url
   end
@@ -29,7 +38,7 @@ class Captain::Documents::SinglePageFetcher
   end
 
   def handle_firecrawl_response(response)
-    return Result.new(success: false, error_code: http_error_code(response.code)) unless response.success?
+    return Result.new(success: false, error_code: self.class.http_error_code(response.code)) unless response.success?
 
     data = response.parsed_response&.dig('data')
     target_error = firecrawl_target_error_code(data)
@@ -48,12 +57,12 @@ class Captain::Documents::SinglePageFetcher
     status = data&.dig('metadata', 'statusCode')
     return nil if status.blank? || (200..299).cover?(status)
 
-    http_error_code(status)
+    self.class.http_error_code(status)
   end
 
   def fetch_with_fallback
     crawler = Captain::Tools::SimplePageCrawlService.new(@url)
-    return Result.new(success: false, error_code: http_error_code(crawler.status_code)) unless crawler.success?
+    return Result.new(success: false, error_code: self.class.http_error_code(crawler.status_code)) unless crawler.success?
 
     Result.new(
       success: true,
@@ -66,14 +75,5 @@ class Captain::Documents::SinglePageFetcher
     return result unless result.success && result.content.blank?
 
     Result.new(success: false, error_code: 'content_empty')
-  end
-
-  def http_error_code(status_code)
-    case status_code
-    when 404 then 'not_found'
-    when 401, 403 then 'access_denied'
-    when 408, 504 then 'timeout'
-    else 'fetch_failed'
-    end
   end
 end
