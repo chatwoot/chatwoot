@@ -23,6 +23,7 @@ import {
 } from './helper/pushHelper';
 import ReconnectService from 'dashboard/helper/ReconnectService';
 import { useUISettings } from 'dashboard/composables/useUISettings';
+import { setLocale } from 'dashboard/i18n';
 
 export default {
   name: 'App',
@@ -87,7 +88,7 @@ export default {
     this.initializeColorTheme();
     this.listenToThemeChanges();
     // If user locale is set, use it; otherwise use account locale
-    this.setLocale(
+    this.applyLocale(
       this.uiSettings?.locale || window.chatwootConfig.selectedLocale
     );
   },
@@ -104,9 +105,9 @@ export default {
       const mql = window.matchMedia('(prefers-color-scheme: dark)');
       mql.onchange = e => setColorTheme(e.matches);
     },
-    setLocale(locale) {
+    applyLocale(locale) {
       if (locale) {
-        this.$root.$i18n.locale = locale;
+        setLocale(locale);
       }
     },
     async initializeAccount() {
@@ -119,7 +120,7 @@ export default {
         account;
       const { pubsub_token: pubsubToken } = this.currentUser || {};
       // If user locale is set, use it; otherwise use account locale
-      this.setLocale(this.uiSettings?.locale || locale);
+      this.applyLocale(this.uiSettings?.locale || locale);
       this.latestChatwootVersion = latestChatwootVersion;
       vueActionCable.init(this.store, pubsubToken);
       this.reconnectService = new ReconnectService(this.store, this.router);

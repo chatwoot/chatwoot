@@ -17,16 +17,15 @@ describe('InitializationHelpers.navigateToLocalePage', () => {
     );
     document = dom.window.document;
     window = dom.window;
-    global.document = document;
-    global.window = window;
+    vi.stubGlobal('document', document);
+    vi.stubGlobal('window', window);
   });
 
   afterEach(() => {
     dom = null;
     document = null;
     window = null;
-    delete global.document;
-    delete global.window;
+    vi.unstubAllGlobals();
   });
 
   it('sets up document event listener regardless of locale-switcher existence', () => {
@@ -109,16 +108,15 @@ describe('openExternalLinksInNewTab', () => {
       hostURL: 'app.chatwoot.com',
     };
 
-    global.document = document;
-    global.window = window;
+    vi.stubGlobal('document', document);
+    vi.stubGlobal('window', window);
   });
 
   afterEach(() => {
     dom = null;
     document = null;
     window = null;
-    delete global.document;
-    delete global.window;
+    vi.unstubAllGlobals();
   });
 
   const simulateClick = selector => {

@@ -1,5 +1,16 @@
-// One line per dashboard locale enabled in config/initializers/languages.rb.
+import { createI18n } from 'vue-i18n';
+
+const DEFAULT_LOCALE = 'en';
+
+// English is the fallback for every other locale, so it ships with the app.
+const englishFiles = import.meta.glob('./locale/en/*.json', {
+  eager: true,
+  import: 'default',
+});
+
+// One line per other dashboard locale enabled in config/initializers/languages.rb.
 // A locale enabled there but missing here renders in English until its line is added.
+// vite.config.ts builds each locale into one chunk, which loads on first use.
 const localeFiles = import.meta.glob(
   [
     './locale/ar/*.json',
@@ -9,7 +20,6 @@ const localeFiles = import.meta.glob(
     './locale/da/*.json',
     './locale/de/*.json',
     './locale/el/*.json',
-    './locale/en/*.json',
     './locale/es/*.json',
     './locale/et/*.json',
     './locale/fa/*.json',
@@ -46,14 +56,49 @@ const localeFiles = import.meta.glob(
     './locale/zh_CN/*.json',
     './locale/zh_TW/*.json',
   ],
-  { eager: true, import: 'default' }
+  { import: 'default' }
 );
 
-const messages = {};
+const localeFromPath = path => path.split('/')[2];
 
-Object.entries(localeFiles).forEach(([path, translations]) => {
-  const locale = path.split('/')[2];
-  messages[locale] = { ...messages[locale], ...translations };
+export const supportedLocales = [
+  DEFAULT_LOCALE,
+  ...new Set(Object.keys(localeFiles).map(localeFromPath)),
+];
+
+export const englishMessages = Object.assign(
+  {},
+  ...Object.values(englishFiles)
+);
+
+export const loadMessages = async locale => {
+  const paths = Object.keys(localeFiles).filter(
+    path => localeFromPath(path) === locale
+  );
+  const files = await Promise.all(paths.map(path => localeFiles[path]()));
+  return Object.assign({}, ...files);
+};
+
+const i18n = createI18n({
+  legacy: false, // https://github.com/intlify/vue-i18n/issues/1902
+  locale: DEFAULT_LOCALE,
+  fallbackLocale: DEFAULT_LOCALE,
+  messages: { [DEFAULT_LOCALE]: englishMessages },
 });
 
-export default messages;
+let requestedLocale = DEFAULT_LOCALE;
+
+export const setLocale = async locale => {
+  requestedLocale = locale;
+
+  if (!i18n.global.availableLocales.includes(locale)) {
+    i18n.global.setLocaleMessage(locale, await loadMessages(locale));
+  }
+
+  // Another locale may have been requested while this one was loading.
+  if (requestedLocale === locale) {
+    i18n.global.locale.value = locale;
+  }
+};
+
+export default i18n;

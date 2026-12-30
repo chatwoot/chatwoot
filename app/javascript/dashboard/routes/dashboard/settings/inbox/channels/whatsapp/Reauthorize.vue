@@ -215,8 +215,8 @@ const handleLoginAndReauthorize = async () => {
   const existingConfig = props.inbox.provider_config;
   const hasExistingConfig = Boolean(
     existingConfig &&
-      existingConfig.business_account_id &&
-      existingConfig.phone_number_id
+    existingConfig.business_account_id &&
+    existingConfig.phone_number_id
   );
   const finishWaiter = hasExistingConfig ? createFinishEventWaiter() : null;
   const embeddedSignup = hasExistingConfig ? null : startEmbeddedSignup();

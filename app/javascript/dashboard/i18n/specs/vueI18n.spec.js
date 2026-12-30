@@ -1,11 +1,24 @@
 import { nextTick } from 'vue';
 import { config, mount } from '@vue/test-utils';
 import { createI18n, I18nT, useI18n } from 'vue-i18n';
-import dashboardMessages from 'dashboard/i18n';
+import {
+  englishMessages,
+  loadMessages,
+  supportedLocales,
+} from 'dashboard/i18n';
 import widgetMessages from 'widget/i18n';
 import surveyMessages from 'survey/i18n';
 
 const originalPlugins = config.global.plugins;
+
+const lazyLocales = supportedLocales.filter(locale => locale !== 'en');
+const lazyMessages = await Promise.all(lazyLocales.map(loadMessages));
+const dashboardMessages = {
+  en: englishMessages,
+  ...Object.fromEntries(
+    lazyLocales.map((locale, index) => [locale, lazyMessages[index]])
+  ),
+};
 
 const collectMessages = (value, key, collected) => {
   if (typeof value === 'string') {

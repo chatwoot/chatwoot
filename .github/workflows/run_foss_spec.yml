@@ -50,14 +50,17 @@ jobs:
           cache: 'pnpm'
       - name: Install pnpm dependencies
         run: pnpm i
-      - name: Run ESLint
-        run: pnpm run eslint
+      - name: Lint and check formatting
+        run: pnpm run lint
 
   # Frontend tests run in parallel with backend
   frontend-tests:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # `--changed` needs the merge base
+          filter: blob:none
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -65,8 +68,17 @@ jobs:
           cache: 'pnpm'
       - name: Install pnpm dependencies
         run: pnpm i
+      # Pull requests run only the specs their changes affect. The
+      # frontend-fe workflow and CircleCI still run the full suite.
       - name: Run frontend tests
-        run: pnpm run test:coverage
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ -n "$BASE_REF" ]; then
+            pnpm run test --changed "origin/$BASE_REF"
+          else
+            pnpm run test
+          fi
 
   # Backend tests with parallelization
   backend-tests:

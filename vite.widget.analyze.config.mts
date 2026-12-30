@@ -30,7 +30,7 @@ export default defineConfig({
     outDir: 'tmp/bundle-analysis/widget',
     emptyOutDir: true,
     copyPublicDir: false,
-    rollupOptions: {
+    rolldownOptions: {
       input: path.resolve(__dirname, './app/javascript/entrypoints/widget.js'),
     },
   },

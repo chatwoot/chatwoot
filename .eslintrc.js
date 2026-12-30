@@ -1,3 +1,10 @@
+const oxlintConfig = require('./.oxlintrc.json');
+
+// `pnpm lint` runs Oxlint before ESLint, so ESLint skips the rules it covers.
+const rulesCoveredByOxlint = Object.fromEntries(
+  Object.keys(oxlintConfig.rules).map(rule => [rule, 'off'])
+);
+
 module.exports = {
   extends: [
     'airbnb-base/legacy',
@@ -24,17 +31,16 @@ module.exports = {
         ],
         // Story files can have static strings, it doesn't need to handle i18n always.
         'vue/no-bare-strings-in-template': 'off',
-        'no-console': 'off',
       },
     },
   ],
-  plugins: ['html', 'prettier'],
+  plugins: ['html'],
   parserOptions: {
     ecmaVersion: 'latest',
     sourceType: 'module',
   },
   rules: {
-    'prettier/prettier': ['error'],
+    ...rulesCoveredByOxlint,
     camelcase: 'off',
     'no-param-reassign': 'off',
     'import/no-extraneous-dependencies': 'off',
@@ -229,7 +235,6 @@ module.exports = {
     'vue/component-definition-name-casing': 'off',
     'vue/singleline-html-element-content-newline': 'off',
     'import/extensions': ['off'],
-    'no-console': 'error',
     '@intlify/vue-i18n/no-dynamic-keys': 'warn',
     '@intlify/vue-i18n/no-unused-keys': [
       'warn',

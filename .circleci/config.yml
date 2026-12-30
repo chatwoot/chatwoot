@@ -107,10 +107,10 @@ jobs:
           name: Rubocop
           command: bundle exec rubocop --parallel
 
-      # ESLint linting
+      # Frontend linting and format check
       - run:
-          name: eslint
-          command: pnpm run eslint
+          name: Lint frontend
+          command: pnpm run lint
 
   # Separate job for frontend tests
   frontend-tests:
