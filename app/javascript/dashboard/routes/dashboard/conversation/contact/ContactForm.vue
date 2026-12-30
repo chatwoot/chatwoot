@@ -57,6 +57,7 @@ export default {
         id: '',
         name: '',
       },
+      countryCodeChanged: false,
       city: '',
       socialProfileUserNames: {
         facebook: '',
@@ -160,6 +161,7 @@ export default {
       this.country = selected
         ? { id: selected.id, name: selected.name }
         : { id: '', name: '' };
+      this.countryCodeChanged = value !== (this.contact.country_code ?? '');
     },
     onCompanySelect({ id, name }) {
       this.companyId = id;
@@ -189,11 +191,12 @@ export default {
       this.companyName = additionalAttributes.company_name || '';
       this.companyId = this.contact.company_id || '';
       this.country = {
-        id: additionalAttributes.country_code || '',
+        id: this.contact.country_code || '',
         name:
-          additionalAttributes.country ||
-          this.$t('CONTACT_FORM.FORM.COUNTRY.SELECT_COUNTRY'),
+          countries.find(country => country.id === this.contact.country_code)
+            ?.name || this.$t('CONTACT_FORM.FORM.COUNTRY.SELECT_COUNTRY'),
       };
+      this.countryCodeChanged = false;
       this.city = additionalAttributes.city || '';
       this.description = additionalAttributes.description || '';
       this.avatarUrl = this.contact.thumbnail || '';
@@ -230,21 +233,18 @@ export default {
           this.socialProfileUserNames.whatsapp
         ),
       };
+      const { country, country_code, ...additionalAttributes } =
+        this.contact.additional_attributes || {};
       const contactObject = {
         id: this.contact.id,
         name: this.name,
         email: this.email,
         phone_number: this.setPhoneNumber,
+        ...(this.countryCodeChanged && { country_code: this.country.id }),
         additional_attributes: {
-          ...this.contact.additional_attributes,
+          ...additionalAttributes,
           description: this.description,
           company_name: this.companyName,
-          country_code: this.country.id,
-          country:
-            this.country.name ===
-            this.$t('CONTACT_FORM.FORM.COUNTRY.SELECT_COUNTRY')
-              ? ''
-              : this.country.name,
           city: this.city,
           social_profiles: socialProfileUserNames,
         },

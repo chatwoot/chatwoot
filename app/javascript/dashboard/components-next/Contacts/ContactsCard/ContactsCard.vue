@@ -17,6 +17,7 @@ const props = defineProps({
   email: { type: String, default: '' },
   companyId: { type: [Number, String], default: '' },
   additionalAttributes: { type: Object, default: () => ({}) },
+  countryCode: { type: String, default: '' },
   phoneNumber: { type: String, default: '' },
   thumbnail: { type: String, default: '' },
   availabilityStatus: { type: String, default: null },
@@ -44,6 +45,7 @@ const getInitialContactData = () => ({
   email: props.email,
   companyId: props.companyId,
   phoneNumber: props.phoneNumber,
+  countryCode: props.countryCode,
   additionalAttributes: props.additionalAttributes,
 });
 
@@ -52,6 +54,13 @@ const contactData = ref(getInitialContactData());
 watch(
   () => props.companyId,
   () => Object.assign(contactData.value, getInitialContactData())
+);
+
+watch(
+  () => props.countryCode,
+  countryCode => {
+    contactData.value.countryCode = countryCode;
+  }
 );
 
 const isFormInvalid = computed(() => contactsFormRef.value?.isFormInvalid);
@@ -64,13 +73,8 @@ const countriesMap = computed(() => {
 });
 
 const countryDetails = computed(() => {
-  const attributes = props.additionalAttributes || {};
-  const { country, countryCode, city } = attributes;
-
-  if (!country && !countryCode) return null;
-
-  const activeCountry =
-    countriesMap.value[country] || countriesMap.value[countryCode];
+  const { city } = props.additionalAttributes || {};
+  const activeCountry = countriesMap.value[props.countryCode];
 
   if (!activeCountry) return null;
 
@@ -89,17 +93,21 @@ const formattedLocation = computed(() => {
     .join(' ');
 });
 
-const handleFormUpdate = updatedData => {
+const handleFormUpdate = ({ countryCode, ...updatedData }) => {
   Object.assign(contactData.value, updatedData);
 };
 
 const handleUpdateContact = () => {
-  emit('updateContact', contactData.value);
+  emit(
+    'updateContact',
+    contactsFormRef.value.getUpdateParams(contactData.value)
+  );
 };
 
 const onClickExpand = () => {
   emit('toggle');
   contactData.value = getInitialContactData();
+  contactsFormRef.value?.resetCountryCode();
 };
 
 const onClickViewDetails = () => emit('showContact', props.id);
