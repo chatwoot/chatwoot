@@ -206,9 +206,11 @@ RSpec.describe 'Twilio::VoiceController', type: :request do
 
       def conference = Nokogiri::XML(response.body).at_xpath('/Response/Dial/Conference')
 
-      it 'leaves Twilio defaults on every leg when nothing is set up' do
+      it 'sends an inbound caller to the wait document even when no greeting is on, and keeps defaults on the agent leg' do
         post_twilio_webhook("/twilio/voice/call/#{digits}", params: inbound_call_params)
-        expect(conference.attributes.keys).not_to include('waitUrl', 'waitMethod', 'beep')
+        expect(conference['waitUrl']).to eq("http://localhost:3000/twilio/voice/wait/#{digits}?call_sid=#{call_sid}")
+        expect(conference['waitMethod']).to eq('GET')
+        expect(conference.attributes.keys).not_to include('beep')
 
         post_twilio_webhook("/twilio/voice/call/#{digits}", params: agent_leg_params)
         expect(conference.attributes.keys).not_to include('waitUrl', 'waitMethod', 'beep')
@@ -218,7 +220,7 @@ RSpec.describe 'Twilio::VoiceController', type: :request do
         channel.update!(provider_config: channel.provider_config.merge('call_greeting_enabled' => true, 'call_greeting_message' => 'Welcome'))
 
         post_twilio_webhook("/twilio/voice/call/#{digits}", params: inbound_call_params)
-        expect(conference['waitUrl']).to eq("http://localhost:3000/twilio/voice/wait/#{digits}")
+        expect(conference['waitUrl']).to eq("http://localhost:3000/twilio/voice/wait/#{digits}?call_sid=#{call_sid}")
         expect(conference['waitMethod']).to eq('GET')
 
         post_twilio_webhook("/twilio/voice/call/#{digits}", params: agent_leg_params)
@@ -488,22 +490,30 @@ RSpec.describe 'Twilio::VoiceController', type: :request do
   describe 'GET /twilio/voice/wait/:phone' do
     def elements = Nokogiri::XML(response.body).at_xpath('/Response').elements
 
-    it 'hands a caller over to the playlist Twilio plays by default when nothing is set up' do
+    it 'plays bounded hold music and redirects back to itself when nothing is set up' do
       get_twilio_webhook("/twilio/voice/wait/#{digits}")
 
       expect(response).to have_http_status(:ok)
-      expect(elements.map(&:name)).to eq(['Redirect'])
-      expect(elements.first.text).to eq('https://s3.amazonaws.com/com.twilio.sounds.music/index.xml')
-      expect(elements.first['method']).to eq('GET')
+      expect(elements.map(&:name)).to eq(%w[Play Redirect])
+      expect(elements.first.text).to eq('http://localhost:3000/audio/dashboard/hold-music.mp3')
+      expect(elements.last.text).to eq("http://localhost:3000/twilio/voice/wait/#{digits}?hold=1")
+      expect(elements.last['method']).to eq('GET')
     end
 
-    it 'reads the greeting once, then hands over to the default playlist' do
+    it 'reads the greeting once on the first turn, then loops hold music without repeating the greeting' do
       channel.update!(provider_config: channel.provider_config.merge('call_greeting_enabled' => true, 'call_greeting_message' => 'Welcome to Acme'))
 
       get_twilio_webhook("/twilio/voice/wait/#{digits}")
 
-      expect(elements.map(&:name)).to eq(%w[Say Redirect])
+      expect(elements.map(&:name)).to eq(%w[Say Play Redirect])
       expect(elements.first.text).to eq('Welcome to Acme')
+      expect(elements[1].text).to eq('http://localhost:3000/audio/dashboard/hold-music.mp3')
+      expect(elements.last.text).to eq("http://localhost:3000/twilio/voice/wait/#{digits}?hold=1")
+
+      get_twilio_webhook("/twilio/voice/wait/#{digits}?hold=1")
+
+      expect(elements.map(&:name)).to eq(%w[Play Redirect])
+      expect(elements.first.text).to eq('http://localhost:3000/audio/dashboard/hold-music.mp3')
     end
 
     it 'skips a greeting that is turned off' do
@@ -511,7 +521,247 @@ RSpec.describe 'Twilio::VoiceController', type: :request do
 
       get_twilio_webhook("/twilio/voice/wait/#{digits}")
 
-      expect(elements.map(&:name)).to eq(['Redirect'])
+      expect(elements.map(&:name)).to eq(%w[Play Redirect])
+    end
+
+    context 'when checking the ring deadline' do
+      let(:conversation) { create(:conversation, account: account, inbox: inbox) }
+      let(:call) do
+        create(:call, account: account, inbox: inbox, conversation: conversation, contact: conversation.contact,
+                      status: 'ringing', created_at: 71.seconds.ago)
+      end
+      let(:conferences_proxy) { instance_double(Twilio::REST::Api::V2010::AccountContext::ConferenceList, list: []) }
+      let(:twilio_call) { instance_double(Twilio::REST::Api::V2010::AccountContext::CallContext) }
+      let(:twilio_client) { instance_double(Twilio::REST::Client, calls: twilio_call, conferences: conferences_proxy) }
+      let(:sent_twiml) { [] }
+
+      before do
+        channel.update!(provider_config: channel.provider_config.merge(
+          'unanswered_call_timeout_seconds' => 60,
+          'unanswered_call_message' => 'Sorry we missed your call.'
+        ))
+        call.update!(message: Voice::CallMessageBuilder.new(call).perform!)
+        allow(Twilio::REST::Client).to receive(:new).and_return(twilio_client)
+        allow(twilio_call).to receive(:update) { |twiml:| sent_twiml << twiml }
+        allow(ActionCable.server).to receive(:broadcast)
+      end
+
+      it 'rejects an unsigned request without timing out an overdue call' do
+        get "/twilio/voice/wait/#{digits}?call_sid=#{call.provider_call_id}&hold=1"
+
+        expect(response).to have_http_status(:forbidden)
+        expect(sent_twiml).to be_empty
+        expect(call.reload).to be_ringing
+      end
+
+      it 'moves an overdue unanswered caller when Sidekiq did not run EndUnansweredCallJob' do
+        get_twilio_webhook("/twilio/voice/wait/#{digits}?call_sid=#{call.provider_call_id}&hold=1")
+
+        announcement = Nokogiri::XML(sent_twiml.sole)
+        expect(response).to have_http_status(:ok)
+        expect(announcement.at_xpath('/Response/Say').text).to eq('Sorry we missed your call.')
+        expect(announcement.at_xpath('/Response/Hangup')).to be_present
+        expect(call.reload).to have_attributes(status: 'no_answer', end_reason: 'ring_timeout')
+        expect(elements.map(&:name)).to eq(%w[Pause Redirect])
+        expect(elements.last.text).to eq("http://localhost:3000/twilio/voice/wait/#{digits}?call_sid=#{call.provider_call_id}&hold=1")
+      end
+
+      it 'finds the call from the call SID in the first waitUrl fetch, which carries no call parameters' do
+        get_twilio_webhook("/twilio/voice/wait/#{digits}?call_sid=#{call.provider_call_id}")
+
+        expect(sent_twiml.size).to eq(1)
+        expect(call.reload).to have_attributes(status: 'no_answer', end_reason: 'ring_timeout')
+        expect(elements.map(&:name)).to eq(%w[Pause Redirect])
+      end
+
+      it 'carries the call SID into the hold loop so a later turn ends the overdue wait' do
+        call.update!(created_at: 65.seconds.ago)
+
+        get_twilio_webhook("/twilio/voice/wait/#{digits}?call_sid=#{call.provider_call_id}")
+
+        loop_url = elements.last.text
+        expect(loop_url).to eq("http://localhost:3000/twilio/voice/wait/#{digits}?call_sid=#{call.provider_call_id}&hold=1")
+        expect(call.reload).to be_ringing
+
+        travel_to(10.seconds.from_now) { get_twilio_webhook(URI(loop_url).request_uri) }
+
+        expect(sent_twiml.size).to eq(1)
+        expect(call.reload).to have_attributes(status: 'no_answer', end_reason: 'ring_timeout')
+      end
+
+      it 'still finds the call from a CallSid parameter' do
+        get_twilio_webhook("/twilio/voice/wait/#{digits}?hold=1&CallSid=#{call.provider_call_id}")
+
+        expect(sent_twiml.size).to eq(1)
+        expect(call.reload).to have_attributes(status: 'no_answer', end_reason: 'ring_timeout')
+      end
+
+      it 'ignores a call SID that belongs to another inbox' do
+        other_channel = create(:channel_twilio_sms, :with_voice, account: account, phone_number: '+15551230004')
+        other_conversation = create(:conversation, account: account, inbox: other_channel.inbox)
+        other_call = create(:call, account: account, inbox: other_channel.inbox, conversation: other_conversation,
+                                   contact: other_conversation.contact, status: 'ringing', created_at: 71.seconds.ago)
+
+        get_twilio_webhook("/twilio/voice/wait/#{digits}?call_sid=#{other_call.provider_call_id}&hold=1")
+
+        expect(response).to have_http_status(:ok)
+        expect(sent_twiml).to be_empty
+        expect(other_call.reload).to be_ringing
+        expect(elements.map(&:name)).to eq(%w[Play Redirect])
+      end
+
+      it 'plays the wait loop for an unknown call SID' do
+        get_twilio_webhook("/twilio/voice/wait/#{digits}?call_sid=not-a-real-sid&hold=1")
+
+        expect(response).to have_http_status(:ok)
+        expect(sent_twiml).to be_empty
+        expect(call.reload).to be_ringing
+        expect(elements.map(&:name)).to eq(%w[Play Redirect])
+      end
+
+      it 'rejects a wait request whose call SID was changed after signing' do
+        signed_path = "/twilio/voice/wait/#{digits}?call_sid=CA_other&hold=1"
+        signature = Twilio::Security::RequestValidator.new(channel.auth_token).build_signature_for("http://www.example.com#{signed_path}", {})
+
+        get "/twilio/voice/wait/#{digits}?call_sid=#{call.provider_call_id}&hold=1", headers: { 'X-Twilio-Signature' => signature }
+
+        expect(response).to have_http_status(:forbidden)
+        expect(sent_twiml).to be_empty
+        expect(call.reload).to be_ringing
+      end
+
+      it 'updates the call message, conversation, and account broadcast on a web-triggered timeout' do
+        get_twilio_webhook("/twilio/voice/wait/#{digits}?call_sid=#{call.provider_call_id}&hold=1")
+
+        expect(call.message.reload.content_attributes.dig('data', 'status')).to eq('no-answer')
+        expect(conversation.reload.additional_attributes['call_status']).to eq('no-answer')
+        expect(ActionCable.server).to have_received(:broadcast)
+          .with("account_#{account.id}", hash_including(event: 'voice_call.ended', data: hash_including(id: call.id, status: 'no-answer'))).once
+      end
+
+      it 'does not move a caller before the ring time plus grace period' do
+        call.update!(created_at: 65.seconds.ago)
+
+        get_twilio_webhook("/twilio/voice/wait/#{digits}?call_sid=#{call.provider_call_id}&hold=1")
+
+        expect(response).to have_http_status(:ok)
+        expect(sent_twiml).to be_empty
+        expect(call.reload).to be_ringing
+        expect(call.ring_state).not_to have_key('timing_out_at')
+        expect(elements.map(&:name)).to eq(%w[Play Redirect])
+      end
+
+      it 'never moves an answered call' do
+        call.update!(status: 'in_progress', accepted_by_agent: create(:user, account: account))
+
+        get_twilio_webhook("/twilio/voice/wait/#{digits}?call_sid=#{call.provider_call_id}&hold=1")
+
+        expect(response).to have_http_status(:ok)
+        expect(sent_twiml).to be_empty
+        expect(call.reload).to be_in_progress
+        expect(call.ring_state).not_to have_key('timing_out_at')
+      end
+
+      it 'respects an agent join already in flight' do
+        call.with_lock { call.record_agent_leg!(Call.pending_agent_leg('attempt-1'), 'joining') }
+
+        get_twilio_webhook("/twilio/voice/wait/#{digits}?call_sid=#{call.provider_call_id}&hold=1")
+
+        expect(response).to have_http_status(:ok)
+        expect(sent_twiml).to be_empty
+        expect(call.reload).to be_ringing
+        expect(call.ring_state).not_to have_key('timing_out_at')
+        expect(elements.map(&:name)).to eq(%w[Play Redirect])
+      end
+
+      it 'refuses an agent accept arriving after the web check marks the call as timing out' do
+        agent = create(:user, account: account)
+        accept_error = nil
+        leg_opened = nil
+
+        allow(twilio_call).to receive(:update) do |twiml:|
+          sent_twiml << twiml
+          begin
+            Voice::Provider::Twilio::ConferenceService.new(call: Call.find(call.id))
+                                                      .mark_agent_joined(user: agent, agent_client: { 'platform' => 'web' })
+          rescue Voice::CallErrors::CallAlreadyEnded => e
+            accept_error = e
+          end
+          leg_opened = Call.find(call.id).open_agent_leg!('CA_late_agent_leg')
+        end
+
+        get_twilio_webhook("/twilio/voice/wait/#{digits}?call_sid=#{call.provider_call_id}&hold=1")
+
+        expect(accept_error).to be_a(Voice::CallErrors::CallAlreadyEnded)
+        expect(accept_error.message).to eq(I18n.t('errors.voice.call_timed_out'))
+        expect(leg_opened).to be(false)
+        expect(call.reload).to have_attributes(status: 'no_answer', end_reason: 'ring_timeout', accepted_by_agent_id: nil)
+      end
+
+      it 'produces one missed-call outcome when EndUnansweredCallJob races behind the web check' do
+        allow(twilio_call).to receive(:update) do |twiml:|
+          sent_twiml << twiml
+          Voice::EndUnansweredCallJob.perform_now(call.id)
+        end
+
+        expect { get_twilio_webhook("/twilio/voice/wait/#{digits}?call_sid=#{call.provider_call_id}&hold=1") }
+          .to have_enqueued_job(Voice::EndUnansweredCallJob).with(call.id)
+
+        expect(sent_twiml.size).to eq(1)
+        expect(call.reload).to have_attributes(status: 'no_answer', end_reason: 'ring_timeout')
+        expect(ActionCable.server).to have_received(:broadcast)
+          .with("account_#{account.id}", hash_including(event: 'voice_call.ended')).once
+      end
+
+      it 'produces one missed-call outcome when the web check races behind EndUnansweredCallJob' do
+        allow(twilio_call).to receive(:update) do |twiml:|
+          sent_twiml << twiml
+          get_twilio_webhook("/twilio/voice/wait/#{digits}?call_sid=#{call.provider_call_id}&hold=1")
+        end
+
+        Voice::EndUnansweredCallJob.perform_now(call.id)
+
+        expect(response).to have_http_status(:ok)
+        expect(elements.map(&:name)).to eq(%w[Play Redirect])
+        expect(sent_twiml.size).to eq(1)
+        expect(call.reload).to have_attributes(status: 'no_answer', end_reason: 'ring_timeout')
+        expect(ActionCable.server).to have_received(:broadcast)
+          .with("account_#{account.id}", hash_including(event: 'voice_call.ended')).once
+      end
+
+      it 'keeps playing hold music while a fresh timing_out_at mark from a killed worker is still within TTL' do
+        call.update!(ring_state: { 'timing_out_at' => 10.seconds.ago.to_i })
+
+        get_twilio_webhook("/twilio/voice/wait/#{digits}?call_sid=#{call.provider_call_id}&hold=1")
+
+        expect(response).to have_http_status(:ok)
+        expect(sent_twiml).to be_empty
+        expect(call.reload).to be_ringing
+        expect(elements.map(&:name)).to eq(%w[Play Redirect])
+        expect(elements.first.text).to eq('http://localhost:3000/audio/dashboard/hold-music.mp3')
+      end
+
+      it 'takes over and returns wait_pause once an expired timing_out_at mark passes TTL' do
+        call.update!(ring_state: { 'timing_out_at' => (Voice::RingingTimeoutService::ATTEMPT_TTL_SECONDS + 1).seconds.ago.to_i })
+
+        get_twilio_webhook("/twilio/voice/wait/#{digits}?call_sid=#{call.provider_call_id}&hold=1")
+
+        expect(response).to have_http_status(:ok)
+        expect(sent_twiml.size).to eq(1)
+        expect(call.reload).to have_attributes(status: 'no_answer', end_reason: 'ring_timeout')
+        expect(elements.map(&:name)).to eq(%w[Pause Redirect])
+      end
+
+      it 'keeps the caller on hold and clears the mark when Twilio cannot be reached' do
+        allow(twilio_call).to receive(:update).and_raise(Twilio::REST::RestError.new('down', Twilio::Response.new(503, '{}')))
+
+        get_twilio_webhook("/twilio/voice/wait/#{digits}?call_sid=#{call.provider_call_id}&hold=1")
+
+        expect(response).to have_http_status(:ok)
+        expect(elements.map(&:name)).to eq(%w[Play Redirect])
+        expect(call.reload).to be_ringing
+        expect(call.ring_state).not_to have_key('timing_out_at')
+      end
     end
   end
 
