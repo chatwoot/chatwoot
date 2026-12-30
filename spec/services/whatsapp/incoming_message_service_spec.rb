@@ -517,6 +517,33 @@ describe Whatsapp::IncomingMessageService do
       end
     end
 
+    context 'when valid order message params' do
+      it 'stores the order without downloading an attachment' do
+        params = {
+          'contacts' => [{ 'profile' => { 'name' => 'Sojan Jose' }, 'wa_id' => '2423423243' }],
+          'messages' => [{ 'from' => '2423423243', 'id' => 'SDFADSf23sfasdafasdfa',
+                           'order' => {
+                             'catalog_id' => '1234567890',
+                             'product_items' => [
+                               { 'product_retailer_id' => 'sku-blue-shirt', 'quantity' => 1, 'item_price' => 19.5, 'currency' => 'USD' }
+                             ]
+                           },
+                           'timestamp' => '1633034394', 'type' => 'order' }]
+        }.with_indifferent_access
+        described_class.new(inbox: whatsapp_channel.inbox, params: params).perform
+
+        message = whatsapp_channel.inbox.messages.first
+        expect(message.content).to eq('Placed an order')
+        expect(message.attachments).to be_empty
+        expect(message.content_attributes['whatsapp_order']).to eq(
+          'catalog_id' => '1234567890',
+          'product_items' => [
+            { 'product_retailer_id' => 'sku-blue-shirt', 'quantity' => 1, 'item_price' => 19.5, 'currency' => 'USD' }
+          ]
+        )
+      end
+    end
+
     context 'when valid attachment message params' do
       it 'creates appropriate conversations, message and contacts' do
         stub_request(:get, whatsapp_channel.media_url('b1c68f38-8734-4ad3-b4a1-ef0c10d683')).to_return(

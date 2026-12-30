@@ -190,6 +190,107 @@ describe Whatsapp::IncomingMessageWhatsappCloudService do
       end
     end
 
+    context 'when a contact places an order from the catalog' do
+      let(:order_params) do
+        {
+          phone_number: whatsapp_channel.phone_number,
+          object: 'whatsapp_business_account',
+          entry: [{
+            changes: [{
+              value: {
+                contacts: [{ profile: { name: 'Order Contact' }, wa_id: '2423423243' }],
+                messages: [{
+                  from: '2423423243',
+                  id: 'wamid.order-message',
+                  timestamp: '1664799904',
+                  type: 'order',
+                  order: {
+                    catalog_id: '1234567890',
+                    text: 'Please gift wrap',
+                    product_items: [
+                      { product_retailer_id: 'sku-blue-shirt', quantity: 2, item_price: 19.5, currency: 'USD' },
+                      { product_retailer_id: 'sku-socks', quantity: 1, item_price: 4, currency: 'USD' }
+                    ]
+                  }
+                }]
+              }
+            }]
+          }]
+        }.with_indifferent_access
+      end
+
+      it 'stores the order items for the message_created webhook' do
+        described_class.new(inbox: whatsapp_channel.inbox, params: order_params).perform
+
+        message = whatsapp_channel.inbox.messages.last
+        order = message.content_attributes['whatsapp_order']
+
+        expect(message).to have_attributes(
+          content: 'Placed an order',
+          message_type: 'incoming',
+          source_id: 'wamid.order-message'
+        )
+        expect(message.attachments).to be_empty
+        expect(order).to eq(
+          'catalog_id' => '1234567890',
+          'text' => 'Please gift wrap',
+          'product_items' => [
+            { 'product_retailer_id' => 'sku-blue-shirt', 'quantity' => 2, 'item_price' => 19.5, 'currency' => 'USD' },
+            { 'product_retailer_id' => 'sku-socks', 'quantity' => 1, 'item_price' => 4, 'currency' => 'USD' }
+          ]
+        )
+        expect(message.webhook_data[:content_attributes]['whatsapp_order']).to eq(order)
+      end
+
+      it 'keeps only the documented product item keys' do
+        order_params[:entry][0][:changes][0][:value][:messages][0][:order][:product_items][0][:unexpected] = 'value'
+
+        described_class.new(inbox: whatsapp_channel.inbox, params: order_params).perform
+
+        product_item = whatsapp_channel.inbox.messages.last.content_attributes.dig('whatsapp_order', 'product_items', 0)
+        expect(product_item.keys).to contain_exactly('product_retailer_id', 'quantity', 'item_price', 'currency')
+      end
+    end
+
+    context 'when a contact messages the business about a catalog product' do
+      let(:product_inquiry_params) do
+        {
+          phone_number: whatsapp_channel.phone_number,
+          object: 'whatsapp_business_account',
+          entry: [{
+            changes: [{
+              value: {
+                contacts: [{ profile: { name: 'Product Contact' }, wa_id: '2423423243' }],
+                messages: [{
+                  context: {
+                    from: whatsapp_channel.phone_number,
+                    id: 'wamid.product-message',
+                    referred_product: { catalog_id: '1234567890', product_retailer_id: 'sku-blue-shirt' }
+                  },
+                  from: '2423423243',
+                  id: 'wamid.product-inquiry',
+                  timestamp: '1664799904',
+                  type: 'text',
+                  text: { body: 'Is this available in large?' }
+                }]
+              }
+            }]
+          }]
+        }.with_indifferent_access
+      end
+
+      it 'stores the referred product alongside the text' do
+        described_class.new(inbox: whatsapp_channel.inbox, params: product_inquiry_params).perform
+
+        message = whatsapp_channel.inbox.messages.last
+        referred_product = message.content_attributes['whatsapp_referred_product']
+
+        expect(message.content).to eq('Is this available in large?')
+        expect(referred_product).to eq('catalog_id' => '1234567890', 'product_retailer_id' => 'sku-blue-shirt')
+        expect(message.webhook_data[:content_attributes]['whatsapp_referred_product']).to eq(referred_product)
+      end
+    end
+
     context 'when invalid attachment message params' do
       let(:error_params) do
         {
