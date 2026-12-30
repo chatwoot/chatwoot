@@ -307,6 +307,7 @@
         "CONTACTS": "Contacts"
       },
       "ACTIONS": {
+        "MORE_ACTIONS": "More actions",
         "CONTACT_CREATION": {
           "ADD_CONTACT": "Add contact",
           "EXPORT_CONTACT": "Export contacts",
@@ -352,6 +353,7 @@
             "ERROR_MESSAGE": "Unable to save filter. Please try again later."
           },
           "DELETE_SEGMENT": {
+            "BUTTON_LABEL": "Delete segment",
             "TITLE": "Confirm Deletion",
             "DESCRIPTION": "Are you sure you want to delete this filter?",
             "CONFIRM": "Yes, Delete",
@@ -401,6 +403,8 @@
     "CARD": {
       "OF": "of",
       "VIEW_DETAILS": "View details",
+      "EXPAND": "Expand",
+      "COLLAPSE": "Collapse",
       "EDIT_DETAILS_FORM": {
         "TITLE": "Edit contact details",
         "FORM": {

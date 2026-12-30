@@ -137,6 +137,7 @@ onUnmounted(() => {
     >
       <ButtonV4
         v-tooltip="$t('CONVERSATION.HEADER.MORE_ACTIONS')"
+        :aria-label="$t('CONVERSATION.HEADER.MORE_ACTIONS')"
         size="sm"
         variant="ghost"
         color="slate"

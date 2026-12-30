@@ -95,6 +95,7 @@ const handleOrderChange = value => {
 <template>
   <div class="relative">
     <Button
+      :aria-label="t('CONTACTS_LAYOUT.HEADER.ACTIONS.SORT_BY.LABEL')"
       icon="i-lucide-arrow-down-up"
       color="slate"
       size="sm"

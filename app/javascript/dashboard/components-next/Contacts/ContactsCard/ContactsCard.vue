@@ -199,6 +199,11 @@ const handleAvatarHover = isHovered => {
       </div>
 
       <Button
+        :aria-label="
+          isExpanded
+            ? t('CONTACTS_LAYOUT.CARD.COLLAPSE')
+            : t('CONTACTS_LAYOUT.CARD.EXPAND')
+        "
         icon="i-lucide-chevron-down"
         variant="ghost"
         color="slate"
