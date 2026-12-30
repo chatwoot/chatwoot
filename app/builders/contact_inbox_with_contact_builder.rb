@@ -3,7 +3,7 @@
 # for contact inbox logic it uses the contact inbox builder
 
 class ContactInboxWithContactBuilder
-  pattr_initialize [:inbox!, :contact_attributes!, :source_id, :hmac_verified]
+  pattr_initialize [:inbox!, :contact_attributes!, :source_id, :hmac_verified, :only_match_identified_contacts_by_identifier]
 
   def perform
     find_or_create_contact_and_contact_inbox
@@ -51,8 +51,8 @@ class ContactInboxWithContactBuilder
   def create_contact
     account.contacts.create!(
       name: contact_name,
-      phone_number: contact_attributes[:phone_number],
-      email: contact_attributes[:email],
+      phone_number: unmatched_attribute(:phone_number),
+      email: unmatched_attribute(:email),
       identifier: contact_attributes[:identifier],
       additional_attributes: contact_attributes[:additional_attributes],
       custom_attributes: contact_attributes[:custom_attributes]
@@ -104,17 +104,32 @@ class ContactInboxWithContactBuilder
   def find_contact_by_email(email)
     return if email.blank?
 
-    account.contacts.from_email(email)
+    matchable_by_details(account.contacts.from_email(email), :email)
   end
 
   def find_contact_by_phone_numbers
     phone_numbers = [contact_attributes[:phone_number], *Array(contact_attributes[:phone_number_candidates])].compact_blank.uniq
 
     phone_numbers.each do |phone_number|
-      contact = account.contacts.find_by(phone_number: phone_number)
+      contact = matchable_by_details(account.contacts.find_by(phone_number: phone_number), :phone_number)
       return contact if contact
     end
 
     nil
+  end
+
+  def matchable_by_details(contact, key)
+    return contact unless only_match_identified_contacts_by_identifier && contact&.identifier.present?
+
+    skipped_attributes << key
+    nil
+  end
+
+  def skipped_attributes
+    @skipped_attributes ||= []
+  end
+
+  def unmatched_attribute(key)
+    contact_attributes[key] unless skipped_attributes.include?(key)
   end
 end
