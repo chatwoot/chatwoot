@@ -119,6 +119,28 @@ RSpec.describe AutoAssignment::AssignmentService do
         expect(agent_bot_conversation.assignee).to be_nil
       end
 
+      context 'when the locked claim finds no row' do
+        before { conversation.update!(assignee_id: nil) }
+
+        it 'remembers a conversation that is still open and unassigned' do
+          allow(service).to receive(:lock_unassigned_conversation).and_return(nil)
+
+          expect(service.perform_bulk_assignment(limit: 1)).to eq(0)
+          expect(service.locked_conversation_ids).to eq([conversation.id])
+          expect(conversation.reload.assignee).to be_nil
+        end
+
+        it 'does not remember a conversation that was assigned meanwhile' do
+          allow(service).to receive(:lock_unassigned_conversation) do |claimed|
+            Conversation.find(claimed.id).update!(assignee: agent2)
+            nil
+          end
+
+          expect(service.perform_bulk_assignment(limit: 1)).to eq(0)
+          expect(service.locked_conversation_ids).to be_empty
+        end
+      end
+
       it 'dispatches assignee changed event' do
         conversation # ensure it exists
         conversation.update!(assignee_id: nil)
