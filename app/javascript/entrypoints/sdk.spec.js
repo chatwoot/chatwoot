@@ -6,6 +6,9 @@ vi.mock('../sdk/IFrameHelper', () => ({
   IFrameHelper: {
     createFrame: vi.fn(),
     sendMessage: vi.fn(),
+    getAppFrame: vi.fn(() => ({})),
+    getUrl: vi.fn(() => 'https://app.chatwoot.com/widget'),
+    setupAudioListeners: vi.fn(),
   },
 }));
 
@@ -54,6 +57,36 @@ describe('$chatwoot.setUser', () => {
     expect(IFrameHelper.sendMessage).toHaveBeenLastCalledWith('set-user', {
       identifier: 'second-user',
       user: secondUser,
+    });
+  });
+});
+
+describe('$chatwoot.reset', () => {
+  beforeEach(() => {
+    delete window.$chatwoot;
+    window.chatwootSettings = { baseDomain: '.acme.com' };
+    vi.spyOn(Cookies, 'remove').mockImplementation(() => {});
+
+    window.chatwootSDK.run({
+      baseUrl: 'https://app.chatwoot.com',
+      websiteToken: 'website-token',
+    });
+  });
+
+  afterEach(() => {
+    delete window.$chatwoot;
+    delete window.chatwootSettings;
+    vi.restoreAllMocks();
+  });
+
+  it('removes the session cookies on the base domain', () => {
+    window.$chatwoot.reset();
+
+    expect(Cookies.remove).toHaveBeenCalledWith('cw_conversation', {
+      domain: '.acme.com',
+    });
+    expect(Cookies.remove).toHaveBeenCalledWith('cw_user_website-token', {
+      domain: '.acme.com',
     });
   });
 });
