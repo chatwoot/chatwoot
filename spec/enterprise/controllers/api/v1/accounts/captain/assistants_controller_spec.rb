@@ -567,6 +567,47 @@ RSpec.describe 'Api::V1::Accounts::Captain::Assistants', type: :request do
       end
     end
 
+    context 'when the user has a custom role without Captain access' do
+      let(:custom_role) { create(:custom_role, account: account, permissions: ['report_manage']) }
+      let(:playground_config_params) { valid_params.merge(playground_config: { response_guidelines: ['Be concise'] }) }
+
+      { 'an administrator' => :admin, 'an agent' => :agent }.each do |description, user_name|
+        context "when the user was #{description}" do
+          let(:user) { public_send(user_name) }
+
+          before do
+            user.account_users.find_by!(account: account).update!(custom_role: custom_role)
+          end
+
+          it 'returns unauthorized and does not queue a response in either playground mode' do
+            [valid_params, playground_config_params].each do |params|
+              expect do
+                post "/api/v1/accounts/#{account.id}/captain/assistants/#{assistant.id}/playground",
+                     params: params,
+                     headers: user.create_new_auth_token,
+                     as: :json
+              end.not_to have_enqueued_job(Captain::Playground::ResponseJob)
+
+              expect(response).to have_http_status(:unauthorized)
+            end
+          end
+        end
+      end
+    end
+
+    context 'when the user is an administrator without a custom role' do
+      it 'queues the playground response' do
+        expect do
+          post "/api/v1/accounts/#{account.id}/captain/assistants/#{assistant.id}/playground",
+               params: valid_params,
+               headers: admin.create_new_auth_token,
+               as: :json
+        end.to have_enqueued_job(Captain::Playground::ResponseJob)
+
+        expect(response).to have_http_status(:accepted)
+      end
+    end
+
     context 'when it is an authenticated user' do
       it 'queues the playground response and returns immediately' do
         expect do
