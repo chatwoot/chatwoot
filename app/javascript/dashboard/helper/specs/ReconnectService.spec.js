@@ -329,5 +329,21 @@ describe('ReconnectService', () => {
         BUS_EVENTS.WEBSOCKET_RECONNECT_COMPLETED
       );
     });
+
+    it('should still revalidate caches and emit WEBSOCKET_RECONNECT_COMPLETED when earlier steps fail', async () => {
+      storeMock.dispatch.mockRejectedValueOnce(new Error('401'));
+      reconnectService.handleRouteSpecificFetch = vi
+        .fn()
+        .mockRejectedValue(new Error('401'));
+      reconnectService.revalidateCaches = vi.fn();
+      await reconnectService.onReconnect();
+      expect(storeMock.dispatch).toHaveBeenCalledWith('accounts/get', {
+        silent: true,
+      });
+      expect(reconnectService.revalidateCaches).toHaveBeenCalled();
+      expect(emitter.emit).toHaveBeenCalledWith(
+        BUS_EVENTS.WEBSOCKET_RECONNECT_COMPLETED
+      );
+    });
   });
 });

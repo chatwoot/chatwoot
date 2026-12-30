@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, provide } from 'vue';
+import { ref, computed, provide, onBeforeUnmount } from 'vue';
 import { Virtualizer } from 'virtua/vue';
 import { useBreakpoints } from '@vueuse/core';
 import { useChatListKeyboardEvents } from 'dashboard/composables/chatlist/useChatListKeyboardEvents';
@@ -48,9 +48,35 @@ const onContextMenuToggle = state => {
   isContextMenuOpen.value = state;
 };
 
+// When a page fails the list does not grow, the spinner goes away and the
+// sentinel is mounted already visible, so it would ask for the same page again
+// right away. Back off on those repeats; the timer is needed because a sentinel
+// that stays visible does not fire again.
+const MAX_LOAD_MORE_DELAY = 30000;
+let lastLoadMoreLength = null;
+let loadMoreFailures = 0;
+let loadMoreRetryTimer = null;
+
 const loadMoreConversations = () => {
+  if (loadMoreRetryTimer) return;
+  const currentLength = props.conversationList.length;
+  if (currentLength === lastLoadMoreLength) {
+    loadMoreFailures += 1;
+    const delay = Math.min(1000 * 2 ** loadMoreFailures, MAX_LOAD_MORE_DELAY);
+    loadMoreRetryTimer = setTimeout(() => {
+      loadMoreRetryTimer = null;
+      emit('loadMore');
+    }, delay);
+    return;
+  }
+  loadMoreFailures = 0;
+  lastLoadMoreLength = currentLength;
   emit('loadMore');
 };
+
+onBeforeUnmount(() => {
+  clearTimeout(loadMoreRetryTimer);
+});
 
 provide('toggleContextMenu', onContextMenuToggle);
 

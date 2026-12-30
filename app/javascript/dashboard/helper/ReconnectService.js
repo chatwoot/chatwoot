@@ -134,12 +134,29 @@ class ReconnectService {
   };
 
   onReconnect = async () => {
-    // A billing change while the cable was down loses its account.billing_updated
-    // broadcast, and the focus listener never fires if the tab stayed focused.
-    await this.store.dispatch('accounts/get', { silent: true });
-    await this.handleRouteSpecificFetch();
-    await this.revalidateCaches();
-    emitter.emit(BUS_EVENTS.WEBSOCKET_RECONNECT_COMPLETED);
+    // Each step runs on its own so one failure (e.g. a 401) does not skip the
+    // rest, and the completed event always fires to clear "Reconnecting…".
+    try {
+      try {
+        // A billing change while the cable was down loses its account.billing_updated
+        // broadcast, and the focus listener never fires if the tab stayed focused.
+        await this.store.dispatch('accounts/get', { silent: true });
+      } catch (error) {
+        // Ignore error, reconnect flow should continue
+      }
+      try {
+        await this.handleRouteSpecificFetch();
+      } catch (error) {
+        // Ignore error, reconnect flow should continue
+      }
+      try {
+        await this.revalidateCaches();
+      } catch (error) {
+        // Ignore error, reconnect flow should continue
+      }
+    } finally {
+      emitter.emit(BUS_EVENTS.WEBSOCKET_RECONNECT_COMPLETED);
+    }
   };
 }
 
