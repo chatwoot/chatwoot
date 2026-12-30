@@ -82,6 +82,47 @@ RSpec.describe Captain::Copilot::TurnService do
       .to eq("See [#5](/app/accounts/1/conversations/5), [the guide](#{guide}) and pricing.")
   end
 
+  describe 'the final answer' do
+    let(:blank) { RubyLLM::Message.new(role: :assistant, content: { name: 'get_report', arguments: { by: 'range' } }.to_json) }
+    let(:llm) { instance_double(RubyLLM::Chat, messages: [blank], complete?: true) }
+
+    before do
+      allow(llm).to receive(:with_tool_options).with(choice: :none).and_return(llm)
+      allow(llm).to receive(:with_provider_options).with({}).and_return(llm)
+      allow(llm).to receive(:with_schema).with(Captain::Copilot::AnswerSchema).and_return(llm)
+      allow(llm).to receive(:add_message) { |message| llm.messages << RubyLLM::Message.new(message) }
+    end
+
+    it 'asks once more without tools when the model ends the turn without an answer' do
+      answer = { reasoning: 'From the report', content: 'You had 42 conversations.', reply_suggestion: false }.to_json
+      allow(llm).to receive(:step) { llm.messages << RubyLLM::Message.new(role: :assistant, content: answer) }
+
+      expect(service.send(:complete_loop, llm)).to eq(:complete)
+      expect(llm).to have_received(:with_tool_options).with(choice: :none)
+      expect(llm.messages.last.content).to eq(answer)
+    end
+
+    it 'fails the turn instead of completing it when the answer is still blank' do
+      allow(llm).to receive(:step) { llm.messages << RubyLLM::Message.new(role: :assistant, content: '{}') }
+
+      expect { service.send(:complete_loop, llm) }.to raise_error(Captain::Copilot::EmptyAnswerError)
+      expect(llm).to have_received(:step).once
+    end
+  end
+
+  it 'sends a forced JSON format only to models that still call tools with it' do
+    create(:installation_config, name: 'CAPTAIN_BEDROCK_API_KEY', value: 'bedrock-key')
+    create(:installation_config, name: 'CAPTAIN_BEDROCK_REGION', value: 'us-east-1')
+    Llm::Config.reset!
+    gpt_options = service.send(:build_chat).provider_options
+    account.update!(captain_models: { 'copilot_workflows' => 'us.amazon.ergo-1.0' })
+
+    expect(gpt_options).to be_present
+    expect(described_class.new(run, run.claim).send(:build_chat).provider_options).to be_blank
+  ensure
+    Llm::Config.reset!
+  end
+
   it 'writes no line for a review, which shows its own card, or while the turn waits for it' do
     service.send(:start_tool_call, RubyLLM::ToolCall.new(id: 'call-1', name: 'review_conversations', arguments: {}))
     service.send(:wait_for_background_run)

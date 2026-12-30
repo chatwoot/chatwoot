@@ -18,6 +18,8 @@ class Captain::Copilot::TurnService < Llm::BaseAiService
                     Captain::Tools::Copilot::ContinueReviewService, Captain::Tools::Copilot::DisplayService,
                     Captain::Tools::Copilot::ActService].freeze
   TOOLS_WITH_CARD = %w[review_conversations continue_review act].freeze
+  ANSWER_REQUEST = 'Give your final answer now, as the JSON object your instructions describe. Use only the tool results ' \
+                   'above, and say what you could not check.'.freeze
 
   def initialize(run, token)
     super(feature: 'copilot_workflows', account: run.account)
@@ -92,9 +94,28 @@ class Captain::Copilot::TurnService < Llm::BaseAiService
 
       llm.step
     end
+    ensure_answer(llm)
     :complete
   rescue Captain::Copilot::BackgroundRunPending
     :awaiting_background_run
+  end
+
+  # A model can end the turn without an answer, such as by writing a tool call as text. One more call without tools asks
+  # for the answer from what the turn gathered. A turn never completes with a blank answer, so the job retries and then
+  # reports the failure.
+  def ensure_answer(llm)
+    return if answer_content(llm).present?
+
+    @run.renew_lease(@token)
+    llm.with_tool_options(choice: :none).with_provider_options({}).with_schema(Captain::Copilot::AnswerSchema)
+    llm.add_message(role: :user, content: ANSWER_REQUEST)
+    llm.step
+    raise Captain::Copilot::EmptyAnswerError, 'The model returned no answer' if answer_content(llm).blank?
+  end
+
+  def answer_content(llm)
+    answer = parse_json_response(llm.messages.last.content.to_s)
+    answer['content'] if answer.is_a?(Hash)
   end
 
   def start_tool_call(call)

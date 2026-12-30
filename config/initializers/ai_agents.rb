@@ -18,6 +18,9 @@ Rails.application.config.after_initialize do
     config.model_registry_file = Rails.root.join('config/llm_models.json').to_s
     config.debug = false
   end
+
+  # Registers the Bedrock provider, which the Agents SDK does not configure.
+  Llm::Config.initialize!
 rescue StandardError => e
   Rails.logger.error "Failed to configure AI Agents SDK: #{e.message}"
 end
