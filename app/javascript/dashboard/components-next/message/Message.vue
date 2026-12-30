@@ -156,6 +156,7 @@ const route = useRoute();
 const inboxGetter = useMapGetter('inboxes/getInbox');
 const inbox = computed(() => inboxGetter.value(props.inboxId) || {});
 const isOnChatwootCloud = useMapGetter('globalConfig/isOnChatwootCloud');
+const isRTL = useMapGetter('accounts/isRTL');
 const { replaceInstallationName } = useBranding();
 const autoTranslate = useMapGetter('getAutoTranslate');
 const translationState = useMapGetter('getMessageTranslationState');
@@ -260,17 +261,17 @@ const isBotOrAgentMessage = computed(() => {
 });
 
 /**
- * Computes the message orientation based on sender type and message type
+ * Computes the message orientation based on sender type and message type.
+ * The left and right styles are mirrored in RTL, so the two are swapped there
+ * to keep agent messages on the right in every language.
  * @returns {import('vue').ComputedRef<'left'|'right'|'center'>} The computed orientation
  */
 const orientation = computed(() => {
-  if (isBotOrAgentMessage.value) {
-    return ORIENTATION.RIGHT;
-  }
-
   if (props.messageType === MESSAGE_TYPES.ACTIVITY) return ORIENTATION.CENTER;
 
-  return ORIENTATION.LEFT;
+  return isBotOrAgentMessage.value === isRTL.value
+    ? ORIENTATION.LEFT
+    : ORIENTATION.RIGHT;
 });
 
 const flexOrientationClass = computed(() => {
@@ -283,41 +284,24 @@ const flexOrientationClass = computed(() => {
   return map[orientation.value];
 });
 
-const gridClass = computed(() => {
-  const map = {
-    [ORIENTATION.LEFT]: 'grid grid-cols-1fr',
-    [ORIENTATION.RIGHT]: 'grid grid-cols-[1fr_24px]',
-  };
-
-  return map[orientation.value];
-});
+const gridClass = computed(() =>
+  isBotOrAgentMessage.value
+    ? 'grid grid-cols-[1fr_24px] rtl:grid-cols-[24px_1fr]'
+    : 'grid grid-cols-1fr'
+);
 
 const gridTemplate = computed(() => {
-  const map = {
-    [ORIENTATION.LEFT]: `
-      "bubble"
-      "meta"
-    `,
-    [ORIENTATION.RIGHT]: `
-      "bubble avatar"
-      "meta spacer"
-    `,
-  };
+  if (!isBotOrAgentMessage.value) return '"bubble" "meta"';
 
-  return map[orientation.value];
+  return isRTL.value
+    ? '"avatar bubble" "spacer meta"'
+    : '"bubble avatar" "meta spacer"';
 });
 
 const shouldGroupWithNext = computed(() => {
   if (props.status === MESSAGE_STATUS.FAILED) return false;
 
   return props.groupWithNext;
-});
-
-const shouldShowAvatar = computed(() => {
-  if (props.messageType === MESSAGE_TYPES.ACTIVITY) return false;
-  if (orientation.value === ORIENTATION.LEFT) return false;
-
-  return true;
 });
 
 const componentToRender = computed(() => {
@@ -626,7 +610,7 @@ provideMessageContext({
       }"
     >
       <div
-        v-if="!shouldGroupWithNext && shouldShowAvatar"
+        v-if="!shouldGroupWithNext && isBotOrAgentMessage"
         v-tooltip.left-end="avatarTooltip"
         class="[grid-area:avatar] flex items-end"
       >
@@ -639,6 +623,7 @@ provideMessageContext({
           'ltr:mr-8 rtl:ml-8': orientation === ORIENTATION.LEFT,
           'flex-col items-start gap-2':
             shouldShowWhatsappReferral || isForwardedEmail,
+          'rtl:items-end': shouldShowWhatsappReferral,
         }"
         @contextmenu="openContextMenu($event)"
       >
