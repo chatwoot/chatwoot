@@ -13,6 +13,11 @@ by providing a `content_for(:javascript)` block.
 
 <%= javascript_include_tag 'rails-ujs' %>
 <%= javascript_include_tag 'belongsToSearchField' %>
+<%= javascript_tag do %>
+  if (window.jQuery && window.jQuery.fn && window.jQuery.fn.selectize) {
+    window.jQuery.fn.selectize.defaults.allowEmptyOption = true;
+  }
+<% end %>
 
 <%= yield :javascript %>
 
