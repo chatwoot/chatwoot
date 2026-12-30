@@ -6,6 +6,10 @@ module Captain::Conversation::ResponseLifecycleLogging
     @observed_conversation_status == 'pending' || @observed_conversation_status == Conversation.statuses[:pending]
   end
 
+  def covering_handoff?
+    Conversation.uncached { @assistant.covers_handoff?(Conversation.find(@conversation.id)) }
+  end
+
   def log_non_pending
     return if @responding_to_message_id.nil?
 

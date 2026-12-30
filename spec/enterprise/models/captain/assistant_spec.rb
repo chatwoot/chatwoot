@@ -137,6 +137,48 @@ RSpec.describe Captain::Assistant, type: :model do
     end
   end
 
+  describe '#covers_handoff?' do
+    let(:inbox) { create(:inbox, account: account, working_hours_enabled: true) }
+    let(:handed_off_conversation) { create(:conversation, account: account, inbox: inbox, contact: contact, status: :open) }
+    let!(:outcome) do
+      create(:conversation_outcome, account: account, assistant: assistant, inbox: inbox, conversation: handed_off_conversation,
+                                    handoff_at: Time.current)
+    end
+
+    before do
+      assistant.update!(config: assistant.config.merge('reply_after_handoff_outside_business_hours' => true))
+      allow(handed_off_conversation.inbox).to receive(:out_of_office?).and_return(true)
+    end
+
+    it 'covers a handed off conversation while the inbox is closed' do
+      expect(assistant.covers_handoff?(handed_off_conversation)).to be(true)
+    end
+
+    it 'is off by default' do
+      assistant.update!(config: assistant.config.except('reply_after_handoff_outside_business_hours'))
+
+      expect(assistant.covers_handoff?(handed_off_conversation)).to be(false)
+    end
+
+    it 'stops when business hours start' do
+      allow(handed_off_conversation.inbox).to receive(:out_of_office?).and_return(false)
+
+      expect(assistant.covers_handoff?(handed_off_conversation)).to be(false)
+    end
+
+    it 'stops when a human agent replies' do
+      outcome.update!(first_human_reply_at: Time.current)
+
+      expect(assistant.covers_handoff?(handed_off_conversation)).to be(false)
+    end
+
+    it 'does not cover an open conversation that Captain did not hand off' do
+      outcome.update!(handoff_at: nil)
+
+      expect(assistant.covers_handoff?(handed_off_conversation)).to be(false)
+    end
+  end
+
   describe 'response_window validation' do
     it 'accepts a blank response_window' do
       assistant.config['response_window'] = nil

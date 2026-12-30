@@ -13,7 +13,8 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob
     @assistant = assistant
     @responding_to_message_id = responding_to_message_id
 
-    return log_non_pending unless conversation_pending?
+    @covering_handoff = covering_handoff?
+    return log_non_pending unless @covering_handoff || conversation_pending?
 
     Current.executed_by = @assistant
 
@@ -62,11 +63,11 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob
     # top-level handle_error path only sees exceptions raised outside the runner.
     record_v2_response_failure(@response['error_reason']) if v2_generation_errored?
 
-    if v2_handoff_tool_fired?
+    if v2_handoff_tool_fired? && !@covering_handoff
       process_v2_handoff_response
     elsif v2_generation_errored?
       process_error_handoff
-    elsif conversation_pending?
+    elsif conversation_pending? || covering_handoff?
       process_standard_response
     end
   end
@@ -76,7 +77,7 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob
     ActiveRecord::Base.transaction do
       next if newer_customer_message_arrived?
 
-      message = create_messages
+      message = create_messages(preserve_waiting_since: @covering_handoff)
       Rails.logger.info("[CAPTAIN][ResponseBuilderJob] Incrementing response usage for #{account.id}")
       account.increment_response_usage
     end

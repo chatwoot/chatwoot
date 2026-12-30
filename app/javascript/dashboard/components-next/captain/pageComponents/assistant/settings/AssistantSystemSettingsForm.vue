@@ -31,6 +31,7 @@ const initialState = {
   autoResolveMode: 'evaluated',
   inactivityThresholdMinutes: 60,
   sendInactivityResolutionMessage: true,
+  replyAfterHandoff: false,
 };
 
 const state = reactive({ ...initialState });
@@ -104,6 +105,8 @@ const updateStateFromAssistant = assistant => {
   state.inactivityThresholdMinutes = config.auto_resolve_after ?? 60;
   state.sendInactivityResolutionMessage =
     config.send_inactivity_resolution_message ?? true;
+  state.replyAfterHandoff =
+    config.reply_after_handoff_outside_business_hours ?? false;
 };
 
 const fieldsToValidate = () => {
@@ -125,6 +128,7 @@ const handleSystemMessagesUpdate = async () => {
     config: {
       ...props.assistant.config,
       handoff_message: state.handoffMessage,
+      reply_after_handoff_outside_business_hours: state.replyAfterHandoff,
     },
   };
 
@@ -290,6 +294,20 @@ watch(
       hide-toggle
       :header="t('CAPTAIN.ASSISTANTS.FORM.HANDOFF_MESSAGE.LABEL')"
     >
+      <div class="flex items-start justify-between gap-3 px-4 pt-3 pb-1">
+        <div class="flex flex-col gap-1">
+          <span class="text-body-main font-medium text-n-slate-12">
+            {{ t('CAPTAIN.ASSISTANTS.FORM.REPLY_AFTER_HANDOFF.TITLE') }}
+          </span>
+          <span class="text-body-main text-n-slate-11">
+            {{ t('CAPTAIN.ASSISTANTS.FORM.REPLY_AFTER_HANDOFF.DESCRIPTION') }}
+          </span>
+        </div>
+        <Switch
+          v-model="state.replyAfterHandoff"
+          :aria-label="t('CAPTAIN.ASSISTANTS.FORM.REPLY_AFTER_HANDOFF.TITLE')"
+        />
+      </div>
       <template #editor>
         <Editor
           v-model="state.handoffMessage"

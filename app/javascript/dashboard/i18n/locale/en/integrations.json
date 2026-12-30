@@ -1199,6 +1199,10 @@
           "LABEL": "Handoff message",
           "PLACEHOLDER": "Enter handoff message"
         },
+        "REPLY_AFTER_HANDOFF": {
+          "TITLE": "Keep replying outside business hours",
+          "DESCRIPTION": "After a handoff, Captain keeps answering while the inbox is closed, until an agent replies or business hours start. The conversation stays open for your team."
+        },
         "RESOLUTION_MESSAGE": {
           "LABEL": "Resolution Message",
           "PLACEHOLDER": "Enter resolution message"

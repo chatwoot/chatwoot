@@ -3,6 +3,9 @@
 - Contact ID: {{ conversation.contact_id }}
 - Status: {{ conversation.status }}
 - Priority: {{ conversation.priority || "None" }}
+{% if conversation.handed_off -%}
+- Already waiting for a human agent. No one has joined yet, and the team replies during business hours. Keep helping, and do not offer or start another handoff.
+{% endif -%}
 {% if conversation.label_list.size > 0 -%}
 - Labels: {{ conversation.label_list | join: ", " }}
 {% endif -%}
