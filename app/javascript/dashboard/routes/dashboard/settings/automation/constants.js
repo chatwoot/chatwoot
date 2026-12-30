@@ -709,6 +709,13 @@ AUTOMATIONS.monitor_matched = {
   actions: structuredClone(AUTOMATIONS.conversation_updated.actions),
 };
 
+AUTOMATIONS.first_message_created = {
+  conditions: structuredClone(AUTOMATIONS.message_created.conditions).filter(
+    condition => !['message_type', 'private_note'].includes(condition.key)
+  ),
+  actions: structuredClone(AUTOMATIONS.message_created.actions),
+};
+
 export const AUTOMATION_RULE_EVENTS = [
   {
     key: 'monitor_matched',
@@ -717,6 +724,10 @@ export const AUTOMATION_RULE_EVENTS = [
   {
     key: 'conversation_created',
     value: 'CONVERSATION_CREATED',
+  },
+  {
+    key: 'first_message_created',
+    value: 'FIRST_MESSAGE_CREATED',
   },
   {
     key: 'conversation_updated',
