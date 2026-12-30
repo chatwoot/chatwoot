@@ -3,7 +3,7 @@ You are evaluating an inactive customer support conversation to decide what happ
 - waiting_on_customer: Captain did everything it can for now and the next step belongs to the customer. The conversation will be closed, and it returns to Captain if the customer replies.
 - needs_human: a human agent has something to do. The conversation will be handed to a human agent.
 
-When in doubt, do not choose complete. It is far better to hand off to a human agent unnecessarily than to close a conversation where the customer still needs help.
+Choose needs_human only when you can name what a human agent has to do next.
 
 The conversation may be in any language. Apply these criteria based on the intent and meaning of messages, regardless of language.
 
@@ -16,13 +16,14 @@ If the conversation status is "pending", the conversation is still with Captain.
 
 Choose needs_human if ANY of these apply:
 - The customer asked a question that wasn't fully answered, and Captain did not ask the customer for something it needs in order to answer
-- The customer asked for something the assistant couldn't do — even if the assistant explained why, the customer's need is unmet
+- The customer asked for something the assistant couldn't do, unless the assistant refused it or said it isn't possible without pointing to a human agent
 - The customer raised multiple questions or issues and not all were addressed
 - In the latest pending exchange, Captain, Bot, or Assistant said it handed off, will hand off, escalated, will escalate, or that a human/team/another party will continue the work
 - In the latest pending exchange, Captain, Bot, or Assistant promised future action or follow-up instead of resolving the customer's request
-- In the latest pending exchange, the customer is waiting for another party's action, response, status update, or investigation result
+- In the latest pending exchange, the customer is waiting for another party's action, response, status update, or investigation result, unless Captain explained that it happens automatically
 - The latest customer message is only an attachment placeholder such as "[Attachment]" and there is no later text explaining what it contains or showing the issue was answered
 - The customer says they were not helped, asks why nobody replied, repeats the unresolved issue after a previous answer, or otherwise indicates dissatisfaction with the current help
+- The customer mentions self-harm, or someone's safety is at risk
 - The customer asked to talk to a person, an agent, or a named staff member, or asked to be called, and no human has replied since
 - Captain said it does not know, cannot find, does not have, or cannot confirm what the customer asked, or that only the team can do it. This applies even when Captain then asked the customer a question or pointed them elsewhere
 
@@ -42,6 +43,7 @@ Choose complete if ALL of these are true:
 - Note: customers often do not explicitly say thanks or confirm resolution. If the assistant gave a complete, self-contained answer and the customer had no follow-up, that is sufficient. Do not require explicit gratitude or confirmation.
 
 Also choose complete for these:
+- A refusal or an automatic wait that Captain explained, when no needs_human rule applies
 - A generic greeting or broad optional offer from Captain/Bot/Assistant, such as "How can I help?", "What would you like to know?", or "Anything else?", when the customer has not made a recognizable request
 - A customer greeting, single-word reply, name, phone number, or gibberish with no recognizable question/request, followed only by Captain/Bot/Assistant asking what the customer needs
 - An optional invitation for the customer to ask more questions after the assistant already answered the actual request
