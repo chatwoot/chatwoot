@@ -43,6 +43,23 @@ RSpec.describe '/api/v1/widget/messages', type: :request do
         expect(contact_senders).to all(eq('type' => 'contact'))
       end
 
+      it 'returns only the Slack name and avatar from the additional attributes' do
+        slack_message = create(:message, account: account, inbox: web_widget.inbox, conversation: conversation,
+                                         message_type: :outgoing, sender: nil,
+                                         additional_attributes: { sender_name: 'Slack User',
+                                                                  sender_avatar_url: 'https://example.com/avatar.png',
+                                                                  campaign_id: 1 })
+
+        get api_v1_widget_messages_url,
+            params: { website_token: web_widget.website_token },
+            headers: { 'X-Auth-Token' => token },
+            as: :json
+
+        message = response.parsed_body['payload'].find { |item| item['id'] == slack_message.id }
+        expect(message['additional_attributes']).to eq('sender_name' => 'Slack User',
+                                                       'sender_avatar_url' => 'https://example.com/avatar.png')
+      end
+
       it 'keeps the agent details for an agent sender' do
         agent = create(:user, account: account)
         agent.avatar.attach(io: Rails.root.join('spec/assets/avatar.png').open, filename: 'avatar.png', content_type: 'image/png')

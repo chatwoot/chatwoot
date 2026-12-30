@@ -9,6 +9,9 @@ json.payload do
     json.conversation_id message.conversation.display_id
     json.attachments message.attachments.map(&:push_event_data) if message.attachments.present?
     json.sender message.widget_sender_data if message.sender
+    # The Slack sender's name and avatar, for a reply from someone who isn't a Chatwoot agent
+    slack_sender = message.additional_attributes&.slice('sender_name', 'sender_avatar_url')
+    json.additional_attributes slack_sender if slack_sender.present?
   end
 end
 json.meta do
