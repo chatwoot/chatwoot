@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onActivated, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useLocale } from 'shared/composables/useLocale';
 import { useRoute, useRouter } from 'vue-router';
 
 import { isWhatsAppComplete } from '@chatwoot/utils';
@@ -38,7 +39,8 @@ const SECTION_FIELDS = {
   template: ['templateId', 'processedParams'],
 };
 
-const { t, te, locale } = useI18n();
+const { t, te } = useI18n();
+const { resolvedLocale } = useLocale();
 const route = useRoute();
 const router = useRouter();
 const store = useStore();
@@ -270,7 +272,7 @@ const scheduleButtonLabel = computed(() => {
   if (!isEditMode.value || !state.scheduledAt)
     return t('CAMPAIGN.WHATSAPP.FORM.SCHEDULE');
 
-  const date = new Intl.DateTimeFormat(locale.value, {
+  const date = new Intl.DateTimeFormat(resolvedLocale.value, {
     day: '2-digit',
     month: '2-digit',
     year: '2-digit',
