@@ -32,7 +32,7 @@ const onInsert = e => {
         link
         xs
         :label="$t('HELP_CENTER.ARTICLE_SEARCH.BACK_RESULTS')"
-        icon="i-lucide-chevron-left"
+        :icon="isRTL ? 'i-lucide-chevron-right' : 'i-lucide-chevron-left'"
         @click="onBack"
       />
     </div>
@@ -48,7 +48,7 @@ const onInsert = e => {
         slate
         sm
         type="reset"
-        icon="i-lucide-chevron-left"
+        :icon="isRTL ? 'i-lucide-chevron-right' : 'i-lucide-chevron-left'"
         :label="$t('HELP_CENTER.ARTICLE_SEARCH.BACK')"
         @click="onBack"
       />
