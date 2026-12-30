@@ -24,8 +24,18 @@ RSpec.describe ConversationMonitors::ProcessAutomationDeliveryJob do
     expect(delivery.reload.status).to eq('executed')
   end
 
+  it 'records the delivery as failed when an action raises' do
+    rule.update!(actions: [{ action_name: 'change_status', action_params: ['not_a_status'] }])
+    queued_delivery = ConversationMonitors::AutomationDelivery.create!(account: account, monitor: monitor, automation_rule: rule,
+                                                                       conversation: conversation)
+
+    described_class.perform_now(queued_delivery.id)
+
+    expect(queued_delivery.reload.status).to eq('failed')
+  end
+
   it 'executes once even when the delivery job is enqueued twice' do
-    action_service = instance_double(AutomationRules::ActionService, perform: nil)
+    action_service = instance_double(AutomationRules::ActionService, perform: [])
     allow(AutomationRules::ActionService).to receive(:new).and_return(action_service)
 
     described_class.perform_now(delivery.id)

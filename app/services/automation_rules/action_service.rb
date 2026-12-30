@@ -7,15 +7,18 @@ class AutomationRules::ActionService < ActionService
   end
 
   def perform
+    failed_actions = []
     @rule.actions.each do |action|
       @conversation.reload
       action = action.with_indifferent_access
       begin
         send(action[:action_name], action[:action_params])
       rescue StandardError => e
+        failed_actions << action[:action_name]
         ChatwootExceptionTracker.new(e, account: @account).capture_exception
       end
     end
+    failed_actions
   ensure
     Current.reset
   end

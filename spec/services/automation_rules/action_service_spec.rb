@@ -78,6 +78,22 @@ RSpec.describe AutomationRules::ActionService do
       end
     end
 
+    context 'when an action raises' do
+      before do
+        rule.update!(actions: [
+                       { action_name: 'change_status', action_params: ['not_a_status'] },
+                       { action_name: 'add_label', action_params: ['refund'] }
+                     ])
+      end
+
+      it 'runs the remaining actions and returns the failed action names' do
+        failed_actions = described_class.new(rule, account, conversation).perform
+
+        expect(failed_actions).to eq(['change_status'])
+        expect(conversation.reload.label_list).to include('refund')
+      end
+    end
+
     describe '#perform with send_webhook_event action' do
       it 'will send webhook event' do
         expect(rule.actions.pluck('action_name')).to include('send_webhook_event')

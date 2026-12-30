@@ -33,11 +33,11 @@ class ConversationMonitors::AutomationDelivery < ApplicationRecord
   belongs_to :automation_rule, class_name: '::AutomationRule', inverse_of: :monitor_automation_deliveries
   belongs_to :conversation
 
-  validates :status, inclusion: { in: %w[pending processing executing executed skipped] }
+  validates :status, inclusion: { in: %w[pending processing executing executed failed skipped] }
   validates :conversation_id, uniqueness: { scope: [:monitor_id, :automation_rule_id] }
 
   scope :sweepable, -> { where(status: 'pending').or(where(status: 'processing', updated_at: ...STALE_PROCESSING_TIMEOUT.ago)) }
-  scope :retention_candidates, -> { where(status: %w[executing executed skipped]) }
+  scope :retention_candidates, -> { where(status: %w[executing executed failed skipped]) }
 
   after_create_commit :enqueue
 
