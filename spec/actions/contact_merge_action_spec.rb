@@ -80,6 +80,17 @@ describe ContactMergeAction do
       end
     end
 
+    context 'when mergee contact has labels' do
+      it 'adds the labels to base contact' do
+        base_contact.update!(label_list: %w[vip])
+        mergee_contact.update!(label_list: %w[vip churn-risk])
+
+        contact_merge
+
+        expect(base_contact.reload.label_list).to match_array(%w[vip churn-risk])
+      end
+    end
+
     context 'when mergee contact has a higher contact type' do
       let(:mergee_contact) { create(:contact, account: account, email: 'new@new.com', contact_type: :customer) }
 
