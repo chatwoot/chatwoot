@@ -19,6 +19,11 @@ import getUnixTime from 'date-fns/getUnixTime';
 import startOfDay from 'date-fns/startOfDay';
 import startOfMonth from 'date-fns/startOfMonth';
 import subDays from 'date-fns/subDays';
+import {
+  formatLocaleByPattern,
+  isPersianLocale,
+} from 'shared/helpers/localeHelper';
+import { startOfJalaliMonth } from 'shared/helpers/jalaliDateHelper';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import { useI18n } from 'vue-i18n';
@@ -48,7 +53,7 @@ const props = defineProps({
 });
 
 const store = useStore();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const inboxes = useMapGetter('inboxes/getInboxes');
 const { isAdmin } = useAdmin();
@@ -142,7 +147,11 @@ const formatHeatmapValue = value => {
 const resolveActiveRange = () => {
   if (isMonthFilter.value && currentMonthOffset.value === 0) {
     const now = new Date();
-    const monthStart = startOfMonth(now);
+    // Keep the live "this month" refresh aligned with the calendar the
+    // selector displays: Jalali for Persian, Gregorian otherwise.
+    const monthStart = isPersianLocale(locale.value)
+      ? startOfJalaliMonth(now)
+      : startOfMonth(now);
     return {
       from: startOfDay(monthStart),
       to: endOfDay(now),
@@ -258,7 +267,9 @@ const openDrilldown = cell => {
     metricName: props.title,
     bucketTimestamp: cell.timestamp,
     bucketValue: cell.value,
-    bucketLabel: format(cell.date, 'MMM d, yyyy HH:mm'),
+    bucketLabel:
+      formatLocaleByPattern(cell.date, 'MMM d, yyyy HH:mm') ||
+      format(cell.date, 'MMM d, yyyy HH:mm'),
   };
 };
 
@@ -325,7 +336,7 @@ onMounted(() => {
             :menu-items="inboxMenuItems"
             show-search
             :search-placeholder="t('INBOX_REPORTS.SEARCH_INBOX')"
-            class="mt-1 ltr:right-0 rtl:left-0 xl:ltr:right-0 xl:rtl:left-0 top-full !min-w-56 max-w-56 max-h-96"
+            class="mt-1 end-0 xl:end-0 top-full !min-w-56 max-w-56 max-h-96"
             @action="handleInboxAction($event)"
           />
         </div>

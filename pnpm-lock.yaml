@@ -49,6 +49,9 @@ importers:
       '@chatwoot/viz':
         specifier: ^0.1.6
         version: 0.1.6(vue@3.5.47(typescript@5.6.2))
+      '@fontsource-variable/vazirmatn':
+        specifier: 5.3.1
+        version: 5.3.1
       '@formkit/core':
         specifier: ^1.7.2
         version: 1.7.2
@@ -163,6 +166,9 @@ importers:
       idb:
         specifier: ^8.0.0
         version: 8.0.0
+      jalaali-js:
+        specifier: 2.0.1
+        version: 2.0.1
       js-cookie:
         specifier: ^3.0.8
         version: 3.0.8
@@ -907,6 +913,9 @@ packages:
 
   '@floating-ui/utils@0.2.7':
     resolution: {integrity: sha512-X8R8Oj771YRl/w+c1HqAC1szL8zWQRwFvgDwT129k9ACdBoud/+/rX9V0qiMl6LWUdP9voC2nDVZYPMQQsb6eA==}
+
+  '@fontsource-variable/vazirmatn@5.3.1':
+    resolution: {integrity: sha512-xchDk3DMPwF9kN3YiGnj7sVgc6SwHxtsbdYijPyBX9S6O24lw+SNt4EdUZkBABy9RyMPRBPqp5x0CwdUgIbZqg==}
 
   '@formkit/core@1.7.2':
     resolution: {integrity: sha512-XDRVqkDtOziU3z44hdvgWEqGpiv6nTNeCmP8cnESKkr24a4keQuEwmfDVvibYV0ywyTMg6ylp2lyklCYeRHykQ==}
@@ -2813,6 +2822,10 @@ packages:
   istanbul-reports@3.2.0:
     resolution: {integrity: sha512-HGYWWS/ehqTV3xN10i23tkPkpH46MLCIMFNCaaKNavAXTF1RkqxawEPtnjnGZ6XKSInBKkiOA5BKS+aZiY3AvA==}
     engines: {node: '>=8'}
+
+  jalaali-js@2.0.1:
+    resolution: {integrity: sha512-qzTmjw6lZ3V4znyNA8ceYoGgFR+CcF+xEfIYZNcK2ZR0mzdMpMZ6iAcdRPvMgxUVdPMh6QLWCANpTcCJow2U+Q==}
+    engines: {node: '>=20'}
 
   jiti@1.21.7:
     resolution: {integrity: sha512-/imKNG4EbWNrVjoNC/1H5/9GFy+tqjGBHCaSsN+P2RnPqjsLmv6UD3Ej+Kj8nBWaRAwyk7kK5ZUc+OEatnTR3A==}
@@ -4999,6 +5012,8 @@ snapshots:
 
   '@floating-ui/utils@0.2.7': {}
 
+  '@fontsource-variable/vazirmatn@5.3.1': {}
+
   '@formkit/core@1.7.2':
     dependencies:
       '@formkit/utils': 1.7.2
@@ -7064,6 +7079,8 @@ snapshots:
     dependencies:
       html-escaper: 2.0.2
       istanbul-lib-report: 3.0.1
+
+  jalaali-js@2.0.1: {}
 
   jiti@1.21.7: {}
 

@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useMapGetter } from 'dashboard/composables/store';
 import CsatMetricCard from './CsatMetricCard.vue';
 import CsatRatingDistribution from './CsatRatingDistribution.vue';
+import { formatLocaleNumber } from 'shared/helpers/localeHelper';
 
 const metrics = useMapGetter('csat/getMetrics');
 const ratingCount = useMapGetter('csat/getRatingCount');
@@ -14,8 +15,8 @@ const isLoading = computed(() => uiFlags.value.isFetchingMetrics);
 
 const responseCount = computed(() =>
   metrics.value.totalResponseCount
-    ? metrics.value.totalResponseCount.toLocaleString()
-    : '0'
+    ? formatLocaleNumber(metrics.value.totalResponseCount)
+    : formatLocaleNumber(0)
 );
 
 const formatPercent = value => (value ? `${value}%` : '0%');

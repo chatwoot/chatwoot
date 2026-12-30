@@ -1,359 +1,359 @@
 {
   "STRIPE_INTEGRATION": {
-    "UNAVAILABLE": "Stripe is unavailable for this account. Contact your administrator to check the integration configuration.",
+    "UNAVAILABLE": "Stripe برای این حساب کاربری در دسترس نیست. برای بررسی پیکربندی یکپارچه‌سازی با مدیر خود تماس بگیرید.",
     "TITLE": "Stripe",
-    "DESCRIPTION": "View customer details, subscriptions, and invoices alongside your conversations.",
+    "DESCRIPTION": "اطلاعات مشتری، اشتراک‌ها و فاکتورها را کنار گفتگوهای خود مشاهده کنید.",
     "CONNECT": "اتصال",
-    "DISCONNECT": "Disconnect from Chatwoot",
-    "DISCONNECT_NOTE": "Disconnecting removes the saved credentials from Chatwoot. Uninstall the app in Stripe to revoke its access there.",
-    "CONNECTED": "Connected",
-    "RECONNECT": "Reconnect Stripe",
-    "REAUTHORIZATION_REQUIRED": "Reconnect required",
-    "ACCOUNT": "Connected account",
-    "ACCOUNT_ID": "شناسه حساب‌کاربری",
-    "ENVIRONMENT": "Environment",
+    "DISCONNECT": "قطع اتصال از Chatwoot",
+    "DISCONNECT_NOTE": "قطع اتصال، اعتبارنامه‌های ذخیره‌شده را از Chatwoot حذف می‌کند. برای لغو دسترسی آن در Stripe، برنامه را در Stripe حذف کنید.",
+    "CONNECTED": "متصل",
+    "RECONNECT": "اتصال مجدد Stripe",
+    "REAUTHORIZATION_REQUIRED": "نیاز به اتصال مجدد",
+    "ACCOUNT": "حساب متصل",
+    "ACCOUNT_ID": "شناسه حساب",
+    "ENVIRONMENT": "محیط",
     "SANDBOX": "Sandbox",
     "LIVE": "زنده",
-    "CONNECTED_ON": "Connected on",
-    "OPEN_STRIPE": "Open Stripe dashboard",
-    "ERROR": "Unable to load Stripe. Please try again or reconnect the integration.",
-    "EMPTY": "No Stripe customer matches this contact's email.",
-    "NO_EMAIL": "Add an email to this contact to look up Stripe customers.",
-    "SELECT": "Select a matching customer",
+    "CONNECTED_ON": "متصل شده در",
+    "OPEN_STRIPE": "باز کردن داشبورد Stripe",
+    "ERROR": "بارگذاری Stripe ممکن نشد. لطفاً دوباره تلاش کنید یا یکپارچه‌سازی را دوباره متصل کنید.",
+    "EMPTY": "هیچ مشتری Stripe با ایمیل این مخاطب مطابقت ندارد.",
+    "NO_EMAIL": "برای جستجوی مشتریان Stripe، یک ایمیل به این مخاطب اضافه کنید.",
+    "SELECT": "یک مشتری مطابق انتخاب کنید",
     "CUSTOMER_OPTION": "{name} — {id}",
-    "MORE": "Showing the first 100 matching customers. Refine the contact email if the customer is not listed.",
-    "SUBSCRIPTIONS": "Latest five subscriptions",
-    "SUBSCRIPTION": "Subscription",
-    "VIEW_SUBSCRIPTION": "View {name} subscription details",
-    "COPY_ID": "Copy ID",
-    "COPIED": "Copied",
-    "QUANTITY": "Quantity: {count}",
+    "MORE": "نخستین ۱۰۰ مشتری مطابق نمایش داده می‌شوند. اگر مشتری فهرست نشده است، ایمیل مخاطب را دقیق‌تر کنید.",
+    "SUBSCRIPTIONS": "آخرین پنج اشتراک",
+    "SUBSCRIPTION": "اشتراک",
+    "VIEW_SUBSCRIPTION": "مشاهده جزئیات اشتراک {name}",
+    "COPY_ID": "کپی شناسه",
+    "COPIED": "کپی شد",
+    "QUANTITY": "تعداد: {count}",
     "PRICE_INTERVAL": "{amount} / {interval}",
     "INTERVAL": {
-      "day": "day | {count} days",
-      "week": "week | {count} weeks",
-      "month": "month | {count} months",
-      "year": "year | {count} years"
+      "day": "روز | {count} روز",
+      "week": "هفته | {count} هفته",
+      "month": "ماه | {count} ماه",
+      "year": "سال | {count} سال"
     },
-    "VARIABLE_PRICE": "Usage-based or tiered pricing",
-    "RENEWS": "Renews {date}",
-    "PERIOD_START": "Period starts {date}",
-    "PERIOD_END": "Period ends {date}",
-    "TRIAL_ENDS": "Trial ends {date}",
-    "CANCELS": "Cancels {date}",
-    "CANCELS_AT_PERIOD_END": "Cancels at the end of the billing period",
-    "CANCELED_ON": "Canceled {date}",
-    "MORE_ITEMS": "Additional subscription items are not shown.",
-    "PRICE_NOTE": "Prices are per unit, before discounts and taxes. They are not an estimate of the next invoice.",
-    "INVOICES": "Recent invoices",
-    "NO_SUBSCRIPTIONS": "No subscriptions found.",
-    "NO_INVOICES": "No invoices found."
+    "VARIABLE_PRICE": "قیمت‌گذاری بر اساس مصرف یا پلکانی",
+    "RENEWS": "تمدید در {date}",
+    "PERIOD_START": "شروع دوره در {date}",
+    "PERIOD_END": "پایان دوره در {date}",
+    "TRIAL_ENDS": "پایان دوره آزمایشی در {date}",
+    "CANCELS": "لغو در {date}",
+    "CANCELS_AT_PERIOD_END": "در پایان دوره صورتحساب لغو می‌شود",
+    "CANCELED_ON": "لغوشده در {date}",
+    "MORE_ITEMS": "اقلام اضافی اشتراک نمایش داده نمی‌شوند.",
+    "PRICE_NOTE": "قیمت‌ها برای هر واحد و پیش از تخفیف و مالیات هستند. برآوردی از فاکتور بعدی نیستند.",
+    "INVOICES": "فاکتورهای اخیر",
+    "NO_SUBSCRIPTIONS": "هیچ اشتراکی پیدا نشد.",
+    "NO_INVOICES": "هیچ فاکتوری پیدا نشد."
   },
   "INTEGRATION_SETTINGS": {
     "SHOPIFY": {
       "HEADER": "Shopify",
       "DELETE": {
-        "TITLE": "Delete Shopify Integration",
-        "MESSAGE": "Are you sure you want to delete the Shopify integration? Any saved custom app configuration and credentials for this workspace will also be deleted."
+        "TITLE": "حذف یکپارچه‌سازی Shopify",
+        "MESSAGE": "آیا مطمئن هستید که می‌خواهید یکپارچه‌سازی Shopify را حذف کنید؟ هرگونه پیکربندی برنامه سفارشی و اعتبارنامه‌های ذخیره‌شده برای این فضای کاری نیز حذف خواهد شد."
       },
       "STORE_URL": {
-        "TITLE": "Connect Shopify Store",
-        "LABEL": "Store URL",
+        "TITLE": "اتصال فروشگاه Shopify",
+        "LABEL": "نشانی فروشگاه",
         "PLACEHOLDER": "your-store.myshopify.com",
-        "HELP": "Enter your Shopify store's myshopify.com URL",
-        "INVALID_URL": "Please enter a valid Shopify store URL (e.g., your-store.myshopify.com)",
-        "CANCEL": "انصراف",
-        "SUBMIT": "Connect Store"
+        "HELP": "نشانی myshopify.com فروشگاه Shopify خود را وارد کنید",
+        "INVALID_URL": "لطفاً یک نشانی معتبر فروشگاه Shopify وارد کنید (مثلاً your-store.myshopify.com)",
+        "CANCEL": "لغو",
+        "SUBMIT": "اتصال فروشگاه"
       },
-      "CONNECTED_DESCRIPTION": "View Shopify order details in the conversation sidebar.",
-      "ERROR": "There was an error connecting to Shopify. Please try again or contact support if the issue persists.",
+      "CONNECTED_DESCRIPTION": "جزئیات سفارش‌های Shopify را در نوار کناری گفتگو مشاهده کنید.",
+      "ERROR": "خطایی در اتصال به Shopify رخ داد. لطفاً دوباره تلاش کنید یا اگر مشکل ادامه یافت با پشتیبانی تماس بگیرید.",
       "PENDING_INSTALL": {
-        "SUCCESS": "Shopify store connected successfully.",
-        "ERROR": "Unable to complete the Shopify installation. Please try again."
+        "SUCCESS": "فروشگاه Shopify با موفقیت متصل شد.",
+        "ERROR": "تکمیل نصب Shopify ممکن نشد. لطفاً دوباره تلاش کنید."
       },
       "SELECT_ACCOUNT": {
-        "TITLE": "Choose a workspace",
-        "DESCRIPTION": "Select the workspace to connect to your Shopify store. To restore a previous connection, choose its original workspace.",
-        "UNAVAILABLE": "No eligible workspace or valid installation was found. Restart installation or sign in as a workspace administrator."
+        "TITLE": "انتخاب فضای کاری",
+        "DESCRIPTION": "فضای کاری را انتخاب کنید که به فروشگاه Shopify شما متصل شود. برای بازیابی یک اتصال قبلی، فضای کاری اصلی آن را انتخاب کنید.",
+        "UNAVAILABLE": "هیچ فضای کاری واجد شرایط یا نصب معتبری پیدا نشد. نصب را دوباره شروع کنید یا با یک مدیر فضای کاری وارد شوید."
       },
       "STOREFRONT_WIDGET": {
-        "TITLE": "Storefront chat",
-        "DESCRIPTION": "Choose the inbox that will receive shopper messages.",
-        "INBOX_LABEL": "Website inbox",
+        "TITLE": "گفتگوی فروشگاه",
+        "DESCRIPTION": "صندوق ورودی‌ای را انتخاب کنید که پیام‌های خریداران را دریافت کند.",
+        "INBOX_LABEL": "صندوق ورودی وب‌سایت",
         "SELECT_INBOX": "انتخاب صندوق ورودی",
-        "NO_INBOXES": "Add a Website inbox in Settings → Inboxes to set up storefront chat.",
-        "SAVE": "Save inbox",
-        "CHANGE_INBOX": "Change inbox",
-        "STOREFRONT_LABEL": "Shopify theme",
-        "OPEN_THEME_EDITOR": "Open theme editor",
-        "ENABLE_IN_SHOPIFY": "If you previously pasted the Chatwoot snippet into your Shopify theme, remove it before enabling the app embed. In App embeds, turn on Chatwoot chat and save. Send a test message from your storefront and check that it arrives in the selected inbox.",
-        "RECONNECT": "Reconnect Shopify",
-        "RECONNECT_HELP": "Shopify rejected the saved connection. Reconnect your store to continue setting up storefront chat.",
-        "LOAD_ERROR": "Could not load your storefront chat settings.",
-        "SAVE_ERROR": "Could not save the inbox for storefront chat.",
-        "RETRY": "Try again"
+        "NO_INBOXES": "برای راه‌اندازی گفتگوی فروشگاه، یک صندوق ورودی Website را در تنظیمات ← صندوق‌های ورودی اضافه کنید.",
+        "SAVE": "ذخیره صندوق ورودی",
+        "CHANGE_INBOX": "تغییر صندوق ورودی",
+        "STOREFRONT_LABEL": "قالب Shopify",
+        "OPEN_THEME_EDITOR": "باز کردن ویرایشگر قالب",
+        "ENABLE_IN_SHOPIFY": "اگر پیش‌تر کد Chatwoot را در قالب Shopify خود جای‌گذاری کرده‌اید، پیش از فعال کردن جاسازی برنامه، آن را حذف کنید. در بخش App embeds، گفتگوی زنده Chatwoot را روشن کنید و ذخیره کنید. از فروشگاه خود یک پیام آزمایشی ارسال کنید و بررسی کنید که در صندوق ورودی انتخاب‌شده برسد.",
+        "RECONNECT": "اتصال مجدد Shopify",
+        "RECONNECT_HELP": "Shopify اتصال ذخیره‌شده را رد کرد. برای ادامه راه‌اندازی گفتگوی فروشگاه، فروشگاه خود را دوباره متصل کنید.",
+        "LOAD_ERROR": "تنظیمات گفتگوی فروشگاه بارگذاری نشد.",
+        "SAVE_ERROR": "صندوق ورودی گفتگوی فروشگاه ذخیره نشد.",
+        "RETRY": "دوباره تلاش کنید"
       },
       "CUSTOM_APP": {
-        "TITLE": "Connect using your own Shopify app",
-        "ADVANCED": "Advanced setup",
-        "DESCRIPTION": "Connect your store to view customer orders alongside conversations using an app you create in Shopify.",
-        "BEFORE_START": "You need administrator access to this workspace and permission to create and install apps for your Shopify store. This connects order data; it does not install a live chat widget or change your subscription.",
-        "CREATE_TITLE": "1. Create your app in Shopify",
-        "CREATE_HELP": "Open the Shopify Dev Dashboard → Apps → Create app → Start from Dev Dashboard. Name your app, then open Settings → Credentials. Keep Shopify open while you complete this setup.",
-        "OPEN_SHOPIFY": "Open Shopify Dev Dashboard ↗",
-        "DISTRIBUTION_HELP": "Create and release an initial app version with embedding turned off. If Shopify requires an App URL, use https://shopify.dev/apps/default-app-home temporarily. Choose Custom distribution, restrict it to your store, and copy the generated installation link. You will replace the App URL in step 3.",
-        "DETAILS_TITLE": "2. Copy your app details here",
-        "STORE": "Shopify store domain",
-        "STORE_HELP": "Use your permanent .myshopify.com address, without https:// or a path. Find it in your Shopify store settings.",
-        "CLIENT_ID": "Client ID",
-        "CREDENTIALS_HELP": "Copy the Client ID from your app’s Settings → Credentials in Shopify.",
-        "SECRET": "Client secret",
-        "SECRET_HELP": "Copy the Client secret from the same Credentials section. It is stored encrypted and will not be displayed again.",
-        "SECRET_SAVED": "A secret is already saved. Leave this blank to keep it, or paste a replacement from Shopify.",
-        "INSTALL_URL": "Shopify installation link",
-        "INSTALL_HELP": "Paste the full install link from your app’s Custom distribution page. It must belong to this app and store. To update saved details, paste the install link again.",
-        "SAVE": "Save and get setup URLs",
-        "UPDATE": "Update app details",
-        "CONFIGURE_TITLE": "3. Finish setup in Shopify",
-        "URL_HELP": "In your Shopify app version, set both App URL and Allowed redirect URL to the URL below. Turn off embedding the app in Shopify admin.",
-        "SCOPES_HELP": "Add these Admin API access scopes to the app version:",
-        "WEBHOOK_HELP": "Configure app/uninstalled and the applicable privacy webhook subscriptions to send events to this webhook URL:",
-        "RELEASE_HELP": "Save and release the app version in Shopify. Confirm it is active and includes the URLs and permissions above. Then connect your store and approve access in Shopify.",
-        "CONNECT": "Connect store in Shopify",
-        "VERIFY_HELP": "After approval, return here and open a conversation with a matching Shopify customer email to check their orders.",
-        "DOCUMENTATION": "Read Shopify’s app creation guide ↗",
-        "LOAD_ERROR": "Could not load your app configuration. Refresh the page before continuing.",
-        "SAVE_ERROR": "Could not save the app details. Check the store domain, credentials, and Shopify-generated installation link. The workspace must use non-Shopify billing.",
-        "CONNECT_ERROR": "Could not connect your app. Check that its version is active and its installation link is current, then try again.",
-        "EDIT": "Edit app details",
-        "RESET": "Reset setup",
-        "RESET_ERROR": "Could not reset the app details. Please try again.",
-        "DETAILS_SAVED": "App details saved. Complete the Shopify settings below to connect."
+        "TITLE": "اتصال با برنامه Shopify خودتان",
+        "ADVANCED": "راه‌اندازی پیشرفته",
+        "DESCRIPTION": "فروشگاه خود را با برنامه‌ای که در Shopify می‌سازید متصل کنید تا سفارش‌های مشتریان کنار گفتگوها نمایش داده شوند.",
+        "BEFORE_START": "برای این کار به دسترسی مدیر این فضای کاری و مجوز ساخت و نصب برنامه برای فروشگاه Shopify خود نیاز دارید. این اتصال داده‌های سفارش را متصل می‌کند؛ ویجت گفتگوی زنده نصب نمی‌کند و اشتراک شما را تغییر نمی‌دهد.",
+        "CREATE_TITLE": "۱. برنامه خود را در Shopify بسازید",
+        "CREATE_HELP": "داشبورد توسعه‌دهنده Shopify را باز کنید ← Apps ← Create app ← Start from Dev Dashboard. برنامه خود را نام‌گذاری کنید، سپس Settings ← Credentials را باز کنید. هنگام تکمیل این راه‌اندازی، Shopify را باز نگه دارید.",
+        "OPEN_SHOPIFY": "باز کردن داشبورد توسعه‌دهنده Shopify ↗",
+        "DISTRIBUTION_HELP": "یک نسخه اولیه از برنامه را با جاسازی خاموش بسازید و منتشر کنید. اگر Shopify نشانی برنامه را لازم دارد، موقتاً از https://shopify.dev/apps/default-app-home استفاده کنید. توزیع سفارشی را انتخاب کنید، آن را به فروشگاه خود محدود کنید و پیوند نصب تولیدشده را کپی کنید. نشانی برنامه را در مرحله ۳ جایگزین می‌کنید.",
+        "DETAILS_TITLE": "۲. جزئیات برنامه خود را اینجا کپی کنید",
+        "STORE": "دامنه فروشگاه Shopify",
+        "STORE_HELP": "نشانی دائمی .myshopify.com خود را بدون https:// یا مسیر وارد کنید. آن را در تنظیمات فروشگاه Shopify پیدا کنید.",
+        "CLIENT_ID": "شناسه کلاینت",
+        "CREDENTIALS_HELP": "شناسه کلاینت را از Settings ← Credentials برنامه‌تان در Shopify کپی کنید.",
+        "SECRET": "رمز کلاینت",
+        "SECRET_HELP": "رمز کلاینت را از همان بخش Credentials کپی کنید. به‌صورت رمزشده ذخیره می‌شود و دوباره نمایش داده نخواهد شد.",
+        "SECRET_SAVED": "یک رمز از قبل ذخیره شده است. برای حفظ آن این فیلد را خالی بگذارید، یا یک جایگزین از Shopify جای‌گذاری کنید.",
+        "INSTALL_URL": "پیوند نصب Shopify",
+        "INSTALL_HELP": "پیوند کامل نصب را از صفحه توزیع سفارشی برنامه‌تان جای‌گذاری کنید. باید متعلق به همین برنامه و فروشگاه باشد. برای به‌روزرسانی جزئیات ذخیره‌شده، پیوند نصب را دوباره جای‌گذاری کنید.",
+        "SAVE": "ذخیره و دریافت نشانی‌های راه‌اندازی",
+        "UPDATE": "به‌روزرسانی جزئیات برنامه",
+        "CONFIGURE_TITLE": "۳. راه‌اندازی را در Shopify تکمیل کنید",
+        "URL_HELP": "در نسخه برنامه Shopify خود، هم App URL و هم Allowed redirect URL را روی نشانی زیر تنظیم کنید. جاسازی برنامه در مدیریت Shopify را خاموش کنید.",
+        "SCOPES_HELP": "این محدوده‌های دسترسی Admin API را به نسخه برنامه اضافه کنید:",
+        "WEBHOOK_HELP": "app/uninstalled و اشتراک‌های وب‌هوک حریم خصوصی مربوط را پیکربندی کنید تا رویدادها را به این نشانی وب‌هوک ارسال کنند:",
+        "RELEASE_HELP": "نسخه برنامه را در Shopify ذخیره و منتشر کنید. مطمئن شوید فعال است و نشانی‌ها و مجوزهای بالا را دارد. سپس فروشگاه خود را متصل کنید و دسترسی را در Shopify تأیید کنید.",
+        "CONNECT": "اتصال فروشگاه در Shopify",
+        "VERIFY_HELP": "پس از تأیید، به اینجا برگردید و یک گفتگو با ایمیل مشتری Shopify مطابق باز کنید تا سفارش‌هایش را بررسی کنید.",
+        "DOCUMENTATION": "خواندن راهنمای ساخت برنامه Shopify ↗",
+        "LOAD_ERROR": "پیکربندی برنامه شما بارگذاری نشد. پیش از ادامه، صفحه را تازه‌سازی کنید.",
+        "SAVE_ERROR": "جزئیات برنامه ذخیره نشد. دامنه فروشگاه، اعتبارنامه‌ها و پیوند نصب تولیدشده توسط Shopify را بررسی کنید. فضای کاری باید از صورتحساب غیر Shopify استفاده کند.",
+        "CONNECT_ERROR": "برنامه شما متصل نشد. بررسی کنید که نسخه آن فعال باشد و پیوند نصب آن به‌روز باشد، سپس دوباره تلاش کنید.",
+        "EDIT": "ویرایش جزئیات برنامه",
+        "RESET": "بازنشانی راه‌اندازی",
+        "RESET_ERROR": "جزئیات برنامه بازنشانی نشد. لطفاً دوباره تلاش کنید.",
+        "DETAILS_SAVED": "جزئیات برنامه ذخیره شد. برای اتصال، تنظیمات Shopify زیر را تکمیل کنید."
       }
     },
-    "HEADER": "برنامه‌های تلفیق شده",
-    "DESCRIPTION": "Chatwoot integrates with multiple tools and services to improve your team's efficiency. Explore the list below to configure your favorite apps.",
-    "LEARN_MORE": "Learn more about integrations",
-    "LOADING": "Fetching integrations",
-    "SEARCH_PLACEHOLDER": "Search integrations...",
-    "NO_RESULTS": "No integrations found matching your search",
+    "HEADER": "یکپارچه‌سازی‌ها",
+    "DESCRIPTION": "Chatwoot با ابزارها و سرویس‌های متعدد یکپارچه می‌شود تا بهره‌وری تیم شما را بالا ببرد. فهرست زیر را بررسی کنید تا برنامه‌های موردعلاقه خود را پیکربندی کنید.",
+    "LEARN_MORE": "بیشتر درباره یکپارچه‌سازی‌ها بدانید",
+    "LOADING": "در حال دریافت یکپارچه‌سازی‌ها",
+    "SEARCH_PLACEHOLDER": "جستجوی یکپارچه‌سازی‌ها...",
+    "NO_RESULTS": "یکپارچه‌سازی‌ای مطابق جستجوی شما پیدا نشد",
     "CAPTAIN": {
-      "DISABLED": "Captain is not enabled on your account.",
-      "CLICK_HERE_TO_CONFIGURE": "Click here to configure",
-      "LOADING_CONSOLE": "Loading Captain Console...",
-      "FAILED_TO_LOAD_CONSOLE": "Failed to load Captain Console. Please refresh and try again."
+      "DISABLED": "Captain در حساب کاربری شما فعال نیست.",
+      "CLICK_HERE_TO_CONFIGURE": "برای پیکربندی اینجا کلیک کنید",
+      "LOADING_CONSOLE": "در حال بارگذاری کنسول Captain...",
+      "FAILED_TO_LOAD_CONSOLE": "بارگذاری کنسول Captain ممکن نشد. لطفاً صفحه را تازه‌سازی کنید و دوباره تلاش کنید."
     },
     "WEBHOOK": {
-      "SUBSCRIBED_EVENTS": "رویدادهای مشترک شده",
-      "LEARN_MORE": "Learn more about webhooks",
+      "SUBSCRIBED_EVENTS": "رویدادهای مشترک",
+      "LEARN_MORE": "بیشتر درباره وب‌هوک‌ها بدانید",
       "PAYWALL": {
-        "TITLE": "Webhooks are available on paid plans",
-        "AVAILABLE_ON": "Use webhooks to receive real-time events from your Chatwoot account.",
-        "UPGRADE_PROMPT": "Upgrade to the Startups, Business, or Enterprise plan to use webhooks.",
-        "UPGRADE_NOW": "حالا ارتقا دهید",
-        "CANCEL_ANYTIME": "Change or cancel your plan anytime."
+        "TITLE": "وب‌هوک‌ها در طرح‌های پولی در دسترس هستند",
+        "AVAILABLE_ON": "از وب‌هوک‌ها برای دریافت رویدادهای لحظه‌ای از حساب کاربری Chatwoot خود استفاده کنید.",
+        "UPGRADE_PROMPT": "برای استفاده از وب‌هوک‌ها به طرح Startups، Business یا Enterprise ارتقا دهید.",
+        "UPGRADE_NOW": "ارتقای همین حالا",
+        "CANCEL_ANYTIME": "می‌توانید طرح خود را هر زمان تغییر یا لغو کنید."
       },
       "SECRET": {
-        "LABEL": "Secret",
-        "COPY": "Copy secret to clipboard",
-        "COPY_SUCCESS": "Secret copied to clipboard",
-        "TOGGLE": "Toggle secret visibility",
-        "CREATED_DESC": "Your webhook has been created. Use the secret below to verify webhook signatures. Please copy it now — you can also find it later in the webhook edit form.",
-        "DONE": "Done"
+        "LABEL": "رمز",
+        "COPY": "کپی رمز در کلیپ‌بورد",
+        "COPY_SUCCESS": "رمز در کلیپ‌بورد کپی شد",
+        "TOGGLE": "نمایش/پنهان کردن رمز",
+        "CREATED_DESC": "وب‌هوک شما ایجاد شد. از رمز زیر برای تأیید امضای وب‌هوک‌ها استفاده کنید. لطفاً همین حالا آن را کپی کنید؛ بعداً نیز می‌توانید آن را در فرم ویرایش وب‌هوک پیدا کنید.",
+        "DONE": "انجام شد"
       },
-      "COUNT": "{n} webhook | {n} webhooks",
-      "SEARCH_PLACEHOLDER": "Search webhooks...",
-      "NO_RESULTS": "No webhooks found matching your search",
+      "COUNT": "{n} وب‌هوک | {n} وب‌هوک",
+      "SEARCH_PLACEHOLDER": "جستجوی وب‌هوک‌ها...",
+      "NO_RESULTS": "وب‌هوکی مطابق جستجوی شما پیدا نشد",
       "FORM": {
-        "CANCEL": "انصراف",
-        "DESC": "رویدادهای وب هوک اطلاعات لحظه‌ای حساب چت ووت شما را منتقل می‌کنند. لطفا آدرس URL صحیحی وارد کنید.",
+        "CANCEL": "لغو",
+        "DESC": "رویدادهای وب‌هوک اطلاعات لحظه‌ای درباره آنچه در حساب کاربری Chatwoot شما می‌گذرد را در اختیار شما می‌گذارند. لطفاً یک نشانی معتبر برای پیکربندی Callback وارد کنید.",
         "SUBSCRIPTIONS": {
           "LABEL": "رویدادها",
           "EVENTS": {
             "CONVERSATION_CREATED": "گفتگو ایجاد شد",
             "CONVERSATION_STATUS_CHANGED": "وضعیت گفتگو تغییر کرد",
-            "CONVERSATION_UPDATED": "گفتگو به روز شد",
+            "CONVERSATION_UPDATED": "گفتگو به‌روزرسانی شد",
             "MESSAGE_CREATED": "پیام ایجاد شد",
-            "MESSAGE_UPDATED": "پیام به روز شد",
-            "WEBWIDGET_TRIGGERED": "ابزارک گفتگو زنده توسط کاربر باز شده است",
+            "MESSAGE_UPDATED": "پیام به‌روزرسانی شد",
+            "WEBWIDGET_TRIGGERED": "ویجت گفتگوی زنده توسط کاربر باز شد",
             "CONTACT_CREATED": "مخاطب ایجاد شد",
             "CONTACT_UPDATED": "مخاطب به‌روزرسانی شد",
-            "CONVERSATION_TYPING_ON": "Conversation Typing On",
-            "CONVERSATION_TYPING_OFF": "Conversation Typing Off",
-            "INBOX_UPDATED": "Inbox updated",
-            "ARTICLE_CREATED": "Help center article created",
-            "ARTICLE_UPDATED": "Help center article updated",
-            "ARTICLE_DELETED": "Help center article deleted"
+            "CONVERSATION_TYPING_ON": "گفتگو: شروع تایپ",
+            "CONVERSATION_TYPING_OFF": "گفتگو: پایان تایپ",
+            "INBOX_UPDATED": "صندوق ورودی به‌روزرسانی شد",
+            "ARTICLE_CREATED": "مقاله مرکز راهنما ایجاد شد",
+            "ARTICLE_UPDATED": "مقاله مرکز راهنما به‌روزرسانی شد",
+            "ARTICLE_DELETED": "مقاله مرکز راهنما حذف شد"
           }
         },
         "NAME": {
-          "LABEL": "Webhook Name",
-          "PLACEHOLDER": "Enter the name of the webhook"
+          "LABEL": "نام وب‌هوک",
+          "PLACEHOLDER": "نام وب‌هوک را وارد کنید"
         },
         "END_POINT": {
-          "LABEL": "آدرس URL وب هوک",
-          "PLACEHOLDER": "Example: {webhookExampleURL}",
-          "ERROR": "لطفا آدرس URL صحیحی وارد کنید"
+          "LABEL": "نشانی وب‌هوک",
+          "PLACEHOLDER": "مثال: {webhookExampleURL}",
+          "ERROR": "لطفاً یک نشانی معتبر وارد کنید"
         },
         "EDIT_SUBMIT": "به‌روزرسانی وب‌هوک",
-        "ADD_SUBMIT": "ساخت وب هوک"
+        "ADD_SUBMIT": "ایجاد وب‌هوک"
       },
-      "TITLE": "وب هوک",
-      "CONFIGURE": "تنظیمات",
-      "HEADER": "تنظیمات وب هوک",
-      "HEADER_BTN_TXT": "اضافه کردن یک وب هوک جدید",
-      "LOADING": "درحال دریافت اطلاعات وب هوک",
-      "SEARCH_404": "هیچ گزینه‌ای با این شرایط پیدا نشد",
-      "SIDEBAR_TXT": "<p><b>وب هوک‌ها</b> </p> \n<p>وب هوک‌ها اجرا کننده‌ی درخواست‌های HTTP هستند که برای هر حسابی قابل تنظیم شدن هستند. به عنوان مثال می‌توان وقتی گفتگوی جدیدی ایجاد شد یک وب سرویس صدا زده شود. برای هر حساب می‌توان چند وب هوک ایجاد کرد. <br /><br /> برای ساختن یک <b>وب هوک</b>, روی دکمه <b>اضافه کردن وب هوک جدید</b> کلیک کنید. همچنین با زدن دکمه «حذف» می‌توانید وب هوک ساخته شده را حذف کنید.</p>",
+      "TITLE": "وب‌هوک",
+      "CONFIGURE": "پیکربندی",
+      "HEADER": "تنظیمات وب‌هوک",
+      "HEADER_BTN_TXT": "افزودن وب‌هوک جدید",
+      "LOADING": "در حال دریافت وب‌هوک‌های متصل",
+      "SEARCH_404": "موردی مطابق این جستجو وجود ندارد",
+      "SIDEBAR_TXT": "<p><b>وب‌هوک‌ها</b> </p> <p>وب‌هوک‌ها Callbackهای HTTP هستند که برای هر حساب کاربری قابل تعریف‌اند. با رویدادهایی مانند ایجاد پیام در Chatwoot فعال می‌شوند. می‌توانید بیش از یک وب‌هوک برای این حساب کاربری بسازید. <br /><br /> برای ایجاد یک <b>وب‌هوک</b>، روی دکمه <b>افزودن وب‌هوک جدید</b> کلیک کنید. همچنین می‌توانید با کلیک روی دکمه حذف، هر وب‌هوک موجودی را حذف کنید.</p>",
       "LIST": {
-        "404": "هیچ وب هوکی برای این حساب ساخته نشده است",
-        "TITLE": "مدیریت وب هوک‌ها",
+        "404": "هیچ وب‌هوکی برای این حساب کاربری پیکربندی نشده است.",
+        "TITLE": "مدیریت وب‌هوک‌ها",
         "TABLE_HEADER": {
-          "WEBHOOK_ENDPOINT": "آدرس مقصد وب هوک",
-          "ACTIONS": "عملیات"
+          "WEBHOOK_ENDPOINT": "نقطه پایانی وب‌هوک",
+          "ACTIONS": "اقدامات"
         }
       },
       "EDIT": {
         "BUTTON_TEXT": "ویرایش",
-        "TITLE": "ویرایش وب هوک",
+        "TITLE": "ویرایش وب‌هوک",
         "API": {
-          "SUCCESS_MESSAGE": "پیکربندی وب‌هوک با موفقیت به روز شد",
-          "ERROR_MESSAGE": "متاسفانه ارتباط با سرور برقرار نشد، مجددا امتحان کنید"
+          "SUCCESS_MESSAGE": "پیکربندی وب‌هوک با موفقیت به‌روزرسانی شد",
+          "ERROR_MESSAGE": "اتصال به سرور Woot برقرار نشد، لطفاً بعداً دوباره تلاش کنید"
         }
       },
       "ADD": {
-        "CANCEL": "انصراف",
-        "TITLE": "اضافه کردن وب هوک جدید",
+        "CANCEL": "لغو",
+        "TITLE": "افزودن وب‌هوک جدید",
         "API": {
-          "SUCCESS_MESSAGE": "پیکربندی وب‌هوک با موفقیت اضافه شد",
-          "ERROR_MESSAGE": "متاسفانه ارتباط با سرور برقرار نشد، مجددا امتحان کنید"
+          "SUCCESS_MESSAGE": "پیکربندی وب‌هوک با موفقیت افزوده شد",
+          "ERROR_MESSAGE": "اتصال به سرور Woot برقرار نشد، لطفاً بعداً دوباره تلاش کنید"
         }
       },
       "DELETE": {
         "BUTTON_TEXT": "حذف",
         "API": {
-          "SUCCESS_MESSAGE": "وب هوک حذف شد",
-          "ERROR_MESSAGE": "متاسفانه ارتباط با سرور برقرار نشد، مجددا امتحان کنید"
+          "SUCCESS_MESSAGE": "وب‌هوک با موفقیت حذف شد",
+          "ERROR_MESSAGE": "اتصال به سرور Woot برقرار نشد، لطفاً بعداً دوباره تلاش کنید"
         },
         "CONFIRM": {
-          "TITLE": "تاییدیه حذف",
-          "MESSAGE": "آیا برای حذف وب‌هوک مطمئن هستید؟ \n({webhookURL})",
-          "YES": "بله، حذف شود",
-          "NO": "خیر، بماند"
+          "TITLE": "تأیید حذف",
+          "MESSAGE": "آیا مطمئن هستید که می‌خواهید وب‌هوک را حذف کنید؟ ({webhookURL})",
+          "YES": "بله، حذف شود ",
+          "NO": "خیر، نگه داشته شود"
         }
       }
     },
     "SLACK": {
-      "CONNECTION_ERROR": "Could not connect Slack. Please try again.",
+      "CONNECTION_ERROR": "اتصال Slack برقرار نشد. لطفاً دوباره تلاش کنید.",
       "HEADER": "Slack",
       "DELETE": "حذف",
       "DELETE_CONFIRMATION": {
-        "TITLE": "Delete the integration",
-        "MESSAGE": "Are you sure you want to delete the integration? Doing so will result in the loss of access to conversations on your Slack workspace."
+        "TITLE": "حذف یکپارچه‌سازی",
+        "MESSAGE": "آیا مطمئن هستید که می‌خواهید یکپارچه‌سازی را حذف کنید؟ این کار باعث از دست رفتن دسترسی به گفتگوها در فضای کاری Slack شما می‌شود."
       },
       "HELP_TEXT": {
-        "TITLE": "استفاده از اسلک",
-        "BODY": "With this integration, all of your incoming conversations will be synced to the ***{selectedChannelName}*** channel in your Slack workspace. You can manage all your customer conversations right within the channel and never miss a message.\n\nHere are the main features of the integration:\n\n**Respond to conversations from within Slack:** To respond to a conversation in the ***{selectedChannelName}*** Slack channel, simply type out your message and send it as a thread. This will create a response back to the customer through Chatwoot. It's that simple!\n\n **Create private notes:** If you want to create private notes instead of replies, start your message with ***`note:`***. This ensures that your message is kept private and won't be visible to the customer.\n\n**Associate an agent profile:** If the person who replied on Slack has an agent profile in Chatwoot under the same email, the replies will be associated with that agent profile automatically. This means you can easily track who said what and when. On the other hand, when the replier doesn't have an associated agent profile, the replies will appear from the bot profile to the customer.",
-        "BODY_ALERT": "With this integration, all of your incoming conversations will be synced to the ***{selectedChannelName}*** channel in your Slack workspace, so your team can pick them up as soon as they come in.\n\nThis integration is set to **Alerts only**, which means the Slack thread is a safe space for internal discussion. Anything your team posts there stays in Slack and is never sent to the customer.\n\n**Respond to the customer from Chatwoot:** Open the conversation from the link shared in the thread and reply from the Chatwoot dashboard. Replies and private notes added in Chatwoot keep appearing in the Slack thread, so everyone stays in the loop.",
-        "SELECTED": "انتخاب شد"
+        "TITLE": "چگونه از یکپارچه‌سازی Slack استفاده کنیم؟",
+        "BODY": "با این یکپارچه‌سازی، همه گفتگوهای ورودی شما با کانال ***{selectedChannelName}*** در فضای کاری Slack شما همگام‌سازی می‌شوند. می‌توانید همه گفتگوهای مشتریان را مستقیماً در کانال مدیریت کنید و هیچ پیامی را از دست ندهید.\n\nویژگی‌های اصلی یکپارچه‌سازی:\n\n**پاسخ به گفتگوها از داخل Slack:** برای پاسخ به یک گفتگو در کانال Slack با نام ***{selectedChannelName}***، پیام خود را تایپ کنید و آن را به‌صورت رشته (thread) ارسال کنید. این پاسخ از طریق Chatwoot به مشتری ارسال می‌شود. همین قدر ساده است!\n\n **ایجاد یادداشت خصوصی:** اگر به‌جای پاسخ می‌خواهید یادداشت خصوصی بسازید، پیام خود را با ***`note:`*** شروع کنید. این کار تضمین می‌کند پیام خصوصی بماند و برای مشتری قابل مشاهده نباشد.\n\n**اتصال به پروفایل کارشناس:** اگر فردی که در Slack پاسخ داده، با همان ایمیل در Chatwoot پروفایل کارشناس دارد، پاسخ‌ها به‌طور خودکار به آن پروفایل کارشناس متصل می‌شوند. این یعنی می‌توانید به‌راحتی ببینید چه کسی چه چیزی و در چه زمانی گفته است. اما اگر پاسخ‌دهنده پروفایل کارشناس متصل نداشته باشد، پاسخ‌ها از پروفایل ربات برای مشتری نمایش داده می‌شوند.",
+        "BODY_ALERT": "با این یکپارچه‌سازی، همه گفتگوهای ورودی شما در کانال ***{selectedChannelName}*** فضای کاری Slack شما همگام‌سازی می‌شوند تا تیم شما هر زمان که وارد شدند آن‌ها را برداشته و پیگیری کند.\n\nاین یکپارچه‌سازی روی **فقط هشدار** تنظیم شده است، یعنی رشته Slack فضایی امن برای گفتگوی داخلی است. هر چیزی که تیم شما در آنجا بنویسد در Slack می‌ماند و هرگز برای مشتری ارسال نمی‌شود.\n\n**پاسخ به مشتری از Chatwoot:** گفتگو را از پیوندی که در رشته به اشتراک گذاشته شده باز کنید و از داشبورد Chatwoot پاسخ دهید. پاسخ‌ها و یادداشت‌های خصوصی که در Chatwoot اضافه می‌شوند همچنان در رشته Slack ظاهر می‌شوند تا همه در جریان بمانند.",
+        "SELECTED": "انتخاب‌شده"
       },
       "MESSAGE_MODE": {
-        "TITLE": "Slack thread behaviour",
-        "DESCRIPTION": "Decide whether replies in the Slack thread reach the customer or stay internal.",
+        "TITLE": "رفتار رشته Slack",
+        "DESCRIPTION": "تعیین کنید آیا پاسخ‌ها در رشته Slack به مشتری می‌رسند یا داخلی می‌مانند.",
         "OPTIONS": {
           "TWO_WAY": {
-            "LABEL": "Two-way sync",
-            "DESCRIPTION": "Replies in the Slack thread are sent to the customer. Start a message with `note:` to keep it internal."
+            "LABEL": "همگام‌سازی دوطرفه",
+            "DESCRIPTION": "پاسخ‌ها در رشته Slack برای مشتری ارسال می‌شوند. برای داخلی ماندن پیام، آن را با `note:` شروع کنید."
           },
           "ALERT": {
-            "LABEL": "Alerts only",
-            "DESCRIPTION": "Conversations are posted to Slack for internal discussion only. Nothing in the thread reaches the customer."
+            "LABEL": "فقط هشدار",
+            "DESCRIPTION": "گفتگوها برای بحث داخلی در Slack ارسال می‌شوند. هیچ‌چیز در رشته به مشتری نمی‌رسد."
           }
         },
-        "UPDATE_SUCCESS": "The Slack thread behaviour is updated successfully"
+        "UPDATE_SUCCESS": "رفتار رشته Slack با موفقیت به‌روزرسانی شد"
       },
       "SELECT_CHANNEL": {
-        "OPTION_LABEL": "یک کانال انتخاب کنید",
-        "UPDATE": "اعمال شود",
+        "OPTION_LABEL": "انتخاب کانال",
+        "UPDATE": "به‌روزرسانی",
         "BUTTON_TEXT": "اتصال کانال",
-        "DESCRIPTION": "Your Slack workspace is now linked with Chatwoot. However, the integration is currently inactive. To activate the integration and connect a channel to Chatwoot, please click the button below.\n\n**Note:** If you are attempting to connect a private channel, add the Chatwoot app to the Slack channel before proceeding with this step.",
-        "ATTENTION_REQUIRED": "Attention required",
-        "EXPIRED": "Your Slack integration has expired. To continue receiving messages on Slack, please delete the integration and connect your workspace again."
+        "DESCRIPTION": "فضای کاری Slack شما اکنون به Chatwoot متصل است. اما یکپارچه‌سازی در حال حاضر غیرفعال است. برای فعال کردن یکپارچه‌سازی و اتصال یک کانال به Chatwoot، روی دکمه زیر کلیک کنید.\n\n**توجه:** اگر می‌خواهید به یک کانال خصوصی متصل شوید، پیش از ادامه این مرحله، برنامه Chatwoot را به کانال Slack اضافه کنید.",
+        "ATTENTION_REQUIRED": "نیاز به توجه",
+        "EXPIRED": "یکپارچه‌سازی Slack شما منقضی شده است. برای ادامه دریافت پیام‌ها در Slack، لطفاً یکپارچه‌سازی را حذف کنید و فضای کاری خود را دوباره متصل کنید."
       },
-      "UPDATE_ERROR": "There was an error updating the integration, please try again",
-      "UPDATE_SUCCESS": "The channel is connected successfully",
-      "FAILED_TO_FETCH_CHANNELS": "There was an error fetching the channels from Slack, please try again"
+      "UPDATE_ERROR": "خطایی در به‌روزرسانی یکپارچه‌سازی رخ داد، لطفاً دوباره تلاش کنید",
+      "UPDATE_SUCCESS": "کانال با موفقیت متصل شد",
+      "FAILED_TO_FETCH_CHANNELS": "خطایی در دریافت کانال‌ها از Slack رخ داد، لطفاً دوباره تلاش کنید"
     },
     "DYTE": {
-      "CLICK_HERE_TO_JOIN": "برای عضویت اینجا را کلیک کنید",
-      "LEAVE_THE_ROOM": "اتاق را ترک کن",
-      "START_VIDEO_CALL_HELP_TEXT": "یک تماس ویدیویی جدید با مشتری شروع کنید",
-      "JOIN_ERROR": "هنگام پیوستن به تماس خطایی روی داد، لطفاً دوباره امتحان کنید",
-      "CREATE_ERROR": "در ایجاد پیوند جلسه خطایی روی داد، لطفاً دوباره امتحان کنید"
+      "CLICK_HERE_TO_JOIN": "برای پیوستن اینجا کلیک کنید",
+      "LEAVE_THE_ROOM": "اتاق را ترک کنید",
+      "START_VIDEO_CALL_HELP_TEXT": "یک تماس تصویری جدید با مشتری شروع کنید",
+      "JOIN_ERROR": "خطایی در پیوستن به تماس رخ داد، لطفاً دوباره تلاش کنید",
+      "CREATE_ERROR": "خطایی در ایجاد لینک جلسه رخ داد، لطفاً دوباره تلاش کنید"
     },
     "OPEN_AI": {
       "AI_ASSIST": "دستیار هوش مصنوعی",
-      "WITH_AI": " {option} with AI ",
+      "WITH_AI": " {option} با هوش مصنوعی ",
       "OPTIONS": {
         "REPLY_SUGGESTION": "پیشنهاد پاسخ",
-        "SUMMARIZE": "Summarize",
-        "REPHRASE": "Improve Writing",
-        "FIX_SPELLING_GRAMMAR": "Fix Spelling and Grammar",
-        "SHORTEN": "Shorten",
-        "EXPAND": "Expand",
-        "MAKE_FRIENDLY": "Change message tone to friendly",
-        "MAKE_FORMAL": "Use formal tone",
-        "SIMPLIFY": "Simplify",
-        "CONFIDENT": "Use confident tone",
-        "PROFESSIONAL": "Use professional tone",
-        "CASUAL": "Use casual tone",
-        "STRAIGHTFORWARD": "Use straightforward tone"
+        "SUMMARIZE": "خلاصه‌سازی",
+        "REPHRASE": "بهبود نگارش",
+        "FIX_SPELLING_GRAMMAR": "اصلاح املا و دستور زبان",
+        "SHORTEN": "کوتاه کردن",
+        "EXPAND": "بسط دادن",
+        "MAKE_FRIENDLY": "تغییر لحن پیام به دوستانه",
+        "MAKE_FORMAL": "استفاده از لحن رسمی",
+        "SIMPLIFY": "ساده‌سازی",
+        "CONFIDENT": "استفاده از لحن مطمئن",
+        "PROFESSIONAL": "استفاده از لحن حرفه‌ای",
+        "CASUAL": "استفاده از لحن غیررسمی",
+        "STRAIGHTFORWARD": "استفاده از لحن مستقیم"
       },
       "REPLY_OPTIONS": {
-        "IMPROVE_REPLY": "Improve reply",
-        "IMPROVE_REPLY_SELECTION": "Improve the selection",
+        "IMPROVE_REPLY": "بهبود پاسخ",
+        "IMPROVE_REPLY_SELECTION": "بهبود انتخاب",
         "CHANGE_TONE": {
-          "TITLE": "Change tone",
+          "TITLE": "تغییر لحن",
           "OPTIONS": {
             "PROFESSIONAL": "حرفه‌ای",
-            "CASUAL": "Casual",
-            "STRAIGHTFORWARD": "Straightforward",
-            "CONFIDENT": "Confident",
+            "CASUAL": "غیررسمی",
+            "STRAIGHTFORWARD": "مستقیم",
+            "CONFIDENT": "مطمئن",
             "FRIENDLY": "دوستانه"
           }
         },
-        "GRAMMAR": "Fix grammar & spelling",
-        "SUGGESTION": "Suggest a reply",
-        "SUMMARIZE": "Summarize the conversation",
-        "ASK_COPILOT": "Ask Copilot"
+        "GRAMMAR": "اصلاح املا و دستور زبان",
+        "SUGGESTION": "پیشنهاد پاسخ",
+        "SUMMARIZE": "خلاصه‌سازی گفتگو",
+        "ASK_COPILOT": "پرسش از Copilot"
       },
       "ASSISTANCE_MODAL": {
-        "DRAFT_TITLE": "Draft content",
-        "GENERATED_TITLE": "Generated content",
-        "AI_WRITING": "AI is writing",
+        "DRAFT_TITLE": "محتوای پیش‌نویس",
+        "GENERATED_TITLE": "محتوای تولیدشده",
+        "AI_WRITING": "هوش مصنوعی در حال نوشتن است",
         "BUTTONS": {
-          "APPLY": "Use this suggestion",
-          "CANCEL": "انصراف"
+          "APPLY": "استفاده از این پیشنهاد",
+          "CANCEL": "لغو"
         }
       },
       "CTA_MODAL": {
-        "TITLE": "Integrate with OpenAI",
-        "DESC": "Bring advanced AI features to your dashboard with OpenAI's GPT models. To begin, enter the API key from your OpenAI account.",
-        "KEY_PLACEHOLDER": "Enter your OpenAI API key",
+        "TITLE": "یکپارچه‌سازی با OpenAI",
+        "DESC": "با مدل‌های GPT از OpenAI، قابلیت‌های پیشرفته هوش مصنوعی را به داشبورد خود بیاورید. برای شروع، کلید API حساب OpenAI خود را وارد کنید.",
+        "KEY_PLACEHOLDER": "کلید API خود را از OpenAI وارد کنید",
         "BUTTONS": {
-          "NEED_HELP": "به کمک احتياج داری؟",
-          "DISMISS": "نادیده بگیر",
-          "FINISH": "Finish Setup"
+          "NEED_HELP": "نیاز به کمک دارید؟",
+          "DISMISS": "رد کردن",
+          "FINISH": "پایان راه‌اندازی"
         },
-        "DISMISS_MESSAGE": "You can setup OpenAI integration later Whenever you want.",
-        "SUCCESS_MESSAGE": "OpenAI integration setup successfully"
+        "DISMISS_MESSAGE": "می‌توانید یکپارچه‌سازی OpenAI را هر زمان که خواستید بعداً راه‌اندازی کنید.",
+        "SUCCESS_MESSAGE": "راه‌اندازی یکپارچه‌سازی OpenAI با موفقیت انجام شد"
       },
-      "TITLE": "Improve With AI",
-      "SUMMARY_TITLE": "Summary with AI",
-      "REPLY_TITLE": "Reply suggestion with AI",
-      "SUBTITLE": "An improved reply will be generated using AI, based on your current draft.",
+      "TITLE": "بهبود با هوش مصنوعی",
+      "SUMMARY_TITLE": "خلاصه با هوش مصنوعی",
+      "REPLY_TITLE": "پیشنهاد پاسخ با هوش مصنوعی",
+      "SUBTITLE": "یک پاسخ بهبودیافته با استفاده از هوش مصنوعی و بر اساس پیش‌نویس فعلی شما تولید می‌شود.",
       "TONE": {
-        "TITLE": "Tone",
+        "TITLE": "لحن",
         "OPTIONS": {
           "PROFESSIONAL": "حرفه‌ای",
           "FRIENDLY": "دوستانه"
@@ -362,405 +362,405 @@
       "BUTTONS": {
         "GENERATE": "تولید",
         "GENERATING": "در حال تولید...",
-        "CANCEL": "انصراف"
+        "CANCEL": "لغو"
       },
-      "GENERATE_ERROR": "There was an error processing the content, please try again",
-      "NO_REPLY_NEEDED": "No reply needed. {reason}",
-      "AGENT_NOTE_LABEL": "Note for you:",
-      "REPLY_SUGGESTION_TIMEOUT": "The reply suggestion is taking too long. Please try again.",
-      "REPLY_SUGGESTION_DISCONNECTED": "The connection was lost while writing the reply suggestion. Please try again."
+      "GENERATE_ERROR": "خطایی در پردازش محتوا رخ داد، لطفاً کلید API OpenAI خود را بررسی کنید و دوباره تلاش کنید",
+      "NO_REPLY_NEEDED": "پاسخ لازم نیست. {reason}",
+      "AGENT_NOTE_LABEL": "یادداشت برای شما:",
+      "REPLY_SUGGESTION_TIMEOUT": "پیشنهاد پاسخ خیلی طول کشید. لطفاً دوباره تلاش کنید.",
+      "REPLY_SUGGESTION_DISCONNECTED": "اتصال در حین نوشتن پیشنهاد پاسخ قطع شد. لطفاً دوباره تلاش کنید."
     },
     "DELETE": {
       "BUTTON_TEXT": "حذف",
       "API": {
-        "SUCCESS_MESSAGE": "ادغام با موفقیت حذف شد",
-        "ERROR_MESSAGE": "Could not disconnect the integration. Please try again."
+        "SUCCESS_MESSAGE": "یکپارچه‌سازی با موفقیت حذف شد",
+        "ERROR_MESSAGE": "یکپارچه‌سازی را نتوانستیم قطع کنیم. لطفاً دوباره تلاش کنید."
       }
     },
     "CONNECT": {
       "BUTTON_TEXT": "اتصال"
     },
     "DASHBOARD_APPS": {
-      "TITLE": "برنامه‌های پیشخوان",
-      "HEADER_BTN_TXT": "اضافه کردن یک برنامه پیشخوان جدید",
-      "SIDEBAR_TXT": "<p><b>برنامه‌های داشبورد</b></p><p>برنامه‌های داشبورد به سازمان‌ها اجازه می‌دهند تا برنامه‌ای را در داشبورد Chatwoot جاسازی کنند تا زمینه را برای عوامل پشتیبانی مشتری فراهم کنند. این ویژگی به شما این امکان را می دهد که به طور مستقل یک برنامه ایجاد کنید و آن را در داشبورد جاسازی کنید تا اطلاعات کاربر، سفارشات یا سابقه پرداخت قبلی آنها را ارائه کنید.</p><p>وقتی برنامه خود را با استفاده از داشبورد در Chatwoot جاسازی می کنید، برنامه شما این کار را انجام می دهد. زمینه گفتگو و تماس را به عنوان یک رویداد پنجره دریافت کنید. یک شنونده برای رویداد پیام در صفحه خود اجرا کنید تا زمینه را دریافت کنید.</p><p>برای افزودن یک برنامه داشبورد جدید، روی دکمه \"افزودن یک برنامه داشبورد جدید\" کلیک کنید.</p>",
-      "DESCRIPTION": "برنامه‌های داشبورد به سازمان‌ها اجازه می‌دهند تا برنامه‌ای را در داشبورد جاسازی کنند تا زمینه را برای عوامل پشتیبانی مشتری فراهم کنند. این ویژگی به شما این امکان را می دهد که به طور مستقل یک برنامه کاربردی ایجاد کنید و آن را برای ارائه اطلاعات کاربر، سفارشات یا سابقه پرداخت قبلی آنها درج کنید.",
-      "LEARN_MORE": "Learn more about Dashboard Apps",
-      "COUNT": "{n} dashboard app | {n} dashboard apps",
-      "SEARCH_PLACEHOLDER": "Search dashboard apps...",
-      "NO_RESULTS": "No dashboard apps found matching your search",
+      "TITLE": "برنامه‌های داشبورد",
+      "HEADER_BTN_TXT": "افزودن برنامه داشبورد جدید",
+      "SIDEBAR_TXT": "<p><b>برنامه‌های داشبورد</b></p><p>برنامه‌های داشبورد به سازمان‌ها اجازه می‌دهند یک برنامه را درون داشبورد Chatwoot جاسازی کنند تا زمینه لازم برای کارشناسان پشتیبانی مشتری فراهم شود. این قابلیت به شما امکان می‌دهد برنامه‌ای را مستقل بسازید و آن را درون داشبورد جاسازی کنید تا اطلاعات کاربر، سفارش‌ها یا سابقه پرداخت‌های قبلی او نمایش داده شود.</p><p>وقتی برنامه خود را با استفاده از داشبورد در Chatwoot جاسازی می‌کنید، برنامه شما زمینه گفتگو و مخاطب را به‌صورت یک رویداد پنجره دریافت می‌کند. برای دریافت این زمینه، روی صفحه خود یک شنونده برای رویداد message پیاده‌سازی کنید.</p><p>برای افزودن یک برنامه داشبورد جدید، روی دکمه «افزودن برنامه داشبورد جدید» کلیک کنید.</p>",
+      "DESCRIPTION": "برنامه‌های داشبورد به سازمان‌ها اجازه می‌دهند یک برنامه را درون داشبورد جاسازی کنند تا زمینه لازم برای کارشناسان پشتیبانی مشتری فراهم شود. این قابلیت به شما امکان می‌دهد برنامه‌ای را مستقل بسازید و آن را جاسازی کنید تا اطلاعات کاربر، سفارش‌ها یا سابقه پرداخت‌های قبلی او نمایش داده شود.",
+      "LEARN_MORE": "درباره برنامه‌های داشبورد بیشتر بدانید",
+      "COUNT": "{n} برنامه داشبورد | {n} برنامه داشبورد",
+      "SEARCH_PLACEHOLDER": "جستجوی برنامه‌های داشبورد...",
+      "NO_RESULTS": "برنامه داشبورد مطابق جستجوی شما پیدا نشد",
       "LIST": {
-        "404": "هنوز هیچ برنامه داشبوردی روی این حساب پیکربندی نشده است",
-        "LOADING": "در حال واکشی برنامه های داشبورد...",
+        "404": "هنوز هیچ برنامه داشبوردی در این حساب کاربری پیکربندی نشده است",
+        "LOADING": "در حال دریافت برنامه‌های داشبورد...",
         "TABLE_HEADER": {
           "NAME": "نام",
           "ENDPOINT": "نقطه پایانی",
-          "ACTIONS": "عملیات"
+          "ACTIONS": "اقدامات"
         },
         "EDIT_TOOLTIP": "ویرایش برنامه",
         "DELETE_TOOLTIP": "حذف برنامه"
       },
       "FORM": {
         "TITLE_LABEL": "نام",
-        "TITLE_PLACEHOLDER": "یک نام برای برنامه پیشخوان خود وارد کنید",
-        "TITLE_ERROR": "یک نام برای برنامه داشبورد لازم است",
+        "TITLE_PLACEHOLDER": "نامی برای برنامه داشبورد خود وارد کنید",
+        "TITLE_ERROR": "نام برنامه داشبورد الزامی است",
         "URL_LABEL": "نقطه پایانی",
-        "URL_PLACEHOLDER": "URL نقطه پایانی را که برنامه شما در آن میزبانی شده است وارد کنید",
-        "URL_ERROR": "یک URL معتبر مورد نیاز است"
+        "URL_PLACEHOLDER": "نشانی URL نقطه پایانی که برنامه شما روی آن میزبانی می‌شود را وارد کنید",
+        "URL_ERROR": "نشانی معتبر الزامی است"
       },
       "CREATE": {
-        "HEADER": "اضافه کردن یک برنامه پیشخوان جدید",
-        "FORM_SUBMIT": "ثبت",
-        "FORM_CANCEL": "انصراف",
+        "HEADER": "افزودن برنامه داشبورد جدید",
+        "FORM_SUBMIT": "ارسال",
+        "FORM_CANCEL": "لغو",
         "API_SUCCESS": "برنامه داشبورد با موفقیت پیکربندی شد",
-        "API_ERROR": "ما نتوانستیم یک برنامه ایجاد کنیم. لطفاً بعداً دوباره امتحان کنید"
+        "API_ERROR": "ما نتوانستیم برنامه‌ای بسازیم. لطفاً بعداً دوباره تلاش کنید"
       },
       "UPDATE": {
-        "HEADER": "ویرایش برنامه پیشخوان",
-        "FORM_SUBMIT": "اعمال شود",
-        "FORM_CANCEL": "انصراف",
-        "API_SUCCESS": "برنامه پیشخوان با موفقیت به‌روز شد",
-        "API_ERROR": "ما نمی‌توانستیم برنامه را به‌روز کنیم. لطفا بعدا دوباره امتحان کنید"
+        "HEADER": "ویرایش برنامه داشبورد",
+        "FORM_SUBMIT": "به‌روزرسانی",
+        "FORM_CANCEL": "لغو",
+        "API_SUCCESS": "برنامه داشبورد با موفقیت به‌روزرسانی شد",
+        "API_ERROR": "ما نتوانستیم برنامه را به‌روزرسانی کنیم. لطفاً بعداً دوباره تلاش کنید"
       },
       "DELETE": {
         "CONFIRM_YES": "بله، حذف شود",
-        "CONFIRM_NO": "خیر، بماند",
-        "TITLE": "تاییدیه حذف",
-        "MESSAGE": "آیا مطمئن هستید که برنامه {appName} حذف شود؟",
-        "API_SUCCESS": "برنامه پیشخوان با موفقیت حذف شد",
-        "API_ERROR": "ما نتوانستیم برنامه را حذف کنیم. لطفا بعدا دوباره امتحان کنید"
+        "CONFIRM_NO": "خیر، نگه داشته شود",
+        "TITLE": "تأیید حذف",
+        "MESSAGE": "آیا مطمئن هستید که می‌خواهید برنامه {appName} را حذف کنید؟",
+        "API_SUCCESS": "برنامه داشبورد با موفقیت حذف شد",
+        "API_ERROR": "ما نتوانستیم برنامه را حذف کنیم. لطفاً بعداً دوباره تلاش کنید"
       }
     },
     "LINEAR": {
       "HEADER": "Linear",
-      "ADD_OR_LINK_BUTTON": "Create/Link Linear Issue",
-      "LOADING": "Fetching linear issues...",
-      "LOADING_ERROR": "There was an error fetching the linear issues, please try again",
-      "CREATE": "ايجاد كردن",
+      "ADD_OR_LINK_BUTTON": "ایجاد یا پیوند دادن مسئله Linear",
+      "LOADING": "در حال دریافت مسئله‌های Linear...",
+      "LOADING_ERROR": "در دریافت مسئله‌های Linear خطایی رخ داد، لطفاً دوباره تلاش کنید",
+      "CREATE": "ایجاد",
       "LINK": {
-        "SEARCH": "Search issues",
-        "SELECT": "Select issue",
+        "SEARCH": "جستجوی مسئله‌ها",
+        "SELECT": "انتخاب مسئله",
         "TITLE": "پیوند",
-        "EMPTY_LIST": "No linear issues found",
-        "LOADING": "Loading",
-        "ERROR": "There was an error fetching the linear issues, please try again",
-        "LINK_SUCCESS": "Issue linked successfully",
-        "LINK_ERROR": "There was an error linking the issue, please try again",
-        "LINK_TITLE": "Conversation (#{conversationId}) with {name}"
+        "EMPTY_LIST": "مسئله Linear‌ای پیدا نشد",
+        "LOADING": "در حال بارگذاری",
+        "ERROR": "در دریافت مسئله‌های Linear خطایی رخ داد، لطفاً دوباره تلاش کنید",
+        "LINK_SUCCESS": "مسئله با موفقیت پیوند داده شد",
+        "LINK_ERROR": "در پیوند دادن مسئله خطایی رخ داد، لطفاً دوباره تلاش کنید",
+        "LINK_TITLE": "گفتگو (#{conversationId}) با {name}"
       },
       "ADD_OR_LINK": {
-        "TITLE": "Create/link linear issue",
-        "DESCRIPTION": "Create Linear issues from conversations, or link existing ones for seamless tracking.",
+        "TITLE": "ایجاد یا پیوند دادن مسئله Linear",
+        "DESCRIPTION": "مسئله‌های Linear را از گفتگوها بسازید، یا مسئله‌های موجود را برای پیگیری یکپارچه پیوند دهید.",
         "FORM": {
           "TITLE": {
             "LABEL": "عنوان",
-            "PLACEHOLDER": "Enter title",
+            "PLACEHOLDER": "عنوان را وارد کنید",
             "REQUIRED_ERROR": "عنوان الزامی است"
           },
           "DESCRIPTION": {
             "LABEL": "توضیحات",
-            "PLACEHOLDER": "Enter description"
+            "PLACEHOLDER": "توضیحات را وارد کنید"
           },
           "TEAM": {
-            "LABEL": "تیم‌",
-            "PLACEHOLDER": "انتخاب تیم",
-            "SEARCH": "Search team",
-            "REQUIRED_ERROR": "Team is required"
+            "LABEL": "تیم",
+            "PLACEHOLDER": "تیم را انتخاب کنید",
+            "SEARCH": "جستجوی تیم",
+            "REQUIRED_ERROR": "تیم الزامی است"
           },
           "ASSIGNEE": {
             "LABEL": "مسئول",
-            "PLACEHOLDER": "Select assignee",
-            "SEARCH": "Search assignee"
+            "PLACEHOLDER": "مسئول را انتخاب کنید",
+            "SEARCH": "جستجوی مسئول"
           },
           "PRIORITY": {
             "LABEL": "اولویت",
-            "PLACEHOLDER": "انتخاب اولویت",
-            "SEARCH": "Search priority"
+            "PLACEHOLDER": "اولویت را انتخاب کنید",
+            "SEARCH": "جستجوی اولویت"
           },
           "LABEL": {
             "LABEL": "برچسب",
-            "PLACEHOLDER": "Select label",
-            "SEARCH": "Search label"
+            "PLACEHOLDER": "برچسب را انتخاب کنید",
+            "SEARCH": "جستجوی برچسب"
           },
           "STATUS": {
             "LABEL": "وضعیت",
-            "PLACEHOLDER": "Select status",
-            "SEARCH": "Search status"
+            "PLACEHOLDER": "وضعیت را انتخاب کنید",
+            "SEARCH": "جستجوی وضعیت"
           },
           "PROJECT": {
-            "LABEL": "Project",
-            "PLACEHOLDER": "Select project",
-            "SEARCH": "Search project"
+            "LABEL": "پروژه",
+            "PLACEHOLDER": "پروژه را انتخاب کنید",
+            "SEARCH": "جستجوی پروژه"
           }
         },
-        "CREATE": "ايجاد كردن",
-        "CANCEL": "انصراف",
-        "CREATE_SUCCESS": "Issue created successfully",
-        "CREATE_ERROR": "There was an error creating the issue, please try again",
-        "LOADING_TEAM_ERROR": "There was an error fetching the teams, please try again",
-        "LOADING_TEAM_ENTITIES_ERROR": "There was an error fetching the team entities, please try again"
+        "CREATE": "ایجاد",
+        "CANCEL": "لغو",
+        "CREATE_SUCCESS": "مسئله با موفقیت ساخته شد",
+        "CREATE_ERROR": "در ساخت مسئله خطایی رخ داد، لطفاً دوباره تلاش کنید",
+        "LOADING_TEAM_ERROR": "در دریافت تیم‌ها خطایی رخ داد، لطفاً دوباره تلاش کنید",
+        "LOADING_TEAM_ENTITIES_ERROR": "در دریافت موجودیت‌های تیم خطایی رخ داد، لطفاً دوباره تلاش کنید"
       },
       "ISSUE": {
         "STATUS": "وضعیت",
         "PRIORITY": "اولویت",
         "ASSIGNEE": "مسئول",
         "LABELS": "برچسب‌ها",
-        "CREATED_AT": "Created at {createdAt}"
+        "CREATED_AT": "ایجاد شده در {createdAt}"
       },
       "UNLINK": {
-        "TITLE": "Unlink",
-        "SUCCESS": "Issue unlinked successfully",
-        "ERROR": "There was an error unlinking the issue, please try again"
+        "TITLE": "لغو پیوند",
+        "SUCCESS": "مسئله با موفقیت از پیوند خارج شد",
+        "ERROR": "در لغو پیوند مسئله خطایی رخ داد، لطفاً دوباره تلاش کنید"
       },
-      "NO_LINKED_ISSUES": "No linked issues found",
+      "NO_LINKED_ISSUES": "هیچ مسئله پیوندشده‌ای پیدا نشد",
       "DELETE": {
-        "TITLE": "Are you sure you want to delete the integration?",
-        "MESSAGE": "Are you sure you want to delete the integration?",
+        "TITLE": "آیا مطمئن هستید که می‌خواهید یکپارچه‌سازی را حذف کنید؟",
+        "MESSAGE": "آیا مطمئن هستید که می‌خواهید یکپارچه‌سازی را حذف کنید؟",
         "CONFIRM": "بله، حذف شود",
-        "CANCEL": "انصراف"
+        "CANCEL": "لغو"
       },
       "CTA": {
-        "TITLE": "Connect to Linear",
-        "AGENT_DESCRIPTION": "Linear workspace is not connected. Request your administrator to connect a workspace to use this integration.",
-        "DESCRIPTION": "Linear workspace is not connected. Click the button below to connect your workspace to use this integration.",
-        "BUTTON_TEXT": "Connect Linear workspace"
+        "TITLE": "به Linear متصل شوید",
+        "AGENT_DESCRIPTION": "فضای کاری Linear متصل نیست. از مدیر خود بخواهید برای استفاده از این یکپارچه‌سازی، یک فضای کاری را متصل کند.",
+        "DESCRIPTION": "فضای کاری Linear متصل نیست. برای استفاده از این یکپارچه‌سازی، روی دکمه زیر کلیک کنید تا فضای کاری خود را متصل کنید.",
+        "BUTTON_TEXT": "اتصال فضای کاری Linear"
       }
     },
     "GOOGLE_TRANSLATE": {
-      "HEADER": "مترجم گوگل",
-      "DELETE_MESSAGE": "Agents won't be able to translate messages with Google Translate anymore. If Google Translate is your translation service, auto-translate stops until you pick another one.",
+      "HEADER": "Google Translate",
+      "DELETE_MESSAGE": "پس از حذف، کارشناسان دیگر نمی‌توانند پیام‌ها را با Google Translate ترجمه کنند. اگر Google Translate سرویس ترجمه شما است، ترجمه خودکار متوقف می‌شود تا زمانی که سرویس دیگری را انتخاب کنید.",
       "SETUP": {
-        "TITLE": "Set up Google Translate",
-        "DESCRIPTION": "You'll need a Google Cloud project. It takes about five minutes.",
+        "TITLE": "راه‌اندازی Google Translate",
+        "DESCRIPTION": "برای این کار به یک پروژه Google Cloud نیاز دارید. حدود پنج دقیقه طول می‌کشد.",
         "STEPS": {
           "ENABLE_API": {
-            "TITLE": "Turn on the Cloud Translation API",
-            "DESCRIPTION": "Pick a project in the Google Cloud console and enable the Cloud Translation API. Note the project ID.",
-            "LINK": "Open Cloud Translation API"
+            "TITLE": "API ترجمه ابری را روشن کنید",
+            "DESCRIPTION": "یک پروژه را در کنسول Google Cloud انتخاب کنید و Cloud Translation API را فعال کنید. شناسه پروژه را یادداشت کنید.",
+            "LINK": "باز کردن Cloud Translation API"
           },
           "CREATE_KEY": {
-            "TITLE": "Create a service account key",
-            "DESCRIPTION": "Create a service account with the Cloud Translation API User role. Then open it, go to Keys, and add a JSON key.",
-            "LINK": "Open service accounts"
+            "TITLE": "یک کلید حساب سرویس بسازید",
+            "DESCRIPTION": "یک حساب سرویس با نقش Cloud Translation API User بسازید. سپس آن را باز کنید، به Keys بروید و یک کلید JSON اضافه کنید.",
+            "LINK": "باز کردن حساب‌های سرویس"
           },
           "CONNECT": {
-            "TITLE": "Connect it here",
-            "DESCRIPTION": "Click Connect, enter the project ID and paste the key file. We check it with Google before saving."
+            "TITLE": "آن را اینجا متصل کنید",
+            "DESCRIPTION": "روی اتصال کلیک کنید، شناسه پروژه را وارد کنید و فایل کلید را جای‌گذاری کنید. ما پیش از ذخیره آن را با Google بررسی می‌کنیم."
           }
         }
       },
       "DETAILS": {
-        "PROJECT": "Google Cloud project",
-        "SERVICE": "Translation service",
-        "SERVICE_GOOGLE": "Google Translate handles all translation in your conversations. When auto-translate is on, it translates incoming messages into each agent's language and sends replies in the customer's language. Agents also use it when they translate a message from its menu.",
-        "SERVICE_OTHER": "Captain is selected as your translation service, so Google Translate isn't used right now. Auto-translate and the Translate action on messages both go through Captain. Switch the service to Google Translate to use this integration instead.",
+        "PROJECT": "پروژه Google Cloud",
+        "SERVICE": "سرویس ترجمه",
+        "SERVICE_GOOGLE": "Google Translate تمام ترجمه‌ها را در گفتگوهای شما انجام می‌دهد. وقتی ترجمه خودکار روشن باشد، پیام‌های ورودی را به زبان هر کارشناس ترجمه می‌کند و پاسخ‌ها را به زبان مشتری ارسال می‌کند. کارشناسان هنگام ترجمه یک پیام از منوی آن نیز از آن استفاده می‌کنند.",
+        "SERVICE_OTHER": "Captain به‌عنوان سرویس ترجمه شما انتخاب شده است، بنابراین Google Translate در حال حاضر استفاده نمی‌شود. ترجمه خودکار و اقدام ترجمه روی پیام‌ها هر دو از طریق Captain انجام می‌شوند. برای استفاده از این یکپارچه‌سازی، سرویس را به Google Translate تغییر دهید.",
         "CHANGE": "تغییر"
       }
     },
     "NOTION": {
       "HEADER": "Notion",
       "DELETE": {
-        "TITLE": "Are you sure you want to delete the Notion integration?",
-        "MESSAGE": "Deleting this integration will remove access to your Notion workspace and stop all related functionality.",
+        "TITLE": "آیا مطمئن هستید که می‌خواهید یکپارچه‌سازی Notion را حذف کنید؟",
+        "MESSAGE": "حذف این یکپارچه‌سازی، دسترسی به فضای کاری Notion شما را حذف می‌کند و همه قابلیت‌های مرتبط را متوقف می‌کند.",
         "CONFIRM": "بله، حذف شود",
-        "CANCEL": "انصراف"
+        "CANCEL": "لغو"
       }
     }
   },
   "CAPTAIN": {
-    "HEADER_KNOW_MORE": "اطلاعات بیشتر",
+    "HEADER_KNOW_MORE": "بیشتر بدانید",
     "OVERVIEW": {
-      "HEADER": "بررسی اجمالی",
+      "HEADER": "نمای کلی",
       "WELCOME": {
-        "LABEL": "Captain summary",
-        "LOADING": "Generating summary…"
+        "LABEL": "خلاصه Captain",
+        "LOADING": "در حال تولید خلاصه…"
       },
       "INBOX_BANNER": {
-        "TEXT": "This assistant isn't connected to any inbox yet, so it won't respond to conversations.",
-        "ACTION": "Connect inbox",
-        "DISMISS": "نادیده بگیر"
+        "TEXT": "این دستیار هنوز به هیچ صندوق ورودی‌ای متصل نیست، بنابراین به گفتگوها پاسخ نمی‌دهد.",
+        "ACTION": "متصل کردن صندوق ورودی",
+        "DISMISS": "رد کردن"
       },
       "COVERAGE_BANNER": {
-        "TEXT": "{count} FAQ suggestions are ready for review, keeping coverage at {coverage}%. Approve them so your assistant can resolve more on its own.",
-        "ACTION": "Review suggestions",
-        "DISMISS": "نادیده بگیر"
+        "TEXT": "{count} پیشنهاد پرسش متداول آماده بررسی است و پوشش را روی {coverage}٪ نگه می‌دارد. آن‌ها را تأیید کنید تا دستیار شما بتواند بیشتر گفتگوها را خودش حل کند.",
+        "ACTION": "بررسی پیشنهادها",
+        "DISMISS": "رد کردن"
       },
       "RANGES": {
-        "INSUFFICIENT_HISTORY": "Not enough reporting history yet",
-        "THIS_WEEK": "This week",
-        "LAST_WEEK": "Last week",
-        "LAST_DAYS": "Last {count} days",
-        "THIS_MONTH": "This month",
-        "LAST_MONTH": "Last month"
+        "INSUFFICIENT_HISTORY": "سابقه گزارش‌دهی هنوز کافی نیست",
+        "THIS_WEEK": "این هفته",
+        "LAST_WEEK": "هفته گذشته",
+        "LAST_DAYS": "{count} روز گذشته",
+        "THIS_MONTH": "این ماه",
+        "LAST_MONTH": "ماه گذشته"
       },
-      "HINT_DETAILS_LABEL": "How it's counted",
+      "HINT_DETAILS_LABEL": "نحوه شمارش",
       "METRICS": {
         "HANDLED": {
-          "LABEL": "Conversations handled",
-          "HINT": "Conversations where Captain replied or handed off to your team.",
-          "NOTE": "Each conversation counts if Captain replied or handed it off to your team. A handoff caused by the usage limit counts only if Captain replied first. A conversation that reopens counts again. Each conversation counts in the period it started."
+          "LABEL": "گفتگوهای مدیریت‌شده",
+          "HINT": "گفتگوهایی که Captain به آن‌ها پاسخ داده یا آن‌ها را به تیم شما واگذار کرده است.",
+          "NOTE": "هر گفتگو اگر Captain پاسخ داده یا آن را به تیم شما واگذار کرده باشد، شمرده می‌شود. واگذاری ناشی از محدودیت مصرف فقط در صورتی شمرده می‌شود که Captain ابتدا پاسخ داده باشد. گفتگویی که دوباره باز شود، دوباره شمرده می‌شود. هر گفتگو در دوره‌ای که آغاز شده شمرده می‌شود."
         },
         "AUTO_RESOLUTION": {
-          "LABEL": "Auto-resolution rate",
-          "HINT": "Share of handled conversations Captain resolved on its own. Higher is better.",
-          "NOTE": "This rate divides the conversations Captain resolved on its own by the conversations Captain handled. A conversation counts only if Captain replied, nobody handed it off, and no agent replied before it was resolved. Each conversation counts in the period it started."
+          "LABEL": "نرخ حل خودکار",
+          "HINT": "سهم گفتگوهای مدیریت‌شده‌ای که Captain به‌تنهایی حل کرده است. بالاتر بهتر است.",
+          "NOTE": "این نرخ، گفتگوهایی را که Captain به‌تنهایی حل کرده تقسیم بر گفتگوهایی می‌کند که Captain مدیریت کرده است. گفتگو فقط در صورتی شمرده می‌شود که Captain پاسخ داده باشد، هیچ‌کس آن را واگذار نکرده باشد، و هیچ کارشناسی پیش از حل شدن به آن پاسخ نداده باشد. هر گفتگو در دوره‌ای که آغاز شده شمرده می‌شود."
         },
         "HANDOFF": {
-          "LABEL": "Handoff rate",
-          "HINT": "Share of handled conversations that Captain handed off to your team. Lower is better.",
-          "NOTE": "This rate divides the conversations handed off to your team by the conversations Captain handled. A handoff caused by the usage limit counts only if Captain replied first. Each conversation counts in the period it started."
+          "LABEL": "نرخ واگذاری",
+          "HINT": "سهم گفتگوهای مدیریت‌شده‌ای که Captain آن‌ها را به تیم شما واگذار کرده است. پایین‌تر بهتر است.",
+          "NOTE": "این نرخ، گفتگوهایی را که به تیم شما واگذار شده‌اند تقسیم بر گفتگوهایی می‌کند که Captain مدیریت کرده است. واگذاری ناشی از محدودیت مصرف فقط در صورتی شمرده می‌شود که Captain ابتدا پاسخ داده باشد. هر گفتگو در دوره‌ای که آغاز شده شمرده می‌شود."
         },
         "HOURS_SAVED": {
-          "LABEL": "Time saved",
-          "HINT": "Estimated agent time Captain saved. Higher is better.",
-          "NOTE": "Each public reply from Captain counts as two minutes saved. Each reply counts in the period Captain sent it."
+          "LABEL": "زمان صرفه‌جویی‌شده",
+          "HINT": "زمان تخمینی کارشناسان که Captain صرفه‌جویی کرده است. بالاتر بهتر است.",
+          "NOTE": "هر پاسخ عمومی از Captain دو دقیقه صرفه‌جویی‌شده به حساب می‌آید. هر پاسخ در دوره‌ای که Captain آن را ارسال کرده شمرده می‌شود."
         },
         "REOPEN": {
-          "LABEL": "Reopen rate",
-          "HINT": "Share of conversations Captain resolved on its own that reopened later. Lower is better.",
-          "NOTE": "This rate divides the conversations Captain resolved on its own that reopened later by all conversations Captain resolved on its own. Each conversation counts in the period it started."
+          "LABEL": "نرخ بازگشایی",
+          "HINT": "سهم گفتگوهایی که Captain به‌تنهایی حل کرده و بعداً دوباره باز شده‌اند. پایین‌تر بهتر است.",
+          "NOTE": "این نرخ، گفتگوهایی را که Captain به‌تنهایی حل کرده و بعداً دوباره باز شده‌اند تقسیم بر همه گفتگوهایی می‌کند که Captain به‌تنهایی حل کرده است. هر گفتگو در دوره‌ای که آغاز شده شمرده می‌شود."
         },
         "DEPTH": {
-          "LABEL": "Messages / conversation",
-          "HINT": "Average number of Captain replies per conversation.",
-          "NOTE": "This average divides the public replies from Captain by the conversations Captain replied in. Each reply counts in the period Captain sent it."
+          "LABEL": "پیام‌ها / گفتگو",
+          "HINT": "میانگین تعداد پاسخ‌های Captain در هر گفتگو.",
+          "NOTE": "این میانگین، پاسخ‌های عمومی Captain را تقسیم بر گفتگوهایی می‌کند که Captain در آن‌ها پاسخ داده است. هر پاسخ در دوره‌ای که Captain آن را ارسال کرده شمرده می‌شود."
         }
       },
       "DRILLDOWN": {
-        "EMPTY": "No records found for this metric.",
-        "ERROR": "Could not load records. Please try again.",
-        "LOAD_MORE": "Load more",
-        "RESULT_COUNT_CONVERSATION": "{count} conversation | {count} conversations"
+        "EMPTY": "برای این شاخص هیچ رکوردی پیدا نشد.",
+        "ERROR": "رکوردها بارگذاری نشدند. لطفاً دوباره تلاش کنید.",
+        "LOAD_MORE": "بارگذاری بیشتر",
+        "RESULT_COUNT_CONVERSATION": "{count} گفتگو | {count} گفتگو"
       },
       "KNOWLEDGE": {
-        "TITLE": "Knowledge coverage",
-        "COVERAGE": "{pct}% approved",
-        "APPROVED": "Approved FAQs",
-        "SUGGESTIONS": "FAQ suggestions",
-        "DOCUMENTS": "Documents"
+        "TITLE": "پوشش دانش",
+        "COVERAGE": "{pct}٪ تأییدشده",
+        "APPROVED": "پرسش‌های متداول تأییدشده",
+        "SUGGESTIONS": "پیشنهادهای پرسش متداول",
+        "DOCUMENTS": "سندها"
       },
       "LINKS": {
         "DOCS": {
-          "TITLE": "Captain docs",
-          "DESCRIPTION": "Guides and how-tos for Captain"
+          "TITLE": "مستندات Captain",
+          "DESCRIPTION": "راهنماها و آموزش‌های Captain"
         },
         "PLAYGROUND": {
           "TITLE": "زمین بازی",
-          "DESCRIPTION": "Test this assistant's replies"
+          "DESCRIPTION": "پاسخ‌های این دستیار را آزمایش کنید"
         },
         "BILLING": {
           "TITLE": "صورتحساب",
-          "DESCRIPTION": "Manage credits and plan"
+          "DESCRIPTION": "اعتبارها و طرح خود را مدیریت کنید"
         }
       },
       "V2": {
         "DRILLDOWN": {
-          "HANDLED": "Episodes where Captain participated during the selected period.",
-          "RESOLVED": "Episodes resolved by Captain without a handoff or human reply before resolution.",
-          "HANDED_OFF": "Episodes handed off after Captain participated.",
-          "REOPENED": "Captain-resolved episodes that subsequently reopened.",
-          "DURABLE": "Captain-resolved episodes that remained closed for at least seven days.",
-          "CLOSED_WITH_TEAM": "Episodes where Captain participated but neither resolved autonomously nor handed off.",
-          "REOPENED_WITHIN_7_DAYS": "Captain-resolved episodes that reopened within seven days.",
-          "STAYED_CLOSED": "Captain-resolved episodes with no reopen recorded within seven days. Recent resolutions are included.",
-          "HANDOFF_REASON": "Episodes handed off for this reason: {reason}.",
-          "COUNT": "No episodes | 1 episode | {count} episodes",
-          "EPISODES_HINT": "A conversation can appear more than once if Captain handled it in separate episodes. The list groups episodes by when they started.",
-          "STARTED_AT": "Episode started {time}",
-          "RETRY": "Try again"
+          "HANDLED": "اپیزودهایی که Captain در دوره انتخاب‌شده در آن‌ها مشارکت داشته است.",
+          "RESOLVED": "اپیزودهایی که Captain بدون واگذاری یا پاسخ انسانی پیش از حل شدن، به‌تنهایی حل کرده است.",
+          "HANDED_OFF": "اپیزودهایی که پس از مشارکت Captain به تیم واگذار شده‌اند.",
+          "REOPENED": "اپیزودهای حل‌شده توسط Captain که پس از آن دوباره باز شده‌اند.",
+          "DURABLE": "اپیزودهای حل‌شده توسط Captain که حداقل هفت روز بسته مانده‌اند.",
+          "CLOSED_WITH_TEAM": "اپیزودهایی که Captain در آن‌ها مشارکت داشته اما نه به‌تنهایی حل شده و نه واگذار شده است.",
+          "REOPENED_WITHIN_7_DAYS": "اپیزودهای حل‌شده توسط Captain که در عرض هفت روز دوباره باز شده‌اند.",
+          "STAYED_CLOSED": "اپیزودهای حل‌شده توسط Captain که در عرض هفت روز بازگشایی ثبت نشده است. اپیزودهای اخیر نیز شامل می‌شوند.",
+          "HANDOFF_REASON": "اپیزودهایی که به این دلیل واگذار شده‌اند: {reason}.",
+          "COUNT": "هیچ اپیزودی | ۱ اپیزود | {count} اپیزود",
+          "EPISODES_HINT": "یک گفتگو اگر Captain آن را در اپیزودهای جداگانه مدیریت کرده باشد، ممکن است بیش از یک بار ظاهر شود. فهرست، اپیزودها را بر اساس زمان شروعشان گروه‌بندی می‌کند.",
+          "STARTED_AT": "اپیزود از {time} شروع شد",
+          "RETRY": "تلاش مجدد"
         },
-        "EMPTY": "No data available for this period.",
+        "EMPTY": "هیچ داده‌ای برای این دوره موجود نیست.",
         "SUMMARY": {
-          "GREETING": "Hello, {name}!",
-          "DEFAULT_NAME": "there",
-          "EMPTY": "Captain's performance summary will appear here when enough activity is available.",
-          "PREVIOUS": "Previous summary point",
-          "NEXT": "Next summary point"
+          "GREETING": "سلام، {name}!",
+          "DEFAULT_NAME": "شما",
+          "EMPTY": "خلاصه عملکرد Captain پس از جمع‌شدن فعالیت کافی اینجا نمایش داده می‌شود.",
+          "PREVIOUS": "نکته خلاصه قبلی",
+          "NEXT": "نکته خلاصه بعدی"
         },
         "UNITS": {
           "DAYS": "{value}d",
           "HOURS": "{value}h",
-          "MINUTES": "{value} min"
+          "MINUTES": "{value} دقیقه"
         },
         "METRICS": {
           "TIME_SAVED": {
-            "LABEL": "Saved in agent effort and time"
+            "LABEL": "زمان و تلاش صرفه‌جویی‌شده کارشناسان"
           },
           "DURABLE": {
-            "LABEL": "Captain resolutions remained closed",
-            "NOT_APPLICABLE_HINT": "No conversation that Captain resolved on its own in this period has had seven days to reopen yet.",
-            "HINT": "Share of conversations Captain resolved on its own that stayed closed for seven days. Higher is better.",
-            "NOTE": "This rate uses only conversations that Captain resolved on its own at least seven days ago. It divides the conversations that did not reopen within seven days by all of them. Each conversation counts in the period it started."
+            "LABEL": "اپیزودهای حل‌شده توسط Captain بسته باقی ماندند",
+            "NOT_APPLICABLE_HINT": "برای هیچ گفتگویی که Captain در این دوره به‌تنهایی حل کرده، هنوز هفت روز برای بازگشایی نگذشته است.",
+            "HINT": "سهم گفتگوهایی که Captain به‌تنهایی حل کرده و هفت روز بسته مانده‌اند. بالاتر بهتر است.",
+            "NOTE": "این نرخ فقط از گفتگوهایی استفاده می‌کند که Captain حداقل هفت روز پیش به‌تنهایی حل کرده است. تعداد گفتگوهایی را که در عرض هفت روز دوباره باز نشده‌اند، تقسیم بر همه آن‌ها می‌کند. هر گفتگو در دوره‌ای که آغاز شده شمرده می‌شود."
           },
           "MEDIAN_RESOLUTION": {
-            "LABEL": "Median resolution time",
-            "HINT": "Typical time to resolve a conversation Captain handled. Lower is better.",
-            "NOTE": "This is the median time from when a conversation reached Captain until it was resolved. It includes conversations that your team resolved after a handoff. It does not include conversations that are still open."
+            "LABEL": "میانه زمان حل",
+            "HINT": "زمان معمول برای حل گفتگویی که Captain مدیریت کرده. پایین‌تر بهتر است.",
+            "NOTE": "این میانه زمانی است از لحظه‌ای که گفتگو به Captain رسیده تا زمانی که حل شده است. شامل گفتگوهایی می‌شود که تیم شما پس از واگذاری حل کرده است. گفتگوهای هنوز باز را شامل نمی‌شود."
           },
           "DEPTH": {
-            "LABEL": "Messages per conversation"
+            "LABEL": "پیام‌ها در هر گفتگو"
           },
-          "OF_TOTAL": "of {total}"
+          "OF_TOTAL": "از {total}"
         },
         "RESOLUTION_FLOW": {
-          "ARIA_LABEL": "Flow of handled conversations through Captain and team outcomes",
+          "ARIA_LABEL": "جریان گفتگوهای مدیریت‌شده از Captain و نتایج تیم",
           "NODES": {
-            "HANDLED": "Handled",
-            "RESOLVED_BY_CAPTAIN": "Resolved by Captain",
-            "HANDED_OFF": "Handed off",
-            "CLOSED_WITH_TEAM": "Closed with team",
-            "REOPENED": "Reopened in 7d",
-            "STAYED_CLOSED": "Stayed closed",
-            "OTHER_REASONS": "Other reasons"
+            "HANDLED": "مدیریت‌شده",
+            "RESOLVED_BY_CAPTAIN": "حل‌شده توسط Captain",
+            "HANDED_OFF": "واگذارشده",
+            "CLOSED_WITH_TEAM": "بسته‌شده با تیم",
+            "REOPENED": "بازگشایی‌شده در ۷ روز",
+            "STAYED_CLOSED": "بسته‌مانده",
+            "OTHER_REASONS": "سایر دلایل"
           }
         },
         "HANDOFF_REASONS": {
-          "TITLE": "Handoff reasons",
-          "CUSTOMER_REQUEST": "Customer requested",
-          "MISSING_KNOWLEDGE": "Missing knowledge",
-          "UNSUPPORTED_REQUEST": "Unsupported request",
-          "POLICY_RESTRICTION": "Policy restriction",
-          "TOOL_FAILURE": "Tool failure",
-          "PENDING_CLARIFICATION": "Unresolved after inactivity",
-          "PERCENTAGE": "({value}%)",
-          "USAGE_LIMIT": "Usage limit",
-          "UNCLASSIFIED": "Unclassified"
+          "TITLE": "دلایل واگذاری",
+          "CUSTOMER_REQUEST": "مشتری درخواست کرد",
+          "MISSING_KNOWLEDGE": "دانش ناکافی",
+          "UNSUPPORTED_REQUEST": "درخواست پشتیبانی‌نشده",
+          "POLICY_RESTRICTION": "محدودیت سیاست",
+          "TOOL_FAILURE": "خطای ابزار",
+          "PENDING_CLARIFICATION": "بی‌پاسخ پس از بی‌فعالیتی",
+          "PERCENTAGE": "({value}٪)",
+          "USAGE_LIMIT": "محدودیت مصرف",
+          "UNCLASSIFIED": "طبقه‌بندی‌نشده"
         },
         "RESOLUTION_TREND": {
-          "TITLE": "Resolution trend",
-          "COMPARISON_LABEL": "Weekday-aligned comparison",
-          "COMPARISON_HINT": "The chart compares each day with the same weekday in the previous period.",
-          "COMPARISON_NOTE": "For today, the chart compares only up to the current time of day.",
-          "CONVERSATION_COUNT": "Conversation count",
-          "RESOLUTION_RATE": "Resolution rate",
-          "CURRENT_PERIOD": "Current period",
-          "PREVIOUS_PERIOD": "Previous period",
-          "HANDLED": "Handled",
-          "RESOLVED": "Resolved by Captain",
-          "ARIA_LABEL": "Handled and Captain-resolved conversations by reporting period",
-          "RATE_ARIA_LABEL": "Current and previous Captain resolution rates"
+          "TITLE": "روند حل",
+          "COMPARISON_LABEL": "مقایسه هم‌راستا با روز هفته",
+          "COMPARISON_HINT": "نمودار هر روز را با همان روز هفته در دوره قبلی مقایسه می‌کند.",
+          "COMPARISON_NOTE": "برای امروز، نمودار فقط تا زمان فعلی روز را مقایسه می‌کند.",
+          "CONVERSATION_COUNT": "تعداد گفتگو",
+          "RESOLUTION_RATE": "نرخ حل",
+          "CURRENT_PERIOD": "دوره فعلی",
+          "PREVIOUS_PERIOD": "دوره قبلی",
+          "HANDLED": "مدیریت‌شده",
+          "RESOLVED": "حل‌شده توسط Captain",
+          "ARIA_LABEL": "گفتگوهای مدیریت‌شده و حل‌شده توسط Captain در هر دوره گزارش",
+          "RATE_ARIA_LABEL": "نرخ‌های حل فعلی و قبلی Captain"
         },
         "CSAT": {
-          "TITLE": "Captain CSAT",
-          "AUTONOMOUS": "Captain-resolved conversations",
-          "AUTONOMOUS_HINT": "Average rating for conversations Captain resolved on its own. Higher is better.",
-          "ASSISTED": "Captain-assisted conversations",
-          "ASSISTED_HINT": "Average rating for conversations Captain helped with before your team resolved them. Higher is better.",
-          "HINT_NOTE": "This score is the average of the customer satisfaction ratings for these conversations. The comparison uses ratings from the same period. It uses only conversations where no Captain assistant took part.",
-          "VS_HUMANS": "{value} vs humans"
+          "TITLE": "رضایت Captain",
+          "AUTONOMOUS": "گفتگوهای حل‌شده توسط Captain",
+          "AUTONOMOUS_HINT": "میانگین امتیاز گفتگوهایی که Captain به‌تنهایی حل کرده است. بالاتر بهتر است.",
+          "ASSISTED": "گفتگوهای کمک‌شده توسط Captain",
+          "ASSISTED_HINT": "میانگین امتیاز گفتگوهایی که Captain پیش از حل شدن توسط تیم شما در آن‌ها کمک کرده است. بالاتر بهتر است.",
+          "HINT_NOTE": "این امتیاز میانگین امتیازهای رضایت مشتری برای این گفتگوهاست. مقایسه از امتیازهای همان دوره استفاده می‌کند. فقط گفتگوهایی را در نظر می‌گیرد که هیچ دستیار Captain در آن‌ها شرکت نداشته است.",
+          "VS_HUMANS": "{value} در مقابل انسان‌ها"
         },
         "USAGE": {
-          "TITLE": "Usage",
-          "CREDITS": "Credits",
-          "DOCUMENTS": "Documents",
-          "USED": "({percentage}% used)",
+          "TITLE": "استفاده",
+          "CREDITS": "اعتبارها",
+          "DOCUMENTS": "اسناد",
+          "USED": "({percentage}٪ استفاده شده)",
           "VALUE": "{used}/{total}",
-          "REFRESH": "Refresh usage",
-          "BUY_MORE": "Buy more credits"
+          "REFRESH": "تازه‌سازی استفاده",
+          "BUY_MORE": "خرید اعتبار بیشتر"
         },
         "KNOWLEDGE": {
-          "SUGGESTED": "Suggested FAQs",
-          "REVIEW": "Review FAQs"
+          "SUGGESTED": "پرسش‌های متداول پیشنهادی",
+          "REVIEW": "بررسی پرسش‌های متداول"
         }
       }
     },
@@ -768,1357 +768,1383 @@
       "ASSISTANTS": "دستیارها",
       "SWITCH_ASSISTANT": "جابه‌جایی بین دستیارها",
       "NEW_ASSISTANT": "ایجاد دستیار",
-      "EMPTY_LIST": "هیچ دستیار یافت نشد، لطفاً یکی ایجاد کنید تا شروع کنید"
+      "EMPTY_LIST": "دستیاری پیدا نشد؛ برای شروع یک دستیار بسازید"
     },
     "COPILOT": {
       "TITLE": "Copilot",
       "AVATAR_LABEL": "Captain",
-      "TRY_THESE_PROMPTS": "Try these prompts",
-      "ASK_PLACEHOLDER": "Ask about your conversations...",
-      "OPEN": "Open Copilot",
-      "DISCLAIMER": "Copilot can make mistakes. Check important info.",
-      "PANEL_TITLE": "شروع به کار با Copilot",
-      "KICK_OFF_MESSAGE": "نیاز به خلاصه سریع، چک کردن مکالمات گذشته یا نوشتن پاسخ بهتر دارید؟ Copilot اینجا است تا سرعت کار را افزایش دهد.",
+      "TRY_THESE_PROMPTS": "امتحان این درخواست‌ها",
+      "ASK_PLACEHOLDER": "درباره گفتگوهایتان بپرسید...",
+      "OPEN": "باز کردن Copilot",
+      "DISCLAIMER": "Copilot ممکن است اشتباه کند. اطلاعات مهم را بررسی کنید.",
+      "PANEL_TITLE": "شروع کار با Copilot",
+      "KICK_OFF_MESSAGE": "خلاصه‌ای سریع می‌خواهید، گفتگوهای گذشته را بررسی می‌کنید، یا یک پاسخ بهتر پیش‌نویس می‌کنید؟ Copilot اینجاست تا کارها را سریع‌تر کند.",
       "SEND_MESSAGE": "ارسال پیام...",
-      "STOP": "Stop Copilot",
-      "EMPTY_MESSAGE": "خطا در تولید پاسخ رخ داد. لطفاً دوباره تلاش کنید.",
+      "STOP": "توقف Copilot",
+      "EMPTY_MESSAGE": "در تولید پاسخ خطایی رخ داد. لطفاً دوباره تلاش کنید.",
       "LOADER": "Copilot در حال فکر کردن است",
       "YOU": "شما",
       "USE": "استفاده از این",
-      "RESET": "تنظیم مجدد",
-      "NEW_CHAT": "New chat",
-      "HISTORY": "Past chats",
-      "EXPAND": "Expand",
-      "SHRINK": "Shrink",
-      "NO_HISTORY": "Your past Copilot chats will appear here.",
-      "LOAD_MORE": "Load more chats",
-      "LOADING_CHAT": "Loading chat...",
-      "LOADING_HISTORY": "Loading past chats...",
+      "RESET": "بازنشانی",
+      "NEW_CHAT": "گفتگوی جدید",
+      "HISTORY": "گفتگوهای گذشته",
+      "EXPAND": "بسط دادن",
+      "SHRINK": "کوچک کردن",
+      "NO_HISTORY": "گفتگوهای گذشته Copilot شما اینجا نمایش داده می‌شوند.",
+      "LOAD_MORE": "بارگذاری گفتگوهای بیشتر",
+      "LOADING_CHAT": "در حال بارگذاری گفتگو...",
+      "LOADING_HISTORY": "در حال بارگذاری گفتگوهای گذشته...",
       "SHOW_STEPS": "نمایش مراحل",
       "SELECT_ASSISTANT": "انتخاب دستیار",
       "PROMPTS": {
         "SUMMARIZE": {
-          "LABEL": "خلاصه این مکالمه",
-          "CONTENT": "نکات کلیدی مطرح شده بین مشتری و نماینده پشتیبانی شامل نگرانی‌ها، سوالات و راه‌حل‌ها یا پاسخ‌های ارائه شده را خلاصه کن"
+          "LABEL": "خلاصه این گفتگو",
+          "CONTENT": "نکات اصلی بحث‌شده میان مشتری و کارشناس پشتیبانی را خلاصه کنید، از جمله نگرانی‌ها و پرسش‌های مشتری و راه‌حل‌ها یا پاسخ‌های ارائه‌شده توسط کارشناس پشتیبانی"
         },
         "SUGGEST": {
           "LABEL": "پیشنهاد پاسخ",
-          "CONTENT": "درخواست مشتری را تحلیل کن و پاسخی بنویس که به طور مؤثر نگرانی‌ها یا سوالاتش را برطرف کند. مطمئن شو پاسخ واضح، مختصر و مفید باشد."
+          "CONTENT": "درخواست مشتری را تحلیل کنید و پاسخی پیش‌نویس کنید که نگرانی‌ها یا پرسش‌های او را به‌طور مؤثر برطرف کند. مطمئن شوید پاسخ واضح و موجز است و اطلاعات مفیدی ارائه می‌دهد."
         },
         "WAITING_ON_ME": {
-          "LABEL": "Which of my conversations are waiting for my reply?",
-          "CONTENT": "Which of my open conversations need my attention? For each one, say what the customer needs and whether they are waiting on my reply, oldest first. If none are assigned to me, say so and list the open conversations that nobody is assigned to."
+          "LABEL": "کدام یک از گفتگوهای من منتظر پاسخ من است؟",
+          "CONTENT": "کدام گفتگوهای باز من به توجه من نیاز دارند؟ برای هر کدام بگویید مشتری چه می‌خواهد و آیا منتظر پاسخ من است، از قدیمی‌ترین به جدیدترین. اگر هیچ‌کدام به من واگذار نشده، همین را بگویید و گفتگوهای بازی را که هیچ‌کس به آن‌ها واگذار نشده فهرست کنید."
         },
         "RECENT_CONVERSATIONS": {
-          "LABEL": "What happened in the 10 most recent conversations?",
-          "CONTENT": "Summarize the 10 most recent conversations: what each customer asked and where it stands."
+          "LABEL": "در ۱۰ گفتگوی اخیر چه گذشت؟",
+          "CONTENT": "۱۰ گفتگوی اخیر را خلاصه کنید: هر مشتری چه پرسیده و وضعیتش کجاست."
         },
         "TEAM_WORKLOAD": {
-          "LABEL": "How many open conversations does each agent have right now?",
-          "CONTENT": "How many open conversations does each agent have? Include how many open conversations have no one assigned."
+          "LABEL": "هر کارشناس الان چند گفتگوی باز دارد؟",
+          "CONTENT": "هر کارشناس چند گفتگوی باز دارد؟ بگویید چند گفتگوی باز هیچ‌کس به آن‌ها واگذار نشده است."
         },
         "CUSTOMER_HISTORY": {
-          "LABEL": "What has this customer contacted us about before?",
-          "CONTENT": "Find this customer's earlier conversations with us and summarize what they contacted us about each time and how it ended."
+          "LABEL": "این مشتری قبلاً درباره چه چیزی با ما تماس گرفته است؟",
+          "CONTENT": "گفتگوهای قبلی این مشتری با ما را پیدا کنید و خلاصه کنید هر بار درباره چه چیزی تماس گرفته و چطور تمام شده است."
         },
         "CAN_CLOSE": {
-          "LABEL": "Which of my open conversations are done and ready to resolve?",
-          "CONTENT": "Review my open conversations and find the ones where the customer's question was answered and nothing is left to do. Give a one-line reason for each, and ask me before resolving any."
+          "LABEL": "کدام یک از گفتگوهای باز من انجام شده و آماده حل شدن است؟",
+          "CONTENT": "گفتگوهای باز من را بررسی کنید و آن‌هایی را پیدا کنید که پرسش مشتری پاسخ داده شده و کاری باقی نمانده است. برای هر کدام یک دلیل یک‌خطی بدهید و پیش از حل کردن هر کدام از من بپرسید."
         },
         "FOLLOW_UPS": {
-          "LABEL": "Did I promise any customer an update that I haven't sent yet?",
-          "CONTENT": "Review my conversations from the last 14 days and find any where I promised the customer an update or a follow-up that I haven't sent yet. Link each one and say what I promised."
+          "LABEL": "آیا به مشتری قولی برای به‌روزرسانی داده‌ام که هنوز ارسال نکرده‌ام؟",
+          "CONTENT": "گفتگوهای ۱۴ روز اخیرم را بررسی کنید و هر موردی را پیدا کنید که در آن به مشتری قول به‌روزرسانی یا پیگیری داده‌ام و هنوز ارسال نکرده‌ام. هر کدام را پیوند دهید و بگویید چه قولی داده‌ام."
         },
         "UPSET_CUSTOMERS": {
-          "LABEL": "Which of my customers sound upset, and why?",
-          "CONTENT": "Review my 20 most recent conversations and find customers who sound frustrated or upset. For each, link the conversation and say what went wrong."
+          "LABEL": "کدام یک از مشتریانم ناراحت به نظر می‌رسند و چرا؟",
+          "CONTENT": "۲۰ گفتگوی اخیر من را بررسی کنید و مشتریانی را پیدا کنید که خسته یا ناراحت به نظر می‌رسند. برای هر کدام، گفتگو را پیوند دهید و بگویید چه چیزی اشتباه پیش رفته."
         },
         "COMPARE_PERIODS": {
-          "LABEL": "How does this month compare with last month?",
-          "CONTENT": "Compare the last 30 days with the 30 days before: conversations, resolutions, average first response time, and average resolution time. Point out the biggest changes."
+          "LABEL": "این ماه در مقایسه با ماه گذشته چطور است؟",
+          "CONTENT": "۳۰ روز اخیر را با ۳۰ روز قبل از آن مقایسه کنید: گفتگوها، حل‌ها، میانگین زمان اولین پاسخ و میانگین زمان حل. بزرگ‌ترین تغییرات را نشان دهید."
         },
         "SLOWEST_REPLIES": {
-          "LABEL": "Which agents and inboxes take the longest to reply?",
-          "CONTENT": "Over the last 30 days, which agents and which inboxes had the slowest average first response time? Show the five slowest of each with how many conversations they handled."
+          "LABEL": "کدام کارشناسان و صندوق‌های ورودی بیشترین زمان را برای پاسخ می‌گیرند؟",
+          "CONTENT": "در ۳۰ روز اخیر، کدام کارشناسان و کدام صندوق‌های ورودی کندترین میانگین زمان اولین پاسخ را داشته‌اند؟ پنج مورد کندتر از هر کدام را همراه با تعداد گفتگوهایی که مدیریت کرده‌اند نشان دهید."
         },
         "LOW_RATINGS": {
-          "LABEL": "Why did customers give us low ratings this month?",
-          "CONTENT": "Find the customer satisfaction ratings of 1 or 2 from the last 30 days, read those conversations, and group the reasons customers were unhappy into a few distinct reasons. Link an example for each reason."
+          "LABEL": "چرا مشتریان این ماه امتیاز پایینی به ما داده‌اند؟",
+          "CONTENT": "امتیازهای رضایت ۱ یا ۲ را از ۳۰ روز اخیر پیدا کنید، آن گفتگوها را بخوانید و دلایل نارضایتی مشتریان را در چند دلیل متمایز گروه‌بندی کنید. برای هر دلیل یک نمونه پیوند دهید."
         },
         "MONTHLY_VOLUME": {
-          "LABEL": "How many conversations did we get in each of the last six months?",
-          "CONTENT": "Show conversations and resolutions for each of the last six months as a chart."
+          "LABEL": "در هر یک از شش ماه اخیر چند گفتگو داشتیم؟",
+          "CONTENT": "گفتگوها و حل‌ها را برای هر یک از شش ماه اخیر به‌صورت نمودار نشان دهید."
         },
         "COMPARE_INBOXES": {
-          "LABEL": "How busy was each inbox this month, and how fast did we reply?",
-          "CONTENT": "For each inbox, show conversations, resolutions, and average first response time over the last 30 days."
+          "LABEL": "هر صندوق ورودی این ماه چقدر شلوغ بود و ما چقدر سریع پاسخ دادیم؟",
+          "CONTENT": "برای هر صندوق ورودی، گفتگوها، حل‌ها و میانگین زمان اولین پاسخ را در ۳۰ روز اخیر نشان دهید."
         },
         "LOW_RATINGS_BY_AGENT": {
-          "LABEL": "Which agents got low ratings this month, and what went wrong?",
-          "CONTENT": "Count the customer satisfaction ratings of 1 or 2 from the last 30 days by assigned agent. Then read those conversations and say, for each agent, what went wrong most often."
+          "LABEL": "کدام کارشناسان این ماه امتیاز پایینی گرفته‌اند و چه اشتباهی رخ داده؟",
+          "CONTENT": "امتیازهای رضایت ۱ یا ۲ را از ۳۰ روز اخیر بر اساس کارشناس واگذارشده بشمارید. سپس آن گفتگوها را بخوانید و برای هر کارشناس بگویید کدام مشکل بیشتر تکرار شده است."
         },
         "LABEL_RESOLVED": {
-          "LABEL": "Add labels to this week's resolved conversations that have none",
-          "CONTENT": "Find conversations resolved in the last 7 days that have no labels, and suggest one of our existing labels for each. Ask me before adding any labels."
+          "LABEL": "برچسب به گفتگوهای حل‌شده این هفته‌ای که برچسب ندارند اضافه کنید",
+          "CONTENT": "گفتگوهایی را که در ۷ روز اخیر حل شده و هیچ برچسبی ندارند پیدا کنید و برای هر کدام یکی از برچسب‌های موجود ما را پیشنهاد دهید. پیش از افزودن هر برچسب از من بپرسید."
         },
         "CAPTAIN_HANDOFFS": {
-          "LABEL": "How many conversations did Captain hand off this week, and why?",
-          "CONTENT": "Which conversations did Captain hand off to a human in the last 7 days? Read them and group the reasons it could not finish on its own, with an example for each."
+          "LABEL": "این هفته Captain چند گفتگو را واگذار کرده و چرا؟",
+          "CONTENT": "در ۷ روز اخیر کدام گفتگوها را Captain به یک انسان واگذار کرده است؟ آن‌ها را بخوانید و دلایلی را که نتوانسته به‌تنهایی تمام کند گروه‌بندی کنید، با یک نمونه برای هر دلیل."
         }
       },
       "APPROVAL": {
-        "APPROVE": "Approve",
+        "APPROVE": "تأیید",
         "CONFIRM": {
-          "SEND_REPLY": "Send reply",
-          "ADD_NOTE": "Add note"
+          "SEND_REPLY": "ارسال پاسخ",
+          "ADD_NOTE": "افزودن یادداشت"
         },
-        "EXPIRES_IN": "Expires in {time}",
-        "REJECT": "Reject",
-        "STOPPED": "Stopped",
-        "ERROR": "Could not save your decision. Please try again.",
-        "MORE_TARGETS": "and {count} more",
-        "PARTIAL_REVIEW": "Only {reviewed} of {total} conversations were reviewed. The other {remaining} are not part of this change.",
+        "EXPIRES_IN": "انقضا در {time}",
+        "REJECT": "رد",
+        "STOPPED": "متوقف‌شده",
+        "ERROR": "تصمیم شما ذخیره نشد. لطفاً دوباره تلاش کنید.",
+        "MORE_TARGETS": "و {count} مورد دیگر",
+        "PARTIAL_REVIEW": "فقط {reviewed} از {total} گفتگو بررسی شد. {remaining} گفتگوی دیگر بخشی از این تغییر نیستند.",
         "ACTIONS": {
-          "ADD_LABELS": "Add {labels} to {count} conversation | Add {labels} to {count} conversations",
-          "ASSIGN_AGENT": "Assign {count} conversation to {agents} | Assign {count} conversations to {agents}",
-          "UNASSIGN_AGENT": "Remove the assigned agent from {count} conversation | Remove the assigned agent from {count} conversations",
-          "ASSIGN_TEAM": "Assign {count} conversation to the {team} team | Assign {count} conversations to the {team} team",
-          "REMOVE_TEAM": "Remove the team from {count} conversation | Remove the team from {count} conversations",
-          "SET_STATUS_OPEN": "Reopen {count} conversation | Reopen {count} conversations",
-          "SET_STATUS_RESOLVED": "Resolve {count} conversation | Resolve {count} conversations",
-          "SET_STATUS_PENDING": "Mark {count} conversation as pending | Mark {count} conversations as pending",
-          "SET_STATUS_SNOOZED": "Snooze {count} conversation until the next reply | Snooze {count} conversations until the next reply",
-          "SET_STATUS_SNOOZED_UNTIL": "Snooze {count} conversation until {time} | Snooze {count} conversations until {time}",
-          "SET_PRIORITY_URGENT": "Set the priority of {count} conversation to urgent | Set the priority of {count} conversations to urgent",
-          "SET_PRIORITY_HIGH": "Set the priority of {count} conversation to high | Set the priority of {count} conversations to high",
-          "SET_PRIORITY_MEDIUM": "Set the priority of {count} conversation to medium | Set the priority of {count} conversations to medium",
-          "SET_PRIORITY_LOW": "Set the priority of {count} conversation to low | Set the priority of {count} conversations to low",
-          "REMOVE_PRIORITY": "Remove the priority from {count} conversation | Remove the priority from {count} conversations",
-          "ADD_PRIVATE_NOTE": "Add this private note to {count} conversation: | Add this private note to {count} conversations:",
-          "SEND_REPLY": "Send this reply to {count} conversation: | Send this reply to {count} conversations:",
-          "SET_CUSTOM_ATTRIBUTES": "Set {attributes} on {count} conversation | Set {attributes} on {count} conversations",
-          "ADD_PARTICIPANTS": "Add {agents} to the participants of {count} conversation | Add {agents} to the participants of {count} conversations",
-          "APPLY_SLA": "Apply the {sla} SLA to {count} conversation | Apply the {sla} SLA to {count} conversations",
-          "MUTE": "Mute {count} conversation | Mute {count} conversations",
-          "UNMUTE": "Unmute {count} conversation | Unmute {count} conversations",
-          "ADD_CONTACT_LABELS": "Add {labels} to {count} contact | Add {labels} to {count} contacts",
-          "SET_CONTACT_ATTRIBUTES": "Set {attributes} on {count} contact | Set {attributes} on {count} contacts",
-          "BLOCK_CONTACTS": "Block {count} contact | Block {count} contacts",
-          "UNBLOCK_CONTACTS": "Unblock {count} contact | Unblock {count} contacts",
-          "ADD_CONTACT_NOTE": "Add this note to {count} contact: | Add this note to {count} contacts:"
+          "ADD_LABELS": "افزودن {labels} به {count} گفتگو | افزودن {labels} به {count} گفتگو",
+          "ASSIGN_AGENT": "واگذاری {count} گفتگو به {agents} | واگذاری {count} گفتگو به {agents}",
+          "UNASSIGN_AGENT": "حذف کارشناس واگذارشده از {count} گفتگو | حذف کارشناس واگذارشده از {count} گفتگو",
+          "ASSIGN_TEAM": "واگذاری {count} گفتگو به تیم {team} | واگذاری {count} گفتگو به تیم {team}",
+          "REMOVE_TEAM": "حذف تیم از {count} گفتگو | حذف تیم از {count} گفتگو",
+          "SET_STATUS_OPEN": "بازگشایی {count} گفتگو | بازگشایی {count} گفتگو",
+          "SET_STATUS_RESOLVED": "حل کردن {count} گفتگو | حل کردن {count} گفتگو",
+          "SET_STATUS_PENDING": "علامت‌گذاری {count} گفتگو به‌عنوان در انتظار | علامت‌گذاری {count} گفتگو به‌عنوان در انتظار",
+          "SET_STATUS_SNOOZED": "به تعویق انداختن {count} گفتگو تا پاسخ بعدی | به تعویق انداختن {count} گفتگو تا پاسخ بعدی",
+          "SET_STATUS_SNOOZED_UNTIL": "به تعویق انداختن {count} گفتگو تا {time} | به تعویق انداختن {count} گفتگو تا {time}",
+          "SET_PRIORITY_URGENT": "تنظیم اولویت {count} گفتگو به فوری | تنظیم اولویت {count} گفتگو به فوری",
+          "SET_PRIORITY_HIGH": "تنظیم اولویت {count} گفتگو به بالا | تنظیم اولویت {count} گفتگو به بالا",
+          "SET_PRIORITY_MEDIUM": "تنظیم اولویت {count} گفتگو به متوسط | تنظیم اولویت {count} گفتگو به متوسط",
+          "SET_PRIORITY_LOW": "تنظیم اولویت {count} گفتگو به پایین | تنظیم اولویت {count} گفتگو به پایین",
+          "REMOVE_PRIORITY": "حذف اولویت از {count} گفتگو | حذف اولویت از {count} گفتگو",
+          "ADD_PRIVATE_NOTE": "این یادداشت خصوصی را به {count} گفتگو اضافه کنید: | این یادداشت خصوصی را به {count} گفتگو اضافه کنید:",
+          "SEND_REPLY": "این پاسخ را به {count} گفتگو ارسال کنید: | این پاسخ را به {count} گفتگو ارسال کنید:",
+          "SET_CUSTOM_ATTRIBUTES": "تنظیم {attributes} روی {count} گفتگو | تنظیم {attributes} روی {count} گفتگو",
+          "ADD_PARTICIPANTS": "افزودن {agents} به شرکت‌کنندگان {count} گفتگو | افزودن {agents} به شرکت‌کنندگان {count} گفتگو",
+          "APPLY_SLA": "اعمال SLA {sla} روی {count} گفتگو | اعمال SLA {sla} روی {count} گفتگو",
+          "MUTE": "بی‌صدا کردن {count} گفتگو | بی‌صدا کردن {count} گفتگو",
+          "UNMUTE": "صدادار کردن {count} گفتگو | صدادار کردن {count} گفتگو",
+          "ADD_CONTACT_LABELS": "افزودن {labels} به {count} مخاطب | افزودن {labels} به {count} مخاطب",
+          "SET_CONTACT_ATTRIBUTES": "تنظیم {attributes} روی {count} مخاطب | تنظیم {attributes} روی {count} مخاطب",
+          "BLOCK_CONTACTS": "مسدود کردن {count} مخاطب | مسدود کردن {count} مخاطب",
+          "UNBLOCK_CONTACTS": "رفع مسدودیت {count} مخاطب | رفع مسدودیت {count} مخاطب",
+          "ADD_CONTACT_NOTE": "این یادداشت را به {count} مخاطب اضافه کنید: | این یادداشت را به {count} مخاطب اضافه کنید:"
         },
         "WARNINGS": {
-          "SEND_REPLY": "The customer gets this reply, and it can't be unsent. | {count} customers get this reply, and it can't be unsent.",
-          "CSAT_SURVEY": "Customers in inboxes with CSAT surveys turned on may get a survey.",
-          "MUTE": "Muting resolves these conversations and blocks each contact. A blocked contact's new messages don't notify your team or reopen their conversations.",
-          "BLOCK_CONTACTS": "A blocked contact's new messages don't notify your team or reopen their conversations."
+          "SEND_REPLY": "مشتری این پاسخ را دریافت می‌کند و امکان لغو ارسال آن وجود ندارد. | {count} مشتری این پاسخ را دریافت می‌کنند و امکان لغو ارسال آن وجود ندارد.",
+          "CSAT_SURVEY": "مشتریان در صندوق‌های ورودی که نظرسنجی CSAT در آن‌ها روشن است ممکن است نظرسنجی دریافت کنند.",
+          "MUTE": "بی‌صدا کردن این گفتگوها را حل می‌کند و هر مخاطب را مسدود می‌کند. پیام‌های جدید مخاطب مسدودشده، تیم شما را مطلع نمی‌کند یا گفتگوهای آن‌ها را دوباره باز نمی‌کند.",
+          "BLOCK_CONTACTS": "پیام‌های جدید مخاطب مسدودشده، تیم شما را مطلع نمی‌کند یا گفتگوهای آن‌ها را دوباره باز نمی‌کند."
         },
         "STATUS": {
-          "REJECTED": "Rejected",
-          "EXPIRED": "Expired"
+          "REJECTED": "رد شده",
+          "EXPIRED": "منقضی شده"
         },
-        "EXPIRED_HINT": "Ask Copilot to propose it again.",
-        "PROGRESS": "Applying {done} of {total}",
-        "APPLIED": "Applied to {count}",
-        "APPLIED_OF": "Applied to {applied} of {total}",
-        "NOT_CHANGED": "{count} not changed"
+        "EXPIRED_HINT": "از Copilot بخواهید دوباره آن را پیشنهاد دهد.",
+        "PROGRESS": "در حال اعمال {done} از {total}",
+        "APPLIED": "اعمال شد روی {count}",
+        "APPLIED_OF": "اعمال شد روی {applied} از {total}",
+        "NOT_CHANGED": "{count} تغییر نکرد"
       },
       "REVIEW": {
-        "RUNNING": "Reviewing conversations",
-        "FINISHED": "Reviewed {count} conversation | Reviewed {count} conversations",
-        "PROGRESS": "{done} of {total}",
-        "MATCHED": "{count} matched",
-        "FAILED": "{count} couldn't be reviewed"
+        "RUNNING": "در حال بررسی گفتگوها",
+        "FINISHED": "بررسی {count} گفتگو انجام شد | بررسی {count} گفتگو انجام شد",
+        "PROGRESS": "{done} از {total}",
+        "MATCHED": "{count} مورد مطابقت داشت",
+        "FAILED": "{count} بررسی نشد"
       }
     },
     "PLAYGROUND": {
       "USER": "شما",
       "ASSISTANT": "دستیار",
-      "MESSAGE_PLACEHOLDER": "پیام خود را وارد کنید...",
+      "MESSAGE_PLACEHOLDER": "پیام خود را تایپ کنید...",
       "SEND_MESSAGE": "ارسال پیام",
       "HEADER": "زمین بازی",
-      "DESCRIPTION": "از این زمین بازی استفاده کنید تا پیام‌هایی به دستیار خود بفرستید و بررسی کنید که پاسخ‌ها دقیق، سریع و با لحن مورد انتظار شما باشند.",
-      "CREDIT_NOTE": "پیام‌های ارسال شده اینجا، از اعتبارهای Captain شما کسر خواهد شد.",
-      "CLEAR_CONVERSATION": "Clear conversation",
-      "RESPONSE_ERROR": "Captain could not complete this test run. Review the setup and try again.",
+      "DESCRIPTION": "از این زمین بازی برای ارسال پیام به دستیار خود استفاده کنید و بررسی کنید آیا پاسخ آن دقیق، سریع و با لحن موردانتظار شماست.",
+      "CREDIT_NOTE": "پیام‌هایی که اینجا ارسال شوند به اعتبارهای Captain شما محاسبه می‌شوند.",
+      "CLEAR_CONVERSATION": "پاک کردن گفتگو",
+      "RESPONSE_ERROR": "Captain نتوانست این آزمایش را کامل کند. بررسی و دوباره تلاش کنید.",
       "SETUP": {
-        "TITLE": "Test setup",
-        "DESCRIPTION": "Changes here apply only to this playground session unless you explicitly save an item.",
-        "TOGGLE": "Toggle test setup",
-        "CLOSE": "Close test setup",
-        "RESET": "Reset test setup",
-        "TEMPORARY": "Temporary",
-        "SESSION_ONLY": "Session only",
-        "INCLUDE_IN_TEST": "Include in this test",
-        "ADD_TO_TEST": "Add to test (↵)",
-        "LOAD_ERROR": "The saved assistant setup could not be loaded.",
-        "INVALID_CONFIGURATION": "Complete or remove the included temporary scenarios before sending a message.",
-        "SAVE_SCENARIO_SUCCESS": "The scenario was saved and remains included in this test.",
-        "SAVE_SCENARIO_ERROR": "The scenario could not be saved.",
-        "SAVE_RULE_SUCCESS": "The rule was saved and remains included in this test.",
-        "SAVE_RULE_ERROR": "The rule could not be saved.",
-        "RULE_ALREADY_SAVED": "That exact rule is already saved, so no duplicate was created.",
+        "TITLE": "راه‌اندازی آزمایش",
+        "DESCRIPTION": "تغییرات اینجا فقط برای همین نشست زمین بازی اعمال می‌شود، مگر اینکه صریحاً یک مورد را ذخیره کنید.",
+        "TOGGLE": "تغییر وضعیت راه‌اندازی آزمایش",
+        "CLOSE": "بستن راه‌اندازی آزمایش",
+        "RESET": "بازنشانی راه‌اندازی آزمایش",
+        "TEMPORARY": "موقت",
+        "SESSION_ONLY": "فقط برای نشست",
+        "INCLUDE_IN_TEST": "گنجاندن در این آزمایش",
+        "ADD_TO_TEST": "افزودن به آزمایش (↵)",
+        "LOAD_ERROR": "راه‌اندازی ذخیره‌شده دستیار بارگذاری نشد.",
+        "INVALID_CONFIGURATION": "قبل از ارسال پیام، سناریوهای موقت گنجانده‌شده را کامل کنید یا حذف کنید.",
+        "SAVE_SCENARIO_SUCCESS": "سناریو ذخیره شد و همچنان در این آزمایش گنجانده شده است.",
+        "SAVE_SCENARIO_ERROR": "سناریو ذخیره نشد.",
+        "SAVE_RULE_SUCCESS": "قاعده ذخیره شد و همچنان در این آزمایش گنجانده شده است.",
+        "SAVE_RULE_ERROR": "قاعده ذخیره نشد.",
+        "RULE_ALREADY_SAVED": "این قاعده دقیقاً قبلاً ذخیره شده است، بنابراین نسخه تکراری ساخته نشد.",
         "SCENARIOS": {
-          "TAB_TITLE": "Scenarios",
-          "CREATE_TITLE": "Add a temporary scenario",
-          "CREATE_HINT": "Try a new behavior without changing the assistant configuration.",
-          "SAVED_SUMMARY": "Existing scenarios ({count})",
-          "ADD_PERMANENTLY": "Add scenario permanently",
-          "DISABLED": "غیرفعال شد",
-          "EMPTY": "This assistant has no saved scenarios.",
-          "COMPOSER_PLACEHOLDER": "Type a temporary scenario title...",
-          "COLLAPSE": "Collapse temporary scenario",
-          "EXPAND": "Expand temporary scenario",
-          "REMOVE": "Remove temporary scenario"
+          "TAB_TITLE": "سناریوها",
+          "CREATE_TITLE": "یک سناریوی موقت اضافه کنید",
+          "CREATE_HINT": "رفتار جدیدی را بدون تغییر پیکربندی دستیار امتحان کنید.",
+          "SAVED_SUMMARY": "سناریوهای موجود ({count})",
+          "ADD_PERMANENTLY": "افزودن دائمی سناریو",
+          "DISABLED": "غیرفعال",
+          "EMPTY": "این دستیار سناریوی ذخیره‌شده‌ای ندارد.",
+          "COMPOSER_PLACEHOLDER": "عنوان یک سناریوی موقت را تایپ کنید...",
+          "COLLAPSE": "بستن سناریوی موقت",
+          "EXPAND": "باز کردن سناریوی موقت",
+          "REMOVE": "حذف سناریوی موقت"
         },
         "GUIDELINES": {
-          "TAB_TITLE": "Guidelines",
-          "CREATE_TITLE": "Add a temporary guideline",
-          "CREATE_HINT": "Test a response preference before adding it to the assistant.",
-          "SAVED_SUMMARY": "Existing guidelines ({count})",
-          "ADD_PERMANENTLY": "Add guideline permanently",
-          "EMPTY": "This assistant has no saved response guidelines.",
-          "COMPOSER_PLACEHOLDER": "Type a temporary guideline...",
-          "PLACEHOLDER": "Add a response guideline",
-          "REMOVE": "Remove temporary response guideline"
+          "TAB_TITLE": "دستورالعمل‌ها",
+          "CREATE_TITLE": "یک دستورالعمل پاسخ موقت اضافه کنید",
+          "CREATE_HINT": "پیش از افزودن آن به دستیار، یک ترجیح پاسخ را آزمایش کنید.",
+          "SAVED_SUMMARY": "دستورالعمل‌های موجود ({count})",
+          "ADD_PERMANENTLY": "افزودن دائمی دستورالعمل",
+          "EMPTY": "این دستیار دستورالعمل پاسخ ذخیره‌شده‌ای ندارد.",
+          "COMPOSER_PLACEHOLDER": "عنوان یک دستورالعمل موقت را تایپ کنید...",
+          "PLACEHOLDER": "یک دستورالعمل پاسخ اضافه کنید",
+          "REMOVE": "حذف دستورالعمل پاسخ موقت"
         },
         "GUARDRAILS": {
-          "TAB_TITLE": "Guardrails",
-          "CREATE_TITLE": "Add a temporary guardrail",
-          "CREATE_HINT": "Test a safety boundary before adding it to the assistant.",
-          "SAVED_SUMMARY": "Existing guardrails ({count})",
-          "ADD_PERMANENTLY": "Add guardrail permanently",
-          "EMPTY": "This assistant has no saved guardrails.",
-          "COMPOSER_PLACEHOLDER": "Type a temporary guardrail...",
-          "PLACEHOLDER": "Add a guardrail",
-          "REMOVE": "Remove temporary guardrail"
+          "TAB_TITLE": "محدودیت‌ها",
+          "CREATE_TITLE": "یک محدودیت موقت اضافه کنید",
+          "CREATE_HINT": "پیش از افزودن آن به دستیار، یک مرز ایمنی را آزمایش کنید.",
+          "SAVED_SUMMARY": "محدودیت‌های موجود ({count})",
+          "ADD_PERMANENTLY": "افزودن دائمی محدودیت",
+          "EMPTY": "این دستیار محدودیت ذخیره‌شده‌ای ندارد.",
+          "COMPOSER_PLACEHOLDER": "عنوان یک محدودیت موقت را تایپ کنید...",
+          "PLACEHOLDER": "یک محدودیت اضافه کنید",
+          "REMOVE": "حذف محدودیت موقت"
         },
         "KNOWLEDGE": {
-          "TAB_TITLE": "Knowledge",
-          "AVAILABLE_TITLE": "Knowledge available to Captain",
-          "AVAILABLE_DESCRIPTION": "Saved sources are summarized here and managed outside the playground.",
-          "DOCUMENTS": "Documents",
-          "FAQS": "FAQs",
-          "TEMPORARY_TITLE": "Temporary knowledge",
-          "ADD_PERMANENTLY": "Add document permanently",
-          "LABEL": "Reference text",
-          "PLACEHOLDER": "Paste or write new knowledge for this test",
-          "HINT": "This text is attached only to playground requests unless you add it as a document."
+          "TAB_TITLE": "دانش",
+          "AVAILABLE_TITLE": "دانش در دسترس Captain",
+          "AVAILABLE_DESCRIPTION": "منابع ذخیره‌شده اینجا خلاصه می‌شوند و خارج از زمین بازی مدیریت می‌شوند.",
+          "DOCUMENTS": "سندها",
+          "FAQS": "پرسش‌های متداول",
+          "TEMPORARY_TITLE": "دانش موقت",
+          "ADD_PERMANENTLY": "افزودن دائمی سند",
+          "LABEL": "متن مرجع",
+          "PLACEHOLDER": "دانش جدید را برای این آزمایش جای‌گذاری یا بنویسید",
+          "HINT": "این متن فقط به درخواست‌های زمین بازی پیوست می‌شود، مگر اینکه آن را به‌عنوان سند اضافه کنید."
         },
-        "SAVE_KNOWLEDGE_SUCCESS": "Knowledge added as a document.",
-        "SAVE_KNOWLEDGE_ERROR": "Unable to add knowledge as a document."
+        "SAVE_KNOWLEDGE_SUCCESS": "دانش به‌عنوان سند اضافه شد.",
+        "SAVE_KNOWLEDGE_ERROR": "افزودن دانش به‌عنوان سند ممکن نشد."
       },
       "RUN_DETAILS": {
-        "SUMMARY": "Run details · {duration}ms",
-        "HANDLER_VALUE": "Handled by: {handler}",
-        "SCENARIOS": "No scenarios | One scenario | {count} scenarios",
-        "RULES": "{count} rules",
-        "KNOWLEDGE_ATTACHED": "Temporary knowledge was attached to this run.",
-        "NO_EVENTS": "No tool calls or scenario handoffs were recorded.",
+        "SUMMARY": "مدت اجرا · {duration} میلی‌ثانیه",
+        "HANDLER_VALUE": "مدیریت‌شده توسط: {handler}",
+        "SCENARIOS": "بدون سناریو | یک سناریو | {count} سناریو",
+        "RULES": "{count} قاعده",
+        "KNOWLEDGE_ATTACHED": "دانش موقت به این اجرا پیوست شد.",
+        "NO_EVENTS": "هیچ فراخوانی ابزار یا واگذاری سناریو ثبت نشد.",
         "HANDOFF": "{from} → {to}",
         "STATUS": {
-          "RUNNING": "Running",
+          "RUNNING": "در حال اجرا",
           "COMPLETED": "تکمیل شد",
-          "FAILED": "Failed"
+          "FAILED": "ناموفق"
         }
       }
     },
     "PAYWALL": {
       "TITLE": "برای استفاده از Captain AI ارتقا دهید",
-      "AVAILABLE_ON": "Captain در پلن رایگان در دسترس نیست.",
-      "UPGRADE_PROMPT": "پلن خود را ارتقا دهید تا به دستیارها، Copilot و امکانات بیشتر دسترسی پیدا کنید.",
-      "UPGRADE_NOW": "حالا ارتقا دهید",
-      "CANCEL_ANYTIME": "You can change or cancel your plan anytime"
+      "AVAILABLE_ON": "Captain در طرح رایگان در دسترس نیست.",
+      "UPGRADE_PROMPT": "طرح خود را ارتقا دهید تا به دستیارها، Copilot و موارد بیشتر دسترسی پیدا کنید.",
+      "UPGRADE_NOW": "ارتقای همین حالا",
+      "CANCEL_ANYTIME": "می‌توانید طرح خود را هر زمان تغییر یا لغو کنید"
+    },
+    "TRIAL_PAYWALL": {
+      "BADGE": "در دوره آزمایشی شما گنجانده شده است",
+      "TITLE": "باز کردن Captain AI",
+      "DESCRIPTION": "Captain در دوره آزمایشی شما گنجانده شده است. برای امتحان رایگان آن، یک روش پرداخت اضافه کنید.",
+      "FEATURES": [
+        "به پرسش‌های مشتریان از مرکز راهنما و اسناد شما پاسخ می‌دهد",
+        "وقتی نیاز به کمک داشته باشد گفتگوها را به تیم شما می‌سپارد",
+        "به‌عنوان Copilot به کارشناسان شما کمک می‌کند"
+      ],
+      "BUTTON": "افزودن روش پرداخت",
+      "NOTE": "تا پایان دوره آزمایشی از شما هزینه‌ای دریافت نمی‌شود. هر زمان از پورتال صورتحساب لغو کنید.",
+      "ASK_ADMIN": "از یک مدیر بخواهید برای باز کردن Captain در دوره آزمایشی، یک روش پرداخت اضافه کند."
     },
     "ENTERPRISE_PAYWALL": {
       "AVAILABLE_ON": "Captain AI فقط در طرح‌های Enterprise در دسترس است.",
-      "UPGRADE_PROMPT": "پلن خود را ارتقا دهید تا به دستیارها، Copilot و امکانات بیشتر دسترسی پیدا کنید.",
-      "ASK_ADMIN": "لطفاً برای ارتقا با ادمین خود تماس بگیرید."
+      "UPGRADE_PROMPT": "طرح خود را ارتقا دهید تا به دستیارها، Copilot و موارد بیشتر دسترسی پیدا کنید.",
+      "ASK_ADMIN": "لطفاً برای ارتقا با مدیر خود تماس بگیرید."
     },
     "BANNER": {
-      "RESPONSES": "بیش از ۸۰٪ از حد پاسخ‌های خود را استفاده کرده‌اید. برای ادامه استفاده از Captain AI لطفاً ارتقا دهید.",
-      "DOCUMENTS": "حد سندها به پایان رسید. برای ادامه استفاده از Captain AI پلن خود را ارتقا دهید."
+      "RESPONSES": "از بیش از ۸۰٪ محدودیت پاسخ خود استفاده کرده‌اید. برای ادامه استفاده از Captain AI، لطفاً طرح خود را ارتقا دهید.",
+      "DOCUMENTS": "به محدودیت تعداد سند رسیده‌اید. برای ادامه استفاده از Captain AI طرح خود را ارتقا دهید."
     },
     "FORM": {
-      "CANCEL": "انصراف",
-      "CREATE": "ايجاد كردن",
-      "EDIT": "اعمال شود"
+      "CANCEL": "لغو",
+      "CREATE": "ایجاد",
+      "EDIT": "به‌روزرسانی"
     },
     "ASSISTANTS": {
-      "HEADER": "Assistants",
-      "NO_ASSISTANTS_AVAILABLE": "There are no assistants available in your account.",
-      "ADD_NEW": "Create a new assistant",
+      "HEADER": "دستیارها",
+      "NO_ASSISTANTS_AVAILABLE": "در حساب کاربری شما دستیاری موجود نیست.",
+      "ADD_NEW": "ایجاد دستیار جدید",
       "DELETE": {
-        "TITLE": "Are you sure to delete the assistant?",
-        "DESCRIPTION": "This action is permanent. Deleting this assistant will remove it from all connected inboxes and permanently erase its custom tools and all generated knowledge.",
+        "TITLE": "آیا مطمئن هستید که می‌خواهید دستیار را حذف کنید؟",
+        "DESCRIPTION": "این اقدام دائمی است. حذف این دستیار آن را از همه صندوق‌های ورودی متصل حذف می‌کند و ابزارهای سفارشی و همه دانش تولیدشده آن را برای همیشه پاک می‌کند.",
         "CONFIRM": "بله، حذف شود",
-        "SUCCESS_MESSAGE": "The assistant has been successfully deleted",
-        "ERROR_MESSAGE": "There was an error deleting the assistant, please try again."
+        "SUCCESS_MESSAGE": "دستیار با موفقیت حذف شد",
+        "ERROR_MESSAGE": "خطایی در حذف دستیار رخ داد، لطفاً دوباره تلاش کنید."
       },
-      "FORM_DESCRIPTION": "Fill out the details below to name your assistant, describe its purpose, and specify the product it will support.",
+      "FORM_DESCRIPTION": "برای نامگذاری دستیار، هدف آن را توصیف کنید و محصولی را که از آن پشتیبانی می‌کند مشخص کنید، اطلاعات زیر را تکمیل کنید.",
       "CREATE": {
-        "TITLE": "Create an assistant",
-        "SUCCESS_MESSAGE": "The assistant has been successfully created",
-        "ERROR_MESSAGE": "There was an error creating the assistant, please try again."
+        "TITLE": "ایجاد دستیار",
+        "SUCCESS_MESSAGE": "دستیار با موفقیت ایجاد شد",
+        "ERROR_MESSAGE": "خطایی در ایجاد دستیار رخ داد، لطفاً دوباره تلاش کنید."
       },
       "FORM": {
-        "UPDATE": "اعمال شود",
+        "UPDATE": "به‌روزرسانی",
         "AVATAR": {
-          "LABEL": "Avatar",
-          "HELP_TEXT": "Shown next to this assistant's replies. Use a square JPEG, PNG, GIF or WebP image.",
-          "UPLOAD_SUCCESS": "Avatar updated",
-          "UPLOAD_ERROR": "Could not update the avatar. Please try again.",
-          "DELETE_SUCCESS": "Avatar removed",
-          "DELETE_ERROR": "Could not remove the avatar. Please try again."
+          "LABEL": "آواتار",
+          "HELP_TEXT": "این آواتار کنار پاسخ‌های این دستیار نمایش داده می‌شود. از تصویر مربعی JPEG، PNG، GIF یا WebP استفاده کنید.",
+          "UPLOAD_SUCCESS": "آواتار به‌روزرسانی شد",
+          "UPLOAD_ERROR": "آواتار به‌روزرسانی نشد. لطفاً دوباره تلاش کنید.",
+          "DELETE_SUCCESS": "آواتار حذف شد",
+          "DELETE_ERROR": "آواتار حذف نشد. لطفاً دوباره تلاش کنید."
         },
         "SECTIONS": {
-          "BASIC_INFO": "Basic Information",
-          "SYSTEM_MESSAGES": "System Messages",
-          "INSTRUCTIONS": "Instructions",
-          "FEATURES": "امکانات",
-          "TOOLS": "Tools "
+          "BASIC_INFO": "اطلاعات پایه",
+          "SYSTEM_MESSAGES": "پیام‌های سیستمی",
+          "INSTRUCTIONS": "دستورالعمل‌ها",
+          "FEATURES": "ویژگی‌ها",
+          "TOOLS": "ابزارها "
         },
         "NAME": {
           "LABEL": "نام",
-          "PLACEHOLDER": "Enter assistant name",
-          "ERROR": "The name is required"
+          "PLACEHOLDER": "نام دستیار را وارد کنید",
+          "ERROR": "نام الزامی است"
         },
         "DESCRIPTION": {
           "LABEL": "توضیحات",
-          "PLACEHOLDER": "Enter assistant description",
-          "ERROR": "The description is required"
+          "PLACEHOLDER": "توضیحات دستیار را وارد کنید",
+          "ERROR": "توضیحات الزامی است"
         },
         "PRODUCT_NAME": {
-          "LABEL": "Product Name",
-          "PLACEHOLDER": "Enter product name",
-          "ERROR": "The product name is required"
+          "LABEL": "نام محصول",
+          "PLACEHOLDER": "نام محصول را وارد کنید",
+          "ERROR": "نام محصول الزامی است"
         },
         "WELCOME_MESSAGE": {
-          "LABEL": "Welcome Message",
-          "PLACEHOLDER": "Enter welcome message"
+          "LABEL": "پیام خوش‌آمدگویی",
+          "PLACEHOLDER": "پیام خوش‌آمدگویی را وارد کنید"
         },
         "HANDOFF_MESSAGE": {
-          "LABEL": "Handoff Message",
-          "PLACEHOLDER": "Enter handoff message"
+          "LABEL": "پیام واگذاری",
+          "PLACEHOLDER": "پیام واگذاری را وارد کنید"
         },
         "RESOLUTION_MESSAGE": {
-          "LABEL": "Resolution Message",
-          "PLACEHOLDER": "Enter resolution message"
+          "LABEL": "پیام حل شدن",
+          "PLACEHOLDER": "پیام حل شدن را وارد کنید"
         },
         "INACTIVITY_RESOLUTION": {
-          "TITLE": "When customers stop replying",
-          "DESCRIPTION": "Choose how Captain handles the conversation.",
-          "MODE_LABEL": "Action when the customer stops replying",
-          "REVIEW_AFTER": "Review after",
-          "RESOLVE_AFTER": "Resolve after",
-          "ALWAYS_WARNING": "Captain will resolve every conversation after the selected time without reviewing it. Some conversations that still need help may be closed.",
-          "PENDING_INFO": "The conversation remains pending until the customer replies.",
+          "TITLE": "وقتی مشتریان پاسخ نمی‌دهند",
+          "DESCRIPTION": "Captain نحوه رسیدگی به گفتگو را انتخاب کنید.",
+          "MODE_LABEL": "اقدام وقتی مشتری پاسخ نمی‌دهد",
+          "REVIEW_AFTER": "بررسی پس از",
+          "RESOLVE_AFTER": "حل کردن پس از",
+          "ALWAYS_WARNING": "Captain هر گفتگو را پس از زمان انتخاب‌شده حل می‌کند، بدون اینکه آن را بررسی کند. برخی گفتگوهایی که هنوز نیاز به کمک دارند ممکن است بسته شوند.",
+          "PENDING_INFO": "گفتگو تا زمانی که مشتری پاسخ دهد در حالت در انتظار باقی می‌ماند.",
           "RESOLUTION_MESSAGE": {
-            "TITLE": "Send a message when resolving",
-            "DESCRIPTION": "Captain sends this closing message before it resolves the conversation."
+            "TITLE": "ارسال پیام هنگام حل شدن",
+            "DESCRIPTION": "Captain این پیام پایانی را پیش از حل کردن گفتگو ارسال می‌کند."
           },
           "MODES": {
             "DISABLED": {
-              "LABEL": "Wait for the customer",
-              "DESCRIPTION": "Captain does not resolve the conversation. Captain can still hand it off if the customer asks."
+              "LABEL": "صبر کردن برای مشتری",
+              "DESCRIPTION": "Captain گفتگو را حل نمی‌کند. اگر مشتری درخواست کند، Captain همچنان می‌تواند آن را واگذار کند."
             },
             "LEGACY": {
-              "LABEL": "Always resolve",
-              "DESCRIPTION": "Captain resolves every conversation after the selected time."
+              "LABEL": "همیشه حل کن",
+              "DESCRIPTION": "Captain هر گفتگو را پس از زمان انتخاب‌شده حل می‌کند."
             },
             "EVALUATED": {
-              "LABEL": "Let Captain review it (recommended)",
-              "DESCRIPTION": "Captain decides whether to resolve the conversation or hand it off."
+              "LABEL": "بگذارید Captain بررسی کند (پیشنهادی)",
+              "DESCRIPTION": "Captain تصمیم می‌گیرد گفتگو را حل کند یا آن را واگذار کند."
             }
           },
-          "DURATION_HOURS_ARIA_LABEL": "Hours before action",
-          "DURATION_MINUTES_ARIA_LABEL": "Minutes before action",
-          "DURATION_HOURS_SHORT": "{count} h",
-          "DURATION_MINUTES_SHORT": "{count} min"
+          "DURATION_HOURS_ARIA_LABEL": "ساعت‌های پیش از اقدام",
+          "DURATION_MINUTES_ARIA_LABEL": "دقیقه‌های پیش از اقدام",
+          "DURATION_HOURS_SHORT": "{count} ساعت",
+          "DURATION_MINUTES_SHORT": "{count} دقیقه"
         },
         "INSTRUCTIONS": {
-          "LABEL": "Instructions",
-          "PLACEHOLDER": "Enter instructions for the assistant"
+          "LABEL": "دستورالعمل‌ها",
+          "PLACEHOLDER": "دستورالعمل‌های دستیار را وارد کنید"
         },
         "FEATURES": {
-          "TITLE": "امکانات",
-          "ALLOW_CONVERSATION_FAQS": "Generate FAQs from resolved conversations",
-          "ALLOW_MEMORIES": "Capture key details as memories from customer interactions.",
-          "ALLOW_CITATIONS": "Include source citations in responses",
-          "ALLOW_CONTACT_ATTRIBUTES": "Allow access to contact information",
-          "ALLOW_DOCUMENT_AUTO_SYNC": "Auto-refresh web pages to keep FAQs up to date"
+          "TITLE": "ویژگی‌ها",
+          "ALLOW_CONVERSATION_FAQS": "تولید پرسش‌های متداول از گفتگوهای حل‌شده",
+          "ALLOW_MEMORIES": "ثبت جزئیات مهم به‌عنوان خاطره از تعامل‌های مشتری.",
+          "ALLOW_CITATIONS": "درج منابع استنادی در پاسخ‌ها",
+          "ALLOW_CONTACT_ATTRIBUTES": "اجازه دسترسی به اطلاعات تماس",
+          "ALLOW_DOCUMENT_AUTO_SYNC": "تازه‌سازی خودکار صفحات وب برای به‌روز نگه داشتن پرسش‌های متداول"
         },
         "AUDIENCE": {
           "EVERYONE": {
-            "LABEL": "Everyone",
-            "DESC": "Captain responds to every conversation in connected inboxes."
+            "LABEL": "همه",
+            "DESC": "Captain به همه گفتگوها در صندوق‌های ورودی متصل پاسخ می‌دهد."
           },
           "SPECIFIC": {
-            "LABEL": "Specific audience",
-            "DESC": "Captain responds only to customers who match the conditions below."
+            "LABEL": "مخاطب خاص",
+            "DESC": "Captain فقط به مشتریانی پاسخ می‌دهد که با شرایط زیر مطابقت دارند."
           },
-          "ADD_CONDITION": "Add condition",
-          "ADD_GROUP": "Add condition group",
-          "EMPTY_TITLE": "No conditions yet",
-          "EMPTY_BODY": "Add a condition to target specific customers, or a condition group to combine conditions with different and/or logic.",
-          "EMPTY_ERROR": "Add at least one condition for a specific audience.",
-          "MATCH_PREFIX": "Match",
-          "MATCH_SUFFIX": "of the following",
+          "ADD_CONDITION": "افزودن شرط",
+          "ADD_GROUP": "افزودن گروه شرط",
+          "EMPTY_TITLE": "هنوز شرطی وجود ندارد",
+          "EMPTY_BODY": "برای هدف‌گیری مشتریان خاص یک شرط اضافه کنید، یا یک گروه شرط برای ترکیب شرط‌ها با منطق متفاوت و/یا اضافه کنید.",
+          "EMPTY_ERROR": "برای مخاطب خاص حداقل یک شرط اضافه کنید.",
+          "MATCH_PREFIX": "مطابقت",
+          "MATCH_SUFFIX": "از موارد زیر",
           "MATCH_ALL": "همه",
-          "MATCH_ANY": "any",
-          "GROUP_CONTACT": "Contact attributes",
+          "MATCH_ANY": "هر",
+          "GROUP_CONTACT": "مخاطب",
           "GROUP_CONVERSATION": "گفتگو",
-          "GROUP_CUSTOM": "ویژگی‌های سفارشی",
-          "BROWSER_LANGUAGE": "مرور زبان",
-          "CONVERSATION_LANGUAGE": "First message language",
-          "LOGGED_IN": "Logged-in user",
+          "GROUP_CUSTOM": "کاربر",
+          "BROWSER_LANGUAGE": "زبان مرورگر",
+          "CONVERSATION_LANGUAGE": "زبان اولین پیام",
+          "LOGGED_IN": "کاربر واردشده",
           "LOGGED_IN_TRUE": "بله",
           "LOGGED_IN_FALSE": "خیر"
         },
         "SCHEDULE": {
           "ALWAYS": {
-            "LABEL": "Anytime",
-            "DESC": "Captain responds to every conversation, regardless of time."
+            "LABEL": "هر زمان",
+            "DESC": "Captain به هر گفتگویی، صرف‌نظر از زمان، پاسخ می‌دهد."
           },
           "BUSINESS_HOURS": {
-            "LABEL": "During business hours",
-            "DESC": "Captain responds only within each inbox's business hours."
+            "LABEL": "در ساعات کاری",
+            "DESC": "Captain فقط در ساعات کاری هر صندوق ورودی پاسخ می‌دهد."
           },
           "OUTSIDE_BUSINESS_HOURS": {
-            "LABEL": "Outside business hours",
-            "DESC": "Captain responds only when each inbox is closed."
+            "LABEL": "خارج از ساعات کاری",
+            "DESC": "Captain فقط زمانی پاسخ می‌دهد که هر صندوق ورودی بسته باشد."
           },
-          "HINT": "Inboxes without business hours configured are always covered."
+          "HINT": "صندوق‌های ورودی که ساعات کاری برای آن‌ها تنظیم نشده همیشه پوشش داده می‌شوند."
         }
       },
       "EDIT": {
-        "TITLE": "Update the assistant",
-        "SUCCESS_MESSAGE": "The assistant has been successfully updated",
-        "ERROR_MESSAGE": "There was an error updating the assistant, please try again.",
-        "NOT_FOUND": "Could not find the assistant. Please try again."
+        "TITLE": "به‌روزرسانی دستیار",
+        "SUCCESS_MESSAGE": "دستیار با موفقیت به‌روزرسانی شد",
+        "ERROR_MESSAGE": "خطایی در به‌روزرسانی دستیار رخ داد، لطفاً دوباره تلاش کنید.",
+        "NOT_FOUND": "دستیار پیدا نشد. لطفاً دوباره تلاش کنید."
       },
       "SETTINGS": {
         "HEADER": "تنظیمات",
         "BASIC_SETTINGS": {
-          "TITLE": "Basic settings",
-          "DESCRIPTION": "Customize what the assistant says when ending a conversation or transferring to a human."
+          "TITLE": "تنظیمات پایه",
+          "DESCRIPTION": "هر آنچه دستیار هنگام پایان دادن به گفتگو یا واگذاری به انسان می‌گوید را سفارشی کنید."
         },
         "SYSTEM_SETTINGS": {
-          "TITLE": "System settings",
-          "DESCRIPTION": "Customize what the assistant says when ending a conversation or transferring to a human.",
-          "DESCRIPTION_V2": "Manage what Captain does when customers stop replying and set the handoff message."
+          "TITLE": "تنظیمات سیستم",
+          "DESCRIPTION": "هر آنچه دستیار هنگام پایان دادن به گفتگو یا واگذاری به انسان می‌گوید را سفارشی کنید.",
+          "DESCRIPTION_V2": "بدانید Captain وقتی مشتریان پاسخ نمی‌دهند چه کاری انجام دهد و پیام واگذاری را تنظیم کنید."
         },
         "AUDIENCE": {
-          "TITLE": "شنودگان",
-          "DESCRIPTION": "Choose whether this assistant responds to everyone or only to a specific audience."
+          "TITLE": "مخاطب",
+          "DESCRIPTION": "تعیین کنید آیا این دستیار به همه پاسخ می‌دهد یا فقط به یک مخاطب خاص."
         },
         "SCHEDULE": {
-          "TITLE": "Schedule",
-          "DESCRIPTION": "Choose when Captain replies. Outside this window, conversations are handed to your team."
+          "TITLE": "زمان‌بندی",
+          "DESCRIPTION": "تعیین کنید Captain چه زمانی پاسخ می‌دهد. خارج از این بازه، گفتگوها به تیم شما واگذار می‌شوند."
         },
         "CONTROL_ITEMS": {
-          "TITLE": "The Fun Stuff",
-          "DESCRIPTION": "Add more control to the assistant. (a bit more visual like a story : Query guardrail → scenarios → output) Nudges user to actually utilise these.",
+          "TITLE": "بخش فان",
+          "DESCRIPTION": "پیشنهادهای بیشتر برای کنترل دستیار. (کمی بیشتر شبیه داستان: محدودیت پرسش ← سناریوها ← خروجی) کاربران را تشویق می‌کند واقعاً از این‌ها استفاده کنند.",
           "OPTIONS": {
             "GUARDRAILS": {
-              "TITLE": "Guardrails",
-              "DESCRIPTION": "Keeps things on track—only the kinds of questions you want your assistant to answer, nothing off-limits or off-topic."
+              "TITLE": "محدودیت‌ها",
+              "DESCRIPTION": "موارد را روی مسیر نگه می‌دارد؛ فقط نوع پرسش‌هایی که می‌خواهید دستیار پاسخ دهد، بدون هیچ موضوع ممنوع یا خارج از موضوع."
             },
             "RESPONSE_GUIDELINES": {
-              "TITLE": "Response guidelines",
-              "DESCRIPTION": "The vibe and structure of your assistant’s replies—clear and friendly? Short and snappy? Detailed and formal?"
+              "TITLE": "دستورالعمل‌های پاسخ",
+              "DESCRIPTION": "حال‌وهوا و ساختار پاسخ‌های دستیار شما — واضح و دوستانه؟ کوتاه و فشرده؟ مفصل و رسمی؟"
             }
           }
         },
         "DELETE": {
-          "TITLE": "Delete Assistant",
-          "DESCRIPTION": "This action is permanent. Deleting this assistant will remove it from all connected inboxes and permanently erase its custom tools and all generated knowledge.",
-          "BUTTON_TEXT": "Delete {assistantName}"
+          "TITLE": "حذف دستیار",
+          "DESCRIPTION": "این اقدام دائمی است. حذف این دستیار آن را از همه صندوق‌های ورودی متصل حذف می‌کند و ابزارهای سفارشی و همه دانش تولیدشده آن را برای همیشه پاک می‌کند.",
+          "BUTTON_TEXT": "حذف {assistantName}"
         }
       },
       "OPTIONS": {
-        "EDIT_ASSISTANT": "Edit Assistant",
-        "DELETE_ASSISTANT": "Delete Assistant",
-        "VIEW_CONNECTED_INBOXES": "View connected inboxes"
+        "EDIT_ASSISTANT": "ویرایش دستیار",
+        "DELETE_ASSISTANT": "حذف دستیار",
+        "VIEW_CONNECTED_INBOXES": "مشاهده صندوق‌های ورودی متصل"
       },
       "EMPTY_STATE": {
-        "TITLE": "No assistants available",
-        "SUBTITLE": "Create an assistant to provide quick and accurate responses to your users. It can learn from your help articles and past conversations.",
+        "TITLE": "دستیاری موجود نیست",
+        "SUBTITLE": "دستیاری بسازید تا به کاربران خود پاسخ‌های سریع و دقیق بدهید. می‌تواند از مقاله‌های راهنما و گفتگوهای گذشته شما یاد بگیرد.",
         "FEATURE_SPOTLIGHT": {
           "TITLE": "Captain Assistant",
-          "NOTE": "Captain Assistant engages directly with customers, learns from your help docs and past conversations, and delivers instant, accurate responses. It handles the initial queries, providing quick resolutions before  transferring to an agent when needed."
+          "NOTE": "Captain Assistant مستقیماً با مشتریان تعامل می‌کند، از اسناد راهنما و گفتگوهای گذشته شما یاد می‌گیرد و پاسخ‌های فوری و دقیق ارائه می‌دهد. پرسش‌های اولیه را مدیریت می‌کند و در صورت نیاز قبل از انتقال به کارشناس، حل سریع ارائه می‌دهد."
         }
       },
       "GUARDRAILS": {
-        "TITLE": "Guardrails",
-        "DESCRIPTION": "Keeps things on track—only the kinds of questions you want your assistant to answer, nothing off-limits or off-topic.",
+        "TITLE": "محدودیت‌ها",
+        "DESCRIPTION": "موارد را روی مسیر نگه می‌دارد؛ فقط نوع پرسش‌هایی که می‌خواهید دستیار پاسخ دهد، بدون هیچ موضوع ممنوع یا خارج از موضوع.",
         "BULK_ACTION": {
-          "SELECTED": "{count} item selected | {count} items selected",
-          "SELECT_ALL": "Select all ({count})",
-          "UNSELECT_ALL": "Unselect all ({count})",
+          "SELECTED": "{count} مورد انتخاب شده | {count} مورد انتخاب شده",
+          "SELECT_ALL": "انتخاب همه ({count})",
+          "UNSELECT_ALL": "لغو انتخاب همه ({count})",
           "BULK_DELETE_BUTTON": "حذف"
         },
         "ADD": {
           "SUGGESTED": {
-            "TITLE": "Example guardrails",
-            "ADD": "Add all",
-            "ADD_SINGLE": "Add this",
-            "SAVE": "Add and save (↵)",
-            "PLACEHOLDER": "Type in another guardrail..."
+            "TITLE": "محدودیت‌های نمونه",
+            "ADD": "افزودن همه",
+            "ADD_SINGLE": "افزودن این",
+            "SAVE": "افزودن و ذخیره (↵)",
+            "PLACEHOLDER": "موارد محدودیت دیگری را تایپ کنید..."
           },
           "NEW": {
-            "TITLE": "Add a guardrail",
-            "CREATE": "ايجاد كردن",
+            "TITLE": "افزودن محدودیت",
+            "CREATE": "ایجاد",
             "CANCEL": "انصراف",
-            "PLACEHOLDER": "Type in another guardrail...",
-            "TEST_ALL": "Test all"
+            "PLACEHOLDER": "محدودیت دیگری را تایپ کنید...",
+            "TEST_ALL": "آزمایش همه"
           }
         },
         "LIST": {
-          "SEARCH_PLACEHOLDER": "Search..."
+          "SEARCH_PLACEHOLDER": "جستجو..."
         },
-        "EMPTY_MESSAGE": "No guardrails found. Create or add examples to begin.",
-        "SEARCH_EMPTY_MESSAGE": "No guardrails found for this search.",
+        "EMPTY_MESSAGE": "محدودیتی پیدا نشد. برای شروع یک مورد بسازید یا نمونه اضافه کنید.",
+        "SEARCH_EMPTY_MESSAGE": "برای این جستجو محدودیتی پیدا نشد.",
         "API": {
           "ADD": {
-            "SUCCESS": "Guardrails added successfully",
-            "ERROR": "There was an error adding guardrails, please try again."
+            "SUCCESS": "محدودیت‌ها با موفقیت افزوده شدند",
+            "ERROR": "خطایی در افزودن محدودیت‌ها رخ داد، لطفاً دوباره تلاش کنید."
           },
           "UPDATE": {
-            "SUCCESS": "Guardrails updated successfully",
-            "ERROR": "There was an error updating guardrails, please try again."
+            "SUCCESS": "محدودیت‌ها با موفقیت به‌روزرسانی شدند",
+            "ERROR": "خطایی در به‌روزرسانی محدودیت‌ها رخ داد، لطفاً دوباره تلاش کنید."
           },
           "DELETE": {
-            "SUCCESS": "Guardrails deleted successfully",
-            "ERROR": "There was an error deleting guardrails, please try again."
+            "SUCCESS": "محدودیت‌ها با موفقیت حذف شدند",
+            "ERROR": "خطایی در حذف محدودیت‌ها رخ داد، لطفاً دوباره تلاش کنید."
           }
         }
       },
       "RESPONSE_GUIDELINES": {
-        "TITLE": "Response Guidelines",
-        "DESCRIPTION": "The vibe and structure of your assistant’s replies—clear and friendly? Short and snappy? Detailed and formal?",
+        "TITLE": "دستورالعمل‌های پاسخ",
+        "DESCRIPTION": "حال‌وهوا و ساختار پاسخ‌های دستیار شما — واضح و دوستانه؟ کوتاه و فشرده؟ مفصل و رسمی؟",
         "BULK_ACTION": {
-          "SELECTED": "{count} item selected | {count} items selected",
-          "SELECT_ALL": "Select all ({count})",
-          "UNSELECT_ALL": "Unselect all ({count})",
+          "SELECTED": "{count} مورد انتخاب شده | {count} مورد انتخاب شده",
+          "SELECT_ALL": "انتخاب همه ({count})",
+          "UNSELECT_ALL": "لغو انتخاب همه ({count})",
           "BULK_DELETE_BUTTON": "حذف"
         },
         "ADD": {
           "SUGGESTED": {
-            "TITLE": "Example response guidelines",
-            "ADD": "Add all",
-            "ADD_SINGLE": "Add this",
-            "SAVE": "Add and save (↵)",
-            "PLACEHOLDER": "Type in another response guideline..."
+            "TITLE": "دستورالعمل‌های پاسخ نمونه",
+            "ADD": "افزودن همه",
+            "ADD_SINGLE": "افزودن این",
+            "SAVE": "افزودن و ذخیره (↵)",
+            "PLACEHOLDER": "موارد دستورالعمل پاسخ دیگری را تایپ کنید..."
           },
           "NEW": {
-            "TITLE": "Add a response guideline",
-            "CREATE": "ايجاد كردن",
+            "TITLE": "افزودن دستورالعمل پاسخ",
+            "CREATE": "ایجاد",
             "CANCEL": "انصراف",
-            "PLACEHOLDER": "Type in another response guideline...",
-            "TEST_ALL": "Test all"
+            "PLACEHOLDER": "موارد دستورالعمل پاسخ دیگری را تایپ کنید...",
+            "TEST_ALL": "آزمایش همه"
           }
         },
         "LIST": {
-          "SEARCH_PLACEHOLDER": "Search..."
+          "SEARCH_PLACEHOLDER": "جستجو..."
         },
-        "EMPTY_MESSAGE": "No response guidelines found. Create or add examples to begin.",
-        "SEARCH_EMPTY_MESSAGE": "No response guidelines found for this search.",
+        "EMPTY_MESSAGE": "دستورالعمل پاسخی پیدا نشد. برای شروع یک مورد بسازید یا نمونه اضافه کنید.",
+        "SEARCH_EMPTY_MESSAGE": "برای این جستجو دستورالعمل پاسخی پیدا نشد.",
         "API": {
           "ADD": {
-            "SUCCESS": "Response Guidelines added successfully",
-            "ERROR": "There was an error adding response guidelines, please try again."
+            "SUCCESS": "دستورالعمل‌های پاسخ با موفقیت افزوده شدند",
+            "ERROR": "خطایی در افزودن دستورالعمل‌های پاسخ رخ داد، لطفاً دوباره تلاش کنید."
           },
           "UPDATE": {
-            "SUCCESS": "Response Guidelines updated successfully",
-            "ERROR": "There was an error updating response guidelines, please try again."
+            "SUCCESS": "دستورالعمل‌های پاسخ با موفقیت به‌روزرسانی شدند",
+            "ERROR": "خطایی در به‌روزرسانی دستورالعمل‌های پاسخ رخ داد، لطفاً دوباره تلاش کنید."
           },
           "DELETE": {
-            "SUCCESS": "Response Guidelines deleted successfully",
-            "ERROR": "There was an error deleting response guidelines, please try again."
+            "SUCCESS": "دستورالعمل‌های پاسخ با موفقیت حذف شدند",
+            "ERROR": "خطایی در حذف دستورالعمل‌های پاسخ رخ داد، لطفاً دوباره تلاش کنید."
           }
         }
       },
       "SCENARIOS": {
-        "TITLE": "Scenarios",
-        "DESCRIPTION": "Give your assistant some context—like “what to do when a user is stuck,” or “how to act during a refund request.”",
+        "TITLE": "سناریوها",
+        "DESCRIPTION": "زمینه‌ای به دستیار بدهید — مانند «وقتی کاربر گیر کرده چه کار کند» یا «در درخواست بازپرداخت چطور رفتار کند».",
         "BULK_ACTION": {
-          "SELECTED": "{count} item selected | {count} items selected",
-          "SELECT_ALL": "Select all ({count})",
-          "UNSELECT_ALL": "Unselect all ({count})",
+          "SELECTED": "{count} مورد انتخاب شده | {count} مورد انتخاب شده",
+          "SELECT_ALL": "انتخاب همه ({count})",
+          "UNSELECT_ALL": "لغو انتخاب همه ({count})",
           "BULK_DELETE_BUTTON": "حذف"
         },
         "ADD": {
           "SUGGESTED": {
-            "TITLE": "Example scenarios",
-            "ADD": "Add all",
-            "ADD_SINGLE": "Add this",
-            "TOOLS_USED": "Tools used :"
+            "TITLE": "سناریوهای نمونه",
+            "ADD": "افزودن همه",
+            "ADD_SINGLE": "افزودن این",
+            "TOOLS_USED": "ابزارهای استفاده‌شده:"
           },
           "NEW": {
-            "CREATE": "Add a scenario",
-            "TITLE": "Create a scenario",
+            "CREATE": "افزودن یک سناریو",
+            "TITLE": "ایجاد سناریو",
             "FORM": {
               "TITLE": {
                 "LABEL": "عنوان",
-                "PLACEHOLDER": "Enter a name for the scenario",
-                "ERROR": "Scenario name is required"
+                "PLACEHOLDER": "نام سناریو را وارد کنید",
+                "ERROR": "نام سناریو الزامی است"
               },
               "DESCRIPTION": {
                 "LABEL": "توضیحات",
-                "PLACEHOLDER": "Describe how and where this scenario will be used",
-                "ERROR": "Scenario description is required"
+                "PLACEHOLDER": "توضیح دهید این سناریو کجا و چگونه استفاده می‌شود",
+                "ERROR": "توضیحات سناریو الزامی است"
               },
               "INSTRUCTION": {
-                "LABEL": "How to handle",
-                "PLACEHOLDER": "Describe how and where this scenario will be handled",
-                "ERROR": "Scenario content is required"
+                "LABEL": "نحوه رسیدگی",
+                "PLACEHOLDER": "توضیح دهید این سناریو کجا و چگونه مدیریت می‌شود",
+                "ERROR": "محتوای سناریو الزامی است"
               },
-              "CREATE": "ايجاد كردن",
+              "CREATE": "ایجاد",
               "CANCEL": "انصراف"
             }
           }
         },
         "UPDATE": {
           "CANCEL": "انصراف",
-          "UPDATE": "Update changes"
+          "UPDATE": "به‌روزرسانی تغییرات"
         },
         "TOOL_SUGGESTIONS": {
-          "TITLE": "Linked a tool this scenario describes | Linked {count} tools this scenario describes",
-          "DESCRIPTION": "Captain only uses tools linked with {'@'}. Review them, then save.",
-          "KEEP_ALL": "Keep all",
-          "KEEP": "Keep",
+          "TITLE": "یک ابزاری را که این سناریو توصیف می‌کند پیوند داده شد | {count} ابزاری را که این سناریو توصیف می‌کند پیوند داده شد",
+          "DESCRIPTION": "Captain فقط از ابزارهایی استفاده می‌کند که با {'@'} پیوند داده شده باشند. آن‌ها را بررسی کنید و سپس ذخیره کنید.",
+          "KEEP_ALL": "نگه داشتن همه",
+          "KEEP": "نگه داشتن",
           "REMOVE": "حذف"
         },
         "STATUS": {
-          "ENABLED": "فعال شد",
-          "DISABLED": "غیرفعال شد",
-          "TOGGLE": "Toggle {title}"
+          "ENABLED": "فعال",
+          "DISABLED": "غیرفعال",
+          "TOGGLE": "تغییر وضعیت {title}"
         },
         "LIST": {
-          "SEARCH_PLACEHOLDER": "Search..."
+          "SEARCH_PLACEHOLDER": "جستجو..."
         },
-        "EMPTY_MESSAGE": "No scenarios found. Create or add examples to begin.",
-        "SEARCH_EMPTY_MESSAGE": "No scenarios found for this search.",
+        "EMPTY_MESSAGE": "سناریویی پیدا نشد. برای شروع یک مورد بسازید یا نمونه اضافه کنید.",
+        "SEARCH_EMPTY_MESSAGE": "برای این جستجو سناریویی پیدا نشد.",
         "API": {
           "ADD": {
-            "SUCCESS": "Scenarios added successfully",
-            "ERROR": "There was an error adding scenarios, please try again."
+            "SUCCESS": "سناریوها با موفقیت افزوده شدند",
+            "ERROR": "خطایی در افزودن سناریوها رخ داد، لطفاً دوباره تلاش کنید."
           },
           "UPDATE": {
-            "SUCCESS": "Scenarios updated successfully",
-            "ERROR": "There was an error updating scenarios, please try again."
+            "SUCCESS": "سناریوها با موفقیت به‌روزرسانی شدند",
+            "ERROR": "خطایی در به‌روزرسانی سناریوها رخ داد، لطفاً دوباره تلاش کنید."
           },
           "TOGGLE": {
-            "ENABLED": "Scenario enabled successfully",
-            "DISABLED": "Scenario disabled successfully",
-            "ERROR": "There was an error updating the scenario status, please try again."
+            "ENABLED": "سناریو با موفقیت فعال شد",
+            "DISABLED": "سناریو با موفقیت غیرفعال شد",
+            "ERROR": "خطایی در به‌روزرسانی وضعیت سناریو رخ داد، لطفاً دوباره تلاش کنید."
           },
           "DELETE": {
-            "SUCCESS": "Scenarios deleted successfully",
-            "ERROR": "There was an error deleting scenarios, please try again."
+            "SUCCESS": "سناریوها با موفقیت حذف شدند",
+            "ERROR": "خطایی در حذف سناریوها رخ داد، لطفاً دوباره تلاش کنید."
           }
         }
       }
     },
     "DOCUMENTS": {
-      "HEADER": "Documents",
-      "ADD_NEW": "Create a new document",
-      "FAQ_COUNT": "{n} FAQ | {n} FAQs",
-      "USED_IN_CONVERSATIONS": "Used in {n} conversation | Used in {n} conversations",
-      "NO_USED_CONVERSATIONS": "No conversations found for this document.",
-      "SELECTED": "{count} selected",
-      "SELECT_ALL": "Select all ({count})",
-      "UNSELECT_ALL": "Unselect all ({count})",
+      "HEADER": "اسناد",
+      "ADD_NEW": "ایجاد سند جدید",
+      "FAQ_COUNT": "{n} پرسش متداول | {n} پرسش متداول",
+      "USED_IN_CONVERSATIONS": "در {n} گفتگو استفاده شده | در {n} گفتگو استفاده شده",
+      "NO_USED_CONVERSATIONS": "برای این سند گفتگویی پیدا نشد.",
+      "SELECTED": "{count} انتخاب شده",
+      "SELECT_ALL": "انتخاب همه ({count})",
+      "UNSELECT_ALL": "لغو انتخاب همه ({count})",
       "BULK_DELETE_BUTTON": "حذف",
-      "BULK_SYNC_BUTTON": "تازه کردن",
+      "BULK_SYNC_BUTTON": "تازه‌سازی",
       "BULK_DELETE": {
-        "TITLE": "Delete documents?",
-        "DESCRIPTION": "Are you sure you want to delete the selected documents? This action cannot be undone.",
-        "CONFIRM": "Yes, delete all",
-        "SUCCESS_MESSAGE": "Documents deleted successfully",
-        "ERROR_MESSAGE": "There was an error deleting the documents, please try again."
+        "TITLE": "حذف اسناد؟",
+        "DESCRIPTION": "آیا مطمئن هستید که می‌خواهید اسناد انتخاب‌شده را حذف کنید؟ این اقدام قابل بازگشت نیست.",
+        "CONFIRM": "بله، همه را حذف کن",
+        "SUCCESS_MESSAGE": "اسناد با موفقیت حذف شدند",
+        "ERROR_MESSAGE": "خطایی در حذف اسناد رخ داد، لطفاً دوباره تلاش کنید."
       },
       "BULK_SYNC": {
-        "SUCCESS_MESSAGE_ONE": "Refresh queued for 1 document",
-        "SUCCESS_MESSAGE": "Refresh queued for {count} documents",
-        "ZERO_MESSAGE": "No documents marked for refresh.",
-        "ERROR_MESSAGE": "There was an error queuing the refresh, please try again."
+        "SUCCESS_MESSAGE_ONE": "تازه‌سازی برای ۱ سند در صف قرار گرفت",
+        "SUCCESS_MESSAGE": "تازه‌سازی برای {count} سند در صف قرار گرفت",
+        "ZERO_MESSAGE": "هیچ سندی برای تازه‌سازی علامت‌گذاری نشده است.",
+        "ERROR_MESSAGE": "خطایی در صف‌بندی تازه‌سازی رخ داد، لطفاً دوباره تلاش کنید."
       },
       "SYNC": {
-        "QUEUED_MESSAGE": "Refresh queued. We'll update the document shortly.",
-        "ERROR_MESSAGE": "Could not queue refresh, please try again."
+        "QUEUED_MESSAGE": "تازه‌سازی در صف قرار گرفت. بزودی سند را به‌روز می‌کنیم.",
+        "ERROR_MESSAGE": "در صف قرار دادن تازه‌سازی ممکن نشد، لطفاً دوباره تلاش کنید."
       },
       "FILTERS": {
         "SOURCE": {
-          "ALL": "All sources",
-          "WEB": "Web pages",
-          "PDF": "PDFs"
+          "ALL": "همه منابع",
+          "WEB": "صفحات وب",
+          "PDF": "PDFها"
         },
         "STATUS": {
-          "ANY": "Any status",
-          "UPDATED": "Updated",
-          "NEEDS_UPDATE": "Needs update",
-          "UPDATING": "Updating",
-          "FAILED": "Failed"
+          "ANY": "هر وضعیتی",
+          "UPDATED": "به‌روزشده",
+          "NEEDS_UPDATE": "نیاز به به‌روزرسانی",
+          "UPDATING": "در حال به‌روزرسانی",
+          "FAILED": "ناموفق"
         },
         "SORT": {
-          "RECENTLY_UPDATED": "Recently updated",
-          "RECENTLY_CREATED": "Recently created",
-          "MOST_USED": "Most used in conversations"
+          "RECENTLY_UPDATED": "به‌تازگی به‌روزشده",
+          "RECENTLY_CREATED": "به‌تازگی ایجادشده",
+          "MOST_USED": "بیشترین استفاده در گفتگوها"
         },
-        "SEARCH_PLACEHOLDER": "Search..."
+        "SEARCH_PLACEHOLDER": "جستجو..."
       },
       "SYNC_STATUS": {
-        "SYNCED": "last updated {time}",
+        "SYNCED": "آخرین به‌روزرسانی {time}",
         "SYNCING": "در حال به‌روزرسانی...",
-        "STALE_SYNC": "update stalled",
-        "FAILED": "Failed to sync",
-        "NEVER_SYNCED": "not updated yet"
+        "STALE_SYNC": "به‌روزرسانی متوقف شده است",
+        "FAILED": "همگام‌سازی ناموفق بود",
+        "NEVER_SYNCED": "هنوز به‌روز نشده"
       },
       "SYNC_ERRORS": {
-        "NOT_FOUND": "صفحه یافت نشد",
-        "ACCESS_DENIED": "Access denied",
-        "TIMEOUT": "Page took too long to respond",
-        "CONTENT_EMPTY": "Page returned empty content",
-        "FETCH_FAILED": "Could not fetch page",
-        "SYNC_ERROR": "Unexpected error",
-        "DEFAULT": "Sync error"
+        "NOT_FOUND": "صفحه پیدا نشد",
+        "ACCESS_DENIED": "دسترسی رد شد",
+        "TIMEOUT": "صفحه بیش از حد طول کشید تا پاسخ دهد",
+        "CONTENT_EMPTY": "صفحه محتوای خالی برگرداند",
+        "FETCH_FAILED": "دریافت صفحه ممکن نشد",
+        "SYNC_ERROR": "خطای غیرمنتظره",
+        "DEFAULT": "خطای همگام‌سازی"
       },
       "RELATED_RESPONSES": {
-        "TITLE": "Related FAQs",
-        "EMPTY": "No FAQs have been generated from this document yet."
+        "TITLE": "پرسش‌های متداول مرتبط",
+        "EMPTY": "هنوز هیچ پرسش متداولی از این سند تولید نشده است."
       },
       "DETAILS": {
-        "DESCRIPTION": "Review the crawled content and the FAQs generated from this source.",
-        "SOURCE": "Source",
-        "GENERATED_FAQS": "Generated FAQs",
-        "USED_IN_CONVERSATIONS": "Used in conversations",
-        "LAST_UPDATED": "Last updated",
-        "NOT_AVAILABLE": "خارج از دسترس",
-        "CONTENT_TAB": "Crawled content",
-        "PDF_TAB": "PDF details",
-        "CONTENT_TITLE": "Crawled content",
-        "PDF_TITLE": "PDF file",
-        "PDF_DESCRIPTION": "Review the original PDF source.",
-        "CHARACTER_COUNT": "{count} characters extracted",
+        "DESCRIPTION": "محتوای خزیده‌شده و پرسش‌های متداول تولیدشده از این منبع را بررسی کنید.",
+        "SOURCE": "منبع",
+        "GENERATED_FAQS": "پرسش‌های متداول تولیدشده",
+        "USED_IN_CONVERSATIONS": "استفاده‌شده در گفتگوها",
+        "LAST_UPDATED": "آخرین به‌روزرسانی",
+        "NOT_AVAILABLE": "در دسترس نیست",
+        "CONTENT_TAB": "محتوای خزیده‌شده",
+        "PDF_TAB": "جزئیات PDF",
+        "CONTENT_TITLE": "محتوای خزیده‌شده",
+        "PDF_TITLE": "فایل PDF",
+        "PDF_DESCRIPTION": "فایل اصلی PDF را بررسی کنید.",
+        "CHARACTER_COUNT": "{count} کاراکتر استخراج شد",
         "COPY_CONTENT": "کپی",
-        "COPY_SUCCESS": "Crawled content copied to clipboard",
-        "COPY_ERROR": "Could not copy crawled content",
-        "VIEW_RAW": "View raw",
-        "VIEW_PREVIEW": "View preview",
-        "UNREADABLE_CONTENT": "Readable content could not be extracted from this document. You can view the raw extracted content.",
-        "EMPTY_CONTENT": "No crawled content is available for this document yet."
+        "COPY_SUCCESS": "محتوای خزیده‌شده در کلیپ‌بورد کپی شد",
+        "COPY_ERROR": "محتوای خزیده‌شده کپی نشد",
+        "VIEW_RAW": "مشاهده خام",
+        "VIEW_PREVIEW": "مشاهده پیش‌نمایش",
+        "UNREADABLE_CONTENT": "محتوای قابل خواندن از این سند استخراج نشد. می‌توانید محتوای خام استخراج‌شده را مشاهده کنید.",
+        "EMPTY_CONTENT": "هنوز محتوای خزیده‌شده‌ای برای این سند موجود نیست."
       },
-      "FORM_DESCRIPTION": "Enter the URL of the document to add it as a knowledge source and choose the assistant to associate it with.",
+      "FORM_DESCRIPTION": "نشانی سند را وارد کنید تا به‌عنوان منبع دانش اضافه شود و دستیاری را که باید به آن متصل شود انتخاب کنید.",
       "CREATE": {
-        "TITLE": "Add a document",
-        "SUCCESS_MESSAGE": "The document has been successfully created",
-        "ERROR_MESSAGE": "There was an error creating the document, please try again."
+        "TITLE": "افزودن سند",
+        "SUCCESS_MESSAGE": "سند با موفقیت ایجاد شد",
+        "ERROR_MESSAGE": "خطایی در ایجاد سند رخ داد، لطفاً دوباره تلاش کنید."
       },
       "FORM": {
         "TYPE": {
-          "LABEL": "Document Type",
-          "URL": "URL",
+          "LABEL": "نوع سند",
+          "URL": "نشانی",
           "PDF": "PDF File"
         },
         "URL": {
-          "LABEL": "URL",
-          "PLACEHOLDER": "Enter the URL of the document",
-          "ERROR": "Please provide a valid URL for the document"
+          "LABEL": "نشانی",
+          "PLACEHOLDER": "نشانی سند را وارد کنید",
+          "ERROR": "لطفاً یک نشانی معتبر برای سند ارائه دهید"
         },
         "PDF_FILE": {
-          "LABEL": "PDF File",
-          "CHOOSE_FILE": "Choose PDF file",
-          "ERROR": "Please select a PDF file",
-          "HELP_TEXT": "Maximum file size: 10MB",
-          "INVALID_TYPE": "Please select a valid PDF file",
-          "TOO_LARGE": "File size exceeds 10MB limit"
+          "LABEL": "فایل PDF",
+          "CHOOSE_FILE": "فایل PDF را انتخاب کنید",
+          "ERROR": "لطفاً یک فایل PDF انتخاب کنید",
+          "HELP_TEXT": "حداکثر حجم فایل: ۱۰ مگابایت",
+          "INVALID_TYPE": "لطفاً یک فایل PDF معتبر انتخاب کنید",
+          "TOO_LARGE": "حجم فایل از محدودیت ۱۰ مگابایت بیشتر است"
         },
         "NAME": {
-          "LABEL": "Document Name (Optional)",
-          "PLACEHOLDER": "Enter a name for the document"
+          "LABEL": "نام سند (اختیاری)",
+          "PLACEHOLDER": "یک نام برای سند وارد کنید"
         }
       },
       "DELETE": {
-        "TITLE": "Are you sure to delete the document?",
-        "DESCRIPTION": "This action is permanent. Deleting this document will permanently erase all generated knowledge.",
+        "TITLE": "آیا مطمئن هستید که می‌خواهید سند را حذف کنید؟",
+        "DESCRIPTION": "این اقدام دائمی است. حذف این سند تمام دانش تولیدشده از آن را برای همیشه پاک می‌کند.",
         "CONFIRM": "بله، حذف شود",
-        "SUCCESS_MESSAGE": "The document has been successfully deleted",
-        "ERROR_MESSAGE": "There was an error deleting the document, please try again."
+        "SUCCESS_MESSAGE": "سند با موفقیت حذف شد",
+        "ERROR_MESSAGE": "خطایی در حذف سند رخ داد، لطفاً دوباره تلاش کنید."
       },
       "OPTIONS": {
         "VIEW_DETAILS": "مشاهده جزئیات",
-        "SYNC_NOW": "Refresh now",
-        "RETRY_SYNC": "Retry refresh",
-        "DELETE_DOCUMENT": "Delete Document"
+        "SYNC_NOW": "تازه‌سازی اکنون",
+        "RETRY_SYNC": "تلاش مجدد تازه‌سازی",
+        "DELETE_DOCUMENT": "حذف سند"
       },
       "EMPTY_STATE": {
-        "TITLE": "No documents available",
-        "SUBTITLE": "Documents are used by your assistant to generate FAQs. You can import documents to provide context for your assistant.",
-        "FILTERED_TITLE": "No matching documents",
-        "FILTERED_SUBTITLE": "Try changing the source, status, or search term.",
+        "TITLE": "سندی موجود نیست",
+        "SUBTITLE": "سندها توسط دستیار شما برای تولید پرسش‌های متداول استفاده می‌شوند. می‌توانید سندها را وارد کنید تا زمینه‌ای برای دستیار شما فراهم شود.",
+        "FILTERED_TITLE": "سند مطابقی پیدا نشد",
+        "FILTERED_SUBTITLE": "منبع، وضعیت یا عبارت جستجو را تغییر دهید.",
         "FEATURE_SPOTLIGHT": {
           "TITLE": "Captain Document",
-          "NOTE": "A document in Captain serves as a knowledge resource for the assistant. By connecting your help center or guides, Captain can analyze the content and provide accurate responses for customer inquiries."
+          "NOTE": "سند در Captain به‌عنوان منبع دانش برای دستیار عمل می‌کند. با اتصال مرکز راهنما یا راهنماهای خود، Captain می‌تواند محتوا را تحلیل کند و پاسخ‌های دقیقی به پرسش‌های مشتریان بدهد."
         }
       }
     },
     "TOOLS_NAV": {
-      "INSTALLED": "Installed",
-      "CUSTOM": "Custom tools",
-      "MCP_SERVERS": "MCP servers",
-      "CATALOG": "Tools catalog"
+      "INSTALLED": "نصب‌شده",
+      "CUSTOM": "ابزارهای سفارشی",
+      "MCP_SERVERS": "سرورهای MCP",
+      "CATALOG": "فهرست ابزارها"
     },
     "TOOLS_PAGES": {
       "INSTALLED": {
-        "HEADING": "Installed",
-        "DESCRIPTION": "Toolsets installed from the tools catalog. Their tools are read-only, but you can turn each tool on or off.",
-        "EMPTY": "No toolsets installed on this assistant yet.",
+        "HEADING": "نصب‌شده",
+        "DESCRIPTION": "مجموعه‌ابزارهای نصب‌شده از فهرست ابزارها. ابزارهای آن‌ها فقط خواندنی است، اما می‌توانید هر ابزار را روشن یا خاموش کنید.",
+        "EMPTY": "هنوز هیچ مجموعه‌ابزاری روی این دستیار نصب نشده است.",
         "REMOVE": {
           "BUTTON": "حذف",
-          "TITLE": "Remove {name}?",
-          "DESCRIPTION": "This removes all of its tools from this assistant. Scenarios that use them stop calling them. You can install it again from the tools catalog.",
+          "TITLE": "حذف {name}؟",
+          "DESCRIPTION": "این کار همه ابزارهای آن را از این دستیار حذف می‌کند. سناریوهایی که از آن‌ها استفاده می‌کنند دیگر آن‌ها را فراخوانی نمی‌کنند. می‌توانید دوباره آن را از فهرست ابزارها نصب کنید.",
           "CONFIRM": "حذف",
-          "SUCCESS": "{name} removed.",
-          "ERROR": "Could not remove the toolset."
+          "SUCCESS": "{name} حذف شد.",
+          "ERROR": "مجموعه‌ابزار حذف نشد."
         }
       },
       "CUSTOM": {
-        "HEADING": "Custom tools",
-        "DESCRIPTION": "Tools you define yourself. Each one calls an API endpoint you configure."
+        "HEADING": "ابزارهای سفارشی",
+        "DESCRIPTION": "ابزارهایی که خودتان تعریف می‌کنید. هر کدام یک نقطه پایانی API را که پیکربندی می‌کنید فرا می‌خواند."
       },
       "MCP_SERVERS": {
-        "DESCRIPTION": "MCP servers connected to this assistant, and the tools Captain can use from each."
+        "DESCRIPTION": "سرورهای MCP متصل به این دستیار و ابزارهایی را که Captain می‌تواند از هر کدام استفاده کند نشان می‌دهد."
       }
     },
     "CUSTOM_TOOLS": {
-      "HEADER": "Tools",
-      "ADD_NEW": "Create a new tool",
+      "HEADER": "ابزارها",
+      "ADD_NEW": "ایجاد ابزار جدید",
       "CATALOG": {
-        "BUTTON": "Tools Catalog",
-        "DESCRIPTION": "Browse toolsets from the Captain tools catalog and install them on this assistant.",
+        "BUTTON": "فهرست ابزارها",
+        "DESCRIPTION": "در فهرست ابزارهای Captain مرور کنید و این مجموعه‌ابزارها را روی این دستیار نصب کنید.",
         "ALL": "همه",
-        "EMPTY": "No toolsets in this category yet.",
-        "LOAD_ERROR": "Could not load the tools catalog. Check the catalog URL in the Captain settings.",
-        "TOOL_COUNT": "{n} tool | {n} tools",
-        "VERSION": "v{version}",
-        "UPDATED": "Updated {time}",
-        "REPOSITORY": "Repository",
-        "MANIFEST": "Manifest",
+        "EMPTY": "هنوز مجموعه‌ابزاری در این دسته وجود ندارد.",
+        "LOAD_ERROR": "فهرست ابزارها بارگذاری نشد. آدرس فهرست را در تنظیمات Captain بررسی کنید.",
+        "TOOL_COUNT": "{n} ابزار | {n} ابزار",
+        "VERSION": "نسخه {version}",
+        "UPDATED": "به‌روزشده {time}",
+        "REPOSITORY": "مخزن",
+        "MANIFEST": "مانیفست",
         "CONFIGURATION": "پیکربندی",
-        "REQUIRED": "ضروری",
-        "DETAILS_ERROR": "Could not load the toolset details.",
-        "INSTALLED": "Installed",
-        "UPDATE_AVAILABLE": "Update available"
+        "REQUIRED": "الزامی",
+        "DETAILS_ERROR": "جزئیات مجموعه‌ابزار بارگذاری نشد.",
+        "INSTALLED": "نصب‌شده",
+        "UPDATE_AVAILABLE": "به‌روزرسانی موجود است"
       },
       "INSTALL_LINK": {
-        "TITLE": "Choose an assistant",
-        "DESCRIPTION": "Pick the assistant to install this toolset on.",
-        "PLACEHOLDER": "Select an assistant",
-        "LOAD_ERROR": "Could not load your assistants. Reload the page to try again."
+        "TITLE": "دستیار را انتخاب کنید",
+        "DESCRIPTION": "دستیاری را که می‌خواهید این مجموعه‌ابزار روی آن نصب شود انتخاب کنید.",
+        "PLACEHOLDER": "دستیاری را انتخاب کنید",
+        "LOAD_ERROR": "دستیارهای شما بارگذاری نشدند. برای تلاش دوباره صفحه را بارگذاری کنید."
       },
       "INSTALL_MANIFEST": {
-        "TITLE": "Install a toolset",
-        "DESCRIPTION": "Install a toolset from the Captain tools catalog.",
-        "VERSION_LABEL": "v{version} · {revision}",
-        "UPDATE_NOTE": "A different version is installed. Updating replaces its tools and keeps whether each one is enabled. Enter the secrets again.",
-        "TOOLS_LABEL": "Tools",
+        "TITLE": "نصب مجموعه‌ابزار",
+        "DESCRIPTION": "نصب یک مجموعه‌ابزار از فهرست ابزارهای Captain.",
+        "VERSION_LABEL": "نسخه {version} · {revision}",
+        "UPDATE_NOTE": "نسخه دیگری نصب شده است. به‌روزرسانی ابزارهای آن را جایگزین می‌کند و وضعیت فعال بودن هر کدام را حفظ می‌کند. رمزها را دوباره وارد کنید.",
+        "TOOLS_LABEL": "ابزارها",
         "CONFIGURATION_LABEL": "پیکربندی",
-        "CONTINUE": "Continue",
-        "INSTALL": "Install",
-        "UPDATE": "اعمال شود",
-        "REINSTALL": "Reinstall",
-        "REINSTALL_NOTE": "Some tools from this toolset were deleted. Reinstalling adds them back and keeps whether each one is enabled. Enter the secrets again.",
-        "ALREADY_INSTALLED": "Already installed",
-        "SUCCESS_MESSAGE": "Toolset installed",
-        "ERROR_MESSAGE": "Could not install the toolset",
-        "PREVIEW_ERROR": "Could not load the toolset"
+        "CONTINUE": "ادامه",
+        "INSTALL": "نصب",
+        "UPDATE": "به‌روزرسانی",
+        "REINSTALL": "نصب مجدد",
+        "REINSTALL_NOTE": "برخی ابزارهای این مجموعه‌ابزار حذف شده‌اند. نصب مجدد آن‌ها را دوباره اضافه می‌کند و وضعیت فعال بودن هر کدام را حفظ می‌کند. رمزها را دوباره وارد کنید.",
+        "ALREADY_INSTALLED": "از قبل نصب شده است",
+        "SUCCESS_MESSAGE": "مجموعه‌ابزار نصب شد",
+        "ERROR_MESSAGE": "مجموعه‌ابزار نصب نشد",
+        "PREVIEW_ERROR": "مجموعه‌ابزار بارگذاری نشد"
       },
       "ASSISTANT_TOOLS_BANNER": {
-        "MESSAGE": "Custom tools are now managed per assistant. Switch assistants to customize their tools.",
+        "MESSAGE": "ابزارهای سفارشی اکنون برای هر دستیار جداگانه مدیریت می‌شوند. برای سفارشی‌سازی ابزارهای یک دستیار، بین دستیارها جابه‌جا شوید.",
         "LEARN_MORE": "بیشتر بدانید",
-        "DISMISS": "Dismiss announcement",
-        "MODAL_TITLE": "Your assistants now have their own tools",
-        "MODAL_DESCRIPTION": "Each assistant now has a separate list of custom tools. We copied your existing tools to every assistant, so nothing is missing.",
-        "MODAL_INSTRUCTIONS": "When you add, edit, turn off, or delete a tool, the change applies only to the assistant you're currently viewing. Switch assistants at the top of the page to review or customize their tools.",
-        "ACKNOWLEDGE": "Got it"
+        "DISMISS": "اعلان را پنهان کنید",
+        "MODAL_TITLE": "دستیارهای شما اکنون ابزارهای مخصوص خود را دارند",
+        "MODAL_DESCRIPTION": "هر دستیار اکنون فهرست جداگانه‌ای از ابزارهای سفارشی دارد. ابزارهای موجود شما را به هر دستیار کپی کردیم، بنابراین چیزی از دست نرفته است.",
+        "MODAL_INSTRUCTIONS": "وقتی ابزاری را اضافه، ویرایش، خاموش یا حذف می‌کنید، تغییر فقط برای دستیاری اعمال می‌شود که هم‌اکنون مشاهده می‌کنید. برای مرور یا سفارشی‌سازی ابزارهای دستیارهای دیگر، بالای صفحه بین دستیارها جابه‌جا شوید.",
+        "ACKNOWLEDGE": "متوجه شدم"
       },
-      "SOFT_LIMIT_WARNING": "Having more than 10 tools may reduce the assistant's reliability in selecting the right tool. Consider removing unused tools for better results.",
+      "SOFT_LIMIT_WARNING": "داشتن بیش از ۱۰ ابزار ممکن است قابلیت اطمینان دستیار را در انتخاب ابزار درست کاهش دهد. برای نتایج بهتر، ابزارهای استفاده‌نشده را حذف کنید.",
       "EMPTY_STATE": {
-        "TITLE": "No custom tools available",
-        "SUBTITLE": "Create custom tools to connect your assistant with external APIs and services, enabling it to fetch data and perform actions on your behalf.",
+        "TITLE": "ابزار سفارشی موجود نیست",
+        "SUBTITLE": "ابزارهای سفارشی به دستیار شما امکان می‌دهند به API ها و سرویس‌های خارجی متصل شود و بتواند داده بگیرد و از طرف شما اقدام کند.",
         "FEATURE_SPOTLIGHT": {
-          "TITLE": "Custom Tools",
-          "NOTE": "Custom tools allow your assistant to interact with external APIs and services. Create tools to fetch data, perform actions, or integrate with your existing systems to enhance your assistant's capabilities."
+          "TITLE": "ابزار سفارشی بسازید",
+          "NOTE": "ابزارهای سفارشی به دستیار شما امکان می‌دهند با API ها و سرویس‌های خارجی تعامل داشته باشد. ابزار بسازید تا داده بگیرد، اقدام انجام دهد، یا با سیستم‌های موجود شما یکپارچه شود تا قابلیت‌های دستیار را افزایش دهد."
         }
       },
-      "FORM_DESCRIPTION": "Configure your custom tool to connect with external APIs",
+      "FORM_DESCRIPTION": "ابزار سفارشی را پیکربندی کنید تا به API های خارجی متصل شود",
       "OPTIONS": {
-        "EDIT_TOOL": "Edit tool",
-        "VIEW_TOOL": "View tool",
-        "DELETE_TOOL": "Delete tool"
+        "EDIT_TOOL": "ویرایش ابزار",
+        "VIEW_TOOL": "مشاهده ابزار",
+        "DELETE_TOOL": "حذف ابزار"
       },
       "STATUS": {
-        "ENABLED": "فعال شد",
-        "DISABLED": "غیرفعال شد",
-        "TOGGLE": "Toggle {title}"
+        "ENABLED": "فعال",
+        "DISABLED": "غیرفعال",
+        "TOGGLE": "تغییر {title}"
       },
       "TOGGLE": {
-        "ENABLED": "Tool enabled successfully",
-        "DISABLED": "Tool disabled successfully",
-        "ERROR": "Failed to update tool status"
+        "ENABLED": "ابزار با موفقیت فعال شد",
+        "DISABLED": "ابزار با موفقیت غیرفعال شد",
+        "ERROR": "به‌روزرسانی وضعیت ابزار ناموفق بود"
       },
       "DISABLE_CONFIRMATION": {
-        "TITLE": "Disable {title}?",
-        "DESCRIPTION_ONE": "This tool is used by {count} enabled scenario. Disabling it may cause that scenario to stop working as expected.",
-        "DESCRIPTION_OTHER": "This tool is used by {count} enabled scenarios. Disabling it may cause those scenarios to stop working as expected.",
-        "CONFIRM": "Disable tool"
+        "TITLE": "غیرفعال‌سازی {title}؟",
+        "DESCRIPTION_ONE": "این ابزار توسط {count} سناریوی فعال استفاده می‌شود. غیرفعال کردن آن ممکن است باعث شود آن سناریو مطابق انتظار کار نکند.",
+        "DESCRIPTION_OTHER": "این ابزار توسط {count} سناریوی فعال استفاده می‌شود. غیرفعال کردن آن ممکن است باعث شود آن سناریوها مطابق انتظار کار نکنند.",
+        "CONFIRM": "غیرفعال کردن ابزار"
       },
       "CREATE": {
-        "TITLE": "Create Custom Tool",
-        "SUCCESS_MESSAGE": "Custom tool created successfully",
-        "ERROR_MESSAGE": "Failed to create custom tool"
+        "TITLE": "ایجاد ابزار سفارشی",
+        "SUCCESS_MESSAGE": "ابزار سفارشی با موفقیت ایجاد شد",
+        "ERROR_MESSAGE": "ایجاد ابزار سفارشی ناموفق بود"
       },
       "VIEW": {
-        "TITLE": "Custom Tool Details",
-        "REQUEST": "Request and response",
-        "INSTALLED_NOTE": "This tool is read-only because it was installed from the Tools Catalog."
+        "TITLE": "جزئیات ابزار سفارشی",
+        "REQUEST": "درخواست و پاسخ",
+        "INSTALLED_NOTE": "این ابزار فقط خواندنی است زیرا از فهرست ابزارها نصب شده است."
       },
       "EDIT": {
-        "TITLE": "Edit Custom Tool",
-        "SUCCESS_MESSAGE": "Custom tool updated successfully",
-        "ERROR_MESSAGE": "Failed to update custom tool"
+        "TITLE": "ویرایش ابزار سفارشی",
+        "SUCCESS_MESSAGE": "ابزار سفارشی با موفقیت به‌روزرسانی شد",
+        "ERROR_MESSAGE": "به‌روزرسانی ابزار سفارشی ناموفق بود"
       },
       "DELETE": {
-        "TITLE": "Delete Custom Tool",
-        "DESCRIPTION": "Are you sure you want to delete this custom tool? This action cannot be undone.",
+        "TITLE": "حذف ابزار سفارشی",
+        "DESCRIPTION": "آیا مطمئن هستید که می‌خواهید این ابزار سفارشی را حذف کنید؟ این اقدام قابل بازگشت نیست.",
         "CONFIRM": "بله، حذف شود",
-        "SUCCESS_MESSAGE": "Custom tool deleted successfully",
-        "ERROR_MESSAGE": "Failed to delete custom tool"
+        "SUCCESS_MESSAGE": "ابزار سفارشی با موفقیت حذف شد",
+        "ERROR_MESSAGE": "حذف ابزار سفارشی ناموفق بود"
       },
       "PAYWALL": {
-        "TITLE": "Upgrade to use tools with Captain",
-        "AVAILABLE_ON": "Captain Tools are only available in Business and Enterprise plans. Please upgrade to Business plan to use the feature.",
+        "TITLE": "برای استفاده از ابزارها با Captain ارتقا دهید",
+        "AVAILABLE_ON": "ابزارهای Captain فقط در طرح‌های Business و Enterprise در دسترس است. برای استفاده از این قابلیت به طرح Business ارتقا دهید.",
         "UPGRADE_PROMPT": "",
         "UPGRADE_NOW": "باز کردن صورتحساب",
         "CANCEL_ANYTIME": ""
       },
+      "TRIAL_PAYWALL": {
+        "BADGE": "گنجانده‌شده در دوره آزمایشی شما",
+        "TITLE": "ابزارهای Captain را باز کنید",
+        "DESCRIPTION": "ابزارهای Captain در دوره آزمایشی شما گنجانده شده‌اند. برای امتحان رایگان آن‌ها، یک روش پرداخت اضافه کنید.",
+        "FEATURES": [
+          "جستجوی سفارش‌ها و جزئیات حساب در سیستم‌های خودتان",
+          "اقدام برای مشتریان انجام دهید، در حالی که Captain به آن‌ها کمک می‌کند",
+          "هر API مبتنی بر HTTP را بدون نوشتن کد متصل کنید"
+        ],
+        "BUTTON": "افزودن روش پرداخت",
+        "NOTE": "تا پایان دوره آزمایشی از شما هزینه‌ای دریافت نمی‌شود. هر زمان از پورتال صورتحساب لغو کنید.",
+        "ASK_ADMIN": "از یک مدیر بخواهید برای باز کردن ابزارهای Captain در دوره آزمایشی، یک روش پرداخت اضافه کند."
+      },
       "ENTERPRISE_PAYWALL": {
-        "AVAILABLE_ON": "Captain Tools are only available in the paid plans.",
-        "UPGRADE_PROMPT": "Please upgrade to a paid plan to use this feature.",
-        "ASK_ADMIN": "لطفاً برای ارتقا با ادمین خود تماس بگیرید."
+        "AVAILABLE_ON": "ابزارهای Captain فقط در طرح‌های پولی در دسترس است.",
+        "UPGRADE_PROMPT": "لطفاً برای استفاده از این قابلیت به یک طرح پولی ارتقا دهید.",
+        "ASK_ADMIN": "لطفاً برای ارتقا با مدیر خود تماس بگیرید."
       },
       "TEST": {
-        "BUTTON": "Test connection",
-        "SUCCESS": "Endpoint returned HTTP {status}",
-        "ERROR": "Connection failed",
-        "DISABLED_HINT": "Testing is only available for endpoints without templates or request bodies."
+        "BUTTON": "آزمایش اتصال",
+        "SUCCESS": "نقطه پایانی HTTP {status} را برگرداند",
+        "ERROR": "اتصال ناموفق بود",
+        "DISABLED_HINT": "آزمایش فقط برای نقاط پایانی بدون قالب یا بدنه درخواست در دسترس است."
       },
       "FORM": {
         "TITLE": {
-          "LABEL": "Tool Name",
-          "PLACEHOLDER": "Order Lookup",
-          "ERROR": "Tool name is required",
-          "MAX_LENGTH_ERROR": "Tool name must be {max} characters or fewer"
+          "LABEL": "نام ابزار",
+          "PLACEHOLDER": "ابزار جستجوی سفارش",
+          "ERROR": "نام ابزار الزامی است",
+          "MAX_LENGTH_ERROR": "نام ابزار باید ۰ تا {max} نویسه یا کمتر باشد"
         },
         "DESCRIPTION": {
           "LABEL": "توضیحات",
-          "PLACEHOLDER": "Looks up order details by order ID"
+          "PLACEHOLDER": "جستجوی جزئیات سفارش با شناسه سفارش"
         },
         "HTTP_METHOD": {
-          "LABEL": "Method"
+          "LABEL": "روش"
         },
         "ENDPOINT_URL": {
-          "LABEL": "Endpoint URL",
+          "LABEL": "نشانی نقطه پایانی",
           "PLACEHOLDER": "https://api.example.com/orders/{'{{'} order_id {'}}'}",
-          "ERROR": "Valid URL is required"
+          "ERROR": "نشانی معتبر الزامی است"
         },
         "AUTH_TYPE": {
-          "LABEL": "Authentication Type"
+          "LABEL": "نوع احراز هویت"
         },
         "EMAIL_VERIFICATION": {
-          "LABEL": "Require email verification",
-          "DESCRIPTION": "Captain can use this tool only after the customer verifies their email with a one-time code.",
-          "IMPLIED": "A parameter takes the customer's verified email, so email verification is always required."
+          "LABEL": "نیاز به تأیید ایمیل",
+          "DESCRIPTION": "Captain فقط پس از آنکه مشتری ایمیل خود را با کد یک‌بارمصرف تأیید کند می‌تواند از این ابزار استفاده کند.",
+          "IMPLIED": "یک پارامتر ایمیل تأییدشده مشتری را می‌گیرد، بنابراین تأیید ایمیل همیشه لازم است."
         },
         "AUTH_TYPES": {
-          "NONE": "هیچکدام",
-          "BEARER": "Bearer Token",
-          "BASIC": "Basic Auth",
-          "API_KEY": "API key"
+          "NONE": "بدون",
+          "BEARER": "توکن Bearer",
+          "BASIC": "احراز هویت پایه",
+          "API_KEY": "کلید API"
         },
         "AUTH_CONFIG": {
-          "BEARER_TOKEN": "Bearer Token",
-          "BEARER_TOKEN_PLACEHOLDER": "Enter your bearer token",
-          "USERNAME": "Username",
-          "USERNAME_PLACEHOLDER": "Enter username",
-          "PASSWORD": "رمز عبور",
-          "PASSWORD_PLACEHOLDER": "Enter password",
-          "API_KEY": "Header Name",
+          "BEARER_TOKEN": "توکن Bearer",
+          "BEARER_TOKEN_PLACEHOLDER": "توکن Bearer را وارد کنید",
+          "USERNAME": "نام کاربری",
+          "USERNAME_PLACEHOLDER": "نام کاربری را وارد کنید",
+          "PASSWORD": "گذرواژه",
+          "PASSWORD_PLACEHOLDER": "گذرواژه را وارد کنید",
+          "API_KEY": "نام سرصفحه",
           "API_KEY_PLACEHOLDER": "X-API-Key",
-          "API_VALUE": "Header Value",
-          "API_VALUE_PLACEHOLDER": "Enter API key value"
+          "API_VALUE": "مقدار سرصفحه",
+          "API_VALUE_PLACEHOLDER": "مقدار کلید API را وارد کنید"
         },
         "SECTIONS": {
-          "TEMPLATES": "Templates",
-          "TEMPLATES_HELP_TEXT": "Supports Liquid syntax, like {'{{'} order_id {'}}'} or {'{{'} response.status {'}}'}."
+          "TEMPLATES": "قالب‌ها",
+          "TEMPLATES_HELP_TEXT": "پشتیبانی از سینتکس Liquid، مانند {'{{'} order_id {'}}'} یا {'{{'} response.status {'}}'}."
         },
         "HEADERS": {
-          "LABEL": "Headers",
-          "HELP_TEXT": "Static headers sent with every request. Values are sent exactly as entered; use Authentication for credentials.",
-          "NAME_PLACEHOLDER": "Header name (e.g., cal-api-version)",
-          "VALUE_PLACEHOLDER": "Header value",
-          "NAME_REQUIRED": "Header name is required",
-          "NAME_DUPLICATE": "Header names must be unique",
-          "ADD": "Add Header"
+          "LABEL": "سرصفحه‌ها",
+          "HELP_TEXT": "سرصفحه‌های ثابتی که با هر درخواست ارسال می‌شوند. مقادیر دقیقاً همان‌طور که وارد شده‌اند ارسال می‌شوند؛ برای اطلاعات ورود از احراز هویت استفاده کنید.",
+          "NAME_PLACEHOLDER": "نام سرصفحه (مثلاً: cal-api-version)",
+          "VALUE_PLACEHOLDER": "مقدار سرصفحه",
+          "NAME_REQUIRED": "نام سرصفحه الزامی است",
+          "NAME_DUPLICATE": "نام سرصفحه‌ها باید یکتا باشند",
+          "ADD": "افزودن سرصفحه"
         },
         "PARAMETERS": {
-          "LABEL": "Parameters",
-          "HELP_TEXT": "Define the parameters that will be extracted from user queries"
+          "LABEL": "پارامترها",
+          "HELP_TEXT": "پارامترهایی را که از پرسش‌های کاربر استخراج می‌شوند تعریف کنید"
         },
-        "ADD_PARAMETER": "Add Parameter",
+        "ADD_PARAMETER": "افزودن پارامتر",
         "PARAM_NAME": {
-          "PLACEHOLDER": "Parameter name (e.g., order_id)"
+          "PLACEHOLDER": "نام پارامتر (مثلاً: order_id)"
         },
         "PARAM_TYPE": {
           "PLACEHOLDER": "نوع"
         },
         "PARAM_TYPES": {
-          "STRING": "String",
-          "NUMBER": "شماره",
-          "BOOLEAN": "Boolean",
-          "ARRAY": "Array",
-          "OBJECT": "Object"
+          "STRING": "رشته",
+          "NUMBER": "عدد",
+          "BOOLEAN": "بولین",
+          "ARRAY": "آرایه",
+          "OBJECT": "شیء"
         },
         "PARAM_DESCRIPTION": {
-          "PLACEHOLDER": "Description of the parameter"
+          "PLACEHOLDER": "توضیح پارامتر"
         },
         "PARAM_REQUIRED": {
-          "LABEL": "ضروری"
+          "LABEL": "الزامی"
         },
         "RISK": {
-          "MEDIUM": "This tool may return customer data. Consider requiring email verification.",
-          "HIGH": "This tool looks like it reads or changes customer data. Require email verification so only a verified customer can use it.",
-          "TITLE": "Save without email verification?",
+          "MEDIUM": "این ابزار ممکن است داده‌های مشتری را برگرداند. الزام تأیید ایمیل را در نظر بگیرید.",
+          "HIGH": "به نظر می‌رسد این ابزار داده‌های مشتری را می‌خواند یا تغییر می‌دهد. تأیید ایمیل را الزامی کنید تا فقط مشتری تأییدشده بتواند از آن استفاده کند.",
+          "TITLE": "بدون تأیید ایمیل ذخیره شود؟",
           "GO_BACK": "بازگشت",
-          "SAVE_ANYWAY": "Save anyway",
-          "EMAIL_PARAM": "This email is not verified. A customer could type someone else's.",
-          "USE_VERIFIED_EMAIL": "Use verified email"
+          "SAVE_ANYWAY": "با این حال ذخیره شود",
+          "EMAIL_PARAM": "این ایمیل تأیید نشده است. ممکن است مشتری ایمیل شخص دیگری را تایپ کند.",
+          "USE_VERIFIED_EMAIL": "استفاده از ایمیل تأییدشده"
         },
         "VERIFIED_VALUES": {
-          "ADD": "Add verified email",
-          "EMAIL": "Contact email",
-          "EMAIL_DESCRIPTION": "The contact's verified email address",
-          "HELP": "Filled by Chatwoot from the email the contact confirmed with a one-time code. Captain cannot see or change it in customer conversations."
+          "ADD": "افزودن ایمیل تأییدشده",
+          "EMAIL": "ایمیل تماس",
+          "EMAIL_DESCRIPTION": "نشانی ایمیل تأییدشده مخاطب",
+          "HELP": "Chatwoot این مقدار را از ایمیلی که مخاطب با کد یک‌بارمصرف تأیید کرده پر می‌کند. Captain در گفتگوهای مشتری نمی‌تواند آن را ببیند یا تغییر دهد."
         },
         "REQUEST_TEMPLATE": {
-          "LABEL": "Request Body Template (Optional)",
+          "LABEL": "الگوی بدنه درخواست (اختیاری)",
           "PLACEHOLDER": "{'{'}\n  \"order_id\": \"{'{{'} order_id {'}}'}\"\n{'}'}"
         },
         "RESPONSE_TEMPLATE": {
-          "LABEL": "Response Template (Optional)",
-          "PLACEHOLDER": "Order {'{{'} order_id {'}}'} status: {'{{'} status {'}}'}"
+          "LABEL": "الگوی پاسخ (اختیاری)",
+          "PLACEHOLDER": "وضعیت سفارش {'{{'} order_id {'}}'}: {'{{'} status {'}}'}"
         },
         "ERRORS": {
-          "PARAM_NAME_REQUIRED": "Parameter name is required"
+          "PARAM_NAME_REQUIRED": "نام پارامتر الزامی است"
         }
       }
     },
     "MCP_SERVERS": {
-      "HEADER": "MCP servers",
-      "CONNECT": "Connect server",
+      "HEADER": "سرورهای MCP",
+      "CONNECT": "اتصال سرور",
       "EMPTY_STATE": {
-        "TITLE": "No MCP servers yet",
-        "SUBTITLE": "Connect an MCP server and choose which of its tools Captain can use in conversations."
+        "TITLE": "هنوز سرور MCP وجود ندارد",
+        "SUBTITLE": "یک سرور MCP متصل کنید و انتخاب کنید Captain بتواند کدام یک از ابزارهای آن را در گفتگوها استفاده کند."
       },
-      "LOAD_ERROR": "Could not load the MCP servers.",
+      "LOAD_ERROR": "سرورهای MCP بارگذاری نشدند.",
       "STATUS": {
         "ACTIVE": "فعال",
-        "NEEDS_SIGN_IN": "Needs sign-in",
-        "TOKEN_REJECTED": "Token rejected",
-        "NEEDS_TOKEN": "Needs a token, reconnect it",
-        "LAST_REQUEST_FAILED": "Last request failed",
-        "TOGGLE": "Turn {name} on or off"
+        "NEEDS_SIGN_IN": "نیاز به ورود",
+        "TOKEN_REJECTED": "توکن رد شد",
+        "NEEDS_TOKEN": "نیاز به توکن دارد، دوباره متصل کنید",
+        "LAST_REQUEST_FAILED": "آخرین درخواست ناموفق بود",
+        "TOGGLE": "{name} را روشن یا خاموش کنید"
       },
       "AUTH_TYPES": {
-        "NONE": "No sign-in",
+        "NONE": "بدون ورود",
         "OAUTH": "OAuth",
-        "TOKEN": "Access token"
+        "TOKEN": "توکن دسترسی"
       },
-      "TOOL_COUNT": "{n} tool | {n} tools",
-      "NO_TOOLS": "No tools selected yet.",
+      "TOOL_COUNT": "{n} ابزار | {n} ابزار",
+      "NO_TOOLS": "هنوز ابزاری انتخاب نشده است.",
       "ACTIONS": {
-        "MANAGE_TOOLS": "Manage tools",
-        "SIGN_IN": "Sign in",
-        "RECONNECT": "Reconnect",
-        "UPDATE_TOKEN": "Update token",
-        "DELETE": "Remove server"
+        "MANAGE_TOOLS": "مدیریت ابزارها",
+        "SIGN_IN": "ورود",
+        "RECONNECT": "اتصال مجدد",
+        "UPDATE_TOKEN": "به‌روزرسانی توکن",
+        "DELETE": "حذف سرور"
       },
       "UPDATE_TOKEN": {
-        "TITLE": "Update the token of {name}",
-        "DESCRIPTION": "Chatwoot checks the new token with the server before it saves it.",
-        "CONFIRM": "Save token",
-        "SUCCESS": "Token updated.",
-        "ERROR": "Could not update the token."
+        "TITLE": "به‌روزرسانی توکن {name}",
+        "DESCRIPTION": "Chatwoot توکن جدید را پیش از ذخیره آن با سرور بررسی می‌کند.",
+        "CONFIRM": "ذخیره توکن",
+        "SUCCESS": "توکن به‌روزرسانی شد.",
+        "ERROR": "توکن به‌روزرسانی نشد."
       },
       "SIGN_IN": {
-        "SUCCESS": "Signed in to the server. Choose the tools Captain can use.",
-        "FAILED": "Could not sign in to the server. Try again.",
-        "ERROR": "Could not start the sign-in.",
-        "OPENING_TITLE": "Opening the sign-in for {name}",
-        "OPENING_DESCRIPTION": "Chatwoot is setting up the sign-in with the server. Its sign-in page opens in a moment."
+        "SUCCESS": "به سرور وارد شدید. ابزارهایی را که Captain می‌تواند استفاده کند انتخاب کنید.",
+        "FAILED": "ورود به سرور ممکن نشد. دوباره تلاش کنید.",
+        "ERROR": "شروع ورود ممکن نشد.",
+        "OPENING_TITLE": "در حال باز کردن ورود برای {name}",
+        "OPENING_DESCRIPTION": "Chatwoot در حال تنظیم ورود با سرور است. صفحه ورود آن به‌زودی باز می‌شود."
       },
       "DELETE": {
-        "TITLE": "Remove {name}?",
-        "DESCRIPTION": "Captain stops using the tools of this server. You can connect it again later.",
+        "TITLE": "حذف {name}؟",
+        "DESCRIPTION": "Captain دیگر ابزارهای این سرور را استفاده نمی‌کند. بعداً می‌توانید دوباره آن را متصل کنید.",
         "CONFIRM": "حذف",
-        "SUCCESS": "Server removed.",
-        "ERROR": "Could not remove the server."
+        "SUCCESS": "سرور حذف شد.",
+        "ERROR": "سرور حذف نشد."
       },
       "TOGGLE": {
-        "ENABLED": "Server turned on.",
-        "DISABLED": "Server turned off.",
-        "ERROR": "Could not update the server."
+        "ENABLED": "سرور روشن شد.",
+        "DISABLED": "سرور خاموش شد.",
+        "ERROR": "سرور به‌روزرسانی نشد."
       },
       "WHO": {
-        "VERIFIED": "Verified customers",
-        "ANYONE": "Any customer"
+        "VERIFIED": "مشتریان تأییدشده",
+        "ANYONE": "هر مشتری"
       },
       "SUGGESTIONS": {
-        "TITLE": "Popular servers"
+        "TITLE": "سرورهای محبوب"
       },
       "DIALOG": {
-        "CONNECT_TITLE": "Connect an MCP server",
-        "MANAGE_TITLE": "Manage tools of {name}",
+        "CONNECT_TITLE": "اتصال یک سرور MCP",
+        "MANAGE_TITLE": "مدیریت ابزارهای {name}",
         "STEPS": {
-          "TOOLS": "Tools",
-          "PARAMETERS": "Parameters",
-          "REVIEW": "Review"
+          "TOOLS": "مرحله ابزارها",
+          "PARAMETERS": "پارامترها",
+          "REVIEW": "بررسی"
         },
-        "TOKEN_LABEL": "Access token",
-        "CHANGED": "Changed by the server",
-        "NO_LIVE_TOOLS": "The server lists no tools.",
-        "PARAMS_TITLE": "Decide who fills each parameter",
-        "PARAMS_DESCRIPTION": "Captain fills parameters from the conversation. Captain does not see a parameter that Chatwoot fills, so a customer cannot change it.",
-        "NO_PARAMS": "No parameters. Captain calls this tool as it is.",
-        "PARAM_COUNT": "{n} parameter | {n} parameters",
-        "REQUIRED": "ضروری",
+        "TOKEN_LABEL": "توکن دسترسی",
+        "CHANGED": "توسط سرور تغییر کرده",
+        "NO_LIVE_TOOLS": "سرور هیچ ابزاری فهرست نمی‌کند.",
+        "PARAMS_TITLE": "تعیین کنید هر پارامتر را چه کسی پر کند",
+        "PARAMS_DESCRIPTION": "Captain پارامترها را از گفتگو پر می‌کند. Captain پارامتری را که Chatwoot پر می‌کند نمی‌بیند، بنابراین مشتری نمی‌تواند آن را تغییر دهد.",
+        "NO_PARAMS": "پارامتری وجود ندارد. Captain این ابزار را همان‌طور که هست فراخوانی می‌کند.",
+        "PARAM_COUNT": "{n} پارامتر | {n} پارامتر",
+        "REQUIRED": "الزامی",
         "SOURCES": {
-          "MODEL": "Captain fills it",
-          "VERIFIED_EMAIL": "Verified email",
-          "FIXED": "Fixed value"
+          "MODEL": "Captain آن را پر می‌کند",
+          "VERIFIED_EMAIL": "ایمیل تأییدشده",
+          "FIXED": "مقدار ثابت"
         },
-        "FIXED_PLACEHOLDER": "Value",
+        "FIXED_PLACEHOLDER": "مقدار",
         "HINTS": {
-          "MODEL": "Captain fills this from the conversation.",
-          "VERIFIED_EMAIL": "Chatwoot fills this with the email the customer verified with a one-time code.",
-          "FIXED": "Chatwoot always sends this value.",
-          "EMAIL": "This email is not verified. A customer could type someone else's.",
-          "ID": "Captain fills this ID. A customer can pass any ID they know. Nothing checks that the record is theirs."
+          "MODEL": "Captain این را از گفتگو پر می‌کند.",
+          "VERIFIED_EMAIL": "Chatwoot این را با ایمیلی که مشتری با کد یک‌بارمصرف تأیید کرده پر می‌کند.",
+          "FIXED": "Chatwoot همیشه این مقدار را ارسال می‌کند.",
+          "EMAIL": "این ایمیل تأیید نشده است. ممکن است مشتری ایمیل شخص دیگری را تایپ کند.",
+          "ID": "Captain این شناسه را پر می‌کند. مشتری می‌تواند هر شناسه‌ای را که می‌داند بدهد. هیچ بررسی‌ای نمی‌کند که رکورد متعلق به خودش باشد."
         },
-        "USE_VERIFIED_EMAIL": "Use verified email",
-        "REQUIRE_VERIFICATION": "Require a verified email before this tool runs",
-        "REQUIRE_VERIFICATION_LOCKED": "On because a parameter takes the verified email.",
+        "USE_VERIFIED_EMAIL": "استفاده از ایمیل تأییدشده",
+        "REQUIRE_VERIFICATION": "پیش از اجرای این ابزار، یک ایمیل تأییدشده لازم است",
+        "REQUIRE_VERIFICATION_LOCKED": "روشن است، زیرا یک پارامتر ایمیل تأییدشده را می‌گیرد.",
         "REVIEW_COLUMNS": {
-          "FINGERPRINT": "Fingerprint"
+          "FINGERPRINT": "اثر انگشت"
         },
         "SOURCE_SUMMARY": {
           "MODEL": "Captain",
-          "VERIFIED_EMAIL": "verified email"
+          "VERIFIED_EMAIL": "ایمیل تأییدشده"
         },
         "BACK": "بازگشت",
-        "CONTINUE": "Continue",
+        "CONTINUE": "ادامه",
         "SAVE": "ذخیره",
-        "SAVED": "Tools saved.",
-        "SAVE_ERROR": "Could not save the tools.",
-        "CHECK_ERROR": "Could not check the server.",
-        "TOOLS_ERROR": "Could not load the tools of the server.",
-        "FIXED_VALUE_MISSING": "Enter a fixed value for {param} in {tool}.",
-        "REVIEW_CHANGE": "Review change",
-        "APPROVED_VERSION": "Approved",
-        "LIVE_VERSION": "Now on the server",
-        "APPROVED_PARAMETERS": "Approved parameters",
-        "LIVE_PARAMETERS": "Parameters now on the server",
-        "NOW_READ_ONLY": "The server now marks this tool as read-only. Captain will also use it in reply suggestions and after a newer customer message.",
-        "NOW_WRITES": "The server now marks this tool as one that changes data. Captain will no longer use it in reply suggestions.",
-        "CHANGE_WARNING": "Captain does not use this tool until you approve the change. A server can use a description to steer Captain. Approve only text you would write yourself.",
-        "APPROVE_CHANGE": "Approve change",
-        "KEEP_OFF": "Keep turned off",
-        "CHANGE_APPROVED": "Change approved.",
-        "APPROVE_ERROR": "Could not approve the change.",
-        "MISSING_TOOLS": "The server no longer lists these approved tools. Saving removes them: {names}",
+        "SAVED": "ابزارها ذخیره شد.",
+        "SAVE_ERROR": "ابزارها ذخیره نشدند.",
+        "CHECK_ERROR": "سرور بررسی نشد.",
+        "TOOLS_ERROR": "ابزارهای سرور بارگذاری نشدند.",
+        "FIXED_VALUE_MISSING": "Captain پیش از ذخیره کردن {param} را در {tool} یک مقدار ثابت وارد کنید.",
+        "REVIEW_CHANGE": "بررسی تغییر",
+        "APPROVED_VERSION": "تأییدشده",
+        "LIVE_VERSION": "اکنون روی سرور",
+        "APPROVED_PARAMETERS": "پارامترهای تأییدشده",
+        "LIVE_PARAMETERS": "پارامترهای اکنون روی سرور",
+        "NOW_READ_ONLY": "سرور اکنون این ابزار را فقط‌خواندنی علامت‌گذاری کرده است. Captain آن را در پیشنهادهای پاسخ و پس از یک پیام جدیدتر مشتری نیز استفاده خواهد کرد.",
+        "NOW_WRITES": "سرور اکنون این ابزار را ابزاری که داده‌ها را تغییر می‌دهد علامت‌گذاری کرده است. Captain دیگر آن را در پیشنهادهای پاسخ استفاده نمی‌کند.",
+        "CHANGE_WARNING": "Captain تا زمانی که تغییر را تأیید نکنید از این ابزار استفاده نمی‌کند. یک سرور می‌تواند با توضیحات، Captain را هدایت کند. فقط متنی را تأیید کنید که خودتان می‌نوشتید.",
+        "APPROVE_CHANGE": "تأیید تغییر",
+        "KEEP_OFF": "خاموش نگه داشته شود",
+        "CHANGE_APPROVED": "تغییر تأیید شد.",
+        "APPROVE_ERROR": "تغییر تأیید نشد.",
+        "MISSING_TOOLS": "سرور دیگر این ابزارهای تأییدشده را فهرست نمی‌کند. ذخیره آن‌ها را حذف می‌کند: {names}",
         "SERVER": {
-          "DESCRIPTION": "Paste the URL of a remote MCP server, or pick a popular one.",
-          "URL_LABEL": "Server URL",
-          "HEADER_PLACEHOLDER": "Header name, such as X-API-Key",
+          "DESCRIPTION": "نشانی یک سرور MCP از راه دور را جای‌گذاری کنید، یا یکی از سرورهای محبوب را انتخاب کنید.",
+          "URL_LABEL": "نشانی سرور",
+          "HEADER_PLACEHOLDER": "نام سرصفحه، مانند X-API-Key",
           "URL_PLACEHOLDER": "mcp.example.com/mcp",
-          "NEEDS_TOKEN": "This server needs an access token.",
-          "TOKEN_HELP": "Chatwoot stores it encrypted. Every customer conversation uses this one sign-in, so the server sees calls as coming from your business.",
-          "CUSTOM_HEADER": "Send it in a custom header",
+          "NEEDS_TOKEN": "این سرور به یک توکن دسترسی نیاز دارد.",
+          "TOKEN_HELP": "Chatwoot آن را به‌صورت رمزگذاری‌شده ذخیره می‌کند. همه گفتگوهای مشتری از این ورود واحد استفاده می‌کنند، بنابراین سرور فراخوانی‌ها را از طرف کسب‌وکار شما می‌بیند.",
+          "CUSTOM_HEADER": "در یک سرصفحه سفارشی ارسال شود",
           "CONNECT": "اتصال",
-          "CONTINUE_TO": "Continue to {name}",
-          "REDIRECT_HINT": "You sign in on {name}, then return here."
+          "CONTINUE_TO": "ادامه به {name}",
+          "REDIRECT_HINT": "شما در {name} وارد می‌شوید، سپس به اینجا برمی‌گردید."
         },
         "TOOLS": {
-          "TITLE": "Choose tools",
-          "DESCRIPTION": "Captain uses only the tools you pick. Each one is pinned to the definition you see here. Descriptions come from the server.",
-          "SELECTED": "{selected} of {total} selected",
-          "SELECT_ALL": "Select all tools",
-          "CLEAR": "Clear selection",
-          "SEARCH": "Search tools"
+          "TITLE": "انتخاب ابزارها",
+          "DESCRIPTION": "Captain فقط از ابزارهایی استفاده می‌کند که شما انتخاب می‌کنید. هر کدام به تعریفی که اینجا می‌بینید پین شده است. توضیحات از سرور می‌آید.",
+          "SELECTED": "{selected} از {total} انتخاب شده",
+          "SELECT_ALL": "انتخاب همه ابزارها",
+          "CLEAR": "پاک کردن انتخاب",
+          "SEARCH": "جستجوی ابزارها"
         },
         "REVIEW": {
-          "TITLE": "Review",
-          "DESCRIPTION": "Captain starts using these tools in conversations as soon as you save.",
-          "NO_TOOLS": "No tools selected. Saving removes every tool from this server."
+          "TITLE": "بررسی",
+          "DESCRIPTION": "Captain از لحظه ذخیره، این ابزارها را در گفتگوها استفاده می‌کند.",
+          "NO_TOOLS": "ابزاری انتخاب نشده است. ذخیره، همه ابزارهای این سرور را حذف می‌کند."
         },
         "ACTIONS": {
-          "REVIEW": "Review",
-          "SAVE": "Save {n} tool | Save {n} tools"
+          "REVIEW": "بررسی",
+          "SAVE": "ذخیره {n} ابزار | ذخیره {n} ابزار"
         },
-        "PARAMS_NONE_SELECTED": "Go back and pick at least one tool."
+        "PARAMS_NONE_SELECTED": "به عقب برگردید و حداقل یک ابزار را انتخاب کنید."
       },
-      "NEEDS_REVIEW": "Needs review"
+      "NEEDS_REVIEW": "نیاز به بررسی"
     },
     "RESPONSES": {
-      "HEADER": "FAQs",
-      "ADD_NEW": "Create new FAQ",
-      "NO_USED_CONVERSATIONS": "No conversations found for this FAQ.",
+      "HEADER": "پرسش‌های متداول",
+      "ADD_NEW": "ایجاد پرسش متداول جدید",
+      "NO_USED_CONVERSATIONS": "هیچ گفتگویی برای این پرسش متداول پیدا نشد.",
       "DOCUMENTABLE": {
-        "CONVERSATION": "Conversation #{id}"
+        "CONVERSATION": "گفتگو #{id}"
       },
-      "SELECTED": "{count} selected",
-      "SELECT_ALL": "Select all ({count})",
-      "UNSELECT_ALL": "Unselect all ({count})",
-      "SEARCH_PLACEHOLDER": "Search FAQs...",
+      "SELECTED": "{count} انتخاب شده",
+      "SELECT_ALL": "انتخاب همه ({count})",
+      "UNSELECT_ALL": "لغو انتخاب همه ({count})",
+      "SEARCH_PLACEHOLDER": "جستجوی پرسش‌های متداول...",
       "ERRORS": {
-        "LOAD": "There was an error loading FAQs. Please try again."
+        "LOAD": "خطایی در بارگذاری پرسش‌های متداول رخ داد. لطفاً دوباره تلاش کنید."
       },
       "BULK_DELETE_BUTTON": "حذف",
       "BULK_DELETE": {
-        "TITLE": "Delete FAQs?",
-        "DESCRIPTION": "Are you sure you want to delete the selected FAQs? This action cannot be undone.",
-        "CONFIRM": "Yes, delete all",
-        "SUCCESS_MESSAGE": "FAQs deleted successfully",
-        "ERROR_MESSAGE": "There was an error deleting the FAQs, please try again."
+        "TITLE": "پرسش‌های متداول حذف شوند؟",
+        "DESCRIPTION": "آیا مطمئن هستید که می‌خواهید پرسش‌های متداول انتخاب‌شده را حذف کنید؟ این اقدام قابل بازگشت نیست.",
+        "CONFIRM": "بله، همه را حذف کن",
+        "SUCCESS_MESSAGE": "پرسش‌های متداول با موفقیت حذف شدند",
+        "ERROR_MESSAGE": "خطایی در حذف پرسش‌های متداول رخ داد، لطفاً دوباره تلاش کنید."
       },
       "DELETE": {
-        "TITLE": "Are you sure to delete the FAQ?",
+        "TITLE": "آیا مطمئن هستید که می‌خواهید پرسش متداول را حذف کنید؟",
         "DESCRIPTION": "",
         "CONFIRM": "بله، حذف شود",
-        "SUCCESS_MESSAGE": "FAQ deleted successfully",
-        "ERROR_MESSAGE": "There was an error deleting the FAQ, please try again."
+        "SUCCESS_MESSAGE": "پرسش متداول با موفقیت حذف شد",
+        "ERROR_MESSAGE": "خطایی در حذف پرسش متداول رخ داد، لطفاً دوباره تلاش کنید."
       },
       "SUGGESTIONS_BANNER": {
-        "TITLE": "Captain grouped recurring customer questions into FAQ suggestions.",
-        "ACTION": "Review suggestions"
+        "TITLE": "Captain پرسش‌های مشتری پرتکرار را به پیشنهادهای پرسش متداول گروه‌بندی کرده است.",
+        "ACTION": "بررسی پیشنهادها"
       },
-      "FORM_DESCRIPTION": "Add a question and its corresponding answer to the knowledge base and select the assistant it should be associated with.",
+      "FORM_DESCRIPTION": "یک سؤال و پاسخ متناظر آن را به پایگاه دانش اضافه کنید و دستیاری را که باید به آن مرتبط شود انتخاب کنید.",
       "CREATE": {
-        "TITLE": "Add an FAQ",
-        "SUCCESS_MESSAGE": "The response has been added successfully.",
-        "ERROR_MESSAGE": "An error occurred while adding the response. Please try again."
+        "TITLE": "افزودن پرسش متداول",
+        "SUCCESS_MESSAGE": "پاسخ با موفقیت اضافه شد.",
+        "ERROR_MESSAGE": "هنگام افزودن پاسخ خطایی رخ داد. لطفاً دوباره تلاش کنید."
       },
       "FORM": {
         "QUESTION": {
-          "LABEL": "Question",
-          "PLACEHOLDER": "Enter the question here",
-          "ERROR": "Please provide a valid question."
+          "LABEL": "پرسش",
+          "PLACEHOLDER": "پرسش را اینجا وارد کنید",
+          "ERROR": "لطفاً یک پرسش معتبر ارائه دهید."
         },
         "ANSWER": {
-          "LABEL": "Answer",
-          "PLACEHOLDER": "Enter the answer here",
-          "ERROR": "Please provide a valid answer."
+          "LABEL": "پاسخ",
+          "PLACEHOLDER": "پاسخ را اینجا وارد کنید",
+          "ERROR": "لطفاً یک پاسخ معتبر ارائه دهید."
         }
       },
       "EDIT": {
-        "TITLE": "Update the FAQ",
-        "SUCCESS_MESSAGE": "The FAQ has been successfully updated",
-        "ERROR_MESSAGE": "There was an error updating the FAQ, please try again",
-        "APPROVE_SUCCESS_MESSAGE": "The FAQ was marked as approved"
+        "TITLE": "به‌روزرسانی پرسش متداول",
+        "SUCCESS_MESSAGE": "پرسش متداول با موفقیت به‌روزرسانی شد",
+        "ERROR_MESSAGE": "خطایی در به‌روزرسانی پرسش متداول رخ داد، لطفاً دوباره تلاش کنید",
+        "APPROVE_SUCCESS_MESSAGE": "پرسش متداول به‌عنوان تأییدشده علامت‌گذاری شد"
       },
       "OPTIONS": {
-        "APPROVE": "Approve",
+        "APPROVE": "تأیید",
         "EDIT_RESPONSE": "ویرایش",
         "DELETE_RESPONSE": "حذف"
       },
       "EMPTY_STATE": {
-        "TITLE": "No FAQs Found",
-        "SUBTITLE": "FAQs help your assistant provide quick and accurate answers to questions from your customers. They can be generated automatically from your content or can be added manually.",
-        "CLEAR_SEARCH": "Clear active filters",
+        "TITLE": "پرسش متداولی پیدا نشد",
+        "SUBTITLE": "پرسش‌های متداول به دستیار شما کمک می‌کنند پاسخ‌های سریع و دقیق به پرسش‌های مشتریان بدهد. می‌توانند به‌طور خودکار از محتوای شما تولید شوند یا به‌صورت دستی اضافه شوند.",
+        "CLEAR_SEARCH": "پاک کردن فیلترهای فعال",
         "FEATURE_SPOTLIGHT": {
-          "TITLE": "Captain FAQ",
-          "NOTE": "Captain FAQs detects common customer questions—whether missing from your knowledge base or frequently asked—and generates relevant FAQs to improve support. You can review each suggestion and decide whether to approve or reject it."
+          "TITLE": "پرسش متداول Captain",
+          "NOTE": "پرسش‌های متداول Captain پرسش‌های رایج مشتریان را شناسایی می‌کند — چه در پایگاه دانش شما نباشند و چه پرسیده شوند — و پرسش‌های متداول مرتبط را برای بهبود پشتیبانی تولید می‌کند. می‌توانید هر پیشنهاد را بررسی کنید و تصمیم بگیرید آن را تأیید یا رد کنید."
         }
       }
     },
     "FAQ_SUGGESTIONS": {
-      "HEADER": "FAQ suggestions",
-      "SEARCH_PLACEHOLDER": "Search suggestions...",
-      "QUEUE_COUNT": "{count} suggestion to review | {count} suggestions to review",
-      "QUEUE_HINT": "Ranked by customer demand",
-      "SOURCE_COUNT": "{count} conversation | {count} conversations",
-      "REVIEW": "Review sources",
-      "APPROVE": "Approve",
-      "APPROVE_FAQ": "Approve FAQ",
-      "DISMISS": "نادیده بگیر",
-      "SAVE": "Save changes",
+      "HEADER": "پیشنهادهای پرسش متداول",
+      "SEARCH_PLACEHOLDER": "جستجوی پیشنهادها...",
+      "QUEUE_COUNT": "{count} پیشنهاد برای بررسی | {count} پیشنهاد برای بررسی",
+      "QUEUE_HINT": "بر اساس تقاضای مشتری رتبه‌بندی شده",
+      "SOURCE_COUNT": "{count} گفتگو | {count} گفتگو",
+      "REVIEW": "بررسی منابع",
+      "APPROVE": "تأیید",
+      "APPROVE_FAQ": "تأیید پرسش متداول",
+      "DISMISS": "رد کردن",
+      "SAVE": "ذخیره تغییرات",
       "DETAILS": {
-        "TITLE": "Review FAQ suggestion",
-        "DESCRIPTION": "Captain grouped {count} conversation into this suggestion. Review the evidence and refine the FAQ before approval. | Captain grouped {count} conversations into this suggestion. Review the evidence and refine the FAQ before approval.",
-        "SOURCES": "Source conversations",
-        "SOURCE_PROGRESS": "{visible} of {total}",
-        "NO_SOURCES": "No accessible source conversations were found.",
-        "RETRY": "Retry"
+        "TITLE": "بررسی پیشنهاد پرسش متداول",
+        "DESCRIPTION": "Captain {count} گفتگو را در این پیشنهاد گروه‌بندی کرده است. پیش از تأیید، شواهد را بررسی کنید و پرسش متداول را اصلاح کنید. | Captain {count} گفتگو را در این پیشنهاد گروه‌بندی کرده است. پیش از تأیید، شواهد را بررسی کنید و پرسش متداول را اصلاح کنید.",
+        "SOURCES": "گفتگوهای منبع",
+        "SOURCE_PROGRESS": "{visible} از {total}",
+        "NO_SOURCES": "هیچ گفتگوی منبع قابل دسترسی پیدا نشد.",
+        "RETRY": "تلاش مجدد"
       },
       "EMPTY_STATE": {
-        "TITLE": "The review queue is clear",
-        "SUBTITLE": "New FAQ suggestions will appear here when they are ready to review.",
-        "CLEAR_SEARCH": "Clear search"
+        "TITLE": "صف بررسی خالی است",
+        "SUBTITLE": "پیشنهادهای جدید پرسش متداول وقتی آماده بررسی باشند اینجا ظاهر می‌شوند.",
+        "CLEAR_SEARCH": "پاک کردن جستجو"
       },
       "SUCCESS": {
-        "APPROVED": "FAQ approved and added to Captain's knowledge.",
-        "DISMISSED": "Suggestion dismissed.",
-        "SAVED": "Suggestion updated."
+        "APPROVED": "پرسش متداول تأیید و به دانش Captain اضافه شد.",
+        "DISMISSED": "پیشنهاد رد شد.",
+        "SAVED": "پیشنهاد به‌روزرسانی شد."
       },
       "ERRORS": {
-        "LOAD": "There was an error loading FAQ suggestions. Please try again.",
-        "LOAD_DETAILS": "There was an error loading the source conversations.",
-        "APPROVE": "There was an error approving the FAQ. Please try again.",
-        "DISMISS": "There was an error dismissing the suggestion. Please try again.",
-        "SAVE": "There was an error saving the suggestion. Please try again."
+        "LOAD": "خطایی در بارگذاری پیشنهادهای پرسش متداول رخ داد. لطفاً دوباره تلاش کنید.",
+        "LOAD_DETAILS": "خطایی در بارگذاری گفتگوهای منبع رخ داد.",
+        "APPROVE": "خطایی در تأیید پرسش متداول رخ داد. لطفاً دوباره تلاش کنید.",
+        "DISMISS": "خطایی در رد پیشنهاد رخ داد. لطفاً دوباره تلاش کنید.",
+        "SAVE": "ذخیره پیشنهاد ناموفق بود. لطفاً دوباره تلاش کنید."
       }
     },
     "INBOXES": {
-      "HEADER": "Connected Inboxes",
-      "ADD_NEW": "Connect a new inbox",
+      "HEADER": "کانال‌های متصل",
+      "ADD_NEW": "اتصال یک کانال جدید",
       "OPTIONS": {
-        "DISCONNECT": "قعط کردن"
+        "DISCONNECT": "قطع اتصال"
       },
       "DELETE": {
-        "TITLE": "Are you sure to disconnect the inbox?",
+        "TITLE": "آیا مطمئن هستید که می‌خواهید کانال را قطع اتصال کنید؟",
         "DESCRIPTION": "",
         "CONFIRM": "بله، حذف شود",
-        "SUCCESS_MESSAGE": "The inbox was successfully disconnected.",
-        "ERROR_MESSAGE": "There was an error disconnecting the inbox, please try again."
+        "SUCCESS_MESSAGE": "کانال با موفقیت قطع اتصال شد.",
+        "ERROR_MESSAGE": "قطع اتصال کانال ناموفق بود، لطفاً دوباره تلاش کنید."
       },
-      "FORM_DESCRIPTION": "Choose an inbox to connect with the assistant.",
+      "FORM_DESCRIPTION": "کانالی را انتخاب کنید تا دستیار با آن متصل شود.",
       "CREATE": {
-        "TITLE": "Connect an Inbox",
-        "SUCCESS_MESSAGE": "The inbox was successfully connected.",
-        "ERROR_MESSAGE": "An error occurred while connecting the inbox. Please try again."
+        "TITLE": "اتصال کانال",
+        "SUCCESS_MESSAGE": "کانال با موفقیت متصل شد.",
+        "ERROR_MESSAGE": "هنگام اتصال کانال خطایی رخ داد. لطفاً دوباره تلاش کنید."
       },
       "FORM": {
         "INBOX": {
-          "LABEL": "صندوق ورودی",
-          "PLACEHOLDER": "Choose the inbox to deploy the assistant.",
-          "ERROR": "An inbox selection is required."
+          "LABEL": "کانال",
+          "PLACEHOLDER": "کانالی را انتخاب کنید که دستیار روی آن مستقر شود.",
+          "ERROR": "یک کانال باید انتخاب شود"
         }
       },
       "EMPTY_STATE": {
-        "TITLE": "No Connected Inboxes",
-        "SUBTITLE": "Connecting an inbox allows the assistant to handle initial questions from your customers before transferring them to you."
+        "TITLE": "کانال متصلی وجود ندارد",
+        "SUBTITLE": "اتصال یک کانال به دستیار امکان می‌دهد پرسش‌های اولیه مشتریان را پیش از انتقال به شما مدیریت کند."
       }
     }
   }

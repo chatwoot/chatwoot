@@ -23,6 +23,8 @@ import {
 } from './helper/pushHelper';
 import ReconnectService from 'dashboard/helper/ReconnectService';
 import { useUISettings } from 'dashboard/composables/useUISettings';
+import { getLanguageDirection } from 'dashboard/components/widgets/conversation/advancedFilterItems/languages';
+import { normalizeLocale } from 'shared/helpers/localeHelper';
 
 export default {
   name: 'App',
@@ -68,12 +70,21 @@ export default {
       currentUser: 'getCurrentUser',
       authUIFlags: 'getAuthUIFlags',
     }),
+    currentLocale() {
+      return normalizeLocale(this.$root.$i18n?.locale || 'en');
+    },
     hideOnOnboardingView() {
       return !isOnOnboardingView(this.$route);
     },
   },
 
   watch: {
+    currentLocale: {
+      immediate: true,
+      handler(locale) {
+        this.syncDocumentLanguage(locale);
+      },
+    },
     currentAccountId: {
       immediate: true,
       handler() {
@@ -107,7 +118,16 @@ export default {
     setLocale(locale) {
       if (locale) {
         this.$root.$i18n.locale = locale;
+        this.syncDocumentLanguage(locale);
       }
+    },
+    syncDocumentLanguage(locale) {
+      const normalizedLocale = normalizeLocale(locale);
+      const baseLocale = normalizedLocale.split('-')[0];
+      document.documentElement.lang = normalizedLocale;
+      document.documentElement.dir = getLanguageDirection(baseLocale)
+        ? 'rtl'
+        : 'ltr';
     },
     async initializeAccount() {
       await this.$store.dispatch('accounts/get');
@@ -143,6 +163,7 @@ export default {
     id="app"
     class="flex flex-col w-full h-screen min-h-0 bg-n-background"
     :dir="isRTL ? 'rtl' : 'ltr'"
+    :lang="currentLocale"
   >
     <ImpersonationBanner />
     <UpdateBanner :latest-chatwoot-version="latestChatwootVersion" />

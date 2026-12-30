@@ -178,7 +178,7 @@ const allowedMenuItems = computed(() => {
         </div>
       </button>
     </template>
-    <DropdownBody class="bottom-12 z-50 mb-2 w-80 ltr:left-0 rtl:right-0">
+    <DropdownBody class="bottom-12 z-50 mb-2 w-80 start-0">
       <SidebarProfileMenuStatus :has-voice-inbox="hasVoiceInbox" />
       <DropdownSeparator />
       <template v-for="item in allowedMenuItems" :key="item.label">

@@ -6,6 +6,7 @@ import ComboBoxDropdown from 'dashboard/components-next/combobox/ComboBoxDropdow
 import EmojiIcon from 'dashboard/components-next/emoji-icon-picker/EmojiIcon.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
+import { includesPersianText } from 'shared/helpers/localeHelper';
 
 // Drag-reorderable multi-select capped at `max`. The model is the ordered list
 // of selected values.
@@ -85,9 +86,8 @@ const dropdownOptions = computed(() => {
   );
   if (props.serverSearch) return available;
 
-  const query = searchQuery.value.toLowerCase();
   return available.filter(option =>
-    option.label?.toLowerCase().includes(query)
+    includesPersianText(option.label, searchQuery.value)
   );
 });
 

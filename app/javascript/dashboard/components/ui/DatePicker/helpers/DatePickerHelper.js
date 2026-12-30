@@ -8,6 +8,8 @@ import {
   addYears,
   startOfMonth,
   isSameMonth,
+  setMonth,
+  setYear,
   format,
   startOfWeek,
   endOfWeek,
@@ -18,6 +20,24 @@ import {
   isSameDay,
   isWithinInterval,
 } from 'date-fns';
+import {
+  getDocumentLocale,
+  isPersianLocale,
+} from 'shared/helpers/localeHelper';
+import {
+  addJalaliMonths,
+  formatJalaliMonthName,
+  formatJalaliYear,
+  getJalaliDay,
+  getJalaliMonth,
+  getJalaliMonthGrid,
+  getJalaliMonthLength,
+  getJalaliWeekLabels,
+  getJalaliYear,
+  isSameJalaliMonth,
+  startOfJalaliMonth,
+  fromJalali,
+} from 'shared/helpers/jalaliDateHelper';
 
 // Constants for calendar and date ranges
 export const calendarWeeks = [
@@ -81,11 +101,29 @@ export const CALENDAR_PERIODS = {
   YEAR: 'year',
 };
 
-// Utility functions for date operations
-export const monthName = currentDate => format(currentDate, 'MMMM');
-export const yearName = currentDate => format(currentDate, 'yyyy');
+const resolveLocale = locale => locale || getDocumentLocale();
 
-export const getIntlDateFormatForLocale = () => {
+export const isJalaliCalendar = locale =>
+  isPersianLocale(resolveLocale(locale));
+
+// Utility functions for date operations
+export const monthName = (currentDate, locale) =>
+  isJalaliCalendar(locale)
+    ? formatJalaliMonthName(currentDate)
+    : format(currentDate, 'MMMM');
+
+export const yearName = (currentDate, locale) =>
+  isJalaliCalendar(locale)
+    ? formatJalaliYear(currentDate)
+    : format(currentDate, 'yyyy');
+
+export const getCalendarWeekLabels = locale =>
+  isJalaliCalendar(locale)
+    ? getJalaliWeekLabels().map((label, index) => ({ id: index + 1, label }))
+    : calendarWeeks;
+
+export const getIntlDateFormatForLocale = (locale = getDocumentLocale()) => {
+  if (isJalaliCalendar(locale)) return 'YYYY/MM/DD';
   const year = 2222;
   const month = 12;
   const day = 15;
@@ -99,15 +137,64 @@ export const getIntlDateFormatForLocale = () => {
     .replace(`${day}`, 'dd');
 };
 
+// Calendar-aware month/year helpers. Persian switches the visible grid and
+// navigation to the Solar Hijri calendar while selected values stay Gregorian
+// Date objects, so reports and URL params keep their existing semantics.
+export const startOfCalendarMonth = (date, locale) =>
+  isJalaliCalendar(locale) ? startOfJalaliMonth(date) : startOfMonth(date);
+
+export const addCalendarMonths = (date, amount, locale) =>
+  isJalaliCalendar(locale)
+    ? addJalaliMonths(date, amount)
+    : addMonths(startOfMonth(date), amount);
+
+export const isSameCalendarMonth = (first, second, locale) =>
+  isJalaliCalendar(locale)
+    ? isSameJalaliMonth(first, second)
+    : isSameMonth(first, second);
+
+export const getCalendarMonthIndex = (date, locale) =>
+  isJalaliCalendar(locale) ? getJalaliMonth(date) - 1 : date.getMonth();
+
+export const getCalendarYear = (date, locale) =>
+  isJalaliCalendar(locale) ? getJalaliYear(date) : date.getFullYear();
+
+export const setCalendarMonth = (date, monthIndex, locale) => {
+  if (isJalaliCalendar(locale)) {
+    return fromJalali({
+      jy: getJalaliYear(date),
+      jm: monthIndex + 1,
+      jd: 1,
+    });
+  }
+  return setMonth(startOfMonth(date), monthIndex);
+};
+
+export const setCalendarYear = (date, year, locale) => {
+  if (isJalaliCalendar(locale)) {
+    return fromJalali({ jy: year, jm: getJalaliMonth(date), jd: 1 });
+  }
+  return setYear(date, year);
+};
+
+export const formatCalendarYearLabel = (year, locale) =>
+  isJalaliCalendar(locale)
+    ? formatJalaliYear(fromJalali({ jy: year, jm: 1, jd: 1 }))
+    : String(year);
+
 // Utility functions for calendar operations
 export const chunk = (array, size) =>
   Array.from({ length: Math.ceil(array.length / size) }, (_, index) =>
     array.slice(index * size, index * size + size)
   );
 
-export const getWeeksForMonth = (date, weekStartsOn = 1) => {
+export const getWeeksForMonth = (date, weekStartsOn, locale) => {
+  if (isJalaliCalendar(locale)) return getJalaliMonthGrid(date);
+  const firstWeekDay = weekStartsOn ?? 1;
   const startOfTheMonth = startOfMonth(date);
-  const startOfTheFirstWeek = startOfWeek(startOfTheMonth, { weekStartsOn });
+  const startOfTheFirstWeek = startOfWeek(startOfTheMonth, {
+    weekStartsOn: firstWeekDay,
+  });
   const endOfTheLastWeek = addDays(startOfTheFirstWeek, 41); // Covering six weeks to fill the calendar
   return chunk(
     eachDayOfInterval({ start: startOfTheFirstWeek, end: endOfTheLastWeek }),
@@ -120,8 +207,27 @@ export const moveCalendarDate = (
   startCurrentDate,
   endCurrentDate,
   direction,
-  period
+  period,
+  locale
 ) => {
+  const jalali = isJalaliCalendar(locale);
+  const directionMultiplier = direction === 'prev' ? -1 : 1;
+
+  if (jalali) {
+    const amount =
+      period === 'year' ? directionMultiplier * 12 : directionMultiplier;
+    if (calendar === 'start') {
+      return {
+        start: addJalaliMonths(startCurrentDate, amount),
+        end: endCurrentDate,
+      };
+    }
+    return {
+      start: startCurrentDate,
+      end: addJalaliMonths(endCurrentDate, amount),
+    };
+  }
+
   const adjustFunctions = {
     month: { prev: subMonths, next: addMonths },
     year: { prev: subYears, next: addYears },
@@ -143,10 +249,18 @@ export const isToday = (currentDate, date) =>
   date.getMonth() === currentDate.getMonth() &&
   date.getFullYear() === currentDate.getFullYear();
 
-export const isCurrentMonth = (day, referenceDate) =>
-  isSameMonth(day, referenceDate);
+export const isCurrentMonth = (day, referenceDate, locale) => {
+  if (isJalaliCalendar(locale)) return isSameJalaliMonth(day, referenceDate);
+  return isSameMonth(day, referenceDate);
+};
 
-export const isLastDayOfMonth = day => {
+export const isLastDayOfMonth = (day, locale) => {
+  if (isJalaliCalendar(locale)) {
+    return (
+      getJalaliDay(day) ===
+      getJalaliMonthLength(getJalaliYear(day), getJalaliMonth(day))
+    );
+  }
   const lastDay = endOfMonth(day);
   return day.getDate() === lastDay.getDate();
 };
@@ -205,8 +319,13 @@ export const isHoveringNextDayInRange = (
   return false;
 };
 
+// Week starts on Saturday in Iran and Monday for Gregorian selections.
+export const getWeekStartsOn = locale => (isJalaliCalendar(locale) ? 6 : 1);
+
 // Helper func to determine active date ranges based on user selection
-export const getActiveDateRange = (range, currentDate) => {
+export const getActiveDateRange = (range, currentDate, locale) => {
+  const weekStartsOn = getWeekStartsOn(locale);
+  const jalali = isJalaliCalendar(locale);
   const ranges = {
     last7days: () => ({
       start: startOfDay(subDays(currentDate, 6)),
@@ -229,11 +348,13 @@ export const getActiveDateRange = (range, currentDate) => {
       end: endOfDay(currentDate),
     }),
     thisWeek: () => ({
-      start: startOfDay(startOfWeek(currentDate, { weekStartsOn: 1 })),
+      start: startOfDay(startOfWeek(currentDate, { weekStartsOn })),
       end: endOfDay(currentDate),
     }),
     monthToDate: () => ({
-      start: startOfDay(startOfMonth(currentDate)),
+      start: startOfDay(
+        jalali ? startOfJalaliMonth(currentDate) : startOfMonth(currentDate)
+      ),
       end: endOfDay(currentDate),
     }),
     custom: () => ({ start: currentDate, end: currentDate }),
@@ -248,29 +369,40 @@ export const isNavigableRange = rangeType =>
   rangeType === DATE_RANGE_TYPES.MONTH_TO_DATE ||
   rangeType === DATE_RANGE_TYPES.THIS_WEEK;
 
-const WEEK_START = 1; // Monday
-
-const getWeekRangeAtOffset = (offset, currentDate) => {
+const getWeekRangeAtOffset = (offset, currentDate, locale) => {
+  const weekStartsOn = getWeekStartsOn(locale);
   if (offset === 0) {
     return {
-      start: startOfDay(startOfWeek(currentDate, { weekStartsOn: WEEK_START })),
+      start: startOfDay(startOfWeek(currentDate, { weekStartsOn })),
       end: endOfDay(currentDate),
     };
   }
   const targetWeek = addWeeks(currentDate, offset);
   return {
-    start: startOfDay(startOfWeek(targetWeek, { weekStartsOn: WEEK_START })),
-    end: endOfDay(endOfWeek(targetWeek, { weekStartsOn: WEEK_START })),
+    start: startOfDay(startOfWeek(targetWeek, { weekStartsOn })),
+    end: endOfDay(endOfWeek(targetWeek, { weekStartsOn })),
   };
 };
 
-const getMonthRangeAtOffset = (offset, currentDate) => {
+const getMonthRangeAtOffset = (offset, currentDate, locale) => {
+  const jalali = isJalaliCalendar(locale);
   if (offset === 0) {
     return {
-      start: startOfDay(startOfMonth(currentDate)),
+      start: startOfDay(
+        jalali ? startOfJalaliMonth(currentDate) : startOfMonth(currentDate)
+      ),
       end: endOfDay(currentDate),
     };
   }
+
+  if (jalali) {
+    const targetMonth = addJalaliMonths(currentDate, offset);
+    return {
+      start: startOfDay(targetMonth),
+      end: endOfDay(subDays(addJalaliMonths(targetMonth, 1), 1)),
+    };
+  }
+
   const targetMonth = addMonths(currentDate, offset);
   return {
     start: startOfDay(startOfMonth(targetMonth)),
@@ -278,13 +410,10 @@ const getMonthRangeAtOffset = (offset, currentDate) => {
   };
 };
 
-export const getRangeAtOffset = (
-  rangeType,
-  offset,
-  currentDate = new Date()
-) => {
+export const getRangeAtOffset = (rangeType, offset, currentDate, locale) => {
+  const referenceDate = currentDate || new Date();
   if (rangeType === DATE_RANGE_TYPES.THIS_WEEK) {
-    return getWeekRangeAtOffset(offset, currentDate);
+    return getWeekRangeAtOffset(offset, referenceDate, locale);
   }
-  return getMonthRangeAtOffset(offset, currentDate);
+  return getMonthRangeAtOffset(offset, referenceDate, locale);
 };

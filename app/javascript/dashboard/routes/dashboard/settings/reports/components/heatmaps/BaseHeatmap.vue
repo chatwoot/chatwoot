@@ -4,6 +4,11 @@ import { HeatmapChart } from '@chatwoot/viz';
 
 import format from 'date-fns/format';
 import getDay from 'date-fns/getDay';
+import {
+  formatLocaleByPattern,
+  isPersianLocale,
+  toPersianDigits,
+} from 'shared/helpers/localeHelper';
 
 import { groupHeatmapByDay } from 'helpers/ReportsDataHelper';
 import { useI18n } from 'vue-i18n';
@@ -36,26 +41,41 @@ const props = defineProps({
   },
 });
 const emit = defineEmits(['cellClick']);
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const isPersian = computed(() => isPersianLocale(locale.value));
 
 function formatDate(dateString) {
-  return format(new Date(dateString), 'MMM d, yyyy');
+  const date = new Date(dateString);
+  return (
+    formatLocaleByPattern(date, 'MMM d, yyyy') || format(date, 'MMM d, yyyy')
+  );
 }
 
-const DAYS_OF_WEEK = [
-  t('DAYS_OF_WEEK.SUNDAY'),
-  t('DAYS_OF_WEEK.MONDAY'),
-  t('DAYS_OF_WEEK.TUESDAY'),
-  t('DAYS_OF_WEEK.WEDNESDAY'),
-  t('DAYS_OF_WEEK.THURSDAY'),
-  t('DAYS_OF_WEEK.FRIDAY'),
-  t('DAYS_OF_WEEK.SATURDAY'),
+const DAY_KEYS = [
+  'SUNDAY',
+  'MONDAY',
+  'TUESDAY',
+  'WEDNESDAY',
+  'THURSDAY',
+  'FRIDAY',
+  'SATURDAY',
 ];
 
-const columns = Array.from({ length: 24 }, (_, hour) => ({
-  id: hour,
-  label: `${String(hour).padStart(2, '0')}:00`,
-}));
+const dayLabels = computed(() =>
+  Object.fromEntries(
+    DAY_KEYS.map((key, index) => [index, t(`DAYS_OF_WEEK.${key}`)])
+  )
+);
+
+const columns = computed(() =>
+  Array.from({ length: 24 }, (_, hour) => {
+    const label = `${String(hour).padStart(2, '0')}:00`;
+    return {
+      id: hour,
+      label: isPersian.value ? toPersianDigits(label) : label,
+    };
+  })
+);
 
 const QUANTILES = [0.2, 0.4, 0.6, 0.8, 0.9, 0.99];
 
@@ -88,13 +108,15 @@ const chartData = computed(() => {
 
     return {
       id: dateKey,
-      label: DAYS_OF_WEEK[getDay(date)],
+      label: dayLabels.value[getDay(date)],
       description: formatDate(dateKey),
-      data: columns.map(({ id }) => valuesByHour.get(id) ?? null),
+      data: columns.value.map(({ id }) => valuesByHour.get(id) ?? null),
     };
   });
 
-  return { columns, rows };
+  // Keep the chronological order returned by the API: the heatmap is a rolling
+  // window, so regrouping by weekday would make dates jump across week edges.
+  return { columns: columns.value, rows };
 });
 
 const heatmapColors = computed(() => COLOR_SCHEMES[props.colorScheme]);

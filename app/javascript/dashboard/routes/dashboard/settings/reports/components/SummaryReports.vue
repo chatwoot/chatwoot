@@ -2,6 +2,7 @@
 import OverviewReportFilters from './OverviewReportFilters.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import { formatTime } from '@chatwoot/utils';
+import { formatLocaleNumber } from 'shared/helpers/localeHelper';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
 import Table from 'dashboard/components/table/Table.vue';
@@ -106,7 +107,7 @@ const columns = computed(() => [
 
 const renderAvgTime = value => (value ? formatTime(value) : '--');
 
-const renderCount = value => (value ? value.toLocaleString() : '--');
+const renderCount = value => (value ? formatLocaleNumber(value) : '--');
 
 const tableData = computed(() =>
   rowItems.value.map(row => {

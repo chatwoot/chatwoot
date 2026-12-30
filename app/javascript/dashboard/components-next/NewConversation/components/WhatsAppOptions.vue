@@ -7,6 +7,7 @@ import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Popover from 'dashboard/components-next/popover/Popover.vue';
 import WhatsappTemplate from './WhatsappTemplate.vue';
+import { includesPersianText } from 'shared/helpers/localeHelper';
 
 const props = defineProps({
   inboxId: {
@@ -36,7 +37,7 @@ const whatsAppTemplateMessages = computed(() => {
 
 const filteredTemplates = computed(() => {
   return whatsAppTemplateMessages.value.filter(template =>
-    template.name.toLowerCase().includes(searchQuery.value.toLowerCase())
+    includesPersianText(template.name, searchQuery.value)
   );
 });
 
@@ -90,7 +91,7 @@ const handleSendMessage = (template, hide) => {
         <div class="relative w-full">
           <Icon
             icon="i-lucide-search"
-            class="absolute size-3.5 top-2 ltr:left-3 rtl:right-3"
+            class="absolute size-3.5 top-2 start-3"
           />
           <input
             v-model="searchQuery"
@@ -100,7 +101,7 @@ const handleSendMessage = (template, hide) => {
                 'COMPOSE_NEW_CONVERSATION.FORM.WHATSAPP_OPTIONS.SEARCH_PLACEHOLDER'
               )
             "
-            class="w-full h-8 py-2 ltr:pl-10 rtl:pr-10 ltr:pr-2 rtl:pl-2 text-sm reset-base outline-none border-none rounded-lg bg-n-alpha-black2 dark:bg-n-solid-1 text-n-slate-12"
+            class="w-full h-8 py-2 ps-10 pe-2 text-sm reset-base outline-none border-none rounded-lg bg-n-alpha-black2 dark:bg-n-solid-1 text-n-slate-12"
           />
         </div>
         <div

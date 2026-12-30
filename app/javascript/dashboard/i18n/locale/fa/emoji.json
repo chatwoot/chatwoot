@@ -1,35 +1,35 @@
 {
   "EMOJI": {
-    "PLACEHOLDER": "جستجوی اموجی",
-    "NOT_FOUND": "هیچ اموجی با جستجوی شما مطابقت ندارد",
+    "PLACEHOLDER": "جستجوی شکلک‌ها",
+    "NOT_FOUND": "هیچ شکلکی با جستجوی شما مطابقت ندارد",
     "REMOVE": "حذف"
   },
   "EMOJI_ICON_PICKER": {
     "TABS": {
-      "ICONS": "Icons",
-      "EMOJIS": "Emojis"
+      "ICONS": "نمادها",
+      "EMOJIS": "شکلک‌ها"
     },
-    "SEARCH_EMOJI": "Search emoji…",
-    "SEARCH_ICON": "Search icons…",
-    "FREQUENTLY_USED": "Frequently used",
-    "NO_EMOJI": "هیچ اموجی با جستجوی شما مطابقت ندارد",
-    "NO_ICON": "No icons match your search",
+    "SEARCH_EMOJI": "جستجوی شکلک…",
+    "SEARCH_ICON": "جستجوی نمادها…",
+    "FREQUENTLY_USED": "پرکاربرد",
+    "NO_EMOJI": "هیچ شکلکی با جستجوی شما مطابقت ندارد",
+    "NO_ICON": "هیچ نمادی با جستجوی شما مطابقت ندارد",
     "REMOVE": "حذف",
     "STYLE": {
-      "OUTLINE": "Outline icons",
-      "FILLED": "Filled icons"
+      "OUTLINE": "نمادهای خطی",
+      "FILLED": "نمادهای پرشده"
     },
     "COLORS": {
-      "SLATE": "Slate",
-      "RED": "Red",
-      "ORANGE": "Orange",
-      "AMBER": "Amber",
-      "GREEN": "Green",
-      "TEAL": "Teal",
-      "BLUE": "Blue",
-      "INDIGO": "Indigo",
-      "VIOLET": "Violet",
-      "PINK": "Pink"
+      "SLATE": "خاکستری",
+      "RED": "قرمز",
+      "ORANGE": "نارنجی",
+      "AMBER": "کهربایی",
+      "GREEN": "سبز",
+      "TEAL": "فیروزه‌ای",
+      "BLUE": "آبی",
+      "INDIGO": "نیلی",
+      "VIOLET": "بنفش",
+      "PINK": "صورتی"
     }
   }
 }

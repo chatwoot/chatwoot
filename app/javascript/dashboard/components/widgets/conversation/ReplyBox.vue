@@ -1740,11 +1740,11 @@ export default {
 }
 
 .emoji-dialog {
-  @apply top-[unset] -bottom-10 ltr:-left-80 ltr:right-[unset] rtl:left-[unset] rtl:-right-80;
+  @apply top-[unset] -bottom-10 -start-80;
 
   &::before {
     filter: drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.08));
-    @apply ltr:-right-4 bottom-2 rtl:-left-4 ltr:rotate-[270deg] rtl:rotate-[90deg];
+    @apply -end-4 bottom-2 ltr:rotate-[270deg] rtl:rotate-[90deg];
   }
 }
 
@@ -1753,7 +1753,7 @@ export default {
 
   &::before {
     transform: rotate(0deg);
-    @apply ltr:left-1 rtl:right-1 -bottom-2;
+    @apply start-1 -bottom-2;
   }
 }
 </style>

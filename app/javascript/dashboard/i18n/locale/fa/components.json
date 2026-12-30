@@ -1,31 +1,31 @@
 {
   "PAGINATION_FOOTER": {
-    "SHOWING": "Showing {startItem} - {endItem} of {totalItems} items",
-    "CURRENT_PAGE_INFO": "{currentPage} of {totalPages} pages"
+    "SHOWING": "نمایش {startItem} - {endItem} از {totalItems} مورد | نمایش {startItem} - {endItem} از {totalItems} مورد",
+    "CURRENT_PAGE_INFO": "صفحه {currentPage} از {totalPages} | صفحه {currentPage} از {totalPages}"
   },
   "COMBOBOX": {
-    "PLACEHOLDER": "Select an option...",
-    "EMPTY_SEARCH_RESULTS": "No items found for the search term `{searchTerm}`",
-    "EMPTY_STATE": "نتیجه‌ای یافت نشد.",
-    "LOADING": "Loading...",
-    "SEARCH_PLACEHOLDER": "Search...",
-    "MORE": "+{count} بیشتر"
+    "PLACEHOLDER": "یک گزینه انتخاب کنید...",
+    "EMPTY_SEARCH_RESULTS": "موردی برای عبارت جستجو «{searchTerm}» پیدا نشد",
+    "EMPTY_STATE": "نتیجه‌ای پیدا نشد.",
+    "LOADING": "در حال بارگذاری...",
+    "SEARCH_PLACEHOLDER": "جستجو...",
+    "MORE": "+{count} مورد دیگر"
   },
   "DROPDOWN_MENU": {
-    "SEARCH_PLACEHOLDER": "Search...",
-    "EMPTY_STATE": "نتیجه‌ای یافت نشد.",
+    "SEARCH_PLACEHOLDER": "جستجو...",
+    "EMPTY_STATE": "نتیجه‌ای پیدا نشد.",
     "SEARCHING": "در حال جستجو..."
   },
   "DIALOG": {
     "BUTTONS": {
       "CANCEL": "انصراف",
-      "CONFIRM": "تایید"
+      "CONFIRM": "تأیید"
     }
   },
   "PHONE_INPUT": {
     "SEARCH_PLACEHOLDER": "جستجوی کشور",
-    "ERROR": "Phone number should be empty or in E.164 format",
-    "DIAL_CODE_ERROR": "لطفاً یک کد شماره گیری را از لیست انتخاب کنید"
+    "ERROR": "شماره تلفن باید خالی باشد یا در قالب E.164 باشد",
+    "DIAL_CODE_ERROR": "لطفاً یک کد شماره‌گیری را از فهرست انتخاب کنید"
   },
   "THUMBNAIL": {
     "AUTHOR": {
@@ -33,61 +33,62 @@
     }
   },
   "BREADCRUMB": {
-    "ARIA_LABEL": "Breadcrumb"
+    "ARIA_LABEL": "مسیر راهنما"
   },
   "SWITCH": {
-    "TOGGLE": "Toggle switch"
+    "TOGGLE": "کلید تغییر وضعیت"
   },
   "LABEL": {
-    "TAG_BUTTON": "tag"
+    "TAG_BUTTON": "برچسب"
   },
   "FEATURE_ANNOUNCEMENT": {
-    "BADGE": "New",
-    "DISMISS": "Got it",
-    "PREVIOUS": "Previous",
-    "NEXT": "Next",
-    "DISMISS_HINT": "Press {key} to close",
+    "BADGE": "جدید",
+    "DISMISS": "متوجه شدم",
+    "PREVIOUS": "قبلی",
+    "NEXT": "بعدی",
+    "DISMISS_HINT": "برای بستن {key} را فشار دهید",
     "ESCAPE_KEY": "Esc",
     "CLOSE": "بستن"
   },
   "FEATURE_SPOTLIGHT": {
     "LEARN_MORE": "بیشتر بدانید",
-    "WATCH_VIDEO": "Watch video"
+    "WATCH_VIDEO": "ویدیو را تماشا کنید"
   },
   "DURATION_INPUT": {
-    "MINUTES": "Minutes",
-    "HOURS": "Hours",
-    "DAYS": "Days",
-    "PLACEHOLDER": "Enter duration"
+    "MINUTES": "دقیقه",
+    "HOURS": "ساعت",
+    "DAYS": "روز",
+    "PLACEHOLDER": "مدت زمان را وارد کنید"
   },
   "CHANNEL_SELECTOR": {
-    "COMING_SOON": "Coming Soon!"
+    "NEEDS_CARD": "یک کارت اضافه کنید",
+    "COMING_SOON": "به‌زودی!"
   },
   "SLASH_COMMANDS": {
-    "HEADING_1": "Heading 1",
-    "HEADING_2": "Heading 2",
-    "HEADING_3": "Heading 3",
-    "BOLD": "Bold",
-    "ITALIC": "Italic",
-    "STRIKETHROUGH": "Strikethrough",
-    "CODE": "Code",
-    "BULLET_LIST": "Bullet List",
-    "ORDERED_LIST": "Ordered List",
-    "TABLE": "Table",
-    "IMAGE": "Image",
-    "VIDEO": "Video",
-    "DIVIDER": "Divider"
+    "HEADING_1": "عنوان ۱",
+    "HEADING_2": "عنوان ۲",
+    "HEADING_3": "عنوان ۳",
+    "BOLD": "تیتر",
+    "ITALIC": "ایتالیک",
+    "STRIKETHROUGH": "خط‌خورده",
+    "CODE": "کد",
+    "BULLET_LIST": "فهرست گلوله‌ای",
+    "ORDERED_LIST": "فهرست شماره‌دار",
+    "TABLE": "جدول",
+    "IMAGE": "تصویر",
+    "VIDEO": "ویدیو",
+    "DIVIDER": "جداکننده"
   },
   "VIDEO_EMBED": {
-    "TAB_EMBED": "Embed link",
-    "TAB_UPLOAD": "Upload",
-    "PLACEHOLDER": "Paste a video link",
-    "HINT": "Works with YouTube, Vimeo, Loom, Wistia, Arcade, Bunny, CodePen, GuideJar and mp4 links",
-    "ERROR": "That doesn't look like a supported video link",
-    "UPLOAD_LABEL": "Choose a video file",
-    "UPLOAD_HINT": "MP4 · up to {size}MB · or drop it here",
-    "UPLOAD_ERROR": "Only MP4 files can be uploaded",
-    "ADD": "Embed",
+    "TAB_EMBED": "پیوند جاسازی",
+    "TAB_UPLOAD": "بارگذاری",
+    "PLACEHOLDER": "یک پیوند ویدیو را جایگذاری کنید",
+    "HINT": "با YouTube، Vimeo، Loom، Wistia، Arcade، Bunny، CodePen، GuideJar و پیوندهای mp4 کار می‌کند",
+    "ERROR": "این پیوند ویدیو پشتیبانی‌شده به نظر نمی‌رسد",
+    "UPLOAD_LABEL": "یک فایل ویدیویی انتخاب کنید",
+    "UPLOAD_HINT": "MP4 · حداکثر {size}MB · یا آن را اینجا رها کنید",
+    "UPLOAD_ERROR": "فقط فایل‌های MP4 قابل بارگذاری هستند",
+    "ADD": "جاسازی",
     "CANCEL": "انصراف"
   }
 }

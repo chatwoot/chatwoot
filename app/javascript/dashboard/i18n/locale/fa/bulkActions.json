@@ -1,52 +1,52 @@
 {
   "BULK_ACTION": {
-    "CONVERSATIONS_SELECTED": "{conversationCount} گفتگو انتخاب شده است",
-    "NONE": "هیچکدام",
+    "CONVERSATIONS_SELECTED": "{conversationCount} انتخاب شده",
+    "NONE": "هیچ‌کدام",
     "CLEAR_SELECTION": "پاک کردن",
-    "ASSIGN_AGENT_CONFIRMATION_LABEL": "Are you sure you want to assign {n} conversation to {agentName}? | Are you sure you want to assign {n} conversations to {agentName}?",
-    "UNASSIGN_AGENT_CONFIRMATION_LABEL": "Are you sure you want to unassign {n} conversation? | Are you sure you want to unassign {n} conversations?",
+    "ASSIGN_AGENT_CONFIRMATION_LABEL": "آیا مطمئن هستید که می‌خواهید {n} گفتگو را به {agentName} واگذار کنید؟ | آیا مطمئن هستید که می‌خواهید {n} گفتگو را به {agentName} واگذار کنید؟",
+    "UNASSIGN_AGENT_CONFIRMATION_LABEL": "آیا مطمئن هستید که می‌خواهید واگذاری {n} گفتگو را لغو کنید؟ | آیا مطمئن هستید که می‌خواهید واگذاری {n} گفتگو را لغو کنید؟",
     "YES": "بله",
-    "CANCEL": "انصراف",
+    "CANCEL": "لغو",
     "SEARCH_INPUT_PLACEHOLDER": "جستجو",
-    "ASSIGN_AGENT_TOOLTIP": "اپراتور را تعیین کنید",
-    "ASSIGN_TEAM_TOOLTIP": "تیم را تعیین کنید",
-    "ASSIGN_SUCCESFUL": "گفتگو با موفقیت اختصاص داده شده.",
-    "ASSIGN_FAILED": "گفتگو اختصاص داده نشد، لطفا دوباره امتحان کنید.",
-    "RESOLVE_SUCCESFUL": "گفتگو با موفقیت حل شد.",
-    "RESOLVE_FAILED": "گفتگو حل نشد، لطفا دوباره امتحان کنید.",
-    "ALL_CONVERSATIONS_SELECTED_ALERT": "گفتگوهای قابل مشاهده در این صفحه فقط انتخاب می‌شوند.",
+    "ASSIGN_AGENT_TOOLTIP": "واگذاری کارشناس",
+    "ASSIGN_TEAM_TOOLTIP": "واگذاری تیم",
+    "ASSIGN_SUCCESFUL": "گفتگوها با موفقیت واگذار شدند.",
+    "ASSIGN_FAILED": "واگذاری گفتگوها ناموفق بود. لطفاً دوباره تلاش کنید.",
+    "RESOLVE_SUCCESFUL": "گفتگوها با موفقیت حل شدند.",
+    "RESOLVE_FAILED": "حل کردن گفتگوها ناموفق بود. لطفاً دوباره تلاش کنید.",
+    "ALL_CONVERSATIONS_SELECTED_ALERT": "فقط گفتگوهایی که در این صفحه نمایش داده می‌شوند انتخاب شده‌اند.",
     "UPDATE": {
       "CHANGE_STATUS": "تغییر وضعیت",
       "SNOOZE_UNTIL": "به تعویق انداختن",
-      "UPDATE_SUCCESFUL": "وضعیت گفتگو با موفقیت به روز شد.",
-      "UPDATE_FAILED": "گفتگوها به روز نشدند، لطفا دوباره امتحان کنید."
+      "UPDATE_SUCCESFUL": "وضعیت گفتگو با موفقیت به‌روزرسانی شد.",
+      "UPDATE_FAILED": "به‌روزرسانی گفتگوها ناموفق بود. لطفاً دوباره تلاش کنید."
     },
     "RESOLVE": {
-      "ALL_MISSING_ATTRIBUTES": "Cannot resolve conversations due to missing required attributes",
-      "PARTIAL_SUCCESS": "Some conversations need required attributes before resolving and were skipped"
+      "ALL_MISSING_ATTRIBUTES": "به دلیل نبود ویژگی‌های الزامی، امکان حل کردن گفتگوها وجود ندارد",
+      "PARTIAL_SUCCESS": "برخی گفتگوها پیش از حل شدن به ویژگی‌های الزامی نیاز دارند و نادیده گرفته شدند"
     },
     "LABELS": {
-      "ASSIGN_LABELS": "برچسب اختصاص دهید",
-      "REMOVE_LABELS": "Remove labels",
-      "ASSIGN_SELECTED_LABELS": "اختصاص برچسب‌های انتخاب شده",
-      "REMOVE_SELECTED_LABELS": "Remove selected labels",
-      "ASSIGN_SUCCESFUL": "برچسب‌ها با موفقیت اختصاص یافتند.",
-      "ASSIGN_FAILED": "اختصاص برچسب‌ به صورت موفق انجام نشد، لطفا دوباره امتحان کنید.",
-      "REMOVE_SUCCESFUL": "Labels removed successfully.",
-      "REMOVE_FAILED": "Failed to remove labels. Please try again."
+      "ASSIGN_LABELS": "تخصیص برچسب‌ها",
+      "REMOVE_LABELS": "حذف برچسب‌ها",
+      "ASSIGN_SELECTED_LABELS": "تخصیص برچسب‌های انتخاب‌شده",
+      "REMOVE_SELECTED_LABELS": "حذف برچسب‌های انتخاب‌شده",
+      "ASSIGN_SUCCESFUL": "برچسب‌ها با موفقیت تخصیص داده شدند.",
+      "ASSIGN_FAILED": "تخصیص برچسب‌ها ناموفق بود. لطفاً دوباره تلاش کنید.",
+      "REMOVE_SUCCESFUL": "برچسب‌ها با موفقیت حذف شدند.",
+      "REMOVE_FAILED": "حذف برچسب‌ها ناموفق بود. لطفاً دوباره تلاش کنید."
     },
     "TEAMS": {
-      "NONE": "هیچکدام",
-      "ASSIGN_TEAM_CONFIRMATION_LABEL": "Are you sure you want to assign {n} conversation to {teamName}? | Are you sure you want to assign {n} conversations to {teamName}?",
-      "UNASSIGN_TEAM_CONFIRMATION_LABEL": "Are you sure you want to unassign {n} conversation? | Are you sure you want to unassign {n} conversations?",
-      "ASSIGN_SUCCESFUL": "Teams assigned successfully.",
-      "ASSIGN_FAILED": "اختصاص تیم با موفقیت انجام نشد، لطفا دوباره امتحان کنید."
+      "NONE": "هیچ‌کدام",
+      "ASSIGN_TEAM_CONFIRMATION_LABEL": "آیا مطمئن هستید که می‌خواهید {n} گفتگو را به {teamName} واگذار کنید؟ | آیا مطمئن هستید که می‌خواهید {n} گفتگو را به {teamName} واگذار کنید؟",
+      "UNASSIGN_TEAM_CONFIRMATION_LABEL": "آیا مطمئن هستید که می‌خواهید واگذاری {n} گفتگو را لغو کنید؟ | آیا مطمئن هستید که می‌خواهید واگذاری {n} گفتگو را لغو کنید؟",
+      "ASSIGN_SUCCESFUL": "تیم‌ها با موفقیت واگذار شدند.",
+      "ASSIGN_FAILED": "واگذاری تیم ناموفق بود. لطفاً دوباره تلاش کنید."
     },
     "MACROS": {
-      "EXECUTE_MACRO": "Execute macro",
-      "EXECUTE_CONFIRMATION_LABEL": "Are you sure you want to run {macroName} on {n} conversation? | Are you sure you want to run {macroName} on {n} conversations?",
-      "QUEUED": "Macro queued for {count} conversation. | Macro queued for {count} conversations.",
-      "QUEUED_WITH_MISSING_ATTRIBUTES": "Macro queued for {count} conversation. It currently lacks required attributes and may remain open. | Macro queued for {count} conversations. At least one currently lacks required attributes and may remain open."
+      "EXECUTE_MACRO": "اجرای ماکرو",
+      "EXECUTE_CONFIRMATION_LABEL": "آیا مطمئن هستید که می‌خواهید {macroName} را روی {n} گفتگو اجرا کنید؟ | آیا مطمئن هستید که می‌خواهید {macroName} را روی {n} گفتگو اجرا کنید؟",
+      "QUEUED": "ماکرو برای {count} گفتگو در صف قرار گرفت. | ماکرو برای {count} گفتگو در صف قرار گرفت.",
+      "QUEUED_WITH_MISSING_ATTRIBUTES": "ماکرو برای {count} گفتگو در صف قرار گرفت. در حال حاضر ویژگی‌های الزامی را ندارد و ممکن است باز بماند. | ماکرو برای {count} گفتگو در صف قرار گرفت. حداقل یکی از آن‌ها در حال حاضر ویژگی‌های الزامی را ندارد و ممکن است باز بماند."
     }
   }
 }

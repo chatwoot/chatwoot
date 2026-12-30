@@ -356,7 +356,7 @@ export default {
             type="search"
             size="sm"
             class="w-full"
-            custom-input-class="!ps-8 !text-xs"
+            custom-input-class="ltr:!pl-8 rtl:!pr-8 !text-xs"
             :placeholder="$t('CONVERSATION.CARD_CONTEXT_MENU.SEARCH_LABELS')"
             @click.stop
             @keydown.stop

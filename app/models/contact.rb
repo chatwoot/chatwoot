@@ -81,6 +81,7 @@ class Contact < ApplicationRecord
       )
     )
   }
+  scope :search_by_query, ->(query) { where(Search::ContactCondition.build(query)) }
   scope :order_on_created_at, lambda { |direction|
     order(
       Arel::Nodes::SqlLiteral.new(

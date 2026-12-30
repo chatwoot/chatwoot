@@ -1,7 +1,11 @@
 <script setup>
-import { ref, computed } from 'vue';
-import { getYear, addYears, subYears } from 'date-fns';
-import { CALENDAR_TYPES } from '../helpers/DatePickerHelper';
+import { ref, computed, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import {
+  getCalendarYear,
+  formatCalendarYearLabel,
+  CALENDAR_TYPES,
+} from '../helpers/DatePickerHelper';
 
 import CalendarAction from './CalendarAction.vue';
 
@@ -16,19 +20,27 @@ const props = defineProps({
 
 const emit = defineEmits(['selectYear']);
 
+const { locale } = useI18n();
 const { START_CALENDAR } = CALENDAR_TYPES;
 
+const currentViewDate = computed(() =>
+  props.calendarType === START_CALENDAR
+    ? props.startCurrentDate
+    : props.endCurrentDate
+);
+
 const calculateStartYear = date => {
-  const year = getYear(date);
+  const year = getCalendarYear(date, locale?.value);
   return year - (year % 10); // Align with the beginning of a decade
 };
 
-const startYear = ref(
-  calculateStartYear(
-    props.calendarType === START_CALENDAR
-      ? props.startCurrentDate
-      : props.endCurrentDate
-  )
+const startYear = ref(calculateStartYear(currentViewDate.value));
+
+watch(
+  [() => getCalendarYear(currentViewDate.value, locale?.value), locale],
+  () => {
+    startYear.value = calculateStartYear(currentViewDate.value);
+  }
 );
 
 const years = computed(() =>
@@ -38,20 +50,16 @@ const years = computed(() =>
 const firstYear = computed(() => years.value[0]);
 const lastYear = computed(() => years.value[years.value.length - 1]);
 
-const activeYear = computed(() => {
-  const date =
-    props.calendarType === START_CALENDAR
-      ? props.startCurrentDate
-      : props.endCurrentDate;
-  return getYear(date);
-});
+const activeYear = computed(() =>
+  getCalendarYear(currentViewDate.value, locale?.value)
+);
 
 const onClickPrev = () => {
-  startYear.value = subYears(new Date(startYear.value, 0, 1), 10).getFullYear();
+  startYear.value -= 10;
 };
 
 const onClickNext = () => {
-  startYear.value = addYears(new Date(startYear.value, 0, 1), 10).getFullYear();
+  startYear.value += 10;
 };
 
 const selectYear = year => {
@@ -63,7 +71,7 @@ const selectYear = year => {
   <div class="flex flex-col w-full gap-2 max-h-[312px]">
     <CalendarAction
       :calendar-type="calendarType"
-      :button-label="`${firstYear} - ${lastYear}`"
+      :button-label="`${formatCalendarYearLabel(firstYear, locale)} - ${formatCalendarYearLabel(lastYear, locale)}`"
       @prev="onClickPrev"
       @next="onClickNext"
     />
@@ -79,7 +87,7 @@ const selectYear = year => {
         }"
         @click.stop="selectYear(year)"
       >
-        {{ year }}
+        {{ formatCalendarYearLabel(year, locale) }}
       </button>
     </div>
   </div>

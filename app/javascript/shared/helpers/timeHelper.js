@@ -8,6 +8,21 @@ import {
   formatDistanceToNow,
   differenceInDays,
 } from 'date-fns';
+import faIR from 'date-fns/locale/fa-IR';
+import {
+  formatLocaleByPattern,
+  formatLocaleDate,
+  formatLocaleTime,
+  getDocumentLocale,
+  isPersianLocale,
+  toPersianDigits,
+} from './localeHelper';
+import { getJalaliYear } from './jalaliDateHelper';
+
+const isPersian = () => isPersianLocale(getDocumentLocale());
+
+const hasYearToken = pattern =>
+  /(^|[^A-Za-z])(yyyy|yy|y)(?=$|[^A-Za-z])/.test(pattern);
 
 /**
  * Formats a Unix timestamp into a human-readable time format.
@@ -15,9 +30,17 @@ import {
  * @param {string} [dateFormat='h:mm a'] - Desired format of the time.
  * @returns {string} Formatted time string.
  */
-export const messageStamp = (time, dateFormat = 'h:mm a') => {
+export const messageStamp = (time, dateFormat, locale) => {
   const unixTime = fromUnixTime(time);
-  return format(unixTime, dateFormat);
+  const pattern = dateFormat || 'h:mm a';
+  const currentLocale = locale || getDocumentLocale();
+  if (isPersianLocale(currentLocale)) {
+    return (
+      formatLocaleByPattern(unixTime, pattern, currentLocale) ||
+      formatLocaleTime(unixTime, undefined, currentLocale)
+    );
+  }
+  return format(unixTime, pattern);
 };
 
 /**
@@ -29,6 +52,17 @@ export const messageStamp = (time, dateFormat = 'h:mm a') => {
 export const messageTimestamp = (time, dateFormat = 'MMM d, yyyy') => {
   const messageTime = fromUnixTime(time);
   const now = new Date();
+  if (isPersian()) {
+    const sameJalaliYear = getJalaliYear(messageTime) === getJalaliYear(now);
+    // Keep the fields the caller asked for (some callers request a date plus
+    // time). Add the year only when the timestamp falls in another Jalali year
+    // and the requested format did not already include it.
+    const pattern =
+      sameJalaliYear || hasYearToken(dateFormat)
+        ? dateFormat
+        : `yyyy ${dateFormat}`;
+    return formatLocaleByPattern(messageTime, pattern) || dateFormat;
+  }
   const messageDate = format(messageTime, dateFormat);
   if (!isSameYear(messageTime, now)) {
     return format(messageTime, 'LLL d y, h:mm a');
@@ -46,8 +80,20 @@ export const messageTimestamp = (time, dateFormat = 'MMM d, yyyy') => {
  */
 export const relativeDayTimestamp = (time, yesterdayLabel) => {
   const date = fromUnixTime(time);
-  if (isToday(date)) return format(date, 'h:mm a');
+  if (isToday(date)) {
+    return isPersian() ? formatLocaleTime(date) : format(date, 'h:mm a');
+  }
   if (isYesterday(date)) return yesterdayLabel;
+  if (isPersian()) {
+    const currentJalaliYear = getJalaliYear(new Date());
+    return getJalaliYear(date) === currentJalaliYear
+      ? formatLocaleDate(date, { month: 'long', day: 'numeric' })
+      : formatLocaleDate(date, {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        });
+  }
   if (isThisYear(date)) return format(date, 'MMM d');
   return format(date, 'MMM d, yyyy');
 };
@@ -59,6 +105,13 @@ export const relativeDayTimestamp = (time, yesterdayLabel) => {
  */
 export const dynamicTime = time => {
   const unixTime = fromUnixTime(time);
+  if (isPersian()) {
+    const relative = formatDistanceToNow(unixTime, {
+      addSuffix: true,
+      locale: faIR,
+    });
+    return toPersianDigits(relative);
+  }
   return formatDistanceToNow(unixTime, { addSuffix: true });
 };
 
@@ -70,6 +123,8 @@ export const dynamicTime = time => {
  */
 export const dateFormat = (time, df = 'MMM d, yyyy') => {
   const unixTime = fromUnixTime(time);
+  const localized = formatLocaleByPattern(unixTime, df);
+  if (localized !== null) return localized;
   return format(unixTime, df);
 };
 
@@ -85,6 +140,14 @@ export const shortTimestamp = (time, withAgo = false) => {
   // The function also takes an optional boolean parameter withAgo
   // which will add the word "ago" to the end of the time string
   const suffix = withAgo ? ' ago' : '';
+  if (isPersian()) {
+    if (/کمتر از یک دقیقه|هم‌اکنون|اکنون/.test(time)) return 'اکنون';
+    const match = time.match(
+      /^(?:حدود |بیش از |کمتر از )?([\d۰-۹]+)\s+(ثانیه|دقیقه|ساعت|روز|هفته|ماه|سال)/
+    );
+    if (match) return `${match[1]} ${match[2]}${withAgo ? ' پیش' : ''}`;
+    return time;
+  }
   const timeMappings = {
     'less than a minute ago': 'now',
     'in less than a minute': 'now',

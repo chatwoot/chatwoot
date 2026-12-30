@@ -35,7 +35,7 @@ const closePopover = () => {
     <!-- Always render card so it can fetch data, control visibility with v-show -->
     <div
       v-show="isOpen && hasArticles"
-      class="absolute ltr:left-full rtl:right-full bottom-0 ltr:ml-4 rtl:mr-4 z-40 bg-transparent w-52"
+      class="absolute start-full bottom-0 ms-4 z-40 bg-transparent w-52"
     >
       <SidebarChangelogCard
         ref="changelogCard"

@@ -115,7 +115,7 @@ const onDrop = event => emitFile(event.dataTransfer?.files[0]);
         v-model="url"
         type="url"
         autofocus
-        custom-input-class="!ps-9"
+        custom-input-class="ltr:!pl-9 rtl:!pr-9"
         :placeholder="t('VIDEO_EMBED.PLACEHOLDER')"
         :message-type="showError ? 'error' : 'info'"
         @input="onInput"

@@ -197,7 +197,7 @@ const selectEmoji = emoji => {
           size="md"
           class="flex-1"
           :placeholder="t('EMOJI_ICON_PICKER.SEARCH_ICON')"
-          custom-input-class="!ps-9 !bg-transparent"
+          custom-input-class="ltr:!pl-9 rtl:!pr-9 !bg-transparent"
           autofocus
           @keydown.enter.prevent
         >
@@ -269,7 +269,7 @@ const selectEmoji = emoji => {
           v-model="emojiSearch"
           size="md"
           :placeholder="t('EMOJI_ICON_PICKER.SEARCH_EMOJI')"
-          custom-input-class="!ps-9 !bg-transparent"
+          custom-input-class="ltr:!pl-9 rtl:!pr-9 !bg-transparent"
           autofocus
           @keydown.enter.prevent
         >

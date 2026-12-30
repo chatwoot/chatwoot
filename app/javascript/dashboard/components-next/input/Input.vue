@@ -137,6 +137,7 @@ onMounted(() => {
       :id="uniqueId"
       v-bind="inputAttrs"
       ref="inputRef"
+      dir="auto"
       :value="modelValue"
       :class="[
         customInputClass,

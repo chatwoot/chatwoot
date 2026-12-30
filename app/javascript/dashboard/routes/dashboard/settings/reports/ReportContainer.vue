@@ -5,6 +5,12 @@ import { GROUP_BY_FILTER } from './constants';
 import fromUnixTime from 'date-fns/fromUnixTime';
 import format from 'date-fns/format';
 import { formatTime } from '@chatwoot/utils';
+import {
+  formatLocaleDate,
+  formatLocaleNumber,
+  getDocumentLocale,
+  isPersianLocale,
+} from 'shared/helpers/localeHelper';
 import { useAlert } from 'dashboard/composables';
 import ChartStats from './components/ChartElements/ChartStats.vue';
 import BarChart from 'shared/components/charts/BarChart.vue';
@@ -126,6 +132,7 @@ export default {
         return { categories: [], series: [] };
       }
       const data = this.accountReport.data[metric.KEY];
+      const isPersian = isPersianLocale(getDocumentLocale());
       const categories = data.map(element => {
         if (this.groupBy?.period === GROUP_BY_FILTER[2].period) {
           let week_date = new Date(fromUnixTime(element.timestamp));
@@ -133,18 +140,47 @@ export default {
           const last_day = first_day + 6;
           const week_first_date = new Date(week_date.setDate(first_day));
           const week_last_date = new Date(week_date.setDate(last_day));
+          if (isPersian) {
+            // Reports aggregate week/month/year buckets on Gregorian boundaries,
+            // so only localize the wording; do not relabel them as Jalali periods.
+            const dayMonth = {
+              day: 'numeric',
+              month: 'short',
+              calendar: 'gregory',
+            };
+            return `${formatLocaleDate(week_first_date, dayMonth)} – ${formatLocaleDate(week_last_date, dayMonth)}`;
+          }
           return `${format(week_first_date, 'dd-MMM')} - ${format(
             week_last_date,
             'dd-MMM'
           )}`;
         }
+        const date = fromUnixTime(element.timestamp);
+        if (isPersian) {
+          // Gregorian buckets keep explicit Gregorian labels; day buckets are
+          // exact dates and can safely use the Jalali calendar.
+          if (this.groupBy?.period === GROUP_BY_FILTER[3].period) {
+            return formatLocaleDate(date, {
+              month: 'short',
+              year: 'numeric',
+              calendar: 'gregory',
+            });
+          }
+          if (this.groupBy?.period === GROUP_BY_FILTER[4].period) {
+            return formatLocaleDate(date, {
+              year: 'numeric',
+              calendar: 'gregory',
+            });
+          }
+          return formatLocaleDate(date, { day: 'numeric', month: 'short' });
+        }
         if (this.groupBy?.period === GROUP_BY_FILTER[3].period) {
-          return format(fromUnixTime(element.timestamp), 'MMM-yyyy');
+          return format(date, 'MMM-yyyy');
         }
         if (this.groupBy?.period === GROUP_BY_FILTER[4].period) {
-          return format(fromUnixTime(element.timestamp), 'yyyy');
+          return format(date, 'yyyy');
         }
-        return format(fromUnixTime(element.timestamp), 'dd-MMM');
+        return format(date, 'dd-MMM');
       });
 
       return {
@@ -173,7 +209,7 @@ export default {
     },
     getValueFormatter(metric) {
       if (!this.isAverageMetricType(metric.KEY)) {
-        return value => Number(value).toLocaleString();
+        return value => formatLocaleNumber(value);
       }
 
       return (value, dataPoint) => {

@@ -1,3 +1,5 @@
+import { compareLocalizedText } from 'shared/helpers/localeHelper';
+
 export const SIDEBAR_SORT_KEYS = Object.freeze({
   CREATED_DESC: 'created_at_desc',
   CREATED_ASC: 'created_at_asc',
@@ -131,15 +133,8 @@ const getLabelValue = (item, labelKey) => {
   return String(labelKey(item) || '');
 };
 
-const compareAlphabetically = (a, b, labelKey) => {
-  return getLabelValue(a, labelKey).localeCompare(
-    getLabelValue(b, labelKey),
-    undefined,
-    {
-      sensitivity: 'base',
-    }
-  );
-};
+const compareAlphabetically = (a, b, labelKey) =>
+  compareLocalizedText(getLabelValue(a, labelKey), getLabelValue(b, labelKey));
 
 export const sortSidebarItems = (
   items,

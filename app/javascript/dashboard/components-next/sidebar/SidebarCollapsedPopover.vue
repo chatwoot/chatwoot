@@ -2,7 +2,6 @@
 import { computed, ref, onMounted, nextTick, isVNode } from 'vue';
 import { onClickOutside } from '@vueuse/core';
 import { useSidebarContext } from './provider';
-import { useMapGetter } from 'dashboard/composables/store';
 import Icon from 'next/icon/Icon.vue';
 import TeleportWithDirection from 'dashboard/components-next/TeleportWithDirection.vue';
 import SidebarUnreadBadge from './SidebarUnreadBadge.vue';
@@ -22,7 +21,6 @@ const { isAllowed, sidebarWidth } = useSidebarContext();
 const expandedSubGroup = ref(null);
 const popoverRef = ref(null);
 const topPosition = ref(0);
-const isRTL = useMapGetter('accounts/isRTL');
 const skipTransition = ref(true);
 
 const toggleSubGroup = name => {
@@ -111,7 +109,7 @@ onMounted(async () => {
       ref="popoverRef"
       class="fixed z-[100] min-w-[200px] max-w-[280px]"
       :style="{
-        [isRTL ? 'right' : 'left']: `${sidebarWidth + 8}px`,
+        insetInlineStart: `${sidebarWidth + 8}px`,
         top: `${topPosition}px`,
       }"
       @mouseenter="emit('mouseenter')"
@@ -135,7 +133,7 @@ onMounted(async () => {
                 class="flex items-center rounded-lg text-n-slate-11 hover:bg-n-alpha-2 transition-colors duration-150 ease-out"
               >
                 <button
-                  class="flex flex-1 min-w-0 items-center gap-2 ps-2 py-1.5 text-left rtl:text-right"
+                  class="flex flex-1 min-w-0 items-center gap-2 ps-2 py-1.5 text-start"
                   @click="toggleSubGroup(child.name)"
                 >
                   <Icon
@@ -171,7 +169,7 @@ onMounted(async () => {
               <Transition v-bind="transition">
                 <ul
                   v-if="expandedSubGroup === child.name"
-                  class="m-0 p-0 list-none ltr:pl-4 rtl:pr-4 mt-1 overflow-hidden"
+                  class="m-0 p-0 list-none ps-4 mt-1 overflow-hidden"
                 >
                   <li
                     v-for="subChild in getAccessibleSubChildren(child.children)"
@@ -180,7 +178,7 @@ onMounted(async () => {
                   >
                     <router-link
                       :to="subChild.to"
-                      class="flex items-center gap-2 px-2 py-1.5 w-full rounded-lg text-sm text-left rtl:text-right transition-colors duration-150 ease-out"
+                      class="flex items-center gap-2 px-2 py-1.5 w-full rounded-lg text-sm text-start transition-colors duration-150 ease-out"
                       :class="{
                         'text-n-slate-12 bg-n-alpha-2': isActive(subChild),
                         'text-n-slate-11 hover:bg-n-alpha-2':
@@ -219,7 +217,7 @@ onMounted(async () => {
             <li v-else class="py-0.5">
               <router-link
                 :to="child.to"
-                class="flex items-center gap-2 px-2 py-1.5 w-full rounded-lg text-sm text-left rtl:text-right transition-colors duration-150 ease-out"
+                class="flex items-center gap-2 px-2 py-1.5 w-full rounded-lg text-sm text-start transition-colors duration-150 ease-out"
                 :class="{
                   'text-n-slate-12 bg-n-alpha-2': isActive(child),
                   'text-n-slate-11 hover:bg-n-alpha-2': !isActive(child),

@@ -46,6 +46,7 @@ export default {
     </div>
     <textarea
       v-model="computedModel"
+      dir="auto"
       class="w-full px-3 py-2 leading-tight border rounded outline-none resize-none text-n-gray-12"
       :class="{
         'border-n-weak hover:border-n-weak focus:border-n-weak': !error,

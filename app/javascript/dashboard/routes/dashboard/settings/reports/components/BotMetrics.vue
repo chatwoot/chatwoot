@@ -2,6 +2,7 @@
 import { ref, watch, onMounted } from 'vue';
 import ReportMetricCard from './ReportMetricCard.vue';
 import ReportsAPI from 'dashboard/api/reports';
+import { formatLocaleNumber } from 'shared/helpers/localeHelper';
 
 const props = defineProps({
   filters: {
@@ -24,8 +25,10 @@ const fetchMetrics = () => {
     return;
   }
   ReportsAPI.getBotMetrics(props.filters).then(response => {
-    conversationCount.value = response.data.conversation_count.toLocaleString();
-    messageCount.value = response.data.message_count.toLocaleString();
+    conversationCount.value = formatLocaleNumber(
+      response.data.conversation_count
+    );
+    messageCount.value = formatLocaleNumber(response.data.message_count);
     resolutionRate.value = response.data.resolution_rate.toString();
     handoffRate.value = response.data.handoff_rate.toString();
   });

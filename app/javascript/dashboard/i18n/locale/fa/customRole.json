@@ -1,93 +1,93 @@
 {
   "CUSTOM_ROLE": {
-    "HEADER": "Custom Roles",
-    "LEARN_MORE": "Learn more about custom roles",
-    "DESCRIPTION": "Custom roles are roles that are created by the account owner or admin. These roles can be assigned to agents to define their access and permissions within the account. Custom roles can be created with specific permissions and access levels to suit the requirements of the organization.",
-    "COUNT": "{n} custom role | {n} custom roles",
-    "HEADER_BTN_TXT": "Add custom role",
-    "LOADING": "Fetching custom roles...",
-    "SEARCH_PLACEHOLDER": "Search custom roles...",
-    "NO_RESULTS": "No custom roles found matching your search",
-    "SEARCH_404": "هیچ گزینه‌ای با این شرایط پیدا نشد.",
+    "HEADER": "نقش‌های سفارشی",
+    "LEARN_MORE": "درباره نقش‌های سفارشی بیشتر بدانید",
+    "DESCRIPTION": "نقش‌های سفارشی نقش‌هایی هستند که توسط مالک یا مدیر حساب کاربری ساخته می‌شوند. این نقش‌ها می‌توانند به کارشناسان اختصاص داده شوند تا دسترسی و مجوزهای آن‌ها در حساب کاربری تعیین شود. نقش‌های سفارشی را می‌توان با مجوزها و سطوح دسترسی مشخص برای نیازهای سازمان ایجاد کرد.",
+    "COUNT": "{n} نقش سفارشی | {n} نقش سفارشی",
+    "HEADER_BTN_TXT": "افزودن نقش سفارشی",
+    "LOADING": "در حال بارگذاری نقش‌های سفارشی...",
+    "SEARCH_PLACEHOLDER": "جستجوی نقش‌های سفارشی...",
+    "NO_RESULTS": "نقش سفارشی‌ای مطابق جستجوی شما پیدا نشد",
+    "SEARCH_404": "موردی مطابق این جستجو وجود ندارد.",
     "PAYWALL": {
-      "TITLE": "Upgrade to create custom roles",
-      "AVAILABLE_ON": "The custom role feature is only available in the Business and Enterprise plans.",
-      "UPGRADE_PROMPT": "برای دسترسی به ویژگی‌های پیشرفته مانند مدیریت تیم، اتوماسیون، ویژگی‌های سفارشی و موارد دیگر، طرح خود را ارتقا دهید.",
-      "UPGRADE_NOW": "حالا ارتقا دهید",
-      "CANCEL_ANYTIME": "You can change or cancel your plan anytime"
+      "TITLE": "برای ایجاد نقش سفارشی، ارتقا دهید",
+      "AVAILABLE_ON": "ویژگی نقش سفارشی فقط در طرح‌های Business و Enterprise در دسترس است.",
+      "UPGRADE_PROMPT": "طرح خود را ارتقا دهید تا به ویژگی‌های پیشرفته‌ای مانند مدیریت تیم، خودکارسازی، ویژگی‌های سفارشی و موارد بیشتر دسترسی پیدا کنید.",
+      "UPGRADE_NOW": "ارتقای همین حالا",
+      "CANCEL_ANYTIME": "می‌توانید طرح خود را هر زمان تغییر یا لغو کنید"
     },
     "ENTERPRISE_PAYWALL": {
-      "AVAILABLE_ON": "The custom role feature is only available in the paid plans.",
-      "UPGRADE_PROMPT": "برای دسترسی به ویژگی‌های پیشرفته مانند گزارش‌های حسابرسی، ظرفیت اپراتور و غیره، به یک طرح پولی ارتقا دهید.",
-      "ASK_ADMIN": "لطفاً برای ارتقا با ادمین خود تماس بگیرید."
+      "AVAILABLE_ON": "ویژگی نقش سفارشی فقط در طرح‌های پولی در دسترس است.",
+      "UPGRADE_PROMPT": "برای دسترسی به ویژگی‌های پیشرفته مانند گزارش‌های حسابرسی، ظرفیت کارشناسان و موارد بیشتر، به یک طرح پولی ارتقا دهید.",
+      "ASK_ADMIN": "لطفاً برای ارتقا با مدیر خود تماس بگیرید."
     },
     "LIST": {
-      "404": "There are no custom roles available in this account.",
-      "TITLE": "Manage custom roles",
-      "DESC": "Custom roles are roles that are created by the account owner or admin. These roles can be assigned to agents to define their access and permissions within the account. Custom roles can be created with specific permissions and access levels to suit the requirements of the organization.",
+      "404": "در این حساب کاربری نقش سفارشی‌ای موجود نیست.",
+      "TITLE": "مدیریت نقش‌های سفارشی",
+      "DESC": "نقش‌های سفارشی نقش‌هایی هستند که توسط مالک یا مدیر حساب کاربری ساخته می‌شوند. این نقش‌ها می‌توانند به کارشناسان اختصاص داده شوند تا دسترسی و مجوزهای آن‌ها در حساب کاربری تعیین شود. نقش‌های سفارشی را می‌توان با مجوزها و سطوح دسترسی مشخص برای نیازهای سازمان ایجاد کرد.",
       "TABLE_HEADER": {
         "NAME": "نام",
         "DESCRIPTION": "توضیحات",
-        "PERMISSIONS": "Permissions",
-        "ACTIONS": "عملیات"
+        "PERMISSIONS": "مجوزها",
+        "ACTIONS": "اقدامات"
       }
     },
     "PERMISSIONS": {
-      "CONVERSATION_MANAGE": "Manage all conversations",
-      "CONVERSATION_UNASSIGNED_MANAGE": "Manage unassigned conversations and those assigned to them",
-      "CONVERSATION_PARTICIPATING_MANAGE": "Manage participating conversations and those assigned to them",
-      "CONTACT_MANAGE": "Manage contacts",
-      "REPORT_MANAGE": "Manage reports",
-      "KNOWLEDGE_BASE_MANAGE": "Manage knowledge base"
+      "CONVERSATION_MANAGE": "مدیریت همه گفتگوها",
+      "CONVERSATION_UNASSIGNED_MANAGE": "مدیریت گفتگوهای بی‌سرپرست و گفتگوهایی که به خودشان ارجاع داده شده‌اند",
+      "CONVERSATION_PARTICIPATING_MANAGE": "مدیریت گفتگوهای شرکت‌کننده و گفتگوهایی که به خودشان ارجاع داده شده‌اند",
+      "CONTACT_MANAGE": "مدیریت مخاطبین",
+      "REPORT_MANAGE": "مدیریت گزارش‌ها",
+      "KNOWLEDGE_BASE_MANAGE": "مدیریت پایگاه دانش"
     },
     "FORM": {
       "NAME": {
         "LABEL": "نام",
-        "PLACEHOLDER": "Please enter a name.",
+        "PLACEHOLDER": "لطفاً یک نام وارد کنید.",
         "ERROR": "نام الزامی است."
       },
       "DESCRIPTION": {
         "LABEL": "توضیحات",
-        "PLACEHOLDER": "Please enter a description.",
+        "PLACEHOLDER": "لطفاً یک توضیح وارد کنید.",
         "ERROR": "توضیحات الزامی است."
       },
       "PERMISSIONS": {
-        "LABEL": "Permissions",
-        "ERROR": "Permissions are required."
+        "LABEL": "مجوزها",
+        "ERROR": "مجوزها الزامی هستند."
       },
       "CANCEL_BUTTON_TEXT": "انصراف",
       "API": {
-        "ERROR_MESSAGE": "متاسفانه ارتباط با سرور برقرار نشد، مجددا امتحان کنید"
+        "ERROR_MESSAGE": "خطا در اتصال به سرور Woot. لطفاً دوباره تلاش کنید."
       }
     },
     "ADD": {
-      "TITLE": "Add custom role",
-      "DESC": " Custom roles allows you to create roles with specific permissions and access levels to suit the requirements of the organization.",
+      "TITLE": "افزودن نقش سفارشی",
+      "DESC": " نقش‌های سفارشی به شما امکان می‌دهند نقش‌هایی با مجوزها و سطوح دسترسی مشخص بسازید تا نیازهای سازمان را برآورده کنند.",
       "SUBMIT": "ثبت",
       "API": {
-        "SUCCESS_MESSAGE": "Custom role added successfully."
+        "SUCCESS_MESSAGE": "نقش سفارشی با موفقیت افزوده شد."
       }
     },
     "EDIT": {
       "BUTTON_TEXT": "ویرایش",
-      "TITLE": "Edit custom role",
-      "DESC": " Custom roles allows you to create roles with specific permissions and access levels to suit the requirements of the organization.",
-      "SUBMIT": "اعمال شود",
+      "TITLE": "ویرایش نقش سفارشی",
+      "DESC": " نقش‌های سفارشی به شما امکان می‌دهند نقش‌هایی با مجوزها و سطوح دسترسی مشخص بسازید تا نیازهای سازمان را برآورده کنند.",
+      "SUBMIT": "به‌روزرسانی",
       "API": {
-        "SUCCESS_MESSAGE": "Custom role updated successfully."
+        "SUCCESS_MESSAGE": "نقش سفارشی با موفقیت به‌روزرسانی شد."
       }
     },
     "DELETE": {
       "BUTTON_TEXT": "حذف",
       "API": {
-        "SUCCESS_MESSAGE": "Custom role deleted successfully.",
-        "ERROR_MESSAGE": "متاسفانه ارتباط با سرور برقرار نشد، مجددا امتحان کنید"
+        "SUCCESS_MESSAGE": "نقش سفارشی با موفقیت حذف شد.",
+        "ERROR_MESSAGE": "خطا در اتصال به سرور Woot. لطفاً دوباره تلاش کنید."
       },
       "CONFIRM": {
-        "TITLE": "تاییدیه حذف",
-        "MESSAGE": "مطمئن هستید که حذف شود ",
+        "TITLE": "تأیید حذف",
+        "MESSAGE": "آیا مطمئن هستید که می‌خواهید حذف کنید؟ ",
         "YES": "بله، حذف شود ",
-        "NO": "خیر، نگه‌دار "
+        "NO": "خیر، نگه داشته شود "
       }
     }
   }

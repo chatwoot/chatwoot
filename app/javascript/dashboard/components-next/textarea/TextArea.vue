@@ -166,6 +166,7 @@ onMounted(() => {
       <textarea
         :id="id"
         ref="textareaRef"
+        dir="auto"
         :value="modelValue"
         :placeholder="placeholder"
         :maxlength="showCharacterCount ? maxLength : undefined"

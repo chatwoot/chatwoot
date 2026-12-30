@@ -1,119 +1,119 @@
 {
   "GENERAL_SETTINGS": {
     "LIMIT_MESSAGES": {
-      "CONVERSATION": "You have exceeded the conversation limit. Hacker plan allows only 500 conversations.",
-      "INBOXES": "You have exceeded the inbox limit. Hacker plan only supports website live-chat. Additional inboxes like email, WhatsApp etc. require a paid plan.",
-      "AGENTS": "You have exceeded the agent limit. Your plan only allows {allowedAgents} agents.",
-      "NON_ADMIN": "Please contact your administrator to upgrade the plan and continue using all features."
+      "CONVERSATION": "شما از محدودیت گفتگو عبور کرده‌اید. طرح Hacker فقط امکان ۵۰۰ گفتگو را می‌دهد.",
+      "INBOXES": "شما از محدودیت صندوق ورودی عبور کرده‌اید. طرح Hacker فقط از گفتگوی زنده وب‌سایت پشتیبانی می‌کند. صندوق‌های ورودی دیگر مانند ایمیل، واتس‌اپ و موارد دیگر به طرح پولی نیاز دارند.",
+      "AGENTS": "شما از محدودیت کارشناس عبور کرده‌اید. طرح شما فقط {allowedAgents} کارشناس را مجاز می‌داند.",
+      "NON_ADMIN": "لطفاً برای ارتقای طرح و ادامه استفاده از همه امکانات با مدیر خود تماس بگیرید."
     },
-    "TITLE": "تنظیمات حساب",
+    "TITLE": "تنظیمات حساب کاربری",
     "SUBMIT": "به‌روزرسانی تنظیمات",
     "BACK": "بازگشت",
-    "DISMISS": "نادیده بگیر",
+    "DISMISS": "بستن",
     "UPDATE": {
-      "ERROR": "تنظیمات به‌روزرسانی نشد، دوباره امتحان کنید!",
-      "SUCCESS": "تنظیمات با موفقیت اعمال شد"
+      "ERROR": "به‌روزرسانی تنظیمات ممکن نشد، دوباره تلاش کنید!",
+      "SUCCESS": "تنظیمات حساب کاربری با موفقیت به‌روزرسانی شد"
     },
     "ACCOUNT_DELETE_SECTION": {
-      "TITLE": "Delete your Account",
-      "NOTE": "Once you delete your account, all your data will be deleted.",
-      "BUTTON_TEXT": "Delete Your Account",
+      "TITLE": "حذف حساب کاربری",
+      "NOTE": "پس از حذف حساب کاربری، همه داده‌های شما حذف خواهد شد.",
+      "BUTTON_TEXT": "حذف حساب کاربری",
       "CONFIRM": {
-        "TITLE": "Delete Account",
-        "MESSAGE": "Deleting your Account is irreversible. Enter your account name below to confirm you want to permanently delete it.",
+        "TITLE": "حذف حساب کاربری",
+        "MESSAGE": "حذف حساب کاربری غیرقابل بازگشت است. برای تأیید حذف دائمی، نام حساب کاربری خود را در زیر وارد کنید.",
         "BUTTON_TEXT": "حذف",
-        "DISMISS": "انصراف",
-        "PLACE_HOLDER": "برای تایید لطفا {accountName} را تایپ کنید"
+        "DISMISS": "لغو",
+        "PLACE_HOLDER": "لطفاً برای تأیید، {accountName} را تایپ کنید"
       },
-      "SUCCESS": "Account marked for deletion",
-      "FAILURE": "Could not delete account, try again!",
+      "SUCCESS": "حساب کاربری برای حذف علامت‌گذاری شد",
+      "FAILURE": "حذف حساب کاربری ممکن نشد، دوباره تلاش کنید!",
       "SCHEDULED_DELETION": {
-        "TITLE": "Account Scheduled for Deletion",
-        "MESSAGE_MANUAL": "This account is scheduled for deletion on {deletionDate}. This was requested by an administrator. You can cancel the deletion before this date.",
-        "MESSAGE_INACTIVITY": "This account is scheduled for deletion on {deletionDate} due to account inactivity. You can cancel the deletion before this date.",
-        "CLEAR_BUTTON": "Cancel Scheduled Deletion"
+        "TITLE": "حساب کاربری برای حذف زمان‌بندی شده است",
+        "MESSAGE_MANUAL": "این حساب کاربری در تاریخ {deletionDate} حذف خواهد شد. این درخواست توسط مدیر ثبت شده است. تا پیش از این تاریخ می‌توانید حذف را لغو کنید.",
+        "MESSAGE_INACTIVITY": "این حساب کاربری در تاریخ {deletionDate} به دلیل عدم فعالیت حذف خواهد شد. تا پیش از این تاریخ می‌توانید حذف را لغو کنید.",
+        "CLEAR_BUTTON": "لغو حذف زمان‌بندی‌شده"
       }
     },
     "FORM": {
-      "ERROR": "لطفا ایرادات فرم را برطرف کنید",
+      "ERROR": "لطفاً خطاهای فرم را برطرف کنید",
       "GENERAL_SECTION": {
         "TITLE": "تنظیمات عمومی",
         "NOTE": ""
       },
       "ACCOUNT_ID": {
-        "TITLE": "شناسه حساب‌کاربری",
-        "NOTE": "اگر شما در حال ساخت یک یکپارچه‌سازی مبتنی بر API هستید، این شناسه مورد نیاز است"
+        "TITLE": "شناسه حساب کاربری",
+        "NOTE": "این شناسه برای یکپارچه‌سازی مبتنی بر API لازم است"
       },
       "TRANSLATION": {
-        "TITLE": "Translation",
-        "NOTE": "Speak every customer's language, whatever languages your team knows.",
+        "TITLE": "ترجمه",
+        "NOTE": "به زبان هر مشتری صحبت کنید، با هر زبانی که تیم شما بلد است.",
         "CAPTAIN": {
           "TITLE": "Captain",
-          "NOTE": "Reads the whole conversation, so short replies like \"ok\" or \"gracias\" stay in the right language. Keeps your tone and formality.",
-          "RECOMMENDED": "Recommended",
-          "BILLING": "Uses Captain credits from your plan"
+          "NOTE": "کل گفتگو را می‌خواند، بنابراین پاسخ‌های کوتاه مانند «ok» یا «gracias» به زبان درست باقی می‌مانند. لحن و رسمیت شما را حفظ می‌کند.",
+          "RECOMMENDED": "توصیه‌شده",
+          "BILLING": "از اعتبار Captain طرح شما استفاده می‌کند"
         },
-        "OTHER_PROVIDERS": "Use other providers",
+        "OTHER_PROVIDERS": "استفاده از سایر ارائه‌دهندگان",
         "GOOGLE": {
-          "TITLE": "مترجم گوگل",
-          "NOTE": "Translates each message on its own, so short messages can be detected as the wrong language.",
-          "BILLING": "Billed separately by Google on your Google Cloud account",
-          "SWITCH_BUTTON": "Switch to Captain",
-          "NOT_CONNECTED": "Not connected",
+          "TITLE": "Google Translate",
+          "NOTE": "هر پیام را جداگانه ترجمه می‌کند، بنابراین پیام‌های کوتاه ممکن است به‌اشتباه با زبان دیگری تشخیص داده شوند.",
+          "BILLING": "هزینه آن جداگانه توسط Google در حساب Google Cloud شما صورتحساب می‌شود",
+          "SWITCH_BUTTON": "تغییر به Captain",
+          "NOT_CONNECTED": "متصل نیست",
           "CONNECT": "اتصال",
-          "NOT_CONNECTED_HINT": "Google Translate isn't connected yet."
+          "NOT_CONNECTED_HINT": "Google Translate هنوز متصل نشده است."
         },
         "UPGRADE": {
-          "NOTE": "Upgrade to a paid plan to translate conversations with Captain or Google Translate.",
+          "NOTE": "برای ترجمه گفتگوها با Captain یا Google Translate به یک طرح پولی ارتقا دهید.",
           "BUTTON": "ارتقا"
         },
         "AUTO_TRANSLATE": {
-          "TITLE": "Auto-translate conversations",
-          "NOTE": "Read every message in your language. Customers get replies in theirs.",
-          "LOCKED": "Choose a service to turn this on.",
-          "NOT_AVAILABLE": "Auto-translate isn't enabled for this account yet."
+          "TITLE": "ترجمه خودکار گفتگوها",
+          "NOTE": "هر پیام را به زبان خودتان بخوانید. مشتریان پاسخ‌ها را به زبان خودشان دریافت می‌کنند.",
+          "LOCKED": "برای روشن کردن این گزینه، یک سرویس انتخاب کنید.",
+          "NOT_AVAILABLE": "ترجمه خودکار هنوز برای این حساب کاربری فعال نشده است."
         },
         "API": {
-          "SUCCESS": "Translation settings updated successfully",
-          "ERROR": "Failed to update translation settings"
+          "SUCCESS": "تنظیمات ترجمه با موفقیت به‌روزرسانی شد",
+          "ERROR": "به‌روزرسانی تنظیمات ترجمه ناموفق بود"
         }
       },
       "AUTO_RESOLVE": {
-        "TITLE": "Auto-resolve conversations",
-        "NOTE": "This configuration would allow you to automatically resolve the conversation after a certain period of inactivity.",
+        "TITLE": "حل خودکار گفتگوها",
+        "NOTE": "این پیکربندی امکان حل خودکار گفتگو را پس از مدت مشخصی بدون فعالیت فراهم می‌کند.",
         "DURATION": {
-          "LABEL": "Inactivity duration",
-          "HELP": "Time period of inactivity after which conversation is auto-resolved",
-          "PLACEHOLDER": "۳۰",
-          "ERROR": "Auto resolve duration should be between {minDuration} minutes and 999 days",
+          "LABEL": "مدت زمان بدون فعالیت",
+          "HELP": "مدت زمان بدون فعالیت که پس از آن گفتگو به‌طور خودکار حل می‌شود",
+          "PLACEHOLDER": "30",
+          "ERROR": "مدت حل خودکار باید بین {minDuration} دقیقه و ۹۹۹ روز باشد",
           "API": {
-            "SUCCESS": "Auto resolve settings updated successfully",
-            "ERROR": "Failed to update auto resolve settings"
+            "SUCCESS": "تنظیمات حل خودکار با موفقیت به‌روزرسانی شد",
+            "ERROR": "به‌روزرسانی تنظیمات حل خودکار ناموفق بود"
           }
         },
         "MESSAGE": {
-          "LABEL": "Custom auto-resolution message",
-          "PLACEHOLDER": "Conversation was marked resolved by system due to 15 days of inactivity",
-          "HELP": "Message sent to the customer after conversation is auto-resolved"
+          "LABEL": "پیام سفارشی حل خودکار",
+          "PLACEHOLDER": "گفتگو به دلیل ۱۵ روز بدون فعالیت توسط سیستم حل‌شده علامت‌گذاری شد",
+          "HELP": "پیامی که پس از حل خودکار گفتگو برای مشتری ارسال می‌شود"
         },
-        "PREFERENCES": "تنظیمات",
+        "PREFERENCES": "ترجیحات",
         "LABEL": {
-          "LABEL": "Add label after auto-resolution",
-          "PLACEHOLDER": "Select a label"
+          "LABEL": "افزودن برچسب پس از حل خودکار",
+          "PLACEHOLDER": "یک برچسب انتخاب کنید"
         },
         "IGNORE_WAITING": {
-          "LABEL": "Skip conversations waiting for agent’s reply"
+          "LABEL": "گفتگوهایی را که منتظر پاسخ کارشناس هستند نادیده بگیرید"
         },
-        "UPDATE_BUTTON": "Save Changes"
+        "UPDATE_BUTTON": "ذخیره تغییرات"
       },
       "NAME": {
-        "LABEL": "نام حساب‌کاربری",
-        "PLACEHOLDER": "نام حساب‌کاربری شما",
-        "ERROR": "لطفا نام حساب‌کاربری را به درستی وارد نمایید"
+        "LABEL": "نام حساب کاربری",
+        "PLACEHOLDER": "نام حساب کاربری شما",
+        "ERROR": "لطفاً یک نام معتبر برای حساب کاربری وارد کنید"
       },
       "LANGUAGE": {
         "LABEL": "زبان سایت",
-        "PLACEHOLDER": "نام حساب‌کاربری شما",
+        "PLACEHOLDER": "نام حساب کاربری شما",
         "ERROR": ""
       },
       "DOMAIN": {
@@ -127,225 +127,225 @@
         "ERROR": ""
       },
       "AUTO_RESOLVE_IGNORE_WAITING": {
-        "LABEL": "Exclude unattended conversations",
-        "HELP": "When enabled, the system will skip resolving conversations that are still waiting for an agent's reply."
+        "LABEL": "گفتگوهای بدون پاسخ‌گویی را مستثنی کنید",
+        "HELP": "در صورت فعال بودن، سیستم گفتگوهایی را که هنوز منتظر پاسخ کارشناس هستند، حل نمی‌کند."
       },
       "AUDIO_TRANSCRIPTION": {
-        "TITLE": "Transcribe Audio Messages",
-        "NOTE": "Automatically transcribe audio messages in conversations. Generate a text transcript whenever an audio message is sent or received, and display it alongside the message.",
+        "TITLE": "رونویسی پیام‌های صوتی",
+        "NOTE": "به‌طور خودکار پیام‌های صوتی گفتگوها را رونویسی کنید. هرگاه پیام صوتی ارسال یا دریافت شود، یک متن رونویسی تولید کنید و آن را کنار پیام نمایش دهید.",
         "API": {
-          "SUCCESS": "Audio transcription setting updated successfully",
-          "ERROR": "Failed to update audio transcription setting"
+          "SUCCESS": "تنظیم رونویسی صوتی با موفقیت به‌روزرسانی شد",
+          "ERROR": "به‌روزرسانی تنظیم رونویسی صوتی ناموفق بود"
         }
       },
       "ENFORCE_MFA": {
-        "TITLE": "Enforce two-factor authentication",
-        "NOTE": "Require every member of this account to set up two-factor authentication. Members without it will be asked to set it up at their next password sign-in. Sign-ins through Google or SAML are exempt. API access tokens of members who have not set up two-factor authentication stop working for this account until they enrol.",
+        "TITLE": "اجبار احراز هویت دو مرحله‌ای",
+        "NOTE": "از همه اعضای این حساب کاربری بخواهید احراز هویت دو مرحله‌ای را تنظیم کنند. اعضایی که آن را ندارند، هنگام ورود بعدی با گذرواژه از آن‌ها خواسته می‌شود آن را تنظیم کنند. ورود از طریق Google یا SAML مستثناست. توکن‌های دسترسی API اعضایی که احراز هویت دو مرحله‌ای را تنظیم نکرده‌اند، تا زمان ثبت‌نام برای این حساب کاربری از کار می‌افتند.",
         "API": {
-          "SUCCESS": "Two-factor authentication enforcement updated successfully",
-          "ERROR": "Failed to update two-factor authentication enforcement"
+          "SUCCESS": "اجبار احراز هویت دو مرحله‌ای با موفقیت به‌روزرسانی شد",
+          "ERROR": "به‌روزرسانی اجبار احراز هویت دو مرحله‌ای ناموفق بود"
         }
       },
       "AUTO_RESOLVE_DURATION": {
-        "LABEL": "Inactivity duration for resolution",
-        "HELP": "Duration after a conversation should auto resolve if there is no activity",
-        "PLACEHOLDER": "۳۰",
-        "ERROR": "Auto resolve duration should be between 10 minutes and 999 days",
+        "LABEL": "مدت زمان بدون فعالیت برای حل",
+        "HELP": "مدتی که پس از آن گفتگو در صورت نبود فعالیت به‌طور خودکار حل می‌شود",
+        "PLACEHOLDER": "30",
+        "ERROR": "مدت حل خودکار باید بین ۱۰ دقیقه و ۹۹۹ روز باشد",
         "API": {
-          "SUCCESS": "Auto resolve settings updated successfully",
-          "ERROR": "Failed to update auto resolve settings"
+          "SUCCESS": "تنظیمات حل خودکار با موفقیت به‌روزرسانی شد",
+          "ERROR": "به‌روزرسانی تنظیمات حل خودکار ناموفق بود"
         },
-        "UPDATE_BUTTON": "اعمال شود",
-        "MESSAGE_LABEL": "Custom resolution message",
-        "MESSAGE_PLACEHOLDER": "Conversation was marked resolved by system due to 15 days of inactivity",
-        "MESSAGE_HELP": "This message is sent to the customer when a conversation is automatically resolved by the system due to inactivity."
+        "UPDATE_BUTTON": "به‌روزرسانی",
+        "MESSAGE_LABEL": "پیام سفارشی حل",
+        "MESSAGE_PLACEHOLDER": "گفتگو به دلیل ۱۵ روز بدون فعالیت توسط سیستم حل‌شده علامت‌گذاری شد",
+        "MESSAGE_HELP": "این پیام هنگام حل خودکار گفتگو توسط سیستم به دلیل بدون فعالیت برای مشتری ارسال می‌شود."
       },
       "FEATURES": {
-        "INBOUND_EMAIL_ENABLED": "تداوم مکالمه با ایمیل برای حساب شما فعال است.",
-        "CUSTOM_EMAIL_DOMAIN_ENABLED": "اکنون می‌توانید ایمیل‌ها را در دامنه سفارشی خود دریافت کنید."
+        "INBOUND_EMAIL_ENABLED": "پیوستگی گفتگو با ایمیل برای حساب کاربری شما فعال است.",
+        "CUSTOM_EMAIL_DOMAIN_ENABLED": "از این پس می‌توانید ایمیل را در دامنه سفارشی خود دریافت کنید."
       }
     },
-    "UPDATE_CHATWOOT": "به روزرسانی{latestChatwootVersion} برای Chatwoot در دسترس است. لطفا نمونه خود را به روز کنید.",
+    "UPDATE_CHATWOOT": "به‌روزرسانی {latestChatwootVersion} برای Chatwoot در دسترس است. لطفاً نمونه خود را به‌روزرسانی کنید.",
     "LEARN_MORE": "بیشتر بدانید",
-    "PAYMENT_PENDING": "Your account payment is past due. Please update your payment information to avoid subscription cancellation.",
-    "PAYMENT_PENDING_AGENT": "Your account payment is past due. Please contact your administrator to resolve it.",
-    "INSTALLATION_PAYMENT_PENDING": "Your installation payment is past due. Please open billing to avoid subscription cancellation.",
-    "INSTALLATION_PAYMENT_PENDING_MEMBER": "Your installation payment is past due. Please contact your installation owner or super admin to resolve it.",
-    "UPGRADE": "Upgrade to continue using Chatwoot",
-    "LIMITS_UPGRADE": "حساب شما از محدودیت های استفاده فراتر رفته است، لطفاً برای ادامه استفاده از Chatwoot برنامه خود را ارتقا دهید",
+    "PAYMENT_PENDING": "پرداخت حساب کاربری شما سررسید گذشته است. لطفاً اطلاعات پرداخت خود را به‌روزرسانی کنید تا از لغو اشتراک جلوگیری شود.",
+    "PAYMENT_PENDING_AGENT": "پرداخت حساب کاربری شما سررسید گذشته است. لطفاً برای رفع آن با مدیر خود تماس بگیرید.",
+    "INSTALLATION_PAYMENT_PENDING": "پرداخت نمونه شما سررسید گذشته است. لطفاً صورتحساب را باز کنید تا از لغو اشتراک جلوگیری شود.",
+    "INSTALLATION_PAYMENT_PENDING_MEMBER": "پرداخت نمونه شما سررسید گذشته است. لطفاً برای رفع آن با مالک نمونه یا مدیر کل تماس بگیرید.",
+    "UPGRADE": "برای ادامه استفاده از Chatwoot ارتقا دهید",
+    "LIMITS_UPGRADE": "حساب کاربری شما از محدودیت‌های استفاده عبور کرده است؛ لطفاً برای ادامه استفاده از Chatwoot طرح خود را ارتقا دهید",
     "OPEN_BILLING": "باز کردن صورتحساب"
   },
   "FORMS": {
     "MULTISELECT": {
-      "ENTER_TO_SELECT": "برای انتخاب Enter را فشار دهید",
-      "ENTER_TO_REMOVE": "برای حذف دکمه enter را فشار دهید",
-      "NO_OPTIONS": "List is empty",
-      "SELECT_ONE": "یکی را انتخاب کن",
-      "SELECT": "انتخاب کنید"
+      "ENTER_TO_SELECT": "برای انتخاب Enter را بزنید",
+      "ENTER_TO_REMOVE": "برای حذف Enter را بزنید",
+      "NO_OPTIONS": "فهرست خالی است",
+      "SELECT_ONE": "یکی را انتخاب کنید",
+      "SELECT": "انتخاب"
     }
   },
   "NETWORK": {
     "NOTIFICATION": {
       "OFFLINE": "آفلاین",
-      "RECONNECTING": "Reconnecting...",
-      "RECONNECT_SUCCESS": "Reconnected"
+      "RECONNECTING": "در حال اتصال مجدد...",
+      "RECONNECT_SUCCESS": "دوباره متصل شد"
     },
     "BUTTON": {
-      "REFRESH": "تازه کردن"
+      "REFRESH": "تازه‌سازی"
     }
   },
   "COMMAND_BAR": {
     "SEARCH_PLACEHOLDER": "جستجو یا پرش به",
-    "SNOOZE_PLACEHOLDER": "Type a time e.g. tomorrow, 2 hours, next friday, jan 15...",
-    "CONFIRM_BULK_PLACEHOLDER": "Apply to {n} conversation? | Apply to {n} conversations?",
-    "EMPTY": "No matches for \"{query}\"",
-    "LINK_COPIED": "Conversation link copied",
-    "SELECTED_COUNT": "{count} selected",
+    "SNOOZE_PLACEHOLDER": "یک زمان تایپ کنید، مثلاً فردا، ۲ ساعت، جمعه بعد، ۱۵ ژانویه...",
+    "CONFIRM_BULK_PLACEHOLDER": "اعمال روی {n} گفتگو؟ | اعمال روی {n} گفتگو؟",
+    "EMPTY": "هیچ موردی برای «{query}» پیدا نشد",
+    "LINK_COPIED": "پیوند گفتگو کپی شد",
+    "SELECTED_COUNT": "{count} انتخاب شده",
     "HINTS": {
-      "NAVIGATE": "navigate",
-      "SELECT": "انتخاب کنید",
+      "NAVIGATE": "حرکت",
+      "SELECT": "انتخاب",
       "BACK": "بازگشت",
       "CLOSE": "بستن"
     },
     "SECTIONS": {
       "GENERAL": "عمومی",
-      "REPORTS": "گزارشات",
+      "REPORTS": "گزارش‌ها",
       "CONVERSATION": "گفتگو",
-      "BULK_ACTIONS": "Bulk Actions",
-      "CHANGE_ASSIGNEE": "اپراتور را تغییر دهید",
+      "BULK_ACTIONS": "اقدامات گروهی",
+      "CHANGE_ASSIGNEE": "تغییر ارجاع",
       "CHANGE_PRIORITY": "تغییر اولویت",
-      "CHANGE_TEAM": "تیم را تغییر دهید",
-      "SNOOZE_CONVERSATION": "به تعویق انداختن مکالمه",
-      "EXECUTE_MACRO": "Execute Macro",
-      "ADD_LABEL": "برچسب را به مکالمه اضافه کنید",
-      "REMOVE_LABEL": "برچسب را از مکالمه حذف کنید",
+      "CHANGE_TEAM": "تغییر تیم",
+      "SNOOZE_CONVERSATION": "به تعویق انداختن گفتگو",
+      "EXECUTE_MACRO": "اجرای ماکرو",
+      "ADD_LABEL": "افزودن برچسب به گفتگو",
+      "REMOVE_LABEL": "حذف برچسب از گفتگو",
       "SETTINGS": "تنظیمات",
       "AI_ASSIST": "دستیار هوش مصنوعی",
-      "APPEARANCE": "ظاهری",
-      "SNOOZE_NOTIFICATION": "به تعویق انداختن آگاه‌سازی",
+      "APPEARANCE": "ظاهر",
+      "SNOOZE_NOTIFICATION": "به تعویق انداختن اعلان",
       "CONVERSATIONS": "گفتگوها",
       "CONTACTS": "مخاطبین",
-      "ARTICLES": "Articles",
-      "CANNED_RESPONSES": "Canned responses",
-      "ACCOUNT": "Account",
-      "HELP": "Help",
-      "PAGE": "This page",
-      "CREATE": "ايجاد كردن",
-      "LIST": "Conversation list"
+      "ARTICLES": "مقالات",
+      "CANNED_RESPONSES": "پاسخ‌های آماده",
+      "ACCOUNT": "حساب کاربری",
+      "HELP": "راهنما",
+      "PAGE": "این صفحه",
+      "CREATE": "ایجاد",
+      "LIST": "فهرست گفتگوها"
     },
     "COMMANDS": {
-      "GO_TO_MY_INBOX": "Go to My Inbox",
-      "GO_TO_CONVERSATION_DASHBOARD": "به داشبورد مکالمه بروید",
-      "GO_TO_MENTIONS": "Go to Mentions",
-      "GO_TO_PARTICIPATING": "Go to Participating Conversations",
-      "GO_TO_UNATTENDED": "Go to Unattended Conversations",
-      "GO_TO_CONTACTS_DASHBOARD": "به داشبورد مخاطبین بروید",
-      "GO_TO_ACTIVE_CONTACTS": "Go to Active Contacts",
-      "GO_TO_COMPANIES": "Go to Companies",
-      "GO_TO_CAPTAIN": "Go to Captain",
-      "GO_TO_CAPTAIN_FAQS": "Go to Captain FAQs",
-      "GO_TO_CAPTAIN_DOCUMENTS": "Go to Captain Documents",
-      "GO_TO_CAPTAIN_SCENARIOS": "Go to Captain Scenarios",
-      "GO_TO_CAPTAIN_PLAYGROUND": "Go to Captain Playground",
-      "GO_TO_CAPTAIN_INBOXES": "Go to Captain Inboxes",
-      "GO_TO_CAPTAIN_TOOLS": "Go to Captain Tools",
-      "GO_TO_CAPTAIN_SETTINGS": "Go to Captain Settings",
-      "GO_TO_CALLS_DASHBOARD": "Go to Calls Dashboard",
-      "GO_TO_CAMPAIGNS": "Go to Campaigns",
-      "GO_TO_SMS_CAMPAIGNS": "Go to SMS Campaigns",
-      "GO_TO_WHATSAPP_CAMPAIGNS": "Go to WhatsApp Campaigns",
-      "GO_TO_HELP_CENTER": "Go to Help Center",
-      "GO_TO_HELP_CENTER_CATEGORIES": "Go to Help Center Categories",
-      "GO_TO_HELP_CENTER_LOCALES": "Go to Help Center Locales",
-      "GO_TO_HELP_CENTER_SETTINGS": "Go to Help Center Settings",
-      "GO_TO_REPORTS_OVERVIEW": "به نمای کلی گزارش ها بروید",
-      "GO_TO_CONVERSATION_REPORTS": "به گزارش های گفتگو بروید",
-      "GO_TO_AGENT_REPORTS": "به گزارش های اپراتور بروید",
-      "GO_TO_LABEL_REPORTS": "به گزارش برچسب بروید",
-      "GO_TO_INBOX_REPORTS": "به گزارش صندوق ورودی بروید",
-      "GO_TO_TEAM_REPORTS": "به گزارش تیم بروید",
-      "GO_TO_CSAT_REPORTS": "Go to CSAT Reports",
-      "GO_TO_BOT_REPORTS": "Go to Bot Reports",
-      "GO_TO_SLA_REPORTS": "Go to SLA Reports",
-      "GO_TO_MONITOR_REPORTS": "Go to Monitors",
-      "GO_TO_SETTINGS_AGENTS": "به تنظیمات اپراتور بروید",
-      "GO_TO_SETTINGS_TEAMS": "به تنظیمات تیم بروید",
-      "GO_TO_SETTINGS_INBOXES": "به تنظیمات صندوق ورودی بروید",
-      "GO_TO_SETTINGS_TEMPLATES": "Go to Templates",
-      "GO_TO_SETTINGS_LABELS": "به تنظیمات برچسب بروید",
-      "GO_TO_SETTINGS_CUSTOM_ATTRIBUTES": "Go to Custom Attributes",
-      "GO_TO_SETTINGS_AUTOMATION": "Go to Automation",
-      "GO_TO_SETTINGS_AGENT_BOTS": "Go to Agent Bots",
-      "GO_TO_SETTINGS_MACROS": "Go to Macros",
-      "GO_TO_SETTINGS_CANNED_RESPONSES": "به تنظیمات Canned Response بروید",
-      "GO_TO_SETTINGS_SLA": "Go to SLA Settings",
-      "GO_TO_SETTINGS_CONVERSATION_WORKFLOW": "Go to Conversation Workflow",
-      "GO_TO_SETTINGS_INTEGRATIONS": "Go to Integration Settings",
-      "GO_TO_SETTINGS_DATA": "Go to Data",
-      "GO_TO_SETTINGS_AUDIT_LOGS": "Go to Audit Logs",
-      "GO_TO_SETTINGS_CUSTOM_ROLES": "Go to Custom Roles",
-      "GO_TO_SETTINGS_SECURITY": "Go to Security Settings",
-      "GO_TO_SETTINGS_BILLING": "Go to Billing",
-      "GO_TO_SETTINGS_ACCOUNT": "به تنظیمات حساب بروید",
-      "GO_TO_SETTINGS_PROFILE": "به تنظیمات پروفایل بروید",
-      "ADD_LABELS_TO_CONVERSATION": "برچسب را به مکالمه اضافه کنید",
-      "ASSIGN_AN_AGENT": "یک اپراتور تعیین کنید",
+      "GO_TO_MY_INBOX": "رفتن به صندوق ورودی من",
+      "GO_TO_CONVERSATION_DASHBOARD": "رفتن به داشبورد گفتگوها",
+      "GO_TO_MENTIONS": "رفتن به اشاره‌ها",
+      "GO_TO_PARTICIPATING": "رفتن به گفتگوهای مشارکت‌کرده",
+      "GO_TO_UNATTENDED": "رفتن به گفتگوهای بی‌سرپرست",
+      "GO_TO_CONTACTS_DASHBOARD": "رفتن به داشبورد مخاطبین",
+      "GO_TO_ACTIVE_CONTACTS": "رفتن به مخاطبین فعال",
+      "GO_TO_COMPANIES": "رفتن به شرکت‌ها",
+      "GO_TO_CAPTAIN": "رفتن به Captain",
+      "GO_TO_CAPTAIN_FAQS": "رفتن به پرسش‌های متداول Captain",
+      "GO_TO_CAPTAIN_DOCUMENTS": "رفتن به اسناد Captain",
+      "GO_TO_CAPTAIN_SCENARIOS": "رفتن به سناریوهای Captain",
+      "GO_TO_CAPTAIN_PLAYGROUND": "رفتن به زمین بازی Captain",
+      "GO_TO_CAPTAIN_INBOXES": "رفتن به صندوق‌های ورودی Captain",
+      "GO_TO_CAPTAIN_TOOLS": "رفتن به ابزارهای Captain",
+      "GO_TO_CAPTAIN_SETTINGS": "رفتن به تنظیمات Captain",
+      "GO_TO_CALLS_DASHBOARD": "رفتن به داشبورد تماس‌ها",
+      "GO_TO_CAMPAIGNS": "رفتن به کمپین‌ها",
+      "GO_TO_SMS_CAMPAIGNS": "رفتن به کمپین‌های پیامکی",
+      "GO_TO_WHATSAPP_CAMPAIGNS": "رفتن به کمپین‌های واتس‌اپ",
+      "GO_TO_HELP_CENTER": "رفتن به مرکز راهنما",
+      "GO_TO_HELP_CENTER_CATEGORIES": "رفتن به دسته‌بندی‌های مرکز راهنما",
+      "GO_TO_HELP_CENTER_LOCALES": "رفتن به زبان‌های مرکز راهنما",
+      "GO_TO_HELP_CENTER_SETTINGS": "رفتن به تنظیمات مرکز راهنما",
+      "GO_TO_REPORTS_OVERVIEW": "رفتن به نمای کلی گزارش‌ها",
+      "GO_TO_CONVERSATION_REPORTS": "رفتن به گزارش‌های گفتگو",
+      "GO_TO_AGENT_REPORTS": "رفتن به گزارش‌های کارشناس",
+      "GO_TO_LABEL_REPORTS": "رفتن به گزارش‌های برچسب",
+      "GO_TO_INBOX_REPORTS": "رفتن به گزارش‌های صندوق ورودی",
+      "GO_TO_TEAM_REPORTS": "رفتن به گزارش‌های تیم",
+      "GO_TO_CSAT_REPORTS": "رفتن به گزارش‌های CSAT",
+      "GO_TO_BOT_REPORTS": "رفتن به گزارش‌های ربات",
+      "GO_TO_SLA_REPORTS": "رفتن به گزارش‌های SLA",
+      "GO_TO_MONITOR_REPORTS": "رفتن به پایش‌ها",
+      "GO_TO_SETTINGS_AGENTS": "رفتن به تنظیمات کارشناسان",
+      "GO_TO_SETTINGS_TEAMS": "رفتن به تنظیمات تیم‌ها",
+      "GO_TO_SETTINGS_INBOXES": "رفتن به تنظیمات صندوق‌های ورودی",
+      "GO_TO_SETTINGS_TEMPLATES": "رفتن به قالب‌ها",
+      "GO_TO_SETTINGS_LABELS": "رفتن به تنظیمات برچسب‌ها",
+      "GO_TO_SETTINGS_CUSTOM_ATTRIBUTES": "رفتن به ویژگی‌های سفارشی",
+      "GO_TO_SETTINGS_AUTOMATION": "رفتن به خودکارسازی",
+      "GO_TO_SETTINGS_AGENT_BOTS": "رفتن به ربات‌های کارشناس",
+      "GO_TO_SETTINGS_MACROS": "رفتن به ماکروها",
+      "GO_TO_SETTINGS_CANNED_RESPONSES": "رفتن به تنظیمات پاسخ‌های آماده",
+      "GO_TO_SETTINGS_SLA": "رفتن به تنظیمات SLA",
+      "GO_TO_SETTINGS_CONVERSATION_WORKFLOW": "رفتن به جریان کار گفتگو",
+      "GO_TO_SETTINGS_INTEGRATIONS": "رفتن به تنظیمات یکپارچه‌سازی",
+      "GO_TO_SETTINGS_DATA": "رفتن به داده‌ها",
+      "GO_TO_SETTINGS_AUDIT_LOGS": "رفتن به گزارش‌های حسابرسی",
+      "GO_TO_SETTINGS_CUSTOM_ROLES": "رفتن به نقش‌های سفارشی",
+      "GO_TO_SETTINGS_SECURITY": "رفتن به تنظیمات امنیتی",
+      "GO_TO_SETTINGS_BILLING": "رفتن به صورتحساب",
+      "GO_TO_SETTINGS_ACCOUNT": "رفتن به تنظیمات حساب کاربری",
+      "GO_TO_SETTINGS_PROFILE": "رفتن به تنظیمات پروفایل",
+      "ADD_LABELS_TO_CONVERSATION": "افزودن برچسب به گفتگو",
+      "ASSIGN_AN_AGENT": "تخصیص کارشناس",
       "AI_ASSIST": "دستیار هوش مصنوعی",
-      "ASSIGN_PRIORITY": "انتساب اولویت",
-      "ASSIGN_A_TEAM": "یک تیم را تعیین کنید",
-      "EXECUTE_A_MACRO": "Execute a macro",
-      "CONFIRM_BULK_ACTION": "Yes, apply to {n} conversation | Yes, apply to {n} conversations",
-      "MUTE_CONVERSATION": "صدای گفتگو را قطع کن",
-      "UNMUTE_CONVERSATION": "مکالمه را باصدا کنید",
-      "REMOVE_LABEL_FROM_CONVERSATION": "برچسب را از مکالمه حذف کنید",
-      "REOPEN_CONVERSATION": "مکالمه را دوباره باز کنید",
-      "RESOLVE_CONVERSATION": "گفتگو حل شده",
-      "SEND_TRANSCRIPT": "یک متن ایمیل ارسال کنید",
-      "SNOOZE_CONVERSATION": "به تعویق انداختن مکالمه",
+      "ASSIGN_PRIORITY": "تخصیص اولویت",
+      "ASSIGN_A_TEAM": "تخصیص تیم",
+      "EXECUTE_A_MACRO": "اجرای ماکرو",
+      "CONFIRM_BULK_ACTION": "بله، روی {n} گفتگو اعمال کن | بله، روی {n} گفتگو اعمال کن",
+      "MUTE_CONVERSATION": "بی‌صدا کردن گفتگو",
+      "UNMUTE_CONVERSATION": "صدادار کردن گفتگو",
+      "REMOVE_LABEL_FROM_CONVERSATION": "حذف برچسب از گفتگو",
+      "REOPEN_CONVERSATION": "بازگشایی گفتگو",
+      "RESOLVE_CONVERSATION": "حل کردن گفتگو",
+      "SEND_TRANSCRIPT": "ارسال رونوشت گفتگو با ایمیل",
+      "SNOOZE_CONVERSATION": "به تعویق انداختن گفتگو",
       "UNTIL_NEXT_REPLY": "تا پاسخ بعدی",
-      "UNTIL_NEXT_WEEK": "تا هفته بعد",
+      "UNTIL_NEXT_WEEK": "تا هفته آینده",
       "UNTIL_TOMORROW": "تا فردا",
       "UNTIL_NEXT_MONTH": "تا ماه آینده",
-      "AN_HOUR_FROM_NOW": "از حالا تا یک ساعت دیگر",
+      "AN_HOUR_FROM_NOW": "تا یک ساعت دیگر",
       "UNTIL_CUSTOM_TIME": "سفارشی...",
       "CHANGE_APPEARANCE": "تغییر ظاهر",
       "LIGHT_MODE": "روشن",
       "DARK_MODE": "تیره",
       "SYSTEM_MODE": "سیستم",
-      "SNOOZE_NOTIFICATION": "به تعویق انداختن آگاه‌سازی",
-      "GO_TO_INBOX": "Go to inbox",
-      "GO_TO_TEAM": "Go to team",
-      "GO_TO_LABEL": "Go to label",
-      "GO_TO_FOLDER": "Go to folder",
-      "GO_TO_SEGMENT": "Go to contact segment",
-      "GO_TO_TAGGED_CONTACTS": "Go to contacts tagged with",
-      "VIEW_CONTACT": "View contact",
-      "COPY_CONVERSATION_LINK": "Copy conversation link",
-      "INSERT_CANNED_RESPONSE": "Insert canned response",
-      "SET_AVAILABILITY": "Set availability",
-      "SWITCH_ACCOUNT": "Switch account",
-      "SWITCH_ASSISTANT": "Switch assistant",
-      "SWITCH_PORTAL": "Switch portal",
-      "KEYBOARD_SHORTCUTS": "Keyboard shortcuts",
-      "SEE_ALL_RESULTS": "See all results for \"{query}\"",
+      "SNOOZE_NOTIFICATION": "به تعویق انداختن اعلان",
+      "GO_TO_INBOX": "رفتن به صندوق ورودی",
+      "GO_TO_TEAM": "رفتن به تیم",
+      "GO_TO_LABEL": "رفتن به برچسب",
+      "GO_TO_FOLDER": "رفتن به پوشه",
+      "GO_TO_SEGMENT": "رفتن به بخش مخاطبین",
+      "GO_TO_TAGGED_CONTACTS": "رفتن به مخاطبین برچسب‌خورده با",
+      "VIEW_CONTACT": "مشاهده مخاطب",
+      "COPY_CONVERSATION_LINK": "کپی پیوند گفتگو",
+      "INSERT_CANNED_RESPONSE": "درج پاسخ آماده",
+      "SET_AVAILABILITY": "تنظیم دسترس‌پذیری",
+      "SWITCH_ACCOUNT": "تغییر حساب کاربری",
+      "SWITCH_ASSISTANT": "تغییر دستیار",
+      "SWITCH_PORTAL": "تغییر پورتال",
+      "KEYBOARD_SHORTCUTS": "میانبرهای صفحه‌کلید",
+      "SEE_ALL_RESULTS": "مشاهده همه نتایج برای «{query}»",
       "NEW_INBOX": "صندوق ورودی جدید",
       "NEW_TEAM": "تیم جدید",
-      "NEW_MACRO": "New macro",
-      "PAGE_DOCS": "{title} documentation",
-      "DELETE_AGENT": "Delete agent",
-      "DELETE_LABEL": "Delete label",
-      "DELETE_CANNED_RESPONSE": "Delete canned response",
-      "DELETE_CUSTOM_ATTRIBUTE": "Delete custom attribute",
-      "BACK_TO": "Back to {page}",
-      "SWITCH_TAB": "Switch tab",
+      "NEW_MACRO": "ماکرو جدید",
+      "PAGE_DOCS": "مستندات {title}",
+      "DELETE_AGENT": "حذف کارشناس",
+      "DELETE_LABEL": "حذف برچسب",
+      "DELETE_CANNED_RESPONSE": "حذف پاسخ آماده",
+      "DELETE_CUSTOM_ATTRIBUTE": "حذف ویژگی سفارشی",
+      "BACK_TO": "بازگشت به {page}",
+      "SWITCH_TAB": "تغییر برگه",
       "FILTER_BY_STATUS": "فیلتر بر اساس وضعیت",
-      "SORT_BY": "مرتب‌سازی براساس",
-      "SHOW_CONTACT_PANEL": "Show contact panel",
-      "HIDE_CONTACT_PANEL": "Hide contact panel"
+      "SORT_BY": "مرتب‌سازی بر اساس",
+      "SHOW_CONTACT_PANEL": "نمایش پنل مخاطب",
+      "HIDE_CONTACT_PANEL": "پنهان کردن پنل مخاطب"
     }
   },
   "DASHBOARD_APPS": {
-    "LOADING_MESSAGE": "در حال بارگیری برنامه پیشخوان..."
+    "LOADING_MESSAGE": "در حال بارگذاری برنامه داشبورد..."
   },
   "COMMON": {
     "OR": "یا",

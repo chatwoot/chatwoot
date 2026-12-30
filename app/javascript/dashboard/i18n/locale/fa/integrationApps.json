@@ -1,40 +1,40 @@
 {
   "INTEGRATION_APPS": {
-    "FETCHING": "واکشی ادغام ها",
-    "NO_HOOK_CONFIGURED": "هیچ {integrationId} ادغامی در این اکانت انجام نشده است.",
-    "HEADER": "برنامه های کاربردی",
-    "COUNT": "{n} integration | {n} integrations",
-    "SEARCH_PLACEHOLDER": "Search...",
-    "NO_RESULTS": "No results found matching your search",
+    "FETCHING": "در حال دریافت یکپارچه‌سازی‌ها",
+    "NO_HOOK_CONFIGURED": "هیچ یکپارچه‌سازی {integrationId} در این حساب کاربری پیکربندی نشده است.",
+    "HEADER": "برنامه‌ها",
+    "COUNT": "{n} یکپارچه‌سازی | {n} یکپارچه‌سازی",
+    "SEARCH_PLACEHOLDER": "جستجو...",
+    "NO_RESULTS": "نتیجه‌ای مطابق جستجوی شما پیدا نشد",
     "STATUS": {
       "ENABLED": "فعال",
       "DISABLED": "غیرفعال"
     },
-    "CONFIGURE": "تنظیمات",
-    "ADD_BUTTON": "هوک جدیدی اضافه کنید",
+    "CONFIGURE": "پیکربندی",
+    "ADD_BUTTON": "افزودن یک hook جدید",
     "DELETE": {
       "TITLE": {
-        "INBOX": "تاییدیه حذف",
-        "ACCOUNT": "قعط کردن"
+        "INBOX": "تأیید حذف",
+        "ACCOUNT": "قطع اتصال"
       },
       "MESSAGE": {
-        "INBOX": "مطمئن هستید که حذف شود?",
-        "ACCOUNT": "آیا مطمئناً قطع می کنید؟"
+        "INBOX": "آیا مطمئن هستید که می‌خواهید حذف کنید؟",
+        "ACCOUNT": "آیا مطمئن هستید که می‌خواهید قطع اتصال کنید؟"
       },
       "CONFIRM_BUTTON_TEXT": {
         "INBOX": "بله، حذف شود",
-        "ACCOUNT": "بله ، قطع ارتباط کنید"
+        "ACCOUNT": "بله، قطع اتصال شود"
       },
-      "CANCEL_BUTTON_TEXT": "انصراف",
+      "CANCEL_BUTTON_TEXT": "لغو",
       "API": {
-        "SUCCESS_MESSAGE": "هوک با موفقیت حذف شد",
-        "ERROR_MESSAGE": "متاسفانه ارتباط با سرور برقرار نشد، مجددا امتحان کنید"
+        "SUCCESS_MESSAGE": "hook با موفقیت حذف شد",
+        "ERROR_MESSAGE": "اتصال به سرور Woot برقرار نشد، لطفاً بعداً دوباره تلاش کنید"
       }
     },
     "LIST": {
-      "FETCHING": "واکشی ادغام های هوک",
+      "FETCHING": "در حال دریافت hookهای یکپارچه‌سازی",
       "INBOX": "صندوق ورودی",
-      "ACTIONS": "عملیات",
+      "ACTIONS": "اقدامات",
       "DELETE": {
         "BUTTON_TEXT": "حذف"
       }
@@ -45,23 +45,23 @@
           "LABEL": "انتخاب صندوق ورودی",
           "PLACEHOLDER": "انتخاب صندوق ورودی"
         },
-        "SUBMIT": "ايجاد كردن",
-        "VALIDATING_OPENAI": "Validating with OpenAI...",
-        "CANCEL": "انصراف"
+        "SUBMIT": "ایجاد",
+        "VALIDATING_OPENAI": "در حال اعتبارسنجی با OpenAI...",
+        "CANCEL": "لغو"
       },
       "API": {
-        "SUCCESS_MESSAGE": "هوک ادغام با موفقیت اضافه شد",
-        "ERROR_MESSAGE": "متاسفانه ارتباط با سرور برقرار نشد، مجددا امتحان کنید"
+        "SUCCESS_MESSAGE": "hook یکپارچه‌سازی با موفقیت افزوده شد",
+        "ERROR_MESSAGE": "اتصال به سرور Woot برقرار نشد، لطفاً بعداً دوباره تلاش کنید"
       }
     },
     "CONNECT": {
       "BUTTON_TEXT": "اتصال"
     },
     "DISCONNECT": {
-      "BUTTON_TEXT": "قعط کردن"
+      "BUTTON_TEXT": "قطع اتصال"
     },
     "SIDEBAR_DESCRIPTION": {
-      "DIALOGFLOW": "Dialogflow is a natural language processing platform for building conversational interfaces. Integrating it with {installationName} lets bots handle queries first and transfer them to agents when needed. It helps qualify leads and reduce agent workload by answering FAQs. To add Dialogflow, create a Service Account in Google Console and share the credentials. Refer to the docs for details"
+      "DIALOGFLOW": "Dialogflow یک پلتفرم پردازش زبان طبیعی برای ساخت رابط‌های گفتگویی است. یکپارچه‌سازی آن با {installationName} به ربات‌ها اجازه می‌دهد ابتدا درخواست‌ها را مدیریت کنند و در صورت نیاز آن‌ها را به کارشناسان منتقل کنند. با پاسخ به پرسش‌های متداول، به شناسایی سرنخ‌ها و کاهش بار کارشناسان کمک می‌کند. برای افزودن Dialogflow، یک Service Account در Google Console بسازید و اعتبارنامه‌ها را به اشتراک بگذارید. برای جزئیات به مستندات مراجعه کنید"
     }
   }
 }

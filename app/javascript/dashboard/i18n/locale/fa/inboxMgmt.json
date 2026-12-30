@@ -1,733 +1,741 @@
 {
   "INBOX_MGMT": {
+    "TRIAL_PAYWALL": {
+      "BADGE": "در طرح آزمایشی شما گنجانده شده است",
+      "TITLE": "صندوق‌های ورودی ایمیل را باز کنید",
+      "DESCRIPTION": "صندوق‌های ورودی ایمیل در دوره آزمایشی شما گنجانده شده‌اند. برای امتحان رایگان آن‌ها، یک روش پرداخت اضافه کنید.",
+      "BUTTON": "افزودن روش پرداخت",
+      "NOTE": "تا پایان دوره آزمایشی از شما هزینه‌ای دریافت نمی‌شود. هر زمان از پورتال صورتحساب لغو کنید.",
+      "ASK_ADMIN": "از یک مدیر بخواهید برای باز کردن صندوق‌های ورودی ایمیل در دوره آزمایشی، یک روش پرداخت اضافه کند."
+    },
     "HEADER": "صندوق‌های ورودی",
-    "DESCRIPTION": "A channel is the mode of communication your customer chooses to interact with you. An inbox is where you manage interactions for a specific channel. It can include communications from various sources such as email, live chat, and social media.",
-    "LEARN_MORE": "Learn more about inboxes",
-    "COUNT": "{n} inbox | {n} inboxes",
-    "SEARCH_PLACEHOLDER": "Search inbox name, channel, or identifier...",
-    "NO_RESULTS": "No inboxes found matching your search",
-    "RECONNECTION_REQUIRED": "Your inbox is disconnected. You won't receive new messages until you reauthorize it.",
-    "CLICK_TO_RECONNECT": "Click here to reconnect.",
-    "WHATSAPP_REGISTRATION_INCOMPLETE": "Your WhatsApp Business registration isn’t complete. Please check your display name status in Meta Business Manager before reconnecting.",
-    "COMPLETE_REGISTRATION": "Complete Registration",
+    "DESCRIPTION": "کانال روشی است که مشتری شما برای تعامل با شما انتخاب می‌کند. صندوق ورودی جایی است که تعاملات یک کانال مشخص را مدیریت می‌کنید. این صندوق می‌تواند پیام‌هایی از منابع مختلف مانند ایمیل، چت زنده و شبکه‌های اجتماعی را شامل شود.",
+    "LEARN_MORE": "درباره صندوق‌های ورودی بیشتر بدانید",
+    "COUNT": "{n} صندوق ورودی | {n} صندوق ورودی",
+    "SEARCH_PLACEHOLDER": "جستجوی نام صندوق ورودی، کانال یا شناسه...",
+    "NO_RESULTS": "صندوق ورودی مطابق جستجوی شما پیدا نشد",
+    "RECONNECTION_REQUIRED": "صندوق ورودی شما قطع شده است. تا زمانی که دوباره مجوز ندهید، پیام جدیدی دریافت نخواهید کرد.",
+    "CLICK_TO_RECONNECT": "برای اتصال مجدد اینجا کلیک کنید.",
+    "WHATSAPP_REGISTRATION_INCOMPLETE": "ثبت‌نام کسب‌وکار واتس‌اپ شما کامل نیست. پیش از اتصال مجدد، وضعیت نام نمایشی خود را در Meta Business Manager بررسی کنید.",
+    "COMPLETE_REGISTRATION": "تکمیل ثبت‌نام",
     "LIST": {
-      "404": "برای این حساب هیچ صندوق ورودی معرفی نشده است."
+      "404": "هیچ صندوق ورودی‌ای به این حساب کاربری متصل نیست."
     },
     "CREATE_FLOW": {
       "CHANNEL": {
-        "TITLE": "کانال ورودی را انتخاب کنید",
-        "BODY": "جایی که قرار است امکان گفتگوی آنلاین در آنجا فراهم شود را انتخاب کنید"
+        "TITLE": "انتخاب کانال",
+        "BODY": "ارائه‌دهنده‌ای را که می‌خواهید با Chatwoot یکپارچه کنید انتخاب کنید."
       },
       "INBOX": {
-        "TITLE": "ساخت صندوق ورودی",
-        "BODY": "به حساب کاربری وارد شوید و صندوق ورودی بسازید."
+        "TITLE": "ایجاد صندوق ورودی",
+        "BODY": "حساب کاربری خود را احراز هویت کنید و یک صندوق ورودی بسازید."
       },
       "AGENT": {
-        "TITLE": "معرفی ایجنت",
-        "BODY": "ایجنت ها را به صندوق ورودی ساخته شده تخصیص می‌دهد."
+        "TITLE": "افزودن کارشناسان",
+        "BODY": "کارشناسان را به صندوق ورودی ساخته‌شده اضافه کنید."
       },
       "FINISH": {
-        "TITLE": "Voilà!",
-        "BODY": "دیگه می‌تونی بترکونی"
+        "TITLE": "ولا!",
+        "BODY": "همه چیز آماده است!"
       }
     },
     "ADD": {
       "CHANNEL_NAME": {
-        "LABEL": "عنوان صندوق ورودی",
-        "PLACEHOLDER": "نام صندوق ورودی خود را وارد کنید (به عنوان مثال: Acme Inc)",
-        "ERROR": "لطفاً یک نام صندوق ورودی معتبر وارد کنید"
+        "LABEL": "نام صندوق ورودی",
+        "PLACEHOLDER": "نام صندوق ورودی خود را وارد کنید (مثلاً: Acme Inc)",
+        "ERROR": "لطفاً یک نام معتبر برای صندوق ورودی وارد کنید"
       },
       "WEBSITE_NAME": {
-        "LABEL": "عنوان سایت",
-        "PLACEHOLDER": "عنوان سایت خود را وارد کنید (به عنوان مثال: Acme Inc)"
+        "LABEL": "نام وب‌سایت",
+        "PLACEHOLDER": "نام وب‌سایت خود را وارد کنید (مثلاً: Acme Inc)"
       },
       "FB": {
-        "HELP": "پانویس: با وارد شدن ما فقط به پیام‌های صفحه دسترسی پیدا می‌کنیم. پیام‌های خصوصی شما را هرگز نخواهیم دید",
+        "HELP": "نکته: با ورود، ما فقط به پیام‌های صفحه شما دسترسی پیدا می‌کنیم. Chatwoot هرگز به پیام‌های خصوصی شما دسترسی نخواهد داشت.",
         "CHOOSE_PAGE": "انتخاب صفحه",
-        "CHOOSE_PLACEHOLDER": "از لیست صفحه مورد نظر را انتخاب کنید",
-        "INBOX_NAME": "عنوان صندوق ورودی",
-        "ADD_NAME": "یک اسم به صندوق ورودی خود اضافه کنید",
-        "PICK_NAME": "Pick a Name for your Inbox",
+        "CHOOSE_PLACEHOLDER": "یک صفحه را از فهرست انتخاب کنید",
+        "INBOX_NAME": "نام صندوق ورودی",
+        "ADD_NAME": "یک نام برای صندوق ورودی خود اضافه کنید",
+        "PICK_NAME": "یک نام برای صندوق ورودی خود انتخاب کنید",
         "PICK_A_VALUE": "یک مقدار انتخاب کنید",
-        "CREATE_INBOX": "ساخت صندوق ورودی",
-        "RESTRICTED_WARNING": "Facebook inbox creation is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with Chatwoot. We’re working closely with Meta to resolve it as quickly as possible.",
-        "STATUS_LINK": "View status updates"
+        "CREATE_INBOX": "ایجاد صندوق ورودی",
+        "RESTRICTED_WARNING": "ایجاد صندوق ورودی فیسبوک به‌طور موقت در دسترس نیست، به دلیل مشکلی در سطح API در سمت Meta و نه مشکلی در Chatwoot. ما در حال همکاری نزدیک با Meta برای حل آن در کوتاه‌ترین زمان ممکن هستیم.",
+        "STATUS_LINK": "مشاهده به‌روزرسانی‌های وضعیت"
       },
       "INSTAGRAM": {
-        "CONTINUE_WITH_INSTAGRAM": "Continue with Instagram",
-        "SELECT_ACCOUNT": "Choose an Instagram account",
-        "CONNECT_ACCOUNT": "Connect account",
-        "START_AGAIN": "Start again",
-        "CONNECT_YOUR_INSTAGRAM_PROFILE": "Connect your Instagram Profile",
-        "HELP": "To add your Instagram profile as a channel, you need to authenticate your Instagram Profile by clicking on 'Continue with Instagram' ",
-        "ERROR_MESSAGE": "There was an error connecting to Instagram, please try again",
-        "ERROR_AUTH": "There was an error connecting to Instagram, please try again",
-        "NEW_INBOX_SUGGESTION": "This Instagram account was previously linked to a different inbox and has now been migrated here. All new messages will appear here. The old inbox will no longer be able to send or receive messages for this account.",
-        "DUPLICATE_INBOX_BANNER": "This Instagram account was migrated to the new Instagram channel inbox. You won’t be able to send/receive Instagram messages from this inbox anymore.",
-        "RESTRICTED_WARNING": "Instagram inbox creation is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with Chatwoot. We’re working closely with Meta to resolve it as quickly as possible.",
-        "SETTINGS_RESTRICTED_WARNING": "Instagram messaging is currently affected by an API-level issue on Meta’s side, not a problem with Chatwoot. Some messages or actions may be delayed or unavailable. We’re working closely with Meta to resolve it as quickly as possible.",
-        "STATUS_LINK": "View status updates"
+        "CONTINUE_WITH_INSTAGRAM": "ادامه با اینستاگرام",
+        "SELECT_ACCOUNT": "یک حساب اینستاگرام انتخاب کنید",
+        "CONNECT_ACCOUNT": "اتصال حساب",
+        "START_AGAIN": "از نو شروع کنید",
+        "CONNECT_YOUR_INSTAGRAM_PROFILE": "پروفایل اینستاگرام خود را متصل کنید",
+        "HELP": "برای افزودن پروفایل اینستاگرام خود به‌عنوان یک کانال، باید آن را با کلیک روی «ادامه با اینستاگرام» احراز هویت کنید. ",
+        "ERROR_MESSAGE": "در اتصال به اینستاگرام خطایی رخ داد، لطفاً دوباره تلاش کنید",
+        "ERROR_AUTH": "در اتصال به اینستاگرام خطایی رخ داد، لطفاً دوباره تلاش کنید",
+        "NEW_INBOX_SUGGESTION": "این حساب اینستاگرام قبلاً به صندوق ورودی دیگری متصل بود و اکنون به اینجا منتقل شده است. همه پیام‌های جدید اینجا ظاهر می‌شوند. صندوق ورودی قدیمی دیگر نمی‌تواند برای این حساب پیام ارسال یا دریافت کند.",
+        "DUPLICATE_INBOX_BANNER": "این حساب اینستاگرام به صندوق ورودی کانال جدید اینستاگرام منتقل شده است. دیگر نمی‌توانید پیام‌های اینستاگرام را از این صندوق ورودی ارسال/دریافت کنید.",
+        "RESTRICTED_WARNING": "ایجاد صندوق ورودی اینستاگرام به‌طور موقت در دسترس نیست، به دلیل مشکلی در سطح API در سمت Meta و نه مشکلی در Chatwoot. ما در حال همکاری نزدیک با Meta برای حل آن در کوتاه‌ترین زمان ممکن هستیم.",
+        "SETTINGS_RESTRICTED_WARNING": "پیام‌رسانی اینستاگرام در حال حاضر به دلیل مشکلی در سطح API در سمت Meta تحت تأثیر قرار گرفته است و ربطی به Chatwoot ندارد. ممکن است برخی پیام‌ها یا اقدامات با تأخیر انجام شوند یا در دسترس نباشند. ما در حال همکاری نزدیک با Meta برای حل سریع آن هستیم.",
+        "STATUS_LINK": "مشاهده به‌روزرسانی‌های وضعیت"
       },
       "TIKTOK": {
-        "CONTINUE_WITH_TIKTOK": "Continue with TikTok",
-        "CONNECT_YOUR_TIKTOK_PROFILE": "Connect your TikTok Profile",
-        "HELP": "To add your TikTok profile as a channel, you need to authenticate your TikTok Profile by clicking on 'Continue with TikTok' ",
-        "ERROR_MESSAGE": "There was an error connecting to TikTok, please try again",
-        "ERROR_AUTH": "There was an error connecting to TikTok, please try again",
-        "NORTH_AMERICA_WARNING": "TikTok connections for North American accounts are temporarily unavailable while we wait for an update from the TikTok team."
+        "CONTINUE_WITH_TIKTOK": "ادامه با TikTok",
+        "CONNECT_YOUR_TIKTOK_PROFILE": "پروفایل TikTok خود را متصل کنید",
+        "HELP": "برای افزودن پروفایل TikTok خود به‌عنوان یک کانال، باید آن را با کلیک روی «ادامه با TikTok» احراز هویت کنید. ",
+        "ERROR_MESSAGE": "در اتصال به TikTok خطایی رخ داد، لطفاً دوباره تلاش کنید",
+        "ERROR_AUTH": "در اتصال به TikTok خطایی رخ داد، لطفاً دوباره تلاش کنید",
+        "NORTH_AMERICA_WARNING": "اتصال به TikTok برای حساب‌های آمریکای شمالی موقتاً در دسترس نیست، تا زمانی که تیم TikTok به‌روزرسانی ارائه دهد."
       },
       "TWITTER": {
-        "HELP": "برای اضافه کردن امکان گفتگو از صفحه پروفایل توییترتان، لازم است با زدن دکمه `ورود با توییتر` پروفایل توییتر خود را شناسایی کنید' ",
-        "ERROR_MESSAGE": "هنگام اتصال به توییتر خطایی روی داد ، لطفاً دوباره امتحان کنید",
+        "HELP": "برای افزودن پروفایل توییتر خود به‌عنوان یک کانال، باید آن را با کلیک روی «ورود با توییتر» احراز هویت کنید. ",
+        "ERROR_MESSAGE": "در اتصال به توییتر خطایی رخ داد، لطفاً دوباره تلاش کنید",
         "TWEETS": {
-          "ENABLE": "ایجاد گفتگوهایی که از توییت‌های اشاره شده هستند"
+          "ENABLE": "ایجاد گفتگو از توییت‌های اشاره‌شده"
         }
       },
       "WEBSITE_CHANNEL": {
         "TITLE": "کانال وب‌سایت",
-        "DESC": "یک کانال به وب سایت خود بسازید تا مشتریان بتوانند از طریق ویجت سایت با شما گفتگو کنند.",
-        "LOADING_MESSAGE": "در حال ساخت کانال پشتیبانی آنلاین سایت",
+        "DESC": "یک کانال برای وب‌سایت خود بسازید و با ویجت وب‌سایت از مشتریان خود پشتیبانی کنید.",
+        "LOADING_MESSAGE": "در حال ایجاد کانال پشتیبانی وب‌سایت",
         "CHANNEL_AVATAR": {
-          "LABEL": "آواتار کانال"
+          "LABEL": "تصویر کانال"
         },
         "CHANNEL_WEBHOOK_URL": {
-          "LABEL": "آدرس URL وب هوک",
-          "PLACEHOLDER": "Please enter your Webhook URL",
-          "ERROR": "لطفا آدرس URL صحیحی وارد کنید"
+          "LABEL": "نشانی وبهوک",
+          "PLACEHOLDER": "لطفاً نشانی وبهوک خود را وارد کنید",
+          "ERROR": "لطفاً یک نشانی معتبر وارد کنید"
         },
         "CHANNEL_WEBHOOK_SECRET": {
-          "LABEL": "Webhook Secret",
-          "COPY": "Copy secret to clipboard",
-          "COPY_SUCCESS": "Secret copied to clipboard",
-          "TOGGLE": "Toggle secret visibility",
-          "RESET_SUCCESS": "Webhook secret regenerated successfully",
-          "RESET_ERROR": "Unable to regenerate webhook secret. Please try again"
+          "LABEL": "رمز وبهوک",
+          "COPY": "کپی رمز در کلیپ‌بورد",
+          "COPY_SUCCESS": "رمز در کلیپ‌بورد کپی شد",
+          "TOGGLE": "نمایش/پنهان کردن رمز",
+          "RESET_SUCCESS": "رمز وبهوک با موفقیت بازتولید شد",
+          "RESET_ERROR": "بازتولید رمز وبهوک ممکن نشد. لطفاً دوباره تلاش کنید"
         },
         "CHANNEL_DOMAIN": {
-          "LABEL": "دامنه سایت",
-          "PLACEHOLDER": "دامنه سایت خود را وارد کنید (به عنوان مثال: acme.com)"
+          "LABEL": "دامنه وب‌سایت",
+          "PLACEHOLDER": "دامنه وب‌سایت خود را وارد کنید (مثلاً: acme.com)"
         },
         "CHANNEL_WELCOME_TITLE": {
-          "LABEL": "تیتر خوش آمدگویی",
+          "LABEL": "عنوان خوش‌آمدگویی",
           "PLACEHOLDER": "سلام!"
         },
         "CHANNEL_WELCOME_TAGLINE": {
-          "LABEL": "زیرتیتر خوش آمدگویی",
-          "PLACEHOLDER": "دسترسی به ما ساده است. هر سوالی پیش آمد همینجا از ما بپرسید."
+          "LABEL": "متن معرفی خوش‌آمدگویی",
+          "PLACEHOLDER": "با ما ارتباط برقرار کردن ساده است. هر سوالی دارید بپرسید، یا بازخورد خود را با ما در میان بگذارید."
         },
         "CHANNEL_GREETING_MESSAGE": {
-          "LABEL": "پیام پاسخگویی کانال",
-          "PLACEHOLDER": "شرکت ما در اسرع وقت به پیام‌ها پاسخ می‌دهد"
+          "LABEL": "پیام خوش‌آمدگویی کانال",
+          "PLACEHOLDER": "Acme Inc معمولاً ظرف چند ساعت پاسخ می‌دهد."
         },
         "CHANNEL_GREETING_TOGGLE": {
-          "LABEL": "فعال کردن پیام پاسخگویی",
-          "HELP_TEXT": "هنگامی که گفتگو جدیدی ایجاد می‌شود، به صورت خودکار پیام خوش‌آمد ارسال شود.",
-          "ENABLED": "فعال شد",
-          "DISABLED": "غیرفعال شد"
+          "LABEL": "فعال‌سازی خوش‌آمدگویی کانال",
+          "HELP_TEXT": "پیام‌های خوش‌آمدگویی را به‌طور خودکار ارسال کنید وقتی مشتریان گفتگو را شروع کنند و اولین پیام خود را بفرستند.",
+          "ENABLED": "فعال",
+          "DISABLED": "غیرفعال"
         },
         "REPLY_TIME": {
           "TITLE": "تنظیم زمان پاسخ",
           "IN_A_FEW_MINUTES": "در چند دقیقه",
           "IN_A_FEW_HOURS": "در چند ساعت",
           "IN_A_DAY": "در یک روز",
-          "HELP_TEXT": "این زمان پاسخ در ویجت چت زنده نمایش داده می شود"
+          "HELP_TEXT": "این زمان پاسخ در ویجت چت زنده نمایش داده می‌شود"
         },
         "WIDGET_COLOR": {
           "LABEL": "رنگ ویجت",
-          "PLACEHOLDER": "رنگی که در ویجت استفاده می‌شود را تعیین کنید"
+          "PLACEHOLDER": "رنگ ویجت مورد استفاده در ویجت را به‌روزرسانی کنید"
         },
-        "SUBMIT_BUTTON": "ساختن صندوق ورودی",
+        "SUBMIT_BUTTON": "ایجاد صندوق ورودی",
         "API": {
-          "ERROR_MESSAGE": "ما نتوانستیم کانال وب‌سایت را ایجاد کنیم، لطفا دوباره امتحان کنید"
+          "ERROR_MESSAGE": "ما نتوانستیم کانال وب‌سایت را ایجاد کنیم، لطفاً دوباره تلاش کنید"
         }
       },
       "TWILIO": {
-        "TITLE": "Twilio SMS/کانال WhatsApp",
+        "TITLE": "کانال پیامک/واتس‌اپ Twilio",
         "ACCOUNT_SID": {
-          "LABEL": "شناسه SID",
-          "PLACEHOLDER": "لطفا شناسه SID حساب Twilio خود را وارد کنید",
-          "ERROR": "پر کردن این فیلد ضروری است"
+          "LABEL": "شناسه حساب SID",
+          "PLACEHOLDER": "لطفاً شناسه حساب Twilio خود را وارد کنید",
+          "ERROR": "این فیلد الزامی است"
         },
         "API_KEY": {
-          "USE_API_KEY": "استفاده از API Key Authentication",
-          "LABEL": "API Key SID",
-          "PLACEHOLDER": "لطفا API Key SID را وارد کنید",
-          "ERROR": "پر کردن این فیلد ضروری است"
+          "USE_API_KEY": "استفاده از احراز هویت با کلید API",
+          "LABEL": "شناسه کلید API SID",
+          "PLACEHOLDER": "لطفاً شناسه کلید API SID خود را وارد کنید",
+          "ERROR": "این فیلد الزامی است"
         },
         "API_KEY_SECRET": {
-          "LABEL": "API Key Secret",
-          "PLACEHOLDER": "لطفا API Key Secret را وارد کنید",
-          "ERROR": "پر کردن این فیلد ضروری است"
+          "LABEL": "رمز کلید API",
+          "PLACEHOLDER": "لطفاً رمز کلید API خود را وارد کنید",
+          "ERROR": "این فیلد الزامی است"
         },
         "MESSAGING_SERVICE_SID": {
-          "LABEL": "SID سرویس پیام رسانی",
-          "PLACEHOLDER": "لطفاً SID سرویس پیام رسانی Twilio خود را وارد کنید",
-          "ERROR": "پر کردن این فیلد ضروری است",
-          "USE_MESSAGING_SERVICE": "از سرویس پیام رسانی Twilio استفاده کنید"
+          "LABEL": "شناسه سرویس پیام‌رسانی",
+          "PLACEHOLDER": "لطفاً شناسه سرویس پیام‌رسانی Twilio خود را وارد کنید",
+          "ERROR": "این فیلد الزامی است",
+          "USE_MESSAGING_SERVICE": "استفاده از سرویس پیام‌رسانی Twilio"
         },
         "CHANNEL_TYPE": {
           "LABEL": "نوع کانال",
-          "ERROR": "لطفا نوع کانال را انتخاب کنید"
+          "ERROR": "لطفاً نوع کانال خود را انتخاب کنید"
         },
         "AUTH_TOKEN": {
-          "LABEL": "Auth توکن",
-          "PLACEHOLDER": "لطفا توکن Auth حساب Twilio خود را وارد کنید",
-          "ERROR": "پر کردن این فیلد ضروری است"
+          "LABEL": "توکن احراز هویت",
+          "PLACEHOLDER": "لطفاً توکن احراز هویت Twilio خود را وارد کنید",
+          "ERROR": "این فیلد الزامی است"
         },
         "CHANNEL_NAME": {
-          "LABEL": "عنوان صندوق ورودی",
-          "PLACEHOLDER": "لطفاً نام صندوق ورودی را وارد کنید",
-          "ERROR": "پر کردن این فیلد ضروری است"
+          "LABEL": "نام صندوق ورودی",
+          "PLACEHOLDER": "لطفاً یک نام صندوق ورودی وارد کنید",
+          "ERROR": "این فیلد الزامی است"
         },
         "PHONE_NUMBER": {
           "LABEL": "شماره تلفن",
-          "PLACEHOLDER": "لطفا شماره‌ای که پیام‌ می‌بایست به آن ارسال شود را وارد کنید",
-          "ERROR": "لطفا یک شماره تلفن معتبر ارائه دهید که با علامت «+» شروع شود و بدون فاصله بین اعداد باشد."
+          "PLACEHOLDER": "شماره تلفنی را که پیام از آن ارسال می‌شود وارد کنید.",
+          "ERROR": "لطفاً شماره تلفن معتبری که با علامت `+` شروع شود و فاصله نداشته باشد وارد کنید."
         },
-        "SUBMIT_BUTTON": "ساختن کانال Twilio",
+        "SUBMIT_BUTTON": "ایجاد کانال Twilio",
         "API": {
-          "ERROR_MESSAGE": "متاسفانه Twilio اطلاعات ارائه شده را تایید نمی کند، لطفا اصلاح و مجددا تلاش کنید"
+          "ERROR_MESSAGE": "ما نتوانستیم اعتبار Twilio را احراز هویت کنیم، لطفاً دوباره تلاش کنید"
         },
         "API_CALLBACK": {
-          "TITLE": "آدرس URL مربوط به API",
-          "SUBTITLE": "لازم است آدرس Callback URL موجود در Twilio را به آنچه که در اینجا ذکر شده تنظیم کنید"
+          "TITLE": "نشانی Callback",
+          "SUBTITLE": "باید نشانی Callback پیام را در Twilio با نشانی ذکرشده در اینجا پیکربندی کنید."
         }
       },
       "SMS": {
         "TITLE": "کانال پیامک",
-        "DESC": "شروع به پشتیبانی از مشتریان از طریق پیامک.",
+        "DESC": "با پشتیبانی از مشتریان خود از طریق پیامک شروع کنید.",
         "PROVIDERS": {
-          "LABEL": "ارائه دهنده API",
+          "LABEL": "ارائه‌دهنده API",
           "TWILIO": "Twilio",
-          "BANDWIDTH": "پهنای باند"
+          "BANDWIDTH": "Bandwidth"
         },
         "API": {
           "ERROR_MESSAGE": "ما نتوانستیم کانال پیامک را ذخیره کنیم"
         },
         "BANDWIDTH": {
           "CALLBACK_AUTH": {
-            "TITLE": "Callback credentials",
-            "DESCRIPTION": "Add these as the inbound and outbound callback credentials in your Bandwidth application. If several inboxes share one Bandwidth application, use the callback URL and credentials of one of them.",
-            "RESET_SUCCESS": "Callback password reset. Update it in your Bandwidth application.",
-            "RESET_ERROR": "Could not reset the callback password. Please try again.",
-            "USERNAME": "Username",
-            "PASSWORD": "رمز عبور",
-            "ENFORCE": "Require callback credentials",
-            "ENFORCE_DESCRIPTION": "Reject callbacks that do not use these credentials. Turn this on after adding the credentials to your Bandwidth application."
+            "TITLE": "اعتبارنامه‌های Callback",
+            "DESCRIPTION": "این‌ها را به‌عنوان اعتبارنامه‌های Callback ورودی و خروجی در برنامه Bandwidth خود اضافه کنید. اگر چند صندوق ورودی یک برنامه Bandwidth را به اشتراک می‌گذارند، نشانی و اعتبارنامه Callback یکی از آن‌ها را استفاده کنید.",
+            "RESET_SUCCESS": "گذرواژه Callback بازنشانی شد. آن را در برنامه Bandwidth خود به‌روزرسانی کنید.",
+            "RESET_ERROR": "گذرواژه Callback بازنشانی نشد. لطفاً دوباره تلاش کنید.",
+            "USERNAME": "نام کاربری",
+            "PASSWORD": "گذرواژه",
+            "ENFORCE": "الزام اعتبارنامه‌های Callback",
+            "ENFORCE_DESCRIPTION": "رد کردن Callbackهایی که از این اعتبارنامه‌ها استفاده نمی‌کنند. پس از افزودن اعتبارنامه‌ها به برنامه Bandwidth خود، این گزینه را روشن کنید."
           },
           "ACCOUNT_ID": {
-            "LABEL": "شناسه حساب‌کاربری",
-            "PLACEHOLDER": "لطفا شناسه حساب Bandwidth خود را وارد کنید",
-            "ERROR": "پر کردن این فیلد ضروری است"
+            "LABEL": "شناسه حساب",
+            "PLACEHOLDER": "لطفاً شناسه حساب Bandwidth خود را وارد کنید",
+            "ERROR": "این فیلد الزامی است"
           },
           "API_KEY": {
-            "LABEL": "API key",
-            "PLACEHOLDER": "Please enter your Bandwidth API Key",
-            "ERROR": "پر کردن این فیلد ضروری است"
+            "LABEL": "کلید API",
+            "PLACEHOLDER": "لطفاً کلید API Bandwidth خود را وارد کنید",
+            "ERROR": "این فیلد الزامی است"
           },
           "API_SECRET": {
-            "LABEL": "API Secret",
-            "PLACEHOLDER": "Please enter your Bandwidth API Secret",
-            "ERROR": "پر کردن این فیلد ضروری است"
+            "LABEL": "رمز API",
+            "PLACEHOLDER": "لطفاً رمز API Bandwidth خود را وارد کنید",
+            "ERROR": "این فیلد الزامی است"
           },
           "APPLICATION_ID": {
             "LABEL": "شناسه برنامه",
-            "PLACEHOLDER": "لطفا شناسه برنامه Bandwidth خود را وارد کنید",
-            "ERROR": "پر کردن این فیلد ضروری است"
+            "PLACEHOLDER": "لطفاً شناسه برنامه Bandwidth خود را وارد کنید",
+            "ERROR": "این فیلد الزامی است"
           },
           "INBOX_NAME": {
-            "LABEL": "عنوان صندوق ورودی",
-            "PLACEHOLDER": "لطفاً نام صندوق ورودی را وارد کنید",
-            "ERROR": "پر کردن این فیلد ضروری است"
+            "LABEL": "نام صندوق ورودی",
+            "PLACEHOLDER": "لطفاً یک نام صندوق ورودی وارد کنید",
+            "ERROR": "این فیلد الزامی است"
           },
           "PHONE_NUMBER": {
             "LABEL": "شماره تلفن",
-            "PLACEHOLDER": "لطفا شماره‌ای که پیام‌ می‌بایست به آن ارسال شود را وارد کنید",
-            "ERROR": "لطفا یک شماره تلفن معتبر ارائه دهید که با علامت «+» شروع شود و بدون فاصله بین اعداد باشد."
+            "PLACEHOLDER": "شماره تلفنی را که پیام از آن ارسال می‌شود وارد کنید.",
+            "ERROR": "لطفاً شماره تلفن معتبری که با علامت `+` شروع شود و فاصله نداشته باشد وارد کنید."
           },
           "SUBMIT_BUTTON": "ایجاد کانال Bandwidth",
           "API": {
-            "ERROR_MESSAGE": "ما نتوانستیم اعتبارنامه Bandwidth را احراز هویت کنیم، لطفاً دوباره امتحان کنید"
+            "ERROR_MESSAGE": "ما نتوانستیم اعتبار Bandwidth را احراز هویت کنیم، لطفاً دوباره تلاش کنید"
           },
           "API_CALLBACK": {
-            "TITLE": "آدرس URL مربوط به API",
-            "SUBTITLE": "شما باید URL بازگشت به تماس پیام را در Bandwidth با URL ذکر شده در اینجا پیکربندی کنید."
+            "TITLE": "نشانی Callback",
+            "SUBTITLE": "باید نشانی Callback پیام را در Bandwidth با نشانی ذکرشده در اینجا پیکربندی کنید."
           },
           "CLIENT_ID": {
-            "LABEL": "Client ID",
-            "PLACEHOLDER": "Enter your Bandwidth Client ID",
-            "ERROR": "پر کردن این فیلد ضروری است"
+            "LABEL": "شناسه کلاینت",
+            "PLACEHOLDER": "شناسه کلاینت Bandwidth خود را وارد کنید",
+            "ERROR": "این فیلد الزامی است"
           },
           "CLIENT_SECRET": {
-            "LABEL": "Client Secret",
-            "PLACEHOLDER": "Enter your Bandwidth Client Secret",
-            "ERROR": "پر کردن این فیلد ضروری است"
+            "LABEL": "رمز کلاینت",
+            "PLACEHOLDER": "رمز کلاینت Bandwidth خود را وارد کنید",
+            "ERROR": "این فیلد الزامی است"
           },
           "OAUTH": {
-            "TITLE": "API credentials",
-            "MIGRATE": "Update credentials",
-            "READ_ONLY": "Read-only",
-            "SHOW_SECRET": "Show client secret",
-            "HIDE_SECRET": "Hide client secret",
-            "LEGACY_DESCRIPTION": "Update your Bandwidth credentials before December 2, 2026 to keep this inbox connected.",
-            "DESCRIPTION": "This inbox uses OAuth. Enter a new Client ID and Client Secret to replace its credentials.",
-            "SAVE": "Verify and save credentials",
-            "SUCCESS": "Bandwidth OAuth credentials saved.",
-            "LOAD_ERROR": "Unable to load Bandwidth credentials. Reload this page to try again.",
-            "ERROR": "Unable to save Bandwidth credentials. Please try again.",
-            "CALLBACK_DESCRIPTION": "Use this URL for inbound messages and delivery status callbacks in your Bandwidth application."
+            "TITLE": "اعتبارنامه‌های API",
+            "MIGRATE": "به‌روزرسانی اعتبارنامه‌ها",
+            "READ_ONLY": "فقط خواندنی",
+            "SHOW_SECRET": "نمایش رمز کلاینت",
+            "HIDE_SECRET": "پنهان کردن رمز کلاینت",
+            "LEGACY_DESCRIPTION": "برای حفظ اتصال این صندوق ورودی، اعتبارنامه‌های Bandwidth خود را پیش از ۲ دسامبر ۲۰۲۶ به‌روزرسانی کنید.",
+            "DESCRIPTION": "این صندوق ورودی از OAuth استفاده می‌کند. برای جایگزینی اعتبارنامه‌ها، یک شناسه کلاینت و رمز کلاینت جدید وارد کنید.",
+            "SAVE": "تأیید و ذخیره اعتبارنامه‌ها",
+            "SUCCESS": "اعتبارنامه‌های OAuth مربوط به Bandwidth ذخیره شد.",
+            "LOAD_ERROR": "اعتبارنامه‌های Bandwidth بارگذاری نشد. برای تلاش دوباره این صفحه را بارگذاری کنید.",
+            "ERROR": "ذخیره اعتبارنامه‌های Bandwidth ممکن نشد. لطفاً دوباره تلاش کنید.",
+            "CALLBACK_DESCRIPTION": "این نشانی را برای پیام‌های ورودی و Callbackهای وضعیت تحویل در برنامه Bandwidth خود استفاده کنید."
           }
         }
       },
       "WHATSAPP": {
-        "TITLE": "کانال واتس اپ",
-        "DESC": "شروع به پشتیبانی از مشتریان از طریق واتس اپ.",
+        "TITLE": "کانال واتس‌اپ",
+        "DESC": "با پشتیبانی از مشتریان خود از طریق واتس‌اپ شروع کنید.",
         "PROVIDERS": {
-          "LABEL": "ارائه دهنده API",
-          "WHATSAPP_EMBEDDED": "WhatsApp Business",
+          "LABEL": "ارائه‌دهنده API",
+          "WHATSAPP_EMBEDDED": "واتس‌اپ بیزینس",
           "TWILIO": "Twilio",
-          "WHATSAPP_CLOUD": "واتس‌اپ ابری",
-          "WHATSAPP_CLOUD_DESC": "Quick setup through Meta",
-          "WHATSAPP_CLOUD_MANUAL_SETUP_DESC": "Manual setup with Cloud API credentials",
-          "TWILIO_DESC": "Connect via Twilio credentials",
+          "WHATSAPP_CLOUD": "واتس‌اپ Cloud",
+          "WHATSAPP_CLOUD_DESC": "راه‌اندازی سریع از طریق Meta",
+          "WHATSAPP_CLOUD_MANUAL_SETUP_DESC": "راه‌اندازی دستی با اعتبارنامه‌های Cloud API",
+          "TWILIO_DESC": "اتصال با اعتبارنامه‌های Twilio",
           "360_DIALOG": "360Dialog"
         },
         "SELECT_PROVIDER": {
-          "TITLE": "Select your API provider",
-          "DESCRIPTION": "Choose your WhatsApp provider. You can connect directly through Meta which requires no setup, or connect through Twilio using your account credentials.",
-          "RESTRICTION_DESCRIPTION": "Choose your WhatsApp provider. You can connect WhatsApp Cloud manually using your Cloud API credentials, or connect through Twilio using your account credentials."
+          "TITLE": "ارائه‌دهنده API خود را انتخاب کنید",
+          "DESCRIPTION": "ارائه‌دهنده واتس‌اپ خود را انتخاب کنید. می‌توانید مستقیماً از طریق Meta متصل شوید که نیازی به راه‌اندازی ندارد، یا با استفاده از اعتبارنامه‌های حساب خود از طریق Twilio متصل شوید.",
+          "RESTRICTION_DESCRIPTION": "ارائه‌دهنده واتس‌اپ خود را انتخاب کنید. می‌توانید واتس‌اپ Cloud را به‌صورت دستی با اعتبارنامه‌های Cloud API متصل کنید، یا از طریق Twilio با اعتبارنامه‌های حساب خود متصل شوید."
         },
         "INBOX_NAME": {
-          "LABEL": "عنوان صندوق ورودی",
-          "PLACEHOLDER": "لطفاً نام صندوق ورودی را وارد کنید",
-          "ERROR": "پر کردن این فیلد ضروری است"
+          "LABEL": "نام صندوق ورودی",
+          "PLACEHOLDER": "لطفاً یک نام صندوق ورودی وارد کنید",
+          "ERROR": "این فیلد الزامی است"
         },
         "PHONE_NUMBER": {
           "LABEL": "شماره تلفن",
-          "PLACEHOLDER": "لطفا شماره‌ای که پیام‌ می‌بایست به آن ارسال شود را وارد کنید",
-          "ERROR": "لطفا یک شماره تلفن معتبر ارائه دهید که با علامت «+» شروع شود و بدون فاصله بین اعداد باشد."
+          "PLACEHOLDER": "شماره تلفنی را که پیام از آن ارسال می‌شود وارد کنید.",
+          "ERROR": "لطفاً شماره تلفن معتبری که با علامت `+` شروع شود و فاصله نداشته باشد وارد کنید."
         },
         "PHONE_NUMBER_ID": {
           "LABEL": "شناسه شماره تلفن",
-          "PLACEHOLDER": "لطفا شناسه شماره تلفن دریافت شده از پيشخوان توسعه‌دهنده فیس‌بوک را وارد کنید.",
-          "ERROR": "لطفا یک مقدار معتبر وارد کنید."
+          "PLACEHOLDER": "لطفاً شناسه شماره تلفن دریافت‌شده از داشبورد توسعه‌دهندگان فیسبوک را وارد کنید.",
+          "ERROR": "لطفاً یک مقدار معتبر وارد کنید."
         },
         "BUSINESS_ACCOUNT_ID": {
           "LABEL": "شناسه حساب تجاری",
-          "PLACEHOLDER": "لطفا شناسه حساب تجاری دریافت شده از پيشخوان توسعه‌دهنده فیس‌بوک را وارد کنید.",
-          "ERROR": "لطفا یک مقدار معتبر وارد کنید."
+          "PLACEHOLDER": "لطفاً شناسه حساب تجاری دریافت‌شده از داشبورد توسعه‌دهندگان فیسبوک را وارد کنید.",
+          "ERROR": "لطفاً یک مقدار معتبر وارد کنید."
         },
         "WEBHOOK_VERIFY_TOKEN": {
-          "LABEL": "رمز تأیید وب هوک",
-          "PLACEHOLDER": "Enter a verify token which you want to configure for Facebook webhooks.",
-          "ERROR": "لطفا یک مقدار معتبر وارد کنید."
+          "LABEL": "توکن تأیید Webhook",
+          "PLACEHOLDER": "یک توکن تأیید وارد کنید که می‌خواهید برای Webhookهای فیسبوک پیکربندی کنید.",
+          "ERROR": "لطفاً یک مقدار معتبر وارد کنید."
         },
         "API_KEY": {
-          "LABEL": "API key",
-          "SUBTITLE": "WhatsApp API key را پیکربندی کنید.",
-          "PLACEHOLDER": "API key",
-          "ERROR": "لطفا یک مقدار معتبر وارد کنید."
+          "LABEL": "کلید API",
+          "SUBTITLE": "کلید API واتس‌اپ را پیکربندی کنید.",
+          "PLACEHOLDER": "کلید API",
+          "ERROR": "لطفاً یک مقدار معتبر وارد کنید."
         },
         "APP_SECRET": {
-          "LABEL": "App secret",
-          "PLACEHOLDER": "App secret of your Meta app",
-          "ERROR": "لطفا یک مقدار معتبر وارد کنید."
+          "LABEL": "رمز برنامه",
+          "PLACEHOLDER": "رمز برنامه Meta شما",
+          "ERROR": "لطفاً یک مقدار معتبر وارد کنید."
         },
         "API_CALLBACK": {
-          "TITLE": "آدرس URL مربوط به API",
-          "SUBTITLE": "شما باید URL webhook و رمز تأیید را در پورتال توسعه دهنده فیس بوک با مقادیر نشان داده شده در زیر پیکربندی کنید.",
-          "WEBHOOK_URL": "آدرس URL وب هوک",
-          "WEBHOOK_VERIFICATION_TOKEN": "توکن تایید Webhook"
+          "TITLE": "نشانی Callback",
+          "SUBTITLE": "باید نشانی Webhook و توکن تأیید را در پورتال توسعه‌دهندگان فیسبوک با مقادیر زیر پیکربندی کنید.",
+          "WEBHOOK_URL": "نشانی Webhook",
+          "WEBHOOK_VERIFICATION_TOKEN": "توکن تأیید Webhook"
         },
         "MANUAL_SETUP": {
           "HEADER": {
-            "TITLE": "Connect WhatsApp manually",
-            "DESCRIPTION": "Follow these steps to prepare your Meta account and connect your number to Chatwoot."
+            "TITLE": "اتصال واتس‌اپ به‌صورت دستی",
+            "DESCRIPTION": "این مراحل را برای آماده‌سازی حساب Meta خود و اتصال شماره‌تان به Chatwoot دنبال کنید."
           },
           "APP": {
-            "TITLE": "Create or select a Meta app",
-            "DESCRIPTION": "Your WhatsApp number must belong to a Meta app with the WhatsApp use case enabled.",
-            "ITEM_1": "Open {metaDevelopers} and sign in with an administrator account.",
+            "TITLE": "ایجاد یا انتخاب یک برنامه Meta",
+            "DESCRIPTION": "شماره واتس‌اپ شما باید به یک برنامه Meta با کاربرد واتس‌اپ فعال تعلق داشته باشد.",
+            "ITEM_1": "{metaDevelopers} را باز کنید و با یک حساب مدیر وارد شوید.",
             "META_DEVELOPERS": "Meta Developers",
-            "ITEM_2": "Create a new app, or select the app you already use for this WhatsApp number.",
-            "ITEM_3": "Choose the option to connect with customers through WhatsApp.",
-            "ITEM_4": "Select the business portfolio that owns, or will own, the WhatsApp number.",
-            "VIDEO_TITLE": "Watch: Create a Meta app",
-            "VIDEO_DESCRIPTION": "This short walkthrough shows where to start a new app in Meta Developers."
+            "ITEM_2": "یک برنامه جدید بسازید، یا برنامه‌ای را انتخاب کنید که از قبل برای این شماره واتس‌اپ استفاده می‌کنید.",
+            "ITEM_3": "گزینه اتصال با مشتریان از طریق واتس‌اپ را انتخاب کنید.",
+            "ITEM_4": "پرتفوی کسب‌وکاری را که شماره واتس‌اپ را دارد یا خواهد داشت انتخاب کنید.",
+            "VIDEO_TITLE": "تماشا کنید: ایجاد یک برنامه Meta",
+            "VIDEO_DESCRIPTION": "این راهنمای کوتاه نشان می‌دهد برای شروع یک برنامه جدید در Meta Developers کجا بروید."
           },
           "NUMBER": {
-            "TITLE": "Add your phone number and get its IDs",
-            "DESCRIPTION": "Add and verify the production number in your Meta app, then copy the two identifiers shown in API Setup.",
-            "ITEM_1": "Open the WhatsApp use case in your Meta app and choose API Setup.",
-            "ITEM_2": "In the Send and receive messages section, open the From selector.",
-            "ITEM_3": "Select an existing production number, or choose Add phone number.",
-            "ITEM_4": "Complete the WhatsApp business profile requested by Meta.",
-            "ITEM_5": "Verify the phone number using the OTP sent by SMS or voice call.",
-            "ITEM_6": "Copy the Phone Number ID and WhatsApp Business Account ID shown in API Setup.",
-            "VIDEO_TITLE": "Watch: Add a phone number and find its IDs",
-            "VIDEO_DESCRIPTION": "This walkthrough shows how to add or select a production number and copy the identifiers from Meta."
+            "TITLE": "شماره تلفن خود را اضافه کنید و شناسه‌هایش را دریافت کنید",
+            "DESCRIPTION": "شماره تولیدی را در برنامه Meta خود اضافه و تأیید کنید، سپس دو شناسه نمایش‌داده‌شده در API Setup را کپی کنید.",
+            "ITEM_1": "کاربرد واتس‌اپ را در برنامه Meta خود باز کنید و API Setup را انتخاب کنید.",
+            "ITEM_2": "در بخش ارسال و دریافت پیام‌ها، منتخب «From» را باز کنید.",
+            "ITEM_3": "یک شماره تولیدی موجود را انتخاب کنید، یا «افزودن شماره تلفن» را انتخاب کنید.",
+            "ITEM_4": "نمایه کسب‌وکار واتس‌اپ را که Meta درخواست می‌کند کامل کنید.",
+            "ITEM_5": "شماره تلفن را با رمز یک‌بارمصرف ارسال‌شده از طریق پیامک یا تماس صوتی تأیید کنید.",
+            "ITEM_6": "شناسه شماره تلفن و شناسه حساب تجاری واتس‌اپ نمایش‌داده‌شده در API Setup را کپی کنید.",
+            "VIDEO_TITLE": "تماشا کنید: افزودن شماره تلفن و یافتن شناسه‌های آن",
+            "VIDEO_DESCRIPTION": "این راهنما نشان می‌دهد چگونه یک شماره تولیدی را اضافه یا انتخاب کنید و شناسه‌ها را از Meta کپی کنید."
           },
           "TOKEN": {
-            "TITLE": "Generate a permanent access token",
-            "DESCRIPTION": "Create a Meta system user with access to your app and WhatsApp Business Account.",
-            "ITEM_1": "Open Meta Business Settings and go to Users → System users.",
-            "ITEM_2": "Create an admin system user, or select an existing one.",
-            "ITEM_3": "Assign your Meta app and WhatsApp Business Account to the system user.",
-            "ITEM_4": "Grant full control for the assigned WhatsApp assets.",
-            "ITEM_5": "Generate a token for your Meta app and set its expiration to Never.",
-            "ITEM_6": "Select whatsapp_business_management and whatsapp_business_messaging, then copy the token.",
-            "VIDEO_TITLE": "Watch: Generate a permanent access token",
-            "VIDEO_DESCRIPTION": "This walkthrough shows how to select your Meta app, choose a non-expiring token, and grant the required WhatsApp permissions.",
-            "WARNING": "Meta shows the token only once. Copy it before closing the dialog."
+            "TITLE": "ایجاد یک توکن دسترسی دائمی",
+            "DESCRIPTION": "یک کاربر سیستمی Meta با دسترسی به برنامه و حساب تجاری واتس‌اپ شما بسازید.",
+            "ITEM_1": "Meta Business Settings را باز کنید و به Users ← System users بروید.",
+            "ITEM_2": "یک کاربر سیستمی مدیر بسازید، یا یکی موجود را انتخاب کنید.",
+            "ITEM_3": "برنامه Meta و حساب تجاری واتس‌اپ خود را به کاربر سیستمی اختصاص دهید.",
+            "ITEM_4": "کنترل کامل دارایی‌های واتس‌اپ اختصاص‌داده‌شده را اعطا کنید.",
+            "ITEM_5": "یک توکن برای برنامه Meta خود بسازید و انقضای آن را روی «هرگز» تنظیم کنید.",
+            "ITEM_6": "whatsapp_business_management و whatsapp_business_messaging را انتخاب کنید، سپس توکن را کپی کنید.",
+            "VIDEO_TITLE": "تماشا کنید: ایجاد یک توکن دسترسی دائمی",
+            "VIDEO_DESCRIPTION": "این راهنما نشان می‌دهد چگونه برنامه Meta خود را انتخاب کنید، یک توکن بدون انقضا انتخاب کنید و مجوزهای لازم واتس‌اپ را اعطا کنید.",
+            "WARNING": "Meta توکن را فقط یک بار نمایش می‌دهد. پیش از بستن این گفتگو آن را کپی کنید."
           },
           "DETAILS": {
-            "WABA_LABEL": "WhatsApp Business Account ID",
-            "WABA_PLACEHOLDER": "Enter WABA ID",
-            "PHONE_ID_LABEL": "Phone Number ID",
-            "PHONE_ID_PLACEHOLDER": "Enter Phone Number ID",
-            "TOKEN_LABEL": "Permanent access token",
-            "TOKEN_PLACEHOLDER": "Paste access token",
-            "APP_SECRET_LABEL": "App secret",
-            "APP_SECRET_PLACEHOLDER": "Paste app secret",
-            "APP_SECRET_HELP": "Find it in your Meta app under App settings > Basic. It is used to verify incoming webhooks."
+            "WABA_LABEL": "شناسه حساب تجاری واتس‌اپ",
+            "WABA_PLACEHOLDER": "شناسه WABA را وارد کنید",
+            "PHONE_ID_LABEL": "شناسه شماره تلفن",
+            "PHONE_ID_PLACEHOLDER": "شناسه شماره تلفن را وارد کنید",
+            "TOKEN_LABEL": "توکن دسترسی دائمی",
+            "TOKEN_PLACEHOLDER": "توکن دسترسی را جای‌گذاری کنید",
+            "APP_SECRET_LABEL": "رمز برنامه",
+            "APP_SECRET_PLACEHOLDER": "رمز برنامه را جای‌گذاری کنید",
+            "APP_SECRET_HELP": "آن را در Meta app زیر App settings > Basic پیدا کنید. برای تأیید Webhookهای ورودی استفاده می‌شود."
           },
           "REVIEW": {
-            "TITLE": "Create your WhatsApp inbox",
-            "DESCRIPTION": "Review the number details and choose a name for the inbox.",
-            "VERIFIED": "Your Meta number and access token are valid.",
-            "BUSINESS_NAME": "Business name",
+            "TITLE": "صندوق ورودی واتس‌اپ خود را بسازید",
+            "DESCRIPTION": "جزئیات شماره را بررسی کنید و یک نام برای صندوق ورودی انتخاب کنید.",
+            "VERIFIED": "شماره Meta و توکن دسترسی شما معتبر هستند.",
+            "BUSINESS_NAME": "نام کسب‌وکار",
             "PHONE_NUMBER": "شماره تلفن",
             "PHONE_ID": "Phone Number ID",
-            "WABA_ID": "WhatsApp Business Account ID",
+            "WABA_ID": "شناسه حساب تجاری واتس‌اپ",
             "INBOX_NAME": "نام صندوق ورودی",
-            "INBOX_NAME_HELP": "We generated this name from your verified Meta business name. You can change it."
+            "INBOX_NAME_HELP": "می‌توانید آن را تغییر دهید. این نام از نام کسب‌وکار تأییدشده Meta شما ساخته شده است."
           },
           "VERIFY": {
-            "TITLE": "Verify your connection",
-            "DESCRIPTION": "Chatwoot is checking number access and configuring your Meta webhook.",
-            "NUMBER_ACCESS": "Number access",
-            "TEMPLATE_ACCESS": "Template access",
-            "CALLBACK": "Webhook callback",
-            "SUBSCRIPTION": "Webhook subscription",
-            "WEBHOOK_URL": "آدرس URL وب هوک",
+            "TITLE": "تأیید اتصال شما",
+            "DESCRIPTION": "Chatwoot در حال بررسی دسترسی به شماره و پیکربندی Webhook در Meta شماست.",
+            "NUMBER_ACCESS": "دسترسی به شماره",
+            "TEMPLATE_ACCESS": "دسترسی به الگو",
+            "CALLBACK": "Callback وب‌هوک",
+            "SUBSCRIPTION": "اشتراک وب‌هوک",
+            "WEBHOOK_URL": "نشانی وب‌هوک",
             "COPY": "کپی",
-            "COPY_SUCCESS": "Webhook URL copied to clipboard",
-            "COMPLETE": "تایید شده",
+            "COPY_SUCCESS": "نشانی وب‌هوک در کلیپ‌بورد کپی شد",
+            "COMPLETE": "تأیید شد",
             "PENDING": "در انتظار",
-            "SUCCESS": "Your WhatsApp number is connected and ready for agent assignment.",
-            "RETRY_SUCCESS": "Webhook setup retried successfully.",
-            "RETRY_ERROR": "We could not retry the webhook setup. Try again."
+            "SUCCESS": "شماره واتس‌اپ شما متصل شده و آماده واگذاری به کارشناس است.",
+            "RETRY_SUCCESS": "تلاش مجدد پیکربندی وب‌هوک با موفقیت انجام شد.",
+            "RETRY_ERROR": "نتوانستیم پیکربندی وب‌هوک را دوباره اجرا کنیم. دوباره تلاش کنید."
           },
           "ACTIONS": {
             "BACK": "بازگشت",
-            "OPEN_META_APPS": "Open Meta Apps",
-            "APP_READY": "My Meta app is ready",
-            "NEXT": "Next",
-            "OPEN_BUSINESS_SETTINGS": "Open Meta Business Settings",
-            "SHOW_TOKEN": "Show token",
-            "HIDE_TOKEN": "Hide token",
-            "VERIFY_DETAILS": "Verify details",
-            "CONNECT": "ساختن صندوق ورودی",
-            "RETRY_WEBHOOK": "Retry webhook setup",
-            "CONTINUE": "Continue to add agents"
+            "OPEN_META_APPS": "باز کردن برنامه‌های Meta",
+            "APP_READY": "برنامه Meta من آماده است",
+            "NEXT": "بعدی",
+            "OPEN_BUSINESS_SETTINGS": "باز کردن تنظیمات کسب‌وکار Meta",
+            "SHOW_TOKEN": "نمایش توکن",
+            "HIDE_TOKEN": "پنهان کردن توکن",
+            "VERIFY_DETAILS": "بررسی جزئیات",
+            "CONNECT": "ایجاد صندوق ورودی",
+            "RETRY_WEBHOOK": "تلاش مجدد برای تنظیم وب‌هوک",
+            "CONTINUE": "ادامه برای افزودن کارشناسان"
           },
           "ERRORS": {
-            "IDS_REQUIRED": "Enter the Phone Number ID and WhatsApp Business Account ID.",
-            "REQUIRED": "Enter the Phone Number ID, WhatsApp Business Account ID, permanent access token, and app secret.",
-            "INVALID_TOKEN": "This access token is invalid or expired. Generate a new permanent token and try again.",
-            "GENERIC": "We could not complete the WhatsApp setup. Check your details and try again."
+            "IDS_REQUIRED": "شناسه Phone Number و شناسه حساب تجاری واتس‌اپ را وارد کنید.",
+            "REQUIRED": "شناسه Phone Number، شناسه حساب تجاری واتس‌اپ، توکن دسترسی دائمی و رمز برنامه را وارد کنید.",
+            "INVALID_TOKEN": "این توکن دسترسی نامعتبر است یا منقضی شده است. یک توکن دائمی جدید بسازید و دوباره تلاش کنید.",
+            "GENERIC": "راه‌اندازی واتس‌اپ کامل نشد. جزئیات خود را بررسی کنید و دوباره تلاش کنید."
           }
         },
-        "SUBMIT_BUTTON": "ایجاد کانال واتساپ",
+        "SUBMIT_BUTTON": "ایجاد کانال واتس‌اپ",
         "EMBEDDED_SIGNUP": {
-          "TITLE": "Quick setup with Meta",
-          "DESC": "Use Quick setup with Meta to connect a new number or an existing number from the WhatsApp Business app. You will be redirected to Meta to log into your WhatsApp Business account. Having admin access will help make the setup smooth and easy.",
+          "TITLE": "راه‌اندازی سریع با Meta",
+          "DESC": "برای اتصال یک شماره جدید یا یک شماره موجود از برنامه واتس‌اپ بیزینس، از راه‌اندازی سریع با Meta استفاده کنید. شما به Meta هدایت می‌شوید تا وارد حساب واتس‌اپ بیزینس خود شوید. داشتن دسترسی مدیر به راه‌اندازی کمک می‌کند روان و آسان انجام شود.",
           "BENEFITS": {
-            "TITLE": "Benefits of Embedded Signup:",
-            "EASY_SETUP": "No manual configuration required",
-            "SECURE_AUTH": "Secure OAuth based authentication",
-            "AUTO_CONFIG": "Automatic webhook and phone number configuration"
+            "TITLE": "مزایای ثبت‌نام تعبیه‌شده:",
+            "EASY_SETUP": "بدون نیاز به پیکربندی دستی",
+            "SECURE_AUTH": "احراز هویت امن مبتنی بر OAuth",
+            "AUTO_CONFIG": "پیکربندی خودکار وب‌هوک و شماره تلفن"
           },
           "LEARN_MORE": {
-            "TEXT": "To learn more about quick setup, pricing, and limitations, visit {link}.",
-            "LINK_TEXT": "this link"
+            "TEXT": "برای اطلاع بیشتر درباره راه‌اندازی سریع، قیمت‌گذاری و محدودیت‌ها، به {link} مراجعه کنید.",
+            "LINK_TEXT": "این پیوند"
           },
-          "SUBMIT_BUTTON": "Connect with WhatsApp Business",
-          "AUTH_PROCESSING": "Authenticating with Meta",
-          "WAITING_FOR_BUSINESS_INFO": "Please complete business setup in the Meta window...",
-          "PROCESSING": "Setting up your WhatsApp Business Account",
-          "ENABLING_CALLING": "Enabling WhatsApp Calling on your number…",
-          "LOADING_SDK": "Loading Facebook SDK...",
-          "CANCELLED": "WhatsApp Signup was cancelled",
-          "SUCCESS_TITLE": "WhatsApp Business Account Connected!",
-          "WAITING_FOR_AUTH": "Waiting for authentication...",
-          "INVALID_BUSINESS_DATA": "Invalid business data received from Facebook. Please try again.",
-          "UNSUPPORTED_COMPLETION": "The Meta setup finished without a WhatsApp phone number that can be connected. Please run the setup again and add a phone number.",
-          "SIGNUP_ERROR": "Signup error occurred",
-          "AUTH_NOT_COMPLETED": "Authentication not completed. Please restart the process.",
-          "SUCCESS_FALLBACK": "WhatsApp Business Account has been successfully configured",
-          "MANUAL_FALLBACK": "If your number is already connected to the WhatsApp Business Platform (API), or if you’re a tech provider onboarding your own number, please use the {link} flow",
-          "MANUAL_LINK_TEXT": "manual setup flow",
-          "RESTRICTED_WARNING": "WhatsApp Embedded Signup is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with Chatwoot. You can use manual setup for eligible Cloud API numbers. We’re working closely with Meta to resolve it as quickly as possible.",
-          "STATUS_LINK": "View status updates",
-          "CALLING_ENABLE_FAILED": "Your WhatsApp inbox is ready, but voice calling couldn't be turned on — this number isn't enrolled in the WhatsApp Business Calling API yet. Reach out to Meta or your WhatsApp Business Solution Provider to onboard it, then turn calling on from the inbox's Calls settings."
+          "SUBMIT_BUTTON": "اتصال با واتس‌اپ بیزینس",
+          "AUTH_PROCESSING": "احراز هویت با Meta",
+          "WAITING_FOR_BUSINESS_INFO": "لطفاً راه‌اندازی کسب‌وکار را در پنجره Meta کامل کنید...",
+          "PROCESSING": "در حال راه‌اندازی حساب واتس‌اپ بیزینس شما",
+          "ENABLING_CALLING": "در حال فعال‌سازی تماس واتس‌اپ روی شماره شما…",
+          "LOADING_SDK": "در حال بارگذاری SDK فیسبوک...",
+          "CANCELLED": "ثبت‌نام واتس‌اپ لغو شد",
+          "SUCCESS_TITLE": "حساب واتس‌اپ بیزینس با موفقیت متصل شد!",
+          "WAITING_FOR_AUTH": "در انتظار احراز هویت...",
+          "INVALID_BUSINESS_DATA": "داده‌های نامعتبر کسب‌وکار از فیسبوک دریافت شد. لطفاً دوباره تلاش کنید.",
+          "UNSUPPORTED_COMPLETION": "راه‌اندازی Meta با یک شماره واتس‌اپ قابل اتصال تمام شد. لطفاً راه‌اندازی را دوباره اجرا کنید و یک شماره تلفن اضافه کنید.",
+          "SIGNUP_ERROR": "خطای ثبت‌نام رخ داد",
+          "AUTH_NOT_COMPLETED": "احراز هویت کامل نشد. لطفاً فرایند را دوباره شروع کنید.",
+          "SUCCESS_FALLBACK": "حساب واتس‌اپ بیزینس با موفقیت پیکربندی شد",
+          "MANUAL_FALLBACK": "اگر شماره شما از قبل به پلتفرم واتس‌اپ بیزینس (API) متصل است، یا اگر ارائه‌دهنده فناوری هستید و شماره خود را راه‌اندازی می‌کنید، لطفاً از فرایند {link} استفاده کنید",
+          "MANUAL_LINK_TEXT": "فرایند راه‌اندازی دستی",
+          "RESTRICTED_WARNING": "ثبت‌نام تعبیه‌شده واتس‌اپ به‌طور موقت در دسترس نیست، به دلیل مشکلی در سطح API در سمت Meta و نه مشکلی در Chatwoot. برای شماره‌های واجد شرایط Cloud API می‌توانید از راه‌اندازی دستی استفاده کنید. ما در حال همکاری نزدیک با Meta برای حل آن در کوتاه‌ترین زمان ممکن هستیم.",
+          "STATUS_LINK": "مشاهده به‌روزرسانی‌های وضعیت",
+          "CALLING_ENABLE_FAILED": "صندوق ورودی واتس‌اپ شما ایجاد شد، اما تماس صوتی فعال نشد — این شماره هنوز در API تماس‌های کسب‌وکار واتس‌اپ ثبت‌نام نشده است. برای ثبت‌نام آن با Meta یا ارائه‌دهنده راهکار کسب‌وکار واتس‌اپ خود تماس بگیرید، سپس تماس را از تنظیمات تماس‌های صندوق ورودی روشن کنید."
         },
         "API": {
-          "ERROR_MESSAGE": "ما نتوانستیم کانال WhatsApp را ذخیره کنیم",
-          "MANUAL_RESTRICTION_WARNING": "WhatsApp Embedded Signup is temporarily unavailable due to an API-level issue on Meta’s side, not a problem with Chatwoot. Manual setup works only for numbers already connected to WhatsApp Cloud API. Numbers using WhatsApp Business app coexistence are not supported in this flow yet. We’re working closely with Meta to resolve the issue as quickly as possible. Thanks for your patience.",
-          "STATUS_LINK": "View status updates"
+          "ERROR_MESSAGE": "ما نتوانستیم کانال واتس‌اپ را ذخیره کنیم",
+          "MANUAL_RESTRICTION_WARNING": "ثبت‌نام تعبیه‌شده واتس‌اپ به‌طور موقت در دسترس نیست، به دلیل مشکلی در سطح API در سمت Meta و نه مشکلی در Chatwoot. راه‌اندازی دستی فقط برای شماره‌هایی کار می‌کند که از قبل به واتس‌اپ Cloud API متصل هستند. شماره‌هایی که از همزیستی برنامه واتس‌اپ بیزینس استفاده می‌کنند در این فرایند هنوز پشتیبانی نمی‌شوند. ما در حال همکاری نزدیک با Meta برای حل مشکل در کوتاه‌ترین زمان ممکن هستیم. از صبر شما سپاسگزاریم.",
+          "STATUS_LINK": "مشاهده به‌روزرسانی‌های وضعیت"
         }
       },
       "VOICE": {
-        "TITLE": "Voice Channel",
-        "DESC": "Integrate Twilio Voice and start supporting your customers via phone calls.",
+        "TITLE": "کانال صوتی",
+        "DESC": "Twilio Voice را یکپارچه کنید و با تماس‌های تلفنی از مشتریان خود پشتیبانی کنید.",
         "PHONE_NUMBER": {
           "LABEL": "شماره تلفن",
-          "PLACEHOLDER": "Enter your phone number (e.g. +1234567890)",
-          "ERROR": "Please provide a valid phone number in E.164 format (e.g. +1234567890)"
+          "PLACEHOLDER": "شماره تلفن خود را وارد کنید (مثلاً: +1234567890)",
+          "ERROR": "لطفاً یک شماره تلفن معتبر با قالب E.164 وارد کنید (مثلاً: +1234567890)"
         },
         "TWILIO": {
           "ACCOUNT_SID": {
-            "LABEL": "شناسه SID",
-            "PLACEHOLDER": "Enter your Twilio Account SID",
-            "REQUIRED": "Account SID is required"
+            "LABEL": "Account SID",
+            "PLACEHOLDER": "Account SID توییلیو خود را وارد کنید",
+            "REQUIRED": "Account SID الزامی است"
           },
           "AUTH_TOKEN": {
-            "LABEL": "Auth توکن",
-            "PLACEHOLDER": "Enter your Twilio Auth Token",
-            "REQUIRED": "Auth Token is required"
+            "LABEL": "Auth Token",
+            "PLACEHOLDER": "Auth Token توییلیو خود را وارد کنید",
+            "REQUIRED": "Auth Token الزامی است"
           },
           "API_KEY_SID": {
             "LABEL": "API Key SID",
-            "PLACEHOLDER": "Enter your Twilio API Key SID",
-            "REQUIRED": "API Key SID is required"
+            "PLACEHOLDER": "API Key SID توییلیو خود را وارد کنید",
+            "REQUIRED": "API Key SID الزامی است"
           },
           "API_KEY_SECRET": {
             "LABEL": "API Key Secret",
-            "PLACEHOLDER": "Enter your Twilio API Key Secret",
-            "REQUIRED": "API Key Secret is required"
+            "PLACEHOLDER": "API Key Secret توییلیو خود را وارد کنید",
+            "REQUIRED": "API Key Secret الزامی است"
           }
         },
         "CONFIGURATION": {
-          "TWILIO_VOICE_URL_TITLE": "Twilio Voice URL",
-          "TWILIO_VOICE_URL_SUBTITLE": "Configure this URL as the Voice URL on your Twilio phone number and TwiML App.",
-          "TWILIO_STATUS_URL_TITLE": "Twilio Status Callback URL",
-          "TWILIO_STATUS_URL_SUBTITLE": "Configure this URL as the Status Callback URL on your Twilio phone number."
+          "TWILIO_VOICE_URL_TITLE": "نشانی Voice توییلیو",
+          "TWILIO_VOICE_URL_SUBTITLE": "این نشانی را به‌عنوان Voice URL روی شماره تلفن توییلیو و TwiML App خود پیکربندی کنید.",
+          "TWILIO_STATUS_URL_TITLE": "نشانی Status Callback توییلیو",
+          "TWILIO_STATUS_URL_SUBTITLE": "این نشانی را به‌عنوان Status Callback URL روی شماره تلفن توییلیو خود پیکربندی کنید."
         },
-        "SUBMIT_BUTTON": "Create Voice Channel",
+        "SUBMIT_BUTTON": "ایجاد کانال صوتی",
         "API": {
-          "ERROR_MESSAGE": "We were not able to create the voice channel"
+          "ERROR_MESSAGE": "ما نتوانستیم کانال صوتی را ایجاد کنیم"
         }
       },
       "API_CHANNEL": {
         "TITLE": "کانال API",
-        "DESC": "با کانال API ادغام شده و از مشتریان خود پشتیبانی کنید.",
+        "DESC": "با کانال API یکپارچه شوید و از مشتریان خود پشتیبانی کنید.",
         "CHANNEL_NAME": {
-          "LABEL": "عنوان کانال",
-          "PLACEHOLDER": "لطفا اسم یک کانال را وارد کنید",
-          "ERROR": "پر کردن این فیلد ضروری است"
+          "LABEL": "نام کانال",
+          "PLACEHOLDER": "لطفاً یک نام کانال وارد کنید",
+          "ERROR": "این فیلد الزامی است"
         },
         "WEBHOOK_URL": {
-          "LABEL": "آدرس URL وب هوک",
-          "SUBTITLE": "Configure the URL where you want to receive callbacks on events.",
-          "PLACEHOLDER": "آدرس URL وب هوک"
+          "LABEL": "نشانی Webhook",
+          "SUBTITLE": "نشانی را که می‌خواهید در آن Callbackهای رویدادها را دریافت کنید پیکربندی کنید.",
+          "PLACEHOLDER": "نشانی Webhook"
         },
         "SUBMIT_BUTTON": "ایجاد کانال API",
         "API": {
-          "ERROR_MESSAGE": "کانال API ذخیره نشد"
+          "ERROR_MESSAGE": "ما نتوانستیم کانال API را ذخیره کنیم"
         }
       },
       "EMAIL_CHANNEL": {
         "TITLE": "کانال ایمیل",
-        "DESC": "Integrate your email inbox.",
+        "DESC": "صندوق ورودی ایمیل خود را یکپارچه کنید.",
         "CHANNEL_NAME": {
-          "LABEL": "عنوان کانال",
-          "PLACEHOLDER": "لطفا اسم یک کانال را وارد کنید",
-          "ERROR": "پر کردن این فیلد ضروری است"
+          "LABEL": "نام کانال",
+          "PLACEHOLDER": "لطفاً یک نام کانال وارد کنید",
+          "ERROR": "این فیلد الزامی است"
         },
         "EMAIL": {
           "LABEL": "ایمیل",
-          "SUBTITLE": "آدرس ایمیلی که مشتریان درخواست پشتیبانی را برای شما ارسال کنند",
+          "SUBTITLE": "نشانی ایمیلی را که مشتریان شما درخواست‌های پشتیبانی را به آن ارسال می‌کنند وارد کنید.",
           "PLACEHOLDER": "ایمیل"
         },
         "SUBMIT_BUTTON": "ایجاد کانال ایمیل",
         "API": {
-          "ERROR_MESSAGE": "کانال ایمیل ذخیره نشد"
+          "ERROR_MESSAGE": "ما نتوانستیم کانال ایمیل را ذخیره کنیم"
         },
-        "FINISH_MESSAGE": "ایمیل های خود را به این آدرس ها فوروارد کنید.",
-        "FINISH_MESSAGE_NO_FORWARDING": "Your email inbox has been created successfully! You need to configure SMTP and IMAP credentials to send and receive emails. Without these settings, no emails will be processed.",
-        "FORWARDING_ADDRESS_LABEL": "Forward emails to this address:",
-        "CONFIGURE_SMTP_IMAP_LINK": "اینجا کلیک کنید",
-        "CONFIGURE_SMTP_IMAP_TEXT": " to configure IMAP and SMTP settings"
+        "FINISH_MESSAGE": "صندوق ورودی ایمیل شما با موفقیت ایجاد شد! می‌توانید ایمیل‌های خود را به نشانی زیر فوروارد کنید، یا تنظیمات SMTP و IMAP را پیکربندی کنید تا مستقیماً ایمیل ارسال و دریافت کنید.",
+        "FINISH_MESSAGE_NO_FORWARDING": "صندوق ورودی ایمیل شما با موفقیت ایجاد شد! برای ارسال و دریافت ایمیل باید اعتبارنامه‌های SMTP و IMAP را پیکربندی کنید. بدون این تنظیمات، هیچ ایمیلی پردازش نخواهد شد.",
+        "FORWARDING_ADDRESS_LABEL": "ایمیل‌ها را به این نشانی فوروارد کنید:",
+        "CONFIGURE_SMTP_IMAP_LINK": "برای پیکربندی تنظیمات IMAP و SMTP اینجا کلیک کنید",
+        "CONFIGURE_SMTP_IMAP_TEXT": " تا تنظیمات IMAP و SMTP را پیکربندی کنید"
       },
       "LINE_CHANNEL": {
-        "TITLE": "کانال لاین",
-        "DESC": "با لاین ادغام شده و به مشتریان خود پشتیبانی دهید.",
+        "TITLE": "کانال LINE",
+        "DESC": "با کانال LINE یکپارچه شوید و از مشتریان خود پشتیبانی کنید.",
         "CHANNEL_NAME": {
-          "LABEL": "عنوان کانال",
-          "PLACEHOLDER": "لطفا اسم یک کانال را وارد کنید",
-          "ERROR": "پر کردن این فیلد ضروری است"
+          "LABEL": "نام کانال",
+          "PLACEHOLDER": "لطفاً یک نام کانال وارد کنید",
+          "ERROR": "این فیلد الزامی است"
         },
         "LINE_CHANNEL_ID": {
-          "LABEL": "آی دی کانال لاین",
-          "PLACEHOLDER": "آی دی کانال لاین"
+          "LABEL": "شناسه کانال LINE",
+          "PLACEHOLDER": "شناسه کانال LINE"
         },
         "LINE_CHANNEL_SECRET": {
-          "LABEL": "رمز کانال لاین",
-          "PLACEHOLDER": "رمز کانال لاین"
+          "LABEL": "رمز کانال LINE",
+          "PLACEHOLDER": "رمز کانال LINE"
         },
         "LINE_CHANNEL_TOKEN": {
-          "LABEL": "توکن کانال لاین",
-          "PLACEHOLDER": "توکن کانال لاین"
+          "LABEL": "توکن کانال LINE",
+          "PLACEHOLDER": "توکن کانال LINE"
         },
-        "SUBMIT_BUTTON": "ایجاد کانال لاین",
+        "SUBMIT_BUTTON": "ایجاد کانال LINE",
         "API": {
-          "ERROR_MESSAGE": "ما نتوانستیم کانال لاین را ذخیره کنیم"
+          "ERROR_MESSAGE": "ما نتوانستیم کانال LINE را ذخیره کنیم"
         },
         "API_CALLBACK": {
-          "TITLE": "آدرس URL مربوط به API",
-          "SUBTITLE": "شما باید URL webhook را در برنامه LINE با URL ذکر شده در اینجا پیکربندی کنید."
+          "TITLE": "نشانی Callback",
+          "SUBTITLE": "باید نشانی Webhook را در برنامه LINE با نشانی ذکرشده در اینجا پیکربندی کنید."
         }
       },
       "TELEGRAM_CHANNEL": {
         "TITLE": "کانال تلگرام",
-        "DESC": "با کانال تلگرام ادغام شده و از مشتریان خود پشتیبانی کنید.",
+        "DESC": "با کانال تلگرام یکپارچه شوید و از مشتریان خود پشتیبانی کنید.",
         "BOT_TOKEN": {
           "LABEL": "توکن ربات",
-          "SUBTITLE": "توکن ربات را که از تلگرام BotFather بدست آورده اید پیکربندی کنید.",
+          "SUBTITLE": "توکن ربات را که از BotFather تلگرام دریافت کرده‌اید پیکربندی کنید.",
           "PLACEHOLDER": "توکن ربات"
         },
-        "SUBMIT_BUTTON": "ساخت کانال تلگرام",
+        "SUBMIT_BUTTON": "ایجاد کانال تلگرام",
         "API": {
-          "ERROR_MESSAGE": "نتوانستیم کانال تلگرام را ذخیره کنیم"
+          "ERROR_MESSAGE": "ما نتوانستیم کانال تلگرام را ذخیره کنیم"
         }
       },
       "AUTH": {
-        "TITLE": "کانالی را انتخاب کنید",
-        "DESC": "Chatwoot از ویجت های چت زنده، فیس بوک مسنجر، پروفایل های توییتر، واتساپ، ایمیل ها و غیره به عنوان کانال پشتیبانی می کند. اگر می خواهید یک کانال سفارشی بسازید، می توانید آن را با استفاده از کانال API ایجاد کنید. برای شروع، یکی از کانال های زیر را انتخاب کنید.",
-        "TITLE_NEXT": "Complete the setup",
+        "TITLE": "انتخاب کانال",
+        "DESC": "Chatwoot ویجت‌های چت زنده، فیسبوک مسنجر، واتس‌اپ، ایمیل و موارد دیگر را به‌عنوان کانال پشتیبانی می‌کند. اگر می‌خواهید یک کانال سفارشی بسازید، می‌توانید آن را با کانال API ایجاد کنید. برای شروع، یکی از کانال‌های زیر را انتخاب کنید.",
+        "TITLE_NEXT": "تکمیل راه‌اندازی",
         "TITLE_FINISH": "Voilà!",
         "CHANNEL": {
           "WEBSITE": {
-            "TITLE": "وب سایت",
-            "DESCRIPTION": "Create a live-chat widget"
+            "TITLE": "وب‌سایت",
+            "DESCRIPTION": "یک ویجت چت زنده بسازید"
           },
           "FACEBOOK": {
-            "TITLE": "فیس‌بوک",
-            "DESCRIPTION": "Connect your Facebook page"
+            "TITLE": "فیسبوک",
+            "DESCRIPTION": "صفحه فیسبوک خود را متصل کنید"
           },
           "WHATSAPP": {
-            "TITLE": "WhatsApp",
-            "DESCRIPTION": "Support your customers on WhatsApp"
+            "TITLE": "واتس‌اپ",
+            "DESCRIPTION": "از مشتریان خود در واتس‌اپ پشتیبانی کنید"
           },
           "WHATSAPP_CALL": {
-            "TITLE": "WhatsApp Call",
-            "DESCRIPTION": "Take voice calls on your WhatsApp number"
+            "TITLE": "تماس واتس‌اپ",
+            "DESCRIPTION": "به شماره واتس‌اپ خود تماس صوتی پاسخ دهید"
           },
           "EMAIL": {
             "TITLE": "ایمیل",
-            "DESCRIPTION": "Connect with Gmail, Outlook, or other providers"
+            "DESCRIPTION": "با Gmail، Outlook یا سایر ارائه‌دهندگان متصل شوید"
           },
           "SMS": {
-            "TITLE": "SMS",
-            "DESCRIPTION": "Integrate SMS channel with Twilio or bandwidth"
+            "TITLE": "پیامک",
+            "DESCRIPTION": "کانال پیامک را با Twilio یا Bandwidth یکپارچه کنید"
           },
           "API": {
             "TITLE": "API",
-            "DESCRIPTION": "Make a custom channel using our API"
+            "DESCRIPTION": "یک کانال سفارشی با API ما بسازید"
           },
           "TELEGRAM": {
-            "TITLE": "Telegram",
-            "DESCRIPTION": "Configure Telegram channel using Bot token"
+            "TITLE": "تلگرام",
+            "DESCRIPTION": "کانال تلگرام را با توکن ربات پیکربندی کنید"
           },
           "LINE": {
-            "TITLE": "Line",
-            "DESCRIPTION": "Integrate your Line channel"
+            "TITLE": "لاین",
+            "DESCRIPTION": "کانال LINE خود را یکپارچه کنید"
           },
           "INSTAGRAM": {
-            "TITLE": "Instagram",
-            "DESCRIPTION": "Connect your instagram account"
+            "TITLE": "اینستاگرام",
+            "DESCRIPTION": "حساب اینستاگرام خود را متصل کنید"
           },
           "TIKTOK": {
             "TITLE": "TikTok",
-            "DESCRIPTION": "Connect your TikTok account",
-            "ACCESS_REQUEST_DESCRIPTION": "Contact our support team to request TikTok access"
+            "DESCRIPTION": "حساب TikTok خود را متصل کنید",
+            "ACCESS_REQUEST_DESCRIPTION": "برای درخواست دسترسی TikTok با تیم پشتیبانی ما تماس بگیرید"
           },
           "VOICE": {
-            "TITLE": "Voice",
-            "DESCRIPTION": "Connect your phone number",
-            "NOT_ENABLED": "Voice is not enabled for this account."
+            "TITLE": "صدا",
+            "DESCRIPTION": "شماره تلفن خود را متصل کنید",
+            "NOT_ENABLED": "صدا برای این حساب فعال نیست."
           }
         }
       },
       "AGENTS": {
-        "TITLE": "ایجنت ها",
-        "DESC": "در اینجا می‌توانید ایجنت ها را به صندوق‌ ورودی خود اختصاص دهید. توجه داشته باشید که فقط ایجنت هایی که در اینجا معرفی شده باشند می‌توانند به پیام‌های این صندوق پاسخ بدهند. دیگر ایجنت ها نخواهند توانست پیام‌های این صندوق را ببینید یا به آن‌ها پاسخی بدهند. <br> <b>پانویس:</b>به عنوان مدیر اگر می‌خواهید به همه صندوق‌های ورودی دسترسی داشته باشید می‌بایست خود را به عنوان ایجنت به همه صندوق‌ها اضافه کنید.",
-        "VALIDATION_ERROR": "Add at least one agent to your new Inbox",
-        "PICK_AGENTS": "انتخاب ایجنت ها برای این صندوق ورودی"
+        "TITLE": "کارشناسان",
+        "DESC": "در اینجا می‌توانید کارشناسان را برای مدیریت صندوق ورودی تازه‌ساخته‌شده خود اضافه کنید. فقط کارشناسان انتخاب‌شده به صندوق ورودی شما دسترسی خواهند داشت. کارشناسانی که عضو این صندوق ورودی نیستند، هنگام ورود نمی‌توانند پیام‌های این صندوق را ببینند یا به آن‌ها پاسخ دهند. <br> <b>نکته:</b> اگر به‌عنوان مدیر به همه صندوق‌های ورودی نیاز دارید، باید خودتان را به‌عنوان کارشناس در همه صندوق‌های ورودی که می‌سازید اضافه کنید.",
+        "VALIDATION_ERROR": "حداقل یک کارشناس به صندوق ورودی جدید خود اضافه کنید",
+        "PICK_AGENTS": "کارشناسان صندوق ورودی را انتخاب کنید"
       },
       "DETAILS": {
-        "TITLE": "جزئیات صندوق‌ ورودی",
-        "DESC": "از کادر زیر صفحه فیس بوکی که می‌خواهید به چت ووت متصل شود انتخاب کنید. همچنین می‌توانید برای تشخیص بهتر یک اسم مشخص برای این صندوق تعیین کنید."
+        "TITLE": "جزئیات صندوق ورودی",
+        "DESC": "در منوی کشویی زیر، صفحه فیسبوکی را که می‌خواهید به Chatwoot متصل کنید انتخاب کنید. همچنین می‌توانید برای شناسایی بهتر، نام سفارشی به صندوق ورودی خود بدهید."
       },
       "FINISH": {
-        "TITLE": "ماشالله!",
-        "DESC": "چت ووت با موفقیت به فیس بوک متصل شد. از به بعد هر مشتری که پیامی در این صفحه بنویسید، آن پیام در صندوق ورودی چت ووت ظاهر می‌شود و گفتگویی ایجاد می‌شود..<br>فراموش نکنید که ما یک ویجت برای سایت‌ها هم داریم که با قرار دادن آن در سایت، مشتری می‌تواند به صورت آنلاین با شما گفتگو کند و پیام‌ها در صندوق ورودی آن ظاهر می‌شود<br>باحال نیست؟ ما همیشه باحالیم! :)"
+        "TITLE": "عالی شد!",
+        "DESC": "شما یکپارچه‌سازی صفحه فیسبوک خود با Chatwoot را با موفقیت به پایان رساندید. دفعه بعد که مشتری به صفحه شما پیام دهد، گفتگو به‌صورت خودکار در صندوق ورودی شما ظاهر می‌شود.<br>همچنین یک اسکریپت ویجت در اختیار شما قرار می‌دهیم که می‌توانید آسان به وب‌سایت خود اضافه کنید. وقتی این ویجت روی وب‌سایت شما فعال شود، مشتریان می‌توانند بدون کمک هیچ ابزار خارجی مستقیماً از وب‌سایت به شما پیام دهند و گفتگو اینجا، در Chatwoot ظاهر می‌شود.<br>جالب است، نه؟ خب ما هم سعی می‌کنیم همین‌طور باشیم :)"
       },
       "EMAIL_PROVIDER": {
-        "TITLE": "ارائه دهنده ایمیل خود را انتخاب کنید",
-        "DESCRIPTION": "یک ارائه دهنده ایمیل از لیست زیر انتخاب کنید. اگر ارائه دهنده ایمیل خود را در لیست نمی بینید، می توانید گزینه ارائه دهنده دیگر را انتخاب کنید و اعتبارنامه IMAP و SMTP را ارائه دهید."
+        "TITLE": "ارائه‌دهنده ایمیل خود را انتخاب کنید",
+        "DESCRIPTION": "یک ارائه‌دهنده ایمیل را از فهرست زیر انتخاب کنید. اگر ارائه‌دهنده ایمیل خود را در فهرست نمی‌بینید، می‌توانید گزینه ارائه‌دهنده دیگر را انتخاب کنید و اعتبارنامه‌های IMAP و SMTP را وارد کنید."
       },
       "MICROSOFT": {
-        "TITLE": "ایمیل مایکروسافت",
-        "DESCRIPTION": "برای شروع روی دکمه Sign in with Microsoft کلیک کنید. شما به صفحه ورود به ایمیل هدایت خواهید شد. هنگامی که مجوزهای درخواستی را پذیرفتید، به مرحله ایجاد صندوق ورودی هدایت می شوید.",
-        "EMAIL_PLACEHOLDER": "آدرس ایمیل را وارد کنید",
-        "SIGN_IN": "Sign in with Microsoft",
-        "ERROR_MESSAGE": "هنگام اتصال به مایکروسافت خطایی روی داد، لطفاً دوباره امتحان کنید"
+        "TITLE": "ایمیل Microsoft",
+        "DESCRIPTION": "برای شروع روی دکمه «ورود با Microsoft» کلیک کنید. به صفحه ورود ایمیل هدایت می‌شوید. پس از پذیرفتن مجوزهای درخواستی، به مرحله ایجاد صندوق ورودی بازمی‌گردید.",
+        "EMAIL_PLACEHOLDER": "نشانی ایمیل را وارد کنید",
+        "SIGN_IN": "ورود با Microsoft",
+        "ERROR_MESSAGE": "ما در اتصال به Microsoft خطایی داشتیم، لطفاً دوباره تلاش کنید"
       },
       "GOOGLE": {
-        "TITLE": "Google Email",
-        "DESCRIPTION": "Click on the Sign in with Google button to get started. You will redirected to the email sign in page. Once you accept the requested permissions, you would be redirected back to the inbox creation step.",
-        "SIGN_IN": "Sign in with Google",
-        "EMAIL_PLACEHOLDER": "آدرس ایمیل را وارد کنید",
-        "ERROR_MESSAGE": "There was an error connecting to Google, please try again"
+        "TITLE": "ایمیل Google",
+        "DESCRIPTION": "برای شروع روی دکمه «ورود با Google» کلیک کنید. به صفحه ورود ایمیل هدایت می‌شوید. پس از پذیرفتن مجوزهای درخواستی، به مرحله ایجاد صندوق ورودی بازمی‌گردید.",
+        "SIGN_IN": "ورود با Google",
+        "EMAIL_PLACEHOLDER": "نشانی ایمیل را وارد کنید",
+        "ERROR_MESSAGE": "ما در اتصال به Google خطایی داشتیم، لطفاً دوباره تلاش کنید"
       }
     },
     "DETAILS": {
-      "LOADING_FB": "در حال احراز هویت با فیس بوک...",
-      "ERROR_FB_LOADING": "Error loading Facebook SDK. Please disable any ad-blockers and try again from a different browser.",
-      "ERROR_FB_AUTH": "اشکالی پیش آمد.. لطفا دوباره سعی کنید...",
-      "ERROR_FB_UNAUTHORIZED": "شما اجازه انجام این کار را ندارید. ",
-      "ERROR_FB_UNAUTHORIZED_HELP": "لطفا مطمئن شوید که با کنترل کامل به صفحه فیس بوک دسترسی دارید. اینجا می‌توانید درباره نقش‌های فیسبوک بیشتر بخوانید <a href=\" https://www.facebook.com/help/187316341316631\">راهنما</a>.",
-      "ERROR_CHANNEL_CREATION": "We were unable to create the inbox. Please try again.",
-      "CREATING_CHANNEL": "در حال ساخت صندوق ورودی...",
-      "TITLE": "تنظیمات صفحه ورودی",
+      "LOADING_FB": "در حال احراز هویت شما با فیسبوک...",
+      "ERROR_FB_LOADING": "خطا در بارگذاری SDK فیسبوک. لطفاً مسدودکننده‌های تبلیغات را غیرفعال کنید و از مرورگر دیگری دوباره تلاش کنید.",
+      "ERROR_FB_AUTH": "چیزی اشتباه پیش رفت، لطفاً صفحه را تازه‌سازی کنید...",
+      "ERROR_FB_UNAUTHORIZED": "شما اجازه انجام این عمل را ندارید. ",
+      "ERROR_FB_UNAUTHORIZED_HELP": "لطفاً مطمئن شوید به صفحه فیسبوک با کنترل کامل دسترسی دارید. می‌توانید درباره نقش‌های فیسبوک <a href=\" https://www.facebook.com/help/187316341316631\">اینجا</a> بیشتر بخوانید.",
+      "ERROR_CHANNEL_CREATION": "ما نتوانستیم صندوق ورودی را ایجاد کنیم. لطفاً دوباره تلاش کنید.",
+      "CREATING_CHANNEL": "در حال ایجاد صندوق ورودی شما...",
+      "TITLE": "پیکربندی جزئیات صندوق ورودی",
       "DESC": ""
     },
     "AGENTS": {
-      "BUTTON_TEXT": "اضافه کردن ایجنت",
-      "ADD_AGENTS": "اضافه کردن ایجنت به صندوق ورودی..."
+      "BUTTON_TEXT": "افزودن کارشناسان",
+      "ADD_AGENTS": "کارشناسان را به صندوق ورودی شما اضافه می‌کنیم..."
     },
     "FINISH": {
-      "TITLE": "صندوق ورودی حاضره!",
-      "MESSAGE": "حالا از طریق این کانال جدید می‌توانید با مشتریان صحبت کنید. به امید موفقیت",
-      "BUTTON_TEXT": "نشانم بده",
+      "TITLE": "صندوق ورودی شما آماده است!",
+      "MESSAGE": "اکنون می‌توانید از طریق کانال جدید خود با مشتریان در تعامل باشید. موفق باشید در پشتیبانی",
+      "BUTTON_TEXT": "مرا به آنجا ببر",
       "MORE_SETTINGS": "تنظیمات بیشتر",
-      "WEBSITE_SUCCESS": "ساختن کانال وب سایت با موفقیت انجام شد. قطعه کد زیر را کپی کرده و در سایت خود قرار دهید. در صورتیکه مشتری از ویجت پشتیبانی آنلاین استفاده کند گفتگوی شما در این صندوق ورودی ظاهر می‌شود.",
-      "WHATSAPP_QR_INSTRUCTION": "Scan the QR code above to quickly test your WhatsApp inbox",
-      "SMS_QR_INSTRUCTION": "Scan the QR code above to quickly test your SMS inbox",
-      "SMS_QR_ALT": "QR code to test the SMS inbox",
-      "TWILIO_CALLBACK_FALLBACK": "Webhooks are configured automatically. If incoming messages do not arrive, use this callback URL in Twilio.",
-      "MESSENGER_QR_INSTRUCTION": "Scan the QR code above to quickly test your Facebook Messenger inbox",
-      "TELEGRAM_QR_INSTRUCTION": "Scan the QR code above to quickly test your Telegram inbox"
+      "WEBSITE_SUCCESS": "شما ایجاد کانال وب‌سایت را با موفقیت به پایان رساندید. کدی را که در زیر نمایش داده شده کپی کنید و آن را در وب‌سایت خود قرار دهید. دفعه بعد که مشتری از چت زنده استفاده کند، گفتگو به‌صورت خودکار در صندوق ورودی شما ظاهر می‌شود.",
+      "WHATSAPP_QR_INSTRUCTION": "برای آزمایش سریع صندوق ورودی واتس‌اپ خود، کد QR بالا را اسکن کنید",
+      "SMS_QR_INSTRUCTION": "برای آزمایش سریع صندوق ورودی پیامک خود، کد QR بالا را اسکن کنید",
+      "SMS_QR_ALT": "کد QR برای آزمایش صندوق ورودی پیامک",
+      "TWILIO_CALLBACK_FALLBACK": "وب‌هوک‌ها به‌طور خودکار پیکربندی می‌شوند. اگر پیام‌های ورودی نرسیدند، این نشانی Callback را در Twilio استفاده کنید.",
+      "MESSENGER_QR_INSTRUCTION": "برای آزمایش سریع صندوق ورودی فیسبوک مسنجر خود، کد QR بالا را اسکن کنید",
+      "TELEGRAM_QR_INSTRUCTION": "برای آزمایش سریع صندوق ورودی تلگرام خود، کد QR بالا را اسکن کنید"
     },
     "REAUTH": "احراز هویت مجدد",
-    "VIEW": "نمایش",
+    "VIEW": "مشاهده",
     "EDIT": {
       "API": {
-        "SUCCESS_MESSAGE": "تنظمیات صندوق ورودی اعمال شد",
-        "AUTO_ASSIGNMENT_SUCCESS_MESSAGE": "واگذاری خودکار گفتگو به ایجنت ها تنظیم شد",
-        "ERROR_MESSAGE": "ما نمی‌توانیم تنظیمات صندوق ورودی را به‌روزرسانی کنیم. لطفا بعدا دوباره امتحان کنید."
+        "SUCCESS_MESSAGE": "تنظیمات صندوق ورودی با موفقیت به‌روزرسانی شد",
+        "AUTO_ASSIGNMENT_SUCCESS_MESSAGE": "تخصیص خودکار با موفقیت به‌روزرسانی شد",
+        "ERROR_MESSAGE": "ما نتوانستیم تنظیمات صندوق ورودی را به‌روزرسانی کنیم. لطفاً بعداً دوباره تلاش کنید."
       },
       "EMAIL_COLLECT_BOX": {
         "ENABLED": "فعال",
@@ -738,21 +746,21 @@
         "DISABLED": "غیرفعال"
       },
       "SENDER_NAME_SECTION": {
-        "TITLE": "نام ارسال کننده",
-        "SUB_TEXT": "Select the name shown to your customer when they receive emails from your agents.",
-        "FOR_EG": "به عنوان مثال:",
+        "TITLE": "نام فرستنده",
+        "SUB_TEXT": "این نامی است که وقتی مشتری ایمیل‌هایی از کارشناسان شما دریافت می‌کند نمایش داده می‌شود.",
+        "FOR_EG": "مثلاً:",
         "FRIENDLY": {
           "TITLE": "دوستانه",
           "FROM": "از",
-          "SUBTITLE": "نام اپراتوری که پاسخ را ارسال کرده است را به نام فرستنده اضافه کنید تا پیام دوستانه تر شود."
+          "SUBTITLE": "نام کارشناسی که پاسخ را ارسال کرده در نام فرستنده اضافه کنید تا دوستانه‌تر شود."
         },
         "PROFESSIONAL": {
-          "TITLE": "حرفه ای",
-          "SUBTITLE": "فقط از نام تجاری پیکربندی شده به عنوان نام فرستنده در هدر ایمیل استفاده کنید."
+          "TITLE": "حرفه‌ای",
+          "SUBTITLE": "فقط نام کسب‌وکار پیکربندی‌شده را به‌عنوان نام فرستنده در سرصفحه ایمیل استفاده کنید."
         },
         "BUSINESS_NAME": {
-          "BUTTON_TEXT": "نام کسب و کار خود را وارد کنید",
-          "PLACEHOLDER": "نام کسب و کار خود را وارد کنید",
+          "BUTTON_TEXT": "نام کسب‌وکار خود را پیکربندی کنید",
+          "PLACEHOLDER": "نام کسب‌وکار خود را وارد کنید",
           "SAVE_BUTTON_TEXT": "ذخیره"
         }
       },
@@ -765,233 +773,233 @@
         "DISABLED": "غیرفعال"
       },
       "LOCK_TO_SINGLE_CONVERSATION": {
-        "ENABLED": "Reopen same conversation",
-        "DISABLED": "Create new conversations",
-        "ENABLED_DESCRIPTION": "When a contact messages again, the previous conversation will be reopened.",
-        "DISABLED_DESCRIPTION": "A new conversation will be created each time after the previous one is resolved."
+        "ENABLED": "باز کردن همان گفتگو",
+        "DISABLED": "ایجاد گفتگوی جدید",
+        "ENABLED_DESCRIPTION": "وقتی مخاطب دوباره پیام می‌دهد، گفتگوی قبلی دوباره باز می‌شود.",
+        "DISABLED_DESCRIPTION": "پس از حل شدن گفتگوی قبلی، هر بار یک گفتگوی جدید ایجاد می‌شود."
       },
       "ENABLE_HMAC": {
-        "LABEL": "فعال"
+        "LABEL": "فعال‌سازی"
       }
     },
     "DELETE": {
       "BUTTON_TEXT": "حذف",
       "AVATAR_DELETE_BUTTON_TEXT": "حذف آواتار",
       "CONFIRM": {
-        "TITLE": "تاییدیه حذف",
-        "MESSAGE": "مطمئن هستید که حذف شود ",
-        "PLACE_HOLDER": "برای تایید لطفا {inboxName} را تایپ کنید",
+        "TITLE": "تأیید حذف",
+        "MESSAGE": "آیا مطمئن هستید که می‌خواهید حذف کنید؟ ",
+        "PLACE_HOLDER": "لطفاً برای تأیید {inboxName} را تایپ کنید",
         "YES": "بله، حذف شود ",
-        "NO": "نه، بماند "
+        "NO": "خیر، نگه داشته شود "
       },
       "API": {
-        "SUCCESS_MESSAGE": "صندوق ورودی حذف شد",
-        "ERROR_MESSAGE": "صندوق ورودی حذف نشد، لطفا بعدا امتحان کنید",
+        "SUCCESS_MESSAGE": "صندوق ورودی با موفقیت حذف شد",
+        "ERROR_MESSAGE": "ما نتوانستیم صندوق ورودی را حذف کنیم. لطفاً بعداً دوباره تلاش کنید.",
         "AVATAR_SUCCESS_MESSAGE": "آواتار صندوق ورودی با موفقیت حذف شد",
-        "AVATAR_ERROR_MESSAGE": "آواتار صندوق ورودی حذف نشد. لطفاً بعداً دوباره امتحان کنید."
+        "AVATAR_ERROR_MESSAGE": "ما نتوانستیم آواتار صندوق ورودی را حذف کنیم. لطفاً بعداً دوباره تلاش کنید."
       }
     },
     "TABS": {
       "SETTINGS": "تنظیمات",
       "COLLABORATORS": "همکاران",
       "CONFIGURATION": "پیکربندی",
-      "CAMPAIGN": "کمپین ها",
-      "PRE_CHAT_FORM": "فرم پیش چت",
-      "BUSINESS_HOURS": "ساعت کاری",
-      "WIDGET_BUILDER": "سازنده ابزارک",
+      "CAMPAIGN": "کمپین‌ها",
+      "PRE_CHAT_FORM": "فرم پیش از گفتگو",
+      "BUSINESS_HOURS": "ساعات کاری",
+      "WIDGET_BUILDER": "ابزار ساخت ویجت",
       "BOT_CONFIGURATION": "پیکربندی ربات",
-      "ACCOUNT_HEALTH": "Account Health",
-      "CSAT": "رضایت مشتری",
-      "CALLS": "Calls"
+      "ACCOUNT_HEALTH": "سلامت حساب",
+      "CSAT": "CSAT",
+      "CALLS": "تماس‌ها"
     },
     "CALL_SETTINGS": {
-      "SAVE": "Save changes",
-      "OPTIONAL": "(optional)",
-      "OFF": "Off",
+      "SAVE": "ذخیره تغییرات",
+      "OPTIONAL": "(اختیاری)",
+      "OFF": "خاموش",
       "SECONDS": "{seconds} ثانیه",
-      "MINUTES": "{n} minute | {n} minutes",
+      "MINUTES": "{n} دقیقه | {n} دقیقه",
       "CALLING": {
-        "TITLE": "Calling",
-        "DESCRIPTION": "Whether voice calling is enabled for this inbox",
-        "TAKE_INCOMING": "Taking incoming calls",
-        "TAKE_INCOMING_HELP": "Turn off to stop calls ringing without disconnecting the number. Outgoing calls still work.",
-        "CREDENTIALS_HELP": "Calling needs an API key from your Twilio account, and the account's auth token to check Twilio's requests.",
-        "REPLACE_HELP": "Enter a new API key to replace the one this inbox uses.",
-        "CONNECT": "Turn on calling",
-        "CONNECTED": "Connected",
-        "TWILIO_ACCOUNT": "Twilio account {sid}",
-        "MANAGE_CONNECTION": "Manage connection",
-        "HIDE_CONNECTION": "Hide connection",
-        "UPDATE_CONNECTION": "Update connection",
-        "WHATSAPP": "WhatsApp calling",
-        "WHATSAPP_HELP": "Make and receive WhatsApp calls from this inbox. Agents need microphone access.",
-        "WHATSAPP_ACCEPT_INCOMING": "Accept incoming calls"
+        "TITLE": "تماس‌گیری",
+        "DESCRIPTION": "آیا صدای تماس برای این صندوق ورودی فعال است",
+        "TAKE_INCOMING": "پذیرش تماس‌های ورودی",
+        "TAKE_INCOMING_HELP": "با خاموش کردن، تماس‌ها بدون قطع شماره، زنگ زدن را متوقف می‌کنند. تماس‌های خروجی همچنان کار می‌کنند.",
+        "CREDENTIALS_HELP": "تماس صوتی نیازمند کلید API از حساب Twilio شماست، و توکن احراز هویت حساب برای بررسی درخواست‌های Twilio لازم است.",
+        "REPLACE_HELP": "برای جایگزینی کلیدی که این صندوق ورودی استفاده می‌کند، یک کلید API جدید وارد کنید.",
+        "CONNECT": "روشن کردن تماس",
+        "CONNECTED": "متصل",
+        "TWILIO_ACCOUNT": "حساب Twilio {sid}",
+        "MANAGE_CONNECTION": "مدیریت اتصال",
+        "HIDE_CONNECTION": "پنهان کردن اتصال",
+        "UPDATE_CONNECTION": "به‌روزرسانی اتصال",
+        "WHATSAPP": "تماس واتس‌اپ",
+        "WHATSAPP_HELP": "از این صندوق ورودی تماس‌های واتس‌اپ برقرار و دریافت کنید. کارشناسان به دسترسی میکروفون نیاز دارند.",
+        "WHATSAPP_ACCEPT_INCOMING": "پذیرش تماس‌های ورودی"
       },
       "INCOMING": {
-        "TITLE": "When a call comes in",
-        "DESCRIPTION": "What the caller hears and who rings.",
-        "GREETING": "Greeting",
-        "GREETING_PLACEHOLDER": "Thanks for calling. Connecting you to the team.",
-        "GREETING_HELP": "Played once to the caller while agents ring, followed by hold music. Leave empty for no greeting.",
-        "SIMULTANEOUS": "Ring everyone at once",
-        "SIMULTANEOUS_HELP": "All available agents ring together. The first to answer gets the call.",
-        "SEQUENTIAL": "Ring one agent at a time",
-        "SEQUENTIAL_HELP": "Starts with the longest-idle agent, then adds the next if nobody answers.",
-        "STEP": "Add another agent after",
-        "ASSIGNEE_FIRST": "Ring the conversation assignee first for returning callers",
-        "ASSIGNEE_FIRST_HELP": "Turn off for line-staffed teams on rotation.",
-        "ALWAYS": "Always:",
-        "ALWAYS_NOTE": "agents who are on a call, in wrap-up, or not taking calls are never rung. The caller waits, and the first agent who frees up rings.",
-        "ROUTING": "How calls are routed",
-        "WHATSAPP_DESCRIPTION": "Who rings, and in what order."
+        "TITLE": "هنگام دریافت تماس",
+        "DESCRIPTION": "آنچه تماس‌گیرنده می‌شنود و چه کسی زنگ می‌زند.",
+        "GREETING": "خوش‌آمدگویی",
+        "GREETING_PLACEHOLDER": "از تماس شما سپاسگزاریم. شما را به تیم متصل می‌کنیم.",
+        "GREETING_HELP": "یک‌بار برای تماس‌گیرنده پخش می‌شود، در حالی که کارشناسان زنگ می‌زنند، و سپس موسیقی انتظار پخش می‌شود. برای نبودن خوش‌آمدگویی، خالی بگذارید.",
+        "SIMULTANEOUS": "همه را هم‌زمان زنگ بزن",
+        "SIMULTANEOUS_HELP": "همه کارشناسان در دسترس هم‌زمان زنگ می‌زنند. اولین کسی که پاسخ دهد تماس را می‌گیرد.",
+        "SEQUENTIAL": "یک کارشناس در هر زمان زنگ بزن",
+        "SEQUENTIAL_HELP": "با کارشناسی که طولانی‌ترین مدت بیکار بوده شروع می‌شود، سپس اگر کسی پاسخ نداد، کارشناس بعدی را اضافه می‌کند.",
+        "STEP": "پس از",
+        "ASSIGNEE_FIRST": "مسئول گفتگو را برای تماس‌گیرندگان بازگشتی اول زنگ بزن",
+        "ASSIGNEE_FIRST_HELP": "برای تیم‌هایی که با نوبت‌گردانی کارکنان خط دارند، خاموش کنید.",
+        "ALWAYS": "همیشه:",
+        "ALWAYS_NOTE": "کارشناسانی که در حال تماس هستند، در حال جمع‌بندی هستند، یا تماس نمی‌گیرند هرگز زنگ زده نمی‌شوند. تماس‌گیرنده منتظر می‌ماند و اولین کارشناسی که آزاد شود زنگ می‌زند.",
+        "ROUTING": "نحوه مسیردهی تماس‌ها",
+        "WHATSAPP_DESCRIPTION": "چه کسی زنگ می‌زند و به چه ترتیبی."
       },
       "UNANSWERED": {
-        "TITLE": "If nobody answers",
-        "DESCRIPTION": "Also used straight away when no agent is available.",
-        "WAIT": "Wait",
-        "THEN": "then play the message and hang up",
-        "MESSAGE": "Missed-call message",
-        "MESSAGE_HELP": "Read out to the caller.",
-        "WHATSAPP_DESCRIPTION": "When a call ends without being answered, including when no agent is available.",
-        "WHATSAPP_SEND": "Send a WhatsApp message",
-        "WHATSAPP_SEND_HELP": "Sent after each missed call, in the call's conversation, so the caller can reply there.",
-        "WHATSAPP_PLACEHOLDER": "Sorry we missed your call. Reply here and we'll get back to you as soon as we can.",
-        "WHATSAPP_MESSAGE_HELP": "Leave empty to send the text shown. Only sent within WhatsApp's 24-hour messaging window."
+        "TITLE": "اگر کسی پاسخ نداد",
+        "DESCRIPTION": "همچنین بلافاصله زمانی که هیچ کارشناسی در دسترس نیست استفاده می‌شود.",
+        "WAIT": "صبر کن",
+        "THEN": "سپس پیام را پخش کن و تماس را قطع کن",
+        "MESSAGE": "پیام تماس بی‌پاسخ",
+        "MESSAGE_HELP": "به تماس‌گیرنده خوانده می‌شود.",
+        "WHATSAPP_DESCRIPTION": "هنگامی که تماس بدون پاسخ پایان یابد، از جمله زمانی که هیچ کارشناسی در دسترس نیست.",
+        "WHATSAPP_SEND": "ارسال پیام واتس‌اپ",
+        "WHATSAPP_SEND_HELP": "پس از هر تماس بی‌پاسخ، در گفتگوی همان تماس ارسال می‌شود تا تماس‌گیرنده بتواند آنجا پاسخ دهد.",
+        "WHATSAPP_PLACEHOLDER": "ببخشید که تماس شما را پاسخ ندادیم. اینجا پاسخ دهید و در اولین فرصت با شما تماس می‌گیریم.",
+        "WHATSAPP_MESSAGE_HELP": "اگر خالی بگذارید، متن نشان‌داده‌شده ارسال می‌شود. فقط در پنجره پیام‌رسانی ۲۴ ساعته واتس‌اپ ارسال می‌شود."
       },
       "OUT_OF_HOURS": {
-        "TITLE": "Outside business hours",
-        "DESCRIPTION": "Uses the inbox's hours from the Business hours tab.",
-        "APPLY": "Apply business hours to calls",
-        "APPLY_HELP": "When on, calls outside business hours follow the rule below.",
-        "HOURS_OFF": "Business hours are off for this inbox. Turn them on for the inbox first, then calls can follow them.",
-        "HOURS_OFF_APPLIED": "Business hours are off for this inbox, so calls will keep ringing as usual at all times. Turn business hours on for the inbox to apply this.",
-        "GO_TO_HOURS": "Go to Business hours",
-        "INBOX_HOURS": "Inbox hours:",
-        "ALL_DAY": "all day",
-        "ALWAYS_CLOSED": "Closed every day",
-        "EDIT_HOURS": "Edit hours",
-        "MESSAGE": "Out-of-hours message",
-        "SAME": "Same as the missed-call message",
-        "MESSAGE_HELP": "What callers hear outside business hours, after which the call ends.",
-        "WHATSAPP_APPLY_HELP": "WhatsApp won't put calls through outside these hours. Callers see when they can call next and can message you instead.",
-        "WHATSAPP_HOURS_CHECKING": "Checking WhatsApp…",
-        "WHATSAPP_HOURS_APPLYING": "Applying on WhatsApp…",
-        "WHATSAPP_HOURS_APPLIED": "Applied on WhatsApp",
-        "WHATSAPP_HOURS_DIFFER": "WhatsApp is using different call hours from this inbox. Calls follow WhatsApp's hours until you apply the inbox hours.",
-        "WHATSAPP_APPLY_INBOX_HOURS": "Apply inbox hours",
-        "WHATSAPP_HOURS_STILL_ON": "WhatsApp is still applying call hours, but this inbox doesn't. Calls outside those hours won't go through until you turn them off.",
-        "WHATSAPP_TURN_OFF_HOURS": "Turn off on WhatsApp"
+        "TITLE": "خارج از ساعات کاری",
+        "DESCRIPTION": "از تب ساعات کاری استفاده می‌کند.",
+        "APPLY": "اعمال ساعات کاری روی تماس‌ها",
+        "APPLY_HELP": "وقتی روشن باشد، تماس‌های خارج از ساعات کاری از قاعده زیر پیروی می‌کنند.",
+        "HOURS_OFF": "ساعات کاری برای این صندوق ورودی خاموش است. ابتدا آن را برای صندوق ورودی روشن کنید، سپس تماس‌ها می‌توانند از آن پیروی کنند.",
+        "HOURS_OFF_APPLIED": "ساعات کاری برای این صندوق ورودی خاموش است، بنابراین تماس‌ها همیشه طبق معمول زنگ می‌زنند. برای اعمال این قاعده، ساعات کاری را برای صندوق ورودی روشن کنید.",
+        "GO_TO_HOURS": "رفتن به ساعات کاری",
+        "INBOX_HOURS": "ساعات صندوق ورودی:",
+        "ALL_DAY": "تمام روز",
+        "ALWAYS_CLOSED": "هر روز بسته است",
+        "EDIT_HOURS": "ویرایش ساعات",
+        "MESSAGE": "پیام خارج از ساعات کاری",
+        "SAME": "مثل پیام تماس بی‌پاسخ",
+        "MESSAGE_HELP": "آنچه تماس‌گیرندگان خارج از ساعات کاری می‌شنوند، پس از آن تماس قطع می‌شود.",
+        "WHATSAPP_APPLY_HELP": "واتس‌اپ تماس‌ها را خارج از این ساعات برقرار نمی‌کند. تماس‌گیرندگان می‌بینند که چه زمانی می‌توانند دوباره تماس بگیرند و می‌توانند به جای آن به شما پیام دهند.",
+        "WHATSAPP_HOURS_CHECKING": "در حال بررسی واتس‌اپ…",
+        "WHATSAPP_HOURS_APPLYING": "در حال اعمال روی واتس‌اپ…",
+        "WHATSAPP_HOURS_APPLIED": "روی واتس‌اپ اعمال شد",
+        "WHATSAPP_HOURS_DIFFER": "واتس‌اپ از ساعات تماس متفاوتی نسبت به این صندوق ورودی استفاده می‌کند. تماس‌ها از ساعات واتس‌اپ پیروی می‌کنند تا زمانی که ساعات صندوق ورودی را اعمال کنید.",
+        "WHATSAPP_APPLY_INBOX_HOURS": "اعمال ساعات صندوق ورودی",
+        "WHATSAPP_HOURS_STILL_ON": "واتس‌اپ هنوز ساعات تماس را اعمال می‌کند، اما این صندوق ورودی این کار را نمی‌کند. تماس‌های خارج از آن ساعات تا زمانی که آن را خاموش کنید عبور نمی‌کنند.",
+        "WHATSAPP_TURN_OFF_HOURS": "خاموش کردن در واتس‌اپ"
       },
       "AFTER_CALL": {
-        "TITLE": "After a call",
-        "DESCRIPTION": "Wrap-up and records.",
-        "WRAP_UP": "Wrap-up time",
-        "WRAP_UP_HELP": "Agents in wrap-up aren't rung; resolving the conversation also ends it.",
-        "RECORD": "Record calls",
-        "TRANSCRIBE": "Transcribe recordings",
-        "TRANSCRIBE_HELP": "Turned into text with Captain and shown with the call. Needs recording on.",
-        "RECORD_HELP": "The recording is attached to the conversation."
+        "TITLE": "پس از تماس",
+        "DESCRIPTION": "جمع‌بندی و ضبط‌ها.",
+        "WRAP_UP": "زمان جمع‌بندی",
+        "WRAP_UP_HELP": "کارشناسانی که در حال جمع‌بندی هستند زنگ زده نمی‌شوند؛ حل کردن گفتگو نیز آن را پایان می‌دهد.",
+        "RECORD": "ضبط تماس‌ها",
+        "TRANSCRIBE": "رونویسی ضبط‌ها",
+        "TRANSCRIBE_HELP": "با Captain به متن تبدیل شده و همراه تماس نمایش داده می‌شود. نیاز به فعال بودن ضبط دارد.",
+        "RECORD_HELP": "ضبط به گفتگو پیوست می‌شود."
       },
-      "PLAY": "Play",
-      "PLAY_AFTER_SAVE": "Save changes to record and play the new message",
-      "STOP": "Stop",
+      "PLAY": "پخش",
+      "PLAY_AFTER_SAVE": "پیام جدید را با ذخیره تغییرات ضبط و پخش کنید",
+      "STOP": "توقف",
       "CALLING_CUSTOMERS": {
-        "TITLE": "Calling customers",
-        "DESCRIPTION": "WhatsApp needs the customer's permission before you call them.",
-        "CALLBACK_PERMISSION": "Ask callers for permission to call back",
-        "CALLBACK_PERMISSION_HELP": "After a customer calls, WhatsApp asks if you can call them back. If they allow it, agents can call them without sending a permission request.",
-        "PERMISSION_MESSAGE": "Permission request message",
-        "PERMISSION_PLACEHOLDER": "Can we call you on WhatsApp about your request?",
-        "PERMISSION_HELP": "Sent when an agent calls a customer who hasn't allowed calls yet. Leave empty to use the default."
+        "TITLE": "تماس با مشتریان",
+        "DESCRIPTION": "واتس‌اپ پیش از تماس گرفتن با مشتری، اجازه او را لازم دارد.",
+        "CALLBACK_PERMISSION": "از تماس‌گیرندگان اجازه بگیرید تا با آن‌ها تماس بگیریم",
+        "CALLBACK_PERMISSION_HELP": "پس از تماس مشتری، واتس‌اپ می‌پرسد آیا می‌توانید با او تماس بگیرید. اگر اجازه دهد، کارشناسان می‌توانند بدون ارسال درخواست اجازه با او تماس بگیرند.",
+        "PERMISSION_MESSAGE": "پیام درخواست اجازه",
+        "PERMISSION_PLACEHOLDER": "آیا می‌توانیم درباره درخواست شما در واتس‌اپ با شما تماس بگیریم؟",
+        "PERMISSION_HELP": "هنگامی که یک کارشناس با مشتری‌ای تماس می‌گیرد که هنوز تماس را مجاز نکرده، ارسال می‌شود. برای استفاده از پیش‌فرض، خالی بگذارید."
       }
     },
     "WHATSAPP_CALLING": {
-      "ENABLE_FAILED": "Voice calling couldn't be turned on for this number — it isn't enrolled in the WhatsApp Business Calling API yet. Reach out to Meta or your WhatsApp Business Solution Provider to onboard it, then try again."
+      "ENABLE_FAILED": "فعال‌سازی تماس صوتی برای این شماره امکان‌پذیر نبود — این شماره هنوز در API تماس‌های کسب‌وکار واتس‌اپ ثبت‌نام نشده است. برای ثبت‌نام آن با Meta یا ارائه‌دهنده راهکار کسب‌وکار واتس‌اپ خود تماس بگیرید، سپس دوباره تلاش کنید."
     },
-    "CHANNEL_PREFERENCES": "Channel Preferences",
-    "WIDGET_FEATURES": "Widget features",
+    "CHANNEL_PREFERENCES": "تنظیمات کانال",
+    "WIDGET_FEATURES": "ویژگی‌های ویجت",
     "TWILIO_HEALTH": {
-      "TITLE": "Manage your Twilio number",
-      "DESCRIPTION": "Review the Twilio account, sender and webhooks backing this inbox. Anything Chatwoot cannot receive is flagged here",
-      "GO_TO_SETTINGS": "Go to Twilio Console",
-      "NO_DATA": "Health data is not available",
-      "LOADING": "Fetching health data from Twilio…",
-      "ERROR_TITLE": "Could not reach Twilio",
+      "TITLE": "مدیریت شماره Twilio خود",
+      "DESCRIPTION": "بررسی حساب Twilio، فرستنده و وب‌هوک‌های پشتیبان این صندوق ورودی. هر موردی که Chatwoot نتواند دریافت کند اینجا علامت‌گذاری می‌شود",
+      "GO_TO_SETTINGS": "رفتن به کنسول Twilio",
+      "NO_DATA": "داده‌های سلامت در دسترس نیست",
+      "LOADING": "در حال دریافت داده‌های سلامت از Twilio…",
+      "ERROR_TITLE": "ما نتوانستیم به Twilio دسترسی پیدا کنیم",
       "STATUS": {
-        "HEALTHY": "All checks passed",
-        "MISCONFIGURED": "Needs attention"
+        "HEALTHY": "همه بررسی‌ها موفق بودند",
+        "MISCONFIGURED": "نیاز به بررسی دارد"
       },
       "FIELDS": {
         "ACCOUNT_NAME": {
-          "LABEL": "Twilio account",
-          "TOOLTIP": "The Twilio account these credentials belong to"
+          "LABEL": "حساب Twilio",
+          "TOOLTIP": "حساب Twilio که این اعتبارنامه‌ها به آن تعلق دارند"
         },
         "ACCOUNT_STATUS": {
-          "LABEL": "Account status",
-          "TOOLTIP": "A suspended or closed Twilio account cannot send or receive anything"
+          "LABEL": "وضعیت حساب",
+          "TOOLTIP": "حساب Twilio معلق یا بسته‌شده نمی‌تواند چیزی ارسال یا دریافت کند"
         },
         "ACCOUNT_TYPE": {
-          "LABEL": "Account type",
-          "TOOLTIP": "Trial accounts can only message or call phone numbers you have verified with Twilio"
+          "LABEL": "نوع حساب",
+          "TOOLTIP": "حساب‌های آزمایشی فقط می‌توانند به شماره‌هایی که با Twilio تأیید کرده‌اید پیام بدهند یا تماس بگیرند"
         },
         "SENDER": {
           "LABEL": "فرستنده",
-          "TOOLTIP": "The phone number or messaging service that carries this inbox"
+          "TOOLTIP": "شماره تلفن یا سرویس پیام‌رسانی که این صندوق ورودی را حمل می‌کند"
         },
         "CAPABILITIES": {
-          "LABEL": "Number capabilities",
-          "TOOLTIP": "Capabilities Twilio has enabled on this number. A capability this inbox needs but does not have will never work"
+          "LABEL": "قابلیت‌های شماره",
+          "TOOLTIP": "قابلیت‌هایی که Twilio روی این شماره فعال کرده است. قابلیتی که این صندوق ورودی به آن نیاز دارد اما ندارد، هرگز کار نخواهد کرد"
         },
         "VOICE_CALLING": {
-          "LABEL": "Voice calling",
-          "TOOLTIP": "Whether calling is turned on for this inbox"
+          "LABEL": "تماس صوتی",
+          "TOOLTIP": "اینکه آیا تماس برای این صندوق ورودی روشن است"
         },
         "SENDER_STATUS": {
-          "LABEL": "WhatsApp sender status",
-          "TOOLTIP": "The sender must be online to send and receive WhatsApp messages"
+          "LABEL": "وضعیت فرستنده واتس‌اپ",
+          "TOOLTIP": "فرستنده باید آنلاین باشد تا بتواند پیام‌های واتس‌اپ ارسال و دریافت کند"
         },
         "DISPLAY_NAME": {
-          "LABEL": "WhatsApp display name",
-          "TOOLTIP": "The business name shown to customers on WhatsApp"
+          "LABEL": "نام نمایشی واتس‌اپ",
+          "TOOLTIP": "نام کسب‌وکاری که به مشتریان در واتس‌اپ نشان داده می‌شود"
         },
         "QUALITY_RATING": {
-          "LABEL": "Quality rating",
-          "TOOLTIP": "The WhatsApp sender quality rating reported by Twilio"
+          "LABEL": "امتیاز کیفیت",
+          "TOOLTIP": "امتیاز کیفیت فرستنده واتس‌اپ که توسط Twilio گزارش شده است"
         },
         "MESSAGING_LIMIT": {
-          "LABEL": "Messaging limit",
-          "TOOLTIP": "The WhatsApp messaging limit reported by Twilio"
+          "LABEL": "محدودیت پیام‌رسانی",
+          "TOOLTIP": "محدودیت پیام‌رسانی واتس‌اپ که توسط Twilio گزارش شده است"
         }
       },
       "VALUES": {
         "ACCOUNT_STATUSES": {
           "ACTIVE": "فعال",
-          "SUSPENDED": "Suspended",
-          "CLOSED": "Closed"
+          "SUSPENDED": "تعلیق‌شده",
+          "CLOSED": "بسته‌شده"
         },
         "ACCOUNT_TYPES": {
-          "TRIAL": "Trial",
-          "FULL": "Full"
+          "TRIAL": "آزمایشی",
+          "FULL": "کامل"
         },
         "CAPABILITIES": {
           "SMS": "SMS",
-          "VOICE": "Voice"
+          "VOICE": "صدا"
         },
         "SENDER_TYPES": {
           "PHONE_NUMBER": "شماره تلفن",
-          "MESSAGING_SERVICE": "Messaging service",
-          "WHATSAPP_SENDER": "WhatsApp sender"
+          "MESSAGING_SERVICE": "سرویس پیام‌رسانی",
+          "WHATSAPP_SENDER": "فرستنده واتس‌اپ"
         },
-        "ENABLED": "فعال شد",
-        "DISABLED": "غیرفعال شد",
+        "ENABLED": "فعال",
+        "DISABLED": "غیرفعال",
         "SENDER_STATUSES": {
           "ONLINE": "آنلاین",
           "OFFLINE": "آفلاین",
-          "CREATING": "Creating",
-          "VERIFYING": "در حال تایید",
-          "UPDATING": "Updating",
-          "DELETING": "Deleting",
-          "UNKNOWN": "Unknown"
+          "CREATING": "در حال ایجاد",
+          "VERIFYING": "در حال تأیید",
+          "UPDATING": "در حال به‌روزرسانی",
+          "DELETING": "در حال حذف",
+          "UNKNOWN": "نامشخص"
         },
         "QUALITY_RATINGS": {
           "HIGH": "بالا",
@@ -1000,645 +1008,645 @@
         }
       },
       "WEBHOOKS": {
-        "TITLE": "وب هوک",
-        "DESCRIPTION": "Twilio calls these URLs when a message or call arrives. Register them again after changing your installation URL",
-        "REGISTER_ALL": "Register webhooks",
-        "MESSAGING": "Messaging webhook",
-        "VOICE": "Voice webhook",
-        "VOICE_STATUS": "Voice status callback",
-        "VOICE_APP": "Outbound calling (TwiML app)"
+        "TITLE": "وب‌هوک‌ها",
+        "DESCRIPTION": "Twilio این نشانی‌ها را هنگام رسیدن پیام یا تماس فرامی‌خواند. پس از تغییر نشانی نصب خود، دوباره آن‌ها را ثبت کنید",
+        "REGISTER_ALL": "ثبت وب‌هوک‌ها",
+        "MESSAGING": "وب‌هوک پیام‌رسانی",
+        "VOICE": "وب‌هوک صدا",
+        "VOICE_STATUS": "Callback وضعیت صدا",
+        "VOICE_APP": "تماس خروجی (برنامه TwiML)"
       },
       "WEBHOOK": {
-        "CONFIGURED_SUCCESS": "Webhook configured successfully",
-        "NOT_SET": "not set",
-        "EXPECTED": "Expected",
-        "CURRENT": "Currently set to",
+        "CONFIGURED_SUCCESS": "وب‌هوک با موفقیت پیکربندی شد",
+        "NOT_SET": "تنظیم نشده",
+        "EXPECTED": "مورد انتظار",
+        "CURRENT": "در حال حاضر تنظیم شده روی",
         "REASONS": {
-          "NOT_SET": "Webhook not configured",
-          "URL_MISMATCH": "Webhook URL mismatch",
-          "WRONG_HTTP_METHOD": "Webhook uses the wrong HTTP method",
-          "OVERRIDDEN_BY_NUMBER": "Messaging service defers to the number",
-          "OVERRIDDEN_BY_APPLICATION": "Overridden by a TwiML app",
-          "OVERRIDDEN_BY_TRUNK": "Overridden by a SIP trunk",
-          "MISSING_TWIML_APP": "TwiML app not created"
+          "NOT_SET": "وب‌هوک پیکربندی نشده است",
+          "URL_MISMATCH": "نشانی وب‌هوک مغایرت دارد",
+          "WRONG_HTTP_METHOD": "وب‌هوک از روش HTTP اشتباهی استفاده می‌کند",
+          "OVERRIDDEN_BY_NUMBER": "سرویس پیام‌رسانی به شماره واگذار می‌کند",
+          "OVERRIDDEN_BY_APPLICATION": "توسط یک برنامه TwiML لغو شده است",
+          "OVERRIDDEN_BY_TRUNK": "توسط یک SIP trunk لغو شده است",
+          "MISSING_TWIML_APP": "برنامه TwiML ایجاد نشده است"
         },
         "HINTS": {
-          "NOT_SET": "Twilio has no webhook on this sender, so nothing reaches Chatwoot.",
-          "URL_MISMATCH": "Twilio is calling a different URL, so traffic goes elsewhere.",
-          "WRONG_HTTP_METHOD": "The URL is right but Twilio calls it with {method} instead of POST, and Chatwoot only answers POST.",
-          "OVERRIDDEN_BY_NUMBER": "This messaging service has \"Use webhook on number\" turned on, so Twilio ignores the service webhook.",
-          "OVERRIDDEN_BY_APPLICATION": "A TwiML app is attached to this number, and Twilio uses the app's URLs instead of the number's. Detach it in the Twilio Console.",
-          "OVERRIDDEN_BY_TRUNK": "This number is attached to a SIP trunk, so Twilio routes calls to the trunk and ignores voice webhooks entirely. Detach the trunk in the Twilio Console.",
-          "MISSING_TWIML_APP": "Chatwoot has no TwiML app for this number, so outbound calls cannot be placed."
+          "NOT_SET": "Twilio روی این فرستنده وب‌هوکی ندارد، بنابراین چیزی به Chatwoot نمی‌رسد.",
+          "URL_MISMATCH": "Twilio نشانی دیگری را فرامی‌خواند، بنابراین ترافیک به جای دیگری می‌رود.",
+          "WRONG_HTTP_METHOD": "نشانی درست است اما Twilio آن را با {method} به جای POST فرا می‌خواند و Chatwoot فقط به POST پاسخ می‌دهد.",
+          "OVERRIDDEN_BY_NUMBER": "این سرویس پیام‌رسانی گزینه «استفاده از وب‌هوک روی شماره» را روشن دارد، بنابراین Twilio وب‌هوک سرویس را نادیده می‌گیرد.",
+          "OVERRIDDEN_BY_APPLICATION": "یک برنامه TwiML به این شماره متصل است و Twilio به‌جای نشانی‌های شماره، از نشانی‌های برنامه استفاده می‌کند. آن را در کنسول Twilio جدا کنید.",
+          "OVERRIDDEN_BY_TRUNK": "این شماره به یک SIP trunk متصل است، بنابراین Twilio تماس‌ها را به trunk هدایت می‌کند و وب‌هوک‌های صدا را کاملاً نادیده می‌گیرد. trunk را در کنسول Twilio جدا کنید.",
+          "MISSING_TWIML_APP": "Chatwoot برنامه TwiML برای این شماره ندارد، بنابراین تماس‌های خروجی نمی‌توانند برقرار شوند."
         }
       }
     },
     "ACCOUNT_HEALTH": {
-      "TITLE": "Manage your WhatsApp account",
-      "DESCRIPTION": "Review your WhatsApp phone number health, messaging capacity, and linked Meta business details.",
-      "GO_TO_SETTINGS": "Go to Meta Business Manager",
-      "NO_DATA": "Health data is not available",
+      "TITLE": "مدیریت حساب واتس‌اپ شما",
+      "DESCRIPTION": "سلامت شماره واتس‌اپ، ظرفیت پیام‌رسانی و جزئیات حساب کسب‌وکار Meta متصل را بررسی کنید.",
+      "GO_TO_SETTINGS": "رفتن به Meta Business Manager",
+      "NO_DATA": "داده‌های سلامت در دسترس نیست",
       "ERRORS": {
         "AUTHORIZATION": {
-          "EMBEDDED_TITLE": "WhatsApp connection needs to be refreshed",
-          "EMBEDDED_DESCRIPTION": "Meta could not validate the connection for this inbox. Go to Configuration to reconfigure it using Embedded Signup.",
-          "MANUAL_TITLE": "WhatsApp access token needs attention",
-          "MANUAL_DESCRIPTION": "Meta could not validate the access token for this inbox. Go to Configuration to verify or replace it."
+          "EMBEDDED_TITLE": "اتصال واتس‌اپ باید تازه‌سازی شود",
+          "EMBEDDED_DESCRIPTION": "Meta نتوانست اتصال این صندوق ورودی را تأیید کند. برای پیکربندی دوباره با استفاده از Embedded Signup به بخش پیکربندی بروید.",
+          "MANUAL_TITLE": "توکن دسترسی واتس‌اپ نیاز به بررسی دارد",
+          "MANUAL_DESCRIPTION": "Meta نتوانست توکن دسترسی این صندوق ورودی را تأیید کند. برای تأیید یا جایگزینی آن به بخش پیکربندی بروید."
         },
-        "GENERIC_TITLE": "WhatsApp health data is unavailable",
-        "GENERIC_DESCRIPTION": "Meta could not return the current health details. Review the error below and try again later.",
-        "GO_TO_CONFIGURATION": "Go to Configuration"
+        "GENERIC_TITLE": "داده‌های سلامت واتس‌اپ در دسترس نیست",
+        "GENERIC_DESCRIPTION": "Meta نتوانست جزئیات سلامت فعلی را برگرداند. خطای زیر را بررسی کنید و بعداً دوباره تلاش کنید.",
+        "GO_TO_CONFIGURATION": "رفتن به پیکربندی"
       },
       "SECTIONS": {
-        "BUSINESS_PROFILE": "Business profile",
+        "BUSINESS_PROFILE": "نمایه کسب‌وکار",
         "PHONE_NUMBER": "شماره تلفن",
-        "HEALTH_AND_CAPACITY": "Health and capacity",
-        "BUSINESS_ACCOUNT": "Business account"
+        "HEALTH_AND_CAPACITY": "سلامت و ظرفیت",
+        "BUSINESS_ACCOUNT": "حساب کسب‌وکار"
       },
       "FIELDS": {
         "PROFILE_DESCRIPTION": {
           "LABEL": "توضیحات",
-          "TOOLTIP": "Description shown to customers in the WhatsApp business profile"
+          "TOOLTIP": "توضیحاتی که در نمایه کسب‌وکار واتس‌اپ به مشتریان نشان داده می‌شود"
         },
         "PROFILE_ADDRESS": {
-          "LABEL": "آدرس",
-          "TOOLTIP": "Business address shown in the WhatsApp business profile"
+          "LABEL": "نشانی",
+          "TOOLTIP": "نشانی کسب‌وکار که در نمایه کسب‌وکار واتس‌اپ نشان داده می‌شود"
         },
         "PROFILE_EMAIL": {
           "LABEL": "ایمیل",
-          "TOOLTIP": "Contact email shown in the WhatsApp business profile"
+          "TOOLTIP": "ایمیل تماسی که در نمایه کسب‌وکار واتس‌اپ نشان داده می‌شود"
         },
         "PROFILE_WEBSITES": {
-          "LABEL": "Websites",
-          "TOOLTIP": "Website links shown in the WhatsApp business profile"
+          "LABEL": "وب‌سایت‌ها",
+          "TOOLTIP": "پیوندهای وب‌سایت که در نمایه کسب‌وکار واتس‌اپ نشان داده می‌شوند"
         },
         "DISPLAY_PHONE_NUMBER": {
-          "LABEL": "Display phone number",
-          "TOOLTIP": "Phone number displayed to customers"
+          "LABEL": "شماره تلفن نمایشی",
+          "TOOLTIP": "شماره تلفنی که به مشتریان نشان داده می‌شود"
         },
         "VERIFIED_NAME": {
-          "LABEL": "WhatsApp display name",
-          "TOOLTIP": "Display name associated with this phone number on WhatsApp"
+          "LABEL": "نام نمایشی واتس‌اپ",
+          "TOOLTIP": "نام نمایشی مرتبط با این شماره تلفن در واتس‌اپ"
         },
         "PHONE_NUMBER_ID": {
-          "LABEL": "شناسه شماره تلفن",
-          "TOOLTIP": "Meta identifier for this WhatsApp phone number"
+          "LABEL": "Phone number ID",
+          "TOOLTIP": "شناسه Meta برای این شماره تلفن واتس‌اپ"
         },
         "COEXISTENCE": {
-          "LABEL": "Coexistence",
-          "TOOLTIP": "This number is connected to both the WhatsApp Business app and Cloud API"
+          "LABEL": "هم‌زیستی",
+          "TOOLTIP": "این شماره هم به برنامه واتس‌اپ بیزینس و هم به Cloud API متصل است"
         },
         "DISPLAY_NAME_STATUS": {
-          "LABEL": "Display name status",
-          "TOOLTIP": "Whether Meta has reviewed and approved the WhatsApp display name",
+          "LABEL": "وضعیت نام نمایشی",
+          "TOOLTIP": "اینکه آیا Meta نام نمایشی واتس‌اپ را بررسی و تأیید کرده است",
           "DESCRIPTIONS": {
-            "APPROVED": "The display name is approved and can appear at the top of WhatsApp chats. A name saved by the recipient can appear instead.",
-            "AVAILABLE_WITHOUT_REVIEW": "The display name is saved to your WhatsApp profile, but recipients may see the phone number until Meta reviews and approves it. Meta starts this review after your business reaches a higher messaging limit.",
-            "PENDING_REVIEW": "Meta is reviewing the display name. No action is needed unless Meta requests more information.",
-            "REJECTED": "Meta did not approve the display name. Review the display name guidelines, then update the name or appeal in Meta.",
-            "DECLINED": "Meta did not approve the display name. Review the display name guidelines, then update the name or appeal in Meta.",
-            "EXPIRED": "The phone number's certificate has expired, so this number cannot be registered for API use.",
-            "UNKNOWN": "Meta did not return a display name review status."
+            "APPROVED": "نام نمایشی تأیید شده است و می‌تواند بالای گفتگوهای واتس‌اپ نمایش داده شود. ممکن است به‌جای آن نامی که گیرنده ذخیره کرده نمایش داده شود.",
+            "AVAILABLE_WITHOUT_REVIEW": "نام نمایشی در پروفایل واتس‌اپ شما ذخیره شده است، اما ممکن است گیرندگان تا زمانی که Meta آن را بررسی و تأیید کند، شماره تلفن را ببینند. Meta این بررسی را پس از رسیدن کسب‌وکار شما به سطح بالاتری از محدودیت پیام‌رسانی آغاز می‌کند.",
+            "PENDING_REVIEW": "Meta در حال بررسی نام نمایشی است. اگر Meta اطلاعات بیشتری نخواهد، نیازی به اقدام نیست.",
+            "REJECTED": "Meta نام نمایشی را تأیید نکرد. دستورالعمل‌های نام نمایشی را بررسی کنید، سپس نام را به‌روزرسانی کنید یا در Meta درخواست تجدیدنظر دهید.",
+            "DECLINED": "Meta نام نمایشی را تأیید نکرد. دستورالعمل‌های نام نمایشی را بررسی کنید، سپس نام را به‌روزرسانی کنید یا در Meta درخواست تجدیدنظر دهید.",
+            "EXPIRED": "گواهی شماره تلفن منقضی شده است، بنابراین این شماره برای استفاده از API ثبت نمی‌شود.",
+            "UNKNOWN": "Meta وضعیت بررسی نام نمایشی را برنگرداند."
           }
         },
         "LAST_ONBOARDED_TIME": {
-          "LABEL": "Last onboarded",
-          "TOOLTIP": "Most recent time Meta onboarded this phone number"
+          "LABEL": "آخرین ثبت‌نام",
+          "TOOLTIP": "آخرین باری که Meta این شماره تلفن را ثبت‌نام کرد"
         },
         "PHONE_NUMBER_STATUS": {
-          "LABEL": "Phone number status",
-          "TOOLTIP": "Current connection status of this phone number on WhatsApp"
+          "LABEL": "وضعیت شماره تلفن",
+          "TOOLTIP": "وضعیت فعلی اتصال این شماره تلفن در واتس‌اپ"
         },
         "QUALITY_RATING": {
-          "LABEL": "Quality rating",
-          "TOOLTIP": "Quality rating Meta assigns to this phone number based on recent messaging signals"
+          "LABEL": "امتیاز کیفیت",
+          "TOOLTIP": "امتیاز کیفیتی که Meta بر اساس سیگنال‌های اخیر پیام‌رسانی به این شماره تلفن اختصاص می‌دهد"
         },
         "MESSAGING_LIMIT_TIER": {
-          "LABEL": "Business messaging limit",
-          "TOOLTIP": "Number of unique customers your business can message outside the customer service window in a rolling 24-hour period",
-          "DESCRIPTION": "This limit is shared by all WhatsApp phone numbers in the business portfolio."
+          "LABEL": "محدودیت پیام‌رسانی کسب‌وکار",
+          "TOOLTIP": "تعداد مشتریان منحصربه‌فردی که کسب‌وکار شما می‌تواند در یک دوره ۲۴ ساعته بیرون از پنجره خدمات مشتری به آن‌ها پیام دهد",
+          "DESCRIPTION": "این محدودیت بین همه شماره‌های تلفن واتس‌اپ در پرتفوی کسب‌وکار مشترک است."
         },
         "ACCOUNT_MODE": {
-          "LABEL": "Account mode",
-          "TOOLTIP": "Current operating mode of this WhatsApp phone number"
+          "LABEL": "حالت حساب",
+          "TOOLTIP": "حالت عملیاتی فعلی این شماره تلفن واتس‌اپ"
         },
         "CODE_VERIFICATION_STATUS": {
-          "LABEL": "Code verification",
-          "TOOLTIP": "Verification-code status reported by Meta for this phone number"
+          "LABEL": "تأیید کد",
+          "TOOLTIP": "وضعیت تأیید کد که Meta برای این شماره تلفن گزارش می‌دهد"
         },
         "THROUGHPUT_LEVEL": {
-          "LABEL": "Throughput",
-          "TOOLTIP": "Message throughput level assigned to this phone number"
+          "LABEL": "توان عملیاتی",
+          "TOOLTIP": "سطح توان عملیاتی پیام که به این شماره تلفن اختصاص داده شده است"
         },
         "BUSINESS_ACCOUNT_NAME": {
-          "LABEL": "WhatsApp Business Account name",
-          "TOOLTIP": "Name of the WhatsApp Business Account linked to this phone number"
+          "LABEL": "نام حساب کسب‌وکار واتس‌اپ",
+          "TOOLTIP": "نام حساب کسب‌وکار واتس‌اپ متصل به این شماره تلفن"
         },
         "BUSINESS_ACCOUNT_ID": {
-          "LABEL": "WhatsApp Business Account ID",
-          "TOOLTIP": "Meta identifier for the linked WhatsApp Business Account"
+          "LABEL": "شناسه حساب کسب‌وکار واتس‌اپ",
+          "TOOLTIP": "شناسه Meta برای حساب کسب‌وکار واتس‌اپ متصل"
         },
         "BUSINESS_PORTFOLIO_NAME": {
-          "LABEL": "Business portfolio name",
-          "TOOLTIP": "Name of the Meta business portfolio that owns the WhatsApp Business Account"
+          "LABEL": "نام پرتفوی کسب‌وکار",
+          "TOOLTIP": "نام پرتفوی کسب‌وکار Meta که حساب کسب‌وکار واتس‌اپ را دارد"
         },
         "BUSINESS_PORTFOLIO_ID": {
-          "LABEL": "Business portfolio ID",
-          "TOOLTIP": "Meta identifier for the business portfolio that owns the WhatsApp Business Account"
+          "LABEL": "شناسه پرتفوی کسب‌وکار",
+          "TOOLTIP": "شناسه Meta برای پرتفوی کسب‌وکاری که حساب کسب‌وکار واتس‌اپ را دارد"
         }
       },
       "VALUES": {
-        "NOT_AVAILABLE": "خارج از دسترس",
+        "NOT_AVAILABLE": "در دسترس نیست",
         "TIERS": {
-          "TIER_250": "250 customers per 24h",
-          "TIER_1000": "1K customers per 24h",
-          "TIER_1K": "1K customers per 24h",
-          "TIER_2K": "2K customers per 24h",
-          "TIER_10K": "10K customers per 24h",
-          "TIER_100K": "100K customers per 24h",
-          "TIER_UNLIMITED": "Unlimited customers per 24h",
-          "UNKNOWN": "Rating not available"
+          "TIER_250": "۲۵۰ مشتری در هر ۲۴ ساعت",
+          "TIER_1000": "۱ هزار مشتری در هر ۲۴ ساعت",
+          "TIER_1K": "۱ هزار مشتری در هر ۲۴ ساعت",
+          "TIER_2K": "۲ هزار مشتری در هر ۲۴ ساعت",
+          "TIER_10K": "۱۰ هزار مشتری در هر ۲۴ ساعت",
+          "TIER_100K": "۱۰۰ هزار مشتری در هر ۲۴ ساعت",
+          "TIER_UNLIMITED": "مشتری نامحدود در هر ۲۴ ساعت",
+          "UNKNOWN": "امتیازی در دسترس نیست"
         },
         "STATUSES": {
-          "APPROVED": "Approved",
-          "CONNECTED": "Connected",
-          "VERIFIED": "تایید شده",
+          "APPROVED": "تأییدشده",
+          "CONNECTED": "متصل",
+          "VERIFIED": "تأییدشده",
           "STANDARD": "استاندارد",
           "ACTIVE": "فعال",
-          "EXPIRED": "Expired",
-          "FLAGGED": "Flagged",
-          "RESTRICTED": "Restricted",
-          "BANNED": "Banned",
-          "DISCONNECTED": "Disconnected",
-          "UNKNOWN": "خارج از دسترس",
-          "PENDING_REVIEW": "Under review",
-          "AVAILABLE_WITHOUT_REVIEW": "Not reviewed yet",
-          "REJECTED": "Not approved",
-          "DECLINED": "Not approved",
-          "NON_EXISTS": "Non exists"
+          "EXPIRED": "منقضی شده",
+          "FLAGGED": "علامت‌گذاری شده",
+          "RESTRICTED": "محدود شده",
+          "BANNED": "مسدود شده",
+          "DISCONNECTED": "قطع شده",
+          "UNKNOWN": "در دسترس نیست",
+          "PENDING_REVIEW": "در حال بررسی",
+          "AVAILABLE_WITHOUT_REVIEW": "هنوز بررسی نشده",
+          "REJECTED": "تأیید نشده",
+          "DECLINED": "تأیید نشده",
+          "NON_EXISTS": "وجود ندارد"
         },
         "MODES": {
           "SANDBOX": "Sandbox",
           "LIVE": "زنده"
         },
         "QUALITY": {
-          "GREEN": "Green",
-          "YELLOW": "Yellow",
-          "RED": "Red"
+          "GREEN": "سبز",
+          "YELLOW": "زرد",
+          "RED": "قرمز"
         },
         "TIER_NAMES": {
-          "TIER_250": "Tier 250",
-          "TIER_1000": "Tier 1K",
-          "TIER_1K": "Tier 1K",
-          "TIER_2K": "Tier 2K",
-          "TIER_10K": "Tier 10K",
-          "TIER_100K": "Tier 100K",
-          "TIER_UNLIMITED": "Unlimited"
+          "TIER_250": "سطح ۲۵۰",
+          "TIER_1000": "سطح ۱ هزار",
+          "TIER_1K": "سطح ۱ هزار",
+          "TIER_2K": "سطح ۲ هزار",
+          "TIER_10K": "سطح ۱۰ هزار",
+          "TIER_100K": "سطح ۱۰۰ هزار",
+          "TIER_UNLIMITED": "نامحدود"
         }
       },
       "BUSINESS_PROFILE": {
-        "PREVIEW_LABEL": "WhatsApp business profile"
+        "PREVIEW_LABEL": "نمایه کسب‌وکار واتس‌اپ"
       },
       "WEBHOOK": {
-        "TITLE": "Webhook Configuration",
-        "DESCRIPTION": "Webhook URL is required for your WhatsApp Business Account to receive messages from customers",
-        "ACTION_REQUIRED": "Webhook not configured",
-        "REGISTER_BUTTON": "Register Webhook",
-        "REGISTER_SUCCESS": "Webhook registered successfully",
-        "REGISTER_ERROR": "Failed to register webhook. Please try again.",
-        "CONFIGURED_SUCCESS": "Webhook configured successfully",
-        "URL_MISMATCH": "Webhook URL mismatch",
-        "CONFIGURED_URL": "Configured URL",
-        "EXPECTED_URL": "Expected URL",
-        "COPY_URL": "Copy webhook URL",
-        "COPY_SUCCESS": "Webhook URL copied to clipboard"
+        "TITLE": "پیکربندی Webhook",
+        "DESCRIPTION": "نشانی Webhook برای دریافت پیام‌های مشتریان از حساب کسب‌وکار واتس‌اپ شما لازم است",
+        "ACTION_REQUIRED": "وب‌هوک پیکربندی نشده است",
+        "REGISTER_BUTTON": "ثبت Webhook",
+        "REGISTER_SUCCESS": "Webhook با موفقیت ثبت شد",
+        "REGISTER_ERROR": "ثبت Webhook ناموفق بود. لطفاً دوباره تلاش کنید.",
+        "CONFIGURED_SUCCESS": "Webhook با موفقیت پیکربندی شد",
+        "URL_MISMATCH": "مغایرت نشانی Webhook",
+        "CONFIGURED_URL": "نشانی پیکربندی‌شده",
+        "EXPECTED_URL": "نشانی موردانتظار",
+        "COPY_URL": "کپی نشانی Webhook",
+        "COPY_SUCCESS": "نشانی Webhook در کلیپ‌بورد کپی شد"
       },
       "CALLING": {
-        "TITLE": "WhatsApp calling",
-        "DESCRIPTION": "Checks that Meta has this number set up to make and receive calls through this inbox.",
-        "UNVERIFIED_HINT": "Meta didn't return this check. Reload the page to try again.",
+        "TITLE": "تماس واتس‌اپ",
+        "DESCRIPTION": "بررسی می‌کند که Meta این شماره را برای برقراری و دریافت تماس از طریق این صندوق ورودی تنظیم کرده باشد.",
+        "UNVERIFIED_HINT": "Meta این بررسی را برنگرداند. صفحه را دوباره بارگذاری کنید و دوباره تلاش کنید.",
         "STATUSES": {
-          "ENABLED": "فعال شد",
-          "DISABLED": "غیرفعال شد",
-          "CONFIGURED": "Configured",
-          "MISSING": "Missing",
-          "ELIGIBLE": "No restrictions",
-          "RESTRICTED": "Restricted",
-          "UNVERIFIED": "Unable to verify"
+          "ENABLED": "فعال",
+          "DISABLED": "غیرفعال",
+          "CONFIGURED": "پیکربندی شده",
+          "MISSING": "موجود نیست",
+          "ELIGIBLE": "بدون محدودیت",
+          "RESTRICTED": "محدود شده",
+          "UNVERIFIED": "امکان تأیید نیست"
         },
         "META_STATUS": {
-          "LABEL": "Calling at Meta",
-          "DISABLED_HINT": "Calling is turned off for this number at Meta, so customers can't call it and agents can't place calls.",
-          "FIX_BUTTON": "Enable calling at Meta"
+          "LABEL": "تماس در Meta",
+          "DISABLED_HINT": "تماس برای این شماره در Meta خاموش است، بنابراین مشتریان نمی‌توانند به آن زنگ بزنند و کارشناسان نمی‌توانند تماس برقرار کنند.",
+          "FIX_BUTTON": "فعال‌سازی تماس در Meta"
         },
         "WEBHOOK_SUBSCRIPTION": {
-          "LABEL": "Call webhook subscription",
-          "APP_NOT_SUBSCRIBED": "The Meta app isn't subscribed to this WhatsApp Business Account, so no calls or messages reach this inbox. Register the webhook to subscribe it again.",
-          "CALLS_FIELD_MISSING": "The Meta app connected to this inbox isn't subscribed to the \"calls\" webhook field. Add \"calls\" under WhatsApp Business Account in the app's Webhooks settings in the Meta App Dashboard."
+          "LABEL": "اشتراک وب‌هوک تماس",
+          "APP_NOT_SUBSCRIBED": "برنامه Meta در این حساب کسب‌وکار واتس‌اپ مشترک نیست، بنابراین هیچ تماس یا پیامی به این صندوق ورودی نمی‌رسد. Webhook را ثبت کنید تا دوباره مشترک شود.",
+          "CALLS_FIELD_MISSING": "برنامه Meta متصل به این صندوق ورودی در فیلد وب‌هوک «calls» مشترک نشده است. «calls» را زیر WhatsApp Business Account در تنظیمات Webhookهای برنامه در Meta App Dashboard اضافه کنید."
         },
         "ELIGIBILITY": {
-          "LABEL": "Calling eligibility",
-          "RESTRICTED_BUSINESS_INITIATED_CALLING": "Meta has paused outgoing calls and call permission requests until {date} because too many customers blocked or reported calls. It lifts on its own.",
-          "RESTRICTED_USER_INITIATED_CALLING": "Meta has paused incoming calls and hidden the call button until {date} because too many customers blocked or reported calls. It lifts on its own."
+          "LABEL": "واجد شرایط بودن تماس",
+          "RESTRICTED_BUSINESS_INITIATED_CALLING": "Meta تماس‌های خروجی و درخواست‌های اجازه تماس را تا {date} متوقف کرده است، زیرا تعداد زیادی از مشتریان تماس‌ها را مسدود یا گزارش کرده‌اند. این محدودیت خودبه‌خود برداشته می‌شود.",
+          "RESTRICTED_USER_INITIATED_CALLING": "Meta تماس‌های ورودی را متوقف کرده و دکمه تماس را تا {date} پنهان کرده است، زیرا تعداد زیادی از مشتریان تماس‌ها را مسدود یا گزارش کرده‌اند. این محدودیت خودبه‌خود برداشته می‌شود."
         }
       }
     },
     "SETTINGS": "تنظیمات",
-    "VIEW_CONVERSATIONS": "View conversations",
+    "VIEW_CONVERSATIONS": "مشاهده گفتگوها",
     "FEATURES": {
-      "LABEL": "امکانات",
-      "DISPLAY_FILE_PICKER": "نمایش گزینه ضمیه فایل در ویجت",
-      "DISPLAY_EMOJI_PICKER": "نمایش گزینه انتخاب ایموجی در ویجت",
-      "ALLOW_END_CONVERSATION": "به کاربران اجازه دهید مکالمه را از ویجت پایان دهند",
-      "USE_INBOX_AVATAR_FOR_BOT": "از نام صندوق ورودی و آواتار برای ربات استفاده کنید"
+      "LABEL": "ویژگی‌ها",
+      "DISPLAY_FILE_PICKER": "نمایش انتخابگر فایل در ویجت",
+      "DISPLAY_EMOJI_PICKER": "نمایش انتخابگر شکلک در ویجت",
+      "ALLOW_END_CONVERSATION": "به کاربران اجازه بده گفتگو را از ویجت پایان دهند",
+      "USE_INBOX_AVATAR_FOR_BOT": "استفاده از نام و آواتار صندوق ورودی برای ربات"
     },
     "SETTINGS_POPUP": {
-      "MESSENGER_HEADING": "اسکریپت ویجت",
-      "MESSENGER_SUB_HEAD": "این دکمه را در تگ body قرار دهید",
+      "MESSENGER_HEADING": "اسکریپت Messenger",
+      "MESSENGER_SUB_HEAD": "این دکمه را داخل تگ body خود قرار دهید",
       "ALLOWED_DOMAINS": {
-        "TITLE": "Allowed Domains",
-        "DESCRIPTION": "Restrict which websites can embed your chat widget. For security, only add domains you own and trust. Add one or more domains separated by commas. Leave blank to allow all domains (not recommended for production).",
+        "TITLE": "دامنه‌های مجاز",
+        "DESCRIPTION": "محدود کنید کدام وب‌سایت‌ها بتوانند ویجت چت شما را جاسازی کنند. برای امنیت، فقط دامنه‌هایی را اضافه کنید که مالک آن هستید و به آن‌ها اعتماد دارید. یک یا چند دامنه را با کاما جدا کنید. اگر خالی بگذارید، همه دامنه‌ها مجاز می‌شوند (برای محیط عملیاتی توصیه نمی‌شود).",
         "PLACEHOLDER": "example.com, www.example.com, app.example.com"
       },
       "ALLOW_MOBILE_WEBVIEW": {
-        "LABEL": "Enable widget in mobile apps",
-        "SUBTITLE": "Check this if you embed the widget in iOS or Android apps. Mobile apps don't send domain information, so they would be blocked by domain restrictions unless this is enabled."
+        "LABEL": "فعال‌سازی ویجت در برنامه‌های موبایل",
+        "SUBTITLE": "اگر ویجت را در برنامه‌های iOS یا Android جاسازی می‌کنید، این گزینه را علامت بزنید. برنامه‌های موبایل اطلاعات دامنه ارسال نمی‌کنند، بنابراین اگر این گزینه فعال نباشد، توسط محدودیت دامنه مسدود می‌شوند."
       },
       "IDENTITY_VALIDATION": {
-        "TITLE": "Identity Validation",
-        "DESCRIPTION": "Verify user authenticity by generating secure tokens. This prevents unauthorized users from impersonating others in your chat.",
-        "SECRET_KEY": "Secret Key",
-        "VIEW_DOCS": "View documentation",
-        "REQUIRE_LABEL": "Require identity validation for all conversations",
-        "REQUIRE_DESCRIPTION": "When enabled, users must provide a valid identity token to start conversations. Requests without valid tokens will be rejected.",
+        "TITLE": "اعتبارسنجی هویت",
+        "DESCRIPTION": "با تولید توکن‌های امن، اصالت کاربران را تأیید کنید. این کار مانع از جعل هویت کاربران دیگر در گفتگوی شما می‌شود.",
+        "SECRET_KEY": "کلید مخفی",
+        "VIEW_DOCS": "مشاهده مستندات",
+        "REQUIRE_LABEL": "اعتبارسنجی هویت را برای همه گفتگوها الزامی کن",
+        "REQUIRE_DESCRIPTION": "وقتی فعال باشد، کاربران برای شروع گفتگو باید یک توکن هویت معتبر ارائه دهند. درخواست‌های بدون توکن معتبر رد می‌شوند.",
         "ROTATE": {
-          "BUTTON": "Rotate key",
-          "TITLE": "Rotate secret key?",
-          "WARNING": "The current key is revoked the instant you rotate it.",
-          "WARNING_DETAIL": "There is no overlap period and it cannot be restored.",
-          "IMPACT": "Your servers must sign users with the new key. Anyone still signed with the old one fails verification. If identity validation is required, they cannot start a conversation.",
-          "CONFIRM": "Rotate key",
-          "CANCEL": "انصراف",
-          "SUCCESS": "Secret key rotated successfully",
-          "ERROR": "Could not rotate the secret key, please try again"
+          "BUTTON": "چرخاندن کلید",
+          "TITLE": "کلید مخفی را بچرخانیم؟",
+          "WARNING": "کلید فعلی لحظه‌ای که آن را بچرخانید باطل می‌شود.",
+          "WARNING_DETAIL": "دوره هم‌پوشانی وجود ندارد و بازیابی آن ممکن نیست.",
+          "IMPACT": "سرورهای شما باید کاربران را با کلید جدید امضا کنند. هر کسی که هنوز با کلید قبلی امضا شده باشد، در تأیید هویت شکست می‌خورد. اگر اعتبارسنجی هویت الزامی باشد، نمی‌تواند گفتگو را شروع کند.",
+          "CONFIRM": "چرخاندن کلید",
+          "CANCEL": "لغو",
+          "SUCCESS": "کلید مخفی با موفقیت چرخانده شد",
+          "ERROR": "چرخاندن کلید مخفی ممکن نشد، لطفاً دوباره تلاش کنید"
         }
       },
-      "INBOX_AGENTS": "ایجنت ها",
-      "INBOX_AGENTS_SUB_TEXT": "اضافه کردن یا حذف کردن دسترسی ایجنت به صندوق ورودی",
-      "AGENT_ASSIGNMENT": "اختصاص گفتگو",
-      "AGENT_ASSIGNMENT_SUB_TEXT": "بروز رسانی تنظیمات اختصاص گفتگو",
-      "UPDATE": "اعمال شود",
-      "ENABLE_EMAIL_COLLECT_BOX": "فعال سازی فرم دریافت ایمیل از کاربر",
-      "ENABLE_EMAIL_COLLECT_BOX_SUB_TEXT": "فعال یا غیرفعال کردن فرم دریافت ایمیل از کاربر",
-      "AUTO_ASSIGNMENT": "فعال کردن واگذاری خودکار گفتگو به ایجنت ها",
-      "SENDER_NAME_SECTION": "فعال سازی نام اپراتور در ایمیل",
-      "SENDER_NAME_SECTION_TEXT": "فعال/غیرفعال کردن نمایش نام اپراتور در ایمیل، اگر غیرفعال باشد نام کسب و کار نشان داده می شود",
-      "ENABLE_CONTINUITY_VIA_EMAIL": "ادامه مکالمه را از طریق ایمیل فعال کنید",
-      "ENABLE_CONTINUITY_VIA_EMAIL_SUB_TEXT": "اگر آدرس ایمیل تماس در دسترس باشد، مکالمات از طریق ایمیل ادامه خواهد یافت.",
-      "ENABLE_CONTINUITY_VIA_EMAIL_DISABLED_TEXT": "This feature is available on a paid plan. Upgrade to enable conversation continuity via email.",
-      "LOCK_TO_SINGLE_CONVERSATION": "Conversation Routing",
-      "LOCK_TO_SINGLE_CONVERSATION_SUB_TEXT": "Configure conversation creation for existing contacts",
+      "INBOX_AGENTS": "کارشناسان",
+      "INBOX_AGENTS_SUB_TEXT": "کارشناسان را از این صندوق ورودی اضافه یا حذف کنید",
+      "AGENT_ASSIGNMENT": "واگذاری گفتگو",
+      "AGENT_ASSIGNMENT_SUB_TEXT": "تنظیمات واگذاری گفتگو را به‌روزرسانی کنید",
+      "UPDATE": "به‌روزرسانی",
+      "ENABLE_EMAIL_COLLECT_BOX": "فعال‌سازی جعبه جمع‌آوری ایمیل",
+      "ENABLE_EMAIL_COLLECT_BOX_SUB_TEXT": "فعال یا غیرفعال کردن جعبه جمع‌آوری ایمیل در گفتگوی جدید",
+      "AUTO_ASSIGNMENT": "فعال‌سازی واگذاری خودکار",
+      "SENDER_NAME_SECTION": "نمایش نام کارشناس در ایمیل را فعال کنید",
+      "SENDER_NAME_SECTION_TEXT": "فعال/غیرفعال کردن نمایش نام کارشناس در ایمیل؛ اگر غیرفعال باشد، نام کسب‌وکار نشان داده می‌شود",
+      "ENABLE_CONTINUITY_VIA_EMAIL": "تداوم گفتگو از طریق ایمیل را فعال کنید",
+      "ENABLE_CONTINUITY_VIA_EMAIL_SUB_TEXT": "در صورت موجود بودن نشانی ایمیل مخاطب، گفتگوها از طریق ایمیل ادامه می‌یابند.",
+      "ENABLE_CONTINUITY_VIA_EMAIL_DISABLED_TEXT": "این قابلیت در طرح پولی در دسترس است. برای فعال کردن تداوم گفتگو از طریق ایمیل، ارتقا دهید.",
+      "LOCK_TO_SINGLE_CONVERSATION": "مسیردهی گفتگو",
+      "LOCK_TO_SINGLE_CONVERSATION_SUB_TEXT": "ایجاد گفتگو را برای مخاطبان موجود پیکربندی کنید",
       "INBOX_UPDATE_TITLE": "تنظیمات صندوق ورودی",
-      "INBOX_UPDATE_SUB_TEXT": "تغییر پارامترهای صندوق ورودی",
-      "AUTO_ASSIGNMENT_SUB_TEXT": "فعال کردن یا غیرفعال کردن واگذاری خودکار گفتگوها به ایجنت های عضو این صندوق ورودی.",
-      "HMAC_VERIFICATION": "اعتبار سنجی کاربر",
-      "HMAC_DESCRIPTION": "به منظور اعتبارسنجی هویت کاربر، می‌توانید یک «شناسه_هش» برای هر کاربر ارسال کنید. می‌توانید با استفاده از «شناسه» با کلید نشان داده شده در اینجا یک هش HMAC sha256 ایجاد کنید.",
-      "HMAC_LINK_TO_DOCS": "از اینجا می توانید بیشتر بخوانید.",
-      "HMAC_MANDATORY_VERIFICATION": "مجبور کردن تأیید اعتبار هویت کاربر",
-      "HMAC_MANDATORY_DESCRIPTION": "اگر فعال باشد، درخواست‌هایی که «identifier_hash» را ندارند رد می‌شوند.",
+      "INBOX_UPDATE_SUB_TEXT": "تنظیمات صندوق ورودی خود را به‌روزرسانی کنید",
+      "AUTO_ASSIGNMENT_SUB_TEXT": "این گزینه را فعال یا غیرفعال کنید که گفتگوهای جدید به‌طور خودکار به کارشناسان اضافه‌شده به این صندوق ورودی واگذار شوند.",
+      "HMAC_VERIFICATION": "اعتبارسنجی هویت کاربر",
+      "HMAC_DESCRIPTION": "با این کلید می‌توانید یک توکن مخفی بسازید که برای تأیید هویت کاربران شما استفاده می‌شود.",
+      "HMAC_LINK_TO_DOCS": "می‌توانید اینجا بیشتر بخوانید.",
+      "HMAC_MANDATORY_VERIFICATION": "اعمال اعتبارسنجی هویت کاربر",
+      "HMAC_MANDATORY_DESCRIPTION": "اگر فعال باشد، درخواست‌هایی که نتوان تأیید کرد رد می‌شوند.",
       "INBOX_IDENTIFIER": "شناسه صندوق ورودی",
-      "INBOX_IDENTIFIER_SUB_TEXT": "از رمز `inbox_identifier` که در اینجا نشان داده شده است برای احراز هویت کلاینت های API خود استفاده کنید.",
+      "INBOX_IDENTIFIER_SUB_TEXT": "برای احراز هویت کلاینت‌های API خود، توکن inbox_identifier نشان‌داده‌شده در اینجا را استفاده کنید.",
       "FORWARD_EMAIL_TITLE": "ارسال به ایمیل",
-      "FORWARD_EMAIL_SUB_TEXT": "ایمیل های خود را به این آدرس ها فوروارد کنید.",
-      "FORWARD_EMAIL_NOT_CONFIGURED": "Forwarding emails to your inbox is currently disabled on this installation. To use this feature, it must be enabled by your administrator. Please get in touch with them to proceed.",
-      "ALLOW_MESSAGES_AFTER_RESOLVED": "اجازه دادن به پیام ها پس از حل شدن مکالمه",
-      "ALLOW_MESSAGES_AFTER_RESOLVED_SUB_TEXT": "به کاربران اجازه دهید حتی پس از حل شدن مکالمه پیام ارسال کنند.",
-      "WHATSAPP_SECTION_SUBHEADER": "این کلید API برای ادغام با API های WhatsApp استفاده می شود.",
-      "WHATSAPP_SECTION_UPDATE_SUBHEADER": "Enter the new API key to be used for the integration with the WhatsApp APIs.",
-      "WHATSAPP_SECTION_TITLE": "API key",
-      "WHATSAPP_SECTION_UPDATE_TITLE": "کلید API را به روز کنید",
-      "WHATSAPP_SECTION_UPDATE_PLACEHOLDER": "کلید API جدید را در اینجا وارد کنید",
-      "WHATSAPP_SECTION_UPDATE_BUTTON": "اعمال شود",
-      "WHATSAPP_APP_SECRET_TITLE": "App Secret",
-      "WHATSAPP_APP_SECRET_SUBHEADER": "Enter the app secret of your Meta app (App settings > Basic). It is used to verify that incoming webhooks come from Meta.",
-      "WHATSAPP_APP_SECRET_MISSING": "Incoming webhooks for this inbox are not verified yet. Add your Meta app secret to complete the setup.",
-      "WHATSAPP_APP_SECRET_PLACEHOLDER": "Enter the app secret here",
-      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_ADD_TITLE": "Add Business Management Token",
-      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_REPLACE_TITLE": "Replace Business Management Token",
-      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_CONFIGURED": "Business management token configured",
-      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_UPDATE_SUBHEADER": "Provide a token with access to this WhatsApp Business Account when Chatwoot cannot retrieve its message templates. Chatwoot uses this token only for template synchronization.",
-      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_UPDATE_PLACEHOLDER": "Enter the business management token",
+      "FORWARD_EMAIL_SUB_TEXT": "شروع به ارسال ایمیل‌های خود به نشانی ایمیل زیر کنید.",
+      "FORWARD_EMAIL_NOT_CONFIGURED": "ارسال ایمیل به صندوق ورودی شما در این نصب فعلاً غیرفعال است. برای استفاده از این قابلیت، مدیر شما باید آن را فعال کند. لطفاً برای ادامه با او تماس بگیرید.",
+      "ALLOW_MESSAGES_AFTER_RESOLVED": "پس از بسته شدن گفتگو، پیام‌ها هم مجاز باشند",
+      "ALLOW_MESSAGES_AFTER_RESOLVED_SUB_TEXT": "به کاربران نهایی اجازه دهید حتی پس از حل شدن گفتگو پیام ارسال کنند.",
+      "WHATSAPP_SECTION_SUBHEADER": "این کلید API برای یکپارچه‌سازی با API های واتس‌اپ استفاده می‌شود.",
+      "WHATSAPP_SECTION_UPDATE_SUBHEADER": "کلید API جدیدی را که برای یکپارچه‌سازی با API های واتس‌اپ استفاده می‌شود وارد کنید.",
+      "WHATSAPP_SECTION_TITLE": "کلید API",
+      "WHATSAPP_SECTION_UPDATE_TITLE": "به‌روزرسانی کلید API",
+      "WHATSAPP_SECTION_UPDATE_PLACEHOLDER": "کلید API جدید را اینجا وارد کنید",
+      "WHATSAPP_SECTION_UPDATE_BUTTON": "به‌روزرسانی",
+      "WHATSAPP_APP_SECRET_TITLE": "رمز برنامه",
+      "WHATSAPP_APP_SECRET_SUBHEADER": "رمز برنامه Meta خود را وارد کنید (App settings > Basic). برای تأیید اینکه Webhookهای ورودی از Meta می‌آیند استفاده می‌شود.",
+      "WHATSAPP_APP_SECRET_MISSING": "Webhookهای ورودی این صندوق ورودی هنوز تأیید نشده‌اند. برای تکمیل راه‌اندازی، رمز برنامه Meta خود را اضافه کنید.",
+      "WHATSAPP_APP_SECRET_PLACEHOLDER": "رمز برنامه را اینجا وارد کنید",
+      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_ADD_TITLE": "افزودن توکن مدیریت کسب‌وکار",
+      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_REPLACE_TITLE": "جایگزینی توکن مدیریت کسب‌وکار",
+      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_CONFIGURED": "توکن مدیریت کسب‌وکار پیکربندی شد",
+      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_UPDATE_SUBHEADER": "وقتی Chatwoot نتواند الگوهای پیام این حساب کسب‌وکار واتس‌اپ را دریافت کند، توکنی با دسترسی به این حساب ارائه دهید. Chatwoot این توکن را فقط برای همگام‌سازی الگوها استفاده می‌کند.",
+      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_UPDATE_PLACEHOLDER": "توکن مدیریت کسب‌وکار را وارد کنید",
       "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_ADD_BUTTON": "افزودن",
-      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_REPLACE_BUTTON": "Replace",
-      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_UPDATE_SUCCESS": "WhatsApp business management token updated successfully.",
-      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_UPDATE_ERROR": "Could not update the business management token. Verify its WhatsApp Business Management permission and account access, then try again.",
-      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_GUIDE_LINK": "Learn how to generate a WhatsApp Business Management token",
-      "WHATSAPP_EMBEDDED_SIGNUP_TITLE": "WhatsApp Embedded Signup",
-      "WHATSAPP_EMBEDDED_SIGNUP_SUBHEADER": "This inbox is connected through WhatsApp embedded signup.",
-      "WHATSAPP_EMBEDDED_SIGNUP_DESCRIPTION": "You can reconfigure this inbox to update your WhatsApp Business settings.",
-      "WHATSAPP_RECONFIGURE_BUTTON": "Reconfigure",
-      "WHATSAPP_MANUAL_TRANSFER_TITLE": "Switch to Manual Setup",
-      "WHATSAPP_MANUAL_TRANSFER_SUBHEADER": "This inbox was connected through WhatsApp embedded signup, which is no longer supported. Enter the WhatsApp Cloud API credentials from your own Meta app to switch this inbox to a manual setup. Configure the webhook in your Meta app using the verification token above before switching.",
-      "WHATSAPP_MANUAL_TRANSFER_PHONE_NUMBER_ID_LABEL": "Phone Number ID",
-      "WHATSAPP_MANUAL_TRANSFER_BUSINESS_ACCOUNT_ID_LABEL": "شناسه حساب تجاری",
-      "WHATSAPP_MANUAL_TRANSFER_API_KEY_LABEL": "API key",
-      "WHATSAPP_MANUAL_TRANSFER_API_KEY_PLACEHOLDER": "Enter a permanent access token from your Meta app",
-      "WHATSAPP_MANUAL_TRANSFER_BUTTON": "Switch to Manual Setup",
-      "WHATSAPP_MANUAL_TRANSFER_SUCCESS": "Inbox switched to manual setup successfully.",
-      "WHATSAPP_MANUAL_TRANSFER_ERROR": "Could not switch to manual setup. Please verify the credentials and try again.",
-      "WHATSAPP_CONNECT_TITLE": "Connect to WhatsApp Business",
-      "WHATSAPP_CONNECT_SUBHEADER": "Upgrade to WhatsApp embedded signup for easier management.",
-      "WHATSAPP_CONNECT_DESCRIPTION": "Connect this inbox to WhatsApp Business for enhanced features and easier management.",
+      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_REPLACE_BUTTON": "جایگزینی",
+      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_UPDATE_SUCCESS": "توکن مدیریت کسب‌وکار واتس‌اپ با موفقیت به‌روزرسانی شد.",
+      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_UPDATE_ERROR": "نتوانستیم توکن مدیریت کسب‌وکار را به‌روزرسانی کنیم. مجوز مدیریت کسب‌وکار واتس‌اپ و دسترسی به حساب را بررسی کنید، سپس دوباره تلاش کنید.",
+      "WHATSAPP_BUSINESS_MANAGEMENT_TOKEN_GUIDE_LINK": "نحوه ساخت توکن مدیریت کسب‌وکار واتس‌اپ را بیاموزید",
+      "WHATSAPP_EMBEDDED_SIGNUP_TITLE": "راه‌اندازی تعبیه‌شده واتس‌اپ",
+      "WHATSAPP_EMBEDDED_SIGNUP_SUBHEADER": "این صندوق ورودی از طریق راه‌اندازی تعبیه‌شده واتس‌اپ متصل شده است.",
+      "WHATSAPP_EMBEDDED_SIGNUP_DESCRIPTION": "می‌توانید این صندوق ورودی را برای به‌روزرسانی تنظیمات کسب‌وکار واتس‌اپ دوباره پیکربندی کنید.",
+      "WHATSAPP_RECONFIGURE_BUTTON": "پیکربندی مجدد",
+      "WHATSAPP_MANUAL_TRANSFER_TITLE": "تغییر به راه‌اندازی دستی",
+      "WHATSAPP_MANUAL_TRANSFER_SUBHEADER": "این صندوق ورودی از طریق راه‌اندازی تعبیه‌شده واتس‌اپ متصل شده بود که دیگر پشتیبانی نمی‌شود. برای تغییر این صندوق ورودی به راه‌اندازی دستی، اعتبارنامه‌های Cloud API واتس‌اپ را از برنامه Meta خود وارد کنید. پیش از تغییر، Webhook را در برنامه Meta خود با استفاده از توکن تأیید بالا پیکربندی کنید.",
+      "WHATSAPP_MANUAL_TRANSFER_PHONE_NUMBER_ID_LABEL": "شناسه شماره تلفن",
+      "WHATSAPP_MANUAL_TRANSFER_BUSINESS_ACCOUNT_ID_LABEL": "شناسه حساب کسب‌وکار",
+      "WHATSAPP_MANUAL_TRANSFER_API_KEY_LABEL": "کلید API",
+      "WHATSAPP_MANUAL_TRANSFER_API_KEY_PLACEHOLDER": "یک توکن دسترسی دائمی از برنامه Meta خود وارد کنید",
+      "WHATSAPP_MANUAL_TRANSFER_BUTTON": "تغییر به راه‌اندازی دستی",
+      "WHATSAPP_MANUAL_TRANSFER_SUCCESS": "این صندوق ورودی با موفقیت به راه‌اندازی دستی تغییر کرد.",
+      "WHATSAPP_MANUAL_TRANSFER_ERROR": "تغییر به راه‌اندازی دستی ممکن نشد. لطفاً اعتبارنامه‌ها را بررسی کنید و دوباره تلاش کنید.",
+      "WHATSAPP_CONNECT_TITLE": "اتصال به واتس‌اپ بیزینس",
+      "WHATSAPP_CONNECT_SUBHEADER": "به‌روزرسانی برای مدیریت آسان‌تر به ثبت‌نام تعبیه‌شده واتس‌اپ ارتقا دهید.",
+      "WHATSAPP_CONNECT_DESCRIPTION": "این صندوق ورودی را برای امکانات بیشتر و مدیریت آسان‌تر به واتس‌اپ بیزینس متصل کنید.",
       "WHATSAPP_CONNECT_BUTTON": "اتصال",
-      "WHATSAPP_CONNECT_SUCCESS": "Successfully connected to WhatsApp Business!",
-      "WHATSAPP_CONNECT_ERROR": "Failed to connect to WhatsApp Business. Please try again.",
-      "WHATSAPP_RECONFIGURE_SUCCESS": "Successfully reconfigured WhatsApp Business!",
-      "WHATSAPP_RECONFIGURE_ERROR": "Failed to reconfigure WhatsApp Business. Please try again.",
-      "WHATSAPP_APP_ID_MISSING": "شناسه اپلیکیشن واتساپ پیکربندی نشده است. لطفا با مدیر خود تماس بگیرید.",
-      "WHATSAPP_CONFIG_ID_MISSING": "شناسه پیکربندی واتساپ تنظیم نشده است. لطفا با مدیر خود تماس بگیرید.",
-      "WHATSAPP_LOGIN_CANCELLED": "WhatsApp login was cancelled. Please try again.",
-      "WHATSAPP_WEBHOOK_TITLE": "توکن تایید Webhook",
-      "WHATSAPP_WEBHOOK_SUBHEADER": "این توکن برای تأیید صحت نقطه پایانی webhook استفاده می شود.",
-      "WHATSAPP_TEMPLATES_SYNC_TITLE": "Sync Templates",
-      "WHATSAPP_TEMPLATES_SYNC_SUBHEADER": "Manually sync message templates from WhatsApp to update your available templates.",
-      "WHATSAPP_TEMPLATES_SYNC_BUTTON": "Sync Templates",
-      "WHATSAPP_TEMPLATES_SYNC_SUCCESS": "Templates sync initiated successfully. It may take a couple of minutes to update.",
+      "WHATSAPP_CONNECT_SUCCESS": "با موفقیت به واتس‌اپ بیزینس متصل شد!",
+      "WHATSAPP_CONNECT_ERROR": "اتصال به واتس‌اپ بیزینس ناموفق بود. لطفاً دوباره تلاش کنید.",
+      "WHATSAPP_RECONFIGURE_SUCCESS": "پیکربندی مجدد واتس‌اپ بیزینس با موفقیت انجام شد!",
+      "WHATSAPP_RECONFIGURE_ERROR": "پیکربندی مجدد واتس‌اپ بیزینس ناموفق بود. لطفاً دوباره تلاش کنید.",
+      "WHATSAPP_APP_ID_MISSING": "شناسه برنامه واتس‌اپ پیکربندی نشده است. لطفاً با مدیر خود تماس بگیرید.",
+      "WHATSAPP_CONFIG_ID_MISSING": "شناسه پیکربندی واتس‌اپ پیکربندی نشده است. لطفاً با مدیر خود تماس بگیرید.",
+      "WHATSAPP_LOGIN_CANCELLED": "ورود به واتس‌اپ لغو شد. لطفاً دوباره تلاش کنید.",
+      "WHATSAPP_WEBHOOK_TITLE": "توکن تأیید Webhook",
+      "WHATSAPP_WEBHOOK_SUBHEADER": "این توکن برای تأیید اصالت نقطه پایانی Webhook استفاده می‌شود.",
+      "WHATSAPP_TEMPLATES_SYNC_TITLE": "همگام‌سازی الگوها",
+      "WHATSAPP_TEMPLATES_SYNC_SUBHEADER": "الگوهای پیام را به‌صورت دستی از واتس‌اپ همگام‌سازی کنید تا الگوهای موجود شما به‌روز شود.",
+      "WHATSAPP_TEMPLATES_SYNC_BUTTON": "همگام‌سازی الگوها",
+      "WHATSAPP_TEMPLATES_SYNC_SUCCESS": "همگام‌سازی الگوها آغاز شد. ممکن است چند دقیقه طول بکشد تا به‌روز شود.",
       "WHATSAPP_MANUAL_MIGRATION": {
         "BANNER": {
-          "TITLE": "Manual setup recommended",
-          "DESCRIPTION": "This inbox connects through the shared Meta app used for embedded signup, which recent Meta restrictions have affected. To avoid similar issues in the future, we recommend reconnecting it with your own Meta app.",
-          "START": "Start manual migration",
-          "GUIDE": "View guide"
+          "TITLE": "راه‌اندازی دستی توصیه می‌شود",
+          "DESCRIPTION": "این صندوق ورودی از طریق برنامه مشترک Meta که برای ثبت‌نام تعبیه‌شده استفاده می‌شود متصل است و محدودیت‌های اخیر Meta بر آن اثر گذاشته است. برای جلوگیری از مشکلات مشابه در آینده، پیشنهاد می‌کنیم آن را با برنامه Meta خودتان دوباره متصل کنید.",
+          "START": "شروع مهاجرت دستی",
+          "GUIDE": "مشاهده راهنما"
         },
         "DIALOG": {
-          "EYEBROW": "WhatsApp manual migration",
-          "TITLE": "Reconnect WhatsApp inbox",
+          "EYEBROW": "مهاجرت دستی واتس‌اپ",
+          "TITLE": "اتصال دوباره صندوق ورودی واتس‌اپ",
           "CLOSE": "بستن",
-          "ACTION_REQUIRED_TITLE": "Reconnect with your own Meta app",
-          "ACTION_REQUIRED_DESCRIPTION": "Inboxes connected through your own Meta app are not affected by restrictions on the shared embedded signup app. This guided flow updates the WhatsApp API connection without creating a new inbox.",
-          "GUIDE_LINK": "Open the manual setup guide",
-          "PRESERVED_TITLE": "Preserved",
-          "PRESERVED_DESCRIPTION": "Conversations, contacts, collaborators, routing, business hours, and inbox settings.",
-          "UPDATED_TITLE": "Updated",
-          "UPDATED_DESCRIPTION": "WABA ID, phone number ID, access token, and webhook configuration.",
-          "WABA_ID": "WABA ID",
-          "WABA_PLACEHOLDER": "Enter WABA ID",
-          "WABA_HELP": "The WhatsApp Business Account that owns this phone number.",
-          "PHONE_NUMBER_ID": "Phone Number ID",
-          "PHONE_NUMBER_PLACEHOLDER": "Enter Phone Number ID",
-          "PHONE_NUMBER_HELP": "Meta's unique ID for the WhatsApp number connected to this inbox.",
-          "DISPLAY_PHONE_NUMBER": "Display phone number",
-          "DISPLAY_PHONE_NUMBER_PLACEHOLDER": "Enter display phone number",
-          "DISPLAY_PHONE_NUMBER_HELP": "The customer-facing WhatsApp number. This cannot be changed during migration.",
-          "ACCESS_TOKEN": "Permanent access token or system user token",
-          "ACCESS_TOKEN_PLACEHOLDER": "Paste access token",
-          "APP_SECRET": "App secret",
-          "APP_SECRET_PLACEHOLDER": "App secret from App settings > Basic in your Meta app",
-          "TOKEN_HELP_PREFIX": "The token must include",
+          "ACTION_REQUIRED_TITLE": "اتصال با برنامه Meta خودتان",
+          "ACTION_REQUIRED_DESCRIPTION": "صندوق ورودی‌هایی که با برنامه Meta خودتان متصل شده‌اند تحت تأثیر محدودیت‌های برنامه مشترک ثبت‌نام تعبیه‌شده نیستند. این جریان راهنمایی‌شده اتصال API واتس‌اپ را بدون ایجاد صندوق ورودی جدید به‌روز می‌کند.",
+          "GUIDE_LINK": "باز کردن راهنمای راه‌اندازی دستی",
+          "PRESERVED_TITLE": "حفظ‌شده",
+          "PRESERVED_DESCRIPTION": "گفتگوها، مخاطبین، همکاران، مسیردهی، ساعات کاری و تنظیمات صندوق ورودی.",
+          "UPDATED_TITLE": "به‌روزشده",
+          "UPDATED_DESCRIPTION": "شناسه WABA، شناسه شماره تلفن، توکن دسترسی و پیکربندی Webhook.",
+          "WABA_ID": "شناسه WABA",
+          "WABA_PLACEHOLDER": "WABA ID را وارد کنید",
+          "WABA_HELP": "حساب کسب‌وکار واتس‌اپ که این شماره تلفن را دارد.",
+          "PHONE_NUMBER_ID": "شناسه شماره تلفن",
+          "PHONE_NUMBER_PLACEHOLDER": "شناسه شماره تلفن را وارد کنید",
+          "PHONE_NUMBER_HELP": "شناسه یکتای Meta برای شماره واتس‌اپ متصل به این صندوق ورودی.",
+          "DISPLAY_PHONE_NUMBER": "شماره تلفن نمایشی",
+          "DISPLAY_PHONE_NUMBER_PLACEHOLDER": "شماره تلفن نمایشی را وارد کنید",
+          "DISPLAY_PHONE_NUMBER_HELP": "شماره واتس‌اپ رو به مشتری. در هنگام مهاجرت قابل تغییر نیست.",
+          "ACCESS_TOKEN": "توکن دسترسی دائمی یا توکن کاربر سیستمی",
+          "ACCESS_TOKEN_PLACEHOLDER": "توکن دسترسی را جای‌گذاری کنید",
+          "APP_SECRET": "رمز برنامه",
+          "APP_SECRET_PLACEHOLDER": "رمز برنامه را از App settings > Basic در برنامه Meta خود وارد کنید",
+          "TOKEN_HELP_PREFIX": "توکن باید شامل",
           "TOKEN_HELP_MIDDLE": "افزودن",
-          "TOKEN_HELP_SUFFIX": "for template sync and template management.",
+          "TOKEN_HELP_SUFFIX": "برای همگام‌سازی و مدیریت الگوها.",
           "MESSAGING_PERMISSION": "whatsapp_business_messaging.",
           "MANAGEMENT_PERMISSION": "whatsapp_business_management",
-          "REVIEW_TITLE": "Review before reconnecting",
+          "REVIEW_TITLE": "بررسی پیش از اتصال مجدد",
           "INBOX": "صندوق ورودی",
           "PHONE_NUMBER": "شماره تلفن",
-          "NOT_ENTERED": "Not entered",
-          "VERIFY_NOTICE": "Chatwoot will verify these credentials with Meta before applying any changes. If verification fails, the current configuration is left untouched.",
+          "NOT_ENTERED": "وارد نشده",
+          "VERIFY_NOTICE": "Chatwoot این اعتبارنامه‌ها را پیش از اعمال هر تغییری با Meta تأیید می‌کند. اگر تأیید ناموفق باشد، پیکربندی فعلی دست‌نخورده باقی می‌ماند.",
           "BACK": "بازگشت",
-          "CANCEL": "انصراف",
-          "CONTINUE": "Continue",
-          "REVIEW_MIGRATION": "Review migration",
-          "RECONNECT": "Reconnect WhatsApp inbox"
+          "CANCEL": "لغو",
+          "CONTINUE": "ادامه",
+          "REVIEW_MIGRATION": "بررسی مهاجرت",
+          "RECONNECT": "اتصال مجدد صندوق ورودی واتس‌اپ"
         },
         "STEPS": {
           "BEFORE_YOU_START": {
-            "TITLE": "Before you start",
-            "DESCRIPTION": "This reconnects the WhatsApp API details for this inbox. Conversations, collaborators, routing, business hours, CSAT, and bot settings will be preserved."
+            "TITLE": "پیش از شروع",
+            "DESCRIPTION": "این کار اطلاعات API واتس‌اپ این صندوق ورودی را دوباره متصل می‌کند. گفتگوها، همکاران، مسیردهی، ساعات کاری، CSAT و تنظیمات ربات حفظ خواهند شد."
           },
           "BUSINESS_DETAILS": {
-            "TITLE": "Business details",
-            "DESCRIPTION": "Enter the WhatsApp assets from the customer Meta Business account."
+            "TITLE": "جزئیات کسب‌وکار",
+            "DESCRIPTION": "اطلاعات دارایی‌های واتس‌اپ را از حساب کسب‌وکار Meta مشتری وارد کنید."
           },
           "ACCESS_TOKEN": {
-            "TITLE": "Access token",
-            "DESCRIPTION": "Paste a permanent access token or system user token with WhatsApp permissions, and the app secret of your Meta app."
+            "TITLE": "توکن دسترسی",
+            "DESCRIPTION": "یک توکن دسترسی دائمی یا توکن کاربر سیستمی با مجوزهای واتس‌اپ و رمز برنامه Meta خود را جای‌گذاری کنید."
           },
           "REVIEW_MIGRATION": {
-            "TITLE": "Review migration",
-            "DESCRIPTION": "Confirm the connection details before reconnecting this inbox. Chatwoot will verify the token, WABA, and phone number with Meta before applying changes."
+            "TITLE": "بررسی مهاجرت",
+            "DESCRIPTION": "پیش از اتصال مجدد این صندوق ورودی، جزئیات اتصال را تأیید کنید. Chatwoot توکن، WABA و شماره تلفن را پیش از اعمال تغییرات با Meta تأیید می‌کند."
           }
         }
       },
       "WHATSAPP_CALLING_ENABLED": {
-        "LABEL": "Enable voice calling",
-        "DESCRIPTION": "Allow agents to start and receive WhatsApp voice calls on this inbox. Available only on embedded-signup WhatsApp Cloud channels with calling permission granted by Meta."
+        "LABEL": "فعال‌سازی تماس صوتی",
+        "DESCRIPTION": "به کارشناسان اجازه دهید تماس‌های صوتی واتس‌اپ را در این صندوق ورودی شروع کنند و دریافت کنند. فقط روی کانال‌های Cloud واتس‌اپ با راه‌اندازی تعبیه‌شده که Meta مجوز تماس داده است در دسترس است."
       },
-      "UPDATE_PRE_CHAT_FORM_SETTINGS": "به‌روزرسانی تنظیمات فرم قبل از گفتگو"
+      "UPDATE_PRE_CHAT_FORM_SETTINGS": "به‌روزرسانی فرم پیش از گفتگو"
     },
     "HELP_CENTER": {
       "LABEL": "مرکز راهنما",
-      "PLACEHOLDER": "مرکز راهنما را انتخاب کنید",
-      "SELECT_PLACEHOLDER": "مرکز راهنما را انتخاب کنید",
-      "NONE": "هیچکدام",
-      "REMOVE": "مرکز راهنما را حذف کنید",
-      "SUB_TEXT": "یک مرکز راهنما را با صندوق ورودی پیوست کنید"
+      "PLACEHOLDER": "انتخاب مرکز راهنما",
+      "SELECT_PLACEHOLDER": "انتخاب مرکز راهنما",
+      "NONE": "هیچ‌کدام",
+      "REMOVE": "حذف مرکز راهنما",
+      "SUB_TEXT": "پیوست کردن مرکز راهنما به صندوق ورودی"
     },
     "AUTO_ASSIGNMENT": {
-      "MAX_ASSIGNMENT_LIMIT": "محدودیت تخصیص خودکار",
-      "MAX_ASSIGNMENT_LIMIT_RANGE_ERROR": "لطفا مقداری بزرگ‌تر از عدد 0 وارد کنید",
-      "MAX_ASSIGNMENT_LIMIT_SUB_TEXT": "حداکثر تعداد مکالماتی را که می توان به طور خودکار به یک اپراتور اختصاص داد، از این صندوق ورودی محدود کنید"
+      "MAX_ASSIGNMENT_LIMIT": "حداکثر محدودیت واگذاری خودکار",
+      "MAX_ASSIGNMENT_LIMIT_RANGE_ERROR": "لطفاً مقداری بزرگ‌تر از ۰ وارد کنید",
+      "MAX_ASSIGNMENT_LIMIT_SUB_TEXT": "حداکثر تعداد گفتگوهای این صندوق ورودی که می‌توانند به‌صورت خودکار به یک کارشناس واگذار شوند را محدود کنید"
     },
     "ASSIGNMENT": {
-      "TITLE": "اختصاص گفتگو",
-      "DESCRIPTION": "Automatically assign incoming conversations to available agents based on assignment policies",
-      "ENABLE_AUTO_ASSIGNMENT": "Enable automatic conversation assignment",
-      "DEFAULT_RULES_TITLE": "Default assignment rules",
-      "DEFAULT_RULES_DESCRIPTION": "Using the default assignment behavior for all conversations",
-      "DEFAULT_RULE_1": "Earliest created conversations first",
-      "DEFAULT_RULE_2": "Round robin distribution",
-      "CUSTOMIZE_WITH_POLICY": "Customize with assignment policy",
-      "USING_POLICY": "Using custom assignment policy for this inbox",
-      "CUSTOMIZE_POLICY": "Customize with assignment policy",
-      "DELETE_POLICY": "Delete policy",
-      "POLICY_LABEL": "Assignment policy",
-      "ASSIGNMENT_ORDER_LABEL": "Assignment Order",
-      "ASSIGNMENT_METHOD_LABEL": "Assignment Method",
+      "TITLE": "واگذاری گفتگو",
+      "DESCRIPTION": "به‌صورت خودکار گفتگوهای ورودی را بر اساس سیاست‌های واگذاری به کارشناسان در دسترس واگذار کنید",
+      "ENABLE_AUTO_ASSIGNMENT": "فعال‌سازی واگذاری خودکار گفتگو",
+      "DEFAULT_RULES_TITLE": "قوانین پیش‌فرض واگذاری",
+      "DEFAULT_RULES_DESCRIPTION": "از رفتار پیش‌فرض واگذاری برای همه گفتگوها استفاده می‌شود",
+      "DEFAULT_RULE_1": "ابتدا گفتگوهایی که زودتر ایجاد شده‌اند",
+      "DEFAULT_RULE_2": "توزیع چرخشی",
+      "CUSTOMIZE_WITH_POLICY": "سفارشی‌سازی با سیاست واگذاری",
+      "USING_POLICY": "از سیاست واگذاری سفارشی برای این صندوق ورودی استفاده می‌شود",
+      "CUSTOMIZE_POLICY": "سفارشی‌سازی با سیاست واگذاری",
+      "DELETE_POLICY": "حذف سیاست",
+      "POLICY_LABEL": "سیاست واگذاری",
+      "ASSIGNMENT_ORDER_LABEL": "ترتیب واگذاری",
+      "ASSIGNMENT_METHOD_LABEL": "روش واگذاری",
       "POLICY_STATUS": {
         "ACTIVE": "فعال",
-        "INACTIVE": "Inactive"
+        "INACTIVE": "غیرفعال"
       },
       "PRIORITY": {
-        "EARLIEST_CREATED": "Earliest created",
-        "LONGEST_WAITING": "Longest waiting"
+        "EARLIEST_CREATED": "زودترین ایجادشده",
+        "LONGEST_WAITING": "طولانی‌ترین انتظار"
       },
       "METHOD": {
-        "ROUND_ROBIN": "Round robin",
-        "BALANCED": "Balanced assignment"
+        "ROUND_ROBIN": "چرخشی",
+        "BALANCED": "واگذاری متعادل"
       },
-      "UPGRADE_PROMPT": "Custom assignment policies are available on the Business plan",
-      "SELF_HOSTED_PROMPT": "Custom assignment policies are available on the Premium plan",
-      "FEATURE_DISABLED_PROMPT": "Custom assignment policies are not enabled for this account.",
-      "UPGRADE_TO_BUSINESS": "Upgrade to Business",
-      "UPGRADE_TO_PREMIUM": "Upgrade to Premium",
-      "DEFAULT_POLICY_LINKED": "Default policy linked",
-      "DEFAULT_POLICY_DESCRIPTION": "Link a custom assignment policy to customize how conversations are assigned to agents in this inbox.",
-      "LINK_EXISTING_POLICY": "Link existing policy",
-      "CREATE_NEW_POLICY": "Create new policy",
-      "NO_POLICIES": "No assignment policies found",
-      "VIEW_ALL_POLICIES": "View all policies",
-      "CURRENT_BEHAVIOR": "Currently using default assignment behavior:",
-      "LINK_SUCCESS": "Assignment policy linked successfully",
-      "LINK_ERROR": "Failed to link assignment policy"
+      "UPGRADE_PROMPT": "سیاست‌های واگذاری سفارشی در طرح Business در دسترس است",
+      "SELF_HOSTED_PROMPT": "سیاست‌های واگذاری سفارشی در طرح Premium در دسترس است",
+      "FEATURE_DISABLED_PROMPT": "سیاست‌های واگذاری سفارشی برای این حساب کاربری فعال نیستند.",
+      "UPGRADE_TO_BUSINESS": "ارتقا به Business",
+      "UPGRADE_TO_PREMIUM": "ارتقا به Premium",
+      "DEFAULT_POLICY_LINKED": "سیاست پیش‌فرض متصل است",
+      "DEFAULT_POLICY_DESCRIPTION": "یک سیاست واگذاری سفارشی را متصل کنید تا نحوه واگذاری گفتگوها به کارشناسان در این صندوق ورودی سفارشی شود.",
+      "LINK_EXISTING_POLICY": "اتصال سیاست موجود",
+      "CREATE_NEW_POLICY": "ساخت سیاست جدید",
+      "NO_POLICIES": "هیچ سیاست واگذاری‌ای پیدا نشد",
+      "VIEW_ALL_POLICIES": "مشاهده همه سیاست‌ها",
+      "CURRENT_BEHAVIOR": "در حال حاضر از رفتار پیش‌فرض واگذاری استفاده می‌شود:",
+      "LINK_SUCCESS": "سیاست واگذاری با موفقیت متصل شد",
+      "LINK_ERROR": "اتصال سیاست واگذاری ناموفق بود"
     },
     "ASSIGNMENT_POLICY": {
-      "DELETE_CONFIRM_TITLE": "Delete assignment policy?",
-      "DELETE_CONFIRM_MESSAGE": "Are you sure you want to remove this assignment policy from this inbox? The inbox will revert to default assignment rules.",
-      "CANCEL": "انصراف",
+      "DELETE_CONFIRM_TITLE": "آیا می‌خواهید سیاست واگذاری را حذف کنید؟",
+      "DELETE_CONFIRM_MESSAGE": "آیا مطمئن هستید که می‌خواهید این سیاست واگذاری را از این صندوق ورودی حذف کنید؟ صندوق ورودی به قوانین پیش‌فرض واگذاری برمی‌گردد.",
+      "CANCEL": "لغو",
       "CONFIRM_DELETE": "حذف",
-      "DELETE_SUCCESS": "Assignment policy removed successfully",
-      "DELETE_ERROR": "Failed to remove assignment policy"
+      "DELETE_SUCCESS": "سیاست واگذاری با موفقیت حذف شد",
+      "DELETE_ERROR": "حذف سیاست واگذاری ناموفق بود"
     },
     "FACEBOOK_REAUTHORIZE": {
-      "TITLE": "احراز هویت مجدد",
-      "SUBTITLE": "اتصال فیس بوک شما منقضی شده است ، لطفاً برای ادامه خدمات دوباره صفحه فیس بوک خود را متصل کنید",
-      "MESSAGE_SUCCESS": "اتصال مجدد موفقیت آمیز بود",
-      "MESSAGE_ERROR": "خطایی پیش آمد. لطفا دوباره امتحان کنید"
+      "TITLE": "بازاحراز هویت",
+      "SUBTITLE": "اتصال فیس‌بوک شما منقضی شده است، لطفاً صفحه فیس‌بوک خود را دوباره متصل کنید تا خدمات ادامه یابد",
+      "MESSAGE_SUCCESS": "اتصال مجدد با موفقیت انجام شد",
+      "MESSAGE_ERROR": "خطایی رخ داد، لطفاً دوباره تلاش کنید"
     },
     "PRE_CHAT_FORM": {
-      "DESCRIPTION": "فرم های پیش چت به شما امکان می دهد اطلاعات کاربران را قبل از شروع مکالمه با شما ذخیره کنید.",
-      "SET_FIELDS": "فیلدهای فرم قبل از چت",
+      "DESCRIPTION": "پیش از شروع گفتگو، فرم‌های پیش از گفتگو به شما امکان می‌دهند اطلاعات کاربران را جمع‌آوری کنید.",
+      "SET_FIELDS": "فیلدهای فرم پیش از گفتگو",
       "SET_FIELDS_HEADER": {
         "FIELDS": "فیلدها",
         "LABEL": "برچسب",
-        "PLACE_HOLDER": "نگهدارنده",
+        "PLACE_HOLDER": "جایگاه‌نما",
         "KEY": "کلید",
         "TYPE": "نوع",
-        "REQUIRED": "ضروری"
+        "REQUIRED": "الزامی"
       },
       "ENABLE": {
-        "LABEL": "فعال کردن فرم پیش چت",
+        "LABEL": "فعال‌سازی فرم پیش از گفتگو",
         "OPTIONS": {
           "ENABLED": "بله",
           "DISABLED": "خیر"
         }
       },
       "PRE_CHAT_MESSAGE": {
-        "LABEL": "پیام قبل از چت",
-        "PLACEHOLDER": "این پیام به همراه فرم برای کاربران قابل مشاهده است"
+        "LABEL": "پیام پیش از گفتگو",
+        "PLACEHOLDER": "این پیام همراه فرم برای کاربران نمایش داده می‌شود"
       },
       "REQUIRE_EMAIL": {
-        "LABEL": "بازدیدکنندگان باید قبل از شروع چت نام و آدرس ایمیل خود را ارائه دهند"
+        "LABEL": "بازدیدکنندگان پیش از شروع گفتگو باید نام و نشانی ایمیل خود را وارد کنند"
       }
     },
     "CSAT": {
       "RESPONSE_WINDOW": {
-        "LABEL": "Survey response window (days)",
-        "DESCRIPTION": "Customers can submit or change their rating within this many days after the survey is sent. Changes also apply to surveys already sent.",
-        "ERROR": "Enter a whole number of days greater than zero."
+        "LABEL": "بازه پاسخ به نظرسنجی (روز)",
+        "DESCRIPTION": "مشتریان می‌توانند تا این تعداد روز پس از ارسال نظرسنجی، امتیاز خود را ثبت یا تغییر دهند. تغییرات برای نظرسنجی‌هایی که پیش‌تر ارسال شده‌اند نیز اعمال می‌شود.",
+        "ERROR": "لطفاً یک عدد صحیح و بزرگ‌تر از صفر برای تعداد روز وارد کنید."
       },
-      "TITLE": "فعال کردن رضایت مشتری",
-      "SUBTITLE": "Automatically trigger CSAT surveys at the end of conversations to understand how customers feel about their support experience. Track satisfaction trends and identify areas for improvement over time.",
+      "TITLE": "فعال‌سازی CSAT",
+      "SUBTITLE": "نظرسنجی‌های CSAT را در پایان گفتگوها به‌طور خودکار ارسال کنید تا بفهمید مشتریان درباره تجربه پشتیبانی خود چه احساسی دارند. روند رضایت را پیگیری کنید و نقاط قابل بهبود را در طول زمان شناسایی کنید.",
       "DISPLAY_TYPE": {
-        "LABEL": "Display type"
+        "LABEL": "نوع نمایش"
       },
       "MESSAGE": {
         "LABEL": "پیام",
-        "PLACEHOLDER": "Please enter a message to show users with the form"
+        "PLACEHOLDER": "لطفاً پیامی را برای نمایش به کاربران همراه فرم وارد کنید"
       },
       "BUTTON_TEXT": {
-        "LABEL": "Button text",
-        "PLACEHOLDER": "Please rate us"
+        "LABEL": "متن دکمه",
+        "PLACEHOLDER": "لطفاً به ما امتیاز دهید"
       },
       "LANGUAGE": {
         "LABEL": "زبان",
-        "PLACEHOLDER": "Select template language"
+        "PLACEHOLDER": "زبان الگو را انتخاب کنید"
       },
       "MESSAGE_PREVIEW": {
-        "LABEL": "Message preview",
-        "TOOLTIP": "This may vary slightly when rendered on WhatsApp's platform."
+        "LABEL": "پیش‌نمایش پیام",
+        "TOOLTIP": "ممکن است کمی در نمایش در پلتفرم واتس‌اپ متفاوت باشد."
       },
       "TEMPLATE_STATUS": {
-        "APPROVED": "Approved by WhatsApp",
-        "PENDING": "Pending WhatsApp approval",
-        "REJECTED": "Meta rejected the template",
-        "DEFAULT": "Needs WhatsApp approval",
-        "NOT_FOUND": "The template does not exist in the Meta platform."
+        "APPROVED": "تأییدشده توسط واتس‌اپ",
+        "PENDING": "در انتظار تأیید واتس‌اپ",
+        "REJECTED": "Meta الگو را رد کرد",
+        "DEFAULT": "نیاز به تأیید واتس‌اپ",
+        "NOT_FOUND": "الگو در پلتفرم Meta وجود ندارد."
       },
       "TEMPLATE_CREATION": {
-        "SUCCESS_MESSAGE": "WhatsApp template created successfully and sent for approval",
-        "ERROR_MESSAGE": "Failed to create WhatsApp template"
+        "SUCCESS_MESSAGE": "الگوی واتس‌اپ با موفقیت ایجاد و برای تأیید ارسال شد",
+        "ERROR_MESSAGE": "ایجاد الگوی واتس‌اپ ناموفق بود"
       },
       "TEMPLATE_UPDATE_DIALOG": {
-        "TITLE": "Edit survey details",
-        "DESCRIPTION": "We will delete the previous template and make a new one which will be sent again for WhatsApp approval",
-        "CONFIRM": "Create new template",
+        "TITLE": "ویرایش جزئیات نظرسنجی",
+        "DESCRIPTION": "ما الگوی قبلی را حذف و یک الگوی جدید می‌سازیم که دوباره برای تأیید واتس‌اپ ارسال می‌شود",
+        "CONFIRM": "ایجاد الگوی جدید",
         "CANCEL": "بازگشت"
       },
       "UTILITY_ANALYZER": {
-        "ACTION": "Check utility fit",
-        "HELPER_NOTE": "Check this message before submission to improve Utility fit. The system creates a dedicated CSAT template with buttons for reporting and submits it as Utility; Meta may still reclassify it as Marketing based on content.",
-        "RESULT_LABEL": "Meta category prediction",
-        "GUIDANCE_NOTE": "This is a guidance check, not a guarantee of Meta approval.",
-        "SUGGESTION_LABEL": "Suggested utility-safe rewrite",
-        "APPLY": "Use this rewrite",
-        "ERROR_MESSAGE": "Couldn't analyze the message. Please try again.",
+        "ACTION": "بررسی تناسب با دسته Utility",
+        "HELPER_NOTE": "این پیام را پیش از ارسال بررسی کنید تا تناسب با Utility بهبود یابد. سیستم یک الگوی CSAT اختصاصی با دکمه‌هایی برای گزارش می‌سازد و آن را به‌عنوان Utility ارسال می‌کند؛ Meta ممکن است بسته به محتوا آن را همچنان Marketing طبقه‌بندی کند.",
+        "RESULT_LABEL": "پیش‌بینی دسته Meta",
+        "GUIDANCE_NOTE": "این یک بررسی راهنمایی است، نه تضمین تأیید Meta.",
+        "SUGGESTION_LABEL": "پیشنهاد بازنویسی سازگار با Utility",
+        "APPLY": "استفاده از این بازنویسی",
+        "ERROR_MESSAGE": "تحلیل پیام ممکن نشد. لطفاً دوباره تلاش کنید.",
         "CLASSIFICATION": {
-          "LIKELY_UTILITY": "Likely Utility",
-          "LIKELY_MARKETING": "Likely Marketing",
-          "UNCLEAR": "Needs clarification"
+          "LIKELY_UTILITY": "احتمالاً Utility",
+          "LIKELY_MARKETING": "احتمالاً Marketing",
+          "UNCLEAR": "نیاز به توضیح بیشتر"
         }
       },
       "SURVEY_RULE": {
-        "LABEL": "Survey rule",
-        "DESCRIPTION_PREFIX": "Send the survey if the conversation",
-        "DESCRIPTION_SUFFIX": "any of the labels",
+        "LABEL": "قاعده نظرسنجی",
+        "DESCRIPTION_PREFIX": "ارسال نظرسنجی اگر گفتگو",
+        "DESCRIPTION_SUFFIX": "هر یک از برچسب‌های",
         "OPERATOR": {
           "CONTAINS": "شامل",
-          "DOES_NOT_CONTAINS": "شامل نمی‌شود"
+          "DOES_NOT_CONTAINS": "شامل نیست"
         },
-        "SELECT_PLACEHOLDER": "select labels"
+        "SELECT_PLACEHOLDER": "برچسب‌ها را انتخاب کنید"
       },
-      "NOTE": "Note: CSAT surveys are sent only once per conversation",
-      "WHATSAPP_NOTE": "Note: When you save, the system creates a dedicated CSAT template in WhatsApp (used to capture rating and feedback in reports) and submits it as Utility for approval. Meta may still classify it as Marketing based on content. After approval, surveys are sent only once per conversation as per the survey rule.",
+      "NOTE": "توجه: نظرسنجی‌های CSAT فقط یک بار در هر گفتگو ارسال می‌شوند",
+      "WHATSAPP_NOTE": "توجه: هنگام ذخیره، سیستم یک الگوی اختصاصی CSAT در واتس‌اپ می‌سازد (برای ثبت امتیاز و بازخورد در گزارش‌ها) و آن را به‌عنوان Utility برای تأیید ارسال می‌کند. Meta ممکن است بسته به محتوا همچنان آن را Marketing طبقه‌بندی کند. پس از تأیید، طبق قاعده نظرسنجی، نظرسنجی‌ها فقط یک بار در هر گفتگو ارسال می‌شوند.",
       "API": {
-        "SUCCESS_MESSAGE": "CSAT settings updated successfully",
-        "ERROR_MESSAGE": "We couldn't update CSAT settings. Please try again later."
+        "SUCCESS_MESSAGE": "تنظیمات CSAT با موفقیت به‌روزرسانی شد",
+        "ERROR_MESSAGE": "ما نتوانستیم تنظیمات CSAT را به‌روزرسانی کنیم. لطفاً بعداً دوباره تلاش کنید."
       }
     },
     "BUSINESS_HOURS": {
-      "TITLE": "در دسترس بودن خود را تنظیم کنید",
-      "SUBTITLE": "زمان در دسترس بودن خود را بر روی چت زنده مشخص کنید",
-      "WEEKLY_TITLE": "ساعات کار هفتگی خود را تنظیم کنید",
+      "TITLE": "در دسترس بودن کاری خود را مشخص کنید",
+      "SUBTITLE": "ساعات در دسترس بودن خود را در ویجت چت زنده مشخص کنید",
+      "WEEKLY_TITLE": "ساعات کاری هفتگی خود را مشخص کنید",
       "TIMEZONE_LABEL": "منطقه زمانی را انتخاب کنید",
-      "UPDATE": "تنظیمات ساعات کاری را به روز کنید",
-      "TOGGLE_AVAILABILITY": "دسترس بودن کسب و کار را برای این صندوق فعال کردن",
-      "UNAVAILABLE_MESSAGE_LABEL": "پیامی برای بازدیدکنندگان در دسترس نیست",
-      "TOGGLE_HELP": "فعال کردن در دسترس بودن کسب کار ، ساعات موجود در ویجت چت زنده را نشان می دهد حتی اگر همه اپراتور ها آفلاین باشند. خارج از ساعات موجود می توان با پیام و فرم قبل از چت ، به کاربران هشدار داد.",
+      "UPDATE": "به‌روزرسانی تنظیمات ساعات کاری",
+      "TOGGLE_AVAILABILITY": "فعال‌سازی در دسترس بودن کاری برای این صندوق ورودی",
+      "UNAVAILABLE_MESSAGE_LABEL": "پیام عدم دسترسی برای بازدیدکنندگان",
+      "TOGGLE_HELP": "فعال کردن در دسترس بودن کاری، ساعات در دسترس را در ویجت چت زنده نشان می‌دهد، حتی اگر همه کارشناسان آفلاین باشند. خارج از ساعات در دسترس، بازدیدکنندگان می‌توانند با یک پیام و یک فرم پیش از گفتگو هشدار داده شوند.",
       "DAY": {
         "DAY": "روز",
-        "AVAILABILITY": "در دسترس",
-        "HOURS": "Hours",
-        "ENABLE": "در دسترس بودن را برای این روز فعال کنید",
-        "UNAVAILABLE": "غیر قابل دسترسی",
-        "VALIDATION_ERROR": "زمان شروع باید قبل از زمان بسته شدن باشد.",
-        "CHOOSE": "انتخاب کنید"
+        "AVAILABILITY": "در دسترس بودن",
+        "HOURS": "ساعات",
+        "ENABLE": "برای این روز در دسترس بودن را فعال کنید",
+        "UNAVAILABLE": "غیرقابل دسترس",
+        "VALIDATION_ERROR": "زمان شروع باید قبل از زمان پایان باشد.",
+        "CHOOSE": "انتخاب"
       },
       "ALL_DAY": "تمام روز"
     },
     "IMAP": {
       "TITLE": "IMAP",
-      "SUBTITLE": "جزئیات IMAP خود را تنظیم کنید",
-      "NOTE_TEXT": "Configure IMAP to receive emails directly from your mailbox. Leave it disabled if you use email forwarding.",
+      "SUBTITLE": "تنظیمات IMAP خود را مشخص کنید",
+      "NOTE_TEXT": "پیکربندی IMAP را برای دریافت مستقیم ایمیل از صندوق پستی خود تنظیم کنید. اگر از فوروارد ایمیل استفاده می‌کنید، آن را غیرفعال نگه دارید.",
       "UPDATE": "به‌روزرسانی تنظیمات IMAP",
-      "TOGGLE_AVAILABILITY": "پیکربندی IMAP را برای این صندوق ورودی فعال کنید",
-      "TOGGLE_HELP": "Enabling IMAP will help the user to receive email",
+      "TOGGLE_AVAILABILITY": "فعال‌سازی پیکربندی IMAP برای این صندوق ورودی",
+      "TOGGLE_HELP": "فعال کردن IMAP به کاربر کمک می‌کند ایمیل دریافت کند",
       "EDIT": {
         "SUCCESS_MESSAGE": "تنظیمات IMAP با موفقیت به‌روزرسانی شد",
-        "ERROR_MESSAGE": "به‌روزرسانی تنظیمات IMAP ممکن نیست"
+        "ERROR_MESSAGE": "به‌روزرسانی تنظیمات IMAP ممکن نشد"
       },
       "ADDRESS": {
-        "LABEL": "آدرس",
-        "PLACE_HOLDER": "آدرس (مثال: imap.gmail.com)"
+        "LABEL": "نشانی",
+        "PLACE_HOLDER": "نشانی (مثلاً: imap.gmail.com)"
       },
       "PORT": {
         "LABEL": "درگاه",
@@ -1649,29 +1657,29 @@
         "PLACE_HOLDER": "ورود"
       },
       "PASSWORD": {
-        "LABEL": "رمز عبور",
-        "PLACE_HOLDER": "رمز عبور"
+        "LABEL": "گذرواژه",
+        "PLACE_HOLDER": "گذرواژه"
       },
-      "ENABLE_SSL": "فعال کردن SSL",
+      "ENABLE_SSL": "فعال‌سازی SSL",
       "AUTH_MECHANISM": "احراز هویت"
     },
     "MICROSOFT": {
-      "TITLE": "مایکروسافت",
-      "SUBTITLE": "حساب مایکروسافت خود را مجدداً تأیید کنید"
+      "TITLE": "Microsoft",
+      "SUBTITLE": "حساب MICROSOFT خود را دوباره مجوز دهید"
     },
     "SMTP": {
       "TITLE": "SMTP",
-      "SUBTITLE": "جزئیات SMTP خود را تنظیم کنید",
+      "SUBTITLE": "تنظیمات SMTP خود را مشخص کنید",
       "UPDATE": "به‌روزرسانی تنظیمات SMTP",
-      "TOGGLE_AVAILABILITY": "پیکربندی SMTP را برای این صندوق ورودی فعال کنید",
-      "TOGGLE_HELP": "در حال فعال کردن SMTP به کاربر در ارسال ایمیل کمک می کند",
+      "TOGGLE_AVAILABILITY": "فعال‌سازی پیکربندی SMTP برای این صندوق ورودی",
+      "TOGGLE_HELP": "فعال کردن SMTP به کاربر کمک می‌کند ایمیل ارسال کند",
       "EDIT": {
         "SUCCESS_MESSAGE": "تنظیمات SMTP با موفقیت به‌روزرسانی شد",
-        "ERROR_MESSAGE": "به‌روزرسانی تنظیمات SMTP ممکن نیست"
+        "ERROR_MESSAGE": "به‌روزرسانی تنظیمات SMTP ممکن نشد"
       },
       "ADDRESS": {
-        "LABEL": "آدرس",
-        "PLACE_HOLDER": "آدرس (مثال: smtp.gmail.com)"
+        "LABEL": "نشانی",
+        "PLACE_HOLDER": "نشانی (مثلاً: smtp.gmail.com)"
       },
       "PORT": {
         "LABEL": "درگاه",
@@ -1682,8 +1690,8 @@
         "PLACE_HOLDER": "ورود"
       },
       "PASSWORD": {
-        "LABEL": "رمز عبور",
-        "PLACE_HOLDER": "رمز عبور"
+        "LABEL": "گذرواژه",
+        "PLACE_HOLDER": "گذرواژه"
       },
       "DOMAIN": {
         "LABEL": "دامنه",
@@ -1692,10 +1700,10 @@
       "ENCRYPTION": "رمزگذاری",
       "SSL_TLS": "SSL/TLS",
       "START_TLS": "STARTTLS",
-      "OPEN_SSL_VERIFY_MODE": "باز کردن حالت تایید SSL",
+      "OPEN_SSL_VERIFY_MODE": "حالت تأیید Open SSL",
       "AUTH_MECHANISM": "احراز هویت"
     },
-    "NOTE": "یادداشت: ",
+    "NOTE": "توجه: ",
     "WIDGET_BUILDER": {
       "WIDGET_OPTIONS": {
         "AVATAR": {
@@ -1703,43 +1711,43 @@
           "DELETE": {
             "API": {
               "SUCCESS_MESSAGE": "آواتار با موفقیت حذف شد",
-              "ERROR_MESSAGE": "خطایی پیش آمد. لطفا دوباره امتحان کنید"
+              "ERROR_MESSAGE": "خطایی رخ داد، لطفاً دوباره تلاش کنید"
             }
           }
         },
         "WEBSITE_NAME": {
-          "LABEL": "عنوان سایت",
-          "PLACE_HOLDER": "عنوان سایت خود را وارد کنید (به عنوان مثال: Acme Inc)",
-          "ERROR": "لطفا یک نام وب‌سایت معتبر وارد کنید"
+          "LABEL": "نام وب‌سایت",
+          "PLACE_HOLDER": "نام وب‌سایت خود را وارد کنید (مثلاً: Acme Inc)",
+          "ERROR": "لطفاً یک نام معتبر برای وب‌سایت وارد کنید"
         },
         "WELCOME_HEADING": {
-          "LABEL": "تیتر خوش آمدگویی",
+          "LABEL": "عنوان خوش‌آمدگویی",
           "PLACE_HOLDER": "سلام!"
         },
         "WELCOME_TAGLINE": {
-          "LABEL": "زیرتیتر خوش آمدگویی",
-          "PLACE_HOLDER": "دسترسی به ما ساده است. هر سوالی پیش آمد همینجا از ما بپرسید."
+          "LABEL": "متن معرفی خوش‌آمدگویی",
+          "PLACE_HOLDER": "با ما ارتباط برقرار کردن ساده است. هر سوالی دارید بپرسید، یا بازخورد خود را با ما در میان بگذارید."
         },
         "REPLY_TIME": {
-          "LABEL": "زمان پاسخ دهی",
+          "LABEL": "زمان پاسخ",
           "IN_A_FEW_MINUTES": "در چند دقیقه",
           "IN_A_FEW_HOURS": "در چند ساعت",
           "IN_A_DAY": "در یک روز"
         },
         "WIDGET_COLOR_LABEL": "رنگ ویجت",
-        "WIDGET_BUBBLE": "Bubble",
-        "WIDGET_BUBBLE_POSITION_LABEL": "Position:",
+        "WIDGET_BUBBLE": "حباب",
+        "WIDGET_BUBBLE_POSITION_LABEL": "موقعیت:",
         "WIDGET_BUBBLE_TYPE_LABEL": "نوع:",
         "WIDGET_BUBBLE_LAUNCHER_TITLE": {
           "DEFAULT": "با ما گفتگو کنید",
-          "LABEL": "Launcher Title",
+          "LABEL": "عنوان دکمه باز شدن",
           "PLACE_HOLDER": "با ما گفتگو کنید"
         },
         "UPDATE": {
-          "BUTTON_TEXT": "به‌روزرسانی تنظیمات ابزارک",
+          "BUTTON_TEXT": "به‌روزرسانی تنظیمات ویجت",
           "API": {
-            "SUCCESS_MESSAGE": "تنظیمات ابزارک با موفقیت به‌روز شد",
-            "ERROR_MESSAGE": "به‌روزرسانی تنظیمات ابزارک ممکن نیست"
+            "SUCCESS_MESSAGE": "تنظیمات ویجت با موفقیت به‌روزرسانی شد",
+            "ERROR_MESSAGE": "تنظیمات ویجت به‌روزرسانی نشد"
           }
         },
         "WIDGET_VIEW_OPTION": {
@@ -1752,61 +1760,61 @@
         },
         "WIDGET_BUBBLE_TYPE": {
           "STANDARD": "استاندارد",
-          "EXPANDED_BUBBLE": "گسترش Bubble"
+          "EXPANDED_BUBBLE": "حباب گسترده‌شده"
         }
       },
       "WIDGET_SCREEN": {
         "DEFAULT": "پیش‌فرض",
-        "CHAT": "Chat mode"
+        "CHAT": "حالت گفتگو"
       },
       "REPLY_TIME": {
-        "IN_A_FEW_MINUTES": "معمولاً در عرض چند دقیقه پاسخ می‌دهیم",
-        "IN_A_FEW_HOURS": "معمولاً در عرض چند ساعت پاسخ می‌دهیم",
-        "IN_A_DAY": "معمولاً در عرض یک روز پاسخ می‌دهیم"
+        "IN_A_FEW_MINUTES": "معمولاً در چند دقیقه پاسخ می‌دهد",
+        "IN_A_FEW_HOURS": "معمولاً در چند ساعت پاسخ می‌دهد",
+        "IN_A_DAY": "معمولاً در یک روز پاسخ می‌دهد"
       },
       "FOOTER": {
-        "START_CONVERSATION_BUTTON_TEXT": "گفتگو را شروع کنید",
-        "CHAT_INPUT_PLACEHOLDER": "پیام خود را وارد کنید"
+        "START_CONVERSATION_BUTTON_TEXT": "شروع گفتگو",
+        "CHAT_INPUT_PLACEHOLDER": "پیام خود را تایپ کنید"
       },
       "BODY": {
         "TEAM_AVAILABILITY": {
           "ONLINE": "ما آنلاین هستیم",
-          "OFFLINE": "در حال حاضر دردسترس نیستیم"
+          "OFFLINE": "ما در حال حاضر دور هستیم"
         },
         "USER_MESSAGE": "سلام",
         "AGENT_MESSAGE": "سلام"
       },
-      "BRANDING_TEXT": "قدرت گرفته از چت ووت",
+      "BRANDING_TEXT": "با قدرت Chatwoot",
       "SCRIPT_SETTINGS": "\n      window.chatwootSettings = {options};"
     },
     "EMAIL_PROVIDERS": {
       "MICROSOFT": {
-        "TITLE": "مایکروسافت",
-        "DESCRIPTION": "Connect with Microsoft"
+        "TITLE": "Microsoft",
+        "DESCRIPTION": "با Microsoft متصل شوید"
       },
       "GOOGLE": {
         "TITLE": "Google",
-        "DESCRIPTION": "Connect with Google"
+        "DESCRIPTION": "با Google متصل شوید"
       },
       "OTHER_PROVIDERS": {
-        "TITLE": "سایر ارائه دهندگان",
-        "DESCRIPTION": "Connect with Other Providers"
+        "TITLE": "سایر ارائه‌دهندگان",
+        "DESCRIPTION": "با سایر ارائه‌دهندگان متصل شوید"
       }
     },
     "CHANNELS": {
       "MESSENGER": "Messenger",
-      "WEB_WIDGET": "وب سایت",
-      "TWITTER_PROFILE": "توییتر",
+      "WEB_WIDGET": "وب‌سایت",
+      "TWITTER_PROFILE": "Twitter",
       "TWILIO_SMS": "Twilio SMS",
-      "WHATSAPP": "WhatsApp",
-      "SMS": "SMS",
+      "WHATSAPP": "واتس‌اپ",
+      "SMS": "پیامک",
       "EMAIL": "ایمیل",
       "TELEGRAM": "Telegram",
       "LINE": "Line",
       "API": "کانال API",
-      "INSTAGRAM": "Instagram",
+      "INSTAGRAM": "اینستاگرام",
       "TIKTOK": "TikTok",
-      "VOICE": "Voice"
+      "VOICE": "صدا"
     }
   }
 }

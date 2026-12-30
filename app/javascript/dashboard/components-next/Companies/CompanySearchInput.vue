@@ -16,7 +16,7 @@ const query = defineModel({ type: String, default: '' });
     :placeholder="placeholder"
     size="sm"
     :custom-input-class="[
-      '[&:not(.focus)]:!border-transparent bg-n-alpha-2 dark:bg-n-solid-1 !ps-8',
+      '[&:not(.focus)]:!border-transparent bg-n-alpha-2 dark:bg-n-solid-1 ltr:!pl-8 rtl:!pr-8',
     ]"
     class="w-full sm:w-56"
   >

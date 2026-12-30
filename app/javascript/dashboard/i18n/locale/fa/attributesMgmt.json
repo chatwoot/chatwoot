@@ -1,13 +1,13 @@
 {
   "ATTRIBUTES_MGMT": {
     "HEADER": "ویژگی‌های سفارشی",
-    "HEADER_BTN_TXT": "اضافه کردن ویژگی سفارشی",
-    "LOADING": "واکشی ویژگی‌های سفارشی",
-    "DESCRIPTION": "A custom attribute tracks additional details about your contacts or conversations—such as the subscription plan or the date of their first purchase. You can add different types of custom attributes, such as text, lists, or numbers, to capture the specific information you need.",
-    "LEARN_MORE": "Learn more about custom attributes",
-    "COUNT": "{n} attribute | {n} attributes",
-    "SEARCH_PLACEHOLDER": "جستجو ویژگی ها...",
-    "NO_RESULTS": "No attributes found matching your search",
+    "HEADER_BTN_TXT": "افزودن ویژگی سفارشی",
+    "LOADING": "در حال دریافت ویژگی‌های سفارشی",
+    "DESCRIPTION": "ویژگی سفارشی جزئیات بیشتری درباره مخاطبین، شرکت‌ها یا گفتگوها را ردیابی می‌کند؛ مانند طرح اشتراک یا تاریخ اولین خرید آن‌ها. می‌توانید انواع مختلف ویژگی سفارشی، مانند متن، فهرست یا عدد را اضافه کنید تا اطلاعات موردنیاز خود را ثبت کنید.",
+    "LEARN_MORE": "درباره ویژگی‌های سفارشی بیشتر بدانید",
+    "COUNT": "{n} ویژگی | {n} ویژگی",
+    "SEARCH_PLACEHOLDER": "جستجوی ویژگی‌ها...",
+    "NO_RESULTS": "ویژگی‌ای مطابق جستجوی شما پیدا نشد",
     "ATTRIBUTE_MODELS": {
       "CONVERSATION": "گفتگو",
       "CONTACT": "مخاطب",
@@ -15,19 +15,19 @@
     },
     "ATTRIBUTE_TYPES": {
       "TEXT": "متن",
-      "NUMBER": "شماره",
+      "NUMBER": "عدد",
       "LINK": "پیوند",
-      "DATE": "Date",
+      "DATE": "تاریخ",
       "LIST": "فهرست",
-      "CHECKBOX": "چک باکس"
+      "CHECKBOX": "چک‌باکس"
     },
     "ADD": {
-      "TITLE": "اضافه کردن ویژگی سفارشی",
-      "SUBMIT": "ايجاد كردن",
-      "CANCEL_BUTTON_TEXT": "انصراف",
+      "TITLE": "افزودن ویژگی سفارشی",
+      "SUBMIT": "ایجاد",
+      "CANCEL_BUTTON_TEXT": "لغو",
       "FORM": {
         "NAME": {
-          "LABEL": "نمایش نام",
+          "LABEL": "نام نمایشی",
           "PLACEHOLDER": "نام نمایشی ویژگی سفارشی را وارد کنید",
           "ERROR": "نام الزامی است"
         },
@@ -37,17 +37,17 @@
           "ERROR": "توضیحات الزامی است"
         },
         "MODEL": {
-          "LABEL": "شامل",
-          "PLACEHOLDER": "لطفا یکی را انتخاب کنید",
-          "ERROR": "مدل مورد نیاز است"
+          "LABEL": "مربوط به",
+          "PLACEHOLDER": "لطفاً یکی را انتخاب کنید",
+          "ERROR": "مدل الزامی است"
         },
         "TYPE": {
           "LABEL": "نوع",
-          "PLACEHOLDER": "لطفا نوع دسترسی اپراتور را مشخص کنید",
+          "PLACEHOLDER": "لطفاً یک نوع انتخاب کنید",
           "ERROR": "نوع الزامی است",
           "LIST": {
-            "LABEL": "لیست مقادیر",
-            "PLACEHOLDER": "لطفا مقدار را وارد کنید و کلید enter را فشار دهید",
+            "LABEL": "مقادیر فهرست",
+            "PLACEHOLDER": "مقدار را وارد کنید و کلید Enter را بزنید",
             "ERROR": "باید حداقل یک مقدار داشته باشد"
           }
         },
@@ -55,55 +55,55 @@
           "LABEL": "کلید",
           "PLACEHOLDER": "کلید ویژگی سفارشی را وارد کنید",
           "ERROR": "کلید الزامی است",
-          "IN_VALID": "کلید نامعتبر"
+          "IN_VALID": "کلید نامعتبر است"
         },
         "REGEX_PATTERN": {
-          "LABEL": "الگوی رجکس",
-          "PLACEHOLDER": "لطفا الگوی رجکس ویژگی سفارشی را وارد کنید. (اختباری)"
+          "LABEL": "الگوی Regex",
+          "PLACEHOLDER": "لطفاً الگوی Regex ویژگی سفارشی را وارد کنید. (اختیاری)"
         },
         "REGEX_CUE": {
-          "LABEL": "Regex Cue",
-          "PLACEHOLDER": "لطفا توضیحات مربوط به الگوری رجکس را وارد کنید. (اختیاری)"
+          "LABEL": "راهنمای Regex",
+          "PLACEHOLDER": "لطفاً راهنمای الگوی Regex را وارد کنید. (اختیاری)"
         },
         "ENABLE_REGEX": {
-          "LABEL": "فعال سازی بررسی رجکس"
+          "LABEL": "فعال‌سازی اعتبارسنجی Regex"
         },
         "BADGES": {
-          "PRE_CHAT": "Pre-chat",
-          "RESOLUTION": "Resolution"
+          "PRE_CHAT": "پیش از گفتگو",
+          "RESOLUTION": "حل‌شده"
         }
       },
       "API": {
-        "SUCCESS_MESSAGE": "ویژگی سفارشی با موفقیت اضافه شد!",
-        "ERROR_MESSAGE": "نمی‌توان یک ویژگی سفارشی ایجاد کرد. لطفا بعدا دوباره امتحان کنید."
+        "SUCCESS_MESSAGE": "ویژگی سفارشی با موفقیت افزوده شد!",
+        "ERROR_MESSAGE": "ایجاد ویژگی سفارشی ممکن نشد. لطفاً بعداً دوباره تلاش کنید."
       }
     },
     "DELETE": {
       "BUTTON_TEXT": "حذف",
       "API": {
         "SUCCESS_MESSAGE": "ویژگی سفارشی با موفقیت حذف شد.",
-        "ERROR_MESSAGE": "ویژگی سفارشی حذف نشد. دوباره امتحان کنید."
+        "ERROR_MESSAGE": "حذف ویژگی سفارشی ممکن نشد. لطفاً دوباره تلاش کنید."
       },
       "CONFIRM": {
-        "TITLE": "آیا مطمئن هستید که می خواهید حذف کنید - {attributeName}",
-        "PLACE_HOLDER": "برای تایید لطفا {attributeName} را تایپ کنید",
-        "MESSAGE": "با حذف ویژگی، ویژگی سفارشی به طور کامل حذف می‌شود",
+        "TITLE": "آیا مطمئن هستید که می‌خواهید - {attributeName} را حذف کنید؟",
+        "PLACE_HOLDER": "لطفاً برای تأیید، {attributeName} را تایپ کنید",
+        "MESSAGE": "با حذف، ویژگی سفارشی از بین می‌رود",
         "YES": "حذف ",
-        "NO": "انصراف"
+        "NO": "لغو"
       }
     },
     "EDIT": {
       "TITLE": "ویرایش ویژگی سفارشی",
-      "UPDATE_BUTTON_TEXT": "اعمال شود",
+      "UPDATE_BUTTON_TEXT": "به‌روزرسانی",
       "TYPE": {
         "LIST": {
-          "LABEL": "لیست مقادیر",
-          "PLACEHOLDER": "لطفا مقادیر را وارد کنید و کلید enter را فشار دهید"
+          "LABEL": "مقادیر فهرست",
+          "PLACEHOLDER": "لطفاً مقادیر را وارد کنید و کلید Enter را بزنید"
         }
       },
       "API": {
         "SUCCESS_MESSAGE": "ویژگی سفارشی با موفقیت به‌روزرسانی شد",
-        "ERROR_MESSAGE": "هنگام به‌روزرسانی ویژگی سفارشی خطایی روی داد، لطفا دوباره امتحان کنید"
+        "ERROR_MESSAGE": "خطا در به‌روزرسانی ویژگی سفارشی رخ داد، لطفاً دوباره تلاش کنید"
       }
     },
     "TABS": {
@@ -124,24 +124,24 @@
         "DELETE": "حذف"
       },
       "EMPTY_RESULT": {
-        "404": "هیچ ویژگی سفارشی ایجاد نشده است",
-        "NOT_FOUND": "هیچ ویژگی سفارشی پیکربندی نشده است"
+        "404": "هیچ ویژگی سفارشی‌ای ایجاد نشده است",
+        "NOT_FOUND": "هیچ ویژگی سفارشی‌ای پیکربندی نشده است"
       },
       "REGEX_PATTERN": {
-        "LABEL": "الگوی رجکس",
-        "PLACEHOLDER": "لطفا الگوی رجکس ویژگی سفارشی را وارد کنید. (اختباری)"
+        "LABEL": "الگوی Regex",
+        "PLACEHOLDER": "لطفاً الگوی Regex ویژگی سفارشی را وارد کنید. (اختیاری)"
       },
       "REGEX_CUE": {
-        "LABEL": "Regex Cue",
-        "PLACEHOLDER": "لطفا توضیحات مربوط به الگوری رجکس را وارد کنید. (اختیاری)"
+        "LABEL": "راهنمای Regex",
+        "PLACEHOLDER": "لطفاً راهنمای الگوی Regex را وارد کنید. (اختیاری)"
       },
       "ENABLE_REGEX": {
-        "LABEL": "فعال سازی بررسی رجکس"
+        "LABEL": "فعال‌سازی اعتبارسنجی Regex"
       }
     },
     "BADGES": {
-      "PRE_CHAT": "Pre-chat",
-      "RESOLUTION": "Resolution"
+      "PRE_CHAT": "پیش از گفتگو",
+      "RESOLUTION": "حل‌شده"
     }
   }
 }

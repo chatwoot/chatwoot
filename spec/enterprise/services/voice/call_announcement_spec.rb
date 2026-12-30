@@ -145,6 +145,19 @@ RSpec.describe Voice::CallAnnouncement do
       expect(Nokogiri::XML(twiml.to_s).at_xpath('/Response/Say').text).to eq(I18n.t('inbox.call_announcements.default_unanswered'))
     end
 
+    it 'keeps the default announcement aligned with the voice language when the account locale is unsupported' do
+      inbox.account.update!(locale: 'fa')
+      expected = I18n.t('inbox.call_announcements.default_unanswered', locale: :en)
+
+      expect(announcement.message).to eq(expected)
+      expect(described_class.new(inbox, :out_of_hours).message).to eq(expected)
+
+      announcement.speak(twiml)
+      say = Nokogiri::XML(twiml.to_s).at_xpath('/Response/Say')
+      expect(say.text).to eq(expected)
+      expect(say['language']).to eq('en-US')
+    end
+
     it 'plays the missed-call message, recording included, for an out-of-hours message left empty' do
       inbox.unanswered_call_audio.attach(io: StringIO.new('audio'), filename: 'missed.mp3', content_type: 'audio/mpeg')
 

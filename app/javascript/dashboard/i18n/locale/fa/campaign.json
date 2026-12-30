@@ -1,356 +1,356 @@
 {
   "CAMPAIGN": {
     "LIVE_CHAT": {
-      "HEADER_TITLE": "Live chat campaigns",
-      "NEW_CAMPAIGN": "Create campaign",
+      "HEADER_TITLE": "کمپین‌های چت زنده",
+      "NEW_CAMPAIGN": "ایجاد کمپین",
       "CARD": {
         "STATUS": {
-          "ENABLED": "فعال شد",
-          "DISABLED": "غیرفعال شد"
+          "ENABLED": "فعال",
+          "DISABLED": "غیرفعال"
         },
         "CAMPAIGN_DETAILS": {
-          "SENT_BY": "ارسال شده توسط",
+          "SENT_BY": "ارسال‌شده توسط",
           "BOT": "ربات",
           "FROM": "از",
-          "URL": "URL:"
+          "URL": "نشانی:"
         }
       },
       "EMPTY_STATE": {
-        "TITLE": "No live chat campaigns are available",
-        "SUBTITLE": "Connect with your customers using proactive messages.  Click 'Create campaign' to get started."
+        "TITLE": "هیچ کمپین چت زنده‌ای در دسترس نیست",
+        "SUBTITLE": "با پیام‌های پیشگیرانه با مشتریان خود ارتباط برقرار کنید. برای شروع، روی «ایجاد کمپین» کلیک کنید."
       },
       "CREATE": {
-        "TITLE": "Create a live chat campaign",
+        "TITLE": "ایجاد کمپین چت زنده",
         "CANCEL_BUTTON_TEXT": "انصراف",
-        "CREATE_BUTTON_TEXT": "ايجاد كردن",
+        "CREATE_BUTTON_TEXT": "ایجاد",
         "FORM": {
           "TITLE": {
             "LABEL": "عنوان",
-            "PLACEHOLDER": "لطفا عنوان کمپین را وارد کنید",
+            "PLACEHOLDER": "لطفاً عنوان کمپین را وارد کنید",
             "ERROR": "عنوان الزامی است"
           },
           "MESSAGE": {
             "LABEL": "پیام",
-            "PLACEHOLDER": "لطفاً پیام کمپین را وارد کنید",
+            "PLACEHOLDER": "لطفاً متن پیام کمپین را وارد کنید",
             "ERROR": "پیام الزامی است"
           },
           "INBOX": {
             "LABEL": "انتخاب صندوق ورودی",
             "PLACEHOLDER": "انتخاب صندوق ورودی",
-            "ERROR": "صندوق ورودی مورد نیاز است"
+            "ERROR": "صندوق ورودی الزامی است"
           },
           "SENT_BY": {
-            "LABEL": "ارسال شده توسط",
-            "PLACEHOLDER": "Please select sender",
-            "ERROR": "ارسال کننده الزامی است"
+            "LABEL": "ارسال‌شده توسط",
+            "PLACEHOLDER": "لطفاً فرستنده را انتخاب کنید",
+            "ERROR": "فرستنده الزامی است"
           },
           "END_POINT": {
-            "LABEL": "URL",
-            "PLACEHOLDER": "لطفاً URL را وارد کنید",
-            "ERROR": "لطفا آدرس URL صحیحی وارد کنید"
+            "LABEL": "نشانی",
+            "PLACEHOLDER": "لطفاً نشانی را وارد کنید",
+            "ERROR": "لطفاً یک نشانی معتبر وارد کنید"
           },
           "TIME_ON_PAGE": {
-            "LABEL": "زمان در صفحه (ثانیه ها)",
+            "LABEL": "زمان حضور در صفحه (ثانیه)",
             "PLACEHOLDER": "لطفاً زمان را وارد کنید",
-            "ERROR": "زمان حضور در صفحه لازم است"
+            "ERROR": "زمان حضور در صفحه الزامی است"
           },
           "OTHER_PREFERENCES": {
-            "TITLE": "Other preferences",
-            "ENABLED": "فعال کردن کمپین",
-            "TRIGGER_ONLY_BUSINESS_HOURS": "تنها در طول ساعات کاری"
+            "TITLE": "سایر تنظیمات",
+            "ENABLED": "فعال‌سازی کمپین",
+            "TRIGGER_ONLY_BUSINESS_HOURS": "فعال‌سازی فقط در ساعات کاری"
           },
           "BUTTONS": {
-            "CREATE": "ايجاد كردن",
-            "CANCEL": "انصراف"
+            "CREATE": "ایجاد",
+            "CANCEL": "لغو"
           },
           "API": {
-            "SUCCESS_MESSAGE": "Live chat campaign created successfully",
-            "ERROR_MESSAGE": "یک خطای وجود دارد. لطفا دوباره تلاش کنید."
+            "SUCCESS_MESSAGE": "کمپین چت زنده با موفقیت ایجاد شد",
+            "ERROR_MESSAGE": "خطایی رخ داد. لطفاً دوباره تلاش کنید."
           }
         }
       },
       "EDIT": {
-        "TITLE": "Edit live chat campaign",
+        "TITLE": "ویرایش کمپین چت زنده",
         "FORM": {
           "API": {
-            "SUCCESS_MESSAGE": "Live chat campaign updated successfully",
-            "ERROR_MESSAGE": "یک خطای وجود دارد. لطفا دوباره تلاش کنید."
+            "SUCCESS_MESSAGE": "کمپین چت زنده با موفقیت به‌روزرسانی شد",
+            "ERROR_MESSAGE": "خطایی رخ داد. لطفاً دوباره تلاش کنید."
           }
         }
       }
     },
     "SMS": {
-      "HEADER_TITLE": "SMS campaigns",
-      "NEW_CAMPAIGN": "Create campaign",
+      "HEADER_TITLE": "کمپین‌های پیامک",
+      "NEW_CAMPAIGN": "ایجاد کمپین",
       "EMPTY_STATE": {
-        "TITLE": "No SMS campaigns are available",
-        "SUBTITLE": "Launch an SMS campaign to reach your customers directly. Send offers or make announcements with ease. Click 'Create campaign' to get started."
+        "TITLE": "هیچ کمپین پیامکی‌ای در دسترس نیست",
+        "SUBTITLE": "یک کمپین پیامکی راه‌اندازی کنید تا مستقیماً با مشتریان خود ارتباط برقرار کنید. پیشنهادها را ارسال کنید یا اطلاعیه‌ها را به‌آسانی منتشر کنید. برای شروع، روی «ایجاد کمپین» کلیک کنید."
       },
       "CARD": {
         "STATUS": {
-          "PROCESSING": "Processing",
-          "COMPLETED": "تکمیل شد",
-          "SCHEDULED": "Scheduled"
+          "PROCESSING": "در حال پردازش",
+          "COMPLETED": "تکمیل‌شده",
+          "SCHEDULED": "زمان‌بندی‌شده"
         },
         "CAMPAIGN_DETAILS": {
-          "SENT_FROM": "Sent from",
-          "ON": "on"
+          "SENT_FROM": "ارسال‌شده از",
+          "ON": "در"
         }
       },
       "CREATE": {
-        "TITLE": "Create SMS campaign",
+        "TITLE": "ایجاد کمپین پیامکی",
         "CANCEL_BUTTON_TEXT": "انصراف",
-        "CREATE_BUTTON_TEXT": "ايجاد كردن",
+        "CREATE_BUTTON_TEXT": "ایجاد",
         "FORM": {
           "TITLE": {
             "LABEL": "عنوان",
-            "PLACEHOLDER": "لطفا عنوان کمپین را وارد کنید",
+            "PLACEHOLDER": "لطفاً عنوان کمپین را وارد کنید",
             "ERROR": "عنوان الزامی است"
           },
           "MESSAGE": {
             "LABEL": "پیام",
-            "PLACEHOLDER": "لطفاً پیام کمپین را وارد کنید",
+            "PLACEHOLDER": "لطفاً متن پیام کمپین را وارد کنید",
             "ERROR": "پیام الزامی است"
           },
           "INBOX": {
             "LABEL": "انتخاب صندوق ورودی",
             "PLACEHOLDER": "انتخاب صندوق ورودی",
-            "ERROR": "صندوق ورودی مورد نیاز است"
+            "ERROR": "صندوق ورودی الزامی است"
           },
           "AUDIENCE": {
-            "LABEL": "شنودگان",
-            "PLACEHOLDER": "برچسب های مشتری را انتخاب کنید",
-            "ERROR": "شنودگان ضروری است"
+            "LABEL": "مخاطبان",
+            "PLACEHOLDER": "لطفاً برچسب‌های مشتری را انتخاب کنید",
+            "ERROR": "مخاطبان الزامی است"
           },
           "SCHEDULED_AT": {
-            "LABEL": "زمان برنامه ریزی شده",
+            "LABEL": "زمان زمان‌بندی‌شده",
             "PLACEHOLDER": "لطفاً زمان را انتخاب کنید",
-            "ERROR": "زمان برنامه ریزی شده الزامی است"
+            "ERROR": "زمان زمان‌بندی‌شده الزامی است"
           },
           "BUTTONS": {
-            "CREATE": "ايجاد كردن",
-            "CANCEL": "انصراف"
+            "CREATE": "ایجاد",
+            "CANCEL": "لغو"
           },
           "API": {
-            "SUCCESS_MESSAGE": "SMS campaign created successfully",
-            "ERROR_MESSAGE": "یک خطای وجود دارد. لطفا دوباره تلاش کنید."
+            "SUCCESS_MESSAGE": "کمپین پیامکی با موفقیت ایجاد شد",
+            "ERROR_MESSAGE": "خطایی رخ داد. لطفاً دوباره تلاش کنید."
           }
         }
       }
     },
     "WHATSAPP": {
-      "HEADER_TITLE": "WhatsApp campaigns",
-      "NEW_CAMPAIGN": "Create campaign",
+      "HEADER_TITLE": "کمپین‌های واتس‌اپ",
+      "NEW_CAMPAIGN": "ایجاد کمپین",
       "EMPTY_STATE": {
-        "TITLE": "No WhatsApp campaigns are available",
-        "SUBTITLE": "Launch a WhatsApp campaign to reach your customers directly. Send offers or make announcements with ease. Click 'Create campaign' to get started."
+        "TITLE": "هیچ کمپین واتس‌اپی‌ای در دسترس نیست",
+        "SUBTITLE": "یک کمپین واتس‌اپ راه‌اندازی کنید تا مستقیماً با مشتریان خود ارتباط برقرار کنید. پیشنهادها را ارسال کنید یا اطلاعیه‌ها را به‌آسانی منتشر کنید. برای شروع، روی «ایجاد کمپین» کلیک کنید."
       },
       "CARD": {
-        "ANALYTICS": "View analytics",
+        "ANALYTICS": "مشاهده تحلیل‌ها",
         "STATUS": {
-          "PROCESSING": "Processing",
-          "COMPLETED": "تکمیل شد",
-          "SCHEDULED": "Scheduled"
+          "PROCESSING": "در حال پردازش",
+          "COMPLETED": "تکمیل‌شده",
+          "SCHEDULED": "زمان‌بندی‌شده"
         },
         "CAMPAIGN_DETAILS": {
-          "SENT_FROM": "Sent from",
-          "ON": "on"
+          "SENT_FROM": "ارسال‌شده از",
+          "ON": "در"
         }
       },
       "FORM": {
-        "CREATE_TITLE": "Create campaign",
-        "LIVE_TEST": "Live test",
-        "LIVE_TEST_TOOLTIP": "Live test will be available soon",
-        "SCHEDULE": "Schedule campaign",
-        "SCHEDULED_FOR": "Scheduled for {date}",
-        "RESCHEDULE": "Reschedule",
-        "DISCARD": "Discard changes",
-        "SAVE": "Save changes",
+        "CREATE_TITLE": "ایجاد کمپین",
+        "LIVE_TEST": "آزمایش زنده",
+        "LIVE_TEST_TOOLTIP": "آزمایش زنده به‌زودی در دسترس خواهد بود",
+        "SCHEDULE": "زمان‌بندی کمپین",
+        "SCHEDULED_FOR": "زمان‌بندی‌شده برای {date}",
+        "RESCHEDULE": "زمان‌بندی مجدد",
+        "DISCARD": "لغو تغییرات",
+        "SAVE": "ذخیره تغییرات",
         "BASIC_SETTINGS": {
-          "TITLE": "Basic settings",
+          "TITLE": "تنظیمات پایه",
           "NAME": {
             "LABEL": "عنوان",
-            "PLACEHOLDER": "Enter the title of the campaign"
+            "PLACEHOLDER": "عنوان کمپین را وارد کنید"
           },
           "INBOX": {
             "LABEL": "صندوق ورودی",
-            "PLACEHOLDER": "انتخاب صندوق ورودی"
+            "PLACEHOLDER": "یک صندوق ورودی انتخاب کنید"
           }
         },
         "AUDIENCE": {
-          "TITLE": "شنودگان",
-          "TIER_DESCRIPTION": "Your WhatsApp account can message up to {tier}.",
-          "TIER_UNKNOWN": "Select an inbox to see the messaging limit of your WhatsApp account.",
+          "TITLE": "مخاطبان",
+          "TIER_DESCRIPTION": "حساب واتس‌اپ شما می‌تواند تا {tier} پیام ارسال کند.",
+          "TIER_UNKNOWN": "یک صندوق ورودی انتخاب کنید تا محدودیت پیام‌رسانی حساب واتس‌اپ شما را ببینید.",
           "LEARN_MORE": "بیشتر بدانید",
           "LABELS": {
             "LABEL": "برچسب‌ها",
-            "PLACEHOLDER": "برچسب های مشتری را انتخاب کنید"
+            "PLACEHOLDER": "برچسب‌های مشتری را انتخاب کنید"
           },
-          "SELECTED_COUNT": "{count} contacts selected",
-          "VIEW": "نمایش",
-          "EMPTY_STATE": "Select at least one label to build the audience.",
+          "SELECTED_COUNT": "{count} مخاطب انتخاب شد",
+          "VIEW": "مشاهده",
+          "EMPTY_STATE": "برای ساخت مخاطبان، حداقل یک برچسب انتخاب کنید.",
           "CONTACTS": {
-            "TITLE": "مخاطبین",
-            "TAGGED_WITH": "برچسب گذاری شده با",
-            "SEARCH_PLACEHOLDER": "Search by name, email or phone number",
-            "EMPTY_STATE": "No contacts found"
+            "TITLE": "مخاطبان",
+            "TAGGED_WITH": "دارای برچسب",
+            "SEARCH_PLACEHOLDER": "جستجو بر اساس نام، ایمیل یا شماره تلفن",
+            "EMPTY_STATE": "مخاطبی پیدا نشد"
           }
         },
         "TEMPLATE": {
-          "TITLE": "Template",
+          "TITLE": "الگو",
           "SELECT": {
-            "LABEL": "Template",
-            "PLACEHOLDER": "Select a template"
+            "LABEL": "الگو",
+            "PLACEHOLDER": "یک الگو انتخاب کنید"
           },
-          "EMPTY_STATE": "Select an inbox to load its approved templates",
-          "NO_TEMPLATES": "This inbox has no approved templates",
-          "HEADER_LABEL": "Header",
-          "INVALID_MEDIA_URL": "Enter a valid HTTP or HTTPS URL.",
-          "HEADER_PLACEHOLDER": "Enter {type} header",
-          "DOCUMENT_NAME_PLACEHOLDER": "Enter document name",
-          "BODY_LABEL": "Body",
-          "BUTTONS_LABEL": "Buttons",
-          "VARIABLE_PLACEHOLDER": "Enter variable {variable}",
-          "BUTTON_PLACEHOLDER": "Enter parameter for button {index}"
+          "EMPTY_STATE": "یک صندوق ورودی انتخاب کنید تا الگوهای تأییدشده آن بارگذاری شوند",
+          "NO_TEMPLATES": "این صندوق ورودی الگوی تأییدشده‌ای ندارد",
+          "HEADER_LABEL": "سرصفحه",
+          "INVALID_MEDIA_URL": "نشانی HTTP یا HTTPS معتبر وارد کنید.",
+          "HEADER_PLACEHOLDER": "سرصفحه {type} را وارد کنید",
+          "DOCUMENT_NAME_PLACEHOLDER": "نام سند را وارد کنید",
+          "BODY_LABEL": "متن",
+          "BUTTONS_LABEL": "دکمه‌ها",
+          "VARIABLE_PLACEHOLDER": "مقدار متغیر {variable} را وارد کنید",
+          "BUTTON_PLACEHOLDER": "پارامتر دکمه {index} را وارد کنید"
         },
         "ACCOUNT_INFORMATION": {
-          "TITLE": "Account information",
-          "MESSAGING_TIER": "Messaging tier",
-          "ACCOUNT_STATUS": "Account status",
-          "ACCOUNT_HEALTH": "Account health",
-          "STATUS_DESCRIPTION": "Current mode of this WhatsApp number",
-          "HEALTH_DESCRIPTION": "Quality rating assigned by Meta",
-          "EMPTY_STATE": "Select an inbox to see its WhatsApp account information.",
-          "UNAVAILABLE": "خارج از دسترس",
-          "OPEN": "Open in WhatsApp Manager"
+          "TITLE": "اطلاعات حساب",
+          "MESSAGING_TIER": "سطح پیام‌رسانی",
+          "ACCOUNT_STATUS": "وضعیت حساب",
+          "ACCOUNT_HEALTH": "سلامت حساب",
+          "STATUS_DESCRIPTION": "وضعیت فعلی این شماره واتس‌اپ",
+          "HEALTH_DESCRIPTION": "امتیاز کیفیتی که توسط Meta تعیین شده است",
+          "EMPTY_STATE": "یک صندوق ورودی انتخاب کنید تا اطلاعات حساب واتس‌اپ آن را ببینید.",
+          "UNAVAILABLE": "در دسترس نیست",
+          "OPEN": "باز کردن در واتس‌اپ منیجر"
         },
         "PREVIEW": {
-          "TITLE": "Message preview",
-          "EMPTY_STATE": "Select a template to preview the message.",
-          "FOOTNOTE": "This may vary slightly per OS. Perform a live test to confirm. Default values for the highlighted variables will be stored upon saving."
+          "TITLE": "پیش‌نمایش پیام",
+          "EMPTY_STATE": "یک الگو انتخاب کنید تا پیام را پیش‌نمایش کنید.",
+          "FOOTNOTE": "این نمایش ممکن است در هر سیستم‌عامل کمی متفاوت باشد. برای تأیید، یک آزمایش زنده انجام دهید. مقادیر پیش‌فرض متغیرهای برجسته‌شده پس از ذخیره ثبت خواهند شد."
         },
         "SCHEDULE_POPOVER": {
-          "LABEL": "Schedule",
-          "CANCEL": "انصراف",
-          "CREATE": "ايجاد كردن"
+          "LABEL": "زمان‌بندی",
+          "CANCEL": "لغو",
+          "CREATE": "ایجاد"
         },
         "API": {
-          "CREATE_SUCCESS": "WhatsApp campaign created successfully",
-          "CREATE_ERROR": "یک خطای وجود دارد. لطفا دوباره تلاش کنید.",
-          "UPDATE_SUCCESS": "WhatsApp campaign updated successfully",
-          "UPDATE_ERROR": "یک خطای وجود دارد. لطفا دوباره تلاش کنید."
+          "CREATE_SUCCESS": "کمپین واتس‌اپ با موفقیت ایجاد شد",
+          "CREATE_ERROR": "خطایی رخ داد. لطفاً دوباره تلاش کنید.",
+          "UPDATE_SUCCESS": "کمپین واتس‌اپ با موفقیت به‌روزرسانی شد",
+          "UPDATE_ERROR": "خطایی رخ داد. لطفاً دوباره تلاش کنید."
         }
       },
       "ANALYTICS": {
-        "LOADING": "Loading analytics...",
-        "EMPTY": "No delivery records found.",
-        "EMPTY_FILTER": "No {status} delivery records found.",
-        "DELIVERIES_ERROR": "Delivery records couldn't be loaded. Refresh the page to try again.",
+        "LOADING": "در حال بارگذاری تحلیل‌ها...",
+        "EMPTY": "هیچ رکورد تحویلی پیدا نشد.",
+        "EMPTY_FILTER": "هیچ رکورد تحویلی‌ای با وضعیت {status} پیدا نشد.",
+        "DELIVERIES_ERROR": "رکوردهای تحویل بارگذاری نشدند. برای تلاش دوباره، صفحه را تازه‌سازی کنید.",
         "EMPTY_STATE": {
           "ERROR": {
-            "TITLE": "Analytics couldn't be loaded",
-            "DESCRIPTION": "Refresh the page to try again."
+            "TITLE": "تحلیل‌ها بارگذاری نشدند",
+            "DESCRIPTION": "برای تلاش دوباره، صفحه را تازه‌سازی کنید."
           },
           "PENDING": {
-            "TITLE": "Delivery data will appear once sending begins",
-            "DESCRIPTION": "There are no delivery records for this campaign yet."
+            "TITLE": "داده‌های تحویل پس از شروع ارسال نمایش داده می‌شوند",
+            "DESCRIPTION": "هنوز هیچ رکورد تحویلی برای این کمپین وجود ندارد."
           },
           "UNAVAILABLE": {
-            "TITLE": "Analytics aren't available for this campaign",
-            "DESCRIPTION": "No delivery data was recorded for this campaign. This can happen for campaigns sent before campaign analytics were introduced."
+            "TITLE": "تحلیل‌ها برای این کمپین در دسترس نیستند",
+            "DESCRIPTION": "هیچ داده تحویلی برای این کمپین ثبت نشده است. این مورد می‌تواند برای کمپین‌هایی رخ دهد که پیش از معرفی تحلیل کمپین ارسال شده‌اند."
           }
         },
-        "PROCESSING_NOTICE": "This campaign is still sending. Counts, percentages, and delivery records are partial and include only contacts processed so far. More contacts will appear as sending continues.",
-        "RATE": "{value}% of audience",
-        "SENT_ON": "Sent on {date}",
-        "PAGE_INFO": "Showing {startItem} - {endItem} of {totalItems} contacts",
+        "PROCESSING_NOTICE": "این کمپین هنوز در حال ارسال است. شمارش‌ها، درصدها و رکوردهای تحویل ناقص هستند و فقط مخاطبانی را شامل می‌شوند که تاکنون پردازش شده‌اند. با ادامه ارسال، مخاطبان بیشتری نمایش داده می‌شوند.",
+        "RATE": "{value}٪ از مخاطبان",
+        "SENT_ON": "ارسال‌شده در {date}",
+        "PAGE_INFO": "نمایش {startItem} تا {endItem} از {totalItems} مخاطب | نمایش {startItem} تا {endItem} از {totalItems} مخاطب",
         "BREADCRUMB": {
-          "CAMPAIGNS": "کمپین ها",
-          "WHATSAPP": "WhatsApp"
+          "CAMPAIGNS": "کمپین‌ها",
+          "WHATSAPP": "واتس‌اپ"
         },
         "FILTERS": {
           "ALL": "همه"
         },
         "METRICS": {
           "AUDIENCE": {
-            "LABEL": "شنودگان",
-            "HINT": "Contacts included in this campaign."
+            "LABEL": "مخاطبان",
+            "HINT": "مخاطبانی که در این کمپین گنجانده شده‌اند."
           },
           "SENT": {
-            "LABEL": "Submitted to WhatsApp",
-            "HINT": "Messages accepted by WhatsApp for delivery."
+            "LABEL": "ارسال‌شده به واتس‌اپ",
+            "HINT": "پیام‌هایی که واتس‌اپ برای تحویل پذیرفته است."
           },
           "DELIVERED": {
-            "LABEL": "Delivered",
-            "HINT": "Messages that reached the contact's device. Read messages are included."
+            "LABEL": "تحویل‌شده",
+            "HINT": "پیام‌هایی که به دستگاه مخاطب رسیده‌اند. پیام‌های خوانده‌شده نیز شامل می‌شوند."
           },
           "READ": {
-            "LABEL": "خوانده شده",
-            "HINT": "Messages opened by the contact."
+            "LABEL": "خوانده شد",
+            "HINT": "پیام‌هایی که مخاطب آن‌ها را باز کرده است."
           },
           "FAILED": {
-            "LABEL": "Failed",
-            "HINT": "Messages WhatsApp could not deliver."
+            "LABEL": "ناموفق",
+            "HINT": "پیام‌هایی که واتس‌اپ نتوانسته تحویل دهد."
           },
           "SKIPPED": {
-            "LABEL": "Skipped",
-            "HINT": "Contacts skipped before sending, usually because of a missing or invalid phone number."
+            "LABEL": "ردشده",
+            "HINT": "مخاطبانی که پیش از ارسال رد شده‌اند، معمولاً به دلیل شماره تلفن موجود نبودن یا نامعتبر بودن."
           }
         },
         "STATUS": {
-          "QUEUED": "Queued",
-          "SENT": "Awaiting delivery update",
-          "DELIVERED": "Delivered",
-          "READ": "خوانده شده",
-          "FAILED": "Failed",
-          "SKIPPED": "Skipped"
+          "QUEUED": "در صف",
+          "SENT": "در انتظار به‌روزرسانی تحویل",
+          "DELIVERED": "تحویل‌شده",
+          "READ": "خوانده‌شده",
+          "FAILED": "ناموفق",
+          "SKIPPED": "ردشده"
         },
         "BREAKDOWN": {
-          "TITLE": "Delivery breakdown",
-          "DELIVERY_RATE": "{value}% delivered",
+          "TITLE": "تفکیک تحویل",
+          "DELIVERY_RATE": "{value}٪ تحویل داده شد",
           "LEGEND": {
             "READ": "خوانده شده",
-            "DELIVERED": "Delivered",
-            "FAILED": "Failed",
-            "SKIPPED": "Skipped",
-            "PENDING": "Queued or awaiting update"
+            "DELIVERED": "تحویل‌شده",
+            "FAILED": "ناموفق",
+            "SKIPPED": "ردشده",
+            "PENDING": "در صف یا در انتظار به‌روزرسانی"
           }
         },
         "TABLE": {
-          "TITLE": "Deliveries",
+          "TITLE": "تحویل‌ها",
           "CONTACT": "مخاطب",
           "STATUS": "وضعیت",
           "MESSAGE": "پیام",
-          "MESSAGE_NOT_GENERATED": "Not generated",
-          "REASON": "Reason",
-          "ERROR_CODE": "Code {code}"
+          "MESSAGE_NOT_GENERATED": "تولید نشده",
+          "REASON": "دلیل",
+          "ERROR_CODE": "کد {code}"
         },
         "PAYWALL": {
-          "TITLE": "Unlock campaign analytics",
-          "AVAILABLE_ON": "Campaign analytics is available on Business and Enterprise plans.",
-          "UPGRADE_PROMPT": "Upgrade to track campaign delivery, read status, and failed messages.",
-          "UPGRADE_NOW": "View plans",
-          "CANCEL_ANYTIME": "Change or cancel your plan anytime."
+          "TITLE": "باز کردن تحلیل کمپین",
+          "AVAILABLE_ON": "تحلیل کمپین‌ها در طرح‌های Business و Enterprise در دسترس است.",
+          "UPGRADE_PROMPT": "برای پیگیری تحویل کمپین، وضعیت خواندن و پیام‌های ناموفق، ارتقا دهید.",
+          "UPGRADE_NOW": "مشاهده طرح‌ها",
+          "CANCEL_ANYTIME": "می‌توانید هر زمان طرح خود را تغییر دهید یا لغو کنید."
         },
         "ENTERPRISE_PAYWALL": {
-          "AVAILABLE_ON": "Campaign analytics is available on paid self-hosted plans.",
-          "UPGRADE_PROMPT": "Upgrade your installation to track campaign delivery, read status, and failed messages.",
-          "ASK_ADMIN": "Contact your instance administrator to upgrade."
+          "AVAILABLE_ON": "تحلیل کمپین‌ها در طرح‌های خودمیزبان پولی در دسترس است.",
+          "UPGRADE_PROMPT": "برای پیگیری تحویل کمپین، وضعیت خواندن و پیام‌های ناموفق، نصب خود را ارتقا دهید.",
+          "ASK_ADMIN": "برای ارتقا با مدیر نمونه خود تماس بگیرید."
         }
       }
     },
     "HISTORY": {
-      "LABEL": "Campaign",
-      "LOAD_MORE": "Load earlier campaigns"
+      "LABEL": "کمپین",
+      "LOAD_MORE": "بارگذاری کمپین‌های قبلی"
     },
     "CONFIRM_DELETE": {
-      "TITLE": "مطمئن هستید که حذف شود?",
-      "DESCRIPTION": "The delete action is permanent and cannot be reversed.",
-      "WHATSAPP_DESCRIPTION": "Deleting this campaign will also remove its saved message history and delivery details. Messages already sent on WhatsApp will remain. This cannot be undone.",
+      "TITLE": "آیا مطمئن هستید که می‌خواهید حذف کنید؟",
+      "DESCRIPTION": "حذف دائمی است و قابل بازگشت نیست.",
+      "WHATSAPP_DESCRIPTION": "با حذف این کمپین، تاریخچه پیام‌های ذخیره‌شده و جزئیات تحویل آن نیز حذف می‌شود. پیام‌هایی که قبلاً در واتس‌اپ ارسال شده‌اند باقی می‌مانند. این کار قابل بازگشت نیست.",
       "CONFIRM": "حذف",
       "API": {
         "SUCCESS_MESSAGE": "کمپین با موفقیت حذف شد",
-        "ERROR_MESSAGE": "یک خطای وجود دارد. لطفا دوباره تلاش کنید."
+        "ERROR_MESSAGE": "خطایی رخ داد. لطفاً دوباره تلاش کنید."
       }
     }
   }

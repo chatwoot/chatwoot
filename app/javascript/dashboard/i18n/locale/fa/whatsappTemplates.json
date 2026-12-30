@@ -1,48 +1,48 @@
 {
   "WHATSAPP_TEMPLATES": {
     "MODAL": {
-      "TITLE": "قالب های واتساپ",
-      "SUBTITLE": "قالب واتساپ مورد نظر برای ارسال را انتخاب کنید",
-      "TEMPLATE_SELECTED_SUBTITLE": "Configure template: {templateName}"
+      "TITLE": "الگوهای واتس‌اپ",
+      "SUBTITLE": "الگوی واتس‌اپی را که می‌خواهید ارسال کنید انتخاب کنید",
+      "TEMPLATE_SELECTED_SUBTITLE": "پیکربندی الگو: {templateName}"
     },
     "PICKER": {
       "SEARCH_PLACEHOLDER": "جستجوی الگوها",
-      "NO_TEMPLATES_FOUND": "هیچ قالبی برای",
-      "HEADER": "Header",
-      "BODY": "Body",
-      "FOOTER": "Footer",
-      "BUTTONS": "Buttons",
+      "NO_TEMPLATES_FOUND": "هیچ الگویی پیدا نشد برای",
+      "HEADER": "سرصفحه",
+      "BODY": "متن اصلی",
+      "FOOTER": "پاصفحه",
+      "BUTTONS": "دکمه‌ها",
       "CATEGORY": "دسته‌بندی",
-      "MEDIA_CONTENT": "Media Content",
-      "MEDIA_CONTENT_FALLBACK": "media content",
-      "NO_TEMPLATES_AVAILABLE": "No WhatsApp templates available. Click refresh to sync templates from WhatsApp.",
-      "REFRESH_BUTTON": "Refresh templates",
-      "REFRESH_SUCCESS": "Templates refresh initiated. It may take a couple of minutes to update.",
-      "REFRESH_ERROR": "Failed to refresh templates. Please try again.",
+      "MEDIA_CONTENT": "محتوای رسانه‌ای",
+      "MEDIA_CONTENT_FALLBACK": "محتوای رسانه‌ای",
+      "NO_TEMPLATES_AVAILABLE": "هیچ الگوی واتس‌اپی در دسترس نیست. برای همگام‌سازی الگوها از واتس‌اپ، روی تازه‌سازی کلیک کنید.",
+      "REFRESH_BUTTON": "تازه‌سازی الگوها",
+      "REFRESH_SUCCESS": "تازه‌سازی الگوها آغاز شد. ممکن است چند دقیقه طول بکشد تا به‌روزرسانی شود.",
+      "REFRESH_ERROR": "تازه‌سازی الگوها ناموفق بود. لطفاً دوباره تلاش کنید.",
       "LABELS": {
         "LANGUAGE": "زبان",
-        "TEMPLATE_BODY": "بدنه الگو",
+        "TEMPLATE_BODY": "متن الگو",
         "CATEGORY": "دسته‌بندی"
       }
     },
     "PARSER": {
       "VARIABLES_LABEL": "متغیرها",
-      "HEADER_VARIABLES_LABEL": "Header variables",
+      "HEADER_VARIABLES_LABEL": "متغیرهای سرصفحه",
       "LANGUAGE": "زبان",
       "CATEGORY": "دسته‌بندی",
       "VARIABLE_PLACEHOLDER": "مقدار {variable} را وارد کنید",
       "GO_BACK_LABEL": "بازگشت",
       "SEND_MESSAGE_LABEL": "ارسال پیام",
-      "FORM_ERROR_MESSAGE": "لطفا قبل از ارسال همه متغیرها را پر کنید",
-      "MEDIA_HEADER_LABEL": "{type} Header",
-      "OTP_CODE": "Enter 4-8 digit OTP",
-      "EXPIRY_MINUTES": "Enter expiry minutes",
-      "BUTTON_PARAMETERS": "Button Parameters",
-      "BUTTON_LABEL": "Button {index}",
-      "COUPON_CODE": "Enter coupon code (max 15 chars)",
-      "MEDIA_URL_LABEL": "Enter {type} URL",
-      "DOCUMENT_NAME_PLACEHOLDER": "Enter document filename (e.g., Invoice_2025.pdf)",
-      "BUTTON_PARAMETER": "Enter button parameter"
+      "FORM_ERROR_MESSAGE": "لطفاً پیش از ارسال همه متغیرها را پر کنید",
+      "MEDIA_HEADER_LABEL": "سرصفحه {type}",
+      "OTP_CODE": "کد OTP ۴ تا ۸ رقمی را وارد کنید",
+      "EXPIRY_MINUTES": "دقیقه‌های انقضا را وارد کنید",
+      "BUTTON_PARAMETERS": "پارامترهای دکمه",
+      "BUTTON_LABEL": "دکمه {index}",
+      "COUPON_CODE": "کد کوپن را وارد کنید (حداکثر ۱۵ نویسه)",
+      "MEDIA_URL_LABEL": "نشانی {type} را وارد کنید",
+      "DOCUMENT_NAME_PLACEHOLDER": "نام فایل سند را وارد کنید (مثلاً: Invoice_2025.pdf)",
+      "BUTTON_PARAMETER": "پارامتر دکمه را وارد کنید"
     }
   }
 }

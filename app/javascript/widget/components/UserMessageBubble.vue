@@ -51,7 +51,7 @@ export default {
   }
 
   :deep(blockquote) {
-    @apply bg-transparent border-n-slate-7 ltr:border-l-2 rtl:border-r-2 border-solid;
+    @apply bg-transparent border-n-slate-7 border-s-2 border-solid;
 
     p {
       @apply text-n-slate-5 dark:text-n-slate-12/90;

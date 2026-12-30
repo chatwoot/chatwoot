@@ -5,6 +5,7 @@ import { useVuelidate } from '@vuelidate/core';
 
 import InlineInput from 'dashboard/components-next/inline-input/InlineInput.vue';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
+import { includesPersianText } from 'shared/helpers/localeHelper';
 import {
   MODE,
   INPUT_TYPES,
@@ -97,7 +98,7 @@ const filteredMenuItems = computed(() => {
   if (props.type !== INPUT_TYPES.TEXT) return items;
   const query = newTag.value?.trim()?.toLowerCase();
   if (!query) return items;
-  return items.filter(item => item.label?.toLowerCase().includes(query));
+  return items.filter(item => includesPersianText(item.label, query));
 });
 
 const emitDataOnAdd = value => {
@@ -247,7 +248,7 @@ const handleBlur = e => emit('blur', e);
         v-if="showDropdownMenu"
         :menu-items="filteredMenuItems"
         :is-searching="isLoading"
-        class="ltr:left-0 rtl:right-0 z-[100] top-8 max-h-56 w-[inherit] max-w-md dark:!outline-n-slate-5"
+        class="start-0 z-[100] top-8 max-h-56 w-[inherit] max-w-md dark:!outline-n-slate-5"
         @action="handleDropdownAction"
       />
     </div>

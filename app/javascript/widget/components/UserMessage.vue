@@ -57,7 +57,7 @@ export default {
     },
     readableTime() {
       const { created_at: createdAt = '' } = this.message;
-      return messageStamp(createdAt);
+      return messageStamp(createdAt, 'h:mm a', this.$i18n.locale);
     },
     isFailed() {
       const { status = '' } = this.message;
@@ -169,7 +169,7 @@ export default {
           <button
             v-if="!hasAttachments"
             :title="$t('COMPONENTS.MESSAGE_BUBBLE.RETRY')"
-            class="inline-flex items-center justify-center ltr:ml-2 rtl:mr-2"
+            class="inline-flex items-center justify-center ms-2"
             @click="retrySendMessage"
           >
             <FluentIcon icon="arrow-clockwise" size="14" />

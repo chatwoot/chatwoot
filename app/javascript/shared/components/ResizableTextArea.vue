@@ -168,6 +168,7 @@ export default {
 <template>
   <textarea
     ref="textarea"
+    dir="auto"
     :placeholder="placeholder"
     :rows="rows"
     :value="modelValue"

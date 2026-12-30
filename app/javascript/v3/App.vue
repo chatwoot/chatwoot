@@ -1,10 +1,27 @@
 <script>
 import SnackbarContainer from './components/SnackBar/Container.vue';
+import { getLanguageDirection } from 'dashboard/components/widgets/conversation/advancedFilterItems/languages';
+import { normalizeLocale } from 'shared/helpers/localeHelper';
 
 export default {
   components: { SnackbarContainer },
   data() {
     return { theme: 'light' };
+  },
+  computed: {
+    currentLocale() {
+      return normalizeLocale(this.$root.$i18n?.locale || 'en');
+    },
+    direction() {
+      return getLanguageDirection(this.currentLocale.split('-')[0])
+        ? 'rtl'
+        : 'ltr';
+    },
+  },
+  watch: {
+    currentLocale(locale) {
+      this.syncDocumentLanguage(locale);
+    },
   },
   mounted() {
     this.setColorTheme();
@@ -37,14 +54,29 @@ export default {
     setLocale(locale) {
       if (locale) {
         this.$root.$i18n.locale = locale;
+        this.syncDocumentLanguage(locale);
       }
+    },
+    syncDocumentLanguage(locale) {
+      const normalizedLocale = normalizeLocale(locale);
+      document.documentElement.lang = normalizedLocale;
+      document.documentElement.dir = getLanguageDirection(
+        normalizedLocale.split('-')[0]
+      )
+        ? 'rtl'
+        : 'ltr';
     },
   },
 };
 </script>
 
 <template>
-  <div class="h-full min-h-screen w-full antialiased" :class="theme">
+  <div
+    class="h-full min-h-screen w-full antialiased"
+    :class="theme"
+    :dir="direction"
+    :lang="currentLocale"
+  >
     <router-view />
     <SnackbarContainer />
   </div>
@@ -56,6 +88,7 @@ export default {
 @tailwind utilities;
 
 @import '../dashboard/assets/scss/next-colors';
+@import '../shared/assets/fonts/vazirmatn';
 
 html,
 body {

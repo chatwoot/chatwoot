@@ -1,41 +1,41 @@
 {
   "CONTACT_PANEL": {
     "NOT_AVAILABLE": "در دسترس نیست",
-    "EMAIL_ADDRESS": "ایمیل",
+    "EMAIL_ADDRESS": "نشانی ایمیل",
     "PHONE_NUMBER": "شماره تلفن",
-    "WHATSAPP_USERNAME": "WhatsApp username",
+    "WHATSAPP_USERNAME": "نام کاربری واتس‌اپ",
     "IDENTIFIER": "شناسه",
     "COPY_SUCCESSFUL": "با موفقیت در کلیپ‌بورد کپی شد",
     "COMPANY": "شرکت",
-    "LOCATION": "مکان",
-    "BROWSER_LANGUAGE": "مرور زبان",
-    "CONVERSATION_TITLE": "جزئیات مکالمه",
-    "VIEW_PROFILE": "نمایش پروفایل",
+    "LOCATION": "موقعیت",
+    "BROWSER_LANGUAGE": "زبان مرورگر",
+    "CONVERSATION_TITLE": "جزئیات گفتگو",
+    "VIEW_PROFILE": "مشاهده پروفایل",
     "BROWSER": "مرورگر",
-    "OS": "سیستم عامل",
-    "INITIATED_FROM": "شروع شده از",
-    "INITIATED_AT": "شروع شده در",
-    "IP_ADDRESS": "آدرس آی‌پی",
-    "CREATED_AT_LABEL": "ایجاد شده",
+    "OS": "سیستم‌عامل",
+    "INITIATED_FROM": "شروع از",
+    "INITIATED_AT": "شروع در",
+    "IP_ADDRESS": "نشانی IP",
+    "CREATED_AT_LABEL": "تاریخ ایجاد",
     "NEW_MESSAGE": "پیام جدید",
     "CALL": "تماس",
-    "CALL_INITIATED": "Calling the contact…",
-    "CALL_FAILED": "Unable to start the call. Please try again.",
-    "WHATSAPP_CALL_PERMISSION_REQUESTED": "Sent a call permission request to the contact. Try again once they accept.",
-    "WHATSAPP_CALL_PERMISSION_PENDING": "Call permission request already sent recently. Try again once the contact accepts.",
-    "CLICK_TO_EDIT": "Click to edit",
+    "CALL_INITIATED": "در حال تماس با مخاطب…",
+    "CALL_FAILED": "شروع تماس ممکن نشد. لطفاً دوباره تلاش کنید.",
+    "WHATSAPP_CALL_PERMISSION_REQUESTED": "درخواست اجازه تماس برای مخاطب ارسال شد. پس از پذیرش آن، دوباره تلاش کنید.",
+    "WHATSAPP_CALL_PERMISSION_PENDING": "درخواست اجازه تماس اخیراً ارسال شده است. پس از پذیرش مخاطب، دوباره تلاش کنید.",
+    "CLICK_TO_EDIT": "برای ویرایش کلیک کنید",
     "VOICE_INBOX_PICKER": {
-      "TITLE": "Choose a voice inbox"
+      "TITLE": "یک صندوق ورودی صوتی انتخاب کنید"
     },
     "CONVERSATIONS": {
-      "NO_RECORDS_FOUND": "این اولین گفتگوی این کاربر است.",
+      "NO_RECORDS_FOUND": "هیچ گفتگوی قبلی‌ای به این مخاطب مرتبط نیست.",
       "TITLE": "گفتگوهای قبلی",
-      "VIEW_ALL": "View all conversations"
+      "VIEW_ALL": "مشاهده همه گفتگوها"
     },
     "LABELS": {
       "CONTACT": {
-        "TITLE": "تماس با برچسب ها",
-        "ERROR": "به روزرسانی برچسب ها امکان پذیر نیست"
+        "TITLE": "برچسب‌های مخاطب",
+        "ERROR": "برچسب‌ها به‌روزرسانی نشدند"
       },
       "CONVERSATION": {
         "TITLE": "برچسب‌های گفتگو",
@@ -43,52 +43,52 @@
       },
       "LABEL_SELECT": {
         "TITLE": "افزودن برچسب‌ها",
-        "PLACEHOLDER": "جستجو برچسب‌ها",
-        "NO_RESULT": "هیچ برچسبی یافت نشد",
-        "CREATE_LABEL": "برچسب جدید ایجاد کنید"
+        "PLACEHOLDER": "جستجوی برچسب‌ها",
+        "NO_RESULT": "برچسبی پیدا نشد",
+        "CREATE_LABEL": "ایجاد برچسب جدید"
       }
     },
-    "MERGE_CONTACT": "ادغام مخاطبین",
+    "MERGE_CONTACT": "ادغام مخاطب",
     "CONTACT_ACTIONS": "اقدامات مخاطب",
     "MUTE_CONTACT": "مسدود کردن مخاطب",
-    "UNMUTE_CONTACT": "رفع مسدود کردن مخاطب",
-    "MUTED_SUCCESS": "مخاطب با موفقیت مسدود شد. گفتگوهای بعدی به شما اطلاع داده نخواهد شد.",
-    "UNMUTED_SUCCESS": "مخاطب با موفقیت رفع نسداد شد.",
+    "UNMUTE_CONTACT": "رفع مسدودیت مخاطب",
+    "MUTED_SUCCESS": "این مخاطب با موفقیت مسدود شد. دیگر از گفتگوهای جدید او مطلع نخواهید شد.",
+    "UNMUTED_SUCCESS": "این مخاطب با موفقیت از مسدودیت خارج شد.",
     "SEND_TRANSCRIPT": "ارسال رونوشت",
     "EDIT_LABEL": "ویرایش",
     "SIDEBAR_SECTIONS": {
       "CUSTOM_ATTRIBUTES": "ویژگی‌های سفارشی",
-      "CONTACT_LABELS": "تماس با برچسب ها",
+      "CONTACT_LABELS": "برچسب‌های مخاطب",
       "PREVIOUS_CONVERSATIONS": "گفتگوهای قبلی",
-      "NO_RECORDS_FOUND": "هیچ ویژگی یافت نشد"
+      "NO_RECORDS_FOUND": "ویژگی‌ای پیدا نشد"
     }
   },
   "EDIT_CONTACT": {
     "BUTTON_LABEL": "ویرایش مخاطب",
     "TITLE": "ویرایش مخاطب",
-    "DESC": "ویرایش اطلاعات مخاطب"
+    "DESC": "ویرایش جزئیات مخاطب"
   },
   "DELETE_CONTACT": {
     "BUTTON_LABEL": "حذف مخاطب",
     "TITLE": "حذف مخاطب",
-    "DESC": "حذف اطلاعات تماس",
+    "DESC": "حذف جزئیات مخاطب",
     "CONFIRM": {
-      "TITLE": "تاییدیه حذف",
-      "MESSAGE": "مطمئن هستید که حذف شود ",
+      "TITLE": "تأیید حذف",
+      "MESSAGE": "آیا مطمئن هستید که می‌خواهید حذف کنید؟ ",
       "YES": "بله، حذف شود",
-      "NO": "نه، بماند"
+      "NO": "خیر، نگه داشته شود"
     },
     "API": {
       "SUCCESS_MESSAGE": "مخاطب با موفقیت حذف شد",
-      "ERROR_MESSAGE": "مخاطب حذف نشد. لطفاً بعداً دوباره امتحان کنید."
+      "ERROR_MESSAGE": "حذف مخاطب ممکن نشد. لطفاً بعداً دوباره تلاش کنید."
     }
   },
   "CONTACT_FORM": {
     "FORM": {
-      "SUBMIT": "ثبت",
+      "SUBMIT": "ارسال",
       "CANCEL": "انصراف",
       "AVATAR": {
-        "LABEL": "آواتار مخاطب"
+        "LABEL": "تصویر مخاطب"
       },
       "NAME": {
         "PLACEHOLDER": "نام کامل مخاطب را وارد کنید",
@@ -99,22 +99,22 @@
         "LABEL": "بیوگرافی"
       },
       "EMAIL_ADDRESS": {
-        "PLACEHOLDER": "آدرس ایمیل مخاطب را وارد کنید",
-        "LABEL": "ایمیل",
-        "DUPLICATE": "این آدرس ایمیل برای مخاطب دیگری در حال استفاده است.",
-        "ERROR": "لطفا ایمیل خود را به شکل صحیح وارد کنید."
+        "PLACEHOLDER": "نشانی ایمیل مخاطب را وارد کنید",
+        "LABEL": "نشانی ایمیل",
+        "DUPLICATE": "این نشانی ایمیل برای مخاطب دیگری استفاده شده است.",
+        "ERROR": "لطفاً یک نشانی ایمیل معتبر وارد کنید."
       },
       "PHONE_NUMBER": {
         "PLACEHOLDER": "شماره تلفن مخاطب را وارد کنید",
         "LABEL": "شماره تلفن",
-        "HELP": "شماره تلفن باید با فرمت E.164 باشد به عنوان مثال: +98415555555 [+] [کد کشور] [کد منطقه] [شماره تلفن محلی]",
-        "ERROR": "شماره تلفن باید یا خالی باشد و یا با فرمت E.164",
-        "DIAL_CODE_ERROR": "لطفاً یک کد شماره گیری را از لیست انتخاب کنید",
-        "DUPLICATE": "این شماره تلفن برای مخاطب دیگری در حال استفاده است."
+        "HELP": "شماره تلفن باید در قالب E.164 باشد؛ مثال: +1415555555 [+][کد کشور][کد منطقه][شماره تلفن محلی]. می‌توانید کد شماره‌گیری را از فهرست کشویی انتخاب کنید.",
+        "ERROR": "شماره تلفن باید خالی باشد یا در قالب E.164 باشد",
+        "DIAL_CODE_ERROR": "لطفاً کد شماره‌گیری را از فهرست انتخاب کنید",
+        "DUPLICATE": "این شماره تلفن برای مخاطب دیگری استفاده شده است."
       },
       "LOCATION": {
-        "PLACEHOLDER": "مکان مخاطب را وارد کنید",
-        "LABEL": "مکان"
+        "PLACEHOLDER": "موقعیت مخاطب را وارد کنید",
+        "LABEL": "موقعیت"
       },
       "COMPANY_NAME": {
         "PLACEHOLDER": "نام شرکت را وارد کنید",
@@ -123,9 +123,9 @@
       "COUNTRY": {
         "PLACEHOLDER": "نام کشور را وارد کنید",
         "LABEL": "نام کشور",
-        "SELECT_PLACEHOLDER": "انتخاب کنید",
+        "SELECT_PLACEHOLDER": "انتخاب",
         "REMOVE": "حذف",
-        "SELECT_COUNTRY": "کشور را انتخاب کنید"
+        "SELECT_COUNTRY": "انتخاب کشور"
       },
       "CITY": {
         "PLACEHOLDER": "نام شهر را وارد کنید",
@@ -133,50 +133,50 @@
       },
       "SOCIAL_PROFILES": {
         "FACEBOOK": {
-          "PLACEHOLDER": "نام‌کاربری فیس‌بوک را وارد کنید",
-          "LABEL": "فیس‌بوک"
+          "PLACEHOLDER": "نام کاربری فیسبوک را وارد کنید",
+          "LABEL": "فیسبوک"
         },
         "TWITTER": {
-          "PLACEHOLDER": "نام‌کاربری توییتر را وارد کنید",
+          "PLACEHOLDER": "نام کاربری توییتر را وارد کنید",
           "LABEL": "توییتر"
         },
         "LINKEDIN": {
-          "PLACEHOLDER": "نام‌کاربری لینکدین را وارد کنید",
+          "PLACEHOLDER": "نام کاربری لینکدین را وارد کنید",
           "LABEL": "لینکدین"
         },
         "GITHUB": {
-          "PLACEHOLDER": "نام‌کاربری گیت‌هاب را وارد کنید",
+          "PLACEHOLDER": "نام کاربری گیت‌هاب را وارد کنید",
           "LABEL": "گیت‌هاب"
         }
       }
     },
     "DELETE_AVATAR": {
       "API": {
-        "SUCCESS_MESSAGE": "آواتار مخاطب با موفقیت حذف شد",
-        "ERROR_MESSAGE": "آواتار مخاطب حذف نشد. لطفا بعدا دوباره امتحان کنید."
+        "SUCCESS_MESSAGE": "تصویر مخاطب با موفقیت حذف شد",
+        "ERROR_MESSAGE": "حذف تصویر مخاطب ممکن نشد. لطفاً بعداً دوباره تلاش کنید."
       }
     },
     "SUCCESS_MESSAGE": "مخاطب با موفقیت ذخیره شد",
-    "ERROR_MESSAGE": "خطایی پیش آمد. لطفا دوباره امتحان کنید"
+    "ERROR_MESSAGE": "خطایی رخ داد، لطفاً دوباره تلاش کنید"
   },
   "NEW_CONVERSATION": {
     "BUTTON_LABEL": "شروع گفتگو",
     "TITLE": "گفتگوی جدید",
-    "DESC": "با ارسال پیام جدید، گفتگوی جدیدی را شروع کنید.",
-    "NO_INBOX": "صندوق ورودی برای شروع مکالمه جدید با این مخاطب یافت نشد.",
+    "DESC": "با ارسال یک پیام جدید، یک گفتگوی جدید شروع کنید.",
+    "NO_INBOX": "صندوق ورودی‌ای برای شروع گفتگوی جدید با این مخاطب پیدا نشد.",
     "FORM": {
       "TO": {
         "LABEL": "به"
       },
       "INBOX": {
-        "LABEL": "صندوق ورودی",
-        "PLACEHOLDER": "صندوق ورودی منبع را انتخاب کنید",
-        "ERROR": "انتخاب صندوق ورودی"
+        "LABEL": "از طریق صندوق ورودی",
+        "PLACEHOLDER": "یک صندوق ورودی مبدا انتخاب کنید",
+        "ERROR": "یک صندوق ورودی انتخاب کنید"
       },
       "SUBJECT": {
         "LABEL": "موضوع",
         "PLACEHOLDER": "موضوع",
-        "ERROR": "موضوع نمی تواند خالی باشد"
+        "ERROR": "موضوع نمی‌تواند خالی باشد"
       },
       "MESSAGE": {
         "LABEL": "پیام",
@@ -184,43 +184,43 @@
         "ERROR": "پیام نمی‌تواند خالی باشد"
       },
       "ATTACHMENTS": {
-        "SELECT": "پرونده‌ها را انتخاب کنید",
-        "HELP_TEXT": "پرونده‌ها را اینجا بکشید و رها کنید یا پرونده‌ها را برای پیوست انتخاب کنید"
+        "SELECT": "انتخاب فایل‌ها",
+        "HELP_TEXT": "فایل‌ها را اینجا رها کنید یا برای پیوست، فایل انتخاب کنید"
       },
       "SUBMIT": "ارسال پیام",
       "CANCEL": "انصراف",
       "SUCCESS_MESSAGE": "پیام ارسال شد!",
-      "GO_TO_CONVERSATION": "نمایش",
-      "ERROR_MESSAGE": "ارسال نشد! دوباره امتحان کنید"
+      "GO_TO_CONVERSATION": "مشاهده",
+      "ERROR_MESSAGE": "ارسال نشد! دوباره تلاش کنید"
     }
   },
   "CONTACTS_PAGE": {
     "LIST": {
       "TABLE_HEADER": {
-        "SOCIAL_PROFILES": "پروفایل‌های شبکه‌های اجتماعی"
+        "SOCIAL_PROFILES": "شبکه‌های اجتماعی"
       }
     }
   },
   "CUSTOM_ATTRIBUTES": {
     "BUTTON": "افزودن ویژگی سفارشی",
     "COPY_SUCCESSFUL": "با موفقیت در کلیپ‌بورد کپی شد",
-    "SHOW_MORE": "نمایش همه ویژگی ها",
-    "SHOW_LESS": "نمایش ویژگی های کمتر",
+    "SHOW_MORE": "نمایش همه ویژگی‌ها",
+    "SHOW_LESS": "نمایش ویژگی‌های کمتر",
     "ACTIONS": {
       "COPY": "کپی ویژگی",
       "DELETE": "حذف ویژگی",
       "EDIT": "ویرایش ویژگی"
     },
     "ADD": {
-      "TITLE": "ساخت ویژگی سفارشی",
-      "DESC": "اطلاعات سفارشی مخاطب را اضافه کنید."
+      "TITLE": "ایجاد ویژگی سفارشی",
+      "DESC": "اطلاعات سفارشی به این مخاطب اضافه کنید."
     },
     "FORM": {
       "CREATE": "افزودن ویژگی",
       "CANCEL": "انصراف",
       "NAME": {
         "LABEL": "نام ویژگی سفارشی",
-        "PLACEHOLDER": "به عنوان مثال: شناسه shopify",
+        "PLACEHOLDER": "مثال: شناسه shopify",
         "ERROR": "نام ویژگی سفارشی نامعتبر است"
       },
       "VALUE": {
@@ -228,100 +228,100 @@
         "PLACEHOLDER": "مثال: 11901 "
       },
       "ADD": {
-        "TITLE": "ساخت ویژگی جدید ",
-        "SUCCESS": "ویژگی با موفقیت اضافه شد",
-        "ERROR": "امکان افزودن ویژگی وجود ندارد. لطفاً بعداً دوباره امتحان کنید"
+        "TITLE": "ایجاد ویژگی جدید ",
+        "SUCCESS": "ویژگی با موفقیت افزوده شد",
+        "ERROR": "افزودن ویژگی ممکن نشد. لطفاً بعداً دوباره تلاش کنید"
       },
       "UPDATE": {
-        "SUCCESS": "ویژگی با موفقیت به روز شد",
-        "ERROR": "امکان به روزرسانی ویژگی وجود ندارد. لطفاً بعداً دوباره امتحان کنید"
+        "SUCCESS": "ویژگی با موفقیت به‌روزرسانی شد",
+        "ERROR": "به‌روزرسانی ویژگی ممکن نشد. لطفاً بعداً دوباره تلاش کنید"
       },
       "DELETE": {
         "SUCCESS": "ویژگی با موفقیت حذف شد",
-        "ERROR": "امکان حذف ویژگی وجود ندارد. لطفاً بعداً دوباره امتحان کنید"
+        "ERROR": "حذف ویژگی ممکن نشد. لطفاً بعداً دوباره تلاش کنید"
       },
       "ATTRIBUTE_SELECT": {
         "TITLE": "افزودن ویژگی‌ها",
-        "PLACEHOLDER": "جستجو ویژگی ها",
-        "NO_RESULT": "هیچ ویژگی یافت نشد"
+        "PLACEHOLDER": "جستجوی ویژگی‌ها",
+        "NO_RESULT": "ویژگی‌ای پیدا نشد"
       },
       "ATTRIBUTE_TYPE": {
         "LIST": {
           "PLACEHOLDER": "مقدار را انتخاب کنید",
-          "SEARCH_INPUT_PLACEHOLDER": "جستجو مقدار",
-          "NO_RESULT": "نتیجه‌ای یافت نشد"
+          "SEARCH_INPUT_PLACEHOLDER": "جستجوی مقدار",
+          "NO_RESULT": "نتیجه‌ای پیدا نشد"
         }
       }
     },
     "VALIDATIONS": {
-      "REQUIRED": "مقدار معتبر مورد نیاز است",
-      "INVALID_URL": "URL نامعتبر",
+      "REQUIRED": "مقدار معتبر الزامی است",
+      "INVALID_URL": "نشانی URL نامعتبر است",
       "INVALID_INPUT": "ورودی نامعتبر"
     }
   },
   "MERGE_CONTACTS": {
     "TITLE": "ادغام مخاطبین",
-    "DESCRIPTION": "با ادغام مخاطبین دو پروفایل به همراه تمام ویژگی ها و گفتگوها با هم ادغام می شود. در صورت تعارض، ویژگی های تماس اولیه اولویت دارد.",
+    "DESCRIPTION": "برای ترکیب دو پروفایل در یک پروفایل، مخاطبین را ادغام کنید. این کار همه ویژگی‌ها و گفتگوها را شامل می‌شود. در صورت تعارض، ویژگی‌های مخاطب اصلی اولویت دارند.",
     "PRIMARY": {
       "TITLE": "مخاطب اصلی",
-      "HELP_LABEL": "حذف شود"
+      "HELP_LABEL": "برای حذف"
     },
     "PARENT": {
-      "TITLE": "ادغام مخاطب",
-      "PLACEHOLDER": "جستجو برای یک مخاطب",
-      "HELP_LABEL": "نگه داشتن"
+      "TITLE": "مخاطبی که باید ادغام شود",
+      "PLACEHOLDER": "برای جستجوی یک مخاطب، تایپ کنید",
+      "HELP_LABEL": "برای نگهداری"
     },
     "SUMMARY": {
       "TITLE": "خلاصه",
-      "DELETE_WARNING": "اطلاعات مخاطب <strong>{primaryContactName}</strong> حذف خواهد شد.",
-      "ATTRIBUTE_WARNING": "اطلاعات مخاطب <strong>{primaryContactName}</strong> کپی شود به <strong>{parentContactName}</strong>."
+      "DELETE_WARNING": "مخاطب <strong>{primaryContactName}</strong> حذف خواهد شد.",
+      "ATTRIBUTE_WARNING": "جزئیات مخاطب <strong>{primaryContactName}</strong> به <strong>{parentContactName}</strong> کپی خواهد شد."
     },
     "SEARCH": {
-      "ERROR_MESSAGE": "Something went wrong. Please try again later."
+      "ERROR_MESSAGE": "مشکلی پیش آمد. لطفاً بعداً دوباره تلاش کنید."
     },
     "FORM": {
       "SUBMIT": " ادغام مخاطبین",
       "CANCEL": "انصراف",
       "CHILD_CONTACT": {
-        "ERROR": "برای ادغام مخاطب ثانویه را انتخاب کنید"
+        "ERROR": "یک مخاطب فرعی برای ادغام انتخاب کنید"
       },
-      "SUCCESS_MESSAGE": "مخاطب با موفقیت ادغام شد",
-      "ERROR_MESSAGE": "نمی توان مخاطبین را ادغام کرد، دوباره امتحان کنید!"
+      "SUCCESS_MESSAGE": "مخاطبین با موفقیت ادغام شدند",
+      "ERROR_MESSAGE": "ادغام مخاطبین ممکن نشد، دوباره تلاش کنید!"
     },
     "DROPDOWN_ITEM": {
-      "ID": "(ID: {identifier})"
+      "ID": "(شناسه: {identifier})"
     }
   },
   "CONTACTS_LAYOUT": {
     "HEADER": {
       "TITLE": "مخاطبین",
       "SEARCH_TITLE": "جستجوی مخاطبین",
-      "ACTIVE_TITLE": "Active contacts",
+      "ACTIVE_TITLE": "مخاطبین فعال",
       "SEARCH_PLACEHOLDER": "جستجو...",
       "MESSAGE_BUTTON": "پیام",
       "SEND_MESSAGE": "ارسال پیام",
       "BLOCK_CONTACT": "مسدود کردن مخاطب",
-      "UNBLOCK_CONTACT": "رفع انسداد مخاطب",
+      "UNBLOCK_CONTACT": "رفع مسدودیت مخاطب",
       "BREADCRUMB": {
         "CONTACTS": "مخاطبین"
       },
       "ACTIONS": {
         "CONTACT_CREATION": {
-          "ADD_CONTACT": "Add contact",
-          "EXPORT_CONTACT": "Export contacts",
-          "IMPORT_CONTACT": "Import contacts",
-          "SAVE_CONTACT": "Save contact",
-          "EMAIL_ADDRESS_DUPLICATE": "این آدرس ایمیل برای مخاطب دیگری در حال استفاده است.",
-          "PHONE_NUMBER_DUPLICATE": "این شماره تلفن برای مخاطب دیگری در حال استفاده است.",
+          "ADD_CONTACT": "افزودن مخاطب",
+          "EXPORT_CONTACT": "خروجی گرفتن از مخاطبین",
+          "IMPORT_CONTACT": "وارد کردن مخاطبین",
+          "SAVE_CONTACT": "ذخیره مخاطب",
+          "EMAIL_ADDRESS_DUPLICATE": "این نشانی ایمیل برای مخاطب دیگری استفاده شده است.",
+          "PHONE_NUMBER_DUPLICATE": "این شماره تلفن برای مخاطب دیگری استفاده شده است.",
           "SUCCESS_MESSAGE": "مخاطب با موفقیت ذخیره شد",
-          "ERROR_MESSAGE": "Unable to save contact. Please try again later."
+          "ERROR_MESSAGE": "ذخیره مخاطب ممکن نشد. لطفاً بعداً دوباره تلاش کنید."
         },
-        "BLOCK_SUCCESS_MESSAGE": "This contact is blocked successfully",
-        "BLOCK_ERROR_MESSAGE": "Unable to block contact. Please try again later.",
-        "UNBLOCK_SUCCESS_MESSAGE": "مخاطب با موفقیت رفع نسداد شد",
-        "UNBLOCK_ERROR_MESSAGE": "Unable to unblock contact. Please try again later.",
+        "BLOCK_SUCCESS_MESSAGE": "این مخاطب با موفقیت مسدود شد",
+        "BLOCK_ERROR_MESSAGE": "مسدود کردن مخاطب ممکن نشد. لطفاً بعداً دوباره تلاش کنید.",
+        "UNBLOCK_SUCCESS_MESSAGE": "این مخاطب با موفقیت از مسدودیت خارج شد",
+        "UNBLOCK_ERROR_MESSAGE": "رفع مسدودیت مخاطب ممکن نشد. لطفاً بعداً دوباره تلاش کنید.",
         "SORT_BY": {
-          "LABEL": "مرتب‌سازی براساس",
+          "LABEL": "مرتب‌سازی بر اساس",
           "OPTIONS": {
             "NAME": "نام",
             "EMAIL": "ایمیل",
@@ -330,39 +330,39 @@
             "COUNTRY": "کشور",
             "CITY": "شهر",
             "LAST_ACTIVITY": "آخرین فعالیت",
-            "CREATED_AT": "ایجاد شده در"
+            "CREATED_AT": "تاریخ ایجاد"
           }
         },
         "ORDER": {
-          "LABEL": "Ordering",
+          "LABEL": "ترتیب",
           "OPTIONS": {
-            "ASCENDING": "Ascending",
-            "DESCENDING": "Descending"
+            "ASCENDING": "صعودی",
+            "DESCENDING": "نزولی"
           }
         },
         "FILTERS": {
           "CREATE_SEGMENT": {
-            "TITLE": "آیا می‌خواهید این فیلتر را ذخیره کنید ؟",
+            "TITLE": "آیا می‌خواهید این فیلتر را ذخیره کنید؟",
             "CONFIRM": "ذخیره فیلتر",
             "LABEL": "نام",
-            "PLACEHOLDER": "Enter the name of the filter",
-            "ERROR": "Enter a valid name",
-            "SUCCESS_MESSAGE": "Filter saved successfully",
-            "ERROR_MESSAGE": "Unable to save filter. Please try again later."
+            "PLACEHOLDER": "نام فیلتر را وارد کنید",
+            "ERROR": "یک نام معتبر وارد کنید",
+            "SUCCESS_MESSAGE": "فیلتر با موفقیت ذخیره شد",
+            "ERROR_MESSAGE": "ذخیره فیلتر ممکن نشد. لطفاً بعداً دوباره تلاش کنید."
           },
           "DELETE_SEGMENT": {
-            "TITLE": "تاییدیه حذف",
-            "DESCRIPTION": "Are you sure you want to delete this filter?",
+            "TITLE": "تأیید حذف",
+            "DESCRIPTION": "آیا مطمئن هستید که می‌خواهید این فیلتر را حذف کنید؟",
             "CONFIRM": "بله، حذف شود",
-            "CANCEL": "نه، انصراف",
-            "SUCCESS_MESSAGE": "Filter deleted successfully",
-            "ERROR_MESSAGE": "Unable to delete filter. Please try again later."
+            "CANCEL": "خیر، انصراف",
+            "SUCCESS_MESSAGE": "فیلتر با موفقیت حذف شد",
+            "ERROR_MESSAGE": "حذف فیلتر ممکن نشد. لطفاً بعداً دوباره تلاش کنید."
           }
         }
       }
     },
     "PAGINATION_FOOTER": {
-      "SHOWING": "Showing {startItem} - {endItem} of {totalItems} contacts"
+      "SHOWING": "نمایش {startItem} - {endItem} از {totalItems} مخاطب | نمایش {startItem} - {endItem} از {totalItems} مخاطب"
     },
     "FILTER": {
       "NAME": "نام",
@@ -372,286 +372,286 @@
       "COUNTRY": "کشور",
       "CITY": "شهر",
       "COMPANY": "شرکت",
-      "CREATED_AT": "ایجاد شده در",
+      "CREATED_AT": "تاریخ ایجاد",
       "LAST_ACTIVITY": "آخرین فعالیت",
-      "REFERER_LINK": "پیوند ارجاع‌دهنده",
+      "REFERER_LINK": "لینک ارجاع‌دهنده",
       "BLOCKED": "مسدود شده",
       "BLOCKED_TRUE": "درست",
       "BLOCKED_FALSE": "نادرست",
       "BUTTONS": {
         "CLEAR_FILTERS": "پاک کردن فیلترها",
-        "UPDATE_SEGMENT": "Update segment",
+        "UPDATE_SEGMENT": "به‌روزرسانی بخش",
         "APPLY_FILTERS": "اعمال فیلترها",
         "ADD_FILTER": "افزودن فیلتر"
       },
       "TITLE": "فیلتر مخاطبین",
       "EDIT_SEGMENT": "ویرایش بخش",
-      "INVALID_SEGMENT": "This segment has an invalid filter. Edit the segment to fix it.",
-      "LOAD_ERROR": "Could not load filtered contacts. Try again.",
+      "INVALID_SEGMENT": "این بخش یک فیلتر نامعتبر دارد. برای رفع آن، بخش را ویرایش کنید.",
+      "LOAD_ERROR": "بارگذاری مخاطبان فیلترشده ممکن نشد. دوباره تلاش کنید.",
       "SEGMENT": {
-        "LABEL": "Segment name",
-        "INPUT_PLACEHOLDER": "Enter the name of the segment"
+        "LABEL": "نام بخش",
+        "INPUT_PLACEHOLDER": "نام بخش را وارد کنید"
       },
       "ACTIVE_FILTERS": {
-        "MORE_FILTERS": "+ {count} more filters",
+        "MORE_FILTERS": "+ {count} فیلتر دیگر",
         "CLEAR_FILTERS": "پاک کردن فیلترها"
       }
     },
     "CARD": {
-      "OF": "of",
+      "OF": "از",
       "VIEW_DETAILS": "مشاهده جزئیات",
       "EDIT_DETAILS_FORM": {
-        "TITLE": "ویرایش اطلاعات مخاطب",
+        "TITLE": "ویرایش جزئیات مخاطب",
         "FORM": {
           "FIRST_NAME": {
-            "PLACEHOLDER": "Enter the first name"
+            "PLACEHOLDER": "نام را وارد کنید"
           },
           "LAST_NAME": {
-            "PLACEHOLDER": "Enter the last name"
+            "PLACEHOLDER": "نام خانوادگی را وارد کنید"
           },
           "EMAIL_ADDRESS": {
-            "PLACEHOLDER": "Enter the email address",
-            "DUPLICATE": "این آدرس ایمیل برای مخاطب دیگری در حال استفاده است."
+            "PLACEHOLDER": "نشانی ایمیل را وارد کنید",
+            "DUPLICATE": "این نشانی ایمیل برای مخاطب دیگری استفاده شده است."
           },
           "PHONE_NUMBER": {
-            "PLACEHOLDER": "Enter the phone number",
-            "DUPLICATE": "این شماره تلفن برای مخاطب دیگری در حال استفاده است."
+            "PLACEHOLDER": "شماره تلفن را وارد کنید",
+            "DUPLICATE": "این شماره تلفن برای مخاطب دیگری استفاده شده است."
           },
           "CITY": {
             "PLACEHOLDER": "نام شهر را وارد کنید"
           },
           "COUNTRY": {
-            "PLACEHOLDER": "Select country"
+            "PLACEHOLDER": "کشور را انتخاب کنید"
           },
           "BIO": {
-            "PLACEHOLDER": "Enter the bio"
+            "PLACEHOLDER": "بیوگرافی را وارد کنید"
           },
           "COMPANY_NAME": {
             "PLACEHOLDER": "نام شرکت را وارد کنید"
           }
         },
-        "UPDATE_BUTTON": "Update contact",
-        "SUCCESS_MESSAGE": "Contact updated successfully",
-        "ERROR_MESSAGE": "Unable to update contact. Please try again later."
+        "UPDATE_BUTTON": "به‌روزرسانی مخاطب",
+        "SUCCESS_MESSAGE": "مخاطب با موفقیت به‌روزرسانی شد",
+        "ERROR_MESSAGE": "به‌روزرسانی مخاطب ممکن نشد. لطفاً بعداً دوباره تلاش کنید."
       },
       "SOCIAL_MEDIA": {
-        "TITLE": "Edit social links",
+        "TITLE": "ویرایش پیوندهای اجتماعی",
         "FORM": {
           "FACEBOOK": {
-            "PLACEHOLDER": "Add Facebook"
+            "PLACEHOLDER": "افزودن Facebook"
           },
           "GITHUB": {
-            "PLACEHOLDER": "Add Github"
+            "PLACEHOLDER": "افزودن Github"
           },
           "INSTAGRAM": {
-            "PLACEHOLDER": "Add Instagram"
+            "PLACEHOLDER": "افزودن Instagram"
           },
           "WHATSAPP": {
-            "PLACEHOLDER": "Add WhatsApp"
+            "PLACEHOLDER": "افزودن WhatsApp"
           },
           "TELEGRAM": {
-            "PLACEHOLDER": "Add Telegram"
+            "PLACEHOLDER": "افزودن Telegram"
           },
           "TIKTOK": {
-            "PLACEHOLDER": "Add TikTok"
+            "PLACEHOLDER": "افزودن TikTok"
           },
           "LINKEDIN": {
-            "PLACEHOLDER": "Add LinkedIn"
+            "PLACEHOLDER": "افزودن LinkedIn"
           },
           "TWITTER": {
-            "PLACEHOLDER": "Add Twitter"
+            "PLACEHOLDER": "افزودن Twitter"
           }
         }
       },
       "DELETE_CONTACT": {
-        "MESSAGE": "This action is permanent and irreversible.",
-        "BUTTON": "Delete now"
+        "MESSAGE": "این اقدام دائمی و غیرقابل بازگشت است.",
+        "BUTTON": "حذف فوری"
       }
     },
     "DETAILS": {
-      "CREATED_AT": "Created {date}",
-      "LAST_ACTIVITY": "Last active {date}",
-      "DELETE_CONTACT_DESCRIPTION": "Permanently delete this contact. This action is irreversible",
+      "CREATED_AT": "ایجاد شده در {date}",
+      "LAST_ACTIVITY": "آخرین فعالیت {date}",
+      "DELETE_CONTACT_DESCRIPTION": "این مخاطب به‌طور دائم حذف می‌شود. این اقدام غیرقابل بازگشت است",
       "DELETE_CONTACT": "حذف مخاطب",
       "DELETE_DIALOG": {
-        "TITLE": "تاییدیه حذف",
-        "DESCRIPTION": "Are you sure you want to delete this contact?",
+        "TITLE": "تأیید حذف",
+        "DESCRIPTION": "آیا مطمئن هستید که می‌خواهید این مخاطب را حذف کنید؟",
         "CONFIRM": "بله، حذف شود",
         "API": {
           "SUCCESS_MESSAGE": "مخاطب با موفقیت حذف شد",
-          "ERROR_MESSAGE": "مخاطب حذف نشد. لطفاً بعداً دوباره امتحان کنید."
+          "ERROR_MESSAGE": "حذف مخاطب ممکن نشد. لطفاً بعداً دوباره تلاش کنید."
         }
       },
       "AVATAR": {
         "UPLOAD": {
-          "ERROR_MESSAGE": "Could not upload avatar. Please try again later.",
-          "SUCCESS_MESSAGE": "Avatar uploaded successfully"
+          "ERROR_MESSAGE": "بارگذاری تصویر ممکن نشد. لطفاً بعداً دوباره تلاش کنید.",
+          "SUCCESS_MESSAGE": "تصویر با موفقیت بارگذاری شد"
         },
         "DELETE": {
-          "SUCCESS_MESSAGE": "آواتار با موفقیت حذف شد",
-          "ERROR_MESSAGE": "Could not delete avatar. Please try again later."
+          "SUCCESS_MESSAGE": "تصویر با موفقیت حذف شد",
+          "ERROR_MESSAGE": "حذف تصویر ممکن نشد. لطفاً بعداً دوباره تلاش کنید."
         }
       }
     },
     "SIDEBAR": {
       "TABS": {
-        "ATTRIBUTES": "ویژگی ها",
-        "HISTORY": "History",
+        "ATTRIBUTES": "ویژگی‌ها",
+        "HISTORY": "تاریخچه",
         "NOTES": "یادداشت‌ها",
-        "MEDIA": "Media",
-        "MERGE": "Merge"
+        "MEDIA": "رسانه",
+        "MERGE": "ادغام"
       },
       "HISTORY": {
-        "EMPTY_STATE": "این اولین گفتگوی این کاربر است"
+        "EMPTY_STATE": "هیچ گفتگوی قبلی‌ای به این مخاطب مرتبط نیست"
       },
       "ATTRIBUTES": {
-        "SEARCH_PLACEHOLDER": "Search for attributes",
-        "UNUSED_ATTRIBUTES": "{count} Used attribute | {count} Unused attributes",
-        "EMPTY_STATE": "There are no contact custom attributes available in this account. You can create a custom attribute in settings.",
+        "SEARCH_PLACEHOLDER": "جستجوی ویژگی‌ها",
+        "UNUSED_ATTRIBUTES": "{count} ویژگی استفاده‌شده | {count} ویژگی استفاده‌نشده",
+        "EMPTY_STATE": "هیچ ویژگی سفارشی مخاطبی در این حساب کاربری موجود نیست. می‌توانید در تنظیمات، یک ویژگی سفارشی بسازید.",
         "YES": "بله",
         "NO": "خیر",
         "TRIGGER": {
-          "SELECT": "مقدار را انتخاب کنید",
-          "INPUT": "Enter value"
+          "SELECT": "انتخاب مقدار",
+          "INPUT": "وارد کردن مقدار"
         },
         "VALIDATIONS": {
-          "INVALID_NUMBER": "Invalid number",
-          "REQUIRED": "مقدار معتبر مورد نیاز است",
-          "INVALID_INPUT": "Invalid input",
-          "INVALID_URL": "URL نامعتبر",
-          "INVALID_DATE": "Invalid date"
+          "INVALID_NUMBER": "عدد نامعتبر",
+          "REQUIRED": "مقدار معتبر الزامی است",
+          "INVALID_INPUT": "ورودی نامعتبر",
+          "INVALID_URL": "نشانی URL نامعتبر است",
+          "INVALID_DATE": "تاریخ نامعتبر"
         },
-        "NO_ATTRIBUTES": "هیچ ویژگی یافت نشد",
+        "NO_ATTRIBUTES": "هیچ ویژگی‌ای پیدا نشد",
         "API": {
-          "SUCCESS_MESSAGE": "ویژگی با موفقیت به روز شد",
+          "SUCCESS_MESSAGE": "ویژگی با موفقیت به‌روزرسانی شد",
           "DELETE_SUCCESS_MESSAGE": "ویژگی با موفقیت حذف شد",
-          "UPDATE_ERROR": "امکان به روزرسانی ویژگی وجود ندارد. لطفاً بعداً دوباره امتحان کنید",
-          "DELETE_ERROR": "امکان حذف ویژگی وجود ندارد. لطفاً بعداً دوباره امتحان کنید"
+          "UPDATE_ERROR": "به‌روزرسانی ویژگی ممکن نشد. لطفاً بعداً دوباره تلاش کنید",
+          "DELETE_ERROR": "حذف ویژگی ممکن نشد. لطفاً بعداً دوباره تلاش کنید"
         }
       },
       "MERGE": {
-        "TITLE": "ادغام مخاطبین",
-        "DESCRIPTION": "Combine two profiles into one, including all attributes and conversations. In case of conflict, the primary contact’s attributes will take precedence.",
+        "TITLE": "ادغام مخاطب",
+        "DESCRIPTION": "دو پروفایل را در یک پروفایل ترکیب کنید، شامل همه ویژگی‌ها و گفتگوها. در صورت تعارض، ویژگی‌های مخاطب اصلی اولویت دارند.",
         "PRIMARY": "مخاطب اصلی",
-        "PRIMARY_HELP_LABEL": "To be saved",
-        "PRIMARY_REQUIRED_ERROR": "Please select a contact to merge with before proceeding",
-        "PARENT": "To be merged",
-        "PARENT_HELP_LABEL": "حذف شود",
-        "EMPTY_STATE": "No contacts found",
-        "PLACEHOLDER": "Search for primary contact",
-        "SEARCH_PLACEHOLDER": "جستجو برای یک مخاطب",
-        "SEARCH_ERROR_MESSAGE": "Could not search for contacts. Please try again later.",
+        "PRIMARY_HELP_LABEL": "برای ذخیره",
+        "PRIMARY_REQUIRED_ERROR": "پیش از ادامه، یک مخاطب برای ادغام انتخاب کنید",
+        "PARENT": "برای ادغام",
+        "PARENT_HELP_LABEL": "برای حذف",
+        "EMPTY_STATE": "هیچ مخاطبی پیدا نشد",
+        "PLACEHOLDER": "جستجوی مخاطب اصلی",
+        "SEARCH_PLACEHOLDER": "جستجوی مخاطب",
+        "SEARCH_ERROR_MESSAGE": "جستجوی مخاطبین ممکن نشد. لطفاً بعداً دوباره تلاش کنید.",
         "SUCCESS_MESSAGE": "مخاطب با موفقیت ادغام شد",
-        "ERROR_MESSAGE": "نمی توان مخاطبین را ادغام کرد، دوباره امتحان کنید!",
+        "ERROR_MESSAGE": "ادغام مخاطبین ممکن نشد، دوباره تلاش کنید!",
         "IS_SEARCHING": "در حال جستجو...",
         "BUTTONS": {
           "CANCEL": "انصراف",
-          "CONFIRM": "ادغام مخاطبین"
+          "CONFIRM": "ادغام مخاطب"
         }
       },
       "NOTES": {
         "PLACEHOLDER": "افزودن یادداشت",
         "WROTE": "نوشت",
         "YOU": "شما",
-        "SAVE": "Save note",
-        "ADD_NOTE": "Add contact note",
-        "EXPAND": "Expand",
-        "COLLAPSE": "Collapse",
-        "NO_NOTES": "No notes, you can add notes from the contact details page.",
-        "EMPTY_STATE": "There are no notes associated to this contact. You can add a note by typing in the box above.",
-        "CONVERSATION_EMPTY_STATE": "There are no notes yet. Use the Add note button to create one."
+        "SAVE": "ذخیره یادداشت",
+        "ADD_NOTE": "افزودن یادداشت مخاطب",
+        "EXPAND": "گسترش",
+        "COLLAPSE": "جمع کردن",
+        "NO_NOTES": "یادداشتی وجود ندارد؛ می‌توانید یادداشت‌ها را از صفحه جزئیات مخاطب اضافه کنید.",
+        "EMPTY_STATE": "هیچ یادداشتی به این مخاطب مرتبط نیست. با تایپ در کادر بالا می‌توانید یادداشت اضافه کنید.",
+        "CONVERSATION_EMPTY_STATE": "هنوز یادداشتی وجود ندارد. برای ایجاد یادداشت از دکمه «افزودن یادداشت» استفاده کنید."
       }
     },
     "EMPTY_STATE": {
-      "TITLE": "No contacts found in this account",
-      "SUBTITLE": "Start adding new contacts by clicking on the button below",
-      "BUTTON_LABEL": "Add contact",
+      "TITLE": "هیچ مخاطبی در این حساب کاربری پیدا نشد",
+      "SUBTITLE": "با کلیک روی دکمه زیر، مخاطبین جدید را اضافه کنید",
+      "BUTTON_LABEL": "افزودن مخاطب",
       "SEARCH_EMPTY_STATE_TITLE": "هیچ مخاطبی با جستجوی شما مطابقت ندارد 🔍",
-      "LIST_EMPTY_STATE_TITLE": "No contacts available in this view 📋",
-      "ACTIVE_EMPTY_STATE_TITLE": "No contacts are active at the moment 🌙"
+      "LIST_EMPTY_STATE_TITLE": "در این نما مخاطبی موجود نیست 📋",
+      "ACTIVE_EMPTY_STATE_TITLE": "در حال حاضر هیچ مخاطب فعالی وجود ندارد 🌙"
     },
-    "LOAD_MORE": "Load more"
+    "LOAD_MORE": "بارگذاری بیشتر"
   },
   "CONTACTS_BULK_ACTIONS": {
-    "ASSIGN_LABELS": "اختصاص برچسب‌ها",
-    "REMOVE_LABELS": "Remove Labels",
-    "ASSIGN_LABELS_SUCCESS": "برچسب‌ها با موفقیت اختصاص یافتند.",
-    "ASSIGN_LABELS_FAILED": "Failed to assign labels",
-    "REMOVE_LABELS_SUCCESS": "Labels removed successfully.",
-    "REMOVE_LABELS_FAILED": "Failed to remove labels",
-    "DESCRIPTION": "Select the labels you want to add to the selected contacts.",
-    "NO_LABELS_FOUND": "No labels available yet.",
-    "SELECTED_COUNT": "{count} selected",
-    "CLEAR_SELECTION": "Clear selection",
-    "SELECT_ALL": "Select all ({count})",
+    "ASSIGN_LABELS": "تخصیص برچسب‌ها",
+    "REMOVE_LABELS": "حذف برچسب‌ها",
+    "ASSIGN_LABELS_SUCCESS": "برچسب‌ها با موفقیت تخصیص داده شدند.",
+    "ASSIGN_LABELS_FAILED": "تخصیص برچسب‌ها ناموفق بود",
+    "REMOVE_LABELS_SUCCESS": "برچسب‌ها با موفقیت حذف شدند.",
+    "REMOVE_LABELS_FAILED": "حذف برچسب‌ها ناموفق بود",
+    "DESCRIPTION": "برچسب‌هایی را که می‌خواهید به مخاطبین انتخاب‌شده اضافه کنید، انتخاب کنید.",
+    "NO_LABELS_FOUND": "هنوز برچسبی موجود نیست.",
+    "SELECTED_COUNT": "{count} انتخاب شده",
+    "CLEAR_SELECTION": "پاک کردن انتخاب",
+    "SELECT_ALL": "انتخاب همه ({count})",
     "DELETE_CONTACTS": "حذف",
-    "DELETE_SUCCESS": "Contacts deleted successfully.",
-    "DELETE_FAILED": "Failed to delete contacts.",
+    "DELETE_SUCCESS": "مخاطبین با موفقیت حذف شدند.",
+    "DELETE_FAILED": "حذف مخاطبین ناموفق بود.",
     "DELETE_DIALOG": {
-      "TITLE": "Delete selected contacts",
-      "SINGULAR_TITLE": "Delete selected contact",
-      "DESCRIPTION": "This will permanently delete {count} selected contacts. This action cannot be undone.",
-      "SINGULAR_DESCRIPTION": "This will permanently delete the selected contact. This action cannot be undone.",
-      "CONFIRM_MULTIPLE": "Delete contacts",
+      "TITLE": "حذف مخاطبین انتخاب‌شده",
+      "SINGULAR_TITLE": "حذف مخاطب انتخاب‌شده",
+      "DESCRIPTION": "این کار {count} مخاطب انتخاب‌شده را به‌طور دائم حذف می‌کند. این اقدام غیرقابل بازگشت است.",
+      "SINGULAR_DESCRIPTION": "این کار مخاطب انتخاب‌شده را به‌طور دائم حذف می‌کند. این اقدام غیرقابل بازگشت است.",
+      "CONFIRM_MULTIPLE": "حذف مخاطبین",
       "CONFIRM_SINGLE": "حذف مخاطب"
     }
   },
   "COMPOSE_NEW_CONVERSATION": {
     "CONTACT_SEARCH": {
-      "ERROR_MESSAGE": "We couldn’t complete the search. Please try again."
+      "ERROR_MESSAGE": "جستجو کامل نشد. لطفاً دوباره تلاش کنید."
     },
     "CONTACT_CREATE": {
-      "ERROR_MESSAGE": "We couldn’t create the contact. Please try again."
+      "ERROR_MESSAGE": "ایجاد مخاطب کامل نشد. لطفاً دوباره تلاش کنید."
     },
     "FORM": {
-      "GO_TO_CONVERSATION": "نمایش",
-      "SUCCESS_MESSAGE": "The message was sent successfully!",
-      "ERROR_MESSAGE": "An error occurred while creating the conversation. Please try again later.",
-      "NO_INBOX_ALERT": "There are no available inboxes to start a conversation with this contact.",
+      "GO_TO_CONVERSATION": "مشاهده",
+      "SUCCESS_MESSAGE": "پیام با موفقیت ارسال شد!",
+      "ERROR_MESSAGE": "هنگام ایجاد گفتگو خطایی رخ داد. لطفاً بعداً دوباره تلاش کنید.",
+      "NO_INBOX_ALERT": "هیچ صندوق ورودی‌ای برای شروع گفتگو با این مخاطب در دسترس نیست.",
       "CONTACT_SELECTOR": {
         "LABEL": "به:",
-        "TAG_INPUT_PLACEHOLDER": "Enter at least 2 characters to search by name, email, or phone number",
-        "CONTACT_CREATING": "Creating contact..."
+        "TAG_INPUT_PLACEHOLDER": "حداقل ۲ نویسه برای جستجو بر اساس نام، ایمیل یا شماره تلفن وارد کنید",
+        "CONTACT_CREATING": "در حال ایجاد مخاطب..."
       },
       "INBOX_SELECTOR": {
-        "LABEL": "Via:",
-        "BUTTON": "Show inboxes"
+        "LABEL": "از طریق:",
+        "BUTTON": "نمایش صندوق‌های ورودی"
       },
       "EMAIL_OPTIONS": {
         "SUBJECT_LABEL": "موضوع :",
-        "SUBJECT_PLACEHOLDER": "Enter your email subject here",
-        "CC_LABEL": "Cc:",
-        "CC_PLACEHOLDER": "Enter at least 2 characters to search by email",
-        "BCC_LABEL": "Bcc:",
-        "BCC_PLACEHOLDER": "Enter at least 2 characters to search by email",
-        "BCC_BUTTON": "Bcc"
+        "SUBJECT_PLACEHOLDER": "موضوع ایمیل را اینجا وارد کنید",
+        "CC_LABEL": "رونوشت:",
+        "CC_PLACEHOLDER": "حداقل ۲ نویسه برای جستجو بر اساس ایمیل وارد کنید",
+        "BCC_LABEL": "رونوشت مخفی:",
+        "BCC_PLACEHOLDER": "حداقل ۲ نویسه برای جستجو بر اساس ایمیل وارد کنید",
+        "BCC_BUTTON": "رونوشت مخفی"
       },
       "MESSAGE_EDITOR": {
         "PLACEHOLDER": "پیام خود را اینجا بنویسید..."
       },
       "WHATSAPP_OPTIONS": {
-        "LABEL": "Select template",
-        "SEARCH_PLACEHOLDER": "Search templates",
-        "EMPTY_STATE": "No templates found",
+        "LABEL": "انتخاب الگو",
+        "SEARCH_PLACEHOLDER": "جستجوی الگوها",
+        "EMPTY_STATE": "هیچ الگویی پیدا نشد",
         "TEMPLATE_PARSER": {
-          "TEMPLATE_NAME": "WhatsApp template: {templateName}",
+          "TEMPLATE_NAME": "الگوی واتس‌اپ: {templateName}",
           "VARIABLES": "متغیرها",
           "BACK": "بازگشت",
           "SEND_MESSAGE": "ارسال پیام"
         }
       },
       "TWILIO_OPTIONS": {
-        "LABEL": "Select template",
-        "SEARCH_PLACEHOLDER": "Search templates",
-        "EMPTY_STATE": "No templates found",
+        "LABEL": "انتخاب الگو",
+        "SEARCH_PLACEHOLDER": "جستجوی الگوها",
+        "EMPTY_STATE": "هیچ الگویی پیدا نشد",
         "TEMPLATE_PARSER": {
           "BACK": "بازگشت",
           "SEND_MESSAGE": "ارسال پیام"
         }
       },
       "ACTION_BUTTONS": {
-        "DISCARD": "Discard",
-        "SEND": "Send ({keyCode})"
+        "DISCARD": "انصراف از پیش‌نویس",
+        "SEND": "ارسال ({keyCode})"
       }
     }
   }

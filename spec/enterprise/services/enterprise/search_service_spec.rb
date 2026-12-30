@@ -35,6 +35,36 @@ RSpec.describe Enterprise::SearchService do
     expect(message_ids).not_to include(restricted_message.id)
   end
 
+  it 'applies Persian variant matching to restricted-role message search' do
+    assigned_message.update!(content: 'پیگیری ياس')
+    restricted_message.update!(content: 'پیگیری ياس')
+    account.enable_features!('advanced_search')
+
+    persian_search = SearchService.new(
+      current_user: user,
+      current_account: account,
+      params: { q: 'یاس' },
+      search_type: 'Message'
+    )
+
+    expect(persian_search.perform[:messages].map(&:id)).to contain_exactly(assigned_message.id)
+  end
+
+  it 'matches stored ZWNJ text in restricted-role message search when the query omits it' do
+    assigned_message.update!(content: 'سفارش شما آماده می‌شود')
+    restricted_message.update!(content: 'سفارش شما آماده می‌شود')
+    account.enable_features!('advanced_search')
+
+    persian_search = SearchService.new(
+      current_user: user,
+      current_account: account,
+      params: { q: 'میشود' },
+      search_type: 'Message'
+    )
+
+    expect(persian_search.perform[:messages].map(&:id)).to contain_exactly(assigned_message.id)
+  end
+
   it 'applies the same permission scope to conversation search' do
     assigned_conversation.contact.update!(name: 'restricted search term')
     restricted_conversation.contact.update!(name: 'restricted search term')

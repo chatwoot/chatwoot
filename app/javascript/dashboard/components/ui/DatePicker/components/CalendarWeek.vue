@@ -1,4 +1,6 @@
 <script setup>
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import {
   monthName,
   yearName,
@@ -12,6 +14,8 @@ import {
   CALENDAR_TYPES,
   CALENDAR_PERIODS,
 } from '../helpers/DatePickerHelper';
+import { formatJalaliDay } from 'shared/helpers/jalaliDateHelper';
+import { isPersianLocale } from 'shared/helpers/localeHelper';
 
 import CalendarWeekLabel from './CalendarWeekLabel.vue';
 import CalendarAction from './CalendarAction.vue';
@@ -38,8 +42,15 @@ const emit = defineEmits([
   'setView',
 ]);
 
+const { locale } = useI18n();
 const { START_CALENDAR } = CALENDAR_TYPES;
 const { MONTH } = CALENDAR_PERIODS;
+
+const currentViewDate = computed(() =>
+  props.calendarType === START_CALENDAR
+    ? props.startCurrentDate
+    : props.endCurrentDate
+);
 
 const emitHoveredEndDate = day => {
   emit('updateHoveredEndDate', day);
@@ -60,13 +71,9 @@ const setViewMode = (type, mode) => {
   emit('setView', type, mode);
 };
 
-const weeks = calendarType => {
-  return getWeeksForMonth(
-    calendarType === START_CALENDAR
-      ? props.startCurrentDate
-      : props.endCurrentDate
-  );
-};
+const weeks = computed(() =>
+  getWeeksForMonth(currentViewDate.value, undefined, locale?.value)
+);
 
 const isSelectedStartOrEndDate = day => {
   return (
@@ -80,12 +87,7 @@ const isInRange = day => {
 };
 
 const isInCurrentMonth = day => {
-  return isCurrentMonth(
-    day,
-    props.calendarType === START_CALENDAR
-      ? props.startCurrentDate
-      : props.endCurrentDate
-  );
+  return isCurrentMonth(day, currentViewDate.value, locale?.value);
 };
 
 const isHoveringInRange = day => {
@@ -119,6 +121,9 @@ const dayClasses = day => ({
   'outline outline-1 outline-n-blue-8 -outline-offset-1 !text-n-blue-11':
     isToday(props.currentDate, day) && !isSelectedStartOrEndDate(day),
 });
+
+const dayLabel = day =>
+  isPersianLocale(locale?.value) ? formatJalaliDay(day) : day.getDate();
 </script>
 
 <template>
@@ -126,23 +131,15 @@ const dayClasses = day => ({
     <CalendarAction
       :view-mode="MONTH"
       :calendar-type="calendarType"
-      :first-button-label="
-        monthName(
-          calendarType === START_CALENDAR ? startCurrentDate : endCurrentDate
-        )
-      "
-      :button-label="
-        yearName(
-          calendarType === START_CALENDAR ? startCurrentDate : endCurrentDate
-        )
-      "
+      :first-button-label="monthName(currentViewDate, locale)"
+      :button-label="yearName(currentViewDate, locale)"
       @prev="onClickPrev"
       @next="onClickNext"
       @set-view="setViewMode"
     />
     <CalendarWeekLabel />
     <div
-      v-for="week in weeks(calendarType)"
+      v-for="week in weeks"
       :key="week[0].getTime()"
       class="grid max-w-md grid-cols-7 gap-2 mx-auto overflow-hidden rounded-lg"
     >
@@ -155,15 +152,15 @@ const dayClasses = day => ({
         @mouseleave="emitHoveredEndDate(null)"
         @click="emitSelectDate(day)"
       >
-        {{ day.getDate() }}
+        {{ dayLabel(day) }}
         <span
           v-if="
             (isInRange(day) || isHoveringInRange(day)) &&
             isNextDayInRange(day) &&
-            !isLastDayOfMonth(day) &&
+            !isLastDayOfMonth(day, locale) &&
             isInCurrentMonth(day)
           "
-          class="absolute bottom-0 w-6 h-8 ltr:-right-4 rtl:-left-4 bg-n-blue-4 dark:bg-n-blue-5 -z-10"
+          class="absolute bottom-0 w-6 h-8 -end-4 bg-n-blue-4 dark:bg-n-blue-5 -z-10"
         />
       </div>
     </div>

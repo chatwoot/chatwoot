@@ -4,6 +4,7 @@ import { OnClickOutside } from '@vueuse/components';
 import { useI18n } from 'vue-i18n';
 
 import ComboBoxDropdown from 'dashboard/components-next/combobox/ComboBoxDropdown.vue';
+import { includesPersianText } from 'shared/helpers/localeHelper';
 
 const props = defineProps({
   options: {
@@ -53,9 +54,8 @@ const dropdownRef = ref(null);
 const comboboxRef = ref(null);
 
 const filteredOptions = computed(() => {
-  const searchTerm = search.value.toLowerCase();
   return props.options.filter(option =>
-    option.label?.toLowerCase().includes(searchTerm)
+    includesPersianText(option.label, search.value)
   );
 });
 

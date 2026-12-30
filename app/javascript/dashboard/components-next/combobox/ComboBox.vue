@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 
 import Button from 'dashboard/components-next/button/Button.vue';
 import ComboBoxDropdown from 'dashboard/components-next/combobox/ComboBoxDropdown.vue';
+import { includesPersianText } from 'shared/helpers/localeHelper';
 
 const props = defineProps({
   options: {
@@ -50,9 +51,8 @@ const filteredOptions = computed(() => {
   }
 
   // For local search, filter options based on search term
-  const searchTerm = search.value.toLowerCase();
   return props.options.filter(option =>
-    option.label.toLowerCase().includes(searchTerm)
+    includesPersianText(option.label, search.value)
   );
 });
 const selectPlaceholder = computed(() => {

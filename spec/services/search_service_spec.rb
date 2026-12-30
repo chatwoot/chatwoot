@@ -878,4 +878,51 @@ describe SearchService do
       end
     end
   end
+
+  context 'when Persian names use Arabic letter variants' do
+    let!(:arabic_contact) { create(:contact, account: account, name: 'ياس كريمي', email: 'yass@example.ir') }
+    let!(:arabic_conversation) { create(:conversation, contact: arabic_contact, inbox: inbox, account: account) }
+    let!(:arabic_message) do
+      create(:message, account: account, inbox: inbox, conversation: arabic_conversation, content: 'پیگیری سفارش ياس')
+    end
+
+    it 'finds contacts when the query uses Persian yeh and kaf' do
+      search = described_class.new(current_user: user, current_account: account, params: { q: 'یاس کریمی' }, search_type: 'Contact')
+
+      expect(search.perform[:contacts].map(&:id)).to include(arabic_contact.id)
+    end
+
+    it 'finds conversations when the query uses Persian yeh and kaf' do
+      search = described_class.new(current_user: user, current_account: account, params: { q: 'کریمی' }, search_type: 'Conversation')
+
+      expect(search.perform[:conversations].map(&:id)).to include(arabic_conversation.id)
+    end
+
+    it 'finds messages whose stored text uses Arabic yeh' do
+      search = described_class.new(current_user: user, current_account: account, params: { q: 'یاس' }, search_type: 'Message')
+
+      expect(search.perform[:messages].map(&:id)).to include(arabic_message.id)
+    end
+
+    it 'does not match unrelated characters when searching Persian digits' do
+      persian_digits = create(:contact, account: account, name: 'سفارش ۱۲۳', email: 'order@example.ir')
+      latin_letters = create(:contact, account: account, name: 'ABC 456', email: 'letters@example.ir')
+
+      search = described_class.new(current_user: user, current_account: account, params: { q: '۱۲۳' }, search_type: 'Contact')
+      results = search.perform[:contacts].map(&:id)
+
+      expect(results).to include(persian_digits.id)
+      expect(results).not_to include(latin_letters.id)
+    end
+
+    it 'matches stored ZWNJ text regardless of separators in the query' do
+      with_zwnj = create(:message, account: account, inbox: inbox, conversation: arabic_conversation, content: 'سفارش شما آماده می‌شود')
+      without_zwnj = create(:message, account: account, inbox: inbox, conversation: arabic_conversation, content: 'سفارش شما آماده میشود')
+
+      ['میشود', "می\u200cشود", 'می شود'].each do |query|
+        search = described_class.new(current_user: user, current_account: account, params: { q: query }, search_type: 'Message')
+        expect(search.perform[:messages].map(&:id)).to include(with_zwnj.id, without_zwnj.id)
+      end
+    end
+  end
 end

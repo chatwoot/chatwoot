@@ -1,112 +1,112 @@
 {
   "AUDIT_LOGS": {
-    "HEADER": "گزارش های حسابرسی",
-    "HEADER_BTN_TXT": "اضافه کردن گزارش های حسابرسی",
-    "LOADING": "واکشی گزارش های حسابرسی",
-    "DESCRIPTION": "Audit Logs maintain a record of activities in your account, allowing you to track and audit your account, team, or services.",
-    "LEARN_MORE": "Learn more about audit logs",
-    "SEARCH_404": "هیچ آیتمی با این مشخصات یافت نشد",
-    "SIDEBAR_TXT": "<p><b>گزارش‌های حسابرسی</b> </p><p> گزارش‌های حسابرسی مسیرهایی برای رویدادها و اقدامات در یک سیستم Chatwoot هستند. </p>",
-    "COUNT": "{n} event | {n} events",
+    "HEADER": "گزارش‌های حسابرسی",
+    "HEADER_BTN_TXT": "افزودن گزارش حسابرسی",
+    "LOADING": "در حال دریافت گزارش‌های حسابرسی",
+    "DESCRIPTION": "گزارش‌های حسابرسی سابقه‌ای از فعالیت‌های حساب کاربری شما نگه می‌دارند و به شما امکان می‌دهند حساب کاربری، تیم یا سرویس‌های خود را ردیابی و بررسی کنید.",
+    "LEARN_MORE": "درباره گزارش‌های حسابرسی بیشتر بدانید",
+    "SEARCH_404": "موردی مطابق این جستجو وجود ندارد",
+    "SIDEBAR_TXT": "<p><b>گزارش‌های حسابرسی</b> </p><p> گزارش‌های حسابرسی ردپای رویدادها و اقدامات در سیستم Chatwoot هستند. </p>",
+    "COUNT": "{n} رویداد | {n} رویداد",
     "FILTERS": {
-      "SEARCH_PLACEHOLDER": "Search by name or email",
-      "ALL_EVENTS": "All events",
-      "DATE_RANGE": "Date range",
+      "SEARCH_PLACEHOLDER": "جستجو بر اساس نام یا ایمیل",
+      "ALL_EVENTS": "همه رویدادها",
+      "DATE_RANGE": "بازه تاریخی",
       "CLEAR_ALL": "پاک کردن فیلترها",
       "EVENT_TYPE_GROUPS": {
-        "ACCESS": "Access",
-        "AGENTS_TEAMS": "Agents & teams",
+        "ACCESS": "دسترسی",
+        "AGENTS_TEAMS": "کارشناسان و تیم‌ها",
         "CONFIGURATION": "پیکربندی",
         "CONVERSATIONS": "گفتگوها"
       },
       "EVENT_TYPES": {
-        "SIGN_IN_OUT": "Sign in / sign out",
-        "AGENTS": "ایجنت ها",
+        "SIGN_IN_OUT": "ورود و خروج",
+        "AGENTS": "کارشناسان",
         "TEAMS": "تیم‌ها",
-        "TEAM_MEMBERS": "Team members",
-        "INBOX_MEMBERS": "Inbox collaborators",
-        "ACCOUNT": "تنظیمات حساب",
+        "TEAM_MEMBERS": "اعضای تیم",
+        "INBOX_MEMBERS": "همکاران صندوق ورودی",
+        "ACCOUNT": "تنظیمات حساب کاربری",
         "INBOXES": "صندوق‌های ورودی",
-        "WEBHOOKS": "وب هوک",
-        "AUTOMATION_RULES": "Automation rules",
+        "WEBHOOKS": "وبهوک‌ها",
+        "AUTOMATION_RULES": "قوانین خودکارسازی",
         "MACROS": "ماکروها",
-        "CONVERSATION_DELETIONS": "Conversation deletions",
-        "MESSAGE_DELETIONS": "Message deletions"
+        "CONVERSATION_DELETIONS": "حذف گفتگوها",
+        "MESSAGE_DELETIONS": "حذف پیام‌ها"
       },
       "SORT": {
-        "NEWEST": "Newest first",
-        "OLDEST": "Oldest first"
+        "NEWEST": "جدیدترین اول",
+        "OLDEST": "قدیمی‌ترین اول"
       }
     },
     "LIST": {
-      "404": "هیچ گزارش حسابرسی در این حساب موجود نیست.",
-      "TITLE": "مدیریت گزارش های حسابرسی",
-      "DESC": "گزارش های حسابرسی مسیرهایی برای رویدادها و اقدامات در یک سیستم چت ووت هستند.",
+      "404": "هیچ گزارش حسابرسی‌ای در این حساب کاربری موجود نیست.",
+      "TITLE": "مدیریت گزارش‌های حسابرسی",
+      "DESC": "گزارش‌های حسابرسی ردپای رویدادها و اقدامات در سیستم Chatwoot هستند.",
       "TABLE_HEADER": {
-        "ACTIVITY": "کاربر",
-        "TIME": "اقدام",
-        "IP_ADDRESS": "آدرس آی‌پی",
-        "LOCATION": "مکان"
+        "ACTIVITY": "فعالیت",
+        "TIME": "زمان",
+        "IP_ADDRESS": "نشانی IP",
+        "LOCATION": "موقعیت"
       }
     },
     "API": {
-      "SUCCESS_MESSAGE": "گزارش های حسابرسی با موفقیت بازیابی شد",
-      "ERROR_MESSAGE": "متاسفانه ارتباط با سرور برقرار نشد، مجددا امتحان کنید"
+      "SUCCESS_MESSAGE": "گزارش‌های حسابرسی با موفقیت دریافت شد",
+      "ERROR_MESSAGE": "اتصال به سرور Woot برقرار نشد. لطفاً بعداً دوباره تلاش کنید"
     },
     "DEFAULT_USER": "سیستم",
     "AUTOMATION_RULE": {
-      "ADD": "{agentName} created a new automation rule (#{id})",
-      "EDIT": "{agentName} updated an automation rule (#{id})",
-      "DELETE": "{agentName} deleted an automation rule (#{id})"
+      "ADD": "{agentName} یک قانون خودکارسازی جدید ایجاد کرد (#{id})",
+      "EDIT": "{agentName} یک قانون خودکارسازی را به‌روزرسانی کرد (#{id})",
+      "DELETE": "{agentName} یک قانون خودکارسازی را حذف کرد (#{id})"
     },
     "ACCOUNT_USER": {
-      "ADD": "{agentName} از {invitee} دعوت کرد به عنوان {role} به سیستم اضافه شود",
+      "ADD": "{agentName} کاربر {invitee} را به‌عنوان {role} به حساب کاربری دعوت کرد",
       "EDIT": {
-        "SELF": "{agentName} مقدار {attributes} را به {values} تغییر داد",
-        "OTHER": "{agentName} مقدار {attributes} مربوط به {user} را به {values} تغییر داد",
-        "DELETED": "{agentName} changed {attributes} of a deleted user to {values}"
+        "SELF": "{agentName} {attributes} خود را به {values} تغییر داد",
+        "OTHER": "{agentName} {attributes} کاربر {user} را به {values} تغییر داد",
+        "DELETED": "{agentName} {attributes} یک کاربر حذف‌شده را به {values} تغییر داد"
       }
     },
     "INBOX": {
-      "ADD": "{agentName} created a new inbox (#{id})",
-      "EDIT": "{agentName} updated an inbox (#{id})",
-      "DELETE": "{agentName} deleted an inbox (#{id})"
+      "ADD": "{agentName} یک صندوق ورودی جدید ایجاد کرد (#{id})",
+      "EDIT": "{agentName} یک صندوق ورودی را به‌روزرسانی کرد (#{id})",
+      "DELETE": "{agentName} یک صندوق ورودی را حذف کرد (#{id})"
     },
     "WEBHOOK": {
-      "ADD": "{agentName} created a new webhook (#{id})",
-      "EDIT": "{agentName} updated a webhook (#{id})",
-      "DELETE": "{agentName} deleted a webhook (#{id})"
+      "ADD": "{agentName} یک وبهوک جدید ایجاد کرد (#{id})",
+      "EDIT": "{agentName} یک وبهوک را به‌روزرسانی کرد (#{id})",
+      "DELETE": "{agentName} یک وبهوک را حذف کرد (#{id})"
     },
     "USER_ACTION": {
       "SIGN_IN": "{agentName} وارد شد",
       "SIGN_OUT": "{agentName} خارج شد"
     },
     "TEAM": {
-      "ADD": "{agentName} created a new team (#{id})",
-      "EDIT": "{agentName} updated a team (#{id})",
-      "DELETE": "{agentName} deleted a team (#{id})"
+      "ADD": "{agentName} یک تیم جدید ایجاد کرد (#{id})",
+      "EDIT": "{agentName} یک تیم را به‌روزرسانی کرد (#{id})",
+      "DELETE": "{agentName} یک تیم را حذف کرد (#{id})"
     },
     "MACRO": {
-      "ADD": "{agentName} created a new macro (#{id})",
-      "EDIT": "{agentName} updated a macro (#{id})",
-      "DELETE": "{agentName} deleted a macro (#{id})"
+      "ADD": "{agentName} یک ماکرو جدید ایجاد کرد (#{id})",
+      "EDIT": "{agentName} یک ماکرو را به‌روزرسانی کرد (#{id})",
+      "DELETE": "{agentName} یک ماکرو را حذف کرد (#{id})"
     },
     "INBOX_MEMBER": {
-      "ADD": "{agentName} added {user} to the inbox(#{inbox_id})",
-      "REMOVE": "{agentName} removed {user} from the inbox(#{inbox_id})"
+      "ADD": "{agentName} کاربر {user} را به صندوق ورودی (#{inbox_id}) افزود",
+      "REMOVE": "{agentName} کاربر {user} را از صندوق ورودی (#{inbox_id}) حذف کرد"
     },
     "TEAM_MEMBER": {
-      "ADD": "{agentName} added {user} to the team(#{team_id})",
-      "REMOVE": "{agentName} removed {user} from the team(#{team_id})"
+      "ADD": "{agentName} کاربر {user} را به تیم (#{team_id}) افزود",
+      "REMOVE": "{agentName} کاربر {user} را از تیم (#{team_id}) حذف کرد"
     },
     "ACCOUNT": {
-      "EDIT": "{agentName} updated the account configuration (#{id})"
+      "EDIT": "{agentName} پیکربندی حساب کاربری را به‌روزرسانی کرد (#{id})"
     },
     "CONVERSATION": {
-      "DELETE": "{agentName} deleted conversation #{id}"
+      "DELETE": "{agentName} گفتگوی #{id} را حذف کرد"
     },
     "MESSAGE": {
-      "DELETE": "{agentName} deleted a message in conversation #{conversationId}"
+      "DELETE": "{agentName} یک پیام را در گفتگوی #{conversationId} حذف کرد"
     }
   }
 }

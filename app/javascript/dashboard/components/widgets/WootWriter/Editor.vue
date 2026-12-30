@@ -873,7 +873,7 @@ function createEditorView() {
   editorView = new EditorView(editor.value, {
     state: state,
     editable: () => !props.disabled,
-    attributes: { class: 'resizable-editor-body' },
+    attributes: { class: 'resizable-editor-body', dir: 'auto' },
     nodeViews: {
       image: imageResizeView,
     },

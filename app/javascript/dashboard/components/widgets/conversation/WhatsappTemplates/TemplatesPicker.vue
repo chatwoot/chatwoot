@@ -9,6 +9,7 @@ import {
 } from 'dashboard/helper/templateHelper';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import { useI18n } from 'vue-i18n';
+import { includesPersianText } from 'shared/helpers/localeHelper';
 
 const props = defineProps({
   inboxId: {
@@ -47,7 +48,7 @@ const availableTemplateMessages = computed(() => {
 
 const filteredTemplateMessages = computed(() =>
   availableTemplateMessages.value.filter(template =>
-    template.name.toLowerCase().includes(query.value.toLowerCase())
+    includesPersianText(template.name, query.value)
   )
 );
 
