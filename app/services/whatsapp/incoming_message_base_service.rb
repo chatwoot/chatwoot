@@ -5,6 +5,7 @@ class Whatsapp::IncomingMessageBaseService
   include ::Whatsapp::IncomingMessageServiceHelpers
   include ::Whatsapp::IncomingMessageIdentifierHelper
   include ::Whatsapp::IncomingContactMessageHandler
+  include ::Whatsapp::UnavailableMessageReplacement
 
   class ConversationRequiresLockError < StandardError; end
 
@@ -39,7 +40,7 @@ class Whatsapp::IncomingMessageBaseService
     # misconfigurations in the Meta business manager account.
     # We use an atomic Redis SET NX to prevent concurrent workers from both
     # processing the same message simultaneously.
-    return if find_message_by_source_id(messages_data.first[:id])
+    return if already_processed_message?
     return unless lock_message_source_id!
 
     set_contact
@@ -80,6 +81,7 @@ class Whatsapp::IncomingMessageBaseService
     process_in_reply_to(message)
 
     message_type == 'contacts' ? create_contact_messages(message) : create_regular_message(message)
+    replace_unavailable_placeholder if @unavailable_placeholder
   end
 
   # WhatsApp delivers messages it cannot render (e.g. coexistence companion-device syncs that
@@ -110,6 +112,11 @@ class Whatsapp::IncomingMessageBaseService
   end
 
   def set_conversation
+    if @unavailable_placeholder
+      @conversation = @unavailable_placeholder.conversation
+      return
+    end
+
     # Reuse is scoped to the contact inbox that resolved this message, never to the contact. A contact
     # can hold unrelated WhatsApp identities in the same inbox, either from coexistence or from a
     # dashboard merge, and a contact wide lookup cannot tell them apart: it would answer one identity

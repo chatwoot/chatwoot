@@ -369,6 +369,102 @@ describe Whatsapp::IncomingMessageService do
       end
     end
 
+    context 'when an unavailable message is re-delivered with its content' do
+      let(:wamid) { 'wamid.COEXISTENCE_REDELIVERY' }
+      let(:contacts) { [{ 'profile' => { 'name' => 'Sojan Jose' }, 'wa_id' => '2423423243' }] }
+      let(:unsupported_params) do
+        {
+          'contacts' => contacts,
+          'messages' => [{
+            'errors' => [{ 'code' => 131_060, 'title' => 'This message is unavailable.' }],
+            'from' => '2423423243', 'id' => wamid, 'timestamp' => '1794842930',
+            'type' => 'unsupported', 'unsupported' => { 'type' => 'unknown' }
+          }]
+        }.with_indifferent_access
+      end
+      let(:referral) { { 'source_type' => 'ad', 'source_id' => '120000000000000001', 'ctwa_clid' => 'clid' } }
+      let(:text_params) do
+        {
+          'contacts' => contacts,
+          'messages' => [{
+            'from' => '2423423243', 'id' => wamid, 'timestamp' => '1794842932',
+            'type' => 'text', 'text' => { 'body' => 'Hola! Quiero más información' }, 'referral' => referral
+          }]
+        }.with_indifferent_access
+      end
+
+      def process(params)
+        described_class.new(inbox: whatsapp_channel.inbox, params: params).perform
+      end
+
+      it 'replaces the placeholder with the real message in the same conversation' do
+        process(unsupported_params)
+        placeholder = whatsapp_channel.inbox.messages.last
+
+        process(text_params)
+
+        expect(Message.exists?(placeholder.id)).to be(false)
+        expect(whatsapp_channel.inbox.messages.count).to eq(1)
+        message = whatsapp_channel.inbox.messages.last
+        expect(message.conversation_id).to eq(placeholder.conversation_id)
+        expect(message.source_id).to eq(wamid)
+        expect(message.content).to eq('Hola! Quiero más información')
+        expect(message.content_attributes['is_unsupported']).to be_nil
+        expect(message.content_attributes['referral']).to eq(referral)
+      end
+
+      it 'dispatches message created for the real message' do
+        process(unsupported_params)
+        allow(Rails.configuration.dispatcher).to receive(:dispatch)
+
+        process(text_params)
+
+        message = whatsapp_channel.inbox.messages.last
+        expect(Rails.configuration.dispatcher).to have_received(:dispatch)
+          .with(Events::Types::MESSAGE_CREATED, anything, hash_including(message: message))
+      end
+
+      it 'points replies that quoted the placeholder at the real message' do
+        process(unsupported_params)
+        placeholder = whatsapp_channel.inbox.messages.last
+        reply = create(:message, conversation: placeholder.conversation, message_type: :outgoing,
+                                 content_attributes: { in_reply_to: placeholder.id })
+
+        process(text_params)
+
+        message = Message.find_by!(source_id: wamid)
+        expect(reply.reload.content_attributes['in_reply_to']).to eq(message.id)
+        expect(reply.content_attributes['in_reply_to_external_id']).to eq(wamid)
+      end
+
+      it 'ignores further deliveries of the same wamid after the replacement' do
+        process(unsupported_params)
+        process(text_params)
+        message = whatsapp_channel.inbox.messages.last
+
+        process(text_params)
+        process(unsupported_params)
+
+        expect(whatsapp_channel.inbox.messages.pluck(:id)).to eq([message.id])
+      end
+
+      it 'keeps a single placeholder when the unsupported event is repeated' do
+        process(unsupported_params)
+        process(unsupported_params)
+
+        expect(whatsapp_channel.inbox.messages.count).to eq(1)
+        expect(whatsapp_channel.inbox.messages.last.content_attributes['is_unsupported']).to be(true)
+      end
+
+      it 'skips the unsupported event when the real message arrived first' do
+        process(text_params)
+        process(unsupported_params)
+
+        expect(whatsapp_channel.inbox.messages.count).to eq(1)
+        expect(whatsapp_channel.inbox.messages.last.content).to eq('Hola! Quiero más información')
+      end
+    end
+
     context 'when valid status params' do
       let(:from) { '2423423243' }
       let(:contact_inbox) { create(:contact_inbox, inbox: whatsapp_channel.inbox, source_id: from) }
