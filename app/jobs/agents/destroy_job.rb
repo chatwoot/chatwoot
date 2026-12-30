@@ -7,10 +7,20 @@ class Agents::DestroyJob < ApplicationJob
       remove_user_from_teams(account, user)
       remove_user_from_inboxes(account, user)
       unassign_conversations(account, user)
+      remove_user_records(account, user)
     end
   end
 
   private
+
+  def remove_user_records(account, user)
+    user.custom_filters.where(account: account).destroy_all
+    user.conversation_participants.where(account: account).destroy_all
+    # delete_all: destroying a mention re-broadcasts conversation.mentioned (its after_commit has no on:),
+    # and each notification destroy broadcasts too
+    user.mentions.where(account: account).delete_all
+    user.notifications.where(account: account).delete_all
+  end
 
   def remove_user_from_inboxes(account, user)
     inboxes = account.inboxes.all
