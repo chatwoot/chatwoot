@@ -46,7 +46,7 @@ export const FORMATTING = {
   },
   'Channel::Api': {
     marks: ['strong', 'em'],
-    nodes: [],
+    nodes: ['bulletList', 'orderedList'],
     menu: ['copilot', 'strong', 'em', 'undo', 'redo'],
   },
   'Channel::FacebookPage': {
@@ -101,7 +101,7 @@ export const FORMATTING = {
   },
   'Channel::Telegram': {
     marks: ['strong', 'em', 'link', 'code'],
-    nodes: [],
+    nodes: ['bulletList', 'orderedList'],
     menu: ['copilot', 'strong', 'em', 'link', 'code', 'undo', 'redo'],
   },
   'Channel::Instagram': {
