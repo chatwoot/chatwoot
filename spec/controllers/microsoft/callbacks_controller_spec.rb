@@ -73,6 +73,32 @@ RSpec.describe 'Microsoft::CallbacksController', type: :request do
       expect(inbox.channel.imap_address).to eq 'outlook.office365.com'
     end
 
+    it 'updates the existing inbox when its address differs only by case' do
+      inbox = create(:channel_email, account: account, email: email.upcase).inbox
+      stub_request(:post, 'https://login.microsoftonline.com/common/oauth2/v2.0/token')
+        .to_return(status: 200, body: response_body_success.to_json, headers: { 'Content-Type' => 'application/json' })
+
+      get microsoft_callback_url, params: { code: code, state: state }
+
+      expect(response).to redirect_to app_email_inbox_settings_url(account_id: account.id, inbox_id: inbox.id)
+      expect(account.inboxes.count).to be 1
+    end
+
+    it 'updates the exact match when another inbox differs only by case' do
+      older_channel = create(:channel_email, account: account, email: email.upcase)
+      exact_channel = create(:channel_email, account: account)
+      exact_channel.update_columns(email: email) # rubocop:disable Rails/SkipsModelValidations
+
+      stub_request(:post, 'https://login.microsoftonline.com/common/oauth2/v2.0/token')
+        .to_return(status: 200, body: response_body_success.to_json, headers: { 'Content-Type' => 'application/json' })
+
+      get microsoft_callback_url, params: { code: code, state: state }
+
+      expect(response).to redirect_to app_email_inbox_settings_url(account_id: account.id, inbox_id: exact_channel.inbox.id)
+      expect(exact_channel.reload.provider).to eq 'microsoft'
+      expect(older_channel.reload.provider).to be_nil
+    end
+
     it 'creates inboxes with fallback_name when account name is not present in id_token' do
       stub_request(:post, 'https://login.microsoftonline.com/common/oauth2/v2.0/token')
         .with(body: { 'code' => code, 'grant_type' => 'authorization_code',

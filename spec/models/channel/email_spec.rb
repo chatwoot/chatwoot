@@ -25,6 +25,26 @@ RSpec.describe Channel::Email do
     expect(channel.name).to eq('Email')
   end
 
+  describe 'email uniqueness' do
+    let(:other_account) { create(:account) }
+
+    before { create(:channel_email, email: 'support@example.com') }
+
+    it 'rejects an address that differs only by case from the address of another account' do
+      duplicate = build(:channel_email, account: other_account, email: 'Support@Example.com')
+
+      expect(duplicate).not_to be_valid
+      expect(duplicate.errors).to be_of_kind(:email, :taken)
+    end
+
+    it 'keeps an inbox that already differs only by case editable' do
+      existing = build(:channel_email, account: other_account, email: 'Support@example.com')
+      existing.save!(validate: false)
+
+      expect(existing.reload.update(smtp_port: 587)).to be(true)
+    end
+  end
+
   context 'when microsoft?' do
     it 'returns false' do
       expect(channel.microsoft?).to be(false)

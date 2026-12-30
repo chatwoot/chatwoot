@@ -45,7 +45,13 @@ class OauthCallbackController < ApplicationController
   end
 
   def find_channel_by_email
-    Channel::Email.find_by(email: users_data['email'], account: account)
+    find_channel_by_address(:email)
+  end
+
+  # An account can hold older inboxes that differ only by case, so an exact match wins
+  def find_channel_by_address(column)
+    address = users_data['email']
+    account.email_channels.find_by(column => address) || account.email_channels.with_address(column, address).first
   end
 
   def update_channel(channel_email)
