@@ -1,12 +1,13 @@
 module Captain::Conversation::MessageBuilder
   private
 
-  def create_messages
+  def create_messages(preserve_waiting_since: false)
     response_parts = Captain::Assistant::ResponseParts.from_response(@response)
     citation_urls = @assistant.trusted_citation_urls(@run_result)
     message_content = response_parts.customer_message_content(citation_urls: citation_urls)
     validate_message_content!(message_content)
-    create_outgoing_message(message_content, agent_name: @response['agent_name'], response_parts: response_parts.to_a)
+    create_outgoing_message(message_content, agent_name: @response['agent_name'], response_parts: response_parts.to_a,
+                                             preserve_waiting_since: preserve_waiting_since)
   end
 
   def validate_message_content!(content)
