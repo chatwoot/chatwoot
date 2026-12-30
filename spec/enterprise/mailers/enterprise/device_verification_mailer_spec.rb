@@ -1,22 +1,11 @@
 require 'rails_helper'
-require Rails.root.join 'spec/mailers/administrator_notifications/shared/smtp_config_shared.rb'
 
 RSpec.describe Enterprise::DeviceVerificationMailer do
-  include_context 'with smtp config'
-
   let(:user) { create(:user, email: 'agent@example.com') }
   let(:meta) { { ip: '203.0.113.7', browser_name: 'Chrome', platform_name: 'macOS' } }
 
   describe '#verification_code' do
     let(:mail) { described_class.verification_code(user, DeviceVerification.encrypt_code('123456'), meta).message }
-
-    it 'raises rather than silently no-opping when SMTP is not configured' do
-      with_modified_env('SMTP_ADDRESS' => nil) do
-        expect do
-          described_class.verification_code(user, DeviceVerification.encrypt_code('123456'), meta).message
-        end.to raise_error(/SMTP is not configured/)
-      end
-    end
 
     it 'sends the code to the user with device details' do
       expect(mail.to).to eq(['agent@example.com'])
@@ -92,6 +81,16 @@ RSpec.describe Enterprise::DeviceVerificationMailer do
   end
 
   describe 'delivery behavior' do
+    it 'builds both emails without an SMTP address, for installations that use sendmail' do
+      with_modified_env('SMTP_ADDRESS' => nil) do
+        code_mail = described_class.verification_code(user, DeviceVerification.encrypt_code('123456'), meta).message
+        new_device_mail = described_class.new_device(user, meta).message
+
+        expect(code_mail.to).to eq(['agent@example.com'])
+        expect(new_device_mail.to).to eq(['agent@example.com'])
+      end
+    end
+
     it 'delivers through a job that does not log arguments' do
       expect(described_class.delivery_job).to eq(Enterprise::DeviceVerificationDeliveryJob)
       expect(Enterprise::DeviceVerificationDeliveryJob.log_arguments).to be(false)
