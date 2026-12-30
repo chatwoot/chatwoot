@@ -1,10 +1,6 @@
 ---
 ignore:
   - CVE-2021-41098 # https://github.com/chatwoot/chatwoot/issues/3097 (update once azure blob storage is updated)
-  - GHSA-57hq-95w6-v4fc # Devise confirmable race condition — patched locally in User model (remove once on Devise 5+)
-  # Devise 5 is currently blocked by devise-secure_password/devise_token_auth/devise-two-factor.
-  # Chatwoot does not enable Timeoutable, so the timeout redirect path is not reachable.
-  - GHSA-jp94-3292-c3xv
   # RubyLLM's name-normalization ReDoS is reported on Ruby 3.1; we require Ruby 3.4.13.
   # Built-in tool names are fixed; custom tools use bounded slugs and override normalization.
   # Patched 2.0 releases need an ai-agents migration (currently constrained to RubyLLM 1.x).

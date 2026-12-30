@@ -86,13 +86,12 @@ gem 'vite_rails'
 gem 'barnes'
 
 ##--- gems for authentication & authorization ---##
-gem 'devise', '>= 4.9.4'
-# 2.2.3 requires Devise 5; Chatwoot remains on Devise 4 for this upgrade stack.
-gem 'devise-secure_password', '2.2.1'
-gem 'devise_token_auth', '>= 1.2.3'
+gem 'devise', '>= 5.0.4'
+gem 'devise-secure_password', '2.2.3'
+gem 'devise_token_auth', '>= 1.3.0'
 gem 'rails-i18n', '~> 8.0.2'
 # two-factor authentication
-gem 'devise-two-factor', '>= 5.0.0'
+gem 'devise-two-factor', '>= 6.4.1'
 # authorization
 gem 'jwt', '~> 2.10', '>= 2.10.3'
 gem 'pundit'

@@ -71,7 +71,7 @@ module MfaAuthenticationHelper
     @token = @resource.create_token
     @resource.save!
 
-    sign_in(:user, @resource, store: false, bypass: false)
+    sign_in(:user, @resource, store: false)
     render_create_success
   end
 
