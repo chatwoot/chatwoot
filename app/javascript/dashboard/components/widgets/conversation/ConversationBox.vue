@@ -170,11 +170,15 @@ export default {
       />
       <slot />
     </div>
-    <WooCommerceOrdersTab
+    <div
       v-if="isWooCommerceOrdersTabActive && contactId"
-      class="flex-1 min-h-0 overflow-y-auto"
-      :contact-id="contactId"
-    />
+      class="flex h-full min-h-0 m-0"
+    >
+      <WooCommerceOrdersTab
+        class="flex-grow w-full min-w-0 h-full overflow-y-auto"
+        :contact-id="contactId"
+      />
+    </div>
     <DashboardAppFrame
       v-for="(dashboardApp, index) in dashboardApps"
       v-show="activeIndex - dashboardAppIndexOffset === index"
