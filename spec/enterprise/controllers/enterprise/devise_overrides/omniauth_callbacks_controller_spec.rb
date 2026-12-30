@@ -110,4 +110,18 @@ RSpec.describe 'Enterprise SAML OmniAuth Callbacks', type: :request do
       end
     end
   end
+
+  describe '#saml failure' do
+    it 'redirects to the login page with a fixed error' do
+      get '/auth/failure', params: { strategy: 'saml', message: 'custom message', account_id: account.id }
+
+      expect(response).to redirect_to("http://www.example.com/app/login?error=saml-authentication-failed&sso_account_id=#{account.id}")
+    end
+
+    it 'redirects mobile logins to the mobile deep link with a fixed error' do
+      get '/omniauth/failure', params: { strategy: 'saml', message: 'custom message', RelayState: 'mobile' }
+
+      expect(response).to redirect_to('chatwootapp://auth/saml?error=saml-authentication-failed')
+    end
+  end
 end

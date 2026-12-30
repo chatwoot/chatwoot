@@ -6,7 +6,7 @@ Rails.application.routes.draw do
     sessions: 'devise_overrides/sessions',
     token_validations: 'devise_overrides/token_validations',
     omniauth_callbacks: 'devise_overrides/omniauth_callbacks'
-  }, via: [:get, :post]
+  }, skip: [:registrations], via: [:get, :post]
 
   post 'resend_confirmation', to: 'auth/resend_confirmations#create'
 

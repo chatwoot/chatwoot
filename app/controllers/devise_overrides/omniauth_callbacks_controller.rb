@@ -14,6 +14,10 @@ class DeviseOverrides::OmniauthCallbacksController < DeviseTokenAuth::OmniauthCa
     @resource.present? ? sign_in_user(redirect_url: oauth_redirect_url, sso_account_id: oauth_context['sso_account_id']) : sign_up_user
   end
 
+  def omniauth_failure
+    redirect_to login_page_url(error: 'access-denied')
+  end
+
   private
 
   # devise_token_auth carries Google's auth hash to omniauth_success in the cookie session.
