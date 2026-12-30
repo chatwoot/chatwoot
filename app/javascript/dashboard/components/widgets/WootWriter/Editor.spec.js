@@ -38,6 +38,7 @@ const zeroRect = { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 };
 Range.prototype.getClientRects = () => [zeroRect];
 Range.prototype.getBoundingClientRect = () => zeroRect;
 Element.prototype.scrollIntoView = () => {};
+window.ClipboardEvent = window.ClipboardEvent || Event;
 
 const store = createStore({
   getters: {
@@ -296,6 +297,79 @@ describe('Editor', () => {
 
       const menu = wrapper.find('.copilot-editor-menu');
       expect(menu.classes()).toContain('selection-menu');
+    });
+  });
+
+  describe('pasting and copying multi-line plain text', () => {
+    it('preserves single line breaks and blank lines between blocks on paste', () => {
+      mountEditor({
+        props: { modelValue: '', channelType: 'Channel::Whatsapp' },
+      });
+
+      view.pasteText(
+        'Block A line 1\nBlock A line 2\n\nBlock B line 1\nBlock B line 2'
+      );
+
+      expect(view.state.doc.childCount).toBe(2);
+      expect(view.state.doc.child(0).toString()).toBe(
+        'paragraph("Block A line 1", hard_break, "Block A line 2")'
+      );
+      expect(view.state.doc.child(1).toString()).toBe(
+        'paragraph("Block B line 1", hard_break, "Block B line 2")'
+      );
+      expect(lastContent()).toBe(
+        'Block A line 1\\\nBlock A line 2\n\nBlock B line 1\\\nBlock B line 2'
+      );
+    });
+
+    it('preserves consecutive blank lines and CRLF endings on paste', () => {
+      mountEditor({
+        props: { modelValue: '', channelType: 'Channel::Whatsapp' },
+      });
+
+      view.pasteText('First\r\n\r\n\r\nSecond');
+
+      expect(view.state.doc.childCount).toBe(3);
+      expect(lastContent()).toBe('First\n\n\\\nSecond');
+    });
+
+    it('keeps raw newlines when pasting inside a code block', () => {
+      mountEditor({
+        props: { modelValue: '```\n\n```', channelType: 'Channel::Whatsapp' },
+      });
+      const codePos = Selection.near(view.state.doc.resolve(1));
+      view.dispatch(view.state.tr.setSelection(codePos));
+
+      view.pasteText('const a = 1;\n\nconst b = 2;');
+
+      expect(view.state.doc.firstChild.type.name).toBe('code_block');
+      expect(view.state.doc.firstChild.textContent).toBe(
+        'const a = 1;\n\nconst b = 2;'
+      );
+    });
+
+    it('continues to parse rich HTML pastes normally', () => {
+      mountEditor({
+        props: { modelValue: '', channelType: 'Channel::Whatsapp' },
+      });
+
+      view.pasteHTML('<p><strong>bold</strong> and <em>italic</em></p>');
+
+      expect(lastContent()).toBe('**bold** and *italic*');
+    });
+
+    it('serializes hard breaks as single newlines when copying from the editor', () => {
+      mountEditor({
+        props: { modelValue: '', channelType: 'Channel::Whatsapp' },
+      });
+      const input =
+        'Block A line 1\nBlock A line 2\n\nBlock B line 1\nBlock B line 2';
+
+      view.pasteText(input);
+      const serializer = view.someProp('clipboardTextSerializer');
+      const slice = view.state.doc.slice(0);
+
+      expect(serializer(slice, view)).toBe(input);
     });
   });
 });

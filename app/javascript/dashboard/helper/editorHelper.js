@@ -713,3 +713,87 @@ export function calculateMenuPosition(coords, rect, isRtl) {
 }
 
 /* End Menu Positioning Helpers */
+
+const clipboardLeafText = node => (node.type.name === 'hard_break' ? '\n' : '');
+
+/**
+ * Parse pasted plain text into a ProseMirror Slice while preserving single
+ * line breaks as hard_break nodes and blank lines as paragraph breaks.
+ *
+ * @param {string} text - Plain text from the clipboard
+ * @param {ResolvedPos} $context - Target position where the slice will be pasted
+ * @returns {Slice}
+ */
+export function parseClipboardText(text, $context) {
+  const { schema } = $context.doc.type;
+  const paragraphType = schema.nodes.paragraph;
+  const hardBreakType = schema.nodes.hard_break;
+  const marks = $context.marks();
+  const normalized = text
+    .replace(/\r\n?/g, '\n')
+    .replace(/\n[ \t]+(?=\n)/g, '\n');
+
+  const paragraphs = [];
+  let inlineNodes = [];
+
+  const flushParagraph = () => {
+    paragraphs.push(paragraphType.create(null, inlineNodes));
+    inlineNodes = [];
+  };
+
+  normalized.split(/(\n+)/).forEach(part => {
+    if (!part) return;
+
+    if (part[0] === '\n') {
+      if (part.length === 1 && hardBreakType) {
+        inlineNodes.push(hardBreakType.create());
+      } else {
+        flushParagraph();
+        for (let i = 2; i < part.length; i += 1) {
+          paragraphs.push(paragraphType.create());
+        }
+      }
+    } else {
+      inlineNodes.push(schema.text(part, marks));
+    }
+  });
+
+  flushParagraph();
+
+  return schema.topNodeType.create(null, paragraphs).slice(0);
+}
+
+/**
+ * Serialize a ProseMirror Slice to plain clipboard text, mapping hard_break
+ * nodes to single newlines and preserving empty paragraphs without doubling
+ * blank-line separators on copy/paste round-trips.
+ *
+ * @param {Slice} slice - ProseMirror clipboard slice
+ * @returns {string}
+ */
+export function serializeClipboardText(slice) {
+  const { content } = slice;
+  if (!content.childCount || !content.firstChild.isBlock) {
+    return content.textBetween(0, content.size, '\n\n', clipboardLeafText);
+  }
+
+  let output = '';
+  let prevWasEmptyParagraph = false;
+
+  for (let i = 0; i < content.childCount; i += 1) {
+    const child = content.child(i);
+    if (i > 0) {
+      output += i > 1 && prevWasEmptyParagraph ? '\n' : '\n\n';
+    }
+    output += child.textBetween(
+      0,
+      child.content.size,
+      '\n\n',
+      clipboardLeafText
+    );
+    prevWasEmptyParagraph =
+      child.type.name === 'paragraph' && child.content.size === 0;
+  }
+
+  return output;
+}

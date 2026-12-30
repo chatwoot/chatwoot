@@ -2,6 +2,7 @@ import {
   EditorState,
   EditorView,
   buildMessageSchema,
+  messageSchema,
   MessageMarkdownTransformer,
 } from '@chatwoot/prosemirror-schema';
 import { FORMATTING } from 'dashboard/constants/editor';
@@ -23,8 +24,10 @@ import {
   getMenuAnchor,
   getSelectionCoords,
   insertAtCursor,
+  parseClipboardText,
   removeSignature,
   replaceSignature,
+  serializeClipboardText,
   stripInlineBase64Images,
   stripUnsupportedFormatting,
   stripUnsupportedMarkdown,
@@ -1477,5 +1480,122 @@ describe('createVariableInputRule', () => {
 
     expect(view.state.doc.textContent).toBe('{{contact.name}}');
     view.destroy();
+  });
+});
+
+describe('clipboard plain-text helpers', () => {
+  const createContext = (targetSchema = messageSchema, marks = []) => {
+    const textNode = marks.length ? [targetSchema.text('a', marks)] : [];
+    const doc = targetSchema.nodes.doc.create(null, [
+      targetSchema.nodes.paragraph.create(null, textNode),
+    ]);
+    return doc.resolve(marks.length ? 2 : 1);
+  };
+
+  describe('parseClipboardText', () => {
+    it('maps single newlines to hard_break nodes and blank lines to separate paragraphs', () => {
+      const slice = parseClipboardText(
+        'Block A line 1\nBlock A line 2\n\nBlock B line 1\nBlock B line 2',
+        createContext()
+      );
+
+      expect(slice.content.childCount).toBe(2);
+      expect(slice.content.child(0).toString()).toBe(
+        'paragraph("Block A line 1", hard_break, "Block A line 2")'
+      );
+      expect(slice.content.child(1).toString()).toBe(
+        'paragraph("Block B line 1", hard_break, "Block B line 2")'
+      );
+    });
+
+    it('normalizes CRLF and CR line endings', () => {
+      const slice = parseClipboardText(
+        'Line 1\r\nLine 2\r\n\r\nLine 3\rLine 4',
+        createContext()
+      );
+
+      expect(slice.content.childCount).toBe(2);
+      expect(slice.content.child(0).toString()).toBe(
+        'paragraph("Line 1", hard_break, "Line 2")'
+      );
+      expect(slice.content.child(1).toString()).toBe(
+        'paragraph("Line 3", hard_break, "Line 4")'
+      );
+    });
+
+    it('preserves consecutive blank lines as empty paragraphs', () => {
+      const slice = parseClipboardText('A\n\n\nB\n\n\n\nC', createContext());
+
+      expect(slice.content.childCount).toBe(6);
+      expect(slice.content.child(0).toString()).toBe('paragraph("A")');
+      expect(slice.content.child(1).toString()).toBe('paragraph');
+      expect(slice.content.child(2).toString()).toBe('paragraph("B")');
+      expect(slice.content.child(3).toString()).toBe('paragraph');
+      expect(slice.content.child(4).toString()).toBe('paragraph');
+      expect(slice.content.child(5).toString()).toBe('paragraph("C")');
+    });
+
+    it('treats whitespace-only lines between newlines as blank lines while keeping indentation', () => {
+      const slice = parseClipboardText(
+        '  Indented 1\n  Indented 2\n   \n  Next block',
+        createContext()
+      );
+
+      expect(slice.content.childCount).toBe(2);
+      expect(slice.content.child(0).toString()).toBe(
+        'paragraph("  Indented 1", hard_break, "  Indented 2")'
+      );
+      expect(slice.content.child(1).toString()).toBe(
+        'paragraph("  Next block")'
+      );
+    });
+
+    it('preserves active marks from the paste context', () => {
+      const strong = messageSchema.marks.strong.create();
+      const slice = parseClipboardText(
+        'Line 1\nLine 2',
+        createContext(messageSchema, [strong])
+      );
+
+      expect(slice.content.child(0).toString()).toBe(
+        'paragraph(strong("Line 1"), hard_break, strong("Line 2"))'
+      );
+    });
+
+    it('falls back to separate paragraphs when schema has no hard_break node', () => {
+      const slice = parseClipboardText('Line 1\nLine 2', createContext(schema));
+
+      expect(slice.content.childCount).toBe(2);
+      expect(slice.content.child(0).textContent).toBe('Line 1');
+      expect(slice.content.child(1).textContent).toBe('Line 2');
+    });
+  });
+
+  describe('serializeClipboardText', () => {
+    it.each([
+      'Block A line 1\nBlock A line 2\n\nBlock B line 1\nBlock B line 2',
+      'A\n\nB',
+      'A\n\n\nB',
+      'A\n\n\n\nB',
+      '\n\nA',
+      'A\n\n',
+      'A\n\n\nB\n\n\nC',
+    ])('round-trips %j without altering line or blank-line counts', text => {
+      const slice = parseClipboardText(text, createContext());
+      expect(serializeClipboardText(slice)).toBe(text);
+    });
+
+    it('serializes inline slices containing hard_break nodes', () => {
+      const doc = messageSchema.nodes.doc.create(null, [
+        messageSchema.nodes.paragraph.create(null, [
+          messageSchema.text('Line 1'),
+          messageSchema.nodes.hard_break.create(),
+          messageSchema.text('Line 2'),
+        ]),
+      ]);
+      const inlineSlice = doc.slice(1, doc.content.size - 1);
+
+      expect(serializeClipboardText(inlineSlice)).toBe('Line 1\nLine 2');
+    });
   });
 });
