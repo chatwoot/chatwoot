@@ -73,6 +73,41 @@ RSpec.describe Captain::FollowUpService do
         expect(result[:follow_up_context]['conversation_history'][-2]['content']).to eq('Make it more concise')
         expect(result[:follow_up_context]['conversation_history'][-1]['content']).to eq('Refined response')
       end
+
+      it 'preserves URL identity in the response and history' do
+        follow_up_context['original_context'] = 'Use https://chatwoot.com/billing'
+        follow_up_context['last_response'] = 'Billing: https://chatwoot.com/billing Support: https://chatwoot.com/support'
+        allow(service).to receive(:make_api_call) do |args|
+          expect(args[:messages].pluck(:content).join).not_to include('https://chatwoot.com')
+          { message: 'Support: __CHATWOOT_URL_1__ Billing: __CHATWOOT_URL_0__' }
+        end
+
+        result = service.perform
+
+        expect(result[:message]).to eq('Support: https://chatwoot.com/support Billing: https://chatwoot.com/billing')
+        expect(result[:follow_up_context]['last_response']).to eq(result[:message])
+        expect(result[:follow_up_context]['conversation_history'].last['content']).to eq(result[:message])
+      end
+
+      context 'when the previous response has a URL' do
+        before do
+          follow_up_context['last_response'] = 'Read https://chatwoot.com/guide'
+        end
+
+        it 'keeps the previous response when the model alters a placeholder or adds a URL' do
+          ['Read \\_\\_CHATWOOT\\_URL\\_0\\_\\_', 'Read CHATWOOT_URL_0', 'Read __CHATWOOT_URL_7__', 'Read https://invented.test'].each do |output|
+            allow(service).to receive(:make_api_call).and_return({ message: output })
+
+            expect(service.perform[:message]).to eq('Read https://chatwoot.com/guide')
+          end
+        end
+
+        it 'allows the model to remove the URL and to write about a Chatwoot URL' do
+          allow(service).to receive(:make_api_call).and_return({ message: 'What is your Chatwoot URL?' })
+
+          expect(service.perform[:message]).to eq('What is your Chatwoot URL?')
+        end
+      end
     end
 
     context 'when follow-up context is missing' do

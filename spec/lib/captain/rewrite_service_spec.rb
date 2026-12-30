@@ -142,6 +142,116 @@ RSpec.describe Captain::RewriteService do
       expect(result[:message]).to eq('Rewritten text')
     end
 
+    context 'when the model changes a URL' do
+      let(:content) do
+        'Read <https://chatwoot.com/articles/purchasing-a-paid-self_hosted-license-a-step_by_step-guide>'
+      end
+      let(:mock_response) do
+        instance_double(RubyLLM::Message, content: 'Please read <__CHATWOOT_URL_0__>', tokens: RubyLLM::Tokens.new(input: 10, output: 5))
+      end
+
+      it 'restores the original URL' do
+        expect(mock_chat).to receive(:ask).with('Read <__CHATWOOT_URL_0__>').and_return(mock_response)
+
+        result = service.perform
+
+        expect(result[:message]).to eq(
+          'Please read <https://chatwoot.com/articles/purchasing-a-paid-self_hosted-license-a-step_by_step-guide>'
+        )
+        expect(result[:follow_up_context][:original_context]).to eq(content)
+        expect(result[:follow_up_context][:last_response]).to eq(result[:message])
+      end
+    end
+
+    context 'when the model reorders URLs' do
+      let(:content) { 'Read [billing](https://chatwoot.com/billing) then [support](https://chatwoot.com/support)' }
+      let(:mock_response) do
+        instance_double(RubyLLM::Message, content: 'Read [support](__CHATWOOT_URL_1__) then [billing](__CHATWOOT_URL_0__)',
+                                          tokens: RubyLLM::Tokens.new(input: 10, output: 5))
+      end
+
+      it 'keeps each link with its label' do
+        expect(service.perform[:message]).to eq(
+          'Read [support](https://chatwoot.com/support) then [billing](https://chatwoot.com/billing)'
+        )
+      end
+    end
+
+    context 'when the model removes a URL' do
+      let(:content) { 'Read https://chatwoot.com/guide for help' }
+
+      it 'returns the original content' do
+        result = service.perform
+
+        expect(result[:message]).to eq(content)
+        expect(result[:follow_up_context][:original_context]).to eq(content)
+        expect(result[:follow_up_context][:last_response]).to eq(content)
+      end
+    end
+
+    context 'when the model replaces a repeated URL with link text' do
+      let(:content) { 'See [https://chatwoot.com/pricing](https://chatwoot.com/pricing)' }
+      let(:mock_response) do
+        instance_double(RubyLLM::Message, content: 'See our [pricing page](__CHATWOOT_URL_0__)', tokens: RubyLLM::Tokens.new(input: 10, output: 5))
+      end
+
+      it 'keeps the rewrite' do
+        expect(service.perform[:message]).to eq('See our [pricing page](https://chatwoot.com/pricing)')
+      end
+    end
+
+    context 'when the conversation contains a URL' do
+      before do
+        create(:message, conversation: conversation, message_type: :incoming, content: 'I am on https://customer.test/a_b')
+      end
+
+      it 'leaves the messages and the rewrite alone when the draft has no URL' do
+        expect(service).to receive(:make_api_call) do |args|
+          expect(args[:messages][0][:content]).to include('https://customer.test/a_b')
+          expect(args[:messages][0][:content]).not_to include('__CHATWOOT_URL_')
+          { message: 'Improved text' }
+        end
+
+        expect(service.perform[:message]).to eq('Improved text')
+      end
+
+      context 'when the draft has its own URL' do
+        let(:content) { 'Read https://chatwoot.com/guide' }
+
+        it 'protects only the draft URL' do
+          expect(service).to receive(:make_api_call) do |args|
+            expect(args[:messages][0][:content]).to include('https://customer.test/a_b', 'Draft: Read __CHATWOOT_URL_0__')
+            expect(args[:messages][1][:content]).to eq('Read __CHATWOOT_URL_0__')
+            { message: 'Please read __CHATWOOT_URL_0__' }
+          end
+
+          expect(service.perform[:message]).to eq('Please read https://chatwoot.com/guide')
+        end
+      end
+    end
+
+    context 'when the URL contains parentheses' do
+      let(:content) { '![](https://chatwoot.com/logo%20(1).png) (see https://chatwoot.com/guide)' }
+
+      it 'protects the whole URL and leaves the surrounding parentheses' do
+        expect(mock_chat).to receive(:ask).with('![](__CHATWOOT_URL_0__) (see __CHATWOOT_URL_1__)').and_return(mock_response)
+
+        service.perform
+      end
+    end
+
+    context 'when formatting or punctuation touches the URL' do
+      let(:content) { "**https://chatwoot.com/a_b**, HTTPS://chatwoot.com/c_d\\\nhttps://chatwoot.com/уход." }
+
+      it 'keeps those characters outside the placeholder' do
+        expect(mock_chat).to receive(:ask)
+          .with("**__CHATWOOT_URL_0__**, __CHATWOOT_URL_1__\\\n__CHATWOOT_URL_2__.")
+          .and_return(mock_response)
+
+        service.perform
+      end
+    end
+
     context 'with the improve prompt file' do
       before do
         allow(service).to receive(:prompt_from_file).with('improve').and_call_original
