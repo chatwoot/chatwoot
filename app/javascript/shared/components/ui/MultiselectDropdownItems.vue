@@ -118,7 +118,7 @@ export default {
                 class="flex items-center justify-between w-full min-w-0 gap-2"
               >
                 <span
-                  class="my-0 overflow-hidden text-sm leading-4 whitespace-nowrap text-ellipsis"
+                  class="my-0 overflow-hidden text-sm whitespace-nowrap text-ellipsis"
                   :title="option.name"
                 >
                   {{ option.name }}

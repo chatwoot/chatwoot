@@ -70,9 +70,7 @@ const statusTextColor = computed(() => {
       <div class="min-w-0 flex-1 flex flex-col items-start gap-2 w-full">
         <div class="flex items-center min-w-0 justify-between gap-2 w-full">
           <div class="flex items-center gap-2">
-            <h5
-              class="text-sm font-medium leading-4 truncate min-w-0 text-n-slate-12"
-            >
+            <h5 class="text-sm font-medium truncate min-w-0 text-n-slate-12">
               {{ title }}
             </h5>
             <div v-if="category" class="w-px h-4 bg-n-strong mx-2" />

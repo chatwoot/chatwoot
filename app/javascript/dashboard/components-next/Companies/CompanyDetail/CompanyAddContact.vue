@@ -186,9 +186,7 @@ const handleContactSelect = contactId => {
               hide-offline-status
             />
             <div class="flex flex-col w-full min-w-0 gap-1">
-              <span
-                class="text-sm leading-4 font-medium truncate text-n-slate-12"
-              >
+              <span class="text-sm font-medium truncate text-n-slate-12">
                 {{ row.primary }}
               </span>
               <span
