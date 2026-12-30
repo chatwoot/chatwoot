@@ -12,7 +12,11 @@ class Whatsapp::IdentifierSyncService
     source_ids.compact_blank.uniq.each do |source_id|
       next if inbox.contact_inboxes.exists?(source_id: source_id)
 
-      inbox.contact_inboxes.create!(contact: synced_contact, source_id: source_id)
+      # The savepoint keeps a unique violation from aborting a caller's enclosing transaction,
+      # such as the Twilio store-once transaction, so the rescue below can carry on.
+      ActiveRecord::Base.transaction(requires_new: true) do
+        inbox.contact_inboxes.create!(contact: synced_contact, source_id: source_id)
+      end
     rescue ActiveRecord::RecordNotUnique
       # A concurrent webhook (e.g. a status update bypassing the per-contact
       # mutex) just inserted the same (inbox_id, source_id). Treat it as a
