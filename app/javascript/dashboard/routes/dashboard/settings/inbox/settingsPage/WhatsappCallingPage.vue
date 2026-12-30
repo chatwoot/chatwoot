@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import InboxesAPI from 'dashboard/api/inboxes';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
+import Select from 'dashboard/components-next/select/Select.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import SettingsToggleSection from 'dashboard/components-next/Settings/SettingsToggleSection.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
@@ -34,11 +35,36 @@ const { t } = useI18n();
 const label = key => t(`INBOX_MGMT.CALL_SETTINGS.${key}`);
 
 const MESSAGE_MAX_LENGTH = 1000;
+// Meta's limit for the recording purpose it speaks to both people on the call
+const RECORDING_PURPOSE_MAX_LENGTH = 250;
+// The announcement languages Meta speaks; the inbox uses English until one is chosen
+const ANNOUNCEMENT_LANGUAGES = [
+  'en',
+  'nl',
+  'fr',
+  'de',
+  'hi',
+  'it',
+  'kn',
+  'pt',
+  'es',
+  'es_ES',
+  'te',
+  'vi',
+];
+const DEFAULT_ANNOUNCEMENT_LANGUAGE = 'en';
 const PROVIDER_CONFIG_KEYS = [
   'permissionRequestBody',
   'missedCallMessageEnabled',
   'missedCallMessage',
+  'recordingPurpose',
+  'recordingAnnouncementLanguage',
 ];
+
+const announcementLanguageOptions = ANNOUNCEMENT_LANGUAGES.map(code => ({
+  value: code,
+  label: label(`RECORDING_ANNOUNCEMENT.LANGUAGES.${code}`),
+}));
 
 const savedValues = () => ({
   ...sharedSavedValues(props.inbox),
@@ -47,6 +73,10 @@ const savedValues = () => ({
   missedCallMessageEnabled:
     props.inbox.provider_config?.missed_call_message_enabled === true,
   missedCallMessage: props.inbox.provider_config?.missed_call_message || '',
+  recordingPurpose: props.inbox.provider_config?.call_recording_purpose || '',
+  recordingAnnouncementLanguage:
+    props.inbox.provider_config?.call_recording_announcement_language ||
+    DEFAULT_ANNOUNCEMENT_LANGUAGE,
   callbackPermissionEnabled:
     props.inbox.provider_config?.callback_permission_enabled === true,
 });
@@ -66,6 +96,9 @@ const buildSteps = (changed, values) => {
               values.permissionRequestBody.trim() || null,
             missed_call_message_enabled: values.missedCallMessageEnabled,
             missed_call_message: values.missedCallMessage.trim() || null,
+            call_recording_purpose: values.recordingPurpose.trim() || null,
+            call_recording_announcement_language:
+              values.recordingAnnouncementLanguage,
           },
         },
       })
@@ -87,6 +120,13 @@ const { form, isSaving, isDirty, save } = useCallSettingsForm(
   toRef(props, 'inbox'),
   savedValues,
   buildSteps
+);
+
+// Without a purpose the inbox announces the English default, whatever language it picked
+const announcesDefaultInEnglish = computed(
+  () =>
+    !form.value.recordingAnnouncementLanguage.startsWith('en') &&
+    !form.value.recordingPurpose.trim()
 );
 
 const callingEnabled = ref(!!props.inbox.provider_config?.calling_enabled);
@@ -324,7 +364,51 @@ const applyInboxHours = async () => {
             v-model:recording-enabled="form.recordingEnabled"
             v-model:transcription-enabled="form.transcriptionEnabled"
             :saved-cooldown-seconds="inbox.call_cooldown_seconds"
+            :record-help="label('AFTER_CALL.WHATSAPP_RECORD_HELP')"
+            :transcribe-help="label('AFTER_CALL.WHATSAPP_TRANSCRIBE_HELP')"
           />
+        </CallSettingsSection>
+
+        <CallSettingsSection
+          v-if="form.recordingEnabled"
+          :title="label('RECORDING_ANNOUNCEMENT.TITLE')"
+          :description="label('RECORDING_ANNOUNCEMENT.DESCRIPTION')"
+        >
+          <label
+            class="flex items-center gap-2 mb-0 text-body-main text-n-slate-12"
+          >
+            {{ label('RECORDING_ANNOUNCEMENT.LANGUAGE') }}
+            <Select
+              v-model="form.recordingAnnouncementLanguage"
+              :options="announcementLanguageOptions"
+              :aria-label="label('RECORDING_ANNOUNCEMENT.LANGUAGE')"
+            />
+          </label>
+          <div class="flex flex-col gap-1.5">
+            <label
+              :for="`call-recording-purpose-${inbox.id}`"
+              class="mb-0 text-heading-3 text-n-slate-12"
+            >
+              {{ label('RECORDING_ANNOUNCEMENT.PURPOSE') }}
+            </label>
+            <TextArea
+              :id="`call-recording-purpose-${inbox.id}`"
+              v-model="form.recordingPurpose"
+              :placeholder="label('RECORDING_ANNOUNCEMENT.PURPOSE_PLACEHOLDER')"
+              :max-length="RECORDING_PURPOSE_MAX_LENGTH"
+              show-character-count
+              auto-height
+            />
+            <p
+              v-if="announcesDefaultInEnglish"
+              class="text-body-main text-n-amber-11"
+            >
+              {{ label('RECORDING_ANNOUNCEMENT.DEFAULT_IN_ENGLISH') }}
+            </p>
+            <p class="text-body-main text-n-slate-11">
+              {{ label('RECORDING_ANNOUNCEMENT.PURPOSE_HELP') }}
+            </p>
+          </div>
         </CallSettingsSection>
 
         <CallSettingsSection

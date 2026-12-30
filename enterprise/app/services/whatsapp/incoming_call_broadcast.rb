@@ -16,7 +16,6 @@ class Whatsapp::IncomingCallBroadcast
       account_id: call.account_id, id: call.id, call_id: call.provider_call_id, provider: 'whatsapp',
       conversation_id: call.conversation_id, direction: call.direction_label, inbox_id: call.inbox_id,
       sdp_offer: call.meta['sdp_offer'], ice_servers: Call.default_ice_servers,
-      recording_enabled: call.recording_enabled?,
       caller: { name: contact.name, phone: contact.phone_number, avatar: contact.avatar_url }
     }
   end

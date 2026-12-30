@@ -1,5 +1,10 @@
 import { setActivePinia, createPinia } from 'pinia';
+import { cleanupWhatsappSession } from 'dashboard/composables/useWhatsappCallSession';
 import { useCallsStore } from '../calls';
+
+vi.mock('dashboard/composables/useWhatsappCallSession', () => ({
+  cleanupWhatsappSession: vi.fn(),
+}));
 
 describe('calls store', () => {
   beforeEach(() => {
@@ -34,5 +39,34 @@ describe('calls store', () => {
     store.handleCallStatusChanged({ callSid: 'CA1', status: 'ringing' });
 
     expect(store.calls[0].status).toBe('in-progress');
+  });
+
+  it('ends the WhatsApp session of the call this tab is on once it ends', () => {
+    const store = useCallsStore();
+    store.addCall({
+      callSid: 'wacid1',
+      conversationId: 12,
+      provider: 'whatsapp',
+    });
+    store.setCallActive('wacid1');
+
+    store.handleCallStatusChanged({ callSid: 'wacid1', status: 'completed' });
+
+    expect(cleanupWhatsappSession).toHaveBeenCalledTimes(1);
+    expect(store.calls).toEqual([]);
+  });
+
+  it('leaves the WhatsApp session alone when another agent call ends', () => {
+    const store = useCallsStore();
+    store.addCall({
+      callSid: 'wacid2',
+      conversationId: 12,
+      provider: 'whatsapp',
+    });
+
+    store.handleCallStatusChanged({ callSid: 'wacid2', status: 'completed' });
+
+    expect(cleanupWhatsappSession).not.toHaveBeenCalled();
+    expect(store.calls).toEqual([]);
   });
 });

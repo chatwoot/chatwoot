@@ -5,9 +5,14 @@ class Whatsapp::IncomingCallService
   TERMINATE_TOMBSTONE_TTL = 60
 
   def perform
+    captures, events = Array(params[:calls]).map(&:with_indifferent_access).partition do |payload|
+      Whatsapp::CallCaptureService::EVENTS.include?(payload[:event])
+    end
+    # A recording or transcript belongs to a call that already happened, so keep it even if calling was turned off since
+    captures.each { |payload| handle_capture(payload) }
     return unless inbox.channel.voice_enabled?
 
-    Array(params[:calls]).each { |c| handle_event(c.with_indifferent_access) }
+    events.each { |payload| handle_event(payload) }
     Array(params[:statuses]).each { |s| handle_status(s.with_indifferent_access) }
   end
 
@@ -130,6 +135,15 @@ class Whatsapp::IncomingCallService
       call.update!(meta: (call.meta || {}).merge('sdp_answer' => sdp_answer))
       broadcast(call, 'voice_call.outbound_connected', sdp_answer: sdp_answer)
     end
+  end
+
+  # Meta's recording or transcript of a call we asked it to capture, downloaded off the webhook thread
+  def handle_capture(payload)
+    call = Call.whatsapp.find_by(inbox_id: inbox.id, provider_call_id: payload[:id])
+    media_id = payload.dig(:call_recording, :audio, :id) || payload.dig(:call_transcript, :document, :id)
+    return Rails.logger.warn("[WHATSAPP CALL] #{payload[:event]} for unknown call #{payload[:id]}") if call.nil? || media_id.blank?
+
+    Whatsapp::CallCaptureJob.perform_later(call.id, payload[:event], media_id)
   end
 
   def handle_terminate(payload)

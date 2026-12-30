@@ -6,7 +6,7 @@ module Concerns::CallRecordingSettings
     provider_config['recording_enabled'] != false
   end
 
-  # Only reached when a recording exists, which already implies recording was on for that call.
+  # Only matters for a recorded call: Twilio transcribes its recording, WhatsApp asks Meta to transcribe while it records.
   def transcription_enabled?
     provider_config['transcription_enabled'] != false
   end

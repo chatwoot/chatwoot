@@ -12,6 +12,15 @@ const props = defineProps({
     type: Number,
     default: null,
   },
+  // The provider's own explanation of who records and transcribes
+  recordHelp: {
+    type: String,
+    default: '',
+  },
+  transcribeHelp: {
+    type: String,
+    default: '',
+  },
 });
 
 const callCooldownSeconds = defineModel('callCooldownSeconds', {
@@ -60,13 +69,13 @@ watch(recordingEnabled, recording => {
       <CallSettingsOption
         v-model="recordingEnabled"
         :label="label('RECORD')"
-        :help="label('RECORD_HELP')"
+        :help="recordHelp || label('RECORD_HELP')"
       />
       <CallSettingsOption
         :model-value="recordingEnabled && transcriptionEnabled"
         :disabled="!recordingEnabled"
         :label="label('TRANSCRIBE')"
-        :help="label('TRANSCRIBE_HELP')"
+        :help="transcribeHelp || label('TRANSCRIBE_HELP')"
         @update:model-value="transcriptionEnabled = $event"
       />
     </div>
