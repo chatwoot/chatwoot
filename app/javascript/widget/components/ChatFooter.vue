@@ -8,6 +8,7 @@ import { BUS_EVENTS } from 'shared/constants/busEvents';
 import { sendEmailTranscript } from 'widget/api/conversation';
 import { useRouter } from 'vue-router';
 import { IFrameHelper } from '../helpers/utils';
+import { MESSAGE_DISPLAY_TYPE } from '../helpers/constants';
 import { CHATWOOT_ON_START_CONVERSATION } from '../constants/sdkEvents';
 import { emitter } from 'shared/helpers/mitt';
 
@@ -26,6 +27,7 @@ export default {
   data() {
     return {
       inReplyTo: null,
+      isTypingInstead: false,
       isSendingTranscript: false,
       transcriptCooldown: false,
       transcriptCooldownTimer: null,
@@ -36,6 +38,7 @@ export default {
       conversationAttributes: 'conversationAttributes/getConversationParams',
       widgetColor: 'appConfig/getWidgetColor',
       conversationSize: 'conversation/getConversationSize',
+      lastMessage: 'conversation/getLastMessage',
       currentUser: 'contacts/getCurrentUser',
       isWidgetStyleFlat: 'appConfig/isWidgetStyleFlat',
     }),
@@ -47,6 +50,14 @@ export default {
       const { status } = this.conversationAttributes;
       return !allowMessagesAfterResolved && status === 'resolved';
     },
+    isAwaitingCode() {
+      const { content_attributes: contentAttributes } = this.lastMessage;
+      return (
+        !this.isTypingInstead &&
+        contentAttributes?.display_type ===
+          MESSAGE_DISPLAY_TYPE.VERIFICATION_CODE
+      );
+    },
     showEmailTranscriptButton() {
       return this.hasEmail;
     },
@@ -57,6 +68,11 @@ export default {
       return (
         this.inReplyTo && (this.inReplyTo.content || this.inReplyTo.attachments)
       );
+    },
+  },
+  watch: {
+    'lastMessage.id'() {
+      this.isTypingInstead = false;
     },
   },
   mounted() {
@@ -135,7 +151,7 @@ export default {
 
 <template>
   <footer
-    v-if="!hideReplyBox"
+    v-if="!hideReplyBox && !isAwaitingCode"
     class="relative z-50 mb-1"
     :class="{
       'rounded-lg': !isWidgetStyleFlat,
@@ -154,6 +170,20 @@ export default {
       :on-send-attachment="handleSendAttachment"
     />
   </footer>
+  <div
+    v-else-if="!hideReplyBox"
+    class="flex gap-1 justify-center items-center mb-1 text-sm"
+  >
+    <span class="text-n-slate-11">{{ $t('VERIFICATION_CODE.NO_CODE') }}</span>
+    <button
+      type="button"
+      class="px-0 py-2 font-medium bg-transparent border-0 cursor-pointer hover:underline"
+      :style="{ color: widgetColor }"
+      @click="isTypingInstead = true"
+    >
+      {{ $t('VERIFICATION_CODE.TYPE_MESSAGE') }}
+    </button>
+  </div>
   <div v-else>
     <CustomButton
       class="font-medium"

@@ -13,4 +13,11 @@ export const MESSAGE_TYPE = {
   TEMPLATE: 3,
 };
 
+export const MESSAGE_DISPLAY_TYPE = {
+  PAYMENT_LIST: 'payment_list',
+  CONFIRMATION: 'confirmation',
+  VERIFICATION_CODE: 'verification_code',
+  SUCCESS: 'success',
+};
+
 export const WOOT_PREFIX = 'chatwoot-widget:';

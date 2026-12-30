@@ -11,12 +11,26 @@ RSpec.describe Captain::Tools::SendEmailVerificationCodeTool, type: :model do
 
   before { allow(Captain::EmailVerification).to receive(:new).with(conversation).and_return(verification) }
 
-  it 'tells Captain the code was emailed and what to do next' do
+  it 'shows a box for the code in the website widget and tells Captain the box is the reply' do
+    allow(verification).to receive(:send_code).with('Jane@Example.com').and_return(:sent)
+
+    result = tool.perform(tool_context, email: 'Jane@Example.com')
+
+    box = conversation.messages.last
+    expect(result).to eq(described_class::BOX_SHOWN)
+    expect(box).to have_attributes(content_type: 'form', sender: assistant, content: 'Sent to jane@example.com. It expires in 30 minutes.')
+    expect(box.content_attributes).to include('display_type' => 'verification_code')
+    expect(box.items).to eq([{ 'name' => 'code', 'type' => 'text', 'label' => 'Enter the code we emailed you' }])
+  end
+
+  it 'asks Captain to have the code typed as a message on a channel without the box' do
+    inbox.update!(channel: create(:channel_api, account: account))
     allow(verification).to receive(:send_code).with('Jane@Example.com').and_return(:sent)
 
     result = tool.perform(tool_context, email: 'Jane@Example.com')
 
     expect(result).to include('A 6-digit code was emailed to jane@example.com').and include('30 minutes')
+    expect(conversation.messages).to be_empty
   end
 
   it 'tells Captain not to retry when too many codes were sent' do

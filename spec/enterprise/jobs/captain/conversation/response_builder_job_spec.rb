@@ -70,6 +70,17 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
           expect(conversation.messages.outgoing.pluck(:content_type)).to eq(['input_select'])
         end
 
+        it 'posts no text reply when the turn ended with a box for the verification code' do
+          allow(mock_agent_runner_service).to receive(:generate_response) do
+            Captain::EmailVerification::Prompt.show(conversation: conversation, assistant: assistant, email: 'maya@example.com')
+            { 'response' => 'Please enter the code', 'handoff_tool_called' => false }
+          end
+
+          described_class.perform_now(conversation, assistant, responding_to_message.id)
+
+          expect(conversation.messages.outgoing.pluck(:content_type)).to eq(['form'])
+        end
+
         it 'counts a turn that ended with a refund prompt as a response' do
           allow(mock_agent_runner_service).to receive(:generate_response) do
             Captain::Stripe::RefundPrompt.new(conversation: conversation, assistant: assistant)

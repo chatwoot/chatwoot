@@ -44,8 +44,8 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob
     return process_response if v2_handoff_tool_completed?
     return if runner_service.response_discarded? || newer_customer_message_arrived?
 
-    refund_prompt = Conversation.uncached { Captain::Stripe::RefundPrompt.shown_after(@conversation, last_message_id) }
-    refund_prompt ? process_refund_prompt_response(refund_prompt) : process_response
+    prompt = Conversation.uncached { prompt_shown_after(last_message_id) }
+    prompt ? process_prompt_response(prompt) : process_response
   end
 
   def v2_runner_service
@@ -166,9 +166,14 @@ class Captain::Conversation::ResponseBuilderJob < ApplicationJob
     error.class.name.underscore.tr('/', '_')
   end
 
-  # A refund question the tool posted in this turn is the reply, so the model's text after it is not posted. The
-  # turn is still counted and recorded like any other reply.
-  def process_refund_prompt_response(message)
+  def prompt_shown_after(message_id)
+    Captain::Stripe::RefundPrompt.shown_after(@conversation, message_id) ||
+      Captain::EmailVerification::Prompt.shown_after(@conversation, message_id)
+  end
+
+  # A refund question or a code box a tool posted in this turn is the reply, so the model's text after it is not
+  # posted. The turn is still counted and recorded like any other reply.
+  def process_prompt_response(message)
     return if v2_generation_errored?
 
     account.increment_response_usage

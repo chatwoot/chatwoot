@@ -10,27 +10,30 @@ class Captain::Stripe::PaymentLabels
   end
 
   def for(charges)
-    labels = charges.map { |charge| label(charge) }
+    details(charges).pluck(:title)
+  end
+
+  def details(charges)
+    details = charges.map { |charge| detail(charge) }
     TIME_FORMATS.each do |time_format|
-      repeated = labels.tally.select { |_label, count| count > 1 }.keys
+      repeated = details.tally.select { |_detail, count| count > 1 }.keys
       break if repeated.empty?
 
-      labels = charges.zip(labels).map { |charge, text| repeated.include?(text) ? label(charge, time_format) : text }
+      details = charges.zip(details).map { |charge, detail| repeated.include?(detail) ? detail(charge, time_format) : detail }
     end
-    labels
+    details
   end
 
   private
 
-  def label(charge, time_format = nil)
+  def detail(charge, time_format = nil)
     paid_at = Time.at(charge.created).utc
     date = I18n.l(paid_at.to_date, format: :long, locale: @locale)
     date = t('date_with_time', date: date, time: paid_at.strftime(time_format)) if time_format
     amount = Captain::Stripe::Money.format(Captain::Stripe::RefundRules.refundable_amount(charge), charge.currency)
-    description = charge.description.to_s.squish.truncate(MAX_DESCRIPTION_LENGTH)
-    return t('payment', amount: amount, date: date) if description.blank?
-
-    t('payment_with_description', amount: amount, date: date, description: description)
+    parts = { amount: amount, date: date, description: charge.description.to_s.squish.truncate(MAX_DESCRIPTION_LENGTH) }
+    title = parts[:description].blank? ? t('payment', **parts.except(:description)) : t('payment_with_description', **parts)
+    parts.merge(title: title)
   end
 
   def t(key, **)

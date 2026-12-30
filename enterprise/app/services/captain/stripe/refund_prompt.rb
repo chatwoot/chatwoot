@@ -7,6 +7,8 @@ class Captain::Stripe::RefundPrompt
   ANSWERED = 'captain_stripe_refund_prompt_answered'.freeze
   PICK = 'pick'.freeze
   CONFIRM = 'confirm'.freeze
+  DISPLAY_TYPES = { PICK => 'payment_list', CONFIRM => 'confirmation' }.freeze
+  REFUNDED = 'done'.freeze
   TTL = 15.minutes
 
   Choice = Struct.new(:kind, :payment_id, :amount, :currency)
@@ -34,9 +36,10 @@ class Captain::Stripe::RefundPrompt
   # Asks which payment, also when only one can be refunded: the customer may mean a payment the rules left out
   def ask(charges)
     choices = charges.to_h { |charge| [SecureRandom.hex(16), charge.id] }
-    items = labels.for(charges).zip(choices.keys).map { |label, token| { title: label, value: token } }
+    payments = labels.details(charges).zip(choices.keys).map { |detail, token| detail.merge(value: token) }
+    items = payments.map { |payment| payment.slice(:title, :value) }
     none = SecureRandom.hex(16)
-    post(PICK, t('pick', count: charges.size), items + [{ title: t('none'), value: none }], choices.merge(none => nil))
+    post(PICK, t('pick', count: charges.size), items + [{ title: t('none'), value: none }], choices.merge(none => nil), payments: payments)
   end
 
   # The label is the one the customer tapped, so a payment that got a time of day on the list keeps it here
@@ -68,7 +71,7 @@ class Captain::Stripe::RefundPrompt
   end
 
   def say(key, **)
-    create_message(content: t(key, **))
+    create_message(content: t(key, **), content_attributes: key == REFUNDED ? { display_type: 'success' } : {})
   end
 
   # The title of the button the visitor tapped, taken from the prompt's own buttons and never from what was submitted
@@ -92,9 +95,9 @@ class Captain::Stripe::RefundPrompt
     Choice.new(kind, selected, nil, nil)
   end
 
-  def post(kind, content, items, choices)
-    message = create_message(content: content, content_type: :input_select, content_attributes: { items: items },
-                             additional_attributes: { MARKER => kind })
+  def post(kind, content, items, choices, **details)
+    message = create_message(content: content, content_type: :input_select, additional_attributes: { MARKER => kind },
+                             content_attributes: { items: items, display_type: DISPLAY_TYPES[kind], **details })
     ::Redis::Alfred.set(self.class.key(message), { kind: kind, choices: choices }.to_json, ex: TTL.to_i)
     message
   end
