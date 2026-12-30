@@ -29,9 +29,10 @@ class Messages::AudioTranscriptionService
   def transcription_skip_reason
     return 'Message not found' if message.blank?
     return 'Transcription disabled for this inbox' if call_recording_transcription_disabled?
+    return 'Audio file not available' unless attachment.file.attached?
     return 'Transcription limit exceeded' unless Llm::SpeechToTextService.available_for?(account)
 
-    'Audio too large for transcription' if Llm::SpeechToTextService.too_large?(attachment.file&.blob)
+    'Audio too large for transcription' if Llm::SpeechToTextService.too_large?(attachment.file.blob)
   end
 
   # Call recordings honour the inbox's "Transcribe recordings" setting; ordinary voice notes don't.
