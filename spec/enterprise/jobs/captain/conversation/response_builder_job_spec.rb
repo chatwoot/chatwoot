@@ -474,6 +474,18 @@ RSpec.describe Captain::Conversation::ResponseBuilderJob, type: :job do
         allow(mock_agent_runner_service).to receive(:handoff_completed?).and_return(true)
       end
 
+      it 'sends the generated reply before the handoff message' do
+        allow(mock_agent_runner_service).to receive(:generate_response) do
+          conversation.update!(status: :open)
+          { 'response' => 'Please keep the damaged item', 'handoff_tool_called' => true }
+        end
+
+        described_class.perform_now(conversation, assistant)
+
+        expect(conversation.messages.outgoing.where(private: false).order(:id).pluck(:content))
+          .to eq(['Please keep the damaged item', I18n.t('conversations.captain.handoff')])
+      end
+
       it 'creates a public handoff message after the generated response is discarded' do
         allow(mock_agent_runner_service).to receive(:response_discarded?).and_return(true)
         allow(mock_agent_runner_service).to receive(:generate_response) do
