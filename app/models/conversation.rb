@@ -89,6 +89,8 @@ class Conversation < ApplicationRecord
   validates :uuid, uniqueness: true
   validate :validate_referer_url
 
+  INSTAGRAM_COMMENT_TYPE = 'instagram_comment'.freeze
+
   enum :status, { open: 0, resolved: 1, pending: 2, snoozed: 3 }
   enum :priority, { low: 0, medium: 1, high: 2, urgent: 3 }
 
@@ -99,6 +101,11 @@ class Conversation < ApplicationRecord
     order(unread_messages_count_arel.desc).sort_on_last_activity_at('desc')
   }
   scope :unattended, -> { where(first_reply_created_at: nil).or(where.not(waiting_since: nil)) }
+  scope :instagram_comment_threads, lambda { |media_id|
+    where(additional_attribute_text('type').eq(INSTAGRAM_COMMENT_TYPE))
+      .where(additional_attribute_text('instagram_media_id').eq(media_id))
+  }
+  scope :without_instagram_comment_threads, -> { where(additional_attribute_text('type').is_distinct_from(INSTAGRAM_COMMENT_TYPE)) }
   scope :resolvable_not_waiting, lambda { |auto_resolve_after|
     return none if auto_resolve_after.to_i.zero?
 
@@ -249,6 +256,15 @@ class Conversation < ApplicationRecord
     inbox.inbox_type == 'Twitter' && additional_attributes['type'] == 'tweet'
   end
 
+  # Public Instagram post/reel comment thread: replies are published under the post.
+  def instagram_comment?
+    additional_attributes.to_h.with_indifferent_access['type'] == INSTAGRAM_COMMENT_TYPE && inbox.channel_type == 'Channel::Instagram'
+  end
+
+  def self.additional_attribute_text(key)
+    Arel::Nodes::InfixOperation.new('->>', arel_table[:additional_attributes], Arel::Nodes.build_quoted(key))
+  end
+
   def self.unread_messages_count_arel
     messages = Message.arel_table
     conversations = arel_table
@@ -326,6 +342,8 @@ class Conversation < ApplicationRecord
 
   def determine_conversation_status
     self.status = :resolved and return if contact.blocked?
+    # Public comment threads go to agents unless bots were explicitly allowed to reply to them
+    return if instagram_comment? && !Channel::Instagram.comment_bot_replies_enabled?
 
     return handle_campaign_status if campaign.present?
 

@@ -6,6 +6,7 @@ import { useElementSize } from '@vueuse/core';
 import BackButton from '../BackButton.vue';
 import InboxName from '../InboxName.vue';
 import UnverifiedVisitorBadge from 'dashboard/components-next/Conversation/UnverifiedVisitorBadge.vue';
+import InstagramCommentBadge from 'dashboard/components-next/Conversation/InstagramCommentBadge.vue';
 import MoreActions from './MoreActions.vue';
 import Avatar from 'next/avatar/Avatar.vue';
 import SLACardLabel from './components/SLACardLabel.vue';
@@ -13,6 +14,7 @@ import ConversationCallButton from './ConversationCallButton.vue';
 import wootConstants from 'dashboard/constants/globals';
 import { conversationListPageURL } from 'dashboard/helper/URLHelper';
 import { snoozedReopenTime } from 'dashboard/helper/snoozeHelpers';
+import { isInstagramCommentConversation } from 'dashboard/helper/conversationHelper';
 import { useInbox } from 'dashboard/composables/useInbox';
 import { useSessionVerification } from 'dashboard/composables/useSessionVerification';
 import { useAlert } from 'dashboard/composables';
@@ -67,6 +69,10 @@ const mailSubject = computed(() => {
   if (!isAnEmailChannel.value) return '';
   return props.chat.additional_attributes?.mail_subject;
 });
+
+const isInstagramComment = computed(() =>
+  isInstagramCommentConversation(props.chat)
+);
 
 const currentContact = computed(() =>
   store.getters['contacts/getContact'](props.chat.meta.sender.id)
@@ -135,6 +141,7 @@ const copyConversationId = async () => {
             {{ currentContact.name }}
           </span>
           <UnverifiedVisitorBadge v-if="isUnverifiedSession" />
+          <InstagramCommentBadge v-if="isInstagramComment" />
         </div>
 
         <div

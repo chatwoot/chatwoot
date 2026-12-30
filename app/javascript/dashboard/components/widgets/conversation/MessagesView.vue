@@ -51,6 +51,7 @@ import {
   filterDuplicateSourceMessages,
   getReadMessages,
   getUnreadMessages,
+  isInstagramCommentConversation,
 } from 'dashboard/helper/conversationHelper';
 
 // constants
@@ -354,7 +355,10 @@ export default {
         this.inboxHasFeature(INBOX_FEATURES.REPLY_TO_OUTGOING) &&
         !this.is360DialogWhatsAppChannel;
 
-      return { incoming, outgoing };
+      // Instagram comment replies can target a specific incoming comment
+      const incomingComment = isInstagramCommentConversation(this.currentChat);
+
+      return { incoming, outgoing, incomingComment };
     },
   },
 

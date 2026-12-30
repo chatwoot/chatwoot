@@ -54,6 +54,78 @@ RSpec.describe Channel::Instagram do
     end
   end
 
+  describe '#subscribe!' do
+    let(:channel) { create(:channel_instagram) }
+    let(:messaging_fields) { %w[messages message_reactions messaging_seen] }
+
+    def stub_subscription(fields, body)
+      stub_request(:post, "#{channel.base_uri}/#{channel.instagram_id}/subscribed_apps")
+        .with(query: { access_token: channel.access_token, subscribed_fields: fields })
+        .to_return(status: 200, body: body.to_json, headers: { 'Content-Type' => 'application/json' })
+    end
+
+    before do
+      channel # the creation callback subscribes; only count requests made by the example
+      WebMock::RequestRegistry.instance.reset!
+    end
+
+    it 'subscribes to messaging events only while Instagram comments are disabled' do
+      request = stub_subscription(messaging_fields, { success: true })
+
+      channel.subscribe!
+
+      expect(request).to have_been_requested.once
+    end
+
+    context 'when Instagram comments are enabled' do
+      around { |example| with_instagram_comments_enabled { example.run } }
+
+      it 'subscribes to messaging and comment events' do
+        request = stub_subscription(messaging_fields + %w[comments], { success: true })
+
+        channel.subscribe!
+
+        expect(request).to have_been_requested.once
+      end
+
+      it 'keeps messaging events when the token cannot subscribe to comments' do
+        comments = stub_subscription(messaging_fields + %w[comments], { success: false })
+        messaging = stub_subscription(messaging_fields, { success: true })
+
+        expect { channel.subscribe! }.not_to raise_error
+        expect(comments).to have_been_requested.once
+        expect(messaging).to have_been_requested.once
+      end
+
+      it 'raises when no subscription succeeds' do
+        stub_subscription(messaging_fields + %w[comments], { success: false })
+        stub_subscription(messaging_fields, { success: false })
+
+        expect { channel.subscribe! }.to raise_error(Instagram::ConnectionError)
+      end
+
+      it 'reports a missing comments permission through the strict variant' do
+        stub_subscription(messaging_fields + %w[comments], { success: false })
+
+        expect { channel.subscribe_comments! }.to raise_error(Instagram::ConnectionError)
+      end
+
+      context 'with Unified Login' do
+        let(:channel) { create(:channel_instagram, auth_type: 'unified_login', access_token: 'system_token', expires_at: nil) }
+
+        it 'subscribes to comment events through the Facebook Graph host' do
+          request = stub_request(:post, "https://graph.facebook.com/v22.0/#{channel.instagram_id}/subscribed_apps")
+                    .with(query: { subscribed_fields: 'messages,message_reactions,messaging_seen,comments' })
+                    .to_return(status: 200, body: { success: true }.to_json)
+
+          channel.subscribe!
+
+          expect(request).to have_been_requested.once
+        end
+      end
+    end
+  end
+
   describe '#find_message_by_source_id' do
     let(:channel) { create(:channel_instagram, auth_type: 'unified_login', expires_at: nil) }
     let(:ids) { JSON.parse(Rails.root.join('spec/fixtures/instagram/unified_login_message_ids.json').read) }

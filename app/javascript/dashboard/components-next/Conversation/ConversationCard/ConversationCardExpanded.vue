@@ -1,6 +1,9 @@
 <script setup>
 import { computed, useTemplateRef } from 'vue';
-import { getLastMessage } from 'dashboard/helper/conversationHelper';
+import {
+  getLastMessage,
+  isInstagramCommentConversation,
+} from 'dashboard/helper/conversationHelper';
 import CardAvatar from './CardAvatar.vue';
 import CardContent from './CardContent.vue';
 import CardLabels from './CardLabelsV5.vue';
@@ -12,6 +15,7 @@ import SLACardLabel from 'dashboard/components-next/Conversation/Sla/SLACardLabe
 import CardStatusIcon from './CardStatusIcon.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
+import InstagramCommentBadge from 'dashboard/components-next/Conversation/InstagramCommentBadge.vue';
 
 const props = defineProps({
   chat: { type: Object, required: true },
@@ -37,6 +41,7 @@ const CONVERSATION_FIRST_ORDER = {
   id: 'order-1 max-lg:w-auto',
   avatar: 'order-2',
   name: 'order-3 max-lg:basis-12 max-lg:grow max-lg:max-w-32',
+  commentBadge: 'order-3',
   dividerAfterName: 'order-4',
   priority: 'order-5',
   assignee: 'order-6',
@@ -59,6 +64,9 @@ const orderClass = key =>
   props.conversationFirst ? CONVERSATION_FIRST_ORDER[key] : undefined;
 
 const lastMessageInChat = computed(() => getLastMessage(props.chat));
+const isInstagramComment = computed(() =>
+  isInstagramCommentConversation(props.chat)
+);
 const showLabelsSection = computed(() => props.chat.labels?.length > 0);
 
 const voiceCallData = computed(() => {
@@ -219,6 +227,11 @@ const selectedModel = computed({
       >
         {{ currentContact.name }}
       </h4>
+
+      <InstagramCommentBadge
+        v-if="isInstagramComment"
+        :class="orderClass('commentBadge')"
+      />
 
       <CardContent
         :class="orderClass('content')"

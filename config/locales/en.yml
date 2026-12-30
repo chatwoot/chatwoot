@@ -126,6 +126,13 @@ en:
       cannot_revoke_current: You cannot revoke the current session.
 
   errors:
+    instagram:
+      comment_reply:
+        invalid_target: 'Instagram comment reply target is invalid or missing.'
+        unconfirmed: 'Instagram comment reply could not be confirmed. Check Instagram before retrying.'
+        text_only: 'Instagram comment replies support text only; attachments are not supported.'
+        invalid_response: 'Instagram Comments API returned an invalid response.'
+        sender_not_allowed: 'This reply was not published on the Instagram comment. Only agents can reply publicly, and bots only when bot replies to comments are enabled.'
     agents:
       shared_name_update: 'This agent belongs to multiple accounts. Their name can only be changed from their profile.'
     installation_config:

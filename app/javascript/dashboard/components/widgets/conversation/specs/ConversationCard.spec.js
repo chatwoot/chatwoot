@@ -1,5 +1,6 @@
 import { shallowMount } from '@vue/test-utils';
 import ConversationCard from '../ConversationCard.vue';
+import InstagramCommentBadge from 'dashboard/components-next/Conversation/InstagramCommentBadge.vue';
 
 const defaultChat = {
   id: 1,
@@ -69,5 +70,19 @@ describe('ConversationCard', () => {
     expect(wrapper.findComponent({ name: 'Icon' }).props('icon')).toBe(
       'i-lucide-bot'
     );
+  });
+
+  it('marks conversations started by an Instagram comment', () => {
+    const wrapper = mountComponent({
+      additional_attributes: { type: 'instagram_comment' },
+    });
+
+    expect(wrapper.findComponent(InstagramCommentBadge).exists()).toBe(true);
+  });
+
+  it('does not mark direct message conversations', () => {
+    const wrapper = mountComponent({ additional_attributes: {} });
+
+    expect(wrapper.findComponent(InstagramCommentBadge).exists()).toBe(false);
   });
 });

@@ -39,7 +39,8 @@ class AutomationRules::ActionService < ActionService
   end
 
   def send_message(message)
-    return if conversation_a_tweet?
+    # Rules written for DMs must not turn into public replies on Instagram comments
+    return if conversation_a_tweet? || @conversation.instagram_comment?
 
     params = { content: message[0], private: false, content_attributes: { automation_rule_id: @rule.id } }
     Messages::MessageBuilder.new(nil, @conversation, params).perform
