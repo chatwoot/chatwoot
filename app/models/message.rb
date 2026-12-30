@@ -274,6 +274,12 @@ class Message < ApplicationRecord
     input_csat? && Time.current >= created_at + inbox.csat_response_window_days.days.in_seconds
   end
 
+  # Instagram only accepts replies on top-level comments, so a reply to a
+  # nested comment is published under its parent comment.
+  def instagram_comment_reply_destination
+    content_attributes['instagram_parent_comment_id'].presence || source_id
+  end
+
   def forwarded?
     content_attributes['forwarded_message_id'].present?
   end

@@ -15,6 +15,7 @@ class Instagram::WebhooksBaseService
     @contact_inbox = @inbox.contact_inboxes.where(source_id: user['id']).first
     @contact = @contact_inbox.contact if @contact_inbox
 
+    refresh_contact_profile(user) if @contact && @refresh_contact_profile
     update_instagram_profile_link(user) && return if @contact
 
     @contact_inbox = @inbox.channel.create_contact_inbox(
@@ -29,8 +30,23 @@ class Instagram::WebhooksBaseService
   def update_instagram_profile_link(user)
     return unless user['username']
 
-    instagram_attributes = build_instagram_attributes(user)
-    @contact.update!(additional_attributes: @contact.additional_attributes.merge(instagram_attributes))
+    attributes = @contact.additional_attributes.to_h.deep_stringify_keys
+    instagram_attributes = build_instagram_attributes(user).deep_stringify_keys
+    # Keep the contact's other social profiles (Facebook, LinkedIn, ...)
+    instagram_attributes['social_profiles'] = attributes['social_profiles'].to_h.merge(instagram_attributes['social_profiles'])
+    @contact.update!(additional_attributes: attributes.merge(instagram_attributes))
+  end
+
+  # A contact first seen through a comment only has the commenter's username.
+  # When their profile is fetched later, replace those placeholders.
+  def refresh_contact_profile(user)
+    placeholder_names = [user['username'], fallback_contact_name(user['id'])]
+    @contact.update!(name: user['name']) if user['name'].present? && placeholder_names.include?(@contact.name)
+    Avatar::AvatarFromUrlJob.perform_later(@contact, user['profile_pic']) if user['profile_pic'] && !@contact.avatar.attached?
+  end
+
+  def fallback_contact_name(instagram_id)
+    "IG User #{instagram_id}"
   end
 
   def build_instagram_attributes(user)

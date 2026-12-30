@@ -274,6 +274,22 @@ describe Webhooks::InstagramEventsJob do
         expect(instagram_inbox.messages.last.content_attributes['is_unsupported']).to be_nil
       end
 
+      it 'fills in the profile of a contact first created by a comment on their first DM' do
+        dm_event = build(:instagram_message_create_event, sender_id: 'Sender-id-commenter').with_indifferent_access
+        Instagram::CommentText.new({ 'from' => { 'id' => 'Sender-id-commenter', 'username' => 'some_user_name' },
+                                     'media' => { 'id' => 'media-1' }, 'id' => 'comment-1', 'text' => 'Nice' }.with_indifferent_access,
+                                   instagram_channel).perform
+        expect(instagram_inbox.contacts.last.name).to eq 'some_user_name'
+
+        instagram_webhook.perform_now(dm_event[:entry])
+
+        contact = instagram_inbox.contacts.last
+        expect(instagram_inbox.contacts.count).to eq 1
+        expect(contact.name).to eq 'Jane'
+        expect(contact.additional_attributes['social_instagram_follower_count']).to eq 100
+        expect(instagram_inbox.conversations.count).to eq 2
+      end
+
       it 'sets correct instagram attributes on contact' do
         dm_event = build(:instagram_message_create_event).with_indifferent_access
         instagram_webhook.perform_now(dm_event[:entry])

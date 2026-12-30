@@ -19,7 +19,7 @@ class Instagram::BaseMessageText < Instagram::WebhooksBaseService
 
     return unsend_message if message_is_deleted?
 
-    ensure_contact(contact_id) if contacts_first_message?(contact_id)
+    ensure_contact(contact_id) if contacts_first_message?(contact_id) || first_message_after_comment?
 
     create_message
   end
@@ -46,6 +46,13 @@ class Instagram::BaseMessageText < Instagram::WebhooksBaseService
   def contacts_first_message?(ig_scope_id)
     @contact_inbox = @inbox.contact_inboxes.where(source_id: ig_scope_id).last
     @contact_inbox.blank? && @inbox.channel.instagram_id.present?
+  end
+
+  # Contacts created by a comment get their full profile on their first DM
+  def first_message_after_comment?
+    return false if @contact_inbox.blank?
+
+    @refresh_contact_profile = @contact_inbox.conversations.without_instagram_comment_threads.none?
   end
 
   def unsend_message

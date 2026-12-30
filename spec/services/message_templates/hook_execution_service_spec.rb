@@ -59,6 +59,21 @@ describe MessageTemplates::HookExecutionService do
     end
   end
 
+  context 'when the conversation is a public Instagram comment thread' do
+    it 'does not publish greeting, out-of-office or email collect messages under the post' do
+      instagram_inbox = create(:channel_instagram).inbox
+      instagram_inbox.update!(greeting_enabled: true, greeting_message: 'Hi there', enable_email_collect: true,
+                              working_hours_enabled: true, out_of_office_message: 'We are away')
+      allow(instagram_inbox).to receive(:out_of_office?).and_return(true)
+      conversation = create(:conversation, inbox: instagram_inbox,
+                                           additional_attributes: { 'type' => 'instagram_comment', 'instagram_media_id' => 'media-1' })
+
+      create(:message, conversation: conversation, account: conversation.account, inbox: instagram_inbox, message_type: :incoming)
+
+      expect(conversation.messages.template).to be_empty
+    end
+  end
+
   context 'when it is a first message from web widget' do
     it 'calls ::MessageTemplates::Template::EmailCollect' do
       contact = create(:contact, email: nil)

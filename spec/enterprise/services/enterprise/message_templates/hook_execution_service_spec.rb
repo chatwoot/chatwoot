@@ -31,6 +31,36 @@ RSpec.describe MessageTemplates::HookExecutionService do
         )
       end
 
+      it 'does not let Captain answer a public Instagram comment' do
+        account.enable_features!(:captain_integration)
+        allow(Captain::Conversation::ResponseBuilderJob).to receive(:perform_later)
+        instagram_inbox = create(:channel_instagram, account: account).inbox
+        create(:captain_inbox, captain_assistant: assistant, inbox: instagram_inbox)
+        comment_conversation = create(:conversation, inbox: instagram_inbox, account: account, contact: contact,
+                                                     additional_attributes: { type: 'instagram_comment', instagram_media_id: 'media-1' })
+
+        create(:message, conversation: comment_conversation, message_type: :incoming, account: account)
+
+        expect(comment_conversation.reload).to have_attributes(status: 'open', ai_assignee: nil)
+        expect(Captain::Conversation::ResponseBuilderJob).not_to have_received(:perform_later)
+      end
+
+      it 'lets Captain answer an Instagram comment when bots may reply to comments' do
+        with_instagram_comment_bot_replies_enabled do
+          account.enable_features!(:captain_integration)
+          allow(Captain::Conversation::ResponseBuilderJob).to receive(:perform_later)
+          instagram_inbox = create(:channel_instagram, account: account).inbox
+          create(:captain_inbox, captain_assistant: assistant, inbox: instagram_inbox)
+          comment_conversation = create(:conversation, inbox: instagram_inbox, account: account, contact: contact,
+                                                       additional_attributes: { type: 'instagram_comment', instagram_media_id: 'media-1' })
+
+          message = create(:message, conversation: comment_conversation, message_type: :incoming, account: account)
+
+          expect(comment_conversation.reload.status).to eq('pending')
+          expect(Captain::Conversation::ResponseBuilderJob).to have_received(:perform_later).with(comment_conversation, assistant, message.id)
+        end
+      end
+
       it 'passes the responding message id for Captain V2' do
         account.enable_features!(:captain_integration)
         allow(Captain::Conversation::ResponseBuilderJob).to receive(:perform_later)

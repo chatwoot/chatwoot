@@ -45,8 +45,8 @@ class Instagram::UnifiedLoginService
     request(:get, instagram_id, { fields: 'id,username' })
   end
 
-  def subscribe(instagram_id)
-    response = request(:post, "#{instagram_id}/subscribed_apps", { subscribed_fields: 'messages,message_reactions,messaging_seen' })
+  def subscribe(instagram_id, fields: Channel::Instagram::MESSAGING_WEBHOOK_FIELDS)
+    response = request(:post, "#{instagram_id}/subscribed_apps", { subscribed_fields: fields.join(',') })
     raise Error, I18n.t('instagram.subscription_failed') unless response['success'] == true
 
     response
