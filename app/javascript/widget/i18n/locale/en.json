@@ -159,5 +159,8 @@
   },
   "FOOTER_REPLY_TO": {
     "REPLY_TO": "Replying to:"
+  },
+  "CHAT_BLOCKS": {
+    "SECURE_INPUT_SENT": "Sent securely"
   }
 }
