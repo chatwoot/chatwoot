@@ -460,6 +460,169 @@ RSpec.describe AutoAssignment::AssignmentService do
 
         expect(conversation_with_team.reload.assignee).to be_nil
       end
+
+      it 'assigns a conversation without a team queued behind a team with no online member in the inbox' do
+        other_team = create(:team, account: account, allow_auto_assign: true)
+        outsider = create(:user, account: account, role: :agent, availability: :online)
+        create(:team_member, team: other_team, user: outsider)
+        allow(OnlineStatusTracker).to receive(:get_available_users)
+          .and_return({ team_member.id.to_s => 'online', outsider.id.to_s => 'online' })
+        other_team_conversation = create(:conversation, inbox: inbox, team: other_team, assignee: nil,
+                                                        created_at: 2.hours.ago, last_activity_at: 2.hours.ago)
+        teamless_conversation = create(:conversation, inbox: inbox, assignee: nil,
+                                                      created_at: 1.hour.ago, last_activity_at: 1.hour.ago)
+
+        expect(service.perform_bulk_assignment(limit: 1)).to eq(1)
+
+        expect(teamless_conversation.reload.assignee).to eq(team_member)
+        expect(other_team_conversation.reload.assignee).to be_nil
+      end
+
+      it 'assigns a conversation without a team queued behind a team that does not allow auto assignment' do
+        team.update!(allow_auto_assign: false)
+        team_conversation = create(:conversation, inbox: inbox, team: team, assignee: nil,
+                                                  created_at: 2.hours.ago, last_activity_at: 2.hours.ago)
+        teamless_conversation = create(:conversation, inbox: inbox, assignee: nil,
+                                                      created_at: 1.hour.ago, last_activity_at: 1.hour.ago)
+
+        expect(service.perform_bulk_assignment(limit: 1)).to eq(1)
+
+        expect(teamless_conversation.reload.assignee).to eq(team_member)
+        expect(team_conversation.reload.assignee).to be_nil
+      end
+
+      shared_context 'with agents of limited room' do
+        let(:selector) { instance_double(AutoAssignment::RoundRobinSelector) }
+        let(:team_member_room) { 1 }
+        let(:agent_room) { 100 }
+
+        before do
+          allow(OnlineStatusTracker).to receive(:get_available_users)
+            .and_return({ team_member.id.to_s => 'online', agent.id.to_s => 'online' })
+          allow(AutoAssignment::RoundRobinSelector).to receive(:new).and_return(selector)
+          allow(selector).to receive(:select_agent) { |agents| agents.first.user }
+          room = { team_member => team_member_room, agent => agent_room }
+          allow(AutoAssignment::RateLimiter).to receive(:new) do |inbox:, agent:|
+            instance_double(AutoAssignment::RateLimiter, track_assignment: nil,
+                                                         within_limit?: inbox.conversations.where(assignee: agent).count < room[agent])
+          end
+        end
+
+        def create_unassigned(count, hours_ago: 10, **attributes)
+          Array.new(count) do |index|
+            create(:conversation, inbox: inbox, assignee: nil, created_at: (count - index + hours_ago).hours.ago,
+                                  last_activity_at: (count - index + hours_ago).hours.ago, **attributes)
+          end
+        end
+
+        def create_teamless_conversation
+          create(:conversation, inbox: inbox, assignee: nil, created_at: 1.hour.ago, last_activity_at: 1.hour.ago)
+        end
+      end
+
+      context 'when the members of a team are at the fair distribution limit' do
+        include_context 'with agents of limited room'
+        let(:team_member_room) { 0 }
+
+        it 'assigns a conversation without a team queued behind the team' do
+          team_conversation = create_unassigned(1, team: team).first
+          teamless_conversation = create_teamless_conversation
+
+          expect(service.perform_bulk_assignment(limit: 1)).to eq(1)
+
+          expect(teamless_conversation.reload.assignee).to eq(agent)
+          expect(team_conversation.reload.assignee).to be_nil
+        end
+
+        it 'looks for an agent once for the team however many of its conversations queue up' do
+          team_conversations = create_unassigned(5, team: team)
+          teamless_conversation = create_teamless_conversation
+
+          expect(service).to receive(:find_available_agent).twice.and_call_original
+
+          expect(service.perform_bulk_assignment(limit: 3)).to eq(1)
+
+          expect(teamless_conversation.reload.assignee).to eq(agent)
+          expect(team_conversations.map { |conversation| conversation.reload.assignee }).to all(be_nil)
+        end
+      end
+
+      context 'when no agent in the inbox has room' do
+        include_context 'with agents of limited room'
+        let(:team_member_room) { 0 }
+        let(:agent_room) { 0 }
+
+        it 'ends the run at the first conversation without a team' do
+          create_unassigned(3)
+          create_unassigned(2, team: team)
+
+          expect(service).to receive(:find_available_agent).once.and_call_original
+          expect(service).to receive(:unassigned_conversations).once.and_call_original
+
+          expect(service.perform_bulk_assignment(limit: 5)).to eq(0)
+        end
+      end
+
+      context 'when a team member has one free slot' do
+        include_context 'with agents of limited room'
+
+        it 'assigns conversations behind a team whose only member has one free slot' do
+          team_conversations = create_unassigned(3, team: team)
+          teamless_conversation = create_teamless_conversation
+
+          expect(service.perform_bulk_assignment(limit: 2)).to eq(2)
+
+          expect(team_conversations.count { |conversation| conversation.reload.assignee == team_member }).to eq(1)
+          expect(teamless_conversation.reload.assignee).to eq(agent)
+        end
+
+        it 'sizes each batch to what the run may still assign' do
+          create_unassigned(3, team: team, hours_ago: 20)
+          teamless_conversations = create_unassigned(2)
+          expect(service).to receive(:unassigned_conversations).with(3).ordered.and_call_original
+          expect(service).to receive(:unassigned_conversations).with(2).ordered.and_call_original
+
+          expect(service.perform_bulk_assignment(limit: 3)).to eq(3)
+
+          expect(teamless_conversations.map { |conversation| conversation.reload.assignee }).to all(eq(agent))
+        end
+
+        it 'stops after one batch when it comes back short' do
+          create_unassigned(1, team: team)
+          create_unassigned(1)
+          expect(service).to receive(:unassigned_conversations).once.and_call_original
+
+          expect(service.perform_bulk_assignment(limit: 10)).to eq(2)
+        end
+
+        it 'stops when a batch neither assigns a conversation nor exhausts a team' do
+          allow(service).to receive(:assignable?).and_return(false)
+          create_unassigned(3)
+          expect(service).to receive(:unassigned_conversations).once.and_call_original
+
+          expect(service.perform_bulk_assignment(limit: 3)).to eq(0)
+        end
+
+        it 'keeps a team open when one of its conversations is not assignable' do
+          first, second = create_unassigned(2, team: team)
+          allow(service).to receive(:assignable?) { |conversation| conversation != first }
+
+          expect(service.perform_bulk_assignment(limit: 2)).to eq(1)
+
+          expect(second.reload.assignee).to eq(team_member)
+        end
+
+        it 'keeps a team open when another run claims one of its conversations first' do
+          first, second = create_unassigned(2, team: team)
+          allow(service).to receive(:claim_and_assign).and_wrap_original do |original, conversation, agent|
+            conversation == first ? false : original.call(conversation, agent)
+          end
+
+          expect(service.perform_bulk_assignment(limit: 2)).to eq(1)
+
+          expect(second.reload.assignee).to eq(team_member)
+        end
+      end
     end
   end
 end
