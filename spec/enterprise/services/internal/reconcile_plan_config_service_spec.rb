@@ -43,6 +43,15 @@ RSpec.describe Internal::ReconcilePlanConfigService do
         expect(InstallationConfig.find_by(name: 'INSTALLATION_NAME').value).to eq('Chatwoot')
         expect(InstallationConfig.find_by(name: 'LOGO').value).to eq('/brand-assets/logo.svg')
       end
+
+      it 'turns off device verification, because its settings are hidden on the community plan' do
+        create(:installation_config, name: 'DEVICE_VERIFICATION_ENABLED', value: 'true')
+        expect(DeviceVerification.enabled?).to be(true)
+
+        service.perform
+
+        expect(DeviceVerification.enabled?).to be(false)
+      end
     end
 
     context 'when pricing plan is not community' do
@@ -77,6 +86,14 @@ RSpec.describe Internal::ReconcilePlanConfigService do
         service.perform
         expect(InstallationConfig.find_by(name: 'INSTALLATION_NAME').value).to eq('custom-name')
         expect(InstallationConfig.find_by(name: 'LOGO').value).to eq('/custom-path/logo.svg')
+      end
+
+      it 'keeps device verification on' do
+        create(:installation_config, name: 'DEVICE_VERIFICATION_ENABLED', value: 'true')
+
+        service.perform
+
+        expect(DeviceVerification.enabled?).to be(true)
       end
     end
   end

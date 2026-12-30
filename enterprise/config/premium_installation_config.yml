@@ -20,3 +20,7 @@
 - name: DISPLAY_MANIFEST
   value: true
 # ------- End of Branding Related Config ------- #
+# ------- Device Verification Config ------- #
+- name: DEVICE_VERIFICATION_ENABLED
+  value: false
+# ------- End of Device Verification Config ------- #

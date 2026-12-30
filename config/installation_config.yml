@@ -353,7 +353,7 @@
   display_title: 'Device Verification'
   value: false
   type: boolean
-  description: 'Require an emailed code to complete password sign-ins from unrecognized devices (Chatwoot Cloud only)'
+  description: 'Require an emailed code to complete password sign-ins from unrecognized devices. Needs SMTP to be configured, or users cannot sign in'
 - name: DEVICE_VERIFICATION_EXEMPT_EMAILS
   value:
   display_title: 'Device Verification Exempt Emails'

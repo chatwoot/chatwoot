@@ -1,7 +1,6 @@
 module DeviceVerification
   def self.enabled?
-    ChatwootApp.chatwoot_cloud? &&
-      ActiveModel::Type::Boolean.new.cast(GlobalConfig.get_value('DEVICE_VERIFICATION_ENABLED')).present?
+    ActiveModel::Type::Boolean.new.cast(GlobalConfig.get_value('DEVICE_VERIFICATION_ENABLED')).present?
   end
 
   def self.exempt?(user)

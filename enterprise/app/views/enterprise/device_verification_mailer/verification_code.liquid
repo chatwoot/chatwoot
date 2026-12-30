@@ -15,7 +15,7 @@
 </tr>
 <tr>
   <td style="padding: 0 0 16px;">
-    <p style="margin: 0; font-size: 14px; line-height: 21px; color: #475569;">We noticed a sign-in to your {{brand_name}} account from a device we haven't seen before. Enter this code to finish signing in. It expires in 10 minutes.</p>
+    <p style="margin: 0; font-size: 14px; line-height: 21px; color: #475569;">We noticed a sign-in to your {% if brand_name %}{{brand_name | escape}} {% endif %}account from a device we haven't seen before. Enter this code to finish signing in. It expires in 10 minutes.</p>
   </td>
 </tr>
 <tr>

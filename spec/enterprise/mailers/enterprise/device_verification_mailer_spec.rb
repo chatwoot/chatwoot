@@ -60,6 +60,37 @@ RSpec.describe Enterprise::DeviceVerificationMailer do
     end
   end
 
+  describe 'branding' do
+    let(:code_mail) { described_class.verification_code(user, DeviceVerification.encrypt_code('123456'), meta).message }
+    let(:new_device_mail) { described_class.new_device(user, meta).message }
+
+    before { GlobalConfig.clear_cache }
+
+    it 'uses the configured brand name and escapes it in the body' do
+      create(:installation_config, name: 'BRAND_NAME', value: 'Acme <Desk>')
+
+      expect(code_mail.subject).to eq('Your Acme <Desk> verification code')
+      expect(code_mail.body.encoded).to include('sign-in to your Acme &lt;Desk&gt; account')
+      expect(new_device_mail.subject).to eq('A new device signed in to your Acme <Desk> account')
+      expect(new_device_mail.body.encoded).to include('signed in to your Acme &lt;Desk&gt; account')
+    end
+
+    it 'leaves the brand out when the brand name is blank' do
+      create(:installation_config, name: 'BRAND_NAME', value: '')
+
+      expect(code_mail.subject).to eq('Your verification code')
+      expect(code_mail.body.encoded).to include('sign-in to your account')
+      expect(new_device_mail.subject).to eq('A new device signed in to your account')
+      expect(new_device_mail.body.encoded).to include('signed in to your account')
+      expect([code_mail, new_device_mail].map { |mail| mail.body.encoded }.join).not_to include('Chatwoot')
+    end
+
+    it 'falls back to Chatwoot when the brand name is not configured' do
+      expect(code_mail.subject).to eq('Your Chatwoot verification code')
+      expect(new_device_mail.subject).to eq('A new device signed in to your Chatwoot account')
+    end
+  end
+
   describe 'delivery behavior' do
     it 'delivers through a job that does not log arguments' do
       expect(described_class.delivery_job).to eq(Enterprise::DeviceVerificationDeliveryJob)

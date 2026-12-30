@@ -48,11 +48,15 @@ RSpec.describe 'Enterprise Super Admin Application Config API', type: :request d
     expect(GlobalConfig.get('SHOPIFY_APP_HANDLE')['SHOPIFY_APP_HANDLE']).to eq('chatwoot')
   end
 
-  it 'saves the device verification toggle from the internal config section' do
-    post '/super_admin/app_config?config=internal',
+  it 'shows and saves the device verification settings from the general config section' do
+    get '/super_admin/app_config'
+
+    expect(response.body).to include('Device Verification', 'Device Verification Exempt Emails', 'Enable Account Signup')
+
+    post '/super_admin/app_config?config=general',
          params: { app_config: { DEVICE_VERIFICATION_ENABLED: 'true' } }
 
-    expect(response).to redirect_to(super_admin_app_config_path(config: 'internal'))
+    expect(response).to redirect_to(super_admin_app_config_path(config: 'general'))
     expect(GlobalConfig.get('DEVICE_VERIFICATION_ENABLED')['DEVICE_VERIFICATION_ENABLED']).to be(true)
   end
 
