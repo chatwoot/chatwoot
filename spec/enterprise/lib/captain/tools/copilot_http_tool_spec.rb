@@ -80,6 +80,15 @@ RSpec.describe Captain::Tools::CopilotHttpTool, type: :model do
       expect(result).to include('was not verified by the customer')
     end
 
+    it 'says a timed-out write may have run, next to the note about the unverified email' do
+      custom_tool.update!(http_method: 'POST', endpoint_url: 'https://example.com/refunds', request_template: nil)
+      stub_request(:post, 'https://example.com/refunds').to_raise(Net::ReadTimeout.new('response timed out'))
+
+      result = tool.perform(tool_context, email: 'typed@example.com')
+
+      expect(result).to eq("#{described_class::OUTCOME_UNKNOWN}\n\n#{Captain::ParamSources::UNVERIFIED_VALUE_NOTE}")
+    end
+
     it 'runs with another email the agent passes for a reply suggestion' do
       custom_tool.update!(param_schema: [{ 'name' => 'email', 'type' => 'string', 'description' => 'Email' }],
                           endpoint_url: 'https://example.com/customers?email={{ email | url_encode }}',

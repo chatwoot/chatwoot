@@ -360,6 +360,84 @@ RSpec.describe Captain::Tools::HttpTool, type: :model do
         expect(result).to eq('An error occurred while executing the request')
       end
 
+      it 'keeps a read timeout on a GET request generic' do
+        custom_tool.update!(endpoint_url: 'https://example.com/data')
+        stub_request(:get, 'https://example.com/data').to_raise(Net::ReadTimeout.new('response timed out'))
+
+        expect(tool.perform(tool_context)).to eq('An error occurred while executing the request')
+      end
+
+      context 'when the tool changes data' do
+        let(:generic_error) { 'An error occurred while executing the request' }
+
+        before do
+          custom_tool.update!(http_method: 'POST', endpoint_url: 'https://example.com/orders', response_template: nil)
+        end
+
+        it 'says every kind of write may have run when its answer times out' do
+          %w[POST PUT PATCH DELETE].each do |http_method|
+            custom_tool.update!(http_method: http_method)
+            stub_request(:any, 'https://example.com/orders').to_raise(Net::ReadTimeout.new('response timed out'))
+
+            expect(tool.perform(tool_context)).to eq(described_class::OUTCOME_UNKNOWN), "expected #{http_method} to report an unknown outcome"
+          end
+        end
+
+        it 'says the tool may have run when its answer is cut off or unreadable' do
+          [
+            Net::WriteTimeout.new, EOFError.new('end of file reached'), Errno::ECONNRESET.new, Net::HTTPBadResponse.new('wrong status line'),
+            OpenSSL::SSL::SSLError.new('SSL_read: unexpected eof while reading'), Zlib::DataError.new('invalid distance too far back')
+          ].each do |error|
+            stub_request(:post, 'https://example.com/orders').to_raise(error)
+
+            expect(tool.perform(tool_context)).to eq(described_class::OUTCOME_UNKNOWN), "expected #{error.class} to report an unknown outcome"
+          end
+        end
+
+        it 'says the tool may have run when the answer is too large to read' do
+          stub_request(:post, 'https://example.com/orders').to_return(status: 200, body: 'a' * (described_class::MAX_RESPONSE_SIZE + 1))
+
+          expect(tool.perform(tool_context)).to eq(described_class::OUTCOME_UNKNOWN)
+        end
+
+        it 'says the tool may have run when a successful answer cannot be formatted' do
+          custom_tool.update!(response_template: '{% if %}')
+          stub_request(:post, 'https://example.com/orders').to_return(status: 200, body: '{"id": 1}')
+
+          expect(tool.perform(tool_context)).to eq(described_class::OUTCOME_UNKNOWN)
+        end
+
+        it 'reads as an error when the connection fails before the request is sent' do
+          [
+            SocketError.new('Failed to connect'), Net::OpenTimeout.new, Errno::ECONNREFUSED.new, Errno::ECONNRESET.new('SSL_connect'),
+            OpenSSL::SSL::SSLError.new('SSL_connect returned=1 errno=0 state=error: certificate verify failed')
+          ].each do |error|
+            stub_request(:post, 'https://example.com/orders').to_raise(error)
+
+            expect(tool.perform(tool_context)).to eq(generic_error), "expected #{error.class} to read as an error"
+          end
+        end
+
+        it 'reads as an error when the request cannot be built' do
+          custom_tool.update!(request_template: '{% if %}')
+
+          expect(tool.perform(tool_context)).to eq(generic_error)
+        end
+
+        it 'reads as an error when the server answers with a failure' do
+          stub_request(:post, 'https://example.com/orders').to_return(status: 422, body: 'Invalid order')
+
+          expect(tool.perform(tool_context)).to eq(generic_error)
+        end
+
+        it 'marks an unknown outcome as failed in the playground' do
+          stub_request(:post, 'https://example.com/orders').to_raise(Net::ReadTimeout.new('response timed out'))
+          tool_context.state[:source] = 'playground'
+
+          expect(tool.perform(tool_context)).to eq("ERROR: #{described_class::OUTCOME_UNKNOWN}")
+        end
+      end
+
       it 'returns generic error message on HTTP 404' do
         custom_tool.update!(endpoint_url: 'https://example.com/data')
         stub_request(:get, 'https://example.com/data').to_return(status: 404, body: 'Not found')
