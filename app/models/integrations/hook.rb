@@ -255,4 +255,32 @@ class Integrations::Hook < ApplicationRecord
     %w[leadsquared].include?(app_id)
   end
 end
+
+module Integrations::Hook::WooCommerceValidations
+  extend ActiveSupport::Concern
+
+  included do
+    before_validation :normalize_woocommerce_store_url, if: :woocommerce?
+    validates :reference_id, presence: true, uniqueness: { scope: :account_id, case_sensitive: false }, if: :woocommerce?
+    validate :validate_woocommerce_store_url, if: :woocommerce?
+  end
+
+  def woocommerce?
+    app_id == 'woocommerce'
+  end
+
+  private
+
+  def normalize_woocommerce_store_url
+    normalized = WooCommerce::StoreUrl.normalize(reference_id.presence || settings['store_url'])
+    self.reference_id = normalized
+    self.settings = settings.merge('store_url' => normalized)
+  end
+
+  def validate_woocommerce_store_url
+    errors.add(:reference_id, 'is invalid') unless WooCommerce::StoreUrl.valid?(reference_id)
+  end
+end
+
+Integrations::Hook.include Integrations::Hook::WooCommerceValidations
 Integrations::Hook.include_mod_with('Concerns::IntegrationsHook')

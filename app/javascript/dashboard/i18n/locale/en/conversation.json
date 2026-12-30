@@ -13,6 +13,7 @@
     "404": "Sorry, we cannot find the conversation. Please try again",
     "SWITCH_VIEW_LAYOUT": "Switch the layout",
     "DASHBOARD_APP_TAB_MESSAGES": "Messages",
+    "WOOCOMMERCE_ORDERS_TAB": "WooCommerce Orders",
     "UNVERIFIED_VISITOR": {
       "BADGE": "Unverified",
       "TITLE": "Unverified visitor",
@@ -533,6 +534,7 @@
       "MACROS": "Macros",
       "LINEAR_ISSUES": "Linked Linear Issues",
       "SHOPIFY_ORDERS": "Shopify Orders",
+      "WOOCOMMERCE_ORDERS": "WooCommerce Orders",
       "SHARED_FILES": "Attachments"
     },
     "SHARED_FILES": {
@@ -546,6 +548,26 @@
       "MORE_COUNT": "+{count}",
       "UNTITLED_FILE": "Untitled file",
       "JUMP_TO_MESSAGE": "Jump to message"
+    },
+    "WOOCOMMERCE": {
+      "ORDER_ID": "Order #{number}",
+      "ERROR": "Error loading orders",
+      "NO_ORDERS": "No orders found",
+      "MISSING_CONTACT": "Add an email or phone number to this contact to look up WooCommerce orders",
+      "BUYER": "Buyer",
+      "SHIPPING": "Shipping",
+      "PRODUCTS": "Products",
+      "SKU": "SKU {sku}",
+      "LINE_ITEM_QUANTITY": "Qty {quantity}",
+      "STATUS": {
+        "PENDING": "Pending",
+        "PROCESSING": "Processing",
+        "ON_HOLD": "On hold",
+        "COMPLETED": "Completed",
+        "CANCELLED": "Cancelled",
+        "REFUNDED": "Refunded",
+        "FAILED": "Failed"
+      }
     },
     "SHOPIFY": {
       "ORDER_ID": "Order #{id}",

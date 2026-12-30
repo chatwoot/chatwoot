@@ -56,22 +56,19 @@ class Integrations::App
   end
 
   def active?(account)
-    case params[:id]
-    when 'stripe'
-      stripe_enabled?(account)
-    when 'slack'
-      GlobalConfigService.load('SLACK_CLIENT_SECRET', nil).present?
-    when 'linear'
-      linear_enabled?(account)
-    when 'shopify'
-      shopify_enabled?(account)
-    when 'leadsquared'
-      account.feature_enabled?('crm_integration')
-    when 'notion'
-      notion_enabled?(account)
-    else
-      true
-    end
+    checker = {
+      'stripe' => :stripe_enabled?,
+      'slack' => :slack_enabled?,
+      'linear' => :linear_enabled?,
+      'shopify' => :shopify_enabled?,
+      'woocommerce' => :woocommerce_enabled?,
+      'leadsquared' => :leadsquared_enabled?,
+      'notion' => :notion_enabled?
+    }[params[:id]]
+
+    return true if checker.blank?
+
+    send(checker, account)
   end
 
   def build_linear_action
@@ -93,7 +90,7 @@ class Integrations::App
       account.webhooks.exists?
     when 'dashboard_apps'
       account.dashboard_apps.exists?
-    when 'shopify', 'stripe'
+    when 'shopify', 'stripe', 'woocommerce'
       account.hooks.exists?(app_id: id, status: :enabled)
     else
       account.hooks.exists?(app_id: id)
@@ -134,6 +131,14 @@ class Integrations::App
     account.feature_enabled?('stripe_integration') && Integrations::Stripe::Oauth.configured?
   end
 
+  def slack_enabled?(_account)
+    GlobalConfigService.load('SLACK_CLIENT_SECRET', nil).present?
+  end
+
+  def leadsquared_enabled?(account)
+    account.feature_enabled?('crm_integration')
+  end
+
   def linear_enabled?(account)
     account.feature_enabled?('linear_integration') && GlobalConfigService.load('LINEAR_CLIENT_ID', nil).present?
   end
@@ -145,5 +150,9 @@ class Integrations::App
 
   def notion_enabled?(account)
     account.feature_enabled?('notion_integration') && GlobalConfigService.load('NOTION_CLIENT_ID', nil).present?
+  end
+
+  def woocommerce_enabled?(account)
+    WooCommerce::FeatureGate.enabled?(account: account)
   end
 end

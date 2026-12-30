@@ -54,6 +54,13 @@ FactoryBot.define do
       reference_id { 'test-store.myshopify.com' }
     end
 
+    trait :woocommerce do
+      app_id { 'woocommerce' }
+      access_token { 'cs_secret' }
+      reference_id { 'https://buyshop.co.il' }
+      settings { { 'name' => 'BuyShop', 'store_url' => 'https://buyshop.co.il', 'consumer_key' => 'ck_key' } }
+    end
+
     trait :leadsquared do
       app_id { 'leadsquared' }
       settings do

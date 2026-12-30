@@ -113,6 +113,42 @@ RSpec.describe Integrations::Hook do
     end
   end
 
+  describe 'woocommerce hooks' do
+    let(:account) { create(:account) }
+
+    before { account.enable_features!('woocommerce_integration') }
+
+    it 'normalizes the store URL into reference_id' do
+      hook = create(
+        :integrations_hook,
+        :woocommerce,
+        account: account,
+        reference_id: 'https://buyshop.co.il/',
+        settings: { 'name' => 'BuyShop', 'store_url' => 'https://buyshop.co.il/', 'consumer_key' => 'ck_key' }
+      )
+
+      expect(hook.reference_id).to eq('https://buyshop.co.il')
+      expect(hook.settings['store_url']).to eq('https://buyshop.co.il')
+    end
+
+    it 'rejects a duplicate store URL on the same account' do
+      create(:integrations_hook, :woocommerce, account: account, reference_id: 'https://buyshop.co.il')
+      duplicate = build(:integrations_hook, :woocommerce, account: account, reference_id: 'https://buyshop.co.il')
+
+      expect(duplicate).not_to be_valid
+      expect(duplicate.errors[:reference_id]).to include('has already been taken')
+    end
+
+    it 'allows the same store URL on another account' do
+      create(:integrations_hook, :woocommerce, account: account, reference_id: 'https://buyshop.co.il')
+      other_account = create(:account)
+      other_account.enable_features!('woocommerce_integration')
+      other_hook = build(:integrations_hook, :woocommerce, account: other_account, reference_id: 'https://buyshop.co.il')
+
+      expect(other_hook).to be_valid
+    end
+  end
+
   describe 'scopes' do
     let(:account) { create(:account) }
     let(:inbox) { create(:inbox, account: account) }

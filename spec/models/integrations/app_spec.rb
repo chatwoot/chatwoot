@@ -137,6 +137,19 @@ RSpec.describe Integrations::App do
       end
     end
 
+    context 'when the app is woocommerce' do
+      let(:app_name) { 'woocommerce' }
+
+      it 'returns true if the woocommerce integration feature is enabled' do
+        account.enable_features('woocommerce_integration')
+        expect(app.active?(account)).to be(true)
+      end
+
+      it 'returns false if the woocommerce integration feature is disabled' do
+        expect(app.active?(account)).to be(false)
+      end
+    end
+
     context 'when other apps are queried' do
       let(:app_name) { 'webhook' }
 

@@ -497,6 +497,13 @@ Rails.application.routes.draw do
                 get :orders
               end
             end
+            scope path: 'woocommerce', controller: 'woocommerce', as: :woocommerce do
+              get :stores, action: :stores
+              post :stores, action: :create_store
+              patch 'stores/:id', action: :update_store
+              delete 'stores/:id', action: :destroy_store
+              get :orders, action: :orders
+            end
             resource :linear, controller: 'linear', only: [] do
               collection do
                 delete :destroy

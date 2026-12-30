@@ -119,6 +119,30 @@ RSpec.describe 'Integration Hooks API', type: :request do
     end
   end
 
+  describe 'WooCommerce hooks' do
+    before { account.enable_features!('woocommerce_integration') }
+
+    it 'rejects creation through the generic hooks API' do
+      expect do
+        post api_v1_account_integrations_hooks_url(account_id: account.id),
+             params: { app_id: 'woocommerce' }, headers: admin.create_new_auth_token, as: :json
+      end.not_to change(Integrations::Hook, :count)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it 'rejects updates and deletion through generic hook endpoints' do
+      hook = create(:integrations_hook, :woocommerce, account: account)
+      path = "/api/v1/accounts/#{account.id}/integrations/hooks/#{hook.id}"
+      headers = admin.create_new_auth_token
+      patch path, params: { status: 'disabled' }, headers: headers, as: :json
+      expect(response).to have_http_status(:not_found)
+      expect(hook.reload).to be_enabled
+      delete path, headers: headers
+      expect(response).to have_http_status(:not_found)
+      expect(Integrations::Hook.exists?(hook.id)).to be true
+    end
+  end
+
   describe 'Stripe hooks' do
     before do
       account.enable_features!('stripe_integration')

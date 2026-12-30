@@ -261,6 +261,28 @@ shopify:
   allow_multiple_hooks: false
   visible_properties: []
 
+woocommerce:
+  id: woocommerce
+  logo: woocommerce.png
+  i18n_key: woocommerce
+  action: /woocommerce
+  hook_type: account
+  feature_flag: woocommerce_integration
+  allow_multiple_hooks: true
+  visible_properties: ['name', 'store_url', 'consumer_key']
+  settings_json_schema:
+    {
+      'type': 'object',
+      'properties':
+        {
+          'name': { 'type': 'string' },
+          'store_url': { 'type': 'string' },
+          'consumer_key': { 'type': 'string' },
+        },
+      'required': ['name', 'store_url', 'consumer_key'],
+      'additionalProperties': false,
+    }
+
 leadsquared:
   id: leadsquared
   feature_flag: crm_integration
