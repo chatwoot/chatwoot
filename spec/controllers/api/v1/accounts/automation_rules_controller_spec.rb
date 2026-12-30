@@ -19,6 +19,17 @@ RSpec.describe 'Api::V1::Accounts::AutomationRulesController', type: :request do
         body = JSON.parse(response.body, symbolize_names: true)
         expect(body[:payload].first[:id]).to eq(automation_rule.id)
       end
+
+      it 'returns the records by id, the order in which they run' do
+        rule = create(:automation_rule, account: account)
+        lower_id_rule = create(:automation_rule, id: rule.id - 1, account: account)
+
+        get "/api/v1/accounts/#{account.id}/automation_rules",
+            headers: administrator.create_new_auth_token
+
+        body = JSON.parse(response.body, symbolize_names: true)
+        expect(body[:payload].pluck(:id)).to eq([lower_id_rule.id, rule.id])
+      end
     end
 
     context 'when it is an unauthenticated user' do
