@@ -1,4 +1,6 @@
 class Captain::Tools::FaqLookupTool < Captain::Tools::BasePublicTool
+  include Integrations::LlmInstrumentationConstants
+
   description 'Search FAQ responses using semantic similarity to find relevant answers'
   parameter :query, type: 'string', description: 'The question or topic to search for in the FAQ database'
 
@@ -8,6 +10,7 @@ class Captain::Tools::FaqLookupTool < Captain::Tools::BasePublicTool
     # Use existing vector search on approved responses
     responses = @assistant.responses.approved.search(query).includes(:documentable).to_a
     record_retrieved_sources(tool_context, responses)
+    record_search_trace(tool_context, responses)
 
     if responses.empty?
       log_tool_usage('no_results', { query: query })
@@ -36,6 +39,21 @@ class Captain::Tools::FaqLookupTool < Captain::Tools::BasePublicTool
 
     used_faq_ids = Array(responses_by_type['User']).map(&:id)
     metadata[:used_faq_ids] = Array(metadata[:used_faq_ids]) | used_faq_ids
+  end
+
+  def record_search_trace(tool_context, responses)
+    tool_span = tool_context.context.dig(:__otel_tracing, :current_tool_span)
+    return unless tool_span
+
+    faq_results = responses.map do |response|
+      {
+        id: response.id,
+        distance: response.neighbor_distance,
+        documentable_type: response.documentable_type,
+        documentable_id: response.documentable_id
+      }
+    end
+    tool_span.set_attribute(format(ATTR_LANGFUSE_OBSERVATION_METADATA, 'faq_results'), faq_results.to_json)
   end
 
   def format_responses(tool_context, responses)

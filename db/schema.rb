@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_15_125127) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_24_121422) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -169,6 +169,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_15_125127) do
     t.datetime "updated_at", null: false
     t.jsonb "cited_document_ids", default: [], null: false
     t.jsonb "used_faq_ids", default: [], null: false
+    t.string "trace_id"
     t.index ["account_id", "result_type", "result_id"], name: "idx_on_account_id_result_type_result_id_ca66c00cd7"
     t.index ["account_id", "session_type", "created_at"], name: "idx_on_account_id_session_type_created_at_c20a14bd4e"
     t.index ["account_id", "subject_type", "subject_id"], name: "idx_on_account_id_subject_type_subject_id_6d60963b3d"

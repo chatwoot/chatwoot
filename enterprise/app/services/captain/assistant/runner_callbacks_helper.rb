@@ -9,6 +9,12 @@ module Captain::Assistant::RunnerCallbacksHelper
     runner
   end
 
+  def register_root_span_callback(runner)
+    runner.on_run_complete do |_agent_name, _result, context_wrapper|
+      record_root_span_payload(context_wrapper.context)
+    end
+  end
+
   def register_trace_input_callback(runner)
     runner.on_agent_thinking do |_agent_name, _input, context_wrapper|
       tracing = context_wrapper&.context&.dig(:__otel_tracing)

@@ -1,5 +1,6 @@
 class Captain::Conversation::MessageHistoryBuilderService
   RESOLUTION_MARKER = '<conversation_boundary status="resolved" />'.freeze
+  OUTGOING_SENDER_TYPES = { 'User' => 'human', 'Captain::Assistant' => 'captain', 'AgentBot' => 'bot' }.freeze
 
   pattr_initialize [:conversation!]
 
@@ -9,6 +10,7 @@ class Captain::Conversation::MessageHistoryBuilderService
       next [] if message_hash.blank?
 
       message_hash[:agent_name] = message.additional_attributes['agent_name'] if message.additional_attributes&.dig('agent_name').present?
+      message_hash.merge!(id: message.id, sender_type: history_sender_type(message), created_at: message.created_at)
       [message_hash, refund_prompt_answer(message)].compact
     end
   end
@@ -20,7 +22,23 @@ class Captain::Conversation::MessageHistoryBuilderService
     return unless Captain::Stripe::RefundPrompt.prompt?(message)
 
     answer = Captain::Stripe::RefundPrompt.answer(message)
-    { content: answer, role: 'user' } if answer
+    { content: answer, role: 'user', id: message.id, sender_type: 'customer', created_at: message.created_at } if answer
+  end
+
+  def history_sender_type(message)
+    return 'system' if message.activity?
+    return 'customer' if message.incoming?
+
+    outgoing_sender_type(message)
+  end
+
+  def outgoing_sender_type(message)
+    content_attributes = message.content_attributes.to_h
+    return 'automation' if content_attributes['automation_rule_id'].present?
+    return 'campaign' if message.additional_attributes.to_h['campaign_id'].present?
+    return 'human' if content_attributes['external_echo'].present?
+
+    OUTGOING_SENDER_TYPES.fetch(message.sender_type, 'system')
   end
 
   def conversation_messages_for_context

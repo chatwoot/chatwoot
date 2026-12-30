@@ -13,6 +13,7 @@
 #  scenario_ids       :jsonb
 #  session_type       :integer          not null
 #  subject_type       :string           not null
+#  trace_id           :string
 #  used_faq_ids       :jsonb            not null
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null

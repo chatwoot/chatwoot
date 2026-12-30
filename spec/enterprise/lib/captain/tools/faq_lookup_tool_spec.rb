@@ -4,7 +4,7 @@ RSpec.describe Captain::Tools::FaqLookupTool, type: :model do
   let(:account) { create(:account) }
   let(:assistant) { create(:captain_assistant, account: account) }
   let(:tool) { described_class.new(assistant) }
-  let(:tool_context) { Struct.new(:state).new({}) }
+  let(:tool_context) { Agents::ToolContext.new(run_context: Agents::RunContext.new({})) }
 
   before do
     # Create installation config for OpenAI API key to avoid errors
