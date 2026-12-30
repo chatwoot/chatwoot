@@ -1,4 +1,7 @@
 <script setup>
+import { parseISO } from 'date-fns';
+import { isPersian } from 'shared/helpers/calendar';
+import { formatNumericDate } from 'dashboard/helper/calendarMonths';
 import { replaceUnderscoreWithSpace } from './helper/filterHelper.js';
 
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -33,18 +36,24 @@ const formatOperatorLabel = operator => {
   return operators[operator] || replaceUnderscoreWithSpace(operator);
 };
 
+// Date filters hold a Gregorian ISO date, such as 2026-12-22.
+const formatDateValue = value =>
+  isPersian() && /^(19|20)\d\d-\d\d-\d\d$/.test(value)
+    ? formatNumericDate(parseISO(value))
+    : value;
+
 const formatFilterValue = value => {
   // Case 1: null, undefined, empty string
   if (!value) return '';
 
   // Case 2: array → map each item, use name if present, else the item itself
   if (Array.isArray(value)) {
-    return value.map(item => item?.name ?? item).join(', ');
+    return value.map(item => item?.name ?? formatDateValue(item)).join(', ');
   }
 
   // Case 3: object with a "name" property → return name
   // Case 4: primitive (string, number, etc.) → return as is
-  return value?.name ?? value;
+  return value?.name ?? formatDateValue(value);
 };
 </script>
 

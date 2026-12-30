@@ -13,7 +13,6 @@ class Captain::AssistantStatsWindow
 
   DEFAULT_RANGE = '7'.freeze
   ALLOWED_RANGES = %w[7 30 90 this_week last_week this_month last_month].freeze
-  WEEK_START = :sunday
 
   attr_reader :range, :timezone
 
@@ -35,6 +34,11 @@ class Captain::AssistantStatsWindow
 
   def previous
     resolved_ranges[:previous]
+  end
+
+  # Persian weeks start on Saturday.
+  def week_start
+    persian? ? :saturday : :sunday
   end
 
   # Human-readable description of the period the current window covers, for
@@ -62,19 +66,31 @@ class Captain::AssistantStatsWindow
   end
 
   def this_month_ranges
-    start = now.beginning_of_month
+    start = beginning_of_month(now)
     elapsed = now - start
-    previous_start = start - 1.month
+    previous_start = beginning_of_month(start - 1.day)
     # Clamp to the previous month's end so a longer current month can't pull the
     # comparison window into the current month and double-count its rows.
-    previous_end = [previous_start + elapsed, previous_start.end_of_month].min
+    previous_end = [previous_start + elapsed, (start - 1.day).end_of_day].min
     { current: start..now, previous: previous_start..previous_end }
   end
 
   def last_month_ranges
-    start = (now - 1.month).beginning_of_month
-    previous_start = start - 1.month
-    { current: start..start.end_of_month, previous: previous_start..previous_start.end_of_month }
+    last_day = beginning_of_month(now) - 1.day
+    start = beginning_of_month(last_day)
+    previous_last_day = start - 1.day
+    { current: start..last_day.end_of_day, previous: beginning_of_month(previous_last_day)..previous_last_day.end_of_day }
+  end
+
+  # The month of the viewer's calendar: Solar Hijri in Persian and Gregorian in every other language.
+  def beginning_of_month(time)
+    return time.beginning_of_month unless persian?
+
+    time.beginning_of_day - (PersianDate.from_gregorian(time).last - 1).days
+  end
+
+  def persian?
+    I18n.locale == :fa
   end
 
   def day_ranges
@@ -83,14 +99,14 @@ class Captain::AssistantStatsWindow
   end
 
   def this_week_ranges
-    start = now.beginning_of_week(WEEK_START)
+    start = now.beginning_of_week(week_start)
     { current: start..now, previous: (start - 1.week)..(now - 1.week) }
   end
 
   def last_week_ranges
-    start = now.beginning_of_week(WEEK_START) - 1.week
+    start = now.beginning_of_week(week_start) - 1.week
     previous_start = start - 1.week
-    { current: start..start.end_of_week(WEEK_START), previous: previous_start..previous_start.end_of_week(WEEK_START) }
+    { current: start..start.end_of_week(week_start), previous: previous_start..previous_start.end_of_week(week_start) }
   end
 
   def period_label

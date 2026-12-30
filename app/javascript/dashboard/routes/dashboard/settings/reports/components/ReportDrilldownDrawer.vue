@@ -4,7 +4,7 @@ import { useEventListener } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { useMapGetter } from 'dashboard/composables/store';
-import { formatTime } from '@chatwoot/utils';
+import { formatTime } from 'dashboard/helper/reportPeriods';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
@@ -21,6 +21,7 @@ const props = defineProps({
   metricName: { type: String, default: '' },
   bucketLabel: { type: String, default: '' },
   bucketTimestamp: { type: Number, default: null },
+  bucketUntil: { type: Number, default: undefined },
   from: { type: Number, default: null },
   to: { type: Number, default: null },
   type: { type: String, default: 'account' },
@@ -137,6 +138,7 @@ const fetchDrilldown = () => {
   openDrilldown({
     metric: props.metric,
     bucketTimestamp: props.bucketTimestamp,
+    bucketUntil: props.bucketUntil,
     from: props.from,
     to: props.to,
     type: props.type,

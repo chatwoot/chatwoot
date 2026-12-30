@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useAccount } from 'dashboard/composables/useAccount';
 import { useI18n } from 'vue-i18n';
+import { format, isPersian } from 'shared/helpers/calendar';
 import { useToggle } from '@vueuse/core';
 import { useAlert } from 'dashboard/composables';
 import WootConfirmDeleteModal from 'dashboard/components/widgets/modal/ConfirmDeleteModal.vue';
@@ -39,7 +40,9 @@ const markedForDeletionReason = computed(() => {
 
 const formattedDeletionDate = computed(() => {
   if (!markedForDeletionDate.value) return '';
-  return markedForDeletionDate.value.toLocaleString();
+  return isPersian()
+    ? format(markedForDeletionDate.value, 'd MMM yyyy h:mm')
+    : markedForDeletionDate.value.toLocaleString();
 });
 
 const markedForDeletionMessage = computed(() => {

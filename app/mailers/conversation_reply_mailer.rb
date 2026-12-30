@@ -8,6 +8,7 @@ class ConversationReplyMailer < ApplicationMailer
   include EmailAddressParseable
   default from: ENV.fetch('MAILER_SENDER_EMAIL', 'Chatwoot <accounts@chatwoot.com>')
   layout :choose_layout
+  helper :calendar
 
   def reply_with_summary(conversation, last_queued_id)
     return unless smtp_config_set_or_development?

@@ -1,5 +1,6 @@
 <script setup>
 import {
+  dayName,
   monthName,
   yearName,
   getWeeksForMonth,
@@ -28,6 +29,10 @@ const props = defineProps({
   selectingEndDate: Boolean,
   selectedEndDate: Date,
   hoveredEndDate: Date,
+  isDayDisabled: {
+    type: Function,
+    default: () => false,
+  },
 });
 
 const emit = defineEmits([
@@ -88,6 +93,8 @@ const isInCurrentMonth = day => {
   );
 };
 
+const isSelectable = day => isInCurrentMonth(day) && !props.isDayDisabled(day);
+
 const isHoveringInRange = day => {
   return isHoveringDayInRange(
     day,
@@ -107,9 +114,9 @@ const isNextDayInRange = day => {
 };
 
 const dayClasses = day => ({
-  'text-n-slate-10 pointer-events-none': !isInCurrentMonth(day),
+  'text-n-slate-10 pointer-events-none': !isSelectable(day),
   'text-n-slate-12 hover:text-n-slate-12 hover:bg-n-blue-6 dark:hover:bg-n-blue-7':
-    isInCurrentMonth(day),
+    isSelectable(day),
   'bg-n-brand text-white':
     isSelectedStartOrEndDate(day) && isInCurrentMonth(day),
   'bg-n-blue-4 dark:bg-n-blue-5':
@@ -155,7 +162,7 @@ const dayClasses = day => ({
         @mouseleave="emitHoveredEndDate(null)"
         @click="emitSelectDate(day)"
       >
-        {{ day.getDate() }}
+        {{ dayName(day) }}
         <span
           v-if="
             (isInRange(day) || isHoveringInRange(day)) &&

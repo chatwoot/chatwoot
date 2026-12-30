@@ -97,6 +97,16 @@ describe('#getters', () => {
       expect(spy).toHaveBeenCalledWith('ar');
     });
 
+    it('uses the account locale of the profile until the account is loaded', () => {
+      const rootState = { route: { params: { accountId: '1' } } };
+      const rootGetters = { getCurrentAccount: { locale: 'fa' } };
+      const isRTL = records =>
+        getters.isRTL({ records }, null, rootState, rootGetters);
+
+      expect(isRTL([])).toBe(true);
+      expect(isRTL([{ id: 1, locale: 'en' }])).toBe(false);
+    });
+
     it('returns false for LTR language when userLocale is provided', () => {
       const state = { records: [{ id: 1, locale: 'en' }] };
       const rootState = { route: { params: { accountId: '1' } } };

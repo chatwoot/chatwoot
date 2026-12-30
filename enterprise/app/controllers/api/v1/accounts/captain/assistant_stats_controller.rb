@@ -64,6 +64,7 @@ class Api::V1::Accounts::Captain::AssistantStatsController < Api::V1::Accounts::
       @assistant.cache_key_with_version,
       stats_window.range,
       stats_window.timezone,
+      stats_window.week_start, # differs with the calendar of the viewer
       Captain::OutcomeTrackingHistory.started_at&.iso8601(6),
       Current.account.locale
     ].join(':')

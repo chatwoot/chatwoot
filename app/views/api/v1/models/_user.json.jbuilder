@@ -34,6 +34,7 @@ json.accounts do
     account = account_user.account
     json.id account_user.account_id
     json.name account.name
+    json.locale account.locale
     json.status account.status
     json.onboarding_step account.onboarding_step
     json.shopify_integration Shopify::FeatureGate.enabled?(account: account)

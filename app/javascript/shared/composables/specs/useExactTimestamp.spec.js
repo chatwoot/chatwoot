@@ -46,14 +46,15 @@ describe('useExactTimestamp', () => {
     expect(exactTimestamp(TIMESTAMP)).toBe('2021/02/10 15:35');
   });
 
-  it('keeps the Gregorian calendar for locales that default to another one', () => {
-    // Thai and Persian default to the Buddhist and Solar Hijri calendars, which
-    // would date this to 2564 and 1399.
+  it('keeps the Gregorian calendar for Thai, which defaults to another one', () => {
+    // The Buddhist calendar would date this to 2564.
     vi.mocked(useI18n).mockReturnValue({ locale: ref('th') });
     expect(useExactTimestamp()(TIMESTAMP)).toContain('2021');
+  });
 
+  it('uses the Solar Hijri calendar for Persian', () => {
     vi.mocked(useI18n).mockReturnValue({ locale: ref('fa') });
-    expect(useExactTimestamp()(TIMESTAMP)).toContain('۲۰۲۱');
+    expect(useExactTimestamp()(TIMESTAMP)).toBe('۲۲ بهمن ۱۳۹۹، ۱۵:۳۵');
   });
 
   it.each(LOCALES)('formats a timestamp in %s', localeCode => {
@@ -63,7 +64,7 @@ describe('useExactTimestamp', () => {
     // year the same way rather than assuming Latin ones.
     const year = new Intl.NumberFormat(localeCode.replace(/_/g, '-'), {
       useGrouping: false,
-    }).format(2021);
+    }).format(localeCode === 'fa' ? 1399 : 2021);
 
     expect(exactTimestamp(TIMESTAMP)).toContain(year);
   });

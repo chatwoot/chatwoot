@@ -4,6 +4,7 @@ import { useAlert } from 'dashboard/composables';
 import { useStore } from 'dashboard/composables/store';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import { useI18n } from 'vue-i18n';
+import { formatNumericDate } from 'dashboard/helper/calendarMonths';
 import { TWILIO_CONTENT_TEMPLATE_TYPES } from 'shared/constants/messages';
 
 const props = defineProps({
@@ -137,7 +138,7 @@ const refreshTemplates = async () => {
                 <p class="text-sm">{{ template.category || 'utility' }}</p>
               </div>
               <div class="text-xs text-n-slate-11">
-                {{ new Date(template.created_at).toLocaleDateString() }}
+                {{ formatNumericDate(new Date(template.created_at)) }}
               </div>
             </div>
           </div>

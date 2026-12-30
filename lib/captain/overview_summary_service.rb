@@ -2,6 +2,8 @@
 # assistant's stats hash (see Captain::AssistantStatsBuilder). Renders the
 # captain_overview_summary.liquid prompt and returns markdown.
 class Captain::OverviewSummaryService < Captain::BaseTaskService
+  include CalendarHelper
+
   pattr_initialize [:account!, :assistant!, :first_name!, :stats!, :period!]
 
   def perform
@@ -57,7 +59,7 @@ class Captain::OverviewSummaryService < Captain::BaseTaskService
   end
 
   def formatted_date(date)
-    date.strftime('%B %-d, %Y')
+    calendar_date(date, '%B %-d, %Y')
   end
 
   def current(key)

@@ -20,7 +20,7 @@
             <div>
               <h5 class="mb-2 text-base font-medium text-slate-900 dark:text-white"><%= article.author.name %></h5>
               <p class="text-sm font-normal text-slate-700 dark:text-slate-100">
-                <%= article.author.updated_at.strftime("%B %d %Y") %></p>
+                <%= calendar_date(article.author.updated_at, "%B %d %Y") %></p>
             </div>
           </div>
         </div>

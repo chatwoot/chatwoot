@@ -49,9 +49,9 @@
       <% end %>
       <p style="font-size: 90%; font-size: 90%;color: #899096;margin-top: -8px; margin-bottom: 0px;">
       <% if @inbox.timezone.present? %>
-        <%= message.created_at.in_time_zone(@inbox.timezone).strftime('%b %d, %I:%M %p %Z') %>
+        <bdi><%= calendar_date_with_time(message.created_at.in_time_zone(@inbox.timezone), '%b %d, %I:%M %p %Z') %></bdi>
       <% else %>
-        <%= message.created_at.strftime('%b %d, %I:%M %p %Z') %>
+        <bdi><%= calendar_date_with_time(message.created_at, '%b %d, %I:%M %p %Z') %></bdi>
       <% end %>
       </p>
     </td>

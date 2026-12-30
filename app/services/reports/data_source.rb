@@ -2,7 +2,7 @@ class Reports::DataSource
   include TimezoneHelper
 
   attr_reader :account, :metric, :dimension_type, :dimension_id,
-              :scope, :range, :group_by, :timezone_offset,
+              :scope, :range, :group_by, :period_starts, :timezone_offset,
               :business_hours
 
   class << self
@@ -20,6 +20,7 @@ class Reports::DataSource
     @scope = context[:scope]
     @range = context[:range]
     @group_by = context[:group_by].to_s.presence || 'day'
+    @period_starts = context[:period_starts].to_s.split(',').map { |start| Time.zone.at(start.to_i) }
     @timezone_offset = context[:timezone_offset]
     @timezone = context[:timezone].presence
     @business_hours = context[:business_hours]

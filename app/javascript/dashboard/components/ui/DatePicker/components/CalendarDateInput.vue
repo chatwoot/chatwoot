@@ -1,6 +1,12 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { parse, isValid, isAfter, isBefore } from 'date-fns';
+import { isPersian } from 'shared/helpers/calendar';
+import {
+  formatNumericDate,
+  parsePersianDate,
+} from 'dashboard/helper/calendarMonths';
 import {
   getIntlDateFormatForLocale,
   CALENDAR_TYPES,
@@ -18,15 +24,32 @@ const props = defineProps({
 
 const emit = defineEmits(['update', 'validate', 'error']);
 
+const { t } = useI18n();
 const { START_CALENDAR, END_CALENDAR } = CALENDAR_TYPES;
 
-const dateFormat = computed(() => getIntlDateFormatForLocale()?.toUpperCase());
+const dateFormat = computed(() =>
+  isPersian()
+    ? formatNumericDate(new Date())
+    : getIntlDateFormatForLocale()?.toUpperCase()
+);
+
+// Persian text stays as it is typed until the field loses focus. Rewriting it after every
+// key would turn «۴ دی» into a date before its year is there.
+const typed = ref(null);
 
 const localDateValue = computed({
-  get: () => props.dateValue?.toLocaleDateString(navigator.language) || '',
+  get: () => {
+    if (typed.value !== null) return typed.value;
+    if (!props.dateValue) return '';
+    return isPersian()
+      ? formatNumericDate(props.dateValue)
+      : props.dateValue.toLocaleDateString(navigator.language);
+  },
   set: newValue => {
-    const format = getIntlDateFormatForLocale();
-    const parsedDate = parse(newValue, format, new Date());
+    if (isPersian()) typed.value = newValue;
+    const parsedDate = isPersian()
+      ? parsePersianDate(newValue)
+      : parse(newValue, getIntlDateFormatForLocale(), new Date());
     if (isValid(parsedDate)) {
       emit('update', parsedDate);
     }
@@ -35,7 +58,10 @@ const localDateValue = computed({
 
 const validateDate = () => {
   if (!isValid(props.dateValue)) {
-    emit('error', `Please enter the date in valid format: ${dateFormat.value}`);
+    emit(
+      'error',
+      t('DATE_PICKER.ERRORS.INVALID_DATE', { format: dateFormat.value })
+    );
     return;
   }
 
@@ -44,9 +70,9 @@ const validateDate = () => {
   const isEndCalendar = calendarType === END_CALENDAR;
 
   if (compareDate && isStartCalendar && isAfter(dateValue, compareDate)) {
-    emit('error', 'Start date must be before the end date.');
+    emit('error', t('DATE_PICKER.ERRORS.START_AFTER_END'));
   } else if (compareDate && isEndCalendar && isBefore(dateValue, compareDate)) {
-    emit('error', 'End date must be after the start date.');
+    emit('error', t('DATE_PICKER.ERRORS.END_BEFORE_START'));
   } else {
     emit('validate', dateValue);
   }
@@ -69,6 +95,7 @@ const validateDate = () => {
       :placeholder="dateFormat"
       :disabled="isDisabled"
       @keypress.enter="validateDate"
+      @blur="typed = null"
     />
   </div>
 </template>

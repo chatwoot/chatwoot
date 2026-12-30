@@ -30,6 +30,7 @@ class V2::Reports::Timeseries::BaseTimeseriesBuilder
       scope: scope,
       range: range,
       group_by: group_by,
+      period_starts: params[:period_starts],
       timezone_offset: params[:timezone_offset],
       timezone: params[:timezone],
       business_hours: params[:business_hours]

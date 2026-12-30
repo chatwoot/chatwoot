@@ -2,33 +2,32 @@ import {
   startOfDay,
   subDays,
   endOfDay,
-  subMonths,
-  addMonths,
-  subYears,
-  addYears,
-  startOfMonth,
-  isSameMonth,
-  format,
   startOfWeek,
   endOfWeek,
   addWeeks,
   addDays,
   eachDayOfInterval,
-  endOfMonth,
   isSameDay,
   isWithinInterval,
 } from 'date-fns';
+import { format, isPersian } from 'shared/helpers/calendar';
+import {
+  addMonths,
+  addYears,
+  endOfMonth,
+  isSameMonth,
+  startOfMonth,
+  subMonths,
+  subYears,
+  weekStartsOn,
+} from 'dashboard/helper/calendarMonths';
 
 // Constants for calendar and date ranges
-export const calendarWeeks = [
-  { id: 1, label: 'M' },
-  { id: 2, label: 'T' },
-  { id: 3, label: 'W' },
-  { id: 4, label: 'T' },
-  { id: 5, label: 'F' },
-  { id: 6, label: 'S' },
-  { id: 7, label: 'S' },
-];
+export const calendarWeeks = () =>
+  [...(isPersian() ? 'شیدسچپج' : 'MTWTFSS')].map((label, id) => ({
+    id,
+    label,
+  }));
 
 export const dateRanges = [
   { label: 'DATE_PICKER.DATE_RANGE_OPTIONS.LAST_7_DAYS', value: 'last7days' },
@@ -84,6 +83,7 @@ export const CALENDAR_PERIODS = {
 // Utility functions for date operations
 export const monthName = currentDate => format(currentDate, 'MMMM');
 export const yearName = currentDate => format(currentDate, 'yyyy');
+export const dayName = currentDate => format(currentDate, 'd');
 
 export const getIntlDateFormatForLocale = () => {
   const year = 2222;
@@ -105,9 +105,11 @@ export const chunk = (array, size) =>
     array.slice(index * size, index * size + size)
   );
 
-export const getWeeksForMonth = (date, weekStartsOn = 1) => {
+export const getWeeksForMonth = (date, firstDay = weekStartsOn()) => {
   const startOfTheMonth = startOfMonth(date);
-  const startOfTheFirstWeek = startOfWeek(startOfTheMonth, { weekStartsOn });
+  const startOfTheFirstWeek = startOfWeek(startOfTheMonth, {
+    weekStartsOn: firstDay,
+  });
   const endOfTheLastWeek = addDays(startOfTheFirstWeek, 41); // Covering six weeks to fill the calendar
   return chunk(
     eachDayOfInterval({ start: startOfTheFirstWeek, end: endOfTheLastWeek }),
@@ -146,10 +148,7 @@ export const isToday = (currentDate, date) =>
 export const isCurrentMonth = (day, referenceDate) =>
   isSameMonth(day, referenceDate);
 
-export const isLastDayOfMonth = day => {
-  const lastDay = endOfMonth(day);
-  return day.getDate() === lastDay.getDate();
-};
+export const isLastDayOfMonth = day => isSameDay(day, endOfMonth(day));
 
 export const dayIsInRange = (date, startDate, endDate) => {
   if (!startDate || !endDate) {
@@ -229,7 +228,9 @@ export const getActiveDateRange = (range, currentDate) => {
       end: endOfDay(currentDate),
     }),
     thisWeek: () => ({
-      start: startOfDay(startOfWeek(currentDate, { weekStartsOn: 1 })),
+      start: startOfDay(
+        startOfWeek(currentDate, { weekStartsOn: weekStartsOn() })
+      ),
       end: endOfDay(currentDate),
     }),
     monthToDate: () => ({
@@ -248,19 +249,18 @@ export const isNavigableRange = rangeType =>
   rangeType === DATE_RANGE_TYPES.MONTH_TO_DATE ||
   rangeType === DATE_RANGE_TYPES.THIS_WEEK;
 
-const WEEK_START = 1; // Monday
-
 const getWeekRangeAtOffset = (offset, currentDate) => {
+  const options = { weekStartsOn: weekStartsOn() };
   if (offset === 0) {
     return {
-      start: startOfDay(startOfWeek(currentDate, { weekStartsOn: WEEK_START })),
+      start: startOfDay(startOfWeek(currentDate, options)),
       end: endOfDay(currentDate),
     };
   }
   const targetWeek = addWeeks(currentDate, offset);
   return {
-    start: startOfDay(startOfWeek(targetWeek, { weekStartsOn: WEEK_START })),
-    end: endOfDay(endOfWeek(targetWeek, { weekStartsOn: WEEK_START })),
+    start: startOfDay(startOfWeek(targetWeek, options)),
+    end: endOfDay(endOfWeek(targetWeek, options)),
   };
 };
 

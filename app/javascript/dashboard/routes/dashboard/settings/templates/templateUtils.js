@@ -1,4 +1,5 @@
 import { TemplateTypeDetector } from 'dashboard/services/TemplateTypeDetector';
+import { calendarLocale } from 'shared/helpers/calendar';
 import { INBOX_TYPES } from 'dashboard/helper/inbox';
 import {
   PLATFORMS,
@@ -111,7 +112,7 @@ export const formatTemplateLanguage = language => {
 export const formatTemplateDate = value => {
   if (!value) return '—';
 
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(calendarLocale(), {
     dateStyle: 'medium',
   }).format(new Date(value));
 };

@@ -1,5 +1,5 @@
 <%# locals: (portal:, article:) %>
-<% last_updated_on = article.updated_at.strftime("%b %-d, %Y") %>
+<% last_updated_on = calendar_date(article.updated_at, "%b %-d, %Y") %>
 <header class="mb-12 border-b border-n-weak">
   <div class="flex items-start justify-between gap-4">
     <h1 class="text-3xl md:text-4xl leading-snug font-620 tracking-tight text-n-slate-12 min-w-0">

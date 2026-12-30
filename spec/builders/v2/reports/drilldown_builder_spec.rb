@@ -86,6 +86,15 @@ RSpec.describe V2::Reports::DrilldownBuilder do
         ActiveSupport::Notifications.unsubscribe(subscriber) if subscriber
       end
 
+      it 'ends the bucket where a caller with another calendar says it ends' do
+        params.merge!(group_by: 'month', until: (bucket_start + 60.days).to_i.to_s, bucket_until: (bucket_start + 31.days).to_i.to_s)
+        inside = create(:conversation, account: account, inbox: inbox, created_at: bucket_start + 30.days)
+        create(:conversation, account: account, inbox: inbox, created_at: bucket_start + 31.days)
+
+        expect(drilldown[:meta][:bucket]).to eq({ since: bucket_start.to_i, until: (bucket_start + 31.days).to_i })
+        expect(drilldown[:payload].pluck(:conversation).pluck(:id)).to eq([inside.id])
+      end
+
       context 'when filtering by agent' do
         let(:metric) { 'conversations_count' }
         let(:filter_type) { :agent }

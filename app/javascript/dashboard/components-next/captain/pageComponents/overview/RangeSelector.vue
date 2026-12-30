@@ -3,6 +3,8 @@ import { computed, watch } from 'vue';
 import { useNow, useToggle } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import { vOnClickOutside } from '@vueuse/components';
+import { isPersian } from 'shared/helpers/calendar';
+import { startOfMonth, subMonths } from 'dashboard/helper/calendarMonths';
 import Button from 'dashboard/components-next/button/Button.vue';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
 
@@ -39,7 +41,9 @@ const menuSections = computed(() => {
   );
   const thisWeekStart = new Date(now.value);
   thisWeekStart.setHours(0, 0, 0, 0);
-  thisWeekStart.setDate(thisWeekStart.getDate() - thisWeekStart.getDay());
+  // Weeks start on Saturday for Persian and on Sunday otherwise.
+  const dayOfWeek = (thisWeekStart.getDay() + (isPersian() ? 1 : 0)) % 7;
+  thisWeekStart.setDate(thisWeekStart.getDate() - dayOfWeek);
   const lastWeekStart = new Date(thisWeekStart);
   lastWeekStart.setDate(lastWeekStart.getDate() - DAYS_PER_WEEK);
   const weekItems = [
@@ -58,12 +62,12 @@ const menuSections = computed(() => {
     {
       value: 'this_month',
       label: t('CAPTAIN.OVERVIEW.RANGES.THIS_MONTH'),
-      start: new Date(now.value.getFullYear(), now.value.getMonth(), 1),
+      start: startOfMonth(now.value),
     },
     {
       value: 'last_month',
       label: t('CAPTAIN.OVERVIEW.RANGES.LAST_MONTH'),
-      start: new Date(now.value.getFullYear(), now.value.getMonth() - 1, 1),
+      start: startOfMonth(subMonths(now.value, 1)),
     },
   ];
   const calendarSections = [weekItems, monthItems].map(items => ({

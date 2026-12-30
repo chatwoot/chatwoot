@@ -15,6 +15,7 @@ vi.mock(
 );
 import { flushPromises, shallowMount } from '@vue/test-utils';
 import { nextTick, reactive, ref } from 'vue';
+import { setCalendarLocale } from 'shared/helpers/calendar';
 import WhatsAppCampaignFormPage from './WhatsAppCampaignFormPage.vue';
 
 const mocks = vi.hoisted(() => ({
@@ -40,7 +41,11 @@ vi.mock('vue-router', () => ({
   useRouter: () => ({ push: vi.fn(), replace: mocks.replace }),
 }));
 vi.mock('vue-i18n', () => ({
-  useI18n: () => ({ t: key => key, te: () => false, locale: ref('en') }),
+  useI18n: () => ({
+    t: (key, { date } = {}) => (date ? `${key} ${date}` : key),
+    te: () => false,
+    locale: ref('en'),
+  }),
 }));
 
 const template = {
@@ -84,6 +89,19 @@ describe('WhatsAppCampaignFormPage', () => {
     const wrapper = shallowMount(WhatsAppCampaignFormPage);
     expect(wrapper.vm.selectedTemplate).toEqual(template);
     expect(wrapper.vm.isTemplateComplete).toBe(true);
+    wrapper.unmount();
+  });
+
+  it('shows the schedule in the calendar of the language', () => {
+    const locale = ref('en');
+    setCalendarLocale(locale);
+    const wrapper = shallowMount(WhatsAppCampaignFormPage);
+    wrapper.vm.state.scheduledAt = '2035-01-02T12:00';
+    expect(wrapper.vm.scheduleButtonLabel).toContain('01 / 02 / 35');
+
+    locale.value = 'fa';
+    expect(wrapper.vm.scheduleButtonLabel).toContain('۱۴۱۳/۱۰/۱۲');
+    locale.value = 'en';
     wrapper.unmount();
   });
 

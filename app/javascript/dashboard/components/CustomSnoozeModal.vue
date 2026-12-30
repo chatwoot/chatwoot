@@ -1,10 +1,16 @@
 <script>
 import DatePicker from 'vue-datepicker-next';
+import { addHours, format, parseISO } from 'date-fns';
+import { isPersian } from 'shared/helpers/calendar';
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import NextInput from 'dashboard/components-next/input/Input.vue';
+
+const ISO_MINUTE = "yyyy-MM-dd'T'HH:mm";
 
 export default {
   components: {
     DatePicker,
+    NextInput,
     NextButton,
   },
   emits: ['close', 'chooseTime'],
@@ -18,6 +24,19 @@ export default {
         monthFormat: 'MMMM',
       },
     };
+  },
+
+  computed: {
+    isPersian,
+    minSnoozeTime: () => format(addHours(new Date(), 1), ISO_MINUTE),
+    isoSnoozeTime: {
+      get() {
+        return this.snoozeTime ? format(this.snoozeTime, ISO_MINUTE) : '';
+      },
+      set(value) {
+        this.snoozeTime = value ? parseISO(value) : null;
+      },
+    },
   },
 
   methods: {
@@ -50,7 +69,14 @@ export default {
       class="modal-content w-full pt-2 px-5 pb-6"
       @submit.prevent="chooseTime"
     >
+      <NextInput
+        v-if="isPersian"
+        v-model="isoSnoozeTime"
+        type="datetime-local"
+        :min="minSnoozeTime"
+      />
       <DatePicker
+        v-else
         v-model:value="snoozeTime"
         type="datetime"
         inline

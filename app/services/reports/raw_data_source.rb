@@ -19,14 +19,14 @@ class Reports::RawDataSource < Reports::DataSource
   private
 
   def count_timeseries
-    grouped_count.map do |event_date, event_count|
+    group_by_date(count_scope, &:count).map do |event_date, event_count|
       { value: event_count, timestamp: event_date.in_time_zone(timezone).to_i }
     end
   end
 
   def average_timeseries
-    grouped_average_time = grouped_average_scope.average(average_value_key)
-    grouped_event_count = grouped_average_scope.count
+    grouped_average_time = group_by_date(average_scope) { |events| events.average(average_value_key) }
+    grouped_event_count = group_by_date(average_scope, &:count)
 
     grouped_average_time.each_with_object([]) do |(event_date, average_time), results|
       results << {
@@ -37,8 +37,13 @@ class Reports::RawDataSource < Reports::DataSource
     end
   end
 
-  def grouped_average_scope
-    average_scope.group_by_period(
+  def group_by_date(records)
+    if period_starts.any?
+      results = yield(records.group(period_start_of(records)))
+      return period_starts.index_with { |start| results.fetch(start.to_i, 0) }
+    end
+
+    yield records.group_by_period(
       group_by,
       :created_at,
       default_value: 0,
@@ -48,15 +53,11 @@ class Reports::RawDataSource < Reports::DataSource
     )
   end
 
-  def grouped_count
-    count_scope.group_by_period(
-      group_by,
-      :created_at,
-      default_value: 0,
-      range: range,
-      permit: %w[day week month year hour],
-      time_zone: timezone
-    ).count
+  # A caller with another calendar, such as Solar Hijri, says itself where its periods start.
+  def period_start_of(records)
+    period_starts.reverse.inject(Arel::Nodes::Case.new) do |period, start|
+      period.when(records.arel_table[:created_at].gteq(start)).then(start.to_i)
+    end
   end
 
   def average_scope

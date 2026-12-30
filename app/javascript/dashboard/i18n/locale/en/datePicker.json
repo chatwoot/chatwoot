@@ -5,6 +5,13 @@
     "WEEK_NUMBER": "Week #{weekNumber}",
     "APPLY_BUTTON": "Apply",
     "CLEAR_BUTTON": "Clear",
+    "SELECT_RANGE": "Select a date range",
+    "ERRORS": {
+      "INVALID_RANGE": "Please select a valid time range",
+      "INVALID_DATE": "Please enter the date in valid format: {format}",
+      "START_AFTER_END": "Start date must be before the end date.",
+      "END_BEFORE_START": "End date must be after the start date."
+    },
     "DATE_RANGE_INPUT": {
       "START": "Start Date",
       "END": "End Date"

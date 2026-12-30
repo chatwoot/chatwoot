@@ -1,5 +1,6 @@
 <script setup>
-import { format, fromUnixTime } from 'date-fns';
+import { fromUnixTime } from 'date-fns';
+import { format } from 'shared/helpers/calendar';
 
 defineProps({
   label: {

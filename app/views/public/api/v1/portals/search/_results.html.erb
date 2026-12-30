@@ -35,7 +35,7 @@
                   <span class="text-slate-600 dark:text-slate-400">•</span>
                 <% end %>
                 <span class="text-sm text-slate-600 dark:text-slate-400 font-medium">
-                  <%= I18n.t('public_portal.common.last_updated_on', last_updated_on: article.updated_at.strftime("%b %d, %Y")) %>
+                  <%= I18n.t('public_portal.common.last_updated_on', last_updated_on: calendar_date(article.updated_at, "%b %d, %Y")) %>
                 </span>
               </div>
             </div>

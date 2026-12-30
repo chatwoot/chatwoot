@@ -6,7 +6,7 @@ import { useAccount } from 'dashboard/composables/useAccount';
 import { useCaptain } from 'dashboard/composables/useCaptain';
 import { usePaymentStatus } from 'dashboard/composables/usePaymentStatus';
 import { useTrialStatus } from 'dashboard/composables/useTrialStatus';
-import { format } from 'date-fns';
+import { format } from 'shared/helpers/calendar';
 import sessionStorage from 'shared/helpers/sessionStorage';
 
 import BillingMeter from './components/BillingMeter.vue';

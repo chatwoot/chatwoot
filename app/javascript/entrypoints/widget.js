@@ -9,6 +9,7 @@ import i18nMessages from '../widget/i18n';
 import router from '../widget/router';
 import { directive as onClickaway } from 'vue3-click-away';
 import { domPurifyConfig } from '../shared/helpers/HTMLSanitizer';
+import { setCalendarLocale } from 'shared/helpers/calendar';
 import { plugin, defaultConfig } from '@formkit/vue';
 
 import {
@@ -21,6 +22,7 @@ const i18n = createI18n({
   locale: 'en',
   messages: i18nMessages,
 });
+setCalendarLocale(i18n.global.locale);
 
 const app = createApp(App);
 app.use(i18n);

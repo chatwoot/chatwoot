@@ -6,6 +6,7 @@ import { downloadCsvFile, generateFileName } from '../../helper/downloadHelper';
 import AnalyticsHelper from '../../helper/AnalyticsHelper';
 import { REPORTS_EVENTS } from '../../helper/AnalyticsHelper/events';
 import { clampDataBetweenTimeline } from 'shared/helpers/ReportsDataHelper';
+import { periodStarts } from '../../helper/reportPeriods';
 import liveReports from '../../api/liveReports';
 
 const state = {
@@ -102,7 +103,10 @@ export const actions = {
       metric,
       value: true,
     });
-    Report.getReports(reportObj).then(accountReport => {
+    Report.getReports({
+      ...reportObj,
+      periodStarts: periodStarts(reportObj),
+    }).then(accountReport => {
       let { data } = accountReport;
       data = clampDataBetweenTimeline(data, reportObj.from, reportObj.to);
       commit(types.default.SET_ACCOUNT_REPORTS, {

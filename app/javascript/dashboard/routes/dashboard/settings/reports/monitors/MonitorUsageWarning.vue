@@ -1,12 +1,13 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
+import { calendarLocale } from 'shared/helpers/calendar';
 import Banner from 'dashboard/components-next/banner/Banner.vue';
 
 defineProps({ usage: { type: Object, default: null } });
 
 const { t } = useI18n();
 const formatTime = timestamp =>
-  new Date(timestamp * 1000).toLocaleString(undefined, {
+  new Date(timestamp * 1000).toLocaleString(calendarLocale(), {
     timeZone: 'UTC',
     timeZoneName: 'short',
   });

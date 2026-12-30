@@ -2,13 +2,16 @@
 import { computed, ref, watch } from 'vue';
 import { useToggle } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import addMonths from 'date-fns/addMonths';
 import differenceInCalendarDays from 'date-fns/differenceInCalendarDays';
 import endOfDay from 'date-fns/endOfDay';
-import endOfMonth from 'date-fns/endOfMonth';
 import startOfDay from 'date-fns/startOfDay';
-import startOfMonth from 'date-fns/startOfMonth';
 import subDays from 'date-fns/subDays';
+import { format, isPersian } from 'shared/helpers/calendar';
+import {
+  addMonths,
+  endOfMonth,
+  startOfMonth,
+} from 'dashboard/helper/calendarMonths';
 import { vOnClickOutside } from '@vueuse/components';
 import Button from 'dashboard/components-next/button/Button.vue';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
@@ -67,6 +70,9 @@ const monthFormatter = computed(
     })
 );
 
+const monthLabel = date =>
+  isPersian() ? format(date, 'MMMM yyyy') : monthFormatter.value.format(date);
+
 const monthMenuItemConfigs = computed(() => {
   const now = new Date();
   const offsets = [0, -1, -2];
@@ -75,7 +81,7 @@ const monthMenuItemConfigs = computed(() => {
     label:
       offset === 0
         ? t('REPORT.DATE_RANGE_OPTIONS.THIS_MONTH')
-        : monthFormatter.value.format(addMonths(now, offset)),
+        : monthLabel(addMonths(now, offset)),
     value: offset === 0 ? 'this_month' : `month_${offset}`,
     action: DATE_FILTER_ACTION,
     type: DATE_FILTER_TYPES.MONTH,

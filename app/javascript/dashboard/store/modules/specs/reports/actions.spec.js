@@ -4,6 +4,8 @@ import * as types from '../../../mutation-types';
 import { STATUS } from '../../../constants';
 import * as DownloadHelper from 'dashboard/helper/downloadHelper';
 import { flushPromises } from '@vue/test-utils';
+import { ref } from 'vue';
+import { setCalendarLocale } from 'shared/helpers/calendar';
 
 global.open = vi.fn();
 global.axios = axios;
@@ -15,6 +17,51 @@ vi.spyOn(DownloadHelper, 'downloadCsvFile');
 describe('#actions', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  describe('#fetchAccountReport', () => {
+    const unix = (...date) => new Date(...date).getTime() / 1000;
+    const report = {
+      metric: 'conversations_count',
+      from: unix(2026, 9, 25),
+      to: unix(2026, 11, 26),
+      groupBy: 'month',
+    };
+
+    it.each([
+      ['en', undefined],
+      // The start of the report on 3 Aban, 1 Azar and 1 Dey 1405
+      [
+        'fa',
+        [
+          [2026, 9, 25],
+          [2026, 10, 22],
+          [2026, 11, 22],
+        ]
+          .map(day => unix(...day))
+          .join(','),
+      ],
+    ])(
+      'asks for the months of the calendar in %s',
+      async (language, starts) => {
+        const locale = ref(language);
+        setCalendarLocale(locale);
+        const commit = vi.fn();
+        const data = [{ timestamp: report.from, value: 4 }];
+        axios.get.mockResolvedValue({ data });
+        actions.fetchAccountReport({ commit }, report);
+        await flushPromises();
+        locale.value = 'en';
+
+        const { params } = axios.get.mock.calls[0][1];
+        expect(params.group_by).toBe('month');
+        expect(params.period_starts).toBe(starts);
+        expect(commit).toHaveBeenCalledWith(types.default.SET_ACCOUNT_REPORTS, {
+          metric: report.metric,
+          data,
+        });
+      }
+    );
   });
 
   describe('#fetchAccountSummary', () => {

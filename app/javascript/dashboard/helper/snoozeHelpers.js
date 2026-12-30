@@ -1,17 +1,29 @@
 import {
   getUnixTime,
-  format,
   add,
+  addDays,
+  endOfDay,
   startOfWeek,
   addWeeks,
-  startOfMonth,
+  differenceInCalendarMonths,
   isMonday,
+  isSameDay,
   isToday,
-  isSameYear,
+  lightFormat,
+  set,
   setHours,
   setMinutes,
   setSeconds,
 } from 'date-fns';
+import { format, isPersian, isSameYear } from 'shared/helpers/calendar';
+import {
+  addMonths,
+  getYear,
+  MONTH_NAMES,
+  parsePersianDate,
+  startOfMonth,
+  weekStartsOn,
+} from 'dashboard/helper/calendarMonths';
 import wootConstants from 'dashboard/constants/globals';
 import {
   generateDateSuggestions,
@@ -21,7 +33,13 @@ import {
 
 const SNOOZE_OPTIONS = wootConstants.SNOOZE_OPTIONS;
 
+// The working week starts on Saturday for Persian and on Monday otherwise.
 export const findStartOfNextWeek = currentDate => {
+  if (isPersian()) {
+    return startOfWeek(addWeeks(currentDate, 1), {
+      weekStartsOn: weekStartsOn(),
+    });
+  }
   const startOfNextWeek = startOfWeek(addWeeks(currentDate, 1));
   return isMonday(startOfNextWeek)
     ? startOfNextWeek
@@ -31,12 +49,10 @@ export const findStartOfNextWeek = currentDate => {
 };
 
 export const findStartOfNextMonth = currentDate => {
-  const startOfNextMonth = startOfMonth(add(currentDate, { months: 1 }));
-  return isMonday(startOfNextMonth)
-    ? startOfNextMonth
-    : add(startOfNextMonth, {
-        days: (8 - startOfNextMonth.getDay()) % 7,
-      });
+  const startOfNextMonth = startOfMonth(addMonths(currentDate, 1));
+  return startOfWeek(addDays(startOfNextMonth, 6), {
+    weekStartsOn: weekStartsOn(),
+  });
 };
 
 export const findNextDay = currentDate => add(currentDate, { days: 1 });
@@ -70,6 +86,9 @@ export const snoozedReopenTimeToTimestamp = snoozedUntil =>
 
 const formatSnoozeDate = (snoozeDate, currentDate, locale = 'en') => {
   const sameYear = isSameYear(snoozeDate, currentDate);
+  if (isPersian()) {
+    return format(snoozeDate, `EEE d MMM${sameYear ? '' : ' yyyy'} h:mm`);
+  }
   try {
     const opts = {
       weekday: 'short',
@@ -108,23 +127,75 @@ const capitalizeLabel = text => {
   return expanded.replace(/^\w/, c => c.toUpperCase());
 };
 
+// The parser only knows the Gregorian calendar and weeks from Monday, so it gets the ISO form
+// of a Solar Hijri date and of "next week". A date typed without a year is the next such day.
+// A time may follow any day: «۲۰ دی ساعت ۱۰:۳۰». Anything after it is left to the parser, as
+// «ساعت» also means hour: «۲ ساعت ۳۰ دقیقه»
+const toGregorianQuery = (searchText, currentDate, nextWeek) => {
+  if (!isPersian()) return searchText;
+  const [day, time] = searchText
+    .trim()
+    .split(/\s+(?:ساعت\s+(?=[\p{Nd}:]+$)|(?=\p{Nd}+:\p{Nd}+$))/u);
+  const year = getYear(currentDate);
+  const date =
+    day === nextWeek
+      ? findStartOfNextWeek(currentDate)
+      : [year, year + 1]
+          .map(typedYear => parsePersianDate(day, typedYear))
+          .find(typed => (time ? endOfDay(typed) : typed) > currentDate);
+  // The parser takes «دی» for January, so a date that does not exist or has more text is no match.
+  if (!date && day.split(/\s+/).some(word => MONTH_NAMES.includes(word))) {
+    return '';
+  }
+  if (!date && !time) return searchText;
+
+  const query = date ? lightFormat(date, 'yyyy-MM-dd') : day;
+  return time ? `${query} at ${time}` : query;
+};
+
+// The parser adds Gregorian months and years, as for «۲ ماه دیگر».
+const inCalendarMonths = (date, query, currentDate = new Date()) => {
+  const months = differenceInCalendarMonths(date, currentDate);
+  const isWholeMonths =
+    /month|year/.test(query) && isSameDay(date, add(currentDate, { months }));
+  if (!isPersian() || !isWholeMonths) return date;
+
+  return set(addMonths(currentDate, months), {
+    hours: date.getHours(),
+    minutes: date.getMinutes(),
+    seconds: date.getSeconds(),
+  });
+};
+
 export const generateSnoozeSuggestions = (
   searchText,
   currentDate = new Date(),
   { translations, locale } = {}
 ) => {
-  const suggestions = generateDateSuggestions(searchText, currentDate, {
+  const query = toGregorianQuery(
+    searchText,
+    currentDate,
+    translations?.RELATIVE?.NEXT_WEEK
+  );
+  const suggestions = generateDateSuggestions(query, currentDate, {
     translations,
     locale,
   });
-  return suggestions.map(s => ({
-    date: s.date,
-    unixTime: s.unix,
-    query: s.query,
-    label: capitalizeLabel(s.label),
-    formattedDate: formatSnoozeDate(s.date, currentDate, locale),
-    resolve: () => parseDateFromText(s.query)?.unix ?? s.unix,
-  }));
+  return suggestions.map(s => {
+    const date = inCalendarMonths(s.date, s.query, currentDate);
+    return {
+      date,
+      unixTime: getUnixTime(date),
+      query: s.query,
+      label:
+        query === searchText ? capitalizeLabel(s.label) : searchText.trim(),
+      formattedDate: formatSnoozeDate(date, currentDate, locale),
+      resolve: () => {
+        const parsed = parseDateFromText(s.query)?.date;
+        return getUnixTime(parsed ? inCalendarMonths(parsed, s.query) : date);
+      },
+    };
+  });
 };
 
 const UNIT_SHORT = {

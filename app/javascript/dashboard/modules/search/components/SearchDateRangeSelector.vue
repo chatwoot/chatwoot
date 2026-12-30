@@ -14,9 +14,11 @@ import {
   getUnixTime,
   fromUnixTime,
 } from 'date-fns';
+import { format as formatForDisplay } from 'shared/helpers/calendar';
 import { DATE_RANGE_TYPES } from '../helpers/searchHelper';
 
 import Button from 'dashboard/components-next/button/Button.vue';
+import DateInput from 'dashboard/components/ui/DatePicker/DateInput.vue';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
 
 const emit = defineEmits(['change']);
@@ -150,7 +152,8 @@ const clearCustomRange = () => {
   customTo.value = '';
 };
 
-const formatDate = timestamp => format(fromUnixTime(timestamp), 'MMM d, yyyy'); // (e.g., "Jan 15, 2024")
+const formatDate = timestamp =>
+  formatForDisplay(fromUnixTime(timestamp), 'MMM d, yyyy'); // (e.g., "Jan 15, 2024")
 
 const selectedLabel = computed(() => {
   const prefix = t('SEARCH.DATE_RANGE.TIME_RANGE');
@@ -227,7 +230,7 @@ const onToggleDropdown = () => {
             </span>
           </div>
 
-          <input
+          <DateInput
             v-model="customFrom"
             type="date"
             :min="minDate"
@@ -243,7 +246,7 @@ const onToggleDropdown = () => {
             <div class="flex-1 h-px bg-n-weak" />
           </div>
 
-          <input
+          <DateInput
             v-model="customTo"
             type="date"
             :min="customFrom || minDate"

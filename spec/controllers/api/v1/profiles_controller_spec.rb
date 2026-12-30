@@ -30,6 +30,16 @@ RSpec.describe 'Profile API', type: :request do
         expect(json_response['message_signature']).to be_nil
       end
 
+      it 'returns the language of each account' do
+        account.update!(locale: 'fa')
+
+        get '/api/v1/profile',
+            headers: agent.create_new_auth_token,
+            as: :json
+
+        expect(response.parsed_body['accounts'].first['locale']).to eq('fa')
+      end
+
       it 'returns an empty access token when all accounts have API and webhook access disabled' do
         account.disable_features!('api_and_webhooks')
         allow(account).to receive(:api_and_webhooks_enabled?).and_return(false)

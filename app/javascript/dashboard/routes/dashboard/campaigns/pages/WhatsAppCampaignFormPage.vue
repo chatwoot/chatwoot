@@ -6,6 +6,8 @@ import { useRoute, useRouter } from 'vue-router';
 import { isWhatsAppComplete } from '@chatwoot/utils';
 import { CAMPAIGN_TYPES } from 'shared/constants/campaign';
 import { CAMPAIGNS_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
+import { isPersian } from 'shared/helpers/calendar';
+import { formatNumericDate } from 'dashboard/helper/calendarMonths';
 import { useAlert, useTrack } from 'dashboard/composables';
 import { useMapGetter, useStore } from 'dashboard/composables/store';
 import {
@@ -270,12 +272,20 @@ const scheduleButtonLabel = computed(() => {
   if (!isEditMode.value || !state.scheduledAt)
     return t('CAMPAIGN.WHATSAPP.FORM.SCHEDULE');
 
+  const scheduledAt = new Date(state.scheduledAt);
+  // The two-digit year of a Solar Hijri date, such as 05, reads like a day.
+  if (isPersian()) {
+    return t('CAMPAIGN.WHATSAPP.FORM.SCHEDULED_FOR', {
+      date: formatNumericDate(scheduledAt),
+    });
+  }
+
   const date = new Intl.DateTimeFormat(locale.value, {
     day: '2-digit',
     month: '2-digit',
     year: '2-digit',
   })
-    .formatToParts(new Date(state.scheduledAt))
+    .formatToParts(scheduledAt)
     .filter(part => part.type !== 'literal')
     .map(part => part.value)
     .join(' / ');

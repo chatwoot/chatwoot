@@ -7,6 +7,8 @@ import {
   getCurrentInstance,
   useAttrs,
 } from 'vue';
+import { isPersian } from 'shared/helpers/calendar';
+import DateInput from 'dashboard/components/ui/DatePicker/DateInput.vue';
 
 const props = defineProps({
   modelValue: { type: [String, Number], default: '' },
@@ -42,6 +44,9 @@ const emit = defineEmits([
 
 defineOptions({ inheritAttrs: false });
 
+const BASE_CLASS =
+  'block w-full reset-base text-sm !mb-0 outline outline-1 border-none border-0 outline-offset-[-1px] rounded-lg bg-n-alpha-black2 file:border-0 file:bg-transparent file:text-sm file:font-medium text-ellipsis placeholder:text-n-slate-10 dark:placeholder:text-n-slate-10 disabled:cursor-not-allowed disabled:opacity-50 text-n-slate-12 transition-all duration-500 ease-in-out [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none';
+
 // Generate a unique ID per component instance when `id` prop is not provided.
 const { uid } = getCurrentInstance();
 const uniqueId = computed(() => props.id || `input-${uid}`);
@@ -73,6 +78,10 @@ const inputOutlineClass = computed(() => {
       return 'outline-n-weak dark:outline-n-weak hover:outline-n-slate-6 dark:hover:outline-n-slate-6 disabled:outline-n-weak dark:disabled:outline-n-weak focus:outline-n-brand dark:focus:outline-n-brand';
   }
 });
+
+const isPersianDate = computed(
+  () => isPersian() && ['date', 'datetime-local'].includes(props.type)
+);
 
 const handleInput = event => {
   let value = event.target.value;
@@ -133,12 +142,30 @@ onMounted(() => {
     </label>
     <!-- Added prefix slot to allow adding icons to the input -->
     <slot name="prefix" />
+    <DateInput
+      v-if="isPersianDate"
+      :id="uniqueId"
+      v-bind="inputAttrs"
+      ref="inputRef"
+      :model-value="modelValue"
+      :type="type"
+      :disabled="disabled"
+      :min="min"
+      :max="max"
+      :class="[BASE_CLASS, customInputClass, inputOutlineClass, sizeClass]"
+      @update:model-value="emit('update:modelValue', $event)"
+      @focus="handleFocus"
+      @blur="handleBlur"
+      @keyup.enter="handleEnter"
+    />
     <input
+      v-else
       :id="uniqueId"
       v-bind="inputAttrs"
       ref="inputRef"
       :value="modelValue"
       :class="[
+        BASE_CLASS,
         customInputClass,
         inputOutlineClass,
         sizeClass,
@@ -160,7 +187,6 @@ onMounted(() => {
           ? max
           : undefined
       "
-      class="block w-full reset-base text-sm !mb-0 outline outline-1 border-none border-0 outline-offset-[-1px] rounded-lg bg-n-alpha-black2 file:border-0 file:bg-transparent file:text-sm file:font-medium text-ellipsis placeholder:text-n-slate-10 dark:placeholder:text-n-slate-10 disabled:cursor-not-allowed disabled:opacity-50 text-n-slate-12 transition-all duration-500 ease-in-out [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       @input="handleInput"
       @focus="handleFocus"
       @blur="handleBlur"

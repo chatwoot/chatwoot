@@ -2,9 +2,9 @@
 import { mapGetters } from 'vuex';
 import { useReportMetrics } from 'dashboard/composables/useReportMetrics';
 import { GROUP_BY_FILTER } from './constants';
-import fromUnixTime from 'date-fns/fromUnixTime';
-import format from 'date-fns/format';
-import { formatTime } from '@chatwoot/utils';
+import { addDays, fromUnixTime, startOfWeek } from 'date-fns';
+import { format, isPersian, isSameYear } from 'shared/helpers/calendar';
+import { formatTime, periodEnd } from 'dashboard/helper/reportPeriods';
 import { useAlert } from 'dashboard/composables';
 import ChartStats from './components/ChartElements/ChartStats.vue';
 import BarChart from 'shared/components/charts/BarChart.vue';
@@ -121,6 +121,7 @@ export default {
     },
   },
   methods: {
+    isPersian,
     getChartData(metric) {
       if (!this.accountReport.data[metric.KEY]) {
         return { categories: [], series: [] };
@@ -128,18 +129,18 @@ export default {
       const data = this.accountReport.data[metric.KEY];
       const categories = data.map(element => {
         if (this.groupBy?.period === GROUP_BY_FILTER[2].period) {
-          let week_date = new Date(fromUnixTime(element.timestamp));
-          const first_day = week_date.getDate() - week_date.getDay();
-          const last_day = first_day + 6;
-          const week_first_date = new Date(week_date.setDate(first_day));
-          const week_last_date = new Date(week_date.setDate(last_day));
-          return `${format(week_first_date, 'dd-MMM')} - ${format(
-            week_last_date,
-            'dd-MMM'
-          )}`;
+          // Weeks start on Saturday for Persian and on Sunday otherwise.
+          const start = startOfWeek(fromUnixTime(element.timestamp), {
+            weekStartsOn: isPersian() ? 6 : 0,
+          });
+          const end = addDays(start, 6);
+          return `${format(start, 'dd-MMM')} - ${format(end, 'dd-MMM')}`;
         }
         if (this.groupBy?.period === GROUP_BY_FILTER[3].period) {
-          return format(fromUnixTime(element.timestamp), 'MMM-yyyy');
+          const month = fromUnixTime(element.timestamp);
+          // Persian month names have no short form, and the chart cuts long labels.
+          const isShort = isPersian() && isSameYear(month, new Date());
+          return format(month, isShort ? 'MMM' : 'MMM-yyyy');
         }
         if (this.groupBy?.period === GROUP_BY_FILTER[4].period) {
           return format(fromUnixTime(element.timestamp), 'yyyy');
@@ -241,6 +242,7 @@ export default {
         metricName: metric.NAME,
         bucketLabel: categories[dataIndex],
         bucketTimestamp: dataPoint.timestamp,
+        bucketUntil: periodEnd(dataPoint.timestamp, this.groupBy?.period),
         bucketValue: dataPoint.value,
         isAverageMetric: this.isAverageMetricType(metric.KEY),
         from: this.from,
@@ -308,7 +310,8 @@ export default {
         :summary-fetching-key="summaryFetchingKey"
         class="px-4"
       />
-      <div class="mt-4 h-72">
+      <!-- Persian durations on the axis need more room than the card leaves beside it. -->
+      <div class="mt-4 h-72" :class="{ 'pl-6': isPersian() }">
         <woot-loading-state
           v-if="accountReport.isFetching[metric.KEY]"
           class="text-xs"
@@ -343,6 +346,7 @@ export default {
     :metric-name="drilldownRequest?.metricName"
     :bucket-label="drilldownRequest?.bucketLabel"
     :bucket-timestamp="drilldownRequest?.bucketTimestamp"
+    :bucket-until="drilldownRequest?.bucketUntil"
     :bucket-value="drilldownRequest?.bucketValue"
     :is-average-metric="drilldownRequest?.isAverageMetric"
     :from="drilldownRequest?.from"

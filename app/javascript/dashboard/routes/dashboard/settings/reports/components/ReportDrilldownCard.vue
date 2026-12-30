@@ -2,9 +2,9 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
-import { formatTime } from '@chatwoot/utils';
-import format from 'date-fns/format';
+import { formatTime } from 'dashboard/helper/reportPeriods';
 import fromUnixTime from 'date-fns/fromUnixTime';
+import { format } from 'shared/helpers/calendar';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import TimeAgo from 'dashboard/components/ui/TimeAgo.vue';
 import { frontendURL, conversationUrl } from 'dashboard/helper/URLHelper';

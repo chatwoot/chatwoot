@@ -15,6 +15,7 @@ class ReportsAPI extends ApiClient {
     type = 'account',
     id,
     groupBy,
+    periodStarts,
     businessHours,
     signal,
   }) {
@@ -26,6 +27,7 @@ class ReportsAPI extends ApiClient {
         type,
         id,
         group_by: groupBy,
+        period_starts: periodStarts,
         business_hours: businessHours,
         timezone_offset: getTimeOffset(),
       },
@@ -36,6 +38,7 @@ class ReportsAPI extends ApiClient {
   getDrilldown({
     metric,
     bucketTimestamp,
+    bucketUntil,
     from,
     to,
     type = 'account',
@@ -50,6 +53,7 @@ class ReportsAPI extends ApiClient {
       params: {
         metric,
         bucket_timestamp: bucketTimestamp,
+        bucket_until: bucketUntil,
         since: from,
         until: to,
         type,

@@ -93,6 +93,21 @@ describe V2::Reports::Timeseries::ReportBuilder do
         end
       end
 
+      context 'when the starts of the periods are provided' do
+        let(:starts) { [current_time - 9.days, current_time - 2.days, current_time - 1.day, current_time - 1.hour].map(&:to_i) }
+
+        it 'groups by these periods' do
+          expect(described_class.new(account, params.merge(period_starts: starts.join(','))).timeseries).to eq(
+            [
+              { count: 1, timestamp: starts[0], value: 93.0 },
+              { count: 0, timestamp: starts[1], value: 0 },
+              { count: 0, timestamp: starts[2], value: 0 },
+              { count: 2, timestamp: starts[3], value: 90.0 }
+            ]
+          )
+        end
+      end
+
       context 'when timezone offset is provided' do
         let(:timezone_offset) { '5.5' }
         let(:group_by) { 'week' }
@@ -347,6 +362,17 @@ describe V2::Reports::Timeseries::ReportBuilder do
     it 'excludes conversations that also had a bot handoff in the range' do
       expect(builder.aggregate_value).to eq(1)
       expect(builder.timeseries.sum { |row| row[:value] }).to eq(1)
+    end
+
+    it 'counts a conversation handed off on several days once per given period' do
+      conversation = account.conversations.first
+      [1, 2, 9].each do |days|
+        create(:reporting_event, name: 'conversation_bot_handoff', account: account, conversation: conversation, created_at: days.days.ago)
+      end
+      starts = [10.days.ago, 5.days.ago].map(&:to_i)
+      params.merge!(metric: 'bot_handoffs_count', since: starts.first.to_s, period_starts: starts.join(','))
+
+      expect(builder.timeseries).to eq([{ value: 1, timestamp: starts.first }, { value: 2, timestamp: starts.last }])
     end
   end
 end
