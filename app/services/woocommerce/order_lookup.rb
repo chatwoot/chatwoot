@@ -74,6 +74,7 @@ class WooCommerce::OrderLookup
   end
 
   def format_order(order)
+    billing = order['billing'] || {}
     {
       id: order['id'],
       number: order['number'].to_s,
@@ -81,12 +82,59 @@ class WooCommerce::OrderLookup
       created_at: utc_created_at(order['date_created_gmt']),
       total: order['total'],
       currency: order['currency'],
-      billing_email: order.dig('billing', 'email'),
-      billing_phone: order.dig('billing', 'phone'),
+      billing_email: billing['email'],
+      billing_phone: billing['phone'],
       admin_url: "#{hook.settings['store_url']}/wp-admin/admin.php?page=wc-orders&action=edit&id=#{order['id']}",
-      line_items: Array(order['line_items']).map do |item|
-        { name: item['name'], quantity: item['quantity'], total: item['total'] }
-      end
+      billing: format_billing(billing),
+      shipping: format_shipping(order['shipping'] || {}),
+      shipping_lines: format_shipping_lines(order['shipping_lines']),
+      line_items: Array(order['line_items']).map { |item| format_line_item(item) }
+    }
+  end
+
+  def format_billing(billing)
+    {
+      first_name: billing['first_name'].to_s,
+      last_name: billing['last_name'].to_s,
+      company: billing['company'].to_s,
+      email: billing['email'].to_s,
+      phone: billing['phone'].to_s,
+      address_1: billing['address_1'].to_s,
+      address_2: billing['address_2'].to_s,
+      city: billing['city'].to_s,
+      state: billing['state'].to_s,
+      postcode: billing['postcode'].to_s,
+      country: billing['country'].to_s
+    }
+  end
+
+  def format_shipping(shipping)
+    {
+      first_name: shipping['first_name'].to_s,
+      last_name: shipping['last_name'].to_s,
+      company: shipping['company'].to_s,
+      address_1: shipping['address_1'].to_s,
+      address_2: shipping['address_2'].to_s,
+      city: shipping['city'].to_s,
+      state: shipping['state'].to_s,
+      postcode: shipping['postcode'].to_s,
+      country: shipping['country'].to_s
+    }
+  end
+
+  def format_shipping_lines(shipping_lines)
+    Array(shipping_lines).map do |line|
+      { method_title: line['method_title'].to_s, total: line['total'].to_s }
+    end
+  end
+
+  def format_line_item(item)
+    {
+      name: item['name'],
+      quantity: item['quantity'],
+      total: item['total'],
+      sku: item['sku'].to_s,
+      image_url: item.dig('image', 'src').to_s
     }
   end
 end

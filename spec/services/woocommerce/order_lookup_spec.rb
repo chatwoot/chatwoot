@@ -16,6 +16,44 @@ RSpec.describe WooCommerce::OrderLookup do
       'line_items' => [{ 'name' => 'Product name', 'quantity' => 1, 'total' => '199.00' }]
     }
   end
+  let(:detailed_order) do
+    order.merge(
+      'billing' => {
+        'first_name' => 'Ada',
+        'last_name' => 'Lovelace',
+        'company' => 'Analytical Engines',
+        'email' => 'customer@example.com',
+        'phone' => '0552611696',
+        'address_1' => '1 Rothschild',
+        'address_2' => 'Floor 2',
+        'city' => 'Tel Aviv',
+        'state' => '',
+        'postcode' => '6688101',
+        'country' => 'IL'
+      },
+      'shipping' => {
+        'first_name' => 'Ada',
+        'last_name' => 'Lovelace',
+        'company' => '',
+        'address_1' => '1 Rothschild',
+        'address_2' => '',
+        'city' => 'Tel Aviv',
+        'state' => '',
+        'postcode' => '6688101',
+        'country' => 'IL'
+      },
+      'shipping_lines' => [{ 'method_title' => 'Home delivery', 'total' => '29.00' }],
+      'line_items' => [
+        {
+          'name' => 'Product name',
+          'quantity' => 1,
+          'total' => '199.00',
+          'sku' => 'SKU-1',
+          'image' => { 'src' => 'https://buyshop.co.il/wp-content/uploads/product.jpg' }
+        }
+      ]
+    )
+  end
 
   before do
     allow(WooCommerce::Client).to receive(:new).with(hook: hook).and_return(client)
@@ -53,7 +91,7 @@ RSpec.describe WooCommerce::OrderLookup do
       billing_email: 'customer@example.com',
       billing_phone: '0552611696',
       admin_url: 'https://buyshop.co.il/wp-admin/admin.php?page=wc-orders&action=edit&id=1234',
-      line_items: [{ name: 'Product name', quantity: 1, total: '199.00' }]
+      line_items: [{ name: 'Product name', quantity: 1, total: '199.00', sku: '', image_url: '' }]
     )
   end
 
@@ -152,5 +190,70 @@ RSpec.describe WooCommerce::OrderLookup do
     expect(result.size).to eq(50)
     expect(result.first[:id]).to eq(999)
     expect(result.map { |item| item[:id] }).not_to include(1)
+  end
+
+  it 'maps billing, shipping, shipping lines, and product details from the WooCommerce order' do
+    stub_customer_lookup([{ 'id' => 9 }])
+    stub_customer_orders(9, [detailed_order])
+    stub_search('customer@example.com', [])
+    stub_search('+972552611696', [])
+
+    result = described_class.new(hook: hook, contact: contact).perform.first
+
+    expect(result[:billing]).to eq(
+      first_name: 'Ada',
+      last_name: 'Lovelace',
+      company: 'Analytical Engines',
+      email: 'customer@example.com',
+      phone: '0552611696',
+      address_1: '1 Rothschild',
+      address_2: 'Floor 2',
+      city: 'Tel Aviv',
+      state: '',
+      postcode: '6688101',
+      country: 'IL'
+    )
+    expect(result[:shipping]).to eq(
+      first_name: 'Ada',
+      last_name: 'Lovelace',
+      company: '',
+      address_1: '1 Rothschild',
+      address_2: '',
+      city: 'Tel Aviv',
+      state: '',
+      postcode: '6688101',
+      country: 'IL'
+    )
+    expect(result[:shipping_lines]).to eq([{ method_title: 'Home delivery', total: '29.00' }])
+    expect(result[:line_items]).to eq(
+      [
+        {
+          name: 'Product name',
+          quantity: 1,
+          total: '199.00',
+          sku: 'SKU-1',
+          image_url: 'https://buyshop.co.il/wp-content/uploads/product.jpg'
+        }
+      ]
+    )
+    expect(result[:billing_email]).to eq('customer@example.com')
+    expect(result[:billing_phone]).to eq('0552611696')
+  end
+
+  it 'returns empty detail fields when WooCommerce omits billing, shipping, or product extras' do
+    sparse_order = order.merge('billing' => { 'email' => 'customer@example.com', 'phone' => '0552611696' })
+    sparse_order.delete('shipping')
+    sparse_order.delete('shipping_lines')
+    stub_customer_lookup([{ 'id' => 9 }])
+    stub_customer_orders(9, [sparse_order])
+    stub_search('customer@example.com', [])
+    stub_search('+972552611696', [])
+
+    result = described_class.new(hook: hook, contact: contact).perform.first
+
+    expect(result[:billing]).to include(first_name: '', last_name: '', email: 'customer@example.com', phone: '0552611696')
+    expect(result[:shipping]).to include(first_name: '', address_1: '', city: '', country: '')
+    expect(result[:shipping_lines]).to eq([])
+    expect(result[:line_items]).to eq([{ name: 'Product name', quantity: 1, total: '199.00', sku: '', image_url: '' }])
   end
 end
