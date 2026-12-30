@@ -7,13 +7,14 @@ class Conversations::MessageWindowService
   end
 
   def can_reply?
-    return true if messaging_window.blank?
+    window = messaging_window
+    return true if window.blank?
 
-    last_message_in_messaging_window?(messaging_window)
+    @conversation.message_summary.incoming_message_since?(window.ago)
   end
 
-  private
-
+  # How long after the contact's last message an agent can still reply, or nil when there is no limit.
+  # It depends only on the conversation's inbox.
   def messaging_window
     case @conversation.inbox.channel_type
     when 'Channel::Api'
@@ -31,11 +32,7 @@ class Conversations::MessageWindowService
     end
   end
 
-  def last_message_in_messaging_window?(time)
-    return false if last_incoming_message.nil?
-
-    Time.current < last_incoming_message.created_at + time
-  end
+  private
 
   def api_messaging_window
     return if @conversation.inbox.channel.additional_attributes['agent_reply_time_window'].blank?
@@ -62,9 +59,5 @@ class Conversations::MessageWindowService
 
   def meta_messaging_window(config_key)
     GlobalConfigService.load(config_key, nil) ? MESSAGING_WINDOW_7_DAYS : MESSAGING_WINDOW_24_HOURS
-  end
-
-  def last_incoming_message
-    @last_incoming_message ||= @conversation.messages.where(account_id: @conversation.account_id).incoming&.last
   end
 end

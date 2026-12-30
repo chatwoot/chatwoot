@@ -73,4 +73,14 @@ RSpec.describe Conversations::MessageSummary do
       expect(message_summary.unread_count).to eq(10)
     end
   end
+
+  describe '#incoming_message_since?' do
+    it 'is true only when the contact wrote after the given time' do
+      create_message(:incoming, created_at: 2.hours.ago)
+      create_message(:outgoing, created_at: 1.minute.ago)
+
+      expect(message_summary.incoming_message_since?(3.hours.ago)).to be true
+      expect(message_summary.incoming_message_since?(1.hour.ago)).to be false
+    end
+  end
 end

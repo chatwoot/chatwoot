@@ -95,4 +95,54 @@ RSpec.describe Conversations::MessageSummaryLoader do
       expect(queries { expect(described_class.new([]).perform).to eq([]) }).to be_empty
     end
   end
+
+  context 'when an inbox limits how long agents can reply' do
+    let(:api_channel) { create(:channel_api, account: account, additional_attributes: { agent_reply_time_window: '12' }) }
+    let(:api_inbox) { api_channel.inbox }
+    let(:conversations) { Array.new(5) { create(:conversation, account: account, inbox: api_inbox) } }
+    let(:widget_conversation) { create_conversation }
+
+    def loaded_page
+      Conversation.where(id: conversations.map(&:id) + [widget_conversation.id]).includes(inbox: :channel).order(:id).to_a
+    end
+
+    def create_api_message(conversation, message_type, created_at)
+      create(:message, account: account, inbox: api_inbox, conversation: conversation, message_type: message_type, created_at: created_at)
+    end
+
+    before do
+      _without_messages, old_incoming, recent_incoming, replied, after_activity = conversations
+      create_api_message(old_incoming, :incoming, 13.hours.ago)
+      create_api_message(recent_incoming, :incoming, 11.hours.ago)
+      create_api_message(replied, :incoming, 11.hours.ago)
+      create_api_message(replied, :outgoing, 1.minute.ago)
+      create_api_message(after_activity, :incoming, 13.hours.ago)
+      create_api_message(after_activity, :activity, 1.minute.ago)
+      create_message(widget_conversation, :incoming, created_at: 13.hours.ago)
+    end
+
+    it 'answers can_reply the same as each conversation does for itself' do
+      expected = loaded_page.map(&:can_reply?)
+
+      page = described_class.new(loaded_page).perform
+
+      expect(page.map(&:can_reply?)).to eq(expected)
+      expect(expected).to eq([false, false, true, true, false, true])
+    end
+
+    it 'reads the messages table once more, and can_reply then reads no messages' do
+      page = loaded_page
+      statements = queries { described_class.new(page).perform }
+      expect(statements.count { |sql| sql.include?('FROM "messages"') }).to eq(3)
+
+      expect(queries { page.each(&:can_reply?) }.grep(/FROM "messages"/)).to be_empty
+    end
+
+    it 'refuses to answer for a time before the loaded window' do
+      page = described_class.new(loaded_page).perform
+
+      expect { page.first.message_summary.incoming_message_since?(13.hours.ago) }.to raise_error(ArgumentError)
+      expect { page.last.message_summary.incoming_message_since?(1.hour.ago) }.to raise_error(ArgumentError)
+    end
+  end
 end
