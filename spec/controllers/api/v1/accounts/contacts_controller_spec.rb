@@ -613,6 +613,42 @@ RSpec.describe 'Contacts API', type: :request do
 
         expect(response).to have_http_status(:success)
       end
+
+      it 'returns unprocessable entity for an email that already exists' do
+        create(:contact, account: account, email: 'taken@example.com')
+
+        post "/api/v1/accounts/#{account.id}/contacts", headers: admin.create_new_auth_token,
+                                                        params: valid_params.merge(email: 'Taken@example.com')
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['message']).to eq('Email has already been taken')
+      end
+
+      context 'when a concurrent request inserts the same contact after validation' do
+        let!(:existing_contact) { create(:contact, account: account, identifier: 'external-1') }
+
+        before do
+          allow_any_instance_of(Contact).to receive(:save!).and_raise(ActiveRecord::RecordNotUnique) # rubocop:disable RSpec/AnyInstance
+        end
+
+        it 'returns the validation error instead of a server error' do
+          post "/api/v1/accounts/#{account.id}/contacts", headers: admin.create_new_auth_token,
+                                                          params: valid_params.merge(identifier: existing_contact.identifier)
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response.parsed_body['message']).to eq('Identifier has already been taken')
+        end
+
+        it 'returns unprocessable entity when the conflicting row is no longer visible' do
+          expect do
+            post "/api/v1/accounts/#{account.id}/contacts", headers: admin.create_new_auth_token,
+                                                            params: valid_params.merge(email: 'new@example.com')
+          end.not_to change(Contact, :count)
+
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(response.parsed_body['message']).to eq('A contact with these details already exists')
+        end
+      end
     end
   end
 
@@ -660,6 +696,19 @@ RSpec.describe 'Contacts API', type: :request do
               as: :json
 
         expect(response).to have_http_status(:not_found)
+      end
+
+      it 'returns the validation error when a concurrent request takes the email after validation' do
+        other_contact = create(:contact, account: account, email: 'taken@example.com')
+        allow_any_instance_of(Contact).to receive(:save!).and_raise(ActiveRecord::RecordNotUnique) # rubocop:disable RSpec/AnyInstance
+
+        patch "/api/v1/accounts/#{account.id}/contacts/#{contact.id}",
+              headers: admin.create_new_auth_token,
+              params: { email: other_contact.email },
+              as: :json
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body['message']).to eq('Email has already been taken')
       end
 
       it 'prevents updating with an existing email' do
