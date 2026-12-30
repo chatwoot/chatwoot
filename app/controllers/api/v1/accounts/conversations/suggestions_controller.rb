@@ -11,6 +11,13 @@ class Api::V1::Accounts::Conversations::SuggestionsController < Api::V1::Account
     render json: classifier.priority
   end
 
+  def canned_responses
+    suggestions = Captain::CannedResponseSuggestionService.new(
+      account: Current.account, conversation: @conversation, user: Current.user
+    ).perform
+    render json: { canned_responses: suggestions }
+  end
+
   private
 
   def ensure_feature_enabled

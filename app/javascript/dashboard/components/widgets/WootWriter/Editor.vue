@@ -810,8 +810,9 @@ function insertContentIntoEditor(content, defaultFrom = 0) {
  * Inserts special content (mention, canned response, variable, emoji) into the editor.
  * @param {string} type - The type of special content to insert. Possible values: 'mention', 'canned_response', 'variable', 'emoji'.
  * @param {Object|string} content - The content to insert, depending on the type.
+ * @param {Object} [trackingProperties] - Extra properties for the analytics event.
  */
-function insertSpecialContent(type, content) {
+function insertSpecialContent(type, content, trackingProperties) {
   if (!editorView) {
     return;
   }
@@ -836,11 +837,11 @@ function insertSpecialContent(type, content) {
     tool: CONVERSATION_EVENTS.INSERTED_A_TOOL,
   };
 
-  useTrack(event_map[type]);
+  useTrack(event_map[type], trackingProperties);
 }
 
-function onSelectCannedResponse(content, files) {
-  insertSpecialContent('cannedResponse', content);
+function onSelectCannedResponse(content, files, trackingProperties) {
+  insertSpecialContent('cannedResponse', content, trackingProperties);
   emit('attachCannedFiles', { content, files });
 }
 

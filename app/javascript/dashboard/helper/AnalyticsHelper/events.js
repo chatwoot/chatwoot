@@ -112,6 +112,10 @@ export const CAPTAIN_EVENTS = Object.freeze({
   LABEL_SUGGESTIONS_REQUESTED: 'Captain: Label suggestions requested',
   PRIORITY_SUGGESTION_REQUESTED: 'Captain: Priority suggestion requested',
 
+  // Reply editor suggestions
+  CANNED_RESPONSE_SUGGESTIONS_SHOWN:
+    'Captain: Canned response suggestions shown',
+
   // Automation conditions
   AUTOMATION_CONDITION_SAVED: 'Captain: Automation condition saved',
 });

@@ -1,9 +1,21 @@
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { ref } from 'vue';
 import { createStore } from 'vuex';
 import VueDOMPurifyHTML from 'vue-dompurify-html';
 import { domPurifyConfig } from 'shared/helpers/HTMLSanitizer';
+import ConversationAPI from 'dashboard/api/conversations';
+import { useTrack } from 'dashboard/composables';
 import CannedResponse from '../CannedResponse.vue';
+
+const featureState = vi.hoisted(() => ({ isEnabled: true }));
+
+vi.mock('dashboard/api/conversations', () => ({
+  default: { getSuggestions: vi.fn() },
+}));
+vi.mock('dashboard/composables', () => ({ useTrack: vi.fn() }));
+vi.mock('dashboard/composables/useAccount', () => ({
+  useAccount: () => ({ isCloudFeatureEnabled: () => featureState.isEnabled }),
+}));
 
 const markup = '<form><input name=field></form><img src=x>';
 
@@ -29,6 +41,7 @@ const mountPicker = ({
   content = 'Hello {{contact.name}}, thanks for writing in.',
   files,
   responses = [{ id: 1, short_code: 'greet', content, files }],
+  conversation = null,
 } = {}) => {
   const store = createStore({
     getters: {
@@ -43,7 +56,10 @@ const mountPicker = ({
     props: { searchKey, variables: { 'contact.name': contactName } },
     global: {
       plugins: [store, [VueDOMPurifyHTML, domPurifyConfig]],
-      provide: { attachmentChannel: ref(attachmentChannel) },
+      provide: {
+        attachmentChannel: ref(attachmentChannel),
+        suggestionConversation: ref(conversation),
+      },
       stubs: { teleport: true },
     },
   });
@@ -130,6 +146,162 @@ describe('CannedResponse', () => {
       const wrapper = mountPicker({ searchKey: 'ref', responses });
 
       expect(highlighted(wrapper)).toContain('/refund-notes');
+    });
+  });
+
+  describe('with suggestions for the conversation', () => {
+    const responses = [
+      { id: 1, short_code: 'greeting', content: 'Hello there' },
+      { id: 2, short_code: 'refund-eta', content: 'Five to seven days' },
+      { id: 3, short_code: 'shipping', content: 'Ships in two days' },
+    ];
+    const conversationWith = (id, lastMessageId = 10) => ({
+      id,
+      messages: [{ id: lastMessageId, message_type: 0, private: false }],
+    });
+    const suggest = (...ids) =>
+      ConversationAPI.getSuggestions.mockResolvedValue({
+        data: { canned_responses: ids.map(id => ({ id })) },
+      });
+    const rows = wrapper => wrapper.findAll('li').map(node => node.text());
+    const highlighted = wrapper =>
+      wrapper.find('li[aria-selected="true"]').text();
+
+    beforeEach(() => {
+      featureState.isEnabled = true;
+      vi.clearAllMocks();
+    });
+
+    it('lists the suggested responses on top, marked, and keeps the full list below', async () => {
+      suggest(3, 2);
+      const wrapper = mountPicker({
+        responses,
+        conversation: conversationWith(1),
+      });
+      await flushPromises();
+
+      expect(rows(wrapper)).toEqual([
+        'CANNED_MGMT.SUGGESTED',
+        expect.stringContaining('/shipping'),
+        expect.stringContaining('/refund-eta'),
+        'CANNED_MGMT.TABS.SHARED',
+        expect.stringContaining('/greeting'),
+        expect.stringContaining('/refund-eta'),
+        expect.stringContaining('/shipping'),
+      ]);
+      expect(
+        wrapper
+          .findAll('li[role="option"]')
+          .map(row => row.find('.i-ph-sparkle-fill').exists())
+      ).toEqual([true, true, false, false, false]);
+      expect(ConversationAPI.getSuggestions).toHaveBeenCalledWith(
+        1,
+        'canned_responses'
+      );
+      expect(useTrack).toHaveBeenCalledWith(
+        'Captain: Canned response suggestions shown',
+        { count: 2 }
+      );
+    });
+
+    it('keeps the highlight on the first regular response when suggestions arrive late', async () => {
+      suggest(3);
+      const wrapper = mountPicker({
+        responses,
+        conversation: conversationWith(2),
+      });
+      expect(highlighted(wrapper)).toContain('/greeting');
+
+      await flushPromises();
+
+      expect(highlighted(wrapper)).toContain('/greeting');
+    });
+
+    it('reuses the suggestions until the conversation gets a new message', async () => {
+      suggest(3);
+      mountPicker({ responses, conversation: conversationWith(3) }).unmount();
+      await flushPromises();
+
+      const reopened = mountPicker({
+        responses,
+        conversation: conversationWith(3),
+      });
+      await flushPromises();
+
+      expect(ConversationAPI.getSuggestions).toHaveBeenCalledTimes(1);
+      expect(highlighted(reopened)).toContain('/shipping');
+
+      mountPicker({ responses, conversation: conversationWith(3, 11) });
+      expect(ConversationAPI.getSuggestions).toHaveBeenCalledTimes(2);
+    });
+
+    it('reports the position when a suggested response is picked', async () => {
+      suggest(3, 2);
+      const wrapper = mountPicker({
+        responses,
+        conversation: conversationWith(4),
+      });
+      await flushPromises();
+
+      await wrapper.findAll('li[role="option"]')[1].trigger('click');
+      await wrapper.findAll('li[role="option"]')[2].trigger('click');
+
+      expect(wrapper.emitted('replace')).toEqual([
+        ['Five to seven days', undefined, { suggested: true, position: 2 }],
+        ['Hello there', undefined],
+      ]);
+    });
+
+    it('hides the suggested group while searching and reports it once', async () => {
+      suggest(3);
+      const wrapper = mountPicker({
+        responses,
+        conversation: conversationWith(5),
+      });
+      await flushPromises();
+
+      await wrapper.find('input').setValue('refund');
+
+      expect(rows(wrapper)).toEqual([
+        'CANNED_MGMT.TABS.SHARED',
+        expect.stringContaining('/refund-eta'),
+      ]);
+
+      await wrapper.find('input').setValue('');
+
+      expect(rows(wrapper)[0]).toBe('CANNED_MGMT.SUGGESTED');
+      expect(useTrack).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows the normal list when the request fails', async () => {
+      ConversationAPI.getSuggestions.mockRejectedValue(new Error('failed'));
+      const wrapper = mountPicker({
+        responses,
+        conversation: conversationWith(6),
+      });
+      await flushPromises();
+
+      expect(rows(wrapper)[0]).toBe('CANNED_MGMT.TABS.SHARED');
+      expect(useTrack).not.toHaveBeenCalled();
+    });
+
+    it('does not ask for suggestions when the feature is off', async () => {
+      featureState.isEnabled = false;
+      const wrapper = mountPicker({
+        responses,
+        conversation: conversationWith(7),
+      });
+      await flushPromises();
+
+      expect(ConversationAPI.getSuggestions).not.toHaveBeenCalled();
+      expect(rows(wrapper)[0]).toBe('CANNED_MGMT.TABS.SHARED');
+    });
+
+    it('does not ask for suggestions outside a conversation', async () => {
+      mountPicker({ responses });
+      await flushPromises();
+
+      expect(ConversationAPI.getSuggestions).not.toHaveBeenCalled();
     });
   });
 
