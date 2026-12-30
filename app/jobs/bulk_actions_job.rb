@@ -27,7 +27,11 @@ class BulkActionsJob < ApplicationJob
     records.each do |conversation|
       bulk_add_labels(conversation)
       bulk_snoozed_until(conversation)
-      conversation.update(params) if params
+      if params
+        conversation.update(params)
+      elsif conversation.changed?
+        conversation.save
+      end
     end
   end
 
@@ -48,7 +52,9 @@ class BulkActionsJob < ApplicationJob
   end
 
   def bulk_snoozed_until(conversation)
-    conversation.snoozed_until = parse_date_time(@params[:snoozed_until].to_s) if @params[:snoozed_until]
+    return unless @params.key?(:snoozed_until)
+
+    conversation.snoozed_until = @params[:snoozed_until].present? ? parse_date_time(@params[:snoozed_until].to_s) : nil
   end
 
   def remove_labels(conversation)

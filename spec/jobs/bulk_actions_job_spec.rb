@@ -95,6 +95,76 @@ RSpec.describe BulkActionsJob do
       expect(conversation_3.reload.snoozed_until).to be_present
     end
 
+    it 'persists top-level snoozed_until when fields is omitted' do
+      previous_deadline = Time.zone.parse('2027-01-01 00:00:00 UTC')
+      new_deadline = Time.zone.parse('2027-02-01 00:00:00 UTC')
+      conversation_1.update!(status: :snoozed, snoozed_until: previous_deadline)
+
+      params = {
+        type: 'Conversation',
+        snoozed_until: new_deadline.to_i,
+        ids: [conversation_1.display_id]
+      }
+
+      described_class.perform_now(account: account, params: params, user: agent)
+
+      expect(conversation_1.reload.snoozed_until).to eq(new_deadline)
+    end
+
+    it 'persists top-level snoozed_until alongside added labels when fields is omitted' do
+      previous_deadline = Time.zone.parse('2027-01-01 00:00:00 UTC')
+      new_deadline = Time.zone.parse('2027-02-01 00:00:00 UTC')
+      conversation_1.update!(status: :snoozed, snoozed_until: previous_deadline)
+
+      params = {
+        type: 'Conversation',
+        snoozed_until: new_deadline.to_i,
+        labels: { add: ['urgent'] },
+        ids: [conversation_1.display_id]
+      }
+
+      described_class.perform_now(account: account, params: params, user: agent)
+
+      conversation_1.reload
+      expect(conversation_1.snoozed_until).to eq(new_deadline)
+      expect(conversation_1.label_list).to include('urgent')
+    end
+
+    it 'clears previous snoozed_until when snoozed_until is explicitly nil' do
+      previous_deadline = Time.zone.parse('2027-01-01 00:00:00 UTC')
+      conversation_1.update!(status: :snoozed, snoozed_until: previous_deadline)
+
+      params = {
+        type: 'Conversation',
+        fields: { status: 'snoozed' },
+        snoozed_until: nil,
+        ids: [conversation_1.display_id]
+      }
+
+      described_class.perform_now(account: account, params: params, user: agent)
+
+      conversation_1.reload
+      expect(conversation_1.status).to eq('snoozed')
+      expect(conversation_1.snoozed_until).to be_nil
+    end
+
+    it 'preserves existing snoozed_until when snoozed_until key is absent' do
+      previous_deadline = Time.zone.parse('2027-01-01 00:00:00 UTC')
+      conversation_1.update!(status: :snoozed, snoozed_until: previous_deadline)
+
+      params = {
+        type: 'Conversation',
+        fields: { assignee_id: agent.id },
+        ids: [conversation_1.display_id]
+      }
+
+      described_class.perform_now(account: account, params: params, user: agent)
+
+      conversation_1.reload
+      expect(conversation_1.assignee_id).to eq(agent.id)
+      expect(conversation_1.snoozed_until).to eq(previous_deadline)
+    end
+
     it 'skips conversations whose inbox the agent does not belong to' do
       forbidden_conversation = create(:conversation, account_id: account.id, status: :open)
       params = {
