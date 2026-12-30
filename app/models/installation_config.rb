@@ -23,6 +23,7 @@ class InstallationConfig < ApplicationRecord
 
   RESTART_REQUIRED_CONFIG_KEYS = (CAPTAIN_LLM_CONFIG_KEYS + %w[
     LANGFUSE_BASE_URL
+    LANGFUSE_ENVIRONMENT
     LANGFUSE_PUBLIC_KEY
     LANGFUSE_SECRET_KEY
     OTEL_PROVIDER
@@ -32,6 +33,9 @@ class InstallationConfig < ApplicationRecord
   # MAJOR.MINOR.PATCH without leading zeros, as semantic versioning requires.
   # Valid: 4.9.12, 10.0.0. Invalid: 4.9, 4.09.1, v4.9.12, 4.9.12-beta.
   MOBILE_APP_VERSION_FORMAT = /\A(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)\z/
+
+  # https://langfuse.com/docs/observability/features/environments
+  LANGFUSE_ENVIRONMENT_FORMAT = /\A(?!langfuse)[a-z0-9_-]{1,40}\z/
 
   # https://stackoverflow.com/questions/72970170/upgrading-to-rails-6-1-6-1-causes-psychdisallowedclass-tried-to-load-unspecif
   # https://discuss.rubyonrails.org/t/cve-2022-32224-possible-rce-escalation-bug-with-serialized-columns-in-active-record/81017
@@ -44,6 +48,7 @@ class InstallationConfig < ApplicationRecord
   validate :saml_sso_users_check, if: -> { name == 'ENABLE_SAML_SSO_LOGIN' }
   validate :mobile_app_version_format, if: -> { name.in?(MOBILE_APP_VERSION_CONFIG_KEYS) }
   validate :instagram_login_method, if: -> { name == 'INSTAGRAM_LOGIN_METHOD' }
+  validate :langfuse_environment_format, if: -> { name == 'LANGFUSE_ENVIRONMENT' }
 
   # TODO: Get rid of default scope
   # https://stackoverflow.com/a/1834250/939299
@@ -94,6 +99,13 @@ class InstallationConfig < ApplicationRecord
     return if value.blank? || value.to_s.match?(MOBILE_APP_VERSION_FORMAT)
 
     errors.add(:base, "#{value} is not a valid app version. Use a version like 4.10.0.")
+  end
+
+  def langfuse_environment_format
+    return if value.blank? || value.to_s.match?(LANGFUSE_ENVIRONMENT_FORMAT)
+
+    errors.add(:base, 'Langfuse environment must be 40 characters or fewer, use only lowercase letters, numbers, hyphens, and underscores, ' \
+                      'and not start with "langfuse"')
   end
 end
 

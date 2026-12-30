@@ -82,9 +82,17 @@ module OpentelemetryConfig
       config
     end
 
+    def langfuse_span_attributes
+      {
+        Integrations::LlmInstrumentationConstants::ATTR_LANGFUSE_RELEASE => (GIT_HASH unless GIT_HASH == 'unknown'),
+        Integrations::LlmInstrumentationConstants::ATTR_LANGFUSE_ENVIRONMENT => InstallationConfig.find_by(name: 'LANGFUSE_ENVIRONMENT')&.value
+      }.compact_blank
+    end
+
     def configure_opentelemetry
       OpenTelemetry::SDK.configure do |c|
         c.service_name = 'chatwoot'
+        c.add_span_processor(LangfuseSpanProcessor.new(langfuse_span_attributes))
         exporter = OpenTelemetry::Exporter::OTLP::Exporter.new(**exporter_config)
         c.add_span_processor(OpenTelemetry::SDK::Trace::Export::BatchSpanProcessor.new(exporter))
         Rails.logger.info 'OpenTelemetry initialized and configured to export to Langfuse'

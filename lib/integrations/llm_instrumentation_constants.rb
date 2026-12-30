@@ -23,6 +23,8 @@ module Integrations::LlmInstrumentationConstants
   # https://langfuse.com/integrations/native/opentelemetry#property-mapping
   ATTR_LANGFUSE_USER_ID = 'langfuse.user.id'
   ATTR_LANGFUSE_SESSION_ID = 'langfuse.session.id'
+  ATTR_LANGFUSE_RELEASE = 'langfuse.release'
+  ATTR_LANGFUSE_ENVIRONMENT = 'langfuse.environment'
   ATTR_LANGFUSE_TAGS = 'langfuse.trace.tags'
   ATTR_LANGFUSE_METADATA = 'langfuse.trace.metadata.%s'
   ATTR_LANGFUSE_TRACE_INPUT = 'langfuse.trace.input'

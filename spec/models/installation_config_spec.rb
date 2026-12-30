@@ -13,6 +13,16 @@ RSpec.describe InstallationConfig do
     expect(config.errors[:value]).to be_present
   end
 
+  it 'accepts only environment names that Langfuse supports' do
+    ['', 'staging', 'production-eu_2', 'a' * 40].each do |value|
+      expect(described_class.new(name: 'LANGFUSE_ENVIRONMENT', value: value)).to be_valid
+    end
+
+    ['Production', 'pre prod', 'langfuse-staging', "staging\n", 'a' * 41].each do |value|
+      expect(described_class.new(name: 'LANGFUSE_ENVIRONMENT', value: value)).not_to be_valid
+    end
+  end
+
   describe 'global config cache' do
     let(:config_name) { 'CACHE_TEST_CONFIG' }
     let(:config) { create(:installation_config, name: config_name, value: 'original') }
