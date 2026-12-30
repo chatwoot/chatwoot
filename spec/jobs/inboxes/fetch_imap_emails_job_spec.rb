@@ -5,6 +5,8 @@ RSpec.describe Inboxes::FetchImapEmailsJob do
   include ActionMailbox::TestHelper
 
   let(:account) { create(:account) }
+  let(:header_fetch_attr) { Imap::BaseFetchEmailService::HEADER_FETCH_ATTR }
+  let(:header_response_key) { 'BODY[HEADER.FIELDS (MESSAGE-ID FROM REPLY-TO X-ORIGINAL-SENDER)]' }
   let(:imap_email_channel) { create(:channel_email, :imap_email, account: account) }
   let(:channel_with_imap_disabled) { create(:channel_email, :imap_email, imap_enabled: false, account: account) }
   let(:microsoft_imap_email_channel) { create(:channel_email, :microsoft_email) }
@@ -173,8 +175,8 @@ RSpec.describe Inboxes::FetchImapEmailsJob do
         allow(imap).to receive(:authenticate)
         allow(imap).to receive(:select).with('INBOX')
         allow(imap).to receive(:search).and_return([1, 2])
-        allow(imap).to receive(:fetch).with([1, 2], 'BODY.PEEK[HEADER]').and_return(
-          [Net::IMAP::FetchData.new(1, 'BODY[HEADER]' => first_eml), Net::IMAP::FetchData.new(2, 'BODY[HEADER]' => second_eml)]
+        allow(imap).to receive(:fetch).with([1, 2], header_fetch_attr).and_return(
+          [Net::IMAP::FetchData.new(1, header_response_key => first_eml), Net::IMAP::FetchData.new(2, header_response_key => second_eml)]
         )
         allow(imap).to receive(:fetch).with(1, 'BODY.PEEK[]').and_return([Net::IMAP::FetchData.new(1, 'BODY[]' => first_eml)])
         allow(imap).to receive(:logout)

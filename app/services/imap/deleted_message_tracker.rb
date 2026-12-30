@@ -16,8 +16,14 @@ class Imap::DeletedMessageTracker
     end
   end
 
-  def deleted?(source_id)
-    Redis::Alfred.exists?(redis_key(source_id))
+  # Returns the subset of source_ids recorded as deleted, using one pipelined round trip.
+  def deleted_ids(source_ids)
+    return Set.new if source_ids.blank?
+
+    found = Redis::Alfred.pipelined do |pipeline|
+      source_ids.each { |source_id| pipeline.exists?(redis_key(source_id)) }
+    end
+    source_ids.zip(found).filter_map { |source_id, deleted| source_id if deleted }.to_set
   end
 
   private
