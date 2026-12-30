@@ -784,6 +784,45 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
         expect(result['response']).to eq('conversation_handoff')
         expect(result['reasoning']).to eq('Error occurred: Captain response rewrite changed the response part citation order')
       end
+
+      it 'does not rewrite a reply that the handoff message replaces' do
+        handoff_tool_name = Captain::Tools::HandoffTool.new(assistant).name
+        allow(mock_runner).to receive(:run) do
+          service.send(:track_handoff_usage, handoff_tool_name, handoff_tool_name, Struct.new(:context).new(mock_result.context))
+          mock_result
+        end
+
+        result = service.generate_response(message_history: message_history)
+
+        expect(mock_runner).to have_received(:run).once
+        expect(result['handoff_tool_called']).to be true
+        expect(result).not_to have_key('error')
+      end
+
+      it 'does not rewrite a reply that a newer customer message discards' do
+        responding_to_message = create(:message, conversation: conversation, message_type: :incoming)
+        service = described_class.new(
+          assistant: assistant,
+          conversation: conversation,
+          run_options: run_options(responding_to_message_id: responding_to_message.id)
+        )
+        run_complete_callbacks = []
+        allow(mock_runner).to receive(:on_run_complete) do |&callback|
+          run_complete_callbacks << callback
+          mock_runner
+        end
+        allow(mock_runner).to receive(:run) do
+          create(:message, conversation: conversation, message_type: :incoming)
+          run_complete_callbacks.each { |callback| callback.call('assistant', mock_result, nil) }
+          mock_result
+        end
+
+        result = service.generate_response(message_history: message_history)
+
+        expect(service.response_discarded?).to be true
+        expect(mock_runner).to have_received(:run).once
+        expect(result).not_to have_key('error')
+      end
     end
 
     context 'when an error occurs' do
@@ -888,6 +927,18 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
           assistant_id: assistant.id
         )
       )
+    end
+
+    it 'groups the runs of a conversation in one trace session' do
+      context = service.send(:build_context, message_history)
+
+      expect(context[:session_id]).to eq("#{account.id}_#{conversation.display_id}")
+    end
+
+    it 'leaves out the trace session when there is no conversation' do
+      playground_service = described_class.new(assistant: assistant, run_options: run_options(source: 'playground'))
+
+      expect(playground_service.send(:build_context, message_history)).not_to have_key(:session_id)
     end
 
     context 'with multimodal content' do
@@ -1357,7 +1408,8 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
       context_wrapper = Struct.new(:context).new({ __otel_tracing: { root_span: root_span } })
       leaked_result = instance_double(
         Agents::RunResult,
-        output: { 'response_parts' => [{ 'text' => '{"query":"refund policy"}', 'citation_indexes' => [] }], 'reasoning' => 'Use faq_lookup' }
+        output: { 'response_parts' => [{ 'text' => '{"query":"refund policy"}', 'citation_indexes' => [] }], 'reasoning' => 'Use faq_lookup' },
+        error: nil
       )
 
       allow(ChatwootApp).to receive(:otel_enabled?).and_return(true)
@@ -1371,6 +1423,28 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
 
       expect(root_span).to receive(:set_attribute).with('langfuse.trace.metadata.credit_used', 'false')
       run_complete_callback.call('assistant', leaked_result, context_wrapper)
+    end
+
+    [
+      ['the provider blocks the request', nil, 'Request blocked.'],
+      ['the run exceeds the maximum turns', 'Conversation ended: Exceeded maximum turns: 10', 'Exceeded maximum turns: 10']
+    ].each do |scenario_name, output, error_message|
+      it "sets credit_used=false when #{scenario_name}" do
+        service = described_class.new(assistant: assistant, conversation: conversation)
+        runner = instance_double(Agents::AgentRunner, on_tool_complete: nil)
+        run_complete_callback = nil
+        root_span = instance_double(OpenTelemetry::Trace::Span, set_attribute: nil)
+        context_wrapper = Struct.new(:context).new({ __otel_tracing: { root_span: root_span } })
+        failed_result = Agents::RunResult.new(output: output, error: StandardError.new(error_message), context: {})
+
+        allow(ChatwootApp).to receive(:otel_enabled?).and_return(true)
+        allow(runner).to receive(:on_run_complete) { |&block| run_complete_callback = block }
+
+        service.send(:add_usage_metadata_callback, runner)
+        run_complete_callback.call('assistant', failed_result, context_wrapper)
+
+        expect(root_span).to have_received(:set_attribute).with('langfuse.trace.metadata.credit_used', 'false')
+      end
     end
 
     it 'marks the trace discarded and does not use credit when a newer message arrived' do

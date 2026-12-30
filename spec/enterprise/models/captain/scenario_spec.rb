@@ -79,6 +79,17 @@ RSpec.describe Captain::Scenario, type: :model do
 
       expect(scenario_config[:key]).to eq(scenario.handoff_key)
     end
+
+    it 'tells the scenario the name of the tool that returns the conversation to the assistant' do
+      scenario = create(:captain_scenario, assistant: assistant, account: account)
+
+      { '客服助手' => "handoff_to_assistant_#{assistant.id}", 'Help-Desk Bot' => 'handoff_to_helpdesk_bot' }.each do |name, tool_name|
+        assistant.update!(name: name)
+
+        expect(Agents::HandoffTool.new(assistant.agent).name).to eq(tool_name)
+        expect(scenario.agent_instructions).to include("`#{tool_name}`")
+      end
+    end
   end
 
   describe 'tool validation and population' do

@@ -103,7 +103,7 @@ module Captain::Assistant::RunnerInstrumentationHelper
 
   # A run whose reply leaked tool call text is retried or handed off, so it never consumes a credit.
   def credit_used?(result)
-    !@handoff_tool_called && !response_discarded? && !leaked_tool_call?(result)
+    result.error.nil? && !@handoff_tool_called && !response_discarded? && !leaked_tool_call?(result)
   end
 
   def message_burst_protection_active? = @responding_to_message_id.present?

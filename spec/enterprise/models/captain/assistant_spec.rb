@@ -276,6 +276,22 @@ RSpec.describe Captain::Assistant, type: :model do
     end
   end
 
+  describe '#agent_name' do
+    it 'uses the assistant name' do
+      assistant.name = 'Support Bot'
+
+      expect(assistant.agent_name).to eq('support_bot')
+    end
+
+    it 'uses the assistant id when the name has no characters that a tool name accepts' do
+      ['مساعد الدعم', '客服助手'].each do |name|
+        assistant.name = name
+
+        expect(assistant.agent_name).to eq("assistant_#{assistant.id}")
+      end
+    end
+  end
+
   describe '#agent_tools' do
     it 'includes enabled custom tools from the assistant account' do
       custom_tool = create(:captain_custom_tool, account: account, assistant: assistant)
