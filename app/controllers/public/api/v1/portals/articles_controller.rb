@@ -8,6 +8,8 @@ class Public::Api::V1::Portals::ArticlesController < Public::Api::V1::Portals::B
   before_action :set_article, only: [:show, :show_markdown]
   layout 'portal'
 
+  reads_from_replica :index, max_lag: 10.seconds
+
   def index
     # The category article list ignores the category, so it shares the locale list's canonical.
     @canonical_url = canonical_url_for(public_portal_articles_path(@portal.slug, @locale)) if list_params.except(:locale).compact_blank.empty?
