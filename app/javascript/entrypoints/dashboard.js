@@ -11,6 +11,7 @@ import FloatingVue from 'floating-vue';
 import WootUiKit from 'dashboard/components';
 import App from 'dashboard/App.vue';
 import i18nMessages from 'dashboard/i18n';
+import { registerDashboardI18n } from 'dashboard/i18n/runtime';
 import createAxios from 'dashboard/helper/APIHelper';
 
 import commonHelpers, { isJSONValid } from 'dashboard/helper/commons';
@@ -40,6 +41,8 @@ const i18n = createI18n({
   fallbackLocale: 'en',
   messages: i18nMessages,
 });
+
+registerDashboardI18n(i18n);
 
 sync(store, router);
 

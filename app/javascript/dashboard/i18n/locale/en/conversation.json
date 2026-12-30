@@ -591,6 +591,10 @@
       "NO_RESULT": "No attributes found"
     }
   },
+  "QUOTED_EMAIL": {
+    "HEADER": "On {date} {sender} wrote:",
+    "DATE_FORMAT": "EEE, MMM d, yyyy 'at' p"
+  },
   "EMAIL_HEADER": {
     "FROM": "From",
     "TO": "To",

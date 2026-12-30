@@ -1,3 +1,6 @@
+import { createI18n } from 'vue-i18n';
+import { registerDashboardI18n } from 'dashboard/i18n/runtime';
+import enConversation from 'dashboard/i18n/locale/en/conversation.json';
 import {
   extractPlainTextFromHtml,
   getEmailSenderName,
@@ -13,7 +16,33 @@ import {
   appendQuotedTextToMessage,
 } from '../quotedEmailHelper';
 
+const QUOTED_AT = '2024-01-15T10:30:00Z';
+const ENGLISH_QUOTED_DATE = 'Mon, Jan 15, 2024 at 10:30 AM';
+
+const emailFromContact = {
+  sender: { name: 'John Doe', email: 'john@example.com' },
+  contentAttributes: {
+    email: { date: QUOTED_AT },
+  },
+};
+
+const useQuotedEmailI18n = (locale, messages) => {
+  registerDashboardI18n(
+    createI18n({
+      legacy: false,
+      locale,
+      fallbackLocale: 'en',
+      messages,
+      missingWarn: false,
+      fallbackWarn: false,
+    })
+  );
+};
+
 describe('quotedEmailHelper', () => {
+  afterEach(() => {
+    registerDashboardI18n(null);
+  });
   describe('extractPlainTextFromHtml', () => {
     it('returns empty string for null or undefined', () => {
       expect(extractPlainTextFromHtml(null)).toBe('');
@@ -186,9 +215,9 @@ describe('quotedEmailHelper', () => {
 
   describe('formatQuotedEmailDate', () => {
     it('formats date correctly', () => {
-      const date = new Date('2024-01-15T10:30:00Z');
+      const date = new Date(QUOTED_AT);
       const result = formatQuotedEmailDate(date);
-      expect(result).toMatch(/Mon, Jan 15, 2024 at/);
+      expect(result).toBe(ENGLISH_QUOTED_DATE);
     });
 
     it('returns empty string for invalid date', () => {
@@ -232,16 +261,10 @@ describe('quotedEmailHelper', () => {
 
   describe('buildQuotedEmailHeaderFromContact', () => {
     it('builds complete header with name and email', () => {
-      const lastEmail = {
-        sender: { name: 'John Doe', email: 'john@example.com' },
-        contentAttributes: {
-          email: { date: '2024-01-15T10:30:00Z' },
-        },
-      };
-      const result = buildQuotedEmailHeaderFromContact(lastEmail, {});
-      expect(result).toContain('John Doe');
-      expect(result).toContain('john@example.com');
-      expect(result).toContain('wrote:');
+      const result = buildQuotedEmailHeaderFromContact(emailFromContact, {});
+      expect(result).toBe(
+        `On ${ENGLISH_QUOTED_DATE} John Doe <john@example.com> wrote:`
+      );
     });
 
     it('builds header without name if not available', () => {
@@ -274,9 +297,9 @@ describe('quotedEmailHelper', () => {
       };
       const inbox = { name: 'Support Team', email: 'support@example.com' };
       const result = buildQuotedEmailHeaderFromInbox(lastEmail, inbox);
-      expect(result).toContain('Support Team');
-      expect(result).toContain('support@example.com');
-      expect(result).toContain('wrote:');
+      expect(result).toBe(
+        `On ${ENGLISH_QUOTED_DATE} Support Team <support@example.com> wrote:`
+      );
     });
 
     it('builds header without name if not available', () => {
@@ -338,6 +361,119 @@ describe('quotedEmailHelper', () => {
     it('returns empty string if missing required data', () => {
       expect(buildQuotedEmailHeader(null, {}, {})).toBe('');
       expect(buildQuotedEmailHeader({}, {}, {})).toBe('');
+    });
+  });
+
+  describe('localized quoted email header', () => {
+    const russianMessages = {
+      en: enConversation,
+      ru: {
+        QUOTED_EMAIL: {
+          HEADER: '{date}, {sender} написал(а):',
+          DATE_FORMAT: 'dd.MM.yyyy, HH:mm',
+        },
+      },
+    };
+
+    it('keeps the English header identical when the dashboard locale is en', () => {
+      useQuotedEmailI18n('en', { en: enConversation });
+
+      expect(buildQuotedEmailHeaderFromContact(emailFromContact, {})).toBe(
+        `On ${ENGLISH_QUOTED_DATE} John Doe <john@example.com> wrote:`
+      );
+    });
+
+    it('uses the translated header and date format', () => {
+      useQuotedEmailI18n('ru', russianMessages);
+
+      expect(buildQuotedEmailHeaderFromContact(emailFromContact, {})).toBe(
+        '15.01.2024, 10:30, John Doe <john@example.com> написал(а):'
+      );
+    });
+
+    it('uses the same template for an outgoing message', () => {
+      useQuotedEmailI18n('ru', russianMessages);
+      const lastEmail = {
+        message_type: 1,
+        contentAttributes: {
+          email: {
+            date: QUOTED_AT,
+            to: ['support@example.com'],
+          },
+        },
+      };
+
+      expect(
+        buildQuotedEmailHeader(lastEmail, emailFromContact.sender, {
+          name: 'Support',
+          email: 'support@example.com',
+        })
+      ).toBe('15.01.2024, 10:30, Support <support@example.com> написал(а):');
+    });
+
+    it('localizes weekday and month names before the format string is translated', () => {
+      useQuotedEmailI18n('ru', { en: enConversation });
+
+      expect(formatQuotedEmailDate(new Date(QUOTED_AT))).toBe(
+        'пнд, янв. 15, 2024 at 10:30'
+      );
+      expect(buildQuotedEmailHeaderFromContact(emailFromContact, {})).toBe(
+        'On пнд, янв. 15, 2024 at 10:30 John Doe <john@example.com> wrote:'
+      );
+    });
+
+    it('resolves regional dashboard locales such as pt_BR', () => {
+      useQuotedEmailI18n('pt_BR', { en: enConversation });
+
+      expect(formatQuotedEmailDate(new Date(QUOTED_AT))).toBe(
+        'segunda, jan 15, 2024 at 10:30'
+      );
+    });
+
+    it('keeps the English date for a locale date-fns does not ship', () => {
+      useQuotedEmailI18n('ml', { en: enConversation });
+
+      expect(formatQuotedEmailDate(new Date(QUOTED_AT))).toBe(
+        ENGLISH_QUOTED_DATE
+      );
+    });
+
+    it('falls back to the English date pattern when a translation is invalid', () => {
+      useQuotedEmailI18n('ru', {
+        en: enConversation,
+        ru: {
+          QUOTED_EMAIL: {
+            HEADER: '{date}, {sender} написал(а):',
+            DATE_FORMAT: 'AAAA',
+          },
+        },
+      });
+
+      expect(buildQuotedEmailHeaderFromContact(emailFromContact, {})).toBe(
+        `${ENGLISH_QUOTED_DATE}, John Doe <john@example.com> написал(а):`
+      );
+    });
+
+    it('follows a locale change on the active dashboard i18n instance', () => {
+      const i18n = createI18n({
+        legacy: false,
+        locale: 'en',
+        fallbackLocale: 'en',
+        messages: russianMessages,
+        missingWarn: false,
+        fallbackWarn: false,
+      });
+      registerDashboardI18n(i18n);
+
+      expect(formatQuotedEmailDate(new Date(QUOTED_AT))).toBe(
+        ENGLISH_QUOTED_DATE
+      );
+
+      i18n.global.locale.value = 'ru';
+
+      expect(formatQuotedEmailDate(new Date(QUOTED_AT))).toBe(
+        '15.01.2024, 10:30'
+      );
     });
   });
 
