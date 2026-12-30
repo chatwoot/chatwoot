@@ -238,6 +238,26 @@ RSpec.describe Captain::Stripe::RefundPromptJob, type: :job do
     expect(Captain::Conversation::ResponseBuilderJob).to have_received(:perform_later).with(conversation, assistant)
   end
 
+  it 'applies the limits of the assistant of the inbox when the customer taps, not the account defaults' do
+    tool.perform(tool_context)
+    pick = prompt
+    captain = hook.settings['captain']
+    custom = { 'access' => 'custom', 'refund_limits' => limits.merge('max_amounts' => { 'usd' => 2000 }) }
+    hook.update!(settings: { 'captain' => captain.merge('assistants' => { assistant.id.to_s => custom }) })
+
+    tap_button(pick, title: '29.00 USD')
+    expect(conversation.messages.last.content).to include('I cannot make that refund here')
+
+    tool.perform(tool_context)
+    expect(prompt.items.pluck('title')).to match([include('12.00 USD'), 'None of these'])
+    tap_button(prompt, title: '12.00 USD')
+    expect(prompt.items.pluck('title')).to eq(['Yes, refund 12.00 USD', 'No, pick another payment'])
+
+    hook.update!(settings: { 'captain' => captain.merge('assistants' => { assistant.id.to_s => { 'access' => 'billing_only' } }) })
+    tap_button(prompt, title: 'Yes')
+    expect(Stripe::Refund).not_to have_received(:create)
+  end
+
   it 'tells the customer the result is unknown, without a reply from Captain, when Stripe does not answer the refund request' do
     allow(Stripe::Refund).to receive(:create).and_raise(Stripe::APIConnectionError.new('timeout'))
     tool.perform(tool_context, payment_id: 'ch_first')

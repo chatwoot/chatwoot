@@ -51,6 +51,6 @@ module Concerns::AssistantToolCatalog
   def stripe_captain_settings
     return @stripe_captain_settings if defined?(@stripe_captain_settings)
 
-    @stripe_captain_settings = Captain::Stripe::Settings.for(account)
+    @stripe_captain_settings = Captain::Stripe::Settings.for(self)
   end
 end

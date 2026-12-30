@@ -9,7 +9,7 @@ class Captain::Stripe::RefundAuthorization
     conversation = @session.conversation.reload
     raise Captain::Stripe::Refused, Captain::Stripe::Refund::STALE_AUTHORIZATION if superseded?(conversation)
 
-    fresh_settings = Captain::Stripe::Settings.for(conversation.account)
+    fresh_settings = Captain::Stripe::Settings.for(@session.assistant)
     raise Captain::Stripe::Refused, Captain::Stripe::Refund::STALE_AUTHORIZATION unless matching_policy?(fresh_settings)
 
     Captain::Stripe::RefundRules.new(limits: fresh_settings.refund_limits, charge: charge, billing: @session.billing).check_payment!

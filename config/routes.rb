@@ -127,7 +127,9 @@ Rails.application.routes.draw do
             resources :custom_tools do
               post :test, on: :collection
             end
-            resource :stripe_settings, only: [:show, :update]
+            resource :stripe_settings, only: [:show, :update] do
+              put 'assistants/:assistant_id', action: :update_assistant
+            end
             resources :mcp_servers, only: [:index, :show, :create, :update, :destroy] do
               post :discover, on: :collection
               member do

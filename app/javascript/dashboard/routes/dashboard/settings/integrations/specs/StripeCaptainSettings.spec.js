@@ -14,6 +14,14 @@ vi.mock('dashboard/composables', () => ({
   useAlert: mocks.alert,
 }));
 
+vi.mock('dashboard/composables/store', async () => {
+  const { computed } = await import('vue');
+  return {
+    useStore: () => ({ dispatch: vi.fn() }),
+    useMapGetter: () => computed(() => []),
+  };
+});
+
 vi.mock('dashboard/api/captain/stripeSettings', () => ({
   default: { get: vi.fn(), update: vi.fn() },
 }));
@@ -276,6 +284,55 @@ describe('StripeCaptainSettings', () => {
     });
     expect(wrapper.emitted('conflict')).toHaveLength(1);
     expect(switches[0].attributes('aria-checked')).toBe('false');
+    expect(mocks.alert).toHaveBeenCalledWith(
+      'STRIPE_INTEGRATION.CAPTAIN.API.CONFLICT'
+    );
+  });
+
+  it('passes connection identity to assistant access and reloads on assistant conflict', async () => {
+    await mountComponent({
+      enabled: true,
+      disabled_tools: [],
+      refund_limits: null,
+      policy_revision: 'rev-1',
+      hook_id: 42,
+      stripe_account_id: 'acct_sandbox',
+      mode: 'sandbox',
+      assistants: [
+        {
+          id: 7,
+          name: 'Billing bot',
+          inboxes: [],
+          access: 'default',
+          refund_limits: null,
+          policy_revision: 'rev-assistant',
+        },
+      ],
+    });
+
+    const assistantAccess = wrapper.findComponent({
+      name: 'StripeAssistantAccess',
+    });
+    expect(assistantAccess.exists()).toBe(true);
+    expect(assistantAccess.props('expectedConnection')).toEqual({
+      expected_hook_id: 42,
+      expected_stripe_account_id: 'acct_sandbox',
+      expected_mode: 'sandbox',
+    });
+
+    assistantAccess.vm.$emit('conflict', {
+      enabled: false,
+      disabled_tools: [],
+      refund_limits: null,
+      policy_revision: 'rev-2',
+      hook_id: 99,
+      stripe_account_id: 'acct_new',
+      mode: 'sandbox',
+      assistants: [],
+    });
+    await flushPromises();
+
+    expect(wrapper.emitted('conflict')).toHaveLength(1);
     expect(mocks.alert).toHaveBeenCalledWith(
       'STRIPE_INTEGRATION.CAPTAIN.API.CONFLICT'
     );

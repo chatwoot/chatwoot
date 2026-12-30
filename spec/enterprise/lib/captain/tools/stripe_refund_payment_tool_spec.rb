@@ -135,6 +135,57 @@ RSpec.describe Captain::Tools::StripeRefundPaymentTool, type: :model do
     end
   end
 
+  context 'when the assistant has its own access' do
+    def apply_access(entry)
+      captain = hook.settings['captain'].merge('assistants' => { assistant.id.to_s => entry })
+      hook.update!(settings: hook.settings.merge('captain' => captain))
+    end
+
+    it 'applies the limits of the assistant instead of the account defaults' do
+      apply_access('access' => 'custom', 'refund_limits' => limits.merge('max_amounts' => { 'usd' => 2000 }))
+
+      expect(refund_payment).to include(Captain::Stripe::RefundRules::REASONS.fetch(:amount), 'was not sent to Stripe')
+      expect(Stripe::Refund).not_to have_received(:create)
+
+      apply_access('access' => 'custom', 'refund_limits' => limits.merge('max_amounts' => { 'usd' => 3000 }))
+      expect(refund_payment).to include('Refunded 29.00 USD')
+    end
+
+    it 'counts refunds made through any assistant against its own maximum' do
+      earlier_refund = { id: 're_earlier', status: 'succeeded', created: 1.day.ago.to_i }
+      earlier = Stripe::Charge.construct_from(id: 'ch_earlier', amount_refunded: 100, created: 5.days.ago.to_i,
+                                              refunds: { data: [earlier_refund], has_more: false })
+      allow(Stripe::Charge).to receive(:list).and_return(stripe_list([charge, earlier]))
+      apply_access('access' => 'custom', 'refund_limits' => limits.merge('max_refunds' => 1))
+
+      expect(refund_payment).to include(Captain::Stripe::RefundRules::REASONS.fetch(:count))
+      expect(Stripe::Refund).not_to have_received(:create)
+    end
+
+    it 'makes no refund for an assistant that is billing only, and none without Stripe access' do
+      apply_access('access' => 'billing_only')
+      expect(refund_payment).to eq(Captain::Stripe::Refund::REFUNDS_OFF)
+
+      apply_access('access' => 'none')
+      expect(refund_payment).to eq(Captain::Stripe::Session::NOT_CONNECTED)
+      expect(Stripe::Refund).not_to have_received(:create)
+    end
+
+    it 'rechecks the assistant policy mid-flight and refuses when the assistant is switched to billing only' do
+      apply_access('access' => 'custom', 'refund_limits' => limits.merge('max_amounts' => { 'usd' => 3000 }))
+      tool.perform(tool_context, payment_id: 'ch_owned')
+      customer_replies
+
+      allow(Stripe::Charge).to receive(:retrieve).with('ch_owned', anything) do
+        apply_access('access' => 'billing_only')
+        charge
+      end
+
+      expect(tool.perform(tool_context, payment_id: 'ch_owned', confirmed: true)).to eq(Captain::Stripe::Refund::STALE_AUTHORIZATION)
+      expect(Stripe::Refund).not_to have_received(:create)
+    end
+  end
+
   shared_examples 'a refused refund' do |reason|
     it "refuses and sends nothing, and a later call checks the rules again (#{reason})" do
       expect(refund_payment).to include(Captain::Stripe::RefundRules::REASONS.fetch(reason), 'was not sent to Stripe')

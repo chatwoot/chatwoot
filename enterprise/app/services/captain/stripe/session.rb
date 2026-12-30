@@ -4,16 +4,16 @@ class Captain::Stripe::Session
   NOT_CONNECTED = 'Stripe is not available to you in this conversation. Do not call the Stripe tools again. ' \
                   'Ask whether the customer wants to talk to a support agent.'.freeze
 
-  attr_reader :conversation
+  attr_reader :assistant, :conversation
 
-  def initialize(account:, conversation:, tool_id: nil)
-    @account = account
+  def initialize(assistant:, conversation:, tool_id: nil)
+    @assistant = assistant
     @conversation = conversation
     @tool_id = tool_id
   end
 
   def settings
-    @settings ||= Captain::Stripe::Settings.for(@account).tap do |settings|
+    @settings ||= Captain::Stripe::Settings.for(@assistant).tap do |settings|
       raise Captain::Stripe::Refused, NOT_CONNECTED unless settings&.enabled?
     end
   end
@@ -61,7 +61,7 @@ class Captain::Stripe::Session
   def verify_connection!(expected_identity)
     raise Captain::Stripe::Refused, NOT_CONNECTED unless connection_identity(hook) == expected_identity
 
-    fresh_settings = Captain::Stripe::Settings.new(hook)
+    fresh_settings = Captain::Stripe::Settings.new(hook, assistant_id: @assistant.id)
     allowed = hook.enabled? && !hook.reauthorization_required? && fresh_settings.enabled?
     allowed &&= fresh_settings.tool_enabled?(@tool_id) if @tool_id.present?
     raise Captain::Stripe::Refused, NOT_CONNECTED unless allowed
