@@ -231,6 +231,36 @@ RSpec.describe MailPresenter do
       )
     end
 
+    it 'transcodes the subject and decoded body from their declared encoding' do
+      allow(mail).to receive(:subject).and_return('Résumé'.encode('ISO-8859-1'))
+      allow(mail.text_part).to receive(:decoded).and_return('café'.encode('ISO-8859-1'))
+
+      subject_line = decorated_mail.subject
+      body = decorated_mail.mail_content(mail.text_part)
+
+      expect(subject_line).to eq('Résumé')
+      expect(subject_line.encoding).to eq(Encoding::UTF_8)
+      expect(body).to eq('café')
+      expect(body.encoding).to eq(Encoding::UTF_8)
+    end
+
+    it 'keeps UTF-8 bytes in binary parts and replaces only invalid bytes' do
+      bytes = "café\xFF".b.freeze
+      allow(mail.text_part).to receive(:decoded).and_return(bytes)
+
+      body = decorated_mail.mail_content(mail.text_part)
+
+      expect(body).to eq('café?')
+      expect(body.encoding).to eq(Encoding::UTF_8)
+      expect(bytes.encoding).to eq(Encoding::BINARY)
+    end
+
+    it 'scrubs invalid bytes in a subject already marked as UTF-8' do
+      allow(mail).to receive(:subject).and_return("bad\xFF")
+
+      expect(decorated_mail.subject).to eq('bad?')
+    end
+
     it 'encodes email to UTF-8' do
       decorated_html_mail = described_class.new(ascii_mail)
       expect(decorated_html_mail.subject).to eq('أهلين عميلنا الكريم ')
