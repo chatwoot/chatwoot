@@ -8,6 +8,7 @@ import {
 } from 'shared/helpers/CustomErrors';
 import { useExactTimestamp } from 'shared/composables/useExactTimestamp';
 import { useAdmin } from 'dashboard/composables/useAdmin';
+import { useCountries } from 'shared/composables/useCountries';
 import ContactInfoRow from './ContactInfoRow.vue';
 import ViewAllConversations from './ViewAllConversations.vue';
 import Avatar from 'next/avatar/Avatar.vue';
@@ -49,8 +50,10 @@ export default {
   emits: ['panelClose'],
   setup() {
     const { isAdmin } = useAdmin();
+    const { localizeCountryName } = useCountries();
     return {
       isAdmin,
+      localizeCountryName,
       exactTimestamp: useExactTimestamp(),
     };
   },
@@ -85,7 +88,9 @@ export default {
       return this.contact.additional_attributes || {};
     },
     location() {
-      const { country = '', city = '' } = this.additionalAttributes;
+      const { country: countryName = '', city = '' } =
+        this.additionalAttributes;
+      const country = this.localizeCountryName(this.countryCode, countryName);
       const cityAndCountry = [city, country].filter(item => !!item).join(', ');
 
       if (!cityAndCountry) {

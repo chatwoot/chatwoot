@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { formatDistanceToNow, getUnixTime, parseISO } from 'date-fns';
 import { useAlert } from 'dashboard/composables';
 import authAPI from 'dashboard/api/auth';
+import { useCountries } from 'shared/composables/useCountries';
 import { useExactTimestamp } from 'shared/composables/useExactTimestamp';
 import AnalyticsHelper from 'dashboard/helper/AnalyticsHelper';
 import { SESSION_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
@@ -11,6 +12,7 @@ import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 
 const { t } = useI18n();
+const { localizeCountryName } = useCountries();
 const exactTimestamp = useExactTimestamp();
 const sessions = ref([]);
 const loading = ref(false);
@@ -59,7 +61,9 @@ const sessionLabel = session => {
 const locationLabel = session => {
   const parts = [];
   if (session.city) parts.push(session.city);
-  if (session.country) parts.push(session.country);
+  if (session.country) {
+    parts.push(localizeCountryName(session.country_code, session.country));
+  }
   return parts.join(', ');
 };
 

@@ -81,7 +81,9 @@ const searchTerm = ref('');
 const searchResults = computed(() => {
   if (asyncSearch) return options;
   if (!options) return [];
-  return picoSearch(options, searchTerm.value, ['name']);
+  const search = key => picoSearch(options, searchTerm.value, [key]);
+  // Translated countries can also be found by their English name
+  return [...new Set([...search('name'), ...search('englishName')])];
 });
 
 const selectedItem = computed(() => {

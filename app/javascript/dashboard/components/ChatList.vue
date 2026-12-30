@@ -43,7 +43,7 @@ import advancedFilterOptions from './widgets/conversation/advancedFilterItems';
 import filterQueryGenerator from '../helper/filterQueryGenerator.js';
 import { parseRouteFilters } from 'dashboard/helper/validations';
 import languages from 'dashboard/components/widgets/conversation/advancedFilterItems/languages';
-import countries from 'shared/constants/countries';
+import { useCountries } from 'shared/composables/useCountries';
 import { generateValuesForEditCustomViews } from 'dashboard/helper/customViewsHelper';
 import { useConversationRoutePath } from 'dashboard/composables/useConversationRoutePath';
 import {
@@ -71,6 +71,7 @@ const props = defineProps({
 const emit = defineEmits(['conversationLoad']);
 const { uiSettings } = useUISettings();
 const { t } = useI18n();
+const { localizedCountries } = useCountries();
 const router = useRouter();
 const route = useRoute();
 const store = useStore();
@@ -498,7 +499,7 @@ function setParamsForEditFolderModal() {
     campaigns: campaigns.value,
     contacts: [getContact.value(folderContactId.value)],
     languages: languages,
-    countries: countries,
+    countries: localizedCountries.value,
     priority: [
       { id: 'low', name: t('CONVERSATION.PRIORITY.OPTIONS.LOW') },
       { id: 'medium', name: t('CONVERSATION.PRIORITY.OPTIONS.MEDIUM') },

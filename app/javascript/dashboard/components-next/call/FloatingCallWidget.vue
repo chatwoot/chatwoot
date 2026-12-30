@@ -21,6 +21,7 @@ import {
 import WindowVisibilityHelper from 'dashboard/helper/AudioAlerts/WindowVisibilityHelper';
 import CallCard from 'dashboard/components-next/call/CallCard.vue';
 import countriesList from 'shared/constants/countries.js';
+import { useCountries } from 'shared/composables/useCountries';
 
 const RINGTONE_URL = '/audio/dashboard/ringtone.mp3';
 
@@ -28,6 +29,7 @@ const route = useRoute();
 const router = useRouter();
 const store = useStore();
 const { t } = useI18n();
+const { localizeCountryName } = useCountries();
 
 const {
   activeCall,
@@ -147,10 +149,12 @@ const getCallInfo = call => {
     sender?.additional_attributes || caller?.additionalAttributes || {};
   const city = additional.city || '';
   const countryCode = additional.country_code || '';
-  const country =
+  const country = localizeCountryName(
+    countryCode,
     additional.country ||
-    countriesList.find(c => c.id === countryCode.toUpperCase())?.name ||
-    '';
+      countriesList.find(c => c.id === countryCode.toUpperCase())?.name ||
+      ''
+  );
   // Prefer the richest available location string ("City, Country"); fall back to
   // whichever single field is present; finally fall back to the inbox name so
   // there's always something to show.

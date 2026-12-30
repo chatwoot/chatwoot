@@ -1,3 +1,4 @@
+import { ref } from 'vue';
 import { useAutomation } from '../useAutomation';
 import { useStoreGetters, useMapGetter } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
@@ -49,7 +50,7 @@ describe('useAutomation', () => {
       };
       return { value: getterMap[getter] };
     });
-    useI18n.mockReturnValue({ t: key => key });
+    useI18n.mockReturnValue({ t: key => key, locale: ref('en') });
     useAlert.mockReturnValue(vi.fn());
 
     // Mock getConditionOptions for different types

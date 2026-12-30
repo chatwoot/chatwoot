@@ -1,5 +1,5 @@
 <script>
-import countries from 'shared/constants/countries.js';
+import { useCountries } from 'shared/composables/useCountries';
 import parsePhoneNumber from 'libphonenumber-js';
 import {
   getActiveCountryCode,
@@ -30,6 +30,10 @@ export default {
     },
   },
   emits: ['blur', 'setCode', 'update:modelValue'],
+  setup() {
+    const { localizedCountries } = useCountries();
+    return { localizedCountries };
+  },
   data() {
     return {
       selectedIndex: -1,
@@ -49,7 +53,7 @@ export default {
           emoji: '',
           id: '',
         },
-        ...countries,
+        ...this.localizedCountries,
       ];
     },
     dropdownFirstItemName() {
@@ -57,10 +61,11 @@ export default {
     },
     filteredCountriesBySearch() {
       return this.countries.filter(country => {
-        const { name, dial_code, id } = country;
+        const { name, englishName, dial_code, id } = country;
         const search = this.searchCountry.toLowerCase();
         return (
           name.toLowerCase().includes(search) ||
+          englishName?.toLowerCase().includes(search) ||
           dial_code.toLowerCase().includes(search) ||
           id.toLowerCase().includes(search)
         );

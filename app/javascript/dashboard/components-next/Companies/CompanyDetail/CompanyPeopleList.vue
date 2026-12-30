@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useDebounceFn } from '@vueuse/core';
 import { useAlert } from 'dashboard/composables';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { useCountries } from 'shared/composables/useCountries';
 
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -23,6 +24,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 const PAGE_SIZE = 25;
 
 const { t } = useI18n();
+const { localizeCountryName } = useCountries();
 const route = useRoute();
 const router = useRouter();
 const { accountId } = useAccount();
@@ -63,8 +65,14 @@ const contactName = contact =>
   t('COMPANIES.DETAIL.CONTACTS.UNNAMED_CONTACT');
 
 const contactMeta = contact => {
-  const { city, country, countryCode } = contact.additionalAttributes || {};
-  const location = [city, country].filter(Boolean).join(', ');
+  const {
+    city,
+    country,
+    country_code: countryCode,
+  } = contact.additionalAttributes || {};
+  const location = [city, localizeCountryName(countryCode, country)]
+    .filter(Boolean)
+    .join(', ');
   return [
     contact.email && { key: 'email', label: contact.email },
     contact.phoneNumber && { key: 'phone', label: contact.phoneNumber },

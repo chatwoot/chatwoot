@@ -12,7 +12,7 @@ import {
   ExceptionWithMessage,
 } from 'shared/helpers/CustomErrors';
 import { generateValuesForEditCustomViews } from 'dashboard/helper/customViewsHelper';
-import countries from 'shared/constants/countries';
+import { useCountries } from 'shared/composables/useCountries';
 import {
   useCamelCase,
   useSnakeCase,
@@ -47,6 +47,7 @@ const emit = defineEmits([
 ]);
 
 const { t } = useI18n();
+const { localizedCountries } = useCountries();
 const { checkPermissions } = usePolicy();
 const store = useStore();
 const router = useRouter();
@@ -212,7 +213,7 @@ const onUpdateSegment = async (payload, segmentName) => {
 
 const setParamsForEditSegmentModal = () => {
   return {
-    countries,
+    countries: localizedCountries.value,
     filterTypes: contactFilterItems,
     allCustomAttributes: useSnakeCase(contactAttributes.value),
     labels: labels.value || [],

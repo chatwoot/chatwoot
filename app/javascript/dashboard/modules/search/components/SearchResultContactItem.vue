@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { frontendURL } from 'dashboard/helper/URLHelper';
-import countries from 'shared/constants/countries';
+import { useCountries } from 'shared/composables/useCountries';
 import { dynamicTime } from 'shared/helpers/timeHelper';
 import { useExactTimestamp } from 'shared/composables/useExactTimestamp';
 
@@ -44,6 +44,7 @@ const props = defineProps({
   },
 });
 
+const { localizedCountries } = useCountries();
 const exactTimestamp = useExactTimestamp();
 
 const navigateTo = computed(() => {
@@ -51,7 +52,7 @@ const navigateTo = computed(() => {
 });
 
 const countriesMap = computed(() => {
-  return countries.reduce((acc, country) => {
+  return localizedCountries.value.reduce((acc, country) => {
     acc[country.id] = country;
     return acc;
   }, {});

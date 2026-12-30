@@ -9,7 +9,7 @@ import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import Flag from 'dashboard/components-next/flag/Flag.vue';
 import ContactDeleteSection from 'dashboard/components-next/Contacts/ContactsCard/ContactDeleteSection.vue';
 import Checkbox from 'dashboard/components-next/checkbox/Checkbox.vue';
-import countries from 'shared/constants/countries';
+import { useCountries } from 'shared/composables/useCountries';
 
 const props = defineProps({
   id: { type: Number, required: true },
@@ -35,6 +35,7 @@ const emit = defineEmits([
 ]);
 
 const { t } = useI18n();
+const { localizedCountries } = useCountries();
 
 const contactsFormRef = ref(null);
 
@@ -57,7 +58,7 @@ watch(
 const isFormInvalid = computed(() => contactsFormRef.value?.isFormInvalid);
 
 const countriesMap = computed(() => {
-  return countries.reduce((acc, country) => {
+  return localizedCountries.value.reduce((acc, country) => {
     acc[country.id] = country;
     return acc;
   }, {});

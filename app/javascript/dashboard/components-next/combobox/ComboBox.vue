@@ -51,8 +51,8 @@ const filteredOptions = computed(() => {
 
   // For local search, filter options based on search term
   const searchTerm = search.value.toLowerCase();
-  return props.options.filter(option =>
-    option.label.toLowerCase().includes(searchTerm)
+  return props.options.filter(({ label, keywords = '' }) =>
+    [label, keywords].some(text => text.toLowerCase().includes(searchTerm))
   );
 });
 const selectPlaceholder = computed(() => {

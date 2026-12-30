@@ -1,7 +1,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import languages from 'dashboard/components/widgets/conversation/advancedFilterItems/languages';
-import countries from 'shared/constants/countries';
+import { useCountries } from 'shared/composables/useCountries';
 import { useStoreGetters, useMapGetter } from 'dashboard/composables/store';
 
 import {
@@ -20,6 +20,7 @@ import {
 export default function useAutomationValues() {
   const getters = useStoreGetters();
   const { t } = useI18n();
+  const { localizedCountries } = useCountries();
   const agents = useMapGetter('agents/getVerifiedAgents');
   const campaigns = useMapGetter('campaigns/getAllCampaigns');
   const contacts = useMapGetter('contacts/getContacts');
@@ -107,7 +108,7 @@ export default function useAutomationValues() {
       messageTypeOptions: messageTypeOptions.value,
       teams: teams.value,
       languages,
-      countries,
+      countries: localizedCountries.value,
       type,
     });
   };

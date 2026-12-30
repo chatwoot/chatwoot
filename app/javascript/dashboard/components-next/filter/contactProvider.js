@@ -7,7 +7,7 @@ import {
   CONTACT_ATTRIBUTES,
 } from './helper/filterHelper.js';
 import { groupFilterTypes } from './helper/filterAttributeIcons.js';
-import countries from 'shared/constants/countries.js';
+import { useCountries } from 'shared/composables/useCountries';
 
 /**
  * @typedef {Object} FilterOption
@@ -49,6 +49,7 @@ import countries from 'shared/constants/countries.js';
  */
 export function useContactFilterContext() {
   const { t } = useI18n();
+  const { localizedCountries } = useCountries();
 
   const contactAttributes = useMapGetter('attributes/getContactAttributes');
   const labels = useMapGetter('labels/getLabels');
@@ -121,7 +122,7 @@ export function useContactFilterContext() {
       attributeName: t('FILTER.ATTRIBUTES.COUNTRY_NAME'),
       label: t('FILTER.ATTRIBUTES.COUNTRY_NAME'),
       inputType: 'searchSelect',
-      options: countries,
+      options: localizedCountries.value,
       dataType: 'number',
       filterOperators: equalityOperators.value,
       attributeModel: 'additional',

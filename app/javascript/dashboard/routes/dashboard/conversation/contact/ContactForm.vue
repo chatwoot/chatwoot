@@ -7,6 +7,7 @@ import {
 import { required, email } from '@vuelidate/validators';
 import { useVuelidate } from '@vuelidate/core';
 import countries from 'shared/constants/countries.js';
+import { useCountries } from 'shared/composables/useCountries';
 import { isPhoneNumberValid } from 'shared/helpers/Validators';
 import parsePhoneNumber from 'libphonenumber-js';
 import NextButton from 'dashboard/components-next/button/Button.vue';
@@ -39,7 +40,8 @@ export default {
   },
   emits: ['cancel', 'success'],
   setup() {
-    return { v$: useVuelidate() };
+    const { localizedCountries } = useCountries();
+    return { v$: useVuelidate(), localizedCountries };
   },
   data() {
     return {
@@ -429,9 +431,10 @@ export default {
       <ComboBox
         :model-value="country.id"
         :options="
-          countries.map(c => ({
+          localizedCountries.map(c => ({
             value: c.id,
             label: countryNameWithCode(c),
+            keywords: c.englishName,
           }))
         "
         class="[&>div>button]:!bg-n-alpha-black2"

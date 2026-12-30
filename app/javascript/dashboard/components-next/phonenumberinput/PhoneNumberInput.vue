@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue';
 import parsePhoneNumber from 'libphonenumber-js';
 import { useI18n } from 'vue-i18n';
 import countries from 'shared/constants/countries.js';
+import { useCountries } from 'shared/composables/useCountries';
 import { useVuelidate } from '@vuelidate/core';
 import { required, minLength, numeric } from '@vuelidate/validators';
 import {
@@ -35,6 +36,7 @@ const modelValue = defineModel({
 });
 
 const { t } = useI18n();
+const { localizedCountries } = useCountries();
 
 const showDropdown = ref(false);
 const searchQuery = ref('');
@@ -63,9 +65,10 @@ const v$ = useVuelidate(rules, {
 const hasError = computed(() => v$.value.$invalid);
 
 const countryList = computed(() => {
-  return countries.map(country => ({
+  return localizedCountries.value.map(country => ({
     value: country.id,
     label: country.name,
+    englishName: country.englishName,
     dialCode: country.dial_code,
     emoji: country.emoji,
     isSelected: String(activeCountryCode.value) === String(country.id),
@@ -75,8 +78,10 @@ const countryList = computed(() => {
 
 const filteredCountries = computed(() => {
   const query = searchQuery.value.toLowerCase();
-  return countryList.value.filter(({ label, dialCode, value }) =>
-    [label, dialCode, value].some(field => field.toLowerCase().includes(query))
+  return countryList.value.filter(({ label, englishName, dialCode, value }) =>
+    [label, englishName, dialCode, value].some(field =>
+      field?.toLowerCase().includes(query)
+    )
   );
 });
 
@@ -130,6 +135,7 @@ const onSelectCountry = async ({ value, dialCode }) => {
 };
 
 const toggleCountryDropdown = () => {
+  searchQuery.value = '';
   showDropdown.value = !showDropdown.value;
 };
 
@@ -208,9 +214,11 @@ watch(
       <DropdownMenu
         v-if="showDropdown"
         :menu-items="filteredCountries"
+        disable-local-filtering
         show-search
         class="z-[100] w-48 mt-2 ltr:left-0 rtl:right-0 top-full max-h-52"
         @action="onSelectCountry"
+        @search="searchQuery = $event"
       />
     </div>
     <template v-if="phoneNumberError">

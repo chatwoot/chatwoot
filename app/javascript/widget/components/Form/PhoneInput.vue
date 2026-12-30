@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, watch, useTemplateRef, nextTick, unref } from 'vue';
-import countriesList from 'shared/constants/countries.js';
+import { useCountries } from 'shared/composables/useCountries';
 import FluentIcon from 'shared/components/FluentIcon/Index.vue';
 import {
   getActiveCountryCode,
@@ -13,6 +13,8 @@ const { context } = defineProps({
     default: () => ({}),
   },
 });
+
+const { localizedCountries } = useCountries();
 
 const localValue = ref(context.value || '');
 
@@ -38,15 +40,16 @@ const countries = computed(() => [
     emoji: '',
     id: '',
   },
-  ...countriesList,
+  ...localizedCountries.value,
 ]);
 
 const items = computed(() => {
   return countries.value.filter(country => {
-    const { name, dial_code, id } = country;
+    const { name, englishName, dial_code, id } = country;
     const search = searchCountry.value.toLowerCase();
     return (
       name.toLowerCase().includes(search) ||
+      englishName?.toLowerCase().includes(search) ||
       dial_code.toLowerCase().includes(search) ||
       id.toLowerCase().includes(search)
     );
