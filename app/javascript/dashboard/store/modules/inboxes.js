@@ -26,12 +26,41 @@ export const state = {
   },
 };
 
+// Deep-camelCasing an inbox record walks every key it carries, and a WhatsApp inbox carries its
+// whole `message_templates` array — thousands of entries and megabytes of JSON on a large account.
+// The template list does not need converting: its keys are already single-word/camelCase and its
+// consumers read it in snake_case straight off the record (`getWhatsAppTemplates`). Keep it out of
+// the walk; the remainder of a record is small and flat, so converting per call stays cheap.
+export const toCamelCasedInbox = record => {
+  if (!record || typeof record !== 'object') return record;
+  const {
+    message_templates: messageTemplates,
+    additional_attributes: additionalAttributes,
+    ...rest
+  } = record;
+  const converted = camelcaseKeys(rest, { deep: true });
+  if (messageTemplates) converted.messageTemplates = messageTemplates;
+
+  if (additionalAttributes && typeof additionalAttributes === 'object') {
+    // API-channel inboxes keep the same catalogue one level down
+    // (`getWhatsAppTemplates` falls back to `additional_attributes.message_templates`),
+    // so lift it out before the deep pass as well.
+    const { message_templates: apiTemplates, ...otherAttributes } =
+      additionalAttributes;
+    const convertedAttributes = camelcaseKeys(otherAttributes, { deep: true });
+    if (apiTemplates) convertedAttributes.messageTemplates = apiTemplates;
+    converted.additionalAttributes = convertedAttributes;
+  }
+
+  return converted;
+};
+
 export const getters = {
   getInboxes($state) {
     return $state.records;
   },
   getAllInboxes($state) {
-    return camelcaseKeys($state.records, { deep: true });
+    return $state.records.map(toCamelCasedInbox);
   },
   getWhatsAppTemplates: $state => inboxId => {
     const [inbox] = $state.records.filter(
@@ -93,7 +122,7 @@ export const getters = {
     const [inbox] = $state.records.filter(
       record => record.id === Number(inboxId)
     );
-    return camelcaseKeys(inbox || {}, { deep: true });
+    return toCamelCasedInbox(inbox || {});
   },
   getUIFlags($state) {
     return $state.uiFlags;
