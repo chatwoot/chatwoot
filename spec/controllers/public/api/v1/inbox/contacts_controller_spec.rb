@@ -137,5 +137,54 @@ RSpec.describe 'Public Inbox Contacts API', type: :request do
       expect(response.parsed_body).to include('id' => anonymous_contact.id, 'name' => anonymous_contact.name, 'phone_number' => nil)
       expect(anonymous_session.reload.contact_id).to eq anonymous_contact.id
     end
+
+    context 'when the contact inbox is verified' do
+      let(:identifier_hash) { OpenSSL::HMAC.hexdigest('sha256', api_channel.hmac_token, contact.identifier) }
+      let!(:other_contact) do
+        create(:contact, account: api_channel.account, email: 'customer@test.com', phone_number: '+919999888877', name: 'Customer')
+      end
+
+      before { contact_inbox.update!(hmac_verified: true) }
+
+      it 'does not merge into another contact with the same email' do
+        patch "/public/api/v1/inboxes/#{api_channel.identifier}/contacts/#{contact_inbox.source_id}",
+              params: { email: 'customer@test.com', name: 'John Smith', identifier: contact.identifier, identifier_hash: identifier_hash }
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body).to include('id' => contact.id, 'name' => 'John Smith', 'email' => nil)
+        expect(contact_inbox.reload.contact_id).to eq contact.id
+        expect(other_contact.reload.name).to eq 'Customer'
+      end
+
+      it 'does not merge into another contact with the same phone number' do
+        patch "/public/api/v1/inboxes/#{api_channel.identifier}/contacts/#{contact_inbox.source_id}",
+              params: { phone_number: '+919999888877' }
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body).to include('id' => contact.id, 'phone_number' => nil)
+        expect(contact_inbox.reload.contact_id).to eq contact.id
+        expect(other_contact.reload).to be_present
+      end
+
+      it 'updates the email when no other contact has it' do
+        patch "/public/api/v1/inboxes/#{api_channel.identifier}/contacts/#{contact_inbox.source_id}",
+              params: { email: 'new@test.com' }
+
+        expect(response).to have_http_status(:success)
+        expect(contact.reload.email).to eq 'new@test.com'
+      end
+    end
+
+    it 'merges an unverified session into a contact without an identifier with the same email' do
+      anonymous_contact = create(:contact, account: api_channel.account)
+      anonymous_session = create(:contact_inbox, contact: anonymous_contact, inbox: api_channel.inbox)
+      email_contact = create(:contact, account: api_channel.account, email: 'customer@test.com')
+
+      patch "/public/api/v1/inboxes/#{api_channel.identifier}/contacts/#{anonymous_session.source_id}",
+            params: { email: 'customer@test.com' }
+
+      expect(response).to have_http_status(:success)
+      expect(anonymous_session.reload.contact_id).to eq email_contact.id
+    end
   end
 end
