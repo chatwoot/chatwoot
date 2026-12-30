@@ -16,10 +16,22 @@ class Migration::CompanyAccountBatchJob < ApplicationJob
       next unless should_process?(contact)
 
       company = find_or_create_company(contact, account)
-      # rubocop:disable Rails/SkipsModelValidations
-      contact.update_column(:company_id, company.id) if company
-      # rubocop:enable Rails/SkipsModelValidations
+      next unless company
+
+      link_contact_to_company(contact, company)
     end
+  end
+
+  # update_column(s) skips the before_save callback that copies the linked company's name into
+  # additional_attributes, so set both together (as Contacts::CompanyAssociationService does).
+  # Otherwise a contact linked to a pre-existing company keeps a stale company_name.
+  def link_contact_to_company(contact, company)
+    # rubocop:disable Rails/SkipsModelValidations
+    contact.update_columns(
+      company_id: company.id,
+      additional_attributes: (contact.additional_attributes || {}).merge('company_name' => company.name)
+    )
+    # rubocop:enable Rails/SkipsModelValidations
   end
 
   def should_process?(contact)
