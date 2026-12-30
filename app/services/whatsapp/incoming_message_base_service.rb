@@ -63,12 +63,19 @@ class Whatsapp::IncomingMessageBaseService
   end
 
   def update_message_with_status(message, status)
-    external_error = if status[:status] == 'failed' && status[:errors].present?
-                       error = status[:errors]&.first
-                       "#{error[:code]}: #{error[:title]}"
-                     end
+    external_error = failed_status_error(status[:errors].first) if status[:status] == 'failed' && status[:errors].present?
 
     Messages::StatusUpdateService.new(message, status[:status], external_error).perform
+  end
+
+  # The title is generic (e.g. "Media upload error"); Meta explains the actual cause in error_data.details.
+  # https://developers.facebook.com/docs/whatsapp/cloud-api/support/error-codes
+  def failed_status_error(error)
+    summary = "#{error[:code]}: #{error[:title]}"
+    details = error.dig(:error_data, :details)
+    return summary if details.blank?
+
+    "#{summary} - #{details}"
   end
 
   def create_messages
