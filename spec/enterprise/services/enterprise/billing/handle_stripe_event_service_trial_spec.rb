@@ -24,7 +24,8 @@ describe Enterprise::Billing::HandleStripeEventService do
   def subscription_on(plan, status:, period_end:)
     {
       id: 'sub_123', object: 'subscription', customer: 'cus_123', status: status, quantity: 5, trial_end: trial_end,
-      current_period_end: period_end, cancel_at: nil, cancel_at_period_end: false, plan: prices.fetch(plan)
+      current_period_end: period_end, cancel_at: nil, cancel_at_period_end: false, plan: prices.fetch(plan),
+      automatic_tax: { enabled: true }
     }
   end
 
@@ -223,6 +224,8 @@ describe Enterprise::Billing::HandleStripeEventService do
       allow(Stripe::Subscription).to receive(:list).and_return(Struct.new(:data).new([]))
       free_subscription = subscription_on(:hacker, status: 'active', period_end: next_period_end).merge(id: 'sub_free', trial_end: nil)
       allow(Stripe::Subscription).to receive(:create).and_return(Stripe::Subscription.construct_from(free_subscription))
+      tax_service = instance_double(Enterprise::Billing::AutomaticTaxService, perform: nil)
+      allow(Enterprise::Billing::AutomaticTaxService).to receive(:new).and_return(tax_service)
       cancelled = subscription_on(:business, status: 'canceled', period_end: trial_end)
       event = Stripe::Event.construct_from(type: 'customer.subscription.deleted', api_version: '2024-06-20', data: { object: cancelled })
 
@@ -241,6 +244,9 @@ describe Enterprise::Billing::HandleStripeEventService do
     let(:customer_event) do
       Stripe::Event.construct_from(type: 'customer.updated', api_version: '2024-06-20', data: { object: { id: 'cus_123', object: 'customer' } })
     end
+    let(:tax_service) { instance_double(Enterprise::Billing::AutomaticTaxService, perform: nil) }
+
+    before { allow(Enterprise::Billing::AutomaticTaxService).to receive(:new).with(account: account).and_return(tax_service) }
 
     it 'syncs the card of a trialing account from the customer as it is now' do
       account.update!(custom_attributes: account.custom_attributes.merge('card_on_file' => false))
@@ -252,15 +258,17 @@ describe Enterprise::Billing::HandleStripeEventService do
 
       expect(account.reload.cloud_trial_state).to eq('card')
       expect(account).to be_feature_enabled('captain_integration')
+      expect(tax_service).to have_received(:perform)
     end
 
-    it 'ignores customers whose account never had a trial' do
+    it 'turns tax on without syncing a card when the account never had a trial' do
       account.update!(custom_attributes: account.custom_attributes.except('trial_started_at'))
       allow(Stripe::Customer).to receive(:retrieve)
 
       described_class.new.perform(event: customer_event)
 
       expect(Stripe::Customer).not_to have_received(:retrieve)
+      expect(tax_service).to have_received(:perform)
     end
   end
 end
