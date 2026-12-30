@@ -592,6 +592,8 @@ RSpec.describe 'Inboxes API', type: :request do
       end
 
       it 'creates a email inbox when administrator' do
+        account.enable_features!('channel_email')
+
         post "/api/v1/accounts/#{account.id}/inboxes",
              headers: admin.create_new_auth_token,
              params: { name: 'test', channel: { type: 'email', email: 'test@test.com' } },
@@ -599,6 +601,30 @@ RSpec.describe 'Inboxes API', type: :request do
 
         expect(response).to have_http_status(:success)
         expect(response.body).to include('test@test.com')
+      end
+
+      it 'does not create an email inbox when the email channel feature is disabled' do
+        account.disable_features!('channel_email')
+
+        expect do
+          post "/api/v1/accounts/#{account.id}/inboxes",
+               headers: admin.create_new_auth_token,
+               params: { name: 'test', channel: { type: 'email', email: 'test@test.com' } },
+               as: :json
+        end.not_to change(Channel::Email, :count)
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+
+      it 'creates other inboxes when the email channel feature is disabled' do
+        account.disable_features!('channel_email')
+
+        post "/api/v1/accounts/#{account.id}/inboxes",
+             headers: admin.create_new_auth_token,
+             params: valid_params,
+             as: :json
+
+        expect(response).to have_http_status(:success)
       end
 
       it 'creates an api inbox when administrator' do
