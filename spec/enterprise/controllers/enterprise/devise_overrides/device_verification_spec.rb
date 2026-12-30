@@ -24,7 +24,6 @@ RSpec.describe 'Device verification on sign-in', type: :request do
 
   shared_context 'with device verification enabled' do
     before do
-      allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
       GlobalConfig.clear_cache
       create(:installation_config, name: 'DEVICE_VERIFICATION_ENABLED', value: true)
       allow(Enterprise::DeviceVerificationMailer).to receive(:verification_code) do |_user, encrypted_code, _meta|
@@ -349,20 +348,8 @@ RSpec.describe 'Device verification on sign-in', type: :request do
   end
 
   describe 'when the feature is off' do
-    it 'signs in directly with the kill switch off on cloud' do
-      allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+    it 'signs in directly with the kill switch off' do
       GlobalConfig.clear_cache
-
-      sign_in!
-
-      expect(response).to have_http_status(:success)
-      expect(response.headers['access-token']).to be_present
-    end
-
-    it 'signs in directly when not on cloud even with the config on' do
-      allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(false)
-      GlobalConfig.clear_cache
-      create(:installation_config, name: 'DEVICE_VERIFICATION_ENABLED', value: true)
 
       sign_in!
 
