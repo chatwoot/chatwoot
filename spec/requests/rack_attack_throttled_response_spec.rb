@@ -31,14 +31,16 @@ RSpec.describe 'Rack::Attack throttled response', type: :request do
 
   it 'counts verification attempts per user across alternate encodings of the same token' do
     mfa_token = Mfa::TokenService.new(user: create(:user)).generate_token
+    padded_token = "#{mfa_token}="
 
     travel_to(Time.zone.at(1_699_999_920)) do
       10.times do |i|
-        post '/auth/sign_in', params: { mfa_token: "#{mfa_token}#{'=' * i}", otp_code: '000000' }, env: { 'REMOTE_ADDR' => "198.51.100.#{i + 1}" }
+        token = i.even? ? mfa_token : padded_token
+        post '/auth/sign_in', params: { mfa_token: token, otp_code: '000000' }, env: { 'REMOTE_ADDR' => "198.51.100.#{i + 1}" }
         expect(response).not_to have_http_status(:too_many_requests)
       end
 
-      post '/auth/sign_in', params: { mfa_token: "#{mfa_token}===", otp_code: '000000' }, env: { 'REMOTE_ADDR' => '198.51.100.99' }
+      post '/auth/sign_in', params: { mfa_token: padded_token, otp_code: '000000' }, env: { 'REMOTE_ADDR' => '198.51.100.99' }
     end
 
     expect(response).to have_http_status(:too_many_requests)

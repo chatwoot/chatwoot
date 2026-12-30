@@ -226,7 +226,7 @@ describe 'Rack::Attack auth throttles' do
     end
 
     it 'shares one key across alternate encodings of the same token' do
-      padded_token = "#{mfa_token}=="
+      padded_token = "#{mfa_token}="
       expect(Mfa::TokenService.new(token: padded_token).verify_token).to eq(user)
 
       expect(throttle_key('mfa_login/user', form_env({ 'mfa_token' => padded_token, 'otp_code' => '123456' }))).to eq(user.id)

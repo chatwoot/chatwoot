@@ -104,7 +104,7 @@ RSpec.describe ContactIdentity::Verifier, '#perform' do
     # A time claim must be a number of seconds. Other JSON types do not reach the time check.
     [
       { exp: [1] }, { exp: { at: 1 } }, { exp: true }, { exp: nil }, { exp: 'tomorrow' },
-      { nbf: [1] }, { nbf: 'now' }
+      { nbf: [1] }, { nbf: 'now' }, { iat: 'yesterday' }
     ].each do |time_claim|
       it "gives an invalid proof when the token has #{time_claim.to_json}" do
         token = business_token(claims.merge(time_claim), signing_key.secret)
