@@ -12,6 +12,10 @@ describe SecretKeyBaseValidator do
       expect(described_class.placeholder?(" \"replace_with_lengthy_secure_hex\"\n")).to be(true)
     end
 
+    it 'detects the docker-compose placeholder' do
+      expect(described_class.placeholder?('__SECRET_KEY_BASE_PLACEHOLDER__')).to be(true)
+    end
+
     it 'accepts a generated value' do
       expect(described_class.placeholder?(SecureRandom.hex(64))).to be(false)
     end

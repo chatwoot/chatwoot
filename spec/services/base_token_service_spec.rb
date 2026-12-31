@@ -45,5 +45,26 @@ describe BaseTokenService do
       expired_service = described_class.new(token: expired_token)
       expect(expired_service.decode_token).to eq({})
     end
+
+    it 'refuses to decode a forged token when the secret is a known placeholder' do
+      placeholder = 'replace_with_lengthy_secure_hex'
+      forged = JWT.encode(payload, placeholder, 'HS256')
+      allow(Rails.application).to receive(:secret_key_base).and_return(placeholder)
+
+      expect { described_class.new(token: forged).decode_token }
+        .to raise_error(RuntimeError, /SECRET_KEY_BASE is set to a placeholder/)
+    end
+  end
+
+  describe 'placeholder secret key base' do
+    before do
+      allow(Rails.application).to receive(:secret_key_base)
+        .and_return('__SECRET_KEY_BASE_PLACEHOLDER__')
+    end
+
+    it 'refuses to sign tokens' do
+      expect { token_service.generate_token }
+        .to raise_error(RuntimeError, /SECRET_KEY_BASE is set to a placeholder/)
+    end
   end
 end

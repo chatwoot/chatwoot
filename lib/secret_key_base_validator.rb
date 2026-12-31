@@ -5,6 +5,7 @@ module SecretKeyBaseValidator
     replace_with_your_super_duper_secret_key_base
     wsedrfghjhygtfrdecfvbhnygtfvbtyftctdrxresxcygvujhb
     precompile_placeholder
+    __SECRET_KEY_BASE_PLACEHOLDER__
     <long-secret-key>
   ].freeze
 
