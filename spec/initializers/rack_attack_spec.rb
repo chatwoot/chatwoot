@@ -70,6 +70,15 @@ describe 'Rack::Attack auth throttles' do
     end
   end
 
+  describe 'api/v1/widget/transcription' do
+    it 'keys on the client ip behind a proxy, not a client-supplied Forwarded header' do
+      env = build_env('/api/v1/widget/transcription', '', 'multipart/form-data; boundary=x')
+      env.merge!('QUERY_STRING' => 'website_token=widget-token', 'REMOTE_ADDR' => '10.0.0.1',
+                 'HTTP_X_FORWARDED_FOR' => ip, 'HTTP_FORWARDED' => 'for=198.51.100.9')
+      expect(throttle_key('api/v1/widget/transcription', env)).to eq("widget-token:#{ip}")
+    end
+  end
+
   describe 'login/email' do
     it 'keys JSON password sign-ins by normalized email' do
       key = throttle_key('login/email', json_env({ email: ' User@Example.COM ', password: 'x' }))

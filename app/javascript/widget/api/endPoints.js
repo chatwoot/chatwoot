@@ -49,14 +49,16 @@ const sendAttachment = (
 ) => {
   const { referrerURL = '' } = window;
   const timestamp = new Date().toString();
-  const { file } = attachment;
+  const attachments = Array.isArray(attachment) ? attachment : [attachment];
 
   const formData = new FormData();
-  if (typeof file === 'string') {
-    formData.append('message[attachments][]', file);
-  } else {
-    formData.append('message[attachments][]', file, file.name);
-  }
+  attachments.forEach(({ file }) => {
+    if (typeof file === 'string') {
+      formData.append('message[attachments][]', file);
+    } else {
+      formData.append('message[attachments][]', file, file.name);
+    }
+  });
 
   formData.append('message[referer_url]', referrerURL);
   formData.append('message[timestamp]', timestamp);
@@ -125,6 +127,15 @@ const getMostReadArticles = (slug, locale) => ({
   },
 });
 
+const transcribeAudio = audioFile => {
+  const formData = new FormData();
+  formData.append('audio', audioFile, audioFile.name);
+  return {
+    url: `/api/v1/widget/transcription${window.location.search}`,
+    params: formData,
+  };
+};
+
 export default {
   createConversation,
   sendMessage,
@@ -135,4 +146,5 @@ export default {
   getCampaigns,
   triggerCampaign,
   getMostReadArticles,
+  transcribeAudio,
 };
