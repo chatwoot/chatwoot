@@ -7,6 +7,8 @@ describe Campaigns::CampaignConversationBuilder do
   let(:contact_inbox) { create(:contact_inbox, contact: contact, inbox: inbox) }
   let(:campaign) { create(:campaign, inbox: inbox, account: account, trigger_rules: { url: 'https://test.com' }) }
 
+  before { account.enable_features!('campaigns') }
+
   describe '#perform' do
     it 'creates a conversation with campaign id and message with campaign message' do
       campaign_conversation = described_class.new(
@@ -36,6 +38,23 @@ describe Campaigns::CampaignConversationBuilder do
       ).perform
 
       expect(campaign_conversation).to be_nil
+    end
+
+    it 'does not create a conversation for a disabled campaign' do
+      campaign.update!(enabled: false)
+
+      expect do
+        described_class.new(contact_inbox_id: contact_inbox.id, campaign_display_id: campaign.display_id).perform
+      end.not_to change(Conversation, :count)
+    end
+
+    it 'does not create a conversation when campaigns are disabled for the account' do
+      campaign
+      account.disable_features!('campaigns')
+
+      expect do
+        described_class.new(contact_inbox_id: contact_inbox.id, campaign_display_id: campaign.display_id).perform
+      end.not_to change(Conversation, :count)
     end
   end
 end

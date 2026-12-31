@@ -130,6 +130,11 @@
   description: 'Per-plan daily email sending limits as JSON'
   value:
   type: code
+- name: ACCOUNT_CHANNEL_EMAILS_LIMIT
+  display_title: 'Trial Account Email Channel Sending Limit (Daily)'
+  description: 'Maximum number of email channel recipients a trial or free account can send to per day through the installation mailer'
+  value: 10
+  locked: false
 # ------- End of Email Related Config ------- #
 
 # ------- Facebook Channel Related Config ------- #
@@ -348,7 +353,7 @@
   display_title: 'Device Verification'
   value: false
   type: boolean
-  description: 'Require an emailed code to complete password sign-ins from unrecognized devices (Chatwoot Cloud only)'
+  description: 'Require an emailed code to complete password sign-ins from unrecognized devices. Needs SMTP to be configured, or users cannot sign in'
 - name: DEVICE_VERIFICATION_EXEMPT_EMAILS
   value:
   display_title: 'Device Verification Exempt Emails'

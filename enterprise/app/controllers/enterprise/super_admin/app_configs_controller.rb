@@ -4,6 +4,11 @@ module Enterprise::SuperAdmin::AppConfigsController
     'description' => 'The app handle used in Shopify Admin App Pricing URLs',
     'locked' => false
   }.freeze
+  # Enterprise settings added to pages that already exist in the community edition.
+  ADDITIONAL_CONFIGS = {
+    'general' => %w[DEVICE_VERIFICATION_ENABLED DEVICE_VERIFICATION_EXEMPT_EMAILS],
+    'shopify' => %w[SHOPIFY_APP_HANDLE]
+  }.freeze
 
   def show
     super
@@ -15,20 +20,18 @@ module Enterprise::SuperAdmin::AppConfigsController
   def allowed_configs
     return super if ChatwootHub.pricing_plan == 'community'
 
-    case @config
-    when 'custom_branding'
-      @allowed_configs = custom_branding_options
-    when 'internal'
-      @allowed_configs = internal_config_options
-    when 'captain'
-      @allowed_configs = captain_config_options
-    when 'saml'
-      @allowed_configs = saml_config_options
-    when 'shopify'
-      @allowed_configs = super + %w[SHOPIFY_APP_HANDLE]
-    else
-      super
-    end
+    @allowed_configs = case @config
+                       when 'custom_branding'
+                         custom_branding_options
+                       when 'internal'
+                         internal_config_options
+                       when 'captain'
+                         captain_config_options
+                       when 'saml'
+                         saml_config_options
+                       else
+                         super + ADDITIONAL_CONFIGS.fetch(@config, [])
+                       end
   end
 
   def shopify_partner_config_errors
@@ -60,8 +63,7 @@ module Enterprise::SuperAdmin::AppConfigsController
        INACTIVE_WHATSAPP_NUMBERS SKIP_INCOMING_BCC_PROCESSING CAPTAIN_CLOUD_PLAN_LIMITS MARKETING_CONVERSION_TRACKING_CONFIG
        ACCOUNT_SECURITY_NOTIFICATION_WEBHOOK_URL CHATWOOT_INSTANCE_ADMIN_EMAIL OG_IMAGE_CDN_URL OG_IMAGE_CLIENT_REF CLOUDFLARE_API_KEY
        CLOUDFLARE_ZONE_ID BLOCKED_EMAIL_DOMAINS OTEL_PROVIDER LANGFUSE_PUBLIC_KEY LANGFUSE_SECRET_KEY LANGFUSE_BASE_URL
-       DEVICE_VERIFICATION_ENABLED DEVICE_VERIFICATION_EXEMPT_EMAILS CAPTAIN_TOOLS_GITHUB_TOKEN CHATWOOT_DPA_SIGNING_URL
-       BILLING_HELP CHATWOOT_CLOUD_TRIAL_ENABLED]
+       CAPTAIN_TOOLS_GITHUB_TOKEN CHATWOOT_DPA_SIGNING_URL BILLING_HELP CHATWOOT_CLOUD_TRIAL_ENABLED]
   end
 
   def captain_config_options

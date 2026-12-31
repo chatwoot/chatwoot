@@ -5,6 +5,7 @@ class Public::Api::V1::Portals::BaseController < PublicController
   before_action :show_plain_layout
   before_action :set_color_scheme
   before_action :set_global_config
+  before_action :ensure_active_account
   before_action :ensure_portal_access
   around_action :set_locale
   after_action :allow_iframe_requests
@@ -99,7 +100,15 @@ class Public::Api::V1::Portals::BaseController < PublicController
   # so check access again once that portal is selected.
   def ensure_custom_domain_request
     super
+    ensure_active_account unless performed?
     ensure_portal_access unless performed?
+  end
+
+  def ensure_active_account
+    return if portal.account.active?
+
+    no_store
+    head :not_found
   end
 
   def ensure_portal_access

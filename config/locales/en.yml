@@ -152,6 +152,7 @@ en:
     account:
       not_authorized: You are not authorized to access this account
       email_limit_exceeded: The daily email limit for this account has been reached
+      suspended: This account is suspended
       reporting_timezone:
         invalid: is not a valid timezone
       support_email:
@@ -241,6 +242,7 @@ en:
       message_type:
         unsupported: 'Invalid message_type "%{message_type}". Use one of: outgoing, incoming.'
         incoming_api_inbox_only: 'message_type "incoming" is only allowed in API inboxes.'
+      email_recipients_limit_exceeded: 'An email can have at most %{count} recipients'
     categories:
       locale:
         unique: should be unique in the category and portal

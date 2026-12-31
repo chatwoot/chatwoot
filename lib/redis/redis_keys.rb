@@ -108,6 +108,7 @@ module Redis::RedisKeys
 
   ## Account Email Rate Limiting
   ACCOUNT_OUTBOUND_EMAIL_COUNT_KEY = 'OUTBOUND_EMAIL_COUNT::%<account_id>d::%<date>s'.freeze
+  ACCOUNT_OUTBOUND_CHANNEL_EMAIL_COUNT_KEY = 'OUTBOUND_CHANNEL_EMAIL_COUNT::%<account_id>d::%<date>s'.freeze
 
   ## Device verification (cloud sign-in challenge)
   # HMAC digest of the emailed code, consumed atomically on redemption

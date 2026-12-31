@@ -521,6 +521,31 @@ RSpec.describe Account, type: :model do
     end
   end
 
+  describe '#channel_email_rate_limited?' do
+    before do
+      create(:installation_config, name: 'CHATWOOT_CLOUD_PLANS', value: [{ 'name' => 'Hacker' }, { 'name' => 'Business' }])
+    end
+
+    it 'returns true for an account in a cloud trial' do
+      account = create(:account, custom_attributes: { 'plan_name' => 'Business', 'subscription_status' => 'trialing',
+                                                      'card_on_file' => true, 'trial_started_at' => 1.day.ago.iso8601 })
+
+      expect(account.channel_email_rate_limited?).to be(true)
+    end
+
+    it 'returns true for an account on the free plan' do
+      account = create(:account, custom_attributes: { 'plan_name' => 'Hacker' })
+
+      expect(account.channel_email_rate_limited?).to be(true)
+    end
+
+    it 'returns false for a paid account' do
+      account = create(:account, custom_attributes: { 'plan_name' => 'Business', 'subscription_status' => 'active' })
+
+      expect(account.channel_email_rate_limited?).to be(false)
+    end
+  end
+
   describe 'subscribed_features' do
     let(:account) { create(:account) }
     let(:plan_features) do

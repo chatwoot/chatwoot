@@ -33,10 +33,12 @@ SAML_SETUP_PROC = proc do |env|
       env['omniauth.strategy'].options[:sp_entity_id] = settings.sp_entity_id
       env['omniauth.strategy'].options[:idp_entity_id] = settings.idp_entity_id
       env['omniauth.strategy'].options[:idp_sso_service_url] = settings.sso_url
-      env['omniauth.strategy'].options[:idp_cert] = settings.certificate
-      signing_certificates = settings.signing_certificates
-      env['omniauth.strategy'].options[:idp_cert_multi] = { signing: signing_certificates } if signing_certificates.many?
       env['omniauth.strategy'].options[:name_identifier_format] = 'urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress'
+
+      # Use the same parser as the cross-account trust check because ruby-saml can interpret the raw PEM text differently.
+      signing_certificates = settings.signing_certificates
+      env['omniauth.strategy'].options[:idp_cert] = signing_certificates.first
+      env['omniauth.strategy'].options[:idp_cert_multi] = { signing: signing_certificates } if signing_certificates.many?
     else
       # Set a dummy certificate to avoid the error
       env['omniauth.strategy'].options[:idp_cert] = 'DUMMY'

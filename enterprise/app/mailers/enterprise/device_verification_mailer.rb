@@ -11,7 +11,7 @@ class Enterprise::DeviceVerificationMailer < ApplicationMailer
     @code = DeviceVerification.decrypt_code(encrypted_code)
     @meta = meta || {}
 
-    send_mail_with_liquid(to: user.email, subject: "Your #{brand_name} verification code")
+    send_mail_with_liquid(to: user.email, subject: ['Your', brand_name, 'verification code'].compact.join(' '))
   end
 
   def new_device(user, meta = {})
@@ -20,13 +20,16 @@ class Enterprise::DeviceVerificationMailer < ApplicationMailer
     @user = user
     @meta = meta || {}
 
-    send_mail_with_liquid(to: user.email, subject: "A new device signed in to your #{brand_name} account")
+    send_mail_with_liquid(to: user.email, subject: ['A new device signed in to your', brand_name, 'account'].compact.join(' '))
   end
 
   private
 
+  # Matches layouts/mailer/base: a blank brand name means the instance is
+  # deliberately unbranded, so only a missing config falls back to Chatwoot.
   def brand_name
-    GlobalConfig.get_value('BRAND_NAME').presence || 'Chatwoot'
+    configured_name = GlobalConfig.get_value('BRAND_NAME')
+    configured_name.nil? ? 'Chatwoot' : configured_name.presence
   end
 
   # ApplicationMailer swallows SMTP failures with a log line, which records a

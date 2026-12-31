@@ -40,6 +40,7 @@ describe Enterprise::Billing::HandleStripeEventService do
     allow(subscription).to receive(:[]).with('cancel_at').and_return(nil)
     allow(subscription).to receive(:[]).with('cancel_at_period_end').and_return(false)
     allow(subscription).to receive(:[]).with('customer').and_return('cus_123')
+    allow(subscription).to receive(:[]).with('automatic_tax').and_return({ 'enabled' => true })
     allow(subscription).to receive(:customer).and_return('cus_123')
     allow(subscription).to receive(:id).and_return('sub_123')
     allow(event).to receive(:api_version).and_return('2024-06-20')

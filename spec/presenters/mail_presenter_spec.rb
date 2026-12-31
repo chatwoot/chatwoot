@@ -239,6 +239,53 @@ RSpec.describe MailPresenter do
       )
     end
 
+    describe 'body split around an attached file' do
+      def split_mail(mime_type, above:, below:)
+        Mail.new(<<~MAIL)
+          From: Sender <sender@example.com>
+          Subject: Help
+          MIME-Version: 1.0
+          Content-Type: multipart/mixed; boundary="split"
+
+          --split
+          Content-Type: #{mime_type}; charset=utf-8
+
+          #{above}
+          --split
+          Content-Type: text/plain; name="info.txt"
+          Content-Disposition: attachment; filename="info.txt"
+
+          Device info
+          --split
+          Content-Type: #{mime_type}; charset=utf-8
+
+          #{below}
+          --split--
+        MAIL
+      end
+
+      it 'returns the text below the file when the text above it is blank' do
+        presenter = described_class.new(split_mail('text/plain', above: '', below: 'How do I cancel?'))
+
+        expect(presenter.text_content[:reply]).to eq('How do I cancel?')
+        expect(presenter.text_content[:full]).to eq('How do I cancel?')
+        expect(presenter.number_of_attachments).to eq(1)
+      end
+
+      it 'returns the text above and below the file in order' do
+        presenter = described_class.new(split_mail('text/plain', above: 'Hello', below: 'How do I cancel?'))
+
+        expect(presenter.text_content[:reply]).to eq("Hello\nHow do I cancel?")
+      end
+
+      it 'returns the html above and below the file in order' do
+        presenter = described_class.new(split_mail('text/html', above: '<p>Hello</p>', below: '<p>How do I cancel?</p>'))
+
+        expect(presenter.html_content[:full]).to eq("<p>Hello</p>\n<p>How do I cancel?</p>")
+        expect(presenter.html_content[:reply]).to eq("Hello\n\nHow do I cancel?")
+      end
+    end
+
     describe '#in_reply_to' do
       context 'when "in_reply_to" is an array' do
         it 'returns the first value from the array' do

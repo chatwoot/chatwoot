@@ -30,6 +30,53 @@ RSpec.describe 'Public Portal Access', type: :request do
     end
   end
 
+  context 'when the account is suspended' do
+    before { account.update!(status: :suspended) }
+
+    it 'blocks all public portal content without rendering the portal layout' do
+      paths = ["/hc/#{portal.slug}", "/hc/#{portal.slug}/en", "/hc/#{portal.slug}/en/search?query=MyText",
+               "/hc/#{portal.slug}/en/articles.json", "/hc/#{portal.slug}/en/categories.json",
+               "/hc/#{portal.slug}/en/categories/#{category.slug}", "/hc/#{portal.slug}/sitemap.xml",
+               "/hc/#{portal.slug}/articles/#{article.slug}", "/hc/#{portal.slug}/articles/#{article.slug}.md",
+               "/hc/#{portal.slug}/articles/#{article.slug}.png"]
+
+      with_modified_env FRONTEND_URL: 'https://app.chatwoot.com', HELPCENTER_URL: 'https://chatwoot.help' do
+        %w[app.chatwoot.com chatwoot.help].each do |host|
+          paths.each do |path|
+            get "https://#{host}#{path}"
+
+            expect(response).to have_http_status(:not_found), "expected #{host}#{path} to be blocked"
+            expect(response.body).to be_empty
+            expect(response.headers['Cache-Control']).to eq('no-store')
+          end
+        end
+      end
+    end
+
+    it 'blocks password unlock and resumes serving after reactivation' do
+      portal.update!(config: { visibility: 'private_with_password' }, password: password)
+      post "/hc/#{portal.slug}/unlock", params: { password: password }
+      expect(response).to have_http_status(:not_found)
+
+      account.update!(status: :active)
+      post "/hc/#{portal.slug}/unlock", params: { password: password }
+      expect(response).to redirect_to("/hc/#{portal.slug}")
+    end
+
+    it 'blocks the custom-domain root and requests using another active portal slug' do
+      public_portal = create(:portal)
+      host! portal.custom_domain
+
+      get '/'
+      expect(response).to have_http_status(:not_found)
+      expect(response.headers['Cache-Control']).to eq('no-store')
+
+      get "/hc/#{public_portal.slug}/en"
+      expect(response).to have_http_status(:not_found)
+      expect(response.body).to be_empty
+    end
+  end
+
   context 'when the portal is password protected' do
     before { portal.update!(config: { visibility: 'private_with_password' }, password: password) }
 

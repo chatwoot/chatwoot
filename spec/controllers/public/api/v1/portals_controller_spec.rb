@@ -57,6 +57,14 @@ RSpec.describe Public::Api::V1::PortalsController, type: :request do
       end
     end
 
+    it 'keeps Google tags on self-hosted installations without a custom domain' do
+      portal.update!(custom_domain: nil, config: { analytics: { gtm_container_id: 'GTM-TEST123', ga4_measurement_id: 'G-TEST123' } })
+
+      with_modified_env(HELPCENTER_URL: 'https://chatwoot.help') { get "https://chatwoot.help/hc/#{portal.slug}/en" }
+
+      expect(response.body).to include('gtm.js', 'ns.html?id=GTM-TEST123', 'gtag/js?id=G-TEST123')
+    end
+
     describe 'canonical URL' do
       %w[classic documentation].each do |layout|
         context "with the #{layout} layout" do

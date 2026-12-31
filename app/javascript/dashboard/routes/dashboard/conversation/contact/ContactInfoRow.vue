@@ -88,7 +88,8 @@ const cancelEdit = () => {
         class="min-w-0 text-sm truncate text-n-slate-11"
         :class="{ 'hover:underline': href && value }"
       >
-        {{ value || $t('CONTACT_PANEL.NOT_AVAILABLE') }}
+        <!-- Keep this span: without it, the text goes stale after Chrome translates the page. -->
+        <span>{{ value || $t('CONTACT_PANEL.NOT_AVAILABLE') }}</span>
       </component>
       <slot v-if="value" />
       <NextButton

@@ -32,6 +32,13 @@ describe BaseTokenService do
       expect(invalid_service.decode_token).to eq({})
     end
 
+    it 'rejects a signed token with a non-numeric not-before claim' do
+      signed_token = JWT::Token.new(payload: payload.merge(nbf: 'tomorrow'))
+      signed_token.sign!(algorithm: 'HS256', key: Rails.application.secret_key_base)
+
+      expect(described_class.new(token: signed_token.jwt).decode_token).to eq({})
+    end
+
     it 'returns empty hash for expired token' do
       expired_payload = { user_id: 1, exp: 1.minute.ago.to_i }
       expired_token = JWT.encode(expired_payload, Rails.application.secret_key_base, 'HS256')
