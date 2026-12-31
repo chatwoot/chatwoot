@@ -1,3 +1,5 @@
+require Rails.root.join('lib/secret_key_base_validator')
+
 class BaseTokenService
   pattr_initialize [:payload, :token]
 
@@ -18,7 +20,10 @@ class BaseTokenService
   end
 
   def secret_key
-    Rails.application.secret_key_base
+    key = Rails.application.secret_key_base
+    raise SecretKeyBaseValidator::WARNING if SecretKeyBaseValidator.placeholder?(key)
+
+    key
   end
 
   def algorithm
