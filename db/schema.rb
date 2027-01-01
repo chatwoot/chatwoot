@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_15_125127) do
+ActiveRecord::Schema[7.1].define(version: 2027_01_01_044253) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -1951,6 +1951,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_15_125127) do
   add_foreign_key "inboxes", "portals"
   add_foreign_key "shopify_custom_apps", "accounts"
   add_foreign_key "user_sessions", "users"
+
+  store_column_in_row "captain_assistant_responses", "embedding"
+
   create_trigger("accounts_after_insert_row_tr", :generated => true, :compatibility => 1).
       on("accounts").
       after(:insert).
