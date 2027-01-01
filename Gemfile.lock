@@ -197,7 +197,7 @@ GEM
       msgpack
     datadog-ruby_core_source (3.5.6)
     date (3.5.1)
-    debug (1.11.1)
+    debug (1.11.2)
       irb (~> 1.10)
       reline (>= 0.3.8)
     declarative (0.0.20)
@@ -507,7 +507,7 @@ GEM
     minitest (5.27.0)
     mock_redis (0.36.0)
       ruby2_keywords
-    msgpack (1.8.7)
+    msgpack (1.8.8)
     multi_json (1.15.0)
     multi_xml (0.9.1)
       bigdecimal (>= 3.1, < 5)
