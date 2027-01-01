@@ -6,6 +6,7 @@ class Captain::Assistant::AgentRunnerService
   include Captain::Assistant::RunnerHandoffHelper
   include Captain::Assistant::AgentRunResponse
   include Captain::Assistant::RunnerInstrumentationHelper
+  include Captain::Assistant::RunnerPromptCacheHelper
   include Captain::Assistant::HandoffFieldDetection
   include Captain::Assistant::TracePayloadHelper
   include Captain::Assistant::RunnerStateHelper
@@ -207,6 +208,7 @@ class Captain::Assistant::AgentRunnerService
       configured_runner = Agents::Runner.with_agents(*agents)
       configured_runner = configure_runner_handoffs(configured_runner, agents.first)
       configured_runner = add_usage_metadata_callback(configured_runner)
+      configured_runner = add_prompt_cache_callback(configured_runner)
       configured_runner = add_callbacks_to_runner(configured_runner) if @callbacks.any?
       install_instrumentation(configured_runner)
       configured_runner

@@ -48,6 +48,7 @@ RSpec.describe Captain::Assistant::AgentRunnerService do
     allow(mock_runner).to receive(:on_tool_complete).and_return(mock_runner)
     allow(mock_runner).to receive(:on_run_complete).and_return(mock_runner)
     allow(mock_runner).to receive(:on_agent_handoff).and_return(mock_runner)
+    allow(mock_runner).to receive(:on_chat_created).and_return(mock_runner)
     allow(mock_runner).to receive(:configure_handoffs).and_return(mock_runner)
     allow(mock_agent).to receive(:register_handoffs)
     allow(mock_scenario_agent).to receive(:register_handoffs)
