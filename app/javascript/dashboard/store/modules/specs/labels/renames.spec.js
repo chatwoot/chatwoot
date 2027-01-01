@@ -125,6 +125,28 @@ describe('label renames', () => {
     ]);
   });
 
+  it('keeps the new title when a label edit sent before the rename fails', async () => {
+    let failUpdate;
+    vi.spyOn(ConversationAPI, 'updateLabels').mockReturnValue(
+      new Promise((_, reject) => {
+        failUpdate = reject;
+      })
+    );
+    const update = store.dispatch('conversationLabels/update', {
+      conversationId: 10,
+      labels: ['vip', 'billing', 'urgent'],
+    });
+    await revalidateWith([invoices, vip]);
+
+    failUpdate(new Error('Network error'));
+    await update;
+
+    expectLoadedLabels({
+      conversation: ['vip', 'invoices'],
+      contact: ['invoices'],
+    });
+  });
+
   it('handles two labels that swap their titles', async () => {
     await revalidateWith([
       { id: 1, title: 'vip' },
