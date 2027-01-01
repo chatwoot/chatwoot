@@ -31,12 +31,37 @@ export const getters = {
   },
 };
 
+// Loaded conversations and contacts keep label titles, not ids. Renaming a label sends no update for
+// each of them, so apply the new title to the copies in this tab. Otherwise the label disappears from
+// them, and the next label edit saves the list without it.
+const renameLoadedLabels = ({ commit, state: $state }, labels) => {
+  const previousTitles = new Map(
+    $state.records.map(({ id, title }) => [id, title])
+  );
+  const renamedLabels = labels.filter(
+    ({ id, title }) =>
+      previousTitles.has(id) && previousTitles.get(id) !== title
+  );
+  if (!renamedLabels.length) return;
+
+  const newTitles = new Map(
+    renamedLabels.map(({ id, title }) => [previousTitles.get(id), title])
+  );
+  [
+    types.RENAME_LOADED_LABELS,
+    `conversationLabels/${types.RENAME_LOADED_LABELS}`,
+    `contactLabels/${types.RENAME_LOADED_LABELS}`,
+    `contactConversations/${types.RENAME_LOADED_LABELS}`,
+  ].forEach(mutation => commit(mutation, newTitles, { root: true }));
+};
+
 export const actions = {
-  revalidate: async function revalidate({ commit }, { newKey }) {
+  revalidate: async function revalidate({ commit, state: $state }, { newKey }) {
     try {
       const isExistingKeyValid = await LabelsAPI.validateCacheKey(newKey);
       if (!isExistingKeyValid) {
         const response = await LabelsAPI.refetchAndCommit(newKey);
+        renameLoadedLabels({ commit, state: $state }, response.data.payload);
         commit(types.SET_LABELS, response.data.payload);
       }
     } catch (error) {
@@ -44,13 +69,14 @@ export const actions = {
     }
   },
 
-  get: async function getLabels({ commit }) {
+  get: async function getLabels({ commit, state: $state }) {
     commit(types.SET_LABEL_UI_FLAG, { isFetching: true });
     try {
       const response = await LabelsAPI.get(true);
       const sortedLabels = response.data.payload.sort((a, b) =>
         a.title.localeCompare(b.title)
       );
+      renameLoadedLabels({ commit, state: $state }, sortedLabels);
       commit(types.SET_LABELS, sortedLabels);
       return true;
     } catch {
@@ -74,11 +100,15 @@ export const actions = {
     }
   },
 
-  update: async function updateLabels({ commit }, { id, ...updateObj }) {
+  update: async function updateLabels(
+    { commit, state: $state },
+    { id, ...updateObj }
+  ) {
     commit(types.SET_LABEL_UI_FLAG, { isUpdating: true });
     try {
       const response = await LabelsAPI.update(id, updateObj);
       AnalyticsHelper.track(LABEL_EVENTS.UPDATE);
+      renameLoadedLabels({ commit, state: $state }, [response.data]);
       commit(types.EDIT_LABEL, response.data);
     } catch (error) {
       throw new Error(error);

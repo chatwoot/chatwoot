@@ -2,6 +2,7 @@ import * as types from '../mutation-types';
 import ContactAPI from '../../api/contacts';
 import ConversationApi from '../../api/conversations';
 import camelcaseKeys from 'camelcase-keys';
+import { renameConversationLabels } from '../utils/renameLabels';
 
 export const createMessagePayload = (payload, message) => {
   const { content, cc_emails, bcc_emails } = message;
@@ -190,6 +191,11 @@ export const mutations = {
   [types.default.DELETE_CONTACT_CONVERSATION]: ($state, id) => {
     const { [id]: deletedRecord, ...remainingRecords } = $state.records;
     $state.records = remainingRecords;
+  },
+  [types.default.RENAME_LOADED_LABELS]: ($state, newTitles) => {
+    Object.values($state.records).forEach(conversations =>
+      renameConversationLabels(conversations, newTitles)
+    );
   },
   [types.default.SET_CONVERSATION_NEIGHBOURS]: ($state, { id, data }) => {
     $state.neighbours = {

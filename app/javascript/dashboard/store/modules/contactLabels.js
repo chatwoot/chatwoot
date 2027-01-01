@@ -1,5 +1,6 @@
 import types from '../mutation-types';
 import ContactAPI from '../../api/contacts';
+import { renameLabelRecords } from '../utils/renameLabels';
 
 const state = {
   records: {},
@@ -79,6 +80,7 @@ export const mutations = {
       [id]: data,
     };
   },
+  [types.RENAME_LOADED_LABELS]: renameLabelRecords,
 };
 
 export default {
