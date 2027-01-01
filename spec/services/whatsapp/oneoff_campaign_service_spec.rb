@@ -311,7 +311,7 @@ describe Whatsapp::OneoffCampaignService do
                                                        })
 
         expect(whatsapp_channel).not_to receive(:send_template)
-        expect(Rails.logger).to receive(:info).with("Skipping contact #{contact.name} - liquid variables resolved to blank values")
+        expect(Rails.logger).to receive(:info).with("Skipping contact_id=#{contact.id} - liquid variables resolved to blank values")
         allow(Rails.logger).to receive(:info)
 
         perform_enqueued_jobs do
@@ -328,7 +328,7 @@ describe Whatsapp::OneoffCampaignService do
         contact.update_labels([label1.title])
 
         expect(Rails.logger).to receive(:error)
-          .with("Skipping contact #{contact.name} - no template_params found for WhatsApp campaign")
+          .with("Skipping contact_id=#{contact.id} - no template_params found for WhatsApp campaign")
         expect(whatsapp_channel).not_to receive(:send_template)
 
         perform_enqueued_jobs do
@@ -350,7 +350,7 @@ describe Whatsapp::OneoffCampaignService do
         expect(whatsapp_channel).to receive(:send_template).with(contact_success.phone_number, anything, nil).once
 
         expect(Rails.logger).to receive(:error)
-          .with("Failed to send WhatsApp template message to #{contact_error.phone_number}: #{error_message}")
+          .with("Failed to send WhatsApp template message to contact_id=#{contact_error.id}: #{error_message}")
         expect(Rails.logger).to receive(:error).with(/Backtrace:/)
 
         perform_enqueued_jobs do

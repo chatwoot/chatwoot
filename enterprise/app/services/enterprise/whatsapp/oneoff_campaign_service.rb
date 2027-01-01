@@ -35,7 +35,7 @@ module Enterprise::Whatsapp::OneoffCampaignService
 
   def process_recipient(recipient)
     contact = recipient.contact
-    Rails.logger.info "Processing contact: #{contact.name} (#{contact.phone_number})"
+    Rails.logger.info "Processing contact_id=#{contact.id}"
 
     destination, destination_error = campaign_destination(contact)
     if destination.blank?
@@ -44,7 +44,7 @@ module Enterprise::Whatsapp::OneoffCampaignService
     end
 
     if campaign.template_params.blank?
-      Rails.logger.error "Skipping contact #{contact.name} - no template_params found for WhatsApp campaign"
+      Rails.logger.error "Skipping contact_id=#{contact.id} - no template_params found for WhatsApp campaign"
       recipient.mark_skipped!('Template parameters are missing')
       return
     end
@@ -84,7 +84,7 @@ module Enterprise::Whatsapp::OneoffCampaignService
 
     update_recipient_from_provider_response(recipient, source_id)
   rescue StandardError => e
-    Rails.logger.error "Failed to send WhatsApp template message to #{to}: #{e.message}"
+    Rails.logger.error "Failed to send WhatsApp template message to contact_id=#{recipient.contact_id}: #{e.message}"
     Rails.logger.error "Backtrace: #{e.backtrace.first(5).join('\n')}"
     recipient.mark_failed!(message: e.message)
     # continue processing remaining contacts

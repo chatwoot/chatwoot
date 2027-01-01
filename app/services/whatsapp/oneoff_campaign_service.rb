@@ -52,7 +52,7 @@ class Whatsapp::OneoffCampaignService
   end
 
   def process_contact(contact)
-    Rails.logger.info "Processing contact: #{contact.name} (#{contact.phone_number})"
+    Rails.logger.info "Processing contact_id=#{contact.id}"
 
     recipient, recipient_error = campaign_destination(contact)
     if recipient.blank?
@@ -61,14 +61,14 @@ class Whatsapp::OneoffCampaignService
     end
 
     if campaign.template_params.blank?
-      Rails.logger.error "Skipping contact #{contact.name} - no template_params found for WhatsApp campaign"
+      Rails.logger.error "Skipping contact_id=#{contact.id} - no template_params found for WhatsApp campaign"
       return
     end
 
     processed_template_params = process_liquid_template_params(contact)
     return if processed_template_params.nil?
 
-    send_whatsapp_template_message(to: recipient, template_params: processed_template_params)
+    send_whatsapp_template_message(contact: contact, to: recipient, template_params: processed_template_params)
   end
 
   def audience_contacts
@@ -83,15 +83,15 @@ class Whatsapp::OneoffCampaignService
     liquid_processor = Whatsapp::LiquidTemplateProcessorService.new(campaign: campaign, contact: contact)
     processed_template_params = liquid_processor.process_template_params(campaign.template_params)
 
-    Rails.logger.info "Skipping contact #{contact.name} - liquid variables resolved to blank values" if processed_template_params.nil?
+    Rails.logger.info "Skipping contact_id=#{contact.id} - liquid variables resolved to blank values" if processed_template_params.nil?
 
     processed_template_params
   rescue StandardError => e
-    Rails.logger.error "Failed to process liquid template params for contact #{contact.name}: #{e.message}"
+    Rails.logger.error "Failed to process liquid template params for contact_id=#{contact.id}: #{e.message}"
     nil
   end
 
-  def send_whatsapp_template_message(to:, template_params:)
+  def send_whatsapp_template_message(contact:, to:, template_params:)
     return if authentication_template_blocked?(to, template_params)
 
     processor = Whatsapp::TemplateProcessorService.new(
@@ -111,7 +111,7 @@ class Whatsapp::OneoffCampaignService
                           }, nil)
 
   rescue StandardError => e
-    Rails.logger.error "Failed to send WhatsApp template message to #{to}: #{e.message}"
+    Rails.logger.error "Failed to send WhatsApp template message to contact_id=#{contact.id}: #{e.message}"
     Rails.logger.error "Backtrace: #{e.backtrace.first(5).join('\n')}"
     # continue processing remaining contacts
     nil
