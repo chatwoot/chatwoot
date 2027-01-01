@@ -3,6 +3,7 @@ require 'agents/instrumentation'
 
 class Captain::Assistant::AgentRunnerService
   include Captain::Assistant::RunnerCallbacksHelper
+  include Captain::Assistant::RunnerHandoffHelper
   include Captain::Assistant::AgentRunResponse
   include Captain::Assistant::RunnerInstrumentationHelper
   include Captain::Assistant::HandoffFieldDetection
@@ -179,11 +180,12 @@ class Captain::Assistant::AgentRunnerService
     agent.clone(tools: agent.tools + EMAIL_VERIFICATION_TOOLS.map { |tool_class| tool_class.new(@assistant) })
   end
 
-  # A customer is the user, and a custom tool or an MCP tool needs their verified email. The prompt reads this from the state.
+  # A customer is the user, and a custom tool, an MCP tool or a Stripe tool needs their verified email. The prompt reads this from the state.
   def can_verify_email?
     return false unless @conversation.present? && COPILOT_SOURCES.exclude?(@source)
 
-    @assistant.custom_tools.enabled.any?(&:requires_verified_customer?) ||
+    @assistant.integration_tools_enabled?('stripe') ||
+      @assistant.custom_tools.enabled.any?(&:requires_verified_customer?) ||
       @assistant.mcp_agent_tools.requires_verified_customer?
   end
 
@@ -201,7 +203,9 @@ class Captain::Assistant::AgentRunnerService
 
   def runner
     @runner ||= begin
-      configured_runner = Agents::Runner.with_agents(*build_and_wire_agents)
+      agents = build_and_wire_agents
+      configured_runner = Agents::Runner.with_agents(*agents)
+      configured_runner = configure_runner_handoffs(configured_runner, agents.first)
       configured_runner = add_usage_metadata_callback(configured_runner)
       configured_runner = add_callbacks_to_runner(configured_runner) if @callbacks.any?
       install_instrumentation(configured_runner)

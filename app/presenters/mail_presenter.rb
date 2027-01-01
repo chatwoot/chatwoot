@@ -40,7 +40,7 @@ class MailPresenter < SimpleDelegator
   end
 
   def text_content
-    @decoded_text_content = mail_content(text_part) || ''
+    @decoded_text_content = mail_body('text/plain')
 
     encoding = @decoded_text_content.encoding
 
@@ -49,22 +49,21 @@ class MailPresenter < SimpleDelegator
     return {} if @decoded_text_content.blank? || !text_mail_body?
 
     @text_content ||= {
-      full: mail_content(text_part),
+      full: mail_body('text/plain'),
       reply: @decoded_text_content,
       quoted: body.force_encoding(encoding).encode('UTF-8')
     }
   end
 
   def html_content
-    encoded = mail_content(html_part) || ''
-    @decoded_html_content = ::HtmlParser.parse_reply(encoded)
+    @decoded_html_content = ::HtmlParser.parse_reply(mail_body('text/html'))
 
     return {} if @decoded_html_content.blank? || !html_mail_body?
 
     body = EmailReplyTrimmer.trim(@decoded_html_content)
 
     @html_content ||= {
-      full: mail_content(html_part),
+      full: mail_body('text/html'),
       reply: @decoded_html_content,
       quoted: body
     }
@@ -74,7 +73,7 @@ class MailPresenter < SimpleDelegator
   # if inline, upload to AWS and and take the URL
   def attachments
     # ref : https://github.com/gorails-screencasts/action-mailbox-action-text/blob/master/app/mailboxes/posts_mailbox.rb
-    mail.attachments.map do |attachment|
+    mail_attachments.map do |attachment|
       blob = ActiveStorage::Blob.create_and_upload!(
         io: StringIO.new(attachment.body.to_s),
         filename: attachment.filename.presence || "attachment_#{SecureRandom.hex(4)}",
@@ -85,7 +84,7 @@ class MailPresenter < SimpleDelegator
   end
 
   def number_of_attachments
-    mail.attachments.count
+    mail_attachments.count
   end
 
   def serialized_data
@@ -137,23 +136,23 @@ class MailPresenter < SimpleDelegator
   def original_sender
     [
       @mail[:reply_to]&.value,
-      @mail['X-Original-Sender']&.value,
+      header_value('X-Original-Sender'),
       @mail[:from]&.value
     ].filter_map { |email| parse_mail_address(email)&.address }.first
   end
 
   def headers_data
     headers = {
-      'x-original-from' => @mail['X-Original-From']&.value,
-      'x-original-sender' => @mail['X-Original-Sender']&.value,
-      'x-forwarded-for' => @mail['X-Forwarded-For']&.value
+      'x-original-from' => header_value('X-Original-From'),
+      'x-original-sender' => header_value('X-Original-Sender'),
+      'x-forwarded-for' => header_value('X-Forwarded-For')
     }.compact
 
     headers.presence
   end
 
   def email_forwarded_for
-    @mail['X-Forwarded-For'].try(:value)
+    header_value('X-Forwarded-For')
   end
 
   def mail_receiver
@@ -171,7 +170,7 @@ class MailPresenter < SimpleDelegator
   end
 
   def bounced?
-    @mail.bounced? || @mail['X-Failed-Recipients'].try(:value).present?
+    @mail.bounced? || header_value('X-Failed-Recipients').present?
   end
 
   def notification_email_from_chatwoot?
@@ -182,6 +181,25 @@ class MailPresenter < SimpleDelegator
 
   private
 
+  # Some mail clients split the body around an attached file, so one email can have several text or html parts.
+  # The mail gem's text_part and html_part return only the first one, so join them all.
+  def mail_body(mime_type)
+    body_parts = mail.all_parts.select { |part| part.mime_type == mime_type && !part.attachment? }
+    return mail_content(nil) || '' if body_parts.empty?
+
+    body_parts.map { |part| mail_content(part) }.compact_blank.join("\n")
+  end
+
+  # The mail gem only lists attachments found inside parts.
+  # An email whose whole body is a file has no parts, so it is its own attachment.
+  def mail_attachments
+    standalone_attachment? ? [mail] : mail.attachments
+  end
+
+  def standalone_attachment?
+    mail.attachment? && !mail.multipart? && !text_mail_body? && !html_mail_body?
+  end
+
   def parse_mail_address(email)
     return if email.blank?
 
@@ -190,12 +208,24 @@ class MailPresenter < SimpleDelegator
     nil
   end
 
+  # The mail gem returns an Array of fields when a header appears more than once.
+  # Repeated headers seen in production:
+  # - Google Cloud Alerting sends two identical X-Original-From headers.
+  # - Some auto-replies carry Auto-Submitted twice, both with the same value.
+  # - Mail forwarded by Gmail and then by Cloudflare Email Routing carries one
+  #   X-Forwarded-For per hop, and the last hop adds its copy at the top.
+  # In each case the topmost copy is the one to use, so read only that one.
+  def header_value(name)
+    Array.wrap(@mail[name]).first&.value
+  end
+
   def auto_submitted?
-    @mail['Auto-Submitted'].present? && @mail['Auto-Submitted'].value != 'no'
+    auto_submitted = header_value('Auto-Submitted')
+    auto_submitted.present? && auto_submitted != 'no'
   end
 
   def x_auto_reply?
-    @mail['X-Autoreply'].present? && @mail['X-Autoreply'].value == 'yes'
+    header_value('X-Autoreply') == 'yes'
   end
 
   # forcing the encoding of the content to UTF-8 so as to be compatible with database and serializers

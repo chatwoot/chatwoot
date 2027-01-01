@@ -14,14 +14,16 @@ class DataExports::ContactSelection
   def validate!
     validate_shape!
     invalid_columns = columns - (Contact.column_names + ['labels'])
-    raise ArgumentError, 'Unsupported export columns.' if invalid_columns.any?
-    raise ArgumentError, 'The selected label is unavailable.' if options[:label].present? && !@account.labels.exists?(title: options[:label])
+    raise DataExports::InvalidOptions, 'Unsupported export columns.' if invalid_columns.any?
+    if options[:label].present? && !@account.labels.exists?(title: options[:label])
+      raise DataExports::InvalidOptions, 'The selected label is unavailable.'
+    end
 
     contacts.limit(1).load
     self
   rescue CustomExceptions::CustomFilter::InvalidAttribute, CustomExceptions::CustomFilter::InvalidOperator,
          CustomExceptions::CustomFilter::InvalidQueryOperator, CustomExceptions::CustomFilter::InvalidValue => e
-    raise ArgumentError, e.message
+    raise DataExports::InvalidOptions, e.message
   end
 
   def columns
@@ -39,11 +41,11 @@ class DataExports::ContactSelection
 
   def validate_shape!
     unknown_keys = options.keys - OPTION_KEYS
-    raise ArgumentError, "Unsupported export options: #{unknown_keys.join(', ')}." if unknown_keys.any?
+    raise DataExports::InvalidOptions, "Unsupported export options: #{unknown_keys.join(', ')}." if unknown_keys.any?
 
     validate_columns!
     %i[label scope_name].each do |key|
-      raise ArgumentError, "#{key} must be a string." if options.key?(key) && !options[key].is_a?(String)
+      raise DataExports::InvalidOptions, "#{key} must be a string." if options.key?(key) && !options[key].is_a?(String)
     end
     validate_filters!
   end
@@ -52,7 +54,7 @@ class DataExports::ContactSelection
     return unless options.key?(:column_names)
     return if options[:column_names].is_a?(Array) && options[:column_names].all?(String)
 
-    raise ArgumentError, 'Export columns must be an array of column names.'
+    raise DataExports::InvalidOptions, 'Export columns must be an array of column names.'
   end
 
   def validate_filters!
@@ -60,7 +62,7 @@ class DataExports::ContactSelection
 
     return if options[:payload].is_a?(Array) && options[:payload].all? { |filter| valid_filter?(filter) }
 
-    raise ArgumentError, 'Export filters must be an array of contact filters.'
+    raise DataExports::InvalidOptions, 'Export filters must be an array of contact filters.'
   end
 
   def valid_filter?(filter)

@@ -79,6 +79,8 @@ module Redis::RedisKeys
   OPENAI_CONVERSATION_KEY = 'OPEN_AI_CONVERSATION_KEY::V1::%<event_name>s::%<conversation_id>d::%<updated_at>d'.freeze
   # Bridges a WhatsApp call `terminate` that overtook its `connect` so the later connect can finalize it.
   WHATSAPP_CALL_TERMINATE_TOMBSTONE = 'WHATSAPP_CALL_TERMINATE_TOMBSTONE::%<call_id>s'.freeze
+  # Holds back re-checking a token that cannot send through a Messaging account.
+  WHATSAPP_MESSAGING_ACCOUNT_DENIED = 'WHATSAPP_MESSAGING_ACCOUNT_DENIED::%<channel_id>s::%<access_digest>s'.freeze
 
   ## Sempahores / Locks
   # We don't want to process messages from the same sender concurrently to prevent creating double conversations
@@ -106,6 +108,7 @@ module Redis::RedisKeys
 
   ## Account Email Rate Limiting
   ACCOUNT_OUTBOUND_EMAIL_COUNT_KEY = 'OUTBOUND_EMAIL_COUNT::%<account_id>d::%<date>s'.freeze
+  ACCOUNT_OUTBOUND_CHANNEL_EMAIL_COUNT_KEY = 'OUTBOUND_CHANNEL_EMAIL_COUNT::%<account_id>d::%<date>s'.freeze
 
   ## Device verification (cloud sign-in challenge)
   # HMAC digest of the emailed code, consumed atomically on redemption
@@ -126,6 +129,17 @@ module Redis::RedisKeys
   CAPTAIN_EMAIL_VERIFICATION_EMAIL_SENDS = 'CAPTAIN::EMAIL_VERIFICATION::EMAIL_SENDS::%<email_digest>s'.freeze
   # Email address verified in the conversation
   CAPTAIN_EMAIL_VERIFICATION_VERIFIED = 'CAPTAIN::EMAIL_VERIFICATION::VERIFIED::%<conversation_id>d'.freeze
+
+  ## Captain Stripe tools
+  # One request Captain sent to Stripe for a conversation: pending while it may be running, then its result
+  CAPTAIN_STRIPE_REQUEST = 'CAPTAIN::STRIPE::REQUEST::%<conversation_id>d::%<action>s::%<object_id>s'.freeze
+  # The choices behind the buttons of one refund prompt in the widget. Each button value is a random token, and the
+  # payment it stands for is kept here, so the visitor never sends a payment ID
+  CAPTAIN_STRIPE_REFUND_PROMPT = 'CAPTAIN::STRIPE::REFUND_PROMPT::%<message_id>d'.freeze
+  CAPTAIN_STRIPE_REFUND_LIST = 'CAPTAIN::STRIPE::REFUND_LIST::%<conversation_id>d'.freeze
+  CAPTAIN_STRIPE_REFUND_CONFIRMATION = 'CAPTAIN::STRIPE::REFUND_CONFIRMATION::%<conversation_id>d'.freeze
+  # Held while Captain checks the refund rules and refunds one verified customer, so two conversations cannot both pass the count
+  CAPTAIN_STRIPE_REFUND_LOCK = 'CAPTAIN::STRIPE::REFUND_LOCK::%<account_id>d::%<email_digest>s'.freeze
 
   ## Captain MCP servers
   # MCP server an OAuth sign-in started for, keyed by the OAuth state, so the callback finds the server

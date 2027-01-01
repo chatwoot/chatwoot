@@ -17,6 +17,12 @@
 #To learn more, please read the Rails Internationalization guide
 #available at https://guides.rubyonrails.org/i18n.html.
 tr:
+  mailers:
+    data_export:
+      subject: "Your %{type} export is ready"
+      types:
+        contacts: i̇letişim
+        conversations: sohbet
   instagram:
     no_accounts: 'No Instagram accounts were shared. Connect again and select an Instagram professional account.'
     connection_expired: 'This Instagram connection has expired. Please start again.'
@@ -93,6 +99,11 @@ tr:
     sessions:
       cannot_revoke_current: You cannot revoke the current session.
   errors:
+    agents:
+      shared_name_update: 'This agent belongs to multiple accounts. Their name can only be changed from their profile.'
+    installation_config:
+      invalid_dpa_signing_url: 'DPA Signing URL must be an HTTPS link to %{host}.'
+      invalid_billing_help: 'Billing Help must be a JSON object of markdown by locale, e.g. {"en": "..."}.'
     bandwidth:
       token_request_failed: "Unable to reach Bandwidth authentication. Please try again later."
       invalid_configuration: 'Provide a valid Bandwidth account ID, application ID, client ID, and client secret.'
@@ -142,6 +153,7 @@ tr:
       not_found: Assignment policy not found
     attachments:
       invalid: Invalid attachment
+      too_many: 'cannot be more than %{limit}'
     upload:
       missing_input: 'No file or URL provided'
       invalid_url: 'Invalid URL provided'
@@ -156,6 +168,12 @@ tr:
       feature_not_enabled: Bu hesap için SAML özelliği etkinleştirilmemiş
       sso_not_enabled: SAML SSO bu kurulum için etkinleştirilmemiş
       multi_account_invitation_not_allowed: SAML etkin durumdayken başka bir hesapla ilişkili kullanıcılar eklenemez
+      saml_user_invitation_not_allowed: This user signs in with SAML through another account and cannot be added to this account
+    csat_survey:
+      expired:
+        one: 'You cannot update the CSAT survey after %{count} day'
+        other: 'You cannot update the CSAT survey after %{count} days'
+      invalid_response_window: 'Response window must be a positive whole number of days'
     conversations:
       anonymous_caller_reply: 'Messages cannot be sent because this caller’s phone number is unavailable.'
       resolved: Conversation is resolved and does not accept new messages
@@ -166,6 +184,9 @@ tr:
         invalid: Hatalı veri türü
       csv:
         blank_format_marker: 'Record %{row_number} has a blank %{column} value. Keep %{version} in this column for every row. Import new contacts in a separate CSV without this column.'
+    contact_identity:
+      signing_key:
+        limit_reached: 'An inbox can have at most %{limit} signing keys'
     contacts:
       import:
         failed: Dosya boş
@@ -190,6 +211,9 @@ tr:
     messages:
       search:
         time_range_limit_exceeded: 'Arama son %{days} gün ile sınırlıdır'
+      message_type:
+        unsupported: 'Invalid message_type "%{message_type}". Use one of: outgoing, incoming.'
+        incoming_api_inbox_only: 'message_type "incoming" is only allowed in API inboxes.'
     categories:
       locale:
         unique: kategori ve portalde tekil olmalı
@@ -209,6 +233,7 @@ tr:
         verification_failed: 'Could not verify Cloudflare RealtimeKit credentials right now. Please try again.'
     slack:
       invalid_channel_id: 'Geçersiz Slack kanalı. Lütfen tekrar deneyin'
+      invalid_oauth_state: 'The Slack connection attempt could not be verified. Click Connect to try again.'
     whatsapp:
       token_exchange_failed: 'Erişim tokeni için kod değişimi başarısız oldu. Lütfen tekrar deneyin.'
       invalid_token_permissions: 'Erişim tokeni WhatsApp için gerekli izinlere sahip değildir.'
@@ -233,12 +258,17 @@ tr:
         already_accepted: 'Arama zaten başka bir temsilci tarafından kabul edildi'
         no_recording: 'Herhangi bir kayıt dosyası sağlanmadı'
         recording_disabled: 'Call recording is disabled for this inbox'
-        no_message: 'Aramayla ilişkili bir mesaj bulunmuyor'
         sdp_offer_required: 'sdp_offer gereklidir'
         contact_phone_required: 'Kişinin telefon numarası gereklidir'
         permission_request_failed: 'Arama izni isteği gönderilemedi'
+        permission_window_closed: "This contact hasn't allowed calls and hasn't messaged you in the last 24 hours, so a call permission request can't be sent. Send them a message template first."
+    dialogflow:
+      invalid_credentials: 'Enter a JSON key from a Google Cloud service account for Dialogflow.'
+      invalid_region: 'Select a supported Dialogflow region.'
     google_translate:
       invalid_credentials: 'This Google Cloud key is not working. Check the project ID and key file and try again.'
+    leadsquared:
+      invalid_endpoint_url: 'Endpoint URL must be a LeadSquared API URL.'
     openai:
       invalid_api_key: 'OpenAI API key is invalid or revoked. Please check your key in your OpenAI dashboard.'
     inboxes:
@@ -249,6 +279,8 @@ tr:
         host_unreachable_error: Host ulaşılamaz, Lütfen IMAP adresini, IMAP portunu kontrol edin ve tekrar deneyin.
         connection_timed_out_error: '%{address}:%{port} için bağlantı zaman aşımına uğradı.'
         connection_closed_error: Bağlantı kapalı.
+        connection_error: Could not connect to IMAP server. Please check the IMAP address and port.
+        ssl_error: SSL/TLS error. Please verify your encryption settings.
       smtp:
         authentication_error: SMTP authentication failed. Please verify your login credentials.
         connection_error: Could not connect to SMTP server. Please check the server address and port.
@@ -382,15 +414,6 @@ tr:
   conversations:
     captain:
       handoff: 'Daha fazla yardım için başka bir temsilciye aktarılıyor.'
-    unverified_contact_match:
-      note: |-
-        This visitor entered contact details that belong to an existing contact. We couldn't verify the visitor's identity, so we didn't link this conversation to that contact or save these details.
-
-        %{matches}
-
-        If you confirm this visitor is the same person, merge the contacts from the contact panel.
-      email: '- Email: `%{value}`, matches [`%{contact_name}`](%{contact_url})'
-      phone_number: '- Phone: `%{value}`, matches [`%{contact_name}`](%{contact_url})'
     messages:
       instagram_story_content: '%{story_sender} hikayesinde senden bahsetti: '
       instagram_deleted_story_content: Bu hikaye artık mevcut değil.
@@ -567,6 +590,8 @@ tr:
     upgrade: 'Captain AI''yi etkinleştirmek için planınızı yükseltin'
     disabled: 'Bu hesap için Captain AI devre dışı.'
     api_key_missing: 'Captain AI API anahtarı yapılandırılmamış.'
+    reply_suggestion:
+      failed: 'Could not write a reply suggestion. Please try again.'
     copilot:
       using_tool: '%{function_name} aracını kullanıyor'
       approval_superseded: 'The agent sent a new message instead of approving this change.'
@@ -594,6 +619,7 @@ tr:
         display: 'Preparing the results'
         get_report: 'Reading the reports'
         get_account_directory: 'Looking up agents, inboxes and teams'
+        search_chatwoot_docs: 'Searching the Chatwoot docs'
     documents:
       limit_exceeded: 'Belge sınırı aşıldı'
       pdf_format_error: 'PDF dosyası olmalıdır'
@@ -679,7 +705,7 @@ tr:
       results_for: "Search Results for '%{query}'"
       no_results: "No results found for '%{query}'"
       found_results:
-        one: Found 1 result
+        one: 'Found %{count} result'
         other: 'Found %{count} results'
       submit: Ara
     toc_header: 'Bu sayfada'
@@ -894,6 +920,7 @@ tr:
         editor: 'Editor'
         assistant: 'Asistan'
         copilot_workflows: 'Copilot'
+        scenario_tool_suggestion: 'Scenario tool suggestions'
         document_faq_generation: 'Document FAQ generation'
         conversation_faq_generation: 'Conversation FAQ generation'
         conversation_faq_matching: 'Conversation FAQ matching'

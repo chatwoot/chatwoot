@@ -17,6 +17,22 @@ RSpec.describe 'Public Inbox Contact Conversation Messages API', type: :request 
       expect(data.length).to eq 2
     end
 
+    it 'renders an agent message and an attachment message in the documented shape' do
+      agent = create(:user, account: conversation.account)
+      agent.avatar.attach(io: Rails.root.join('spec/assets/avatar.png').open, filename: 'avatar.png', content_type: 'image/png')
+      agent_message = create(:message, account: conversation.account, inbox: conversation.inbox, conversation: conversation,
+                                       message_type: :outgoing, sender: agent)
+      create(:message, :with_attachment, account: conversation.account, inbox: conversation.inbox, conversation: conversation)
+
+      get "/public/api/v1/inboxes/#{api_channel.identifier}/contacts/#{contact_inbox.source_id}/conversations/#{conversation.display_id}/messages"
+
+      expect(response).to conform_schema(200)
+      sender = response.parsed_body.find { |message| message['id'] == agent_message.id }['sender']
+      expect(sender).to include('id' => agent.id, 'name' => agent.name, 'type' => 'user', 'availability_status' => nil)
+      expect(sender['thumbnail']).to be_present
+      expect(sender['thumbnail']).to eq(agent.avatar_url)
+    end
+
     it 'does not return messages from a conversation in another inbox even when both share the same contact' do
       other_channel = create(:channel_api, account: conversation.account)
       other_contact_inbox = create(:contact_inbox, contact: contact, inbox: other_channel.inbox)
@@ -69,7 +85,8 @@ RSpec.describe 'Public Inbox Contact Conversation Messages API', type: :request 
 
   describe 'PATCH /public/api/v1/inboxes/{identifier}/contact/{source_id}/conversations/{conversation_id}/messages/{id}' do
     it 'updates a message in the conversation' do
-      message = create(:message, account: conversation.account, inbox: conversation.inbox, conversation: conversation)
+      message = create(:message, account: conversation.account, inbox: conversation.inbox, conversation: conversation,
+                                 message_type: :outgoing, content_type: 'input_select', content_attributes: { items: [{ title: 'test' }] })
       patch "/public/api/v1/inboxes/#{api_channel.identifier}/contacts/#{contact_inbox.source_id}/conversations/" \
             "#{conversation.display_id}/messages/#{message.id}",
             params: { submitted_values: [{ title: 'test' }] }
@@ -79,8 +96,33 @@ RSpec.describe 'Public Inbox Contact Conversation Messages API', type: :request 
       expect(data['content_attributes']['submitted_values'].first['title']).to eq 'test'
     end
 
+    it 'does not update or return a message that does not ask for input', :aggregate_failures do
+      messages = [
+        create(:message, account: conversation.account, inbox: conversation.inbox, conversation: conversation, message_type: :outgoing),
+        create(:message, account: conversation.account, inbox: conversation.inbox, conversation: conversation, message_type: :outgoing,
+                         private: true, content: 'internal note'),
+        create(:message, account: conversation.account, inbox: conversation.inbox, conversation: conversation, message_type: :outgoing,
+                         private: true, content_type: 'input_select', content_attributes: { items: [{ title: 'test' }] }),
+        create(:message, account: conversation.account, inbox: conversation.inbox, conversation: conversation, message_type: :activity,
+                         content_type: 'input_select', content_attributes: { items: [{ title: 'test' }] }),
+        create(:message, account: conversation.account, inbox: conversation.inbox, conversation: conversation, message_type: :incoming,
+                         sender: contact, content_type: 'input_select', content_attributes: { items: [{ title: 'test' }] })
+      ]
+
+      messages.each do |message|
+        patch "/public/api/v1/inboxes/#{api_channel.identifier}/contacts/#{contact_inbox.source_id}/conversations/" \
+              "#{conversation.display_id}/messages/#{message.id}",
+              params: { submitted_values: [{ title: 'test' }] }
+
+        expect(response).to have_http_status(:not_found)
+        expect(response.body).not_to include('internal note')
+        expect(message.reload.submitted_values).to be_nil
+      end
+    end
+
     it 'updates CSAT survey response for the conversation' do
-      message = create(:message, account: conversation.account, inbox: conversation.inbox, conversation: conversation, content_type: 'input_csat')
+      message = create(:message, account: conversation.account, inbox: conversation.inbox, conversation: conversation,
+                                 content_type: 'input_csat', message_type: :template)
       # since csat survey is created in async job, we are mocking the creation.
       create(:csat_survey_response, conversation: conversation, message: message, rating: 4, feedback_message: 'amazing experience')
 
@@ -97,7 +139,8 @@ RSpec.describe 'Public Inbox Contact Conversation Messages API', type: :request 
 
     it 'rejects a submission at the configured deadline without saving it' do
       conversation.inbox.update!(csat_config: { response_window_days: 2 })
-      message = create(:message, conversation: conversation, content_type: 'input_csat', created_at: Time.current.change(usec: 0))
+      message = create(:message, conversation: conversation, content_type: 'input_csat', message_type: :template,
+                                 created_at: Time.current.change(usec: 0))
 
       travel_to(message.created_at + 48.hours) do
         patch "/public/api/v1/inboxes/#{api_channel.identifier}/contacts/#{contact_inbox.source_id}/conversations/" \
@@ -111,7 +154,8 @@ RSpec.describe 'Public Inbox Contact Conversation Messages API', type: :request 
     end
 
     it 'returns update error if CSAT message sent more than 14 days' do
-      message = create(:message, account: conversation.account, inbox: conversation.inbox, conversation: conversation, content_type: 'input_csat',
+      message = create(:message, account: conversation.account, inbox: conversation.inbox, conversation: conversation,
+                                 content_type: 'input_csat', message_type: :template,
                                  created_at: 15.days.ago)
       # since csat survey is created in async job, we are mocking the creation.
       create(:csat_survey_response, conversation: conversation, message: message, rating: 4, feedback_message: 'amazing experience')

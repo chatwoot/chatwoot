@@ -42,11 +42,11 @@
     "TAG_BUTTON": "etiqueta"
   },
   "FEATURE_ANNOUNCEMENT": {
-    "BADGE": "New",
+    "BADGE": "Nuevo",
     "DISMISS": "Got it",
     "PREVIOUS": "Anterior",
     "NEXT": "Siguiente",
-    "DISMISS_HINT": "Press {key} to close",
+    "DISMISS_HINT": "Presiona {key} para cerrar",
     "ESCAPE_KEY": "Esc",
     "CLOSE": "Cerrar"
   },

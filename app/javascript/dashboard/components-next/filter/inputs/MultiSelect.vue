@@ -113,16 +113,19 @@ const toggleOption = option => {
 
 <template>
   <DropdownContainer class="min-w-0">
-    <template #trigger="{ toggle }">
+    <template #trigger="{ toggle, isOpen }">
       <button
         v-if="hasItems"
+        type="button"
+        :aria-expanded="isOpen"
         class="bg-n-alpha-2 py-2 rounded-lg h-8 flex items-center px-0 max-w-full"
         @click="toggleDropdown(toggle)"
       >
         <div
           v-for="item in selectedVisibleItems"
-          :key="item.name"
-          class="px-3 border-e border-n-weak text-n-slate-12 text-sm flex gap-2 items-center max-w-[100px] min-w-0"
+          :key="item.id"
+          :title="item.name"
+          class="px-3 border-e border-n-weak text-n-slate-12 text-sm flex gap-2 items-center max-w-32 min-w-0 sm:max-w-40"
         >
           <Icon v-if="item.icon" :icon="item.icon" class="flex-shrink-0" />
           <EmojiIcon
@@ -151,7 +154,15 @@ const toggleOption = option => {
           <Icon icon="i-lucide-plus" />
         </div>
       </button>
-      <Button v-else sm slate faded @click="toggleDropdown(toggle)">
+      <Button
+        v-else
+        type="button"
+        sm
+        slate
+        faded
+        :aria-expanded="isOpen"
+        @click="toggleDropdown(toggle)"
+      >
         <template #icon>
           <Icon icon="i-lucide-plus" class="text-n-slate-11" />
         </template>
@@ -177,7 +188,9 @@ const toggleOption = option => {
             :key="option.id"
             :icon="option.icon"
             preserve-open
-            @click="toggleOption(option)"
+            type="button"
+            :aria-pressed="selectedIds.includes(option.id)"
+            :click="() => toggleOption(option)"
           >
             <template v-if="option.emoji || option.color" #icon>
               <EmojiIcon

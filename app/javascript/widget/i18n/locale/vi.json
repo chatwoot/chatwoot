@@ -117,6 +117,7 @@
   "CSAT": {
     "TITLE": "Đánh giá hội thoại",
     "SUBMITTED_TITLE": "Cảm ơn vì đã đánh giá",
+    "EXPIRED_TITLE": "This survey has expired and is no longer accepting ratings",
     "PLACEHOLDER": "Cho chúng tôi biết thêm..."
   },
   "EMAIL_TRANSCRIPT": {

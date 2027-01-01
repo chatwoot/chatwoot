@@ -3,6 +3,9 @@ class Messages::MessageBuilder
   include ::EmailHelper
   include ::DataHelper
 
+  # Temporary compatibility for integrations that still send the numeric enum values.
+  NUMERIC_MESSAGE_TYPES = { '0' => 'incoming', '1' => 'outgoing' }.freeze
+
   attr_reader :message
 
   def initialize(user, conversation, params)
@@ -11,7 +14,8 @@ class Messages::MessageBuilder
     @conversation = conversation
     @user = user
     @account = conversation.account
-    @message_type = params[:message_type] || 'outgoing'
+    requested_message_type = (params[:message_type] || 'outgoing').to_s
+    @message_type = NUMERIC_MESSAGE_TYPES.fetch(requested_message_type, requested_message_type)
     @attachments = params[:attachments]
     @is_voice_message = ActiveModel::Type::Boolean.new.cast(params[:is_voice_message])
     @automation_rule = content_attributes&.dig(:automation_rule_id)
@@ -25,6 +29,7 @@ class Messages::MessageBuilder
     @message = @conversation.messages.build(message_params)
     process_attachments
     process_emails
+    validate_channel_email_limits
     # When the message has no quoted content, it will just be rendered as a regular message
     # The frontend is equipped to handle this case
     process_email_content
@@ -110,6 +115,22 @@ class Messages::MessageBuilder
     @message.content_attributes[:email] = { subject: @params[:subject] } if @params[:subject].present? && !@private
   end
 
+  def validate_channel_email_limits
+    return unless channel_email_limit_applies?
+
+    recipient_count = @message.email_recipients.size
+    if recipient_count > Account::MAX_CHANNEL_EMAIL_RECIPIENTS
+      @message.errors.add(:base, I18n.t('errors.messages.email_recipients_limit_exceeded', count: Account::MAX_CHANNEL_EMAIL_RECIPIENTS))
+      raise ActiveRecord::RecordInvalid, @message
+    end
+    raise CustomExceptions::Account::EmailLimitExceeded.new({}) unless @account.within_channel_email_rate_limit?(recipient_count)
+  end
+
+  def channel_email_limit_applies?
+    email_inbox? && @message.email_notifiable_message? && @message.source_id.blank? &&
+      @conversation.inbox.channel.sends_via_installation_mailer? && @account.channel_email_limit_enforced?
+  end
+
   def process_email_content
     return unless should_process_email_content?
 
@@ -125,8 +146,12 @@ class Messages::MessageBuilder
   end
 
   def message_type
+    unless Message.message_types.key?(@message_type)
+      raise StandardError, I18n.t('errors.messages.message_type.unsupported', message_type: @message_type)
+    end
+
     if @conversation.inbox.channel_type != 'Channel::Api' && @message_type == 'incoming'
-      raise StandardError, 'Incoming messages are only allowed in Api inboxes'
+      raise StandardError, I18n.t('errors.messages.message_type.incoming_api_inbox_only')
     end
 
     @message_type

@@ -1,6 +1,8 @@
 module Enterprise::Concerns::Inbox
   extend ActiveSupport::Concern
 
+  CREATE_LIMIT_LOCK_NAMESPACE = -1
+
   included do
     has_one :captain_inbox, dependent: :destroy, class_name: 'CaptainInbox'
     has_one :captain_assistant,
@@ -25,6 +27,10 @@ module Enterprise::Concerns::Inbox
   end
 
   def ensure_create_permitted
+    lock = Arel::Nodes::NamedFunction.new(
+      'pg_advisory_xact_lock', [Arel::Nodes.build_quoted(CREATE_LIMIT_LOCK_NAMESPACE), Arel::Nodes.build_quoted(account_id)]
+    )
+    self.class.connection.select_value(Arel::SelectManager.new.project(lock))
     raise CustomExceptions::Inbox::LimitExceeded.new({}) if account.inboxes.count >= account.usage_limits[:inboxes]
   end
 end

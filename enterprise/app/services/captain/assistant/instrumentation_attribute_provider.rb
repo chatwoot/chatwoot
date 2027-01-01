@@ -19,6 +19,7 @@ class Captain::Assistant::InstrumentationAttributeProvider
     Captain::ResponsesConfig.metadata(chat, protocol: protocol).each do |key, value|
       attributes[format(ATTR_LANGFUSE_OBSERVATION_METADATA, key)] = value.to_s
     end
+    attributes.merge!(Integrations::LlmUsageDetails.attributes(message.tokens))
     if @service.send(:message_burst_protection_active?)
       attributes[format(ATTR_LANGFUSE_OBSERVATION_METADATA, 'discarded')] = @service.send(:newer_customer_message_arrived?).to_s
     end

@@ -29,6 +29,7 @@ const props = defineProps({
   businessHours: { type: Boolean, default: false },
   bucketValue: { type: Number, default: null },
   isAverageMetric: { type: Boolean, default: false },
+  showNavigation: { type: Boolean, default: true },
   canPrev: { type: Boolean, default: false },
   canNext: { type: Boolean, default: false },
 });
@@ -153,7 +154,7 @@ const navigate = direction => {
 };
 
 const onKeydown = event => {
-  if (!props.open) return;
+  if (!props.open || !props.showNavigation) return;
 
   if (event.key === 'ArrowLeft') {
     navigate(-1);
@@ -221,6 +222,7 @@ watch(
         @click="viewAllConversations"
       />
       <Button
+        v-if="showNavigation"
         ghost
         slate
         size="sm"
@@ -231,6 +233,7 @@ watch(
         @click="navigate(-1)"
       />
       <Button
+        v-if="showNavigation"
         ghost
         slate
         size="sm"

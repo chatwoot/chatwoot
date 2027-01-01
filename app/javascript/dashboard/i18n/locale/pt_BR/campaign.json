@@ -203,7 +203,7 @@
             "PLACEHOLDER": "Selecione um modelo"
           },
           "EMPTY_STATE": "Selecione uma caixa de entrada para carregar os modelos aprovados dela",
-          "NO_TEMPLATES": "Esta caixa de entrada não tem modelos aprovados que possam ser usados em uma campanha",
+          "NO_TEMPLATES": "Esta caixa de entrada não tem modelos aprovados",
           "HEADER_LABEL": "Cabeçalho",
           "INVALID_MEDIA_URL": "Digite uma URL HTTP ou HTTPS válida.",
           "HEADER_PLACEHOLDER": "Digite o cabeçalho {type}",

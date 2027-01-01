@@ -117,6 +117,7 @@
   "CSAT": {
     "TITLE": "Avalie sua conversa",
     "SUBMITTED_TITLE": "Obrigado por enviar a classificação",
+    "EXPIRED_TITLE": "Esta pesquisa expirou e não aceita mais avaliações",
     "PLACEHOLDER": "Conte-nos mais..."
   },
   "EMAIL_TRANSCRIPT": {

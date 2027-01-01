@@ -96,6 +96,20 @@ RSpec.describe 'Webhooks::InstagramController', type: :request do
       expect(Webhooks::InstagramEventsJob).to have_received(:perform_later)
     end
 
+    it 'enqueues the request body when the query string has conflicting fields' do
+      allow(Webhooks::InstagramEventsJob).to receive(:perform_later)
+      query = Rack::Utils.build_nested_query(object: 'instagram', entry: [{ id: 'query-entry', messaging: [{ message: { text: 'query' } }] }])
+
+      with_modified_env INSTAGRAM_APP_SECRET: client_secret do
+        post "/webhooks/instagram?#{query}",
+             params: body,
+             headers: { 'CONTENT_TYPE' => 'application/json', 'X-Hub-Signature-256' => signature_for(body) }
+      end
+
+      expect(response).to have_http_status(:success)
+      expect(Webhooks::InstagramEventsJob).to have_received(:perform_later).with(JSON.parse(body)['entry'])
+    end
+
     it 'returns unauthorized when signature is missing' do
       allow(Webhooks::InstagramEventsJob).to receive(:perform_later)
 

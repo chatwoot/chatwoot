@@ -12,7 +12,8 @@ describe Enterprise::Billing::HandleStripeEventService do
       current_period_end: period_end,
       cancel_at: period_end,
       cancel_at_period_end: false,
-      plan: { id: 'price_enterprise', product: 'prod_enterprise' }
+      plan: { id: 'price_enterprise', product: 'prod_enterprise' },
+      automatic_tax: { enabled: true }
     }
   end
   let!(:account) do
@@ -76,7 +77,9 @@ describe Enterprise::Billing::HandleStripeEventService do
     expect(account.limits['captain_responses']).to eq(800)
   end
 
-  it 'clears the cancellation date when the subscription is finally deleted' do
+  it 'clears the cancellation date and turns tax on for the free plan when the subscription is finally deleted' do
+    tax_service = instance_double(Enterprise::Billing::AutomaticTaxService, perform: nil)
+    allow(Enterprise::Billing::AutomaticTaxService).to receive(:new).with(account: account).and_return(tax_service)
     handle
     free_plan = { plan: { id: 'price_hacker', product: 'prod_hacker' }, quantity: 2, status: 'active',
                   current_period_end: period_end }.with_indifferent_access
@@ -85,5 +88,6 @@ describe Enterprise::Billing::HandleStripeEventService do
     handle({ status: 'canceled' }, type: 'customer.subscription.deleted')
 
     expect(account.custom_attributes).to include('plan_name' => 'Hacker', 'subscription_cancels_on' => nil)
+    expect(tax_service).to have_received(:perform)
   end
 end

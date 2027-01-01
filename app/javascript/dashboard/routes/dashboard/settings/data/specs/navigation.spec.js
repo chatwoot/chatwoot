@@ -6,9 +6,16 @@ import DataExportsAPI from 'dashboard/api/dataExports';
 import dataRoutes from '../data.routes';
 import NewImportDialog from '../NewImportDialog.vue';
 import NewExportDialog from '../NewExportDialog.vue';
+import ExportTypeMenu from '../../reports/conversationExports/ExportTypeMenu.vue';
 import DataOperationList from '../components/DataOperationList.vue';
 import { saveExportDraft } from '../exportDraft';
 
+vi.mock(
+  '../../reports/conversationExports/useConversationExportAccess',
+  () => ({
+    useConversationExportAccess: () => true,
+  })
+);
 vi.mock('dashboard/api/dataImports', () => ({ default: { get: vi.fn() } }));
 vi.mock('dashboard/api/dataExports', () => ({ default: { get: vi.fn() } }));
 vi.mock('dashboard/composables/store', () => ({
@@ -33,7 +40,19 @@ describe('data operation navigation', () => {
     DataExportsAPI.get.mockResolvedValue({ data: { payload: [{ id: 2 }] } });
     router = createRouter({
       history: createMemoryHistory(),
-      routes: dataRoutes.routes,
+      routes: [
+        ...dataRoutes.routes,
+        {
+          name: 'conversation_reports',
+          path: '/accounts/:accountId/reports/conversation',
+          component: { template: '<main />' },
+        },
+        {
+          name: 'contacts_dashboard_index',
+          path: '/accounts/:accountId/contacts',
+          component: { template: '<main />' },
+        },
+      ],
     });
   });
 
@@ -76,6 +95,23 @@ describe('data operation navigation', () => {
     );
     await flushPromises();
   };
+
+  it.each([
+    ['conversations', 'conversation_reports', { action: 'export' }],
+    ['contacts', 'contacts_dashboard_index', {}],
+  ])(
+    'opens the %s workflow from Settings',
+    async (type, expectedName, query) => {
+      await openPage({ tab: 'export' });
+      wrapper.getComponent(ExportTypeMenu).vm.$emit('select', type);
+      await flushPromises();
+      expect(router.currentRoute.value).toMatchObject({
+        name: expectedName,
+        params: { accountId: '1' },
+        query,
+      });
+    }
+  );
 
   it('keeps the import dialog open after consuming a Contacts shortcut', async () => {
     await openPage({ tab: 'import', action: 'import' });

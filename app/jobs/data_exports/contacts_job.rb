@@ -52,7 +52,7 @@ class DataExports::ContactsJob < ApplicationJob
   end
 
   def owned?
-    @data_export.processing? && @data_export.active_run_id == @run_id
+    @data_export.owns_run?(@run_id)
   end
 
   def write_csv(file, contacts, columns)
@@ -89,17 +89,6 @@ class DataExports::ContactsJob < ApplicationJob
   end
 
   def publish(file)
-    blob = ActiveStorage::Blob.create_and_upload!(io: file, filename: "contacts-#{@data_export.id}.csv", content_type: 'text/csv')
-    @data_export.with_lock do
-      next unless owned?
-
-      raise Pundit::NotAuthorizedError unless @data_export.requester_authorized?
-
-      @data_export.export_file.attach(blob)
-      @data_export.update!(status: :completed, completed_at: Time.current, total_records: @data_export.processed_records)
-      DataExports::NotificationJob.perform_later(@data_export)
-    end
-  ensure
-    blob&.purge_later if blob && !blob.attachments.exists?
+    DataExports::Publication.new(@data_export, @run_id).publish!(file, "contacts-#{@data_export.id}.csv", 'text/csv')
   end
 end

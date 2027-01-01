@@ -7,6 +7,8 @@ import {
   hasValidAvatarUrl,
   timeStampAppendedURL,
   getHostNameFromURL,
+  isExternalLink,
+  getMisleadingLinkTextHost,
   extractFilenameFromUrl,
   sanitizeAllowedDomains,
 } from '../URLHelper';
@@ -354,6 +356,51 @@ describe('#URL Helpers', () => {
     it('lowercases entries and de-duplicates preserving order', () => {
       const input = 'Example.com,FOO.bar,example.com,Bar.Baz,foo.BAR';
       expect(sanitizeAllowedDomains(input)).toBe('example.com,foo.bar,bar.baz');
+    });
+  });
+
+  describe('isExternalLink', () => {
+    const CURRENT_HOST = 'app.chatwoot.com';
+
+    it('is true for an http link to another site', () => {
+      expect(isExternalLink('https://example.com/a', CURRENT_HOST)).toBe(true);
+    });
+
+    it('is false for a link to this installation', () => {
+      expect(
+        isExternalLink('https://app.chatwoot.com/app/accounts/1', CURRENT_HOST)
+      ).toBe(false);
+    });
+
+    it('is false for links that are not http', () => {
+      expect(isExternalLink('mailto:a@example.com', CURRENT_HOST)).toBe(false);
+      expect(isExternalLink('tel:+14155550100', CURRENT_HOST)).toBe(false);
+    });
+  });
+
+  describe('getMisleadingLinkTextHost', () => {
+    it('returns the shown site when the text names a different site', () => {
+      expect(
+        getMisleadingLinkTextHost('help.acme.com', 'https://evil.example/login')
+      ).toBe('help.acme.com');
+    });
+
+    it('returns null when the text names the same site', () => {
+      expect(
+        getMisleadingLinkTextHost(
+          'https://www.acme.com/pricing',
+          'https://acme.com/pricing'
+        )
+      ).toBeNull();
+    });
+
+    it('returns null when the text is not a web address', () => {
+      expect(
+        getMisleadingLinkTextHost('click here', 'https://evil.example')
+      ).toBeNull();
+      expect(
+        getMisleadingLinkTextHost('v1.2', 'https://evil.example')
+      ).toBeNull();
     });
   });
 });

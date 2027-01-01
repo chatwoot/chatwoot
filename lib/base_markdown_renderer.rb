@@ -1,5 +1,6 @@
 class BaseMarkdownRenderer < CommonMarker::HtmlRenderer
   include MarkdownRendererUrlSanitizer
+  include MarkdownCodeBlockRenderer
 
   # Email clients drop stylesheets, so tables carry inline styles. Translucent grays suit any
   # background (white email, blue bubble, dark mode); the solid border is Outlook's fallback.

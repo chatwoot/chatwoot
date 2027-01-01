@@ -1,6 +1,8 @@
 import { mount, flushPromises } from '@vue/test-utils';
 
 import ShopifyBilling from '../ShopifyBilling.vue';
+import BillingHelpCard from '../components/BillingHelpCard.vue';
+import LegalComplianceCard from '../components/LegalComplianceCard.vue';
 import EnterpriseAccountAPI from 'dashboard/api/enterprise/account';
 
 const mocks = vi.hoisted(() => ({
@@ -43,6 +45,7 @@ vi.mock('vue-i18n', async importOriginal => {
 vi.mock('dashboard/api/enterprise/account', () => ({
   default: {
     billingSummary: vi.fn(),
+    getLegalCompliance: vi.fn(),
   },
 }));
 
@@ -102,6 +105,7 @@ const mountComponent = () =>
           template: '<div>{{ label }}: {{ value }}</div>',
         },
         ButtonV4: ButtonStub,
+        BillingHelpCard: true,
         LegalComplianceCard: true,
       },
     },
@@ -113,6 +117,10 @@ describe('ShopifyBilling', () => {
     mocks.replace.mockReset();
     mocks.dispatch.mockReset();
     EnterpriseAccountAPI.billingSummary.mockReset();
+    EnterpriseAccountAPI.getLegalCompliance.mockReset();
+    EnterpriseAccountAPI.getLegalCompliance.mockResolvedValue({
+      data: { dpa_signing_url: null, billing_help: null },
+    });
   });
 
   it('renders the normalized Shopify subscription summary', async () => {
@@ -138,6 +146,26 @@ describe('ShopifyBilling', () => {
       'Manage your Acme plan in Shopify.'
     );
     expect(wrapper.text()).toContain('BILLING_SETTINGS.SHOPIFY.RENEWS_ON');
+    expect(wrapper.findComponent(BillingHelpCard).exists()).toBe(false);
+  });
+
+  it('shows the configured DPA link and billing help for a Shopify account', async () => {
+    const signingUrl = 'https://app.hellosign.com/s/example';
+    const billingHelp = 'Meet **Jane Doe**.';
+    EnterpriseAccountAPI.billingSummary.mockResolvedValue({ data: summary });
+    EnterpriseAccountAPI.getLegalCompliance.mockResolvedValue({
+      data: { dpa_signing_url: signingUrl, billing_help: billingHelp },
+    });
+
+    const wrapper = mountComponent();
+    await flushPromises();
+
+    expect(
+      wrapper.findComponent(LegalComplianceCard).props('dpaSigningUrl')
+    ).toBe(signingUrl);
+    expect(wrapper.findComponent(BillingHelpCard).props('content')).toBe(
+      billingHelp
+    );
   });
 
   it('labels annual prices with their actual billing period', async () => {

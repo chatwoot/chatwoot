@@ -65,10 +65,7 @@
         "CANCEL": "Odustani",
         "SUBMIT": "Connect Store"
       },
-      "HELP_TEXT": {
-        "TITLE": "Kako koristiti Shopify integraciju?",
-        "BODY": "Ovom je integracijom vaša Shopify trgovina ***{storeDomain}*** povezana s vašim Chatwoot radnim prostorom. Evo što možete raditi:\n\n**Pratite narudžbe u razgovorima:** Kada otvorite razgovor, Shopify bočna traka automatski će prikazati nedavne narudžbe kupca na temelju njegove adrese e-pošte. Vaš tim za podršku tako odmah dobiva kontekst bez promjene kartice.\n\n**Pristupite podacima o narudžbi:** Pregledavajte status narudžbe, status obrade i ukupan iznos izravno u panelu razgovora."
-      },
+      "CONNECTED_DESCRIPTION": "View Shopify order details in the conversation sidebar.",
       "ERROR": "There was an error connecting to Shopify. Please try again or contact support if the issue persists.",
       "PENDING_INSTALL": {
         "SUCCESS": "Shopify trgovina uspješno je povezana.",
@@ -78,6 +75,23 @@
         "TITLE": "Odaberite radni prostor",
         "DESCRIPTION": "Odaberite radni prostor koji želite povezati sa svojom Shopify trgovinom. Za obnovu prethodne veze odaberite izvorni radni prostor.",
         "UNAVAILABLE": "Nije pronađen odgovarajući radni prostor ni valjana instalacija. Ponovno pokrenite instalaciju ili se prijavite kao administrator radnog prostora."
+      },
+      "STOREFRONT_WIDGET": {
+        "TITLE": "Storefront chat",
+        "DESCRIPTION": "Choose the inbox that will receive shopper messages.",
+        "INBOX_LABEL": "Website inbox",
+        "SELECT_INBOX": "Select an inbox",
+        "NO_INBOXES": "Add a Website inbox in Settings → Inboxes to set up storefront chat.",
+        "SAVE": "Save inbox",
+        "CHANGE_INBOX": "Change inbox",
+        "STOREFRONT_LABEL": "Shopify theme",
+        "OPEN_THEME_EDITOR": "Open theme editor",
+        "ENABLE_IN_SHOPIFY": "If you previously pasted the Chatwoot snippet into your Shopify theme, remove it before enabling the app embed. In App embeds, turn on Chatwoot chat and save. Send a test message from your storefront and check that it arrives in the selected inbox.",
+        "RECONNECT": "Reconnect Shopify",
+        "RECONNECT_HELP": "Shopify rejected the saved connection. Reconnect your store to continue setting up storefront chat.",
+        "LOAD_ERROR": "Could not load your storefront chat settings.",
+        "SAVE_ERROR": "Could not save the inbox for storefront chat.",
+        "RETRY": "Pokušaj ponovno"
       },
       "CUSTOM_APP": {
         "TITLE": "Poveži putem vlastite Shopify aplikacije",
@@ -117,7 +131,7 @@
         "DETAILS_SAVED": "Podaci aplikacije su spremljeni. Za povezivanje dovršite Shopify postavke u nastavku."
       }
     },
-    "HEADER": "Integrations",
+    "HEADER": "Integracije",
     "DESCRIPTION": "Chatwoot integrates with multiple tools and services to improve your team's efficiency. Explore the list below to configure your favorite apps.",
     "LEARN_MORE": "Learn more about integrations",
     "LOADING": "Fetching integrations",
@@ -145,7 +159,7 @@
         "COPY_SUCCESS": "Secret copied to clipboard",
         "TOGGLE": "Toggle secret visibility",
         "CREATED_DESC": "Your webhook has been created. Use the secret below to verify webhook signatures. Please copy it now — you can also find it later in the webhook edit form.",
-        "DONE": "Done"
+        "DONE": "Gotovo"
       },
       "COUNT": "{n} webhook | {n} webhooks",
       "SEARCH_PLACEHOLDER": "Search webhooks...",
@@ -154,7 +168,7 @@
         "CANCEL": "Odustani",
         "DESC": "Webhook events provide you the realtime information about what's happening in your Chatwoot account. Please enter a valid URL to configure a callback.",
         "SUBSCRIPTIONS": {
-          "LABEL": "Events",
+          "LABEL": "Događaji",
           "EVENTS": {
             "CONVERSATION_CREATED": "Conversation Created",
             "CONVERSATION_STATUS_CHANGED": "Conversation Status Changed",
@@ -166,7 +180,10 @@
             "CONTACT_UPDATED": "Contact updated",
             "CONVERSATION_TYPING_ON": "Conversation Typing On",
             "CONVERSATION_TYPING_OFF": "Conversation Typing Off",
-            "INBOX_UPDATED": "Pretinac je ažuriran"
+            "INBOX_UPDATED": "Pretinac je ažuriran",
+            "ARTICLE_CREATED": "Help center article created",
+            "ARTICLE_UPDATED": "Help center article updated",
+            "ARTICLE_DELETED": "Help center article deleted"
           }
         },
         "NAME": {
@@ -176,7 +193,7 @@
         "END_POINT": {
           "LABEL": "Webhook URL",
           "PLACEHOLDER": "Example: {webhookExampleURL}",
-          "ERROR": "Please enter a valid URL"
+          "ERROR": "Unesite valjan URL"
         },
         "EDIT_SUBMIT": "Update webhook",
         "ADD_SUBMIT": "Create webhook"
@@ -186,7 +203,7 @@
       "HEADER": "Webhook settings",
       "HEADER_BTN_TXT": "Add new webhook",
       "LOADING": "Fetching attached webhooks",
-      "SEARCH_404": "There are no items matching this query",
+      "SEARCH_404": "Ne postoji rezultat za zadano pretraživanje",
       "SIDEBAR_TXT": "<p><b>Webhooks</b> </p> <p>Webhooks are HTTP callbacks which can be defined for every account. They are triggered by events like message creation in Chatwoot. You can create more than one webhook for this account. <br /><br /> For creating a <b>webhook</b>, click on the <b>Add new webhook</b> button. You can also remove any existing webhook by clicking on the Delete button.</p>",
       "LIST": {
         "404": "There are no webhooks configured for this account.",
@@ -201,7 +218,7 @@
         "TITLE": "Edit webhook",
         "API": {
           "SUCCESS_MESSAGE": "Webhook configuration updated successfully",
-          "ERROR_MESSAGE": "Could not connect to Woot Server, Please try again later"
+          "ERROR_MESSAGE": "Povezivanje s poslužiteljem Chatwoot nije uspjelo. Pokušajte ponovno kasnije."
         }
       },
       "ADD": {
@@ -209,14 +226,14 @@
         "TITLE": "Add new webhook",
         "API": {
           "SUCCESS_MESSAGE": "Webhook configuration added successfully",
-          "ERROR_MESSAGE": "Could not connect to Woot Server, Please try again later"
+          "ERROR_MESSAGE": "Povezivanje s poslužiteljem Chatwoot nije uspjelo. Pokušajte ponovno kasnije."
         }
       },
       "DELETE": {
         "BUTTON_TEXT": "Izbriši",
         "API": {
           "SUCCESS_MESSAGE": "Webhook deleted successfully",
-          "ERROR_MESSAGE": "Could not connect to Woot Server, Please try again later"
+          "ERROR_MESSAGE": "Povezivanje s poslužiteljem Chatwoot nije uspjelo. Pokušajte ponovno kasnije."
         },
         "CONFIRM": {
           "TITLE": "Potvrdi brisanje",
@@ -227,6 +244,7 @@
       }
     },
     "SLACK": {
+      "CONNECTION_ERROR": "Could not connect Slack. Please try again.",
       "HEADER": "Slack",
       "DELETE": "Izbriši",
       "DELETE_CONFIRMATION": {
@@ -255,9 +273,9 @@
         "UPDATE_SUCCESS": "Ponašanje Slack niti uspješno je ažurirano"
       },
       "SELECT_CHANNEL": {
-        "OPTION_LABEL": "Select a channel",
+        "OPTION_LABEL": "Odaberite kanal",
         "UPDATE": "Ažuriraj",
-        "BUTTON_TEXT": "Connect channel",
+        "BUTTON_TEXT": "Poveži kanal",
         "DESCRIPTION": "Your Slack workspace is now linked with Chatwoot. However, the integration is currently inactive. To activate the integration and connect a channel to Chatwoot, please click the button below.\n\n**Note:** If you are attempting to connect a private channel, add the Chatwoot app to the Slack channel before proceeding with this step.",
         "ATTENTION_REQUIRED": "Attention required",
         "EXPIRED": "Your Slack integration has expired. To continue receiving messages on Slack, please delete the integration and connect your workspace again."
@@ -267,7 +285,7 @@
       "FAILED_TO_FETCH_CHANNELS": "There was an error fetching the channels from Slack, please try again"
     },
     "DYTE": {
-      "CLICK_HERE_TO_JOIN": "Click here to join",
+      "CLICK_HERE_TO_JOIN": "Kliknite ovdje za pridruživanje",
       "LEAVE_THE_ROOM": "Leave the room",
       "START_VIDEO_CALL_HELP_TEXT": "Start a new video call with the customer",
       "JOIN_ERROR": "There was an error joining the call, please try again",
@@ -282,7 +300,7 @@
         "REPHRASE": "Improve Writing",
         "FIX_SPELLING_GRAMMAR": "Fix Spelling and Grammar",
         "SHORTEN": "Shorten",
-        "EXPAND": "Expand",
+        "EXPAND": "Proširi",
         "MAKE_FRIENDLY": "Change message tone to friendly",
         "MAKE_FORMAL": "Use formal tone",
         "SIMPLIFY": "Simplify",
@@ -324,7 +342,7 @@
         "KEY_PLACEHOLDER": "Enter your OpenAI API key",
         "BUTTONS": {
           "NEED_HELP": "Trebate pomoć?",
-          "DISMISS": "Dismiss",
+          "DISMISS": "Odbaci",
           "FINISH": "Finish Setup"
         },
         "DISMISS_MESSAGE": "You can setup OpenAI integration later Whenever you want.",
@@ -346,16 +364,21 @@
         "GENERATING": "Generiranje...",
         "CANCEL": "Odustani"
       },
-      "GENERATE_ERROR": "Došlo je do greške tijekom procesiranja sadržaja, molim pokušajte ponovno"
+      "GENERATE_ERROR": "Došlo je do greške tijekom procesiranja sadržaja, molim pokušajte ponovno",
+      "NO_REPLY_NEEDED": "No reply needed. {reason}",
+      "AGENT_NOTE_LABEL": "Note for you:",
+      "REPLY_SUGGESTION_TIMEOUT": "The reply suggestion is taking too long. Please try again.",
+      "REPLY_SUGGESTION_DISCONNECTED": "The connection was lost while writing the reply suggestion. Please try again."
     },
     "DELETE": {
       "BUTTON_TEXT": "Izbriši",
       "API": {
-        "SUCCESS_MESSAGE": "Integration deleted successfully"
+        "SUCCESS_MESSAGE": "Integration deleted successfully",
+        "ERROR_MESSAGE": "Could not disconnect the integration. Please try again."
       }
     },
     "CONNECT": {
-      "BUTTON_TEXT": "Connect"
+      "BUTTON_TEXT": "Poveži"
     },
     "DASHBOARD_APPS": {
       "TITLE": "Dashboard Apps",
@@ -387,22 +410,22 @@
       },
       "CREATE": {
         "HEADER": "Add a new dashboard app",
-        "FORM_SUBMIT": "Submit",
+        "FORM_SUBMIT": "Pošalji",
         "FORM_CANCEL": "Odustani",
         "API_SUCCESS": "Dashboard app configured successfully",
         "API_ERROR": "We couldn't create an app. Please try again later"
       },
       "UPDATE": {
         "HEADER": "Edit dashboard app",
-        "FORM_SUBMIT": "Update",
+        "FORM_SUBMIT": "Ažuriraj",
         "FORM_CANCEL": "Odustani",
         "API_SUCCESS": "Dashboard app updated successfully",
         "API_ERROR": "We couldn't update the app. Please try again later"
       },
       "DELETE": {
         "CONFIRM_YES": "Yes, delete it",
-        "CONFIRM_NO": "No, keep it",
-        "TITLE": "Confirm deletion",
+        "CONFIRM_NO": "Ne, zadrži",
+        "TITLE": "Potvrdite brisanje",
         "MESSAGE": "Are you sure to delete the app - {appName}?",
         "API_SUCCESS": "Dashboard app deleted successfully",
         "API_ERROR": "We couldn't delete the app. Please try again later"
@@ -413,13 +436,13 @@
       "ADD_OR_LINK_BUTTON": "Create/Link Linear Issue",
       "LOADING": "Fetching linear issues...",
       "LOADING_ERROR": "There was an error fetching the linear issues, please try again",
-      "CREATE": "Create",
+      "CREATE": "Izradi",
       "LINK": {
         "SEARCH": "Search issues",
         "SELECT": "Select issue",
         "TITLE": "Povezica",
         "EMPTY_LIST": "No linear issues found",
-        "LOADING": "Loading",
+        "LOADING": "Učitavanje",
         "ERROR": "There was an error fetching the linear issues, please try again",
         "LINK_SUCCESS": "Issue linked successfully",
         "LINK_ERROR": "There was an error linking the issue, please try again",
@@ -430,22 +453,22 @@
         "DESCRIPTION": "Create Linear issues from conversations, or link existing ones for seamless tracking.",
         "FORM": {
           "TITLE": {
-            "LABEL": "Title",
+            "LABEL": "Naslov",
             "PLACEHOLDER": "Enter title",
-            "REQUIRED_ERROR": "Title is required"
+            "REQUIRED_ERROR": "Naslov je obavezan"
           },
           "DESCRIPTION": {
-            "LABEL": "Description",
+            "LABEL": "Opis",
             "PLACEHOLDER": "Enter description"
           },
           "TEAM": {
             "LABEL": "Tim",
-            "PLACEHOLDER": "Select team",
-            "SEARCH": "Search team",
+            "PLACEHOLDER": "Odaberite tim",
+            "SEARCH": "Pretraži tim",
             "REQUIRED_ERROR": "Team is required"
           },
           "ASSIGNEE": {
-            "LABEL": "Assignee",
+            "LABEL": "Zadužena osoba",
             "PLACEHOLDER": "Select assignee",
             "SEARCH": "Search assignee"
           },
@@ -455,13 +478,13 @@
             "SEARCH": "Search priority"
           },
           "LABEL": {
-            "LABEL": "Label",
-            "PLACEHOLDER": "Select label",
-            "SEARCH": "Search label"
+            "LABEL": "Oznaka",
+            "PLACEHOLDER": "Odaberite oznaku",
+            "SEARCH": "Pretraži oznaku"
           },
           "STATUS": {
             "LABEL": "Status",
-            "PLACEHOLDER": "Select status",
+            "PLACEHOLDER": "Odaberite status",
             "SEARCH": "Search status"
           },
           "PROJECT": {
@@ -470,7 +493,7 @@
             "SEARCH": "Search project"
           }
         },
-        "CREATE": "Create",
+        "CREATE": "Izradi",
         "CANCEL": "Odustani",
         "CREATE_SUCCESS": "Issue created successfully",
         "CREATE_ERROR": "There was an error creating the issue, please try again",
@@ -480,8 +503,8 @@
       "ISSUE": {
         "STATUS": "Status",
         "PRIORITY": "Prioritet",
-        "ASSIGNEE": "Assignee",
-        "LABELS": "Labels",
+        "ASSIGNEE": "Zadužena osoba",
+        "LABELS": "Oznake",
         "CREATED_AT": "Created at {createdAt}"
       },
       "UNLINK": {
@@ -570,33 +593,37 @@
         "THIS_MONTH": "Ovaj mjesec",
         "LAST_MONTH": "Prošli mjesec"
       },
+      "HINT_DETAILS_LABEL": "How it's counted",
       "METRICS": {
         "HANDLED": {
           "LABEL": "Obrađeni razgovori",
-          "HINT": "Razgovori u kojima je Captain odgovorio kupcu ili predao razgovor vašem timu."
+          "HINT": "Razgovori u kojima je Captain odgovorio ili koje je proslijedio vašem timu.",
+          "NOTE": "Each conversation counts if Captain replied or handed it off to your team. A handoff caused by the usage limit counts only if Captain replied first. A conversation that reopens counts again. Each conversation counts in the period it started."
         },
         "AUTO_RESOLUTION": {
           "LABEL": "Postotak automatski riješenih razgovora",
-          "HINT": "Udio obrađenih razgovora koje je Captain riješio bez pomoći vašeg tima. Veći postotak znači da je Captain samostalno riješio više razgovora."
+          "HINT": "Udio obrađenih razgovora koje je Captain samostalno riješio. Što je udio veći, to bolje.",
+          "NOTE": "This rate divides the conversations Captain resolved on its own by the conversations Captain handled. A conversation counts only if Captain replied, nobody handed it off, and no agent replied before it was resolved. Each conversation counts in the period it started."
         },
         "HANDOFF": {
           "LABEL": "Postotak predanih razgovora",
-          "HINT": "Udio obrađenih razgovora koje je Captain predao vašem timu. Manji postotak znači da je manje razgovora zahtijevalo djelatnika."
+          "HINT": "Udio obrađenih razgovora koje je Captain proslijedio vašem timu. Što je udio manji, to bolje.",
+          "NOTE": "This rate divides the conversations handed off to your team by the conversations Captain handled. A handoff caused by the usage limit counts only if Captain replied first. Each conversation counts in the period it started."
         },
         "HOURS_SAVED": {
           "LABEL": "Ušteđeno vrijeme",
-          "HINT": "Procjena vremena koje je Captain uštedio djelatnicima pri odgovaranju.",
-          "NOTE": "Na temelju dvije minute uštede za svaki Captainov javni odgovor."
+          "HINT": "Procjena vremena koje je Captain uštedio agentima. Što je ušteda veća, to bolje.",
+          "NOTE": "Svaki javni odgovor koji Captain pošalje računa se kao dvije minute uštede. Odgovor se broji u razdoblju u kojem ga je Captain poslao."
         },
         "REOPEN": {
           "LABEL": "Postotak ponovno otvorenih razgovora",
-          "HINT": "Udio razgovora koje je Captain riješio, a kojima su se kupci naknadno vratili.",
-          "NOTE": "Manji postotak znači da je više razgovora ostalo riješeno."
+          "HINT": "Udio razgovora koje je Captain samostalno riješio, a poslije su ponovno otvoreni. Što je udio manji, to bolje.",
+          "NOTE": "Stopa se računa dijeljenjem broja ponovno otvorenih razgovora koje je Captain samostalno riješio s ukupnim brojem razgovora koje je samostalno riješio. Svaki se razgovor broji u razdoblju u kojem je započeo."
         },
         "DEPTH": {
           "LABEL": "Poruke / razgovor",
-          "HINT": "Prosječan broj odgovora koje je Captain poslao u svakom obrađenom razgovoru.",
-          "NOTE": "Manji broj može značiti brže odgovore, ali složena pitanja mogu zahtijevati više odgovora."
+          "HINT": "Prosječan broj odgovora koje je Captain poslao po razgovoru.",
+          "NOTE": "Prosjek se računa dijeljenjem broja javnih odgovora koje je Captain poslao s brojem razgovora u kojima je odgovorio. Svaki se odgovor broji u razdoblju u kojem ga je Captain poslao."
         }
       },
       "DRILLDOWN": {
@@ -638,7 +665,7 @@
           "STAYED_CLOSED": "Ciklusi obrade razgovora koje je Captain riješio, bez zabilježenog ponovnog otvaranja unutar sedam dana. Uključena su i nedavna rješavanja.",
           "HANDOFF_REASON": "Ciklusi obrade razgovora predani iz ovog razloga: {reason}.",
           "COUNT": "Nema ciklusa obrade | 1 ciklus obrade | {count} ciklusa obrade",
-          "EPISODES_HINT": "Razgovor se može pojaviti više puta ako ga je Captain obrađivao u odvojenim ciklusima. Ciklusi se grupiraju prema vremenu početka.",
+          "EPISODES_HINT": "Razgovor se može pojaviti više puta ako ga je Captain obrađivao u zasebnim epizodama. Popis grupira epizode prema vremenu početka.",
           "STARTED_AT": "Ciklus obrade započeo je {time}",
           "RETRY": "Pokušaj ponovno"
         },
@@ -661,14 +688,14 @@
           },
           "DURABLE": {
             "LABEL": "Captainovi riješeni razgovori ostali su zatvoreni",
-            "NOT_APPLICABLE_HINT": "Još nijedan riješeni razgovor u ovom razdoblju nije praćen sedam dana. Trajnost rješenja nije dostupna.",
-            "HINT": "Udio razgovora koje je Captain riješio, a koji su i sedam dana poslije ostali zatvoreni.",
-            "NOTE": "Uključeni su samo razgovori od čijeg je rješavanja prošlo najmanje sedam dana."
+            "NOT_APPLICABLE_HINT": "Još nije prošlo sedam dana od rješavanja nijednog razgovora koji je Captain samostalno riješio u ovom razdoblju.",
+            "HINT": "Udio razgovora koje je Captain samostalno riješio i koji su ostali zatvoreni sedam dana. Što je udio veći, to bolje.",
+            "NOTE": "U obzir se uzimaju samo razgovori koje je Captain samostalno riješio prije najmanje sedam dana. Broj onih koji nisu ponovno otvoreni u roku od sedam dana dijeli se s ukupnim brojem tih razgovora. Svaki se razgovor broji u razdoblju u kojem je započeo."
           },
           "MEDIAN_RESOLUTION": {
             "LABEL": "Medijan vremena rješavanja",
-            "HINT": "Tipično vrijeme od dolaska razgovora do Captaina do njegova rješavanja.",
-            "NOTE": "Manja vrijednost znači da su upiti kupaca uglavnom brže riješeni."
+            "HINT": "Uobičajeno vrijeme potrebno za rješavanje razgovora koji je Captain obrađivao. Što je kraće, to bolje.",
+            "NOTE": "Ovo je medijan vremena od trenutka kada je Captain primio razgovor do njegova rješavanja. Uključeni su i razgovori koje je vaš tim riješio nakon preuzimanja. Otvoreni razgovori nisu uključeni."
           },
           "DEPTH": {
             "LABEL": "Poruke po razgovoru"
@@ -702,8 +729,8 @@
         "RESOLUTION_TREND": {
           "TITLE": "Trend rješavanja",
           "COMPARISON_LABEL": "Usporedba prema danima u tjednu",
-          "COMPARISON_HINT": "Usporedite postotke riješenih razgovora za iste dane u tjednu, primjerice ponedjeljak s ponedjeljkom.",
-          "COMPARISON_NOTE": "Današnji se dan uspoređuje do istog doba dana.",
+          "COMPARISON_HINT": "Grafikon uspoređuje svaki dan s istim danom u tjednu iz prethodnog razdoblja.",
+          "COMPARISON_NOTE": "Za današnji dan grafikon uspoređuje podatke samo do trenutačnog vremena.",
           "CONVERSATION_COUNT": "Broj razgovora",
           "RESOLUTION_RATE": "Postotak riješenih razgovora",
           "CURRENT_PERIOD": "Trenutačno razdoblje",
@@ -716,14 +743,15 @@
         "CSAT": {
           "TITLE": "Captainov CSAT",
           "AUTONOMOUS": "Razgovori koje je Captain riješio",
-          "AUTONOMOUS_HINT": "Prosječna ocjena kupaca za razgovore koje je Captain riješio bez pomoći vašeg tima.",
+          "AUTONOMOUS_HINT": "Prosječna ocjena razgovora koje je Captain samostalno riješio. Što je ocjena viša, to bolje.",
           "ASSISTED": "Razgovori uz Captainovu pomoć",
-          "ASSISTED_HINT": "Prosječna ocjena kupaca kada je Captain pomogao prije nego što je vaš tim riješio razgovor.",
+          "ASSISTED_HINT": "Prosječna ocjena razgovora u kojima je Captain pomogao prije nego što ih je vaš tim riješio. Što je ocjena viša, to bolje.",
+          "HINT_NOTE": "This score is the average of the customer satisfaction ratings for these conversations. The comparison uses ratings from the same period. It uses only conversations where no Captain assistant took part.",
           "VS_HUMANS": "{value} u odnosu na djelatnike"
         },
         "USAGE": {
           "TITLE": "Korištenje",
-          "CREDITS": "Credits",
+          "CREDITS": "Krediti",
           "DOCUMENTS": "Dokumenti",
           "USED": "({percentage}% iskorišteno)",
           "VALUE": "{used}/{total}",
@@ -746,7 +774,8 @@
       "TITLE": "Copilot",
       "AVATAR_LABEL": "Captain",
       "TRY_THESE_PROMPTS": "Try these prompts",
-      "MORE_PROMPTS": "Više pitanja",
+      "ASK_PLACEHOLDER": "Ask about your conversations...",
+      "OPEN": "Open Copilot",
       "DISCLAIMER": "Copilot može pogriješiti. Provjerite važne informacije.",
       "PANEL_TITLE": "Započnite s Copilotom",
       "KICK_OFF_MESSAGE": "Trebate brzi sažetak, želite provjeriti prethodne razgovore ili nacrtati bolji odgovor? Copilot je tu da ubrza stvari.",
@@ -998,13 +1027,13 @@
       "TITLE": "Nadogradite za korištenje Captain AI",
       "AVAILABLE_ON": "Captain nije dostupan na besplatnom planu.",
       "UPGRADE_PROMPT": "Nadogradite svoj plan da biste dobili pristup našim asistentima, copilotu i još mnogo toga.",
-      "UPGRADE_NOW": "Upgrade now",
-      "CANCEL_ANYTIME": "You can change or cancel your plan anytime"
+      "UPGRADE_NOW": "Nadogradi sada",
+      "CANCEL_ANYTIME": "Svoj paket možete promijeniti ili otkazati u bilo kojem trenutku"
     },
     "ENTERPRISE_PAYWALL": {
       "AVAILABLE_ON": "Captain AI dostupan je samo u Enterprise planovima.",
       "UPGRADE_PROMPT": "Nadogradite svoj plan da biste dobili pristup našim asistentima, copilotu i još mnogo toga.",
-      "ASK_ADMIN": "Please reach out to your administrator for the upgrade."
+      "ASK_ADMIN": "Za nadogradnju se obratite administratoru."
     },
     "BANNER": {
       "RESPONSES": "Iskoristili ste preko 80 % svog limita odgovora. Da biste nastavili koristiti Captain AI, nadogradite plan.",
@@ -1012,11 +1041,11 @@
     },
     "FORM": {
       "CANCEL": "Odustani",
-      "CREATE": "Create",
+      "CREATE": "Izradi",
       "EDIT": "Ažuriraj"
     },
     "ASSISTANTS": {
-      "HEADER": "Assistants",
+      "HEADER": "Asistenti",
       "NO_ASSISTANTS_AVAILABLE": "There are no assistants available in your account.",
       "ADD_NEW": "Create a new assistant",
       "DELETE": {
@@ -1033,7 +1062,7 @@
         "ERROR_MESSAGE": "There was an error creating the assistant, please try again."
       },
       "FORM": {
-        "UPDATE": "Update",
+        "UPDATE": "Ažuriraj",
         "AVATAR": {
           "LABEL": "Avatar",
           "HELP_TEXT": "Prikazuje se uz odgovore ovog asistenta. Upotrijebite kvadratnu sliku u formatu JPEG, PNG, GIF ili WebP.",
@@ -1046,8 +1075,8 @@
           "BASIC_INFO": "Basic Information",
           "SYSTEM_MESSAGES": "System Messages",
           "INSTRUCTIONS": "Instructions",
-          "FEATURES": "Features",
-          "TOOLS": "Tools "
+          "FEATURES": "Značajke",
+          "TOOLS": "Alati"
         },
         "NAME": {
           "LABEL": "Ime",
@@ -1055,7 +1084,7 @@
           "ERROR": "The name is required"
         },
         "DESCRIPTION": {
-          "LABEL": "Description",
+          "LABEL": "Opis",
           "PLACEHOLDER": "Enter assistant description",
           "ERROR": "The description is required"
         },
@@ -1112,11 +1141,12 @@
           "PLACEHOLDER": "Enter instructions for the assistant"
         },
         "FEATURES": {
-          "TITLE": "Features",
+          "TITLE": "Značajke",
           "ALLOW_CONVERSATION_FAQS": "Generate FAQs from resolved conversations",
           "ALLOW_MEMORIES": "Capture key details as memories from customer interactions.",
           "ALLOW_CITATIONS": "Include source citations in responses",
-          "ALLOW_CONTACT_ATTRIBUTES": "Allow access to contact information"
+          "ALLOW_CONTACT_ATTRIBUTES": "Allow access to contact information",
+          "ALLOW_DOCUMENT_AUTO_SYNC": "Auto-refresh web pages to keep FAQs up to date"
         },
         "AUDIENCE": {
           "EVERYONE": {
@@ -1168,7 +1198,7 @@
         "NOT_FOUND": "Could not find the assistant. Please try again."
       },
       "SETTINGS": {
-        "HEADER": "Settings",
+        "HEADER": "Postavke",
         "BASIC_SETTINGS": {
           "TITLE": "Basic settings",
           "DESCRIPTION": "Customize what the assistant says when ending a conversation or transferring to a human."
@@ -1224,8 +1254,8 @@
         "DESCRIPTION": "Keeps things on track—only the kinds of questions you want your assistant to answer, nothing off-limits or off-topic.",
         "BULK_ACTION": {
           "SELECTED": "{count} item selected | {count} items selected",
-          "SELECT_ALL": "Select all ({count})",
-          "UNSELECT_ALL": "Unselect all ({count})",
+          "SELECT_ALL": "Odaberi sve ({count})",
+          "UNSELECT_ALL": "Poništi odabir svih ({count})",
           "BULK_DELETE_BUTTON": "Izbriši"
         },
         "ADD": {
@@ -1238,14 +1268,14 @@
           },
           "NEW": {
             "TITLE": "Add a guardrail",
-            "CREATE": "Create",
+            "CREATE": "Izradi",
             "CANCEL": "Odustani",
             "PLACEHOLDER": "Type in another guardrail...",
             "TEST_ALL": "Test all"
           }
         },
         "LIST": {
-          "SEARCH_PLACEHOLDER": "Search..."
+          "SEARCH_PLACEHOLDER": "Pretraži..."
         },
         "EMPTY_MESSAGE": "No guardrails found. Create or add examples to begin.",
         "SEARCH_EMPTY_MESSAGE": "No guardrails found for this search.",
@@ -1269,8 +1299,8 @@
         "DESCRIPTION": "The vibe and structure of your assistant’s replies—clear and friendly? Short and snappy? Detailed and formal?",
         "BULK_ACTION": {
           "SELECTED": "{count} item selected | {count} items selected",
-          "SELECT_ALL": "Select all ({count})",
-          "UNSELECT_ALL": "Unselect all ({count})",
+          "SELECT_ALL": "Odaberi sve ({count})",
+          "UNSELECT_ALL": "Poništi odabir svih ({count})",
           "BULK_DELETE_BUTTON": "Izbriši"
         },
         "ADD": {
@@ -1283,14 +1313,14 @@
           },
           "NEW": {
             "TITLE": "Add a response guideline",
-            "CREATE": "Create",
+            "CREATE": "Izradi",
             "CANCEL": "Odustani",
             "PLACEHOLDER": "Type in another response guideline...",
             "TEST_ALL": "Test all"
           }
         },
         "LIST": {
-          "SEARCH_PLACEHOLDER": "Search..."
+          "SEARCH_PLACEHOLDER": "Pretraži..."
         },
         "EMPTY_MESSAGE": "No response guidelines found. Create or add examples to begin.",
         "SEARCH_EMPTY_MESSAGE": "No response guidelines found for this search.",
@@ -1314,8 +1344,8 @@
         "DESCRIPTION": "Give your assistant some context—like “what to do when a user is stuck,” or “how to act during a refund request.”",
         "BULK_ACTION": {
           "SELECTED": "{count} item selected | {count} items selected",
-          "SELECT_ALL": "Select all ({count})",
-          "UNSELECT_ALL": "Unselect all ({count})",
+          "SELECT_ALL": "Odaberi sve ({count})",
+          "UNSELECT_ALL": "Poništi odabir svih ({count})",
           "BULK_DELETE_BUTTON": "Izbriši"
         },
         "ADD": {
@@ -1330,12 +1360,12 @@
             "TITLE": "Create a scenario",
             "FORM": {
               "TITLE": {
-                "LABEL": "Title",
+                "LABEL": "Naslov",
                 "PLACEHOLDER": "Enter a name for the scenario",
                 "ERROR": "Scenario name is required"
               },
               "DESCRIPTION": {
-                "LABEL": "Description",
+                "LABEL": "Opis",
                 "PLACEHOLDER": "Describe how and where this scenario will be used",
                 "ERROR": "Scenario description is required"
               },
@@ -1344,7 +1374,7 @@
                 "PLACEHOLDER": "Describe how and where this scenario will be handled",
                 "ERROR": "Scenario content is required"
               },
-              "CREATE": "Create",
+              "CREATE": "Izradi",
               "CANCEL": "Odustani"
             }
           }
@@ -1353,13 +1383,20 @@
           "CANCEL": "Odustani",
           "UPDATE": "Update changes"
         },
+        "TOOL_SUGGESTIONS": {
+          "TITLE": "Linked a tool this scenario describes | Linked {count} tools this scenario describes",
+          "DESCRIPTION": "Captain only uses tools linked with {'@'}. Review them, then save.",
+          "KEEP_ALL": "Keep all",
+          "KEEP": "Keep",
+          "REMOVE": "Izbriši"
+        },
         "STATUS": {
           "ENABLED": "Omogućeno",
           "DISABLED": "Onemogućeno",
           "TOGGLE": "Uključi ili isključi: {title}"
         },
         "LIST": {
-          "SEARCH_PLACEHOLDER": "Search..."
+          "SEARCH_PLACEHOLDER": "Pretraži..."
         },
         "EMPTY_MESSAGE": "No scenarios found. Create or add examples to begin.",
         "SEARCH_EMPTY_MESSAGE": "No scenarios found for this search.",
@@ -1385,14 +1422,14 @@
       }
     },
     "DOCUMENTS": {
-      "HEADER": "Documents",
+      "HEADER": "Dokumenti",
       "ADD_NEW": "Create a new document",
       "FAQ_COUNT": "{n} često pitanje | {n} čestih pitanja",
       "USED_IN_CONVERSATIONS": "Korišteno u {n} razgovoru | Korišteno u {n} razgovora",
       "NO_USED_CONVERSATIONS": "Nisu pronađeni razgovori za ovaj dokument.",
-      "SELECTED": "{count} selected",
-      "SELECT_ALL": "Select all ({count})",
-      "UNSELECT_ALL": "Unselect all ({count})",
+      "SELECTED": "Odabrano: {count}",
+      "SELECT_ALL": "Odaberi sve ({count})",
+      "UNSELECT_ALL": "Poništi odabir svih ({count})",
       "BULK_DELETE_BUTTON": "Izbriši",
       "BULK_SYNC_BUTTON": "Osvježi",
       "BULK_DELETE": {
@@ -1556,7 +1593,7 @@
       }
     },
     "CUSTOM_TOOLS": {
-      "HEADER": "Tools",
+      "HEADER": "Alati",
       "ADD_NEW": "Create a new tool",
       "CATALOG": {
         "BUTTON": "Katalog alata",
@@ -1670,12 +1707,12 @@
       "ENTERPRISE_PAYWALL": {
         "AVAILABLE_ON": "Captain Tools are only available in the paid plans.",
         "UPGRADE_PROMPT": "Please upgrade to a paid plan to use this feature.",
-        "ASK_ADMIN": "Please reach out to your administrator for the upgrade."
+        "ASK_ADMIN": "Za nadogradnju se obratite administratoru."
       },
       "TEST": {
         "BUTTON": "Test connection",
         "SUCCESS": "Endpoint returned HTTP {status}",
-        "ERROR": "Connection failed",
+        "ERROR": "Povezivanje nije uspjelo",
         "DISABLED_HINT": "Testing is only available for endpoints without templates or request bodies."
       },
       "FORM": {
@@ -1686,7 +1723,7 @@
           "MAX_LENGTH_ERROR": "Tool name must be {max} characters or fewer"
         },
         "DESCRIPTION": {
-          "LABEL": "Description",
+          "LABEL": "Opis",
           "PLACEHOLDER": "Looks up order details by order ID"
         },
         "HTTP_METHOD": {
@@ -1706,7 +1743,7 @@
           "IMPLIED": "Parametar koristi potvrđenu adresu e-pošte kupca pa je potvrda e-pošte uvijek obvezna."
         },
         "AUTH_TYPES": {
-          "NONE": "None",
+          "NONE": "Nijedno",
           "BEARER": "Bearer Token",
           "BASIC": "Basic Auth",
           "API_KEY": "API Key"
@@ -1716,7 +1753,7 @@
           "BEARER_TOKEN_PLACEHOLDER": "Enter your bearer token",
           "USERNAME": "Username",
           "USERNAME_PLACEHOLDER": "Enter username",
-          "PASSWORD": "Password",
+          "PASSWORD": "Lozinka",
           "PASSWORD_PLACEHOLDER": "Enter password",
           "API_KEY": "Header Name",
           "API_KEY_PLACEHOLDER": "X-API-Key",
@@ -1745,7 +1782,7 @@
           "PLACEHOLDER": "Parameter name (e.g., order_id)"
         },
         "PARAM_TYPE": {
-          "PLACEHOLDER": "Type"
+          "PLACEHOLDER": "Vrsta"
         },
         "PARAM_TYPES": {
           "STRING": "String",
@@ -1758,7 +1795,7 @@
           "PLACEHOLDER": "Description of the parameter"
         },
         "PARAM_REQUIRED": {
-          "LABEL": "Required"
+          "LABEL": "Obavezno"
         },
         "RISK": {
           "MEDIUM": "Ovaj alat može vratiti podatke o kupcu. Razmotrite uključivanje obvezne potvrde e-pošte.",
@@ -1915,7 +1952,7 @@
           "DESCRIPTION": "Zalijepite URL udaljenog MCP poslužitelja ili odaberite neki od popularnih.",
           "URL_LABEL": "URL poslužitelja",
           "HEADER_PLACEHOLDER": "Naziv zaglavlja, primjerice X-API-Key",
-          "URL_PLACEHOLDER": "mcp.primjer.com/mcp",
+          "URL_PLACEHOLDER": "mcp.example.com/mcp",
           "NEEDS_TOKEN": "Ovaj poslužitelj zahtijeva pristupni token.",
           "TOKEN_HELP": "Chatwoot ga pohranjuje šifrirano. Svi razgovori s kupcima koriste istu prijavu pa poslužitelj vidi zahtjeve kao da dolaze od vaše tvrtke.",
           "CUSTOM_HEADER": "Pošalji u prilagođenom zaglavlju",
@@ -1926,7 +1963,7 @@
         "TOOLS": {
           "TITLE": "Odaberite alate",
           "DESCRIPTION": "Captain koristi samo alate koje odaberete. Svaki je vezan uz ovdje prikazanu definiciju. Opisi dolaze s poslužitelja.",
-          "SELECTED": "Odabran {selected} od {total}",
+          "SELECTED": "Odabrano {selected} od {total}",
           "SELECT_ALL": "Odaberi sve alate",
           "CLEAR": "Poništi odabir",
           "SEARCH": "Pretraži alate"
@@ -1951,9 +1988,9 @@
       "DOCUMENTABLE": {
         "CONVERSATION": "Conversation #{id}"
       },
-      "SELECTED": "{count} selected",
-      "SELECT_ALL": "Select all ({count})",
-      "UNSELECT_ALL": "Unselect all ({count})",
+      "SELECTED": "Odabrano: {count}",
+      "SELECT_ALL": "Odaberi sve ({count})",
+      "UNSELECT_ALL": "Poništi odabir svih ({count})",
       "SEARCH_PLACEHOLDER": "Search FAQs...",
       "ERRORS": {
         "LOAD": "Učitavanje čestih pitanja nije uspjelo. Pokušajte ponovno."
@@ -2002,7 +2039,7 @@
         "APPROVE_SUCCESS_MESSAGE": "The FAQ was marked as approved"
       },
       "OPTIONS": {
-        "APPROVE": "Approve",
+        "APPROVE": "Odobri",
         "EDIT_RESPONSE": "Uredi",
         "DELETE_RESPONSE": "Izbriši"
       },
@@ -2074,7 +2111,7 @@
       },
       "FORM": {
         "INBOX": {
-          "LABEL": "Inbox",
+          "LABEL": "Pretinac",
           "PLACEHOLDER": "Choose the inbox to deploy the assistant.",
           "ERROR": "An inbox selection is required."
         }

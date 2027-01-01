@@ -1,4 +1,5 @@
 class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
+  include DataExportCapacity
   wrap_parameters format: []
 
   include Sift
@@ -48,7 +49,7 @@ class Api::V1::Accounts::ContactsController < Api::V1::Accounts::BaseController
   def export
     DataExports::CreationService.new(account: Current.account, initiated_by: Current.user, options: request.POST.merge(request.GET)).perform
     head :ok, message: I18n.t('errors.contacts.export.success')
-  rescue ArgumentError => e
+  rescue DataExports::InvalidOptions => e
     render json: { error: e.message }, status: :unprocessable_entity
   end
 

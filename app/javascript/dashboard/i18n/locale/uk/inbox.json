@@ -8,6 +8,7 @@
       "NO_NOTIFICATIONS": "Немає сповіщень",
       "NOTE": "Сповіщення від усіх підписок на вхідні повідомлення",
       "NO_MESSAGES_AVAILABLE": "Ой! Не вдалося отримати повідомлення",
+      "CONVERSATION_UNAVAILABLE": "Conversation no longer available",
       "SNOOZED_UNTIL": "Відкладено до",
       "SNOOZED_UNTIL_TOMORROW": "Відкладено до завтра",
       "SNOOZED_UNTIL_NEXT_WEEK": "Відкладено до наступного тижня"

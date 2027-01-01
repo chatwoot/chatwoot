@@ -188,6 +188,15 @@ export const mutations = {
       chat.last_activity_at = lastActivityAt;
     }
   },
+  [types.SET_CONVERSATION_PARTICIPANT_IDS](
+    _state,
+    { conversationId, participantIds }
+  ) {
+    const [chat] = _state.allConversations.filter(c => c.id === conversationId);
+    if (chat) {
+      chat.meta = { ...chat.meta, participant_ids: participantIds };
+    }
+  },
   [types.ASSIGN_PRIORITY](_state, { priority, conversationId }) {
     const [chat] = _state.allConversations.filter(c => c.id === conversationId);
     chat.priority = priority;

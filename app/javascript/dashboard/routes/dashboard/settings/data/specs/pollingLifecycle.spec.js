@@ -6,6 +6,12 @@ import { useAlert } from 'dashboard/composables';
 import Index from '../Index.vue';
 import Show from '../Show.vue';
 
+vi.mock(
+  '../../reports/conversationExports/useConversationExportAccess',
+  () => ({
+    useConversationExportAccess: () => true,
+  })
+);
 vi.mock('dashboard/api/dataImports', () => ({
   default: {
     get: vi.fn(),

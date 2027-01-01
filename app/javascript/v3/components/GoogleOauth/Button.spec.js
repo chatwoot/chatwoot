@@ -10,45 +10,51 @@ function getWrapper(props = {}) {
 
 describe('GoogleOAuthButton.vue', () => {
   beforeEach(() => {
-    window.chatwootConfig = {
-      googleOAuthClientId: 'clientId',
-      googleOAuthCallbackUrl: 'http://localhost:3000/test-callback',
-    };
+    const meta = document.createElement('meta');
+    meta.setAttribute('name', 'csrf-token');
+    meta.setAttribute('content', 'csrf-token-value');
+    document.head.appendChild(meta);
   });
 
   afterEach(() => {
-    window.chatwootConfig = {};
+    document.head.querySelector('meta[name="csrf-token"]')?.remove();
   });
 
-  it('generates the correct Google Auth URL', () => {
+  it('posts to the Google sign in request path with the CSRF token', async () => {
     const wrapper = getWrapper();
-    const googleAuthUrl = new URL(wrapper.vm.getGoogleAuthUrl());
-    const params = googleAuthUrl.searchParams;
-    expect(googleAuthUrl.origin).toBe('https://accounts.google.com');
-    expect(googleAuthUrl.pathname).toBe('/o/oauth2/auth');
-    expect(params.get('client_id')).toBe('clientId');
-    expect(params.get('redirect_uri')).toBe(
-      'http://localhost:3000/test-callback'
+    await wrapper.vm.$nextTick();
+    const form = wrapper.find('form');
+
+    expect(form.attributes('method')).toBe('POST');
+    expect(form.attributes('action')).toBe('/omniauth/google_oauth2');
+    expect(wrapper.find('input[name="authenticity_token"]').element.value).toBe(
+      'csrf-token-value'
     );
-    expect(params.get('response_type')).toBe('code');
-    expect(params.get('scope')).toBe('email profile');
-    expect(params.has('state')).toBe(false);
+    expect(wrapper.find('button[type="submit"]').exists()).toBe(true);
+    expect(wrapper.find('input[name="redirect_url"]').exists()).toBe(false);
+    expect(wrapper.find('input[name="sso_account_id"]').exists()).toBe(false);
+    expect(wrapper.find('input[name="state"]').exists()).toBe(false);
   });
 
-  it('carries the billing redirect through Google OAuth state', () => {
+  it('sends the redirect url with the sign in request', () => {
     const redirectUrl =
       'settings/billing?plan_handle=growth&shop=store.myshopify.com';
     const wrapper = getWrapper({ redirectUrl });
-    const googleAuthUrl = new URL(wrapper.vm.getGoogleAuthUrl());
 
-    expect(googleAuthUrl.searchParams.get('state')).toBe(redirectUrl);
+    expect(wrapper.find('input[name="redirect_url"]').element.value).toBe(
+      redirectUrl
+    );
   });
 
-  it('preserves the login redirect in OAuth state', () => {
+  it('sends the SSO account id with the sign in request', () => {
     const redirectUrl = `settings/integrations/shopify?shopify_pending_install=${'a'.repeat(32)}`;
-    const wrapper = getWrapper({ redirectUrl });
-    const googleAuthUrl = new URL(wrapper.vm.getGoogleAuthUrl());
+    const wrapper = getWrapper({ redirectUrl, ssoAccountId: '42' });
 
-    expect(googleAuthUrl.searchParams.get('state')).toBe(redirectUrl);
+    expect(wrapper.find('input[name="redirect_url"]').element.value).toBe(
+      redirectUrl
+    );
+    expect(wrapper.find('input[name="sso_account_id"]').element.value).toBe(
+      '42'
+    );
   });
 });

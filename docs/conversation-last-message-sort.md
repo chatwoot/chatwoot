@@ -2,6 +2,8 @@
 
 The conversation list can order by the latest public message once the account’s history has been populated. Both directions put conversations without a public message last. The default is Last activity. The timestamps displayed on conversation cards are tracked separately in [CW-7853](https://linear.app/chatwoot/issue/CW-7853/incorrect-conversation-activity-indicator).
 
+Complete the historical backfill before applying the Cloud rollout migration, which enables both Last message options for existing Cloud accounts. For existing self-hosted accounts, follow the steps below.
+
 1. Run the Rails migrations and deploy the message and import writers to every web and worker process. The two account-scoped indexes are built concurrently, in separate migrations. Check that both are valid before enabling sorting. A failed concurrent build can leave an invalid index that needs to be removed before retrying its migration.
 2. Start with one existing account. From a Rails console, enqueue the job below and ensure a worker consumes the `async_database_migration` queue.
 

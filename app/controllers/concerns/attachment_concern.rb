@@ -21,7 +21,7 @@ module AttachmentConcern
 
   def process_attachment_action(action, record, blobs)
     blob_ids = action[:action_params].map do |blob_id|
-      blob = ActiveStorage::Blob.find_signed(blob_id.to_s)
+      blob = AccountBlobFinder.new(Current.account).find_signed(blob_id)
 
       if blob.present?
         blobs << blob

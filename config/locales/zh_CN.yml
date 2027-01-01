@@ -17,6 +17,12 @@
 #To learn more, please read the Rails Internationalization guide
 #available at https://guides.rubyonrails.org/i18n.html.
 zh_CN:
+  mailers:
+    data_export:
+      subject: "Your %{type} export is ready"
+      types:
+        contacts: 联系人
+        conversations: 会话
   instagram:
     no_accounts: 'No Instagram accounts were shared. Connect again and select an Instagram professional account.'
     connection_expired: 'This Instagram connection has expired. Please start again.'
@@ -93,6 +99,11 @@ zh_CN:
     sessions:
       cannot_revoke_current: You cannot revoke the current session.
   errors:
+    agents:
+      shared_name_update: 'This agent belongs to multiple accounts. Their name can only be changed from their profile.'
+    installation_config:
+      invalid_dpa_signing_url: 'DPA Signing URL must be an HTTPS link to %{host}.'
+      invalid_billing_help: 'Billing Help must be a JSON object of markdown by locale, e.g. {"en": "..."}.'
     bandwidth:
       token_request_failed: "Unable to reach Bandwidth authentication. Please try again later."
       invalid_configuration: 'Provide a valid Bandwidth account ID, application ID, client ID, and client secret.'
@@ -142,6 +153,7 @@ zh_CN:
       not_found: 未找到分配策略
     attachments:
       invalid: 无效的附件
+      too_many: 'cannot be more than %{limit}'
     upload:
       missing_input: '未提供文件或 URL'
       invalid_url: '提供的 URL 无效'
@@ -156,6 +168,11 @@ zh_CN:
       feature_not_enabled: 此账户未启用 SAML 功能
       sso_not_enabled: 此安装环境未启用 SAML SSO
       multi_account_invitation_not_allowed: Users associated with another account cannot be added while SAML is enabled
+      saml_user_invitation_not_allowed: This user signs in with SAML through another account and cannot be added to this account
+    csat_survey:
+      expired:
+        other: 'You cannot update the CSAT survey after %{count} days'
+      invalid_response_window: 'Response window must be a positive whole number of days'
     conversations:
       anonymous_caller_reply: 'Messages cannot be sent because this caller’s phone number is unavailable.'
       resolved: Conversation is resolved and does not accept new messages
@@ -166,6 +183,9 @@ zh_CN:
         invalid: 错误的数据类型
       csv:
         blank_format_marker: 'Record %{row_number} has a blank %{column} value. Keep %{version} in this column for every row. Import new contacts in a separate CSV without this column.'
+    contact_identity:
+      signing_key:
+        limit_reached: 'An inbox can have at most %{limit} signing keys'
     contacts:
       import:
         failed: 文件为空
@@ -190,6 +210,9 @@ zh_CN:
     messages:
       search:
         time_range_limit_exceeded: '仅可搜索最近 %{days} 天的消息'
+      message_type:
+        unsupported: 'Invalid message_type "%{message_type}". Use one of: outgoing, incoming.'
+        incoming_api_inbox_only: 'message_type "incoming" is only allowed in API inboxes.'
     categories:
       locale:
         unique: 在类别和门户中应该是唯一的
@@ -209,6 +232,7 @@ zh_CN:
         verification_failed: '目前无法验证 Cloudflare RealtimeKit 凭据，请重试。'
     slack:
       invalid_channel_id: '无效的Slack频道。请重试'
+      invalid_oauth_state: 'The Slack connection attempt could not be verified. Click Connect to try again.'
     whatsapp:
       token_exchange_failed: '无法使用授权码换取访问令牌，请重试。'
       invalid_token_permissions: '访问令牌不具备 WhatsApp 所需的权限。'
@@ -233,12 +257,17 @@ zh_CN:
         already_accepted: '此通话已被其他客服接听'
         no_recording: '未提供录音文件'
         recording_disabled: 'Call recording is disabled for this inbox'
-        no_message: '此通话没有关联消息'
         sdp_offer_required: 'sdp_offer 为必填项'
         contact_phone_required: '联系人电话号码为必填项'
         permission_request_failed: '无法发送通话权限请求'
+        permission_window_closed: "This contact hasn't allowed calls and hasn't messaged you in the last 24 hours, so a call permission request can't be sent. Send them a message template first."
+    dialogflow:
+      invalid_credentials: 'Enter a JSON key from a Google Cloud service account for Dialogflow.'
+      invalid_region: 'Select a supported Dialogflow region.'
     google_translate:
       invalid_credentials: 'This Google Cloud key is not working. Check the project ID and key file and try again.'
+    leadsquared:
+      invalid_endpoint_url: 'Endpoint URL must be a LeadSquared API URL.'
     openai:
       invalid_api_key: 'OpenAI API 密钥无效或已被撤销，请在 OpenAI 控制台中检查您的密钥。'
     inboxes:
@@ -249,6 +278,8 @@ zh_CN:
         host_unreachable_error: 主机无法访问。请检查 IMAP 地址，然后重试。
         connection_timed_out_error: 连接超时 %{address}:%{port}
         connection_closed_error: 连接已关闭。
+        connection_error: Could not connect to IMAP server. Please check the IMAP address and port.
+        ssl_error: SSL/TLS 错误，请检查加密设置。
       smtp:
         authentication_error: SMTP 身份验证失败，请检查登录凭据。
         connection_error: 无法连接 SMTP 服务器，请检查服务器地址和端口。
@@ -382,15 +413,6 @@ zh_CN:
   conversations:
     captain:
       handoff: '正在转接另一个客服以获得进一步协助。'
-    unverified_contact_match:
-      note: |-
-        This visitor entered contact details that belong to an existing contact. We couldn't verify the visitor's identity, so we didn't link this conversation to that contact or save these details.
-
-        %{matches}
-
-        If you confirm this visitor is the same person, merge the contacts from the contact panel.
-      email: '- Email: `%{value}`, matches [`%{contact_name}`](%{contact_url})'
-      phone_number: '- Phone: `%{value}`, matches [`%{contact_name}`](%{contact_url})'
     messages:
       instagram_story_content: '%{story_sender} 会话中提到了你: '
       instagram_deleted_story_content: 本信息不存在
@@ -567,6 +589,8 @@ zh_CN:
     upgrade: '升级您的计划以启用 Captain AI'
     disabled: '此账户已禁用 Captain AI。'
     api_key_missing: 'Captain AI API 密钥未配置。'
+    reply_suggestion:
+      failed: 'Could not write a reply suggestion. Please try again.'
     copilot:
       using_tool: '使用工具 %{function_name}'
       approval_superseded: 'The agent sent a new message instead of approving this change.'
@@ -594,6 +618,7 @@ zh_CN:
         display: 'Preparing the results'
         get_report: 'Reading the reports'
         get_account_directory: 'Looking up agents, inboxes and teams'
+        search_chatwoot_docs: 'Searching the Chatwoot docs'
     documents:
       limit_exceeded: '已超过文档数量限制'
       pdf_format_error: '必须是 PDF 文件'
@@ -679,7 +704,7 @@ zh_CN:
       results_for: "“%{query}”的搜索结果"
       no_results: "未找到与“%{query}”相关的结果"
       found_results:
-        other: '找到 %{count} 个结果'
+        other: 'Found %{count} results'
       submit: 搜索
     toc_header: '在此页面'
     sidebar:
@@ -889,6 +914,7 @@ zh_CN:
         editor: 'Editor'
         assistant: '助手'
         copilot_workflows: 'Copilot'
+        scenario_tool_suggestion: 'Scenario tool suggestions'
         document_faq_generation: 'Document FAQ generation'
         conversation_faq_generation: 'Conversation FAQ generation'
         conversation_faq_matching: 'Conversation FAQ matching'

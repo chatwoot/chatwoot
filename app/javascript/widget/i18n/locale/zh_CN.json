@@ -117,6 +117,7 @@
   "CSAT": {
     "TITLE": "评价您的对话",
     "SUBMITTED_TITLE": "感谢您提交评分",
+    "EXPIRED_TITLE": "This survey has expired and is no longer accepting ratings",
     "PLACEHOLDER": "请告诉我们更多..."
   },
   "EMAIL_TRANSCRIPT": {

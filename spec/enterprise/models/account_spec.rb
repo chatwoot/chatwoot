@@ -156,6 +156,28 @@ RSpec.describe Account, type: :model do
     end
   end
 
+  describe 'billing currency' do
+    it 'accepts a supported currency' do
+      account = create(:account)
+
+      expect(account.update(custom_attributes: { 'billing_currency' => 'brl' })).to be(true)
+    end
+
+    it 'rejects an unsupported currency' do
+      account = create(:account)
+
+      expect(account.update(custom_attributes: { 'billing_currency' => 'eur' })).to be(false)
+      expect(account.errors[:base]).to include(I18n.t('errors.billing.invalid_currency'))
+    end
+
+    it 'does not block other changes when an unsupported currency is already stored' do
+      account = build(:account, custom_attributes: { 'billing_currency' => 'eur' })
+      account.save!(validate: false)
+
+      expect(account.update(custom_attributes: account.custom_attributes.merge('plan_name' => 'Business'))).to be(true)
+    end
+  end
+
   describe 'sla_policies' do
     let!(:account) { create(:account) }
     let!(:sla_policy) { create(:sla_policy, account: account) }
@@ -496,6 +518,31 @@ RSpec.describe Account, type: :model do
       expect(account.usage_limits[:inboxes]).to eq(0)
       expect(account.subscribed_features).to eq([])
       expect(account.email_transcript_enabled?).to be(false)
+    end
+  end
+
+  describe '#channel_email_rate_limited?' do
+    before do
+      create(:installation_config, name: 'CHATWOOT_CLOUD_PLANS', value: [{ 'name' => 'Hacker' }, { 'name' => 'Business' }])
+    end
+
+    it 'returns true for an account in a cloud trial' do
+      account = create(:account, custom_attributes: { 'plan_name' => 'Business', 'subscription_status' => 'trialing',
+                                                      'card_on_file' => true, 'trial_started_at' => 1.day.ago.iso8601 })
+
+      expect(account.channel_email_rate_limited?).to be(true)
+    end
+
+    it 'returns true for an account on the free plan' do
+      account = create(:account, custom_attributes: { 'plan_name' => 'Hacker' })
+
+      expect(account.channel_email_rate_limited?).to be(true)
+    end
+
+    it 'returns false for a paid account' do
+      account = create(:account, custom_attributes: { 'plan_name' => 'Business', 'subscription_status' => 'active' })
+
+      expect(account.channel_email_rate_limited?).to be(false)
     end
   end
 

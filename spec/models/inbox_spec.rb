@@ -8,6 +8,21 @@ RSpec.describe Inbox do
   describe 'validations' do
     it { is_expected.to validate_presence_of(:account_id) }
     it { is_expected.to validate_presence_of(:name) }
+
+    it 'does not allow linking a password protected portal' do
+      inbox = create(:inbox)
+      portal = create(:portal, account: inbox.account, config: { visibility: 'private_with_password' }, password: 'opensesame1')
+
+      inbox.update(portal: portal)
+
+      expect(inbox.errors[:portal]).to include('cannot be password protected')
+    end
+
+    it 'allows linking a public portal' do
+      inbox = create(:inbox)
+
+      expect(inbox.update(portal: create(:portal, account: inbox.account))).to be(true)
+    end
   end
 
   describe 'CSAT response window' do
@@ -289,11 +304,32 @@ RSpec.describe Inbox do
         end
       end
     end
+
+    context 'when validating portal' do
+      it 'accepts a portal from the same account' do
+        inbox.portal = create(:portal, account: inbox.account)
+
+        expect(inbox).to be_valid
+      end
+
+      it 'rejects a portal from another account' do
+        inbox.portal_id = create(:portal).id
+
+        expect(inbox).not_to be_valid
+        expect(inbox.errors[:portal_id]).to include('is invalid')
+      end
+
+      it 'keeps existing inboxes editable when the portal is unchanged' do
+        inbox.update_column(:portal_id, create(:portal).id) # rubocop:disable Rails/SkipsModelValidations
+
+        expect(inbox.reload.update(name: 'Updated inbox')).to be true
+      end
+    end
   end
 
   describe '#update' do
     let!(:inbox) { FactoryBot.create(:inbox) }
-    let!(:portal) { FactoryBot.create(:portal) }
+    let!(:portal) { FactoryBot.create(:portal, account: inbox.account) }
 
     before do
       allow(Rails.configuration.dispatcher).to receive(:dispatch)

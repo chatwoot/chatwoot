@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch, onMounted, provide } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useTrack } from 'dashboard/composables';
 import { useUISettings } from 'dashboard/composables/useUISettings';
@@ -158,8 +158,13 @@ const navigateToConversation = (activeIndex, direction) => {
 
   if (!isValidPrev && !isValidNext) return;
 
-  const updatedIndex = direction === 'prev' ? activeIndex - 1 : activeIndex + 1;
-  const targetNotification = notifications.value[updatedIndex];
+  const candidates =
+    direction === 'prev'
+      ? notifications.value.slice(0, activeIndex).reverse()
+      : notifications.value.slice(activeIndex + 1);
+  const targetNotification = candidates.find(
+    item => item.available !== false && item.primary_actor
+  );
 
   if (targetNotification) {
     openNotification(targetNotification);
@@ -186,6 +191,10 @@ watch(
 
 onMounted(async () => {
   await store.dispatch('agents/get');
+});
+
+onBeforeRouteLeave(() => {
+  store.dispatch('clearSelectedState');
 });
 </script>
 

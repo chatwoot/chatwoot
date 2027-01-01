@@ -3,6 +3,8 @@
 require 'rails_helper'
 
 RSpec.describe Shopify::SignupService do
+  include_context 'with Shopify credential encryption'
+
   let(:email) { 'user@example.com' }
   let(:user_password) { 'Password123!' }
   let(:account_name) { 'Test Account' }
@@ -22,6 +24,9 @@ RSpec.describe Shopify::SignupService do
           Shopify::PendingInstallation,
           data: {
             'access_token' => 'shopify-access-token',
+            'refresh_token' => 'shopify-refresh-token',
+            'access_token_expires_at' => 1.hour.from_now.to_i,
+            'refresh_token_expires_at' => 90.days.from_now.to_i,
             'shop' => 'my-store.myshopify.com',
             'scope' => 'read_customers,read_orders',
             'connected_at' => Time.current.utc.iso8601(6)
@@ -74,10 +79,13 @@ RSpec.describe Shopify::SignupService do
         expect(account).to be_feature_enabled('shopify_integration')
         expect(account.hooks.find_by!(app_id: 'shopify')).to have_attributes(
           access_token: 'shopify-access-token',
+          shopify_refresh_token: 'shopify-refresh-token',
           reference_id: 'my-store.myshopify.com',
           status: 'enabled',
           settings: include(
             'scope' => 'read_customers,read_orders',
+            'access_token_expires_at' => pending_installation.data.fetch('access_token_expires_at'),
+            'refresh_token_expires_at' => pending_installation.data.fetch('refresh_token_expires_at'),
             'connected_at' => match(/\.\d{6}Z\z/),
             'installation_id' => match(/\A[0-9a-f-]{36}\z/)
           )

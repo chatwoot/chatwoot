@@ -17,7 +17,7 @@ class Shopify::PendingInstallation
 
   attr_reader :data
 
-  def self.create(access_token:, shop:, scope:, shop_generation: nil)
+  def self.create(access_token:, shop:, scope:, shop_generation: nil, token_metadata: {})
     token = SecureRandom.hex(16)
     normalized_shop = Shopify::ShopDomain.normalize(shop)
     raise InvalidToken, 'Invalid shop domain' unless Shopify::ShopDomain.valid?(normalized_shop)
@@ -27,7 +27,7 @@ class Shopify::PendingInstallation
 
     payload = { access_token: access_token, shop: normalized_shop, scope: scope, generation: current_generation,
                 connected_at: Time.current.utc.iso8601(6) }
-    Redis::SecureStorage.set(payload_key(token), payload, PAYLOAD_TTL)
+    Redis::SecureStorage.set(payload_key(token), payload.merge(token_metadata), PAYLOAD_TTL)
     token
   end
 

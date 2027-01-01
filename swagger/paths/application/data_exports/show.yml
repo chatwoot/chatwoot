@@ -1,0 +1,20 @@
+tags:
+  - Contacts
+  - Conversations
+operationId: dataExportShow
+summary: View a data export
+description: Retrieve status, record counts, download availability and expiry.
+security:
+  - userBearerAuth: []
+  - userApiKey: []
+responses:
+  '200':
+    description: Export entry.
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/data_export'
+  '401':
+    description: Authentication or export permission required.
+  '404':
+    description: Export unavailable in this account.

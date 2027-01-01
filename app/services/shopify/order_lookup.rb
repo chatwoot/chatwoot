@@ -52,9 +52,7 @@ class Shopify::OrderLookup
   attr_reader :hook, :contact
 
   def client
-    Shopify::ApiContext.setup!(custom_app: hook.shopify_custom_app)
-    session = ShopifyAPI::Auth::Session.new(shop: hook.reference_id, access_token: hook.access_token)
-    ShopifyAPI::Clients::Graphql::Admin.new(session: session, api_version: Shopify::ApiContext::API_VERSION)
+    Shopify::ApiContext.admin_client(hook: hook)
   end
 
   def customer_query

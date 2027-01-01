@@ -105,5 +105,23 @@ describe '/widget', type: :request do
       expect(response).to have_http_status(:not_found)
       expect(response.body).to include('web widget does not exist')
     end
+
+    it 'renders only the portal fields the widget reads' do
+      portal = create(:portal, account: account, custom_domain: 'help.example.com',
+                               config: { allowed_locales: ['en'], draft_locales: ['fr'] })
+      web_widget.inbox.update!(portal: portal)
+
+      get widget_url(website_token: web_widget.website_token)
+
+      expect(response).to be_successful
+      expect(response.body).to include({ slug: portal.slug, config: { allowed_locales: ['en'] } }.to_json)
+      expect(response.body).not_to include('help.example.com')
+    end
+
+    it 'renders a null portal when the inbox has none' do
+      get widget_url(website_token: web_widget.website_token)
+
+      expect(response.body).to include('portal: null,')
+    end
   end
 end

@@ -20,9 +20,13 @@ class GlobalConfig
       load_from_cache(arg)
     end
 
+    def invalidate_cache(*config_keys)
+      $alfred.with { |conn| conn.del(*config_keys.map { |config_key| cache_key(config_key) }) }
+    end
+
     def clear_cache
       $alfred.with do |conn|
-        cached_keys = conn.scan_each(match: "#{VERSION}:#{KEY_PREFIX}:*", count: 1000).to_a
+        cached_keys = conn.scan_each(match: cache_key('*'), count: 1000).to_a
         conn.del(*cached_keys) if cached_keys.any?
       end
     end
@@ -37,14 +41,18 @@ class GlobalConfig
       end
     end
 
+    def cache_key(config_key)
+      "#{VERSION}:#{KEY_PREFIX}:#{config_key}"
+    end
+
     def load_from_cache(config_key)
-      cache_key = "#{VERSION}:#{KEY_PREFIX}:#{config_key}"
-      cached_value = $alfred.with { |conn| conn.get(cache_key) }
+      key = cache_key(config_key)
+      cached_value = $alfred.with { |conn| conn.get(key) }
 
       if cached_value.blank?
         value_from_db = db_fallback(config_key)
         cached_value = { value: value_from_db }.to_json
-        $alfred.with { |conn| conn.set(cache_key, cached_value, { ex: DEFAULT_EXPIRY }) }
+        $alfred.with { |conn| conn.set(key, cached_value, { ex: DEFAULT_EXPIRY }) }
       end
 
       JSON.parse(cached_value)['value']

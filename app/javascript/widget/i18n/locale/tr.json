@@ -117,6 +117,7 @@
   "CSAT": {
     "TITLE": "Görüşmenizi değerlendirin",
     "SUBMITTED_TITLE": "Değerlendirmeniz için teşekkürler",
+    "EXPIRED_TITLE": "This survey has expired and is no longer accepting ratings",
     "PLACEHOLDER": "Biraz daha fazla bilgi verin..."
   },
   "EMAIL_TRANSCRIPT": {

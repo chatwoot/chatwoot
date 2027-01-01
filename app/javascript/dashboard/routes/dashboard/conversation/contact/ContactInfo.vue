@@ -210,71 +210,70 @@ export default {
       </div>
 
       <div class="flex flex-col items-start gap-1.5 min-w-0 w-full">
-        <div v-if="showAvatar" class="flex items-center w-full min-w-0 gap-2">
-          <div class="group/name flex items-center min-w-0 gap-2">
-            <InlineInput
-              v-if="isEditingName"
-              ref="nameInput"
-              v-model="editName"
-              custom-input-class="!text-base !font-medium !w-auto max-w-full [field-sizing:content]"
-              class="!w-fit min-w-0"
-              @enter-press="saveNameEdit"
-              @escape-press="cancelNameEdit"
-              @blur="saveNameEdit"
-            />
-            <h3
-              v-else
-              class="flex-shrink max-w-full min-w-0 my-0 text-base capitalize break-words text-n-slate-12 cursor-pointer hover:text-n-slate-12/80"
-              :title="$t('CONTACT_PANEL.CLICK_TO_EDIT')"
-              @click="startEditingName"
-            >
-              {{ contact.name }}
-            </h3>
-            <NextButton
-              ghost
-              xs
-              slate
-              icon="i-lucide-pencil"
-              :title="$t('CONTACT_PANEL.CLICK_TO_EDIT')"
-              class="flex-shrink-0 -mx-1 opacity-0 transition-opacity"
-              :class="
-                isEditingName
-                  ? 'invisible'
-                  : 'group-hover/name:opacity-100 focus-visible:opacity-100'
-              "
-              @click="startEditingName"
-            />
-          </div>
-          <div class="flex flex-row items-center gap-2">
-            <span
-              v-if="contact.created_at"
-              v-tooltip.left="
-                `${$t('CONTACT_PANEL.CREATED_AT_LABEL')} ${exactTimestamp(
-                  contact.created_at
-                )}`
-              "
-              class="i-lucide-info text-sm text-n-slate-10"
-            />
-            <a
-              :href="contactProfileLink"
-              target="_blank"
-              rel="noopener nofollow noreferrer"
-              class="leading-3"
-            >
-              <span class="i-lucide-external-link text-sm text-n-slate-10" />
-            </a>
-          </div>
+        <div
+          v-if="showAvatar"
+          class="group/name flex items-center w-full min-w-0 gap-2"
+        >
+          <InlineInput
+            v-if="isEditingName"
+            ref="nameInput"
+            v-model="editName"
+            custom-input-class="!text-base !font-medium !w-auto max-w-full [field-sizing:content]"
+            class="!w-fit min-w-0"
+            @enter-press="saveNameEdit"
+            @escape-press="cancelNameEdit"
+            @blur="saveNameEdit"
+          />
+          <h3
+            v-else
+            class="min-w-0 my-0 text-base capitalize truncate text-n-slate-12 cursor-pointer hover:text-n-slate-12/80"
+            :title="$t('CONTACT_PANEL.CLICK_TO_EDIT')"
+            @click="startEditingName"
+          >
+            {{ contact.name }}
+          </h3>
+          <slot name="verification" />
+          <span
+            v-if="contact.created_at"
+            v-tooltip.left="
+              `${$t('CONTACT_PANEL.CREATED_AT_LABEL')} ${exactTimestamp(
+                contact.created_at
+              )}`
+            "
+            class="i-lucide-info size-3.5 flex-shrink-0 text-n-slate-10"
+          />
+          <a
+            :href="contactProfileLink"
+            target="_blank"
+            rel="noopener nofollow noreferrer"
+            class="flex flex-shrink-0"
+          >
+            <span class="i-lucide-external-link size-3.5 text-n-slate-10" />
+          </a>
+          <NextButton
+            ghost
+            xs
+            slate
+            icon="i-lucide-pencil"
+            :title="$t('CONTACT_PANEL.CLICK_TO_EDIT')"
+            class="flex-shrink-0 -ms-1 opacity-0 transition-opacity"
+            :class="
+              isEditingName
+                ? 'invisible'
+                : 'group-hover/name:opacity-100 focus-visible:opacity-100'
+            "
+            @click="startEditingName"
+          />
         </div>
 
         <p v-if="additionalAttributes.description" class="break-words mb-0.5">
           {{ additionalAttributes.description }}
         </p>
-        <div class="flex flex-col items-start w-full gap-2">
+        <div class="flex flex-col items-start w-full gap-1">
           <ContactInfoRow
             :href="contact.email ? `mailto:${contact.email}` : ''"
             :value="contact.email"
-            icon="mail"
-            emoji="✉️"
+            icon="i-lucide-mail"
             :title="$t('CONTACT_PANEL.EMAIL_ADDRESS')"
             show-copy
             editable
@@ -283,8 +282,7 @@ export default {
           <ContactInfoRow
             :href="contact.phone_number ? `tel:${contact.phone_number}` : ''"
             :value="contact.phone_number"
-            icon="call"
-            emoji="📞"
+            icon="i-lucide-phone"
             :title="$t('CONTACT_PANEL.PHONE_NUMBER')"
             show-copy
             editable
@@ -293,23 +291,20 @@ export default {
           <ContactInfoRow
             v-if="formattedWhatsappUsername"
             :value="formattedWhatsappUsername"
-            icon="brand-whatsapp"
-            emoji="💬"
+            icon="i-ri-whatsapp-line"
             :title="$t('CONTACT_PANEL.WHATSAPP_USERNAME')"
             show-copy
           />
           <ContactInfoRow
             v-if="contact.identifier"
             :value="contact.identifier"
-            icon="contact-identify"
-            emoji="🪪"
+            icon="i-lucide-fingerprint"
             :title="$t('CONTACT_PANEL.IDENTIFIER')"
           />
           <ContactInfoRow
             :href="companyLink"
             :value="additionalAttributes.company_name"
-            icon="building-bank"
-            emoji="🏢"
+            icon="i-lucide-building-2"
             :title="$t('CONTACT_PANEL.COMPANY')"
             :editable="!hasCompaniesFeature"
             @update="
@@ -325,8 +320,7 @@ export default {
           <ContactInfoRow
             v-if="location || additionalAttributes.location"
             :value="location || additionalAttributes.location"
-            icon="map"
-            emoji="🌍"
+            icon="i-lucide-map-pin"
             :title="$t('CONTACT_PANEL.LOCATION')"
           >
             <Flag

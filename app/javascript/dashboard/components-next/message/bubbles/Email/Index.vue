@@ -1,11 +1,13 @@
 <script setup>
 import { computed, useTemplateRef, ref, onMounted } from 'vue';
+import { useMutationObserver } from '@vueuse/core';
 import { Letter } from 'vue-letter';
 import { sanitizeTextForRender } from '@chatwoot/utils';
 import { allowedCssProperties } from 'lettersanitizer';
 
 import Icon from 'next/icon/Icon.vue';
 import { EmailQuoteExtractor } from 'dashboard/helper/emailQuoteExtractor.js';
+import { makeTextReadable } from 'dashboard/helper/emailTextContrast';
 import FormattedContent from 'next/message/bubbles/Text/FormattedContent.vue';
 import BaseBubble from 'next/message/bubbles/Base.vue';
 import AttachmentChips from 'next/message/chips/AttachmentChips.vue';
@@ -30,6 +32,17 @@ const isExpandable = ref(false);
 const isExpanded = ref(false);
 const showQuotedMessage = ref(false);
 const contentContainer = useTemplateRef('contentContainer');
+const isDarkTheme = ref(document.body.classList.contains('dark'));
+
+const vReadableText = { mounted: el => makeTextReadable(el) };
+
+useMutationObserver(
+  document.body,
+  () => {
+    isDarkTheme.value = document.body.classList.contains('dark');
+  },
+  { attributeFilter: ['class'] }
+);
 
 onMounted(() => {
   isExpandable.value = contentContainer.value?.scrollHeight > 400;
@@ -99,6 +112,10 @@ const translationKeySuffix = computed(() => {
   return 'original';
 });
 
+const letterKey = computed(
+  () => `${translationKeySuffix.value}-${isDarkTheme.value ? 'dark' : 'light'}`
+);
+
 const handleSeeOriginal = () => {
   showingOriginal.value = !showingOriginal.value;
 };
@@ -153,7 +170,8 @@ const handleSeeOriginal = () => {
         <template v-else>
           <Letter
             v-if="showQuotedMessage"
-            :key="`letter-quoted-${translationKeySuffix}`"
+            :key="`letter-quoted-${letterKey}`"
+            v-readable-text
             class-name="prose prose-bubble !max-w-none letter-render"
             :allowed-css-properties="[
               ...allowedCssProperties,
@@ -165,7 +183,8 @@ const handleSeeOriginal = () => {
           />
           <Letter
             v-else
-            :key="`letter-unquoted-${translationKeySuffix}`"
+            :key="`letter-unquoted-${letterKey}`"
+            v-readable-text
             class-name="prose prose-bubble !max-w-none letter-render"
             :html="unquotedHTML"
             :allowed-css-properties="[

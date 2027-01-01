@@ -71,6 +71,57 @@ RSpec.describe 'Contact data operations API', type: :request do
     expect(response.parsed_body['export_options']).to include('column_names' => %w[email name])
   end
 
+  describe 'POST /data_exports/:id/rerun (deprecated)' do
+    let(:entry) { account.data_exports.create!(name: 'Contact export', export_options: { column_names: %w[email name] }, status: :completed) }
+    let(:url) { "#{base_url}/data_exports/#{entry.id}/rerun" }
+
+    it 'returns a new contact export with the saved selection' do
+      get "#{base_url}/data_exports/#{entry.id}", headers: headers
+      expect(response.parsed_body.fetch('can_rerun')).to be(true)
+
+      expect { post url, headers: headers }.to have_enqueued_job(DataExports::ContactsJob)
+      expect(response).to have_http_status(:ok)
+      expect(response).to conform_schema(200)
+      expect(response.parsed_body).to include('export_options' => entry.export_options, 'can_rerun' => false)
+      expect(response.parsed_body.fetch('id')).not_to eq(entry.id)
+      expect(entry.reload).to be_completed
+    end
+
+    it 'rejects a healthy attempt and replaces a stalled attempt' do
+      entry.update!(status: :processing, active_run_id: SecureRandom.uuid)
+      post url, headers: headers
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body.fetch('message')).to eq('This export is still running.')
+      expect(account.data_exports.count).to eq(1)
+
+      travel DataImport::IMPORT_STALLED_AFTER + 1.minute do
+        expect { post url, headers: headers }.to have_enqueued_job(DataExports::ContactsJob)
+        expect(response).to have_http_status(:ok)
+        expect(entry.reload).to have_attributes(status: 'failed', active_run_id: nil)
+      end
+    end
+
+    it 'respects account export capacity' do
+      2.times { account.data_exports.create!(name: 'Pending', export_options: entry.export_options) }
+      expect { post url, headers: headers }.not_to have_enqueued_job(DataExports::ContactsJob)
+      expect(response).to have_http_status(:conflict)
+      expect(response).to conform_schema(409)
+    end
+
+    it 'requires contact export permission and enforces account and export type' do
+      agent = create(:user, account: account, role: :agent)
+      post url, headers: agent.create_new_auth_token
+      expect(response).to have_http_status(:unauthorized)
+      other = create(:account).data_exports.create!(name: 'Other account', export_options: entry.export_options)
+      post "#{base_url}/data_exports/#{other.id}/rerun", headers: headers
+      expect(response).to have_http_status(:not_found)
+      conversation = account.data_exports.create!(data_type: 'conversations', name: 'Conversations',
+                                                  export_options: { columns: ['conversation_display_id'] })
+      post "#{base_url}/data_exports/#{conversation.id}/rerun", headers: headers
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
+
   it 'uses body options even when the query string contains conflicting export options' do
     query = { column_names: ['phone_number'], scope_name: 'Query scope' }.to_query
     options = { column_names: %w[email name], scope_name: 'Body scope' }
@@ -163,6 +214,21 @@ RSpec.describe 'Contact data operations API', type: :request do
     post "#{base_url}/data_exports", headers: headers, params: { payload: filters }, as: :json
     expect(response).to have_http_status(:ok)
     expect(account.data_exports.last.export_options['payload'].last['values']).to eq([10])
+  end
+
+  it 'rejects invalid saved contact filters before locking the account for a rerun' do
+    entry = account.data_exports.create!(name: 'Previous export', status: :processing, active_run_id: SecureRandom.uuid,
+                                         export_options: { label: 'removed-label' }, updated_at: 1.day.ago)
+    queries = []
+    record_sql = ->(event) { queries << event.payload[:sql] }
+    ActiveSupport::Notifications.subscribed(record_sql, 'sql.active_record') do
+      post "#{base_url}/data_exports/#{entry.id}/rerun", headers: headers
+    end
+
+    expect(response).to have_http_status(:unprocessable_entity)
+    expect(response.parsed_body.fetch('message')).to eq('The selected label is unavailable.')
+    expect(queries.grep(/FROM "accounts".*FOR UPDATE/)).to be_empty
+    expect(entry.reload).to be_processing
   end
 
   it 'returns a short-lived download URL only for a completed export' do

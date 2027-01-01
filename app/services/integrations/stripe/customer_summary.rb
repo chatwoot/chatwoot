@@ -1,6 +1,19 @@
 class Integrations::Stripe::CustomerSummary
   RECENT_LIMIT = 5
 
+  def self.fetch_product_names(product_ids, options)
+    names = {}
+    product_ids.compact.uniq.each_slice(100) do |ids|
+      products = ::Stripe::Product.list({ ids: ids, limit: 100 }, options)
+      products.data.each { |product| names[product.id] = product.name }
+    end
+    names
+  rescue ::Stripe::PermissionError
+    # Existing installations may not yet have granted product_read.
+    # Stop the whole batch lookup rather than retrying each product.
+    names
+  end
+
   def initialize(connection:, contact:)
     @connection = connection
     @contact = contact
@@ -61,14 +74,7 @@ class Integrations::Stripe::CustomerSummary
 
   def load_products(subscriptions)
     product_ids = subscriptions.flat_map { |subscription| subscription.fetch(:items, {}).fetch(:data, []) }
-                               .map { |item| item.fetch(:price).fetch(:product) }.uniq
-    product_ids.each_slice(100) do |ids|
-      products = ::Stripe::Product.list({ ids: ids, limit: 100 }, @options)
-      products.data.each { |product| @products[product.id] = product.name }
-    end
-  rescue ::Stripe::PermissionError
-    # Existing installations may not yet have granted product_read.
-    # Stop the whole batch lookup rather than retrying each product.
-    nil
+                               .map { |item| item.fetch(:price).fetch(:product) }
+    @products = self.class.fetch_product_names(product_ids, @options)
   end
 end

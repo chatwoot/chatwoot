@@ -1,6 +1,10 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import {
+  buildFooterColumns,
+  isFooterLinkValid,
+} from 'dashboard/helper/portalHelper';
 
 import classicLayoutPreview from './classic-layout-preview.svg?raw';
 import documentationLayoutPreview from './documentation-layout-preview.svg?raw';
@@ -8,6 +12,7 @@ import Button from 'dashboard/components-next/button/Button.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
 import RadioCard from 'dashboard/components-next/radioCard/RadioCard.vue';
+import PortalFooterSettings from './PortalFooterSettings.vue';
 
 const props = defineProps({
   activePortal: { type: Object, required: true },
@@ -75,6 +80,8 @@ const portalConfig = computed(() => props.activePortal?.config || {});
 const state = reactive({
   layout: PORTAL_LAYOUTS.CLASSIC,
   socialProfiles: {},
+  footerText: '',
+  footerColumns: [],
 });
 const visiblePlatforms = ref([]);
 const showAddMenu = ref(false);
@@ -92,12 +99,29 @@ const buildSocialProfiles = () =>
     return acc;
   }, {});
 
+const footerColumns = computed(() => buildFooterColumns(state.footerColumns));
+
+const hasInvalidFooterLink = computed(() =>
+  footerColumns.value.some(column =>
+    column.links.some(link => !isFooterLinkValid(link))
+  )
+);
+
 const snapshot = () =>
-  JSON.stringify({ layout: state.layout, social: buildSocialProfiles() });
+  JSON.stringify({
+    layout: state.layout,
+    social: buildSocialProfiles(),
+    footerText: state.footerText.trim(),
+    footerColumns: footerColumns.value,
+  });
 
 const resetFromPortal = () => {
   const savedProfiles = portalConfig.value.social_profiles || {};
   state.layout = portalConfig.value.layout || PORTAL_LAYOUTS.CLASSIC;
+  state.footerText = portalConfig.value.footer_text || '';
+  state.footerColumns = portalConfig.value.footer_columns?.length
+    ? JSON.parse(JSON.stringify(portalConfig.value.footer_columns))
+    : [{ name: '', links: [] }];
   state.socialProfiles = SOCIAL_PLATFORMS.reduce((acc, { key }) => {
     acc[key] = savedProfiles[key] || '';
     return acc;
@@ -144,6 +168,8 @@ const handleSave = () => {
     config: {
       layout: state.layout,
       social_profiles: buildSocialProfiles(),
+      footer_text: state.footerText.trim(),
+      footer_columns: footerColumns.value,
     },
   });
 };
@@ -278,10 +304,15 @@ const handleSave = () => {
       </div>
     </section>
 
+    <PortalFooterSettings
+      v-model:text="state.footerText"
+      v-model:columns="state.footerColumns"
+    />
+
     <div class="flex justify-end">
       <Button
         :label="t('HELP_CENTER.PORTAL_SETTINGS.LAYOUT_CONTENT.SAVE')"
-        :disabled="!hasChanges || isFetching"
+        :disabled="!hasChanges || hasInvalidFooterLink || isFetching"
         @click="handleSave"
       />
     </div>

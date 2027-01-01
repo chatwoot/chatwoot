@@ -31,8 +31,8 @@ class AutomationRulePendingExecution < ApplicationRecord
   # Terminal rows are purged after this to keep the table bounded.
   RETENTION_WINDOW = 30.days
 
-  belongs_to :automation_rule
-  belongs_to :conversation
+  belongs_to :automation_rule, optional: true
+  belongs_to :conversation, optional: true
   belongs_to :account
   belongs_to :message, optional: true
 

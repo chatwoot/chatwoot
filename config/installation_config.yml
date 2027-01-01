@@ -130,6 +130,11 @@
   description: 'Per-plan daily email sending limits as JSON'
   value:
   type: code
+- name: ACCOUNT_CHANNEL_EMAILS_LIMIT
+  display_title: 'Trial Account Email Channel Sending Limit (Daily)'
+  description: 'Maximum number of email channel recipients a trial or free account can send to per day through the installation mailer'
+  value: 10
+  locked: false
 # ------- End of Email Related Config ------- #
 
 # ------- Facebook Channel Related Config ------- #
@@ -304,6 +309,12 @@
   description: 'The Chatwoot Inbox HMAC Key for Contact Support in Cloud'
   locked: false
   type: secret
+- name: CHATWOOT_CLOUD_TRIAL_ENABLED
+  value: false
+  display_title: 'Enable Cloud Free Trial'
+  description: 'Start new Stripe-billed cloud accounts on a 15-day Business trial when they get their first administrator, without a card. Email inboxes and Captain unlock once a card is added'
+  locked: false
+  type: boolean
 - name: CHATWOOT_CLOUD_PLANS
   display_title: 'Cloud Plans'
   value:
@@ -342,7 +353,7 @@
   display_title: 'Device Verification'
   value: false
   type: boolean
-  description: 'Require an emailed code to complete password sign-ins from unrecognized devices (Chatwoot Cloud only)'
+  description: 'Require an emailed code to complete password sign-ins from unrecognized devices. Needs SMTP to be configured, or users cannot sign in'
 - name: DEVICE_VERIFICATION_EXEMPT_EMAILS
   value:
   display_title: 'Device Verification Exempt Emails'
@@ -405,6 +416,11 @@
   display_title: 'DPA Signing URL'
   value:
   description: 'Link customers open from the billing page to sign the Data Processing Agreement. Shown to account administrators on Chatwoot Cloud only.'
+- name: BILLING_HELP
+  display_title: 'Billing Help'
+  value:
+  description: 'JSON of markdown by locale, e.g. {"en": "...", "pt_BR": "..."}, shown on the billing page of Chatwoot Cloud accounts that have it enabled. Uses the user locale, then English. The card is hidden when both translations are blank or missing.'
+  type: code
 # ------- End of Chatwoot Internal Config for Self Hosted ----#
 
 # ------- Compliance Related Config ----#

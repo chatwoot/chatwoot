@@ -52,12 +52,26 @@ class AdministratorNotifications::AccountNotificationMailer < AdministratorNotif
     send_notification(subject, to: email_to, action_url: file_url)
   end
 
+  def data_export_complete(export)
+    title = I18n.t("mailers.data_export.types.#{export.data_type}")
+    subject = I18n.t('mailers.data_export.subject', type: title)
+    send_notification(subject, to: export.initiated_by.email, action_url: settings_url("data/exports/#{export.id}"), meta: { 'type' => title })
+  end
+
   def automation_rule_disabled(rule)
     subject = 'Automation rule disabled due to validation errors.'
     action_url = settings_url('automation/list')
     meta = { 'rule_name' => rule.name }
 
     send_notification(subject, action_url: action_url, meta: meta)
+  end
+
+  # Sent three days before a Chatwoot Cloud free trial ends.
+  # The date is formatted here, in the account's locale, since the notice is built before the mail switches to it.
+  def trial_ending(notice)
+    trial_ends_on = I18n.l(Time.zone.at(notice['trial_end']).to_date, format: :long)
+    subject = I18n.t('administrator_notifications.trial_ending.subject', date: trial_ends_on)
+    send_notification(subject, action_url: settings_url('billing'), meta: notice.merge('trial_ends_on' => trial_ends_on))
   end
 
   private

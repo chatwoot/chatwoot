@@ -688,6 +688,14 @@ RSpec.describe ConversationReplyMailer do
         expect(mail['from'].value).to eq "#{message.sender.available_name} from #{smtp_channel.inbox.sanitized_name} <#{smtp_channel.email}>"
       end
 
+      it 'does not deliver through a private smtp host on cloud' do
+        allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+        smtp_channel.update!(smtp_address: '10.0.0.5')
+        mail = described_class.email_reply(message)
+
+        expect { mail.delivery_method.deliver!(mail.message) }.to raise_error(SafeMailServer::DisallowedAddressError)
+      end
+
       it 'renders sender name even when assignee is not present' do
         conversation.update(assignee_id: nil)
         mail = described_class.email_reply(message)

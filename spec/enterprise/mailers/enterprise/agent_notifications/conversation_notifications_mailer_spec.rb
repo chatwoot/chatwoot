@@ -7,6 +7,8 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer, type: :maile
   let!(:account) { create(:account) }
   let(:agent) { create(:user, email: 'agent1@example.com', account: account) }
   let(:conversation) { create(:conversation, assignee: agent, account: account) }
+  let(:html_name) { '<a href="https://example.com">name</a>' }
+  let(:escaped_html_name) { '&lt;a href=&quot;https://example.com&quot;&gt;name&lt;/a&gt;' }
 
   before do
     allow(described_class).to receive(:new).and_return(class_instance)
@@ -24,6 +26,17 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer, type: :maile
     it 'renders the receiver email' do
       expect(mail.to).to eq([agent.email])
     end
+
+    it 'escapes the agent, inbox and policy names' do
+      agent.update!(display_name: html_name)
+      conversation.inbox.update!(name: html_name)
+      sla_policy.update!(name: html_name)
+
+      body = mail.body.decoded
+
+      expect(body).not_to include(html_name)
+      expect(body.scan(escaped_html_name).size).to eq 3
+    end
   end
 
   describe 'voice_call_missed' do
@@ -36,6 +49,17 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer, type: :maile
 
     it 'renders the receiver email' do
       expect(mail.to).to eq([agent.email])
+    end
+
+    it 'escapes the agent, contact and inbox names' do
+      agent.update!(display_name: html_name)
+      conversation.contact.update!(name: html_name)
+      conversation.inbox.update!(name: html_name)
+
+      body = mail.body.decoded
+
+      expect(body).not_to include(html_name)
+      expect(body.scan(escaped_html_name).size).to eq 3
     end
   end
 
@@ -50,6 +74,17 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer, type: :maile
     it 'renders the receiver email' do
       expect(mail.to).to eq([agent.email])
     end
+
+    it 'escapes the agent, inbox and policy names' do
+      agent.update!(display_name: html_name)
+      conversation.inbox.update!(name: html_name)
+      sla_policy.update!(name: html_name)
+
+      body = mail.body.decoded
+
+      expect(body).not_to include(html_name)
+      expect(body.scan(escaped_html_name).size).to eq 3
+    end
   end
 
   describe 'sla_missed_resolution' do
@@ -62,6 +97,17 @@ RSpec.describe AgentNotifications::ConversationNotificationsMailer, type: :maile
 
     it 'renders the receiver email' do
       expect(mail.to).to eq([agent.email])
+    end
+
+    it 'escapes the agent, inbox and policy names' do
+      agent.update!(display_name: html_name)
+      conversation.inbox.update!(name: html_name)
+      sla_policy.update!(name: html_name)
+
+      body = mail.body.decoded
+
+      expect(body).not_to include(html_name)
+      expect(body.scan(escaped_html_name).size).to eq 3
     end
   end
 end

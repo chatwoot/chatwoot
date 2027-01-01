@@ -34,8 +34,9 @@ class Shopify::CallbackService
   end
 
   def reusable_hook?(hook)
-    return false if hook&.settings&.fetch('custom_app_id', nil).present?
     return false unless hook&.enabled? && hook.access_token.present?
+    return false if hook.settings['custom_app_id'].present?
+    return false if hook.settings.fetch('refresh_token_expires_at', Float::INFINITY) <= Time.current.to_i
 
     granted_scopes = hook.settings['scope'].to_s.split(',').map(&:strip)
     (Shopify::IntegrationHelper::REQUIRED_SCOPES - granted_scopes).empty?
@@ -44,21 +45,7 @@ class Shopify::CallbackService
   private
 
   def shopify_hook_attributes(credentials)
-    {
-      app_id: 'shopify',
-      access_token: credentials['access_token'],
-      status: 'enabled',
-      reference_id: @shop,
-      settings: shopify_hook_settings(credentials)
-    }
-  end
-
-  def shopify_hook_settings(credentials)
-    {
-      scope: credentials['scope'],
-      connected_at: Time.current.utc.iso8601(6),
-      installation_id: SecureRandom.uuid
-    }
+    Shopify::OfflineToken.installation_attributes(credentials, shop: @shop, connected_at: Time.current.utc.iso8601(6))
   end
 
   def existing_shopify_hook

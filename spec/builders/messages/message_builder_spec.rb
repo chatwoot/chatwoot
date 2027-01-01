@@ -91,6 +91,56 @@ describe Messages::MessageBuilder do
     end
   end
 
+  describe '#perform when message_type is not a message type name' do
+    let(:channel_api) { create(:channel_api, account: account) }
+    let(:conversation) { create(:conversation, inbox: channel_api.inbox, account: account) }
+
+    [2, 3, '2', 'unknown'].each do |message_type|
+      context "when message_type is #{message_type.inspect}" do
+        let(:params) { ActionController::Parameters.new({ content: 'test', message_type: message_type }) }
+
+        it 'raises without creating a message' do
+          expect { message_builder }.to raise_error("Invalid message_type \"#{message_type}\". Use one of: outgoing, incoming.")
+          expect(conversation.messages.count).to eq(0)
+        end
+      end
+    end
+  end
+
+  describe '#perform when message_type is a numeric enum value' do
+    let(:channel_api) { create(:channel_api, account: account) }
+    let(:conversation) { create(:conversation, inbox: channel_api.inbox, account: account) }
+
+    [0, '0'].each do |message_type|
+      it "creates an incoming message from the contact for #{message_type.inspect}" do
+        params = ActionController::Parameters.new({ content: 'test', message_type: message_type })
+        message = described_class.new(user, conversation, params).perform
+
+        expect(message.message_type).to eq('incoming')
+        expect(message.sender).to eq(conversation.contact)
+      end
+    end
+
+    [1, '1'].each do |message_type|
+      it "creates an outgoing message from the agent for #{message_type.inspect}" do
+        params = ActionController::Parameters.new({ content: 'test', message_type: message_type })
+        message = described_class.new(user, conversation, params).perform
+
+        expect(message.message_type).to eq('outgoing')
+        expect(message.sender).to eq(user)
+      end
+    end
+
+    it 'still rejects incoming from a numeric 0 in a non-api inbox' do
+      non_api_conversation = create(:conversation, account: account)
+      params = ActionController::Parameters.new({ content: 'test', message_type: 0 })
+
+      expect { described_class.new(user, non_api_conversation, params).perform }
+        .to raise_error('message_type "incoming" is only allowed in API inboxes.')
+      expect(non_api_conversation.messages.count).to eq(0)
+    end
+  end
+
   describe '#perform when message_type is incoming' do
     context 'when channel is not api' do
       let(:params) do
@@ -101,7 +151,7 @@ describe Messages::MessageBuilder do
       end
 
       it 'creates throws error when channel is not api' do
-        expect { message_builder }.to raise_error 'Incoming messages are only allowed in Api inboxes'
+        expect { message_builder }.to raise_error 'message_type "incoming" is only allowed in API inboxes.'
       end
     end
 
@@ -235,6 +285,41 @@ describe Messages::MessageBuilder do
         message = described_class.new(user, conversation, params).perform
 
         expect(message.content_attributes[:email]).not_to have_key(:subject)
+      end
+
+      context 'when the account has a channel email limit' do
+        before do
+          allow(ChatwootApp).to receive(:chatwoot_cloud?).and_return(true)
+          allow(conversation.account).to receive(:channel_email_rate_limited?).and_return(true)
+          InstallationConfig.where(name: 'ACCOUNT_CHANNEL_EMAILS_LIMIT').first_or_create(value: 3)
+        end
+
+        it 'raises when the daily limit is reached' do
+          conversation.account.reserve_channel_email_send_capacity(2)
+
+          expect { message_builder }.to raise_error(CustomExceptions::Account::EmailLimitExceeded)
+        end
+
+        it 'raises when a message has too many recipients' do
+          params = ActionController::Parameters.new({ content: 'test', bcc_emails: (1..11).map { |i| "user#{i}@example.com" }.join(',') })
+
+          expect { described_class.new(user, conversation, params).perform }
+            .to raise_error(ActiveRecord::RecordInvalid, /#{I18n.t('errors.messages.email_recipients_limit_exceeded', count: 10)}/)
+        end
+
+        it 'still saves a private note at the limit' do
+          conversation.account.reserve_channel_email_send_capacity(3)
+          params = ActionController::Parameters.new({ content: 'test', cc_emails: 'a@example.com', private: true })
+
+          expect(described_class.new(user, conversation, params).perform).to be_persisted
+        end
+
+        it 'still saves a message that came from the channel at the limit' do
+          conversation.account.reserve_channel_email_send_capacity(3)
+          params = ActionController::Parameters.new({ content: 'test', source_id: 'external-id' })
+
+          expect(described_class.new(user, conversation, params).perform).to be_persisted
+        end
       end
 
       it 'does not save the subject on a private note' do

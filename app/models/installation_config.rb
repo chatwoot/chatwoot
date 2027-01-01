@@ -50,7 +50,8 @@ class InstallationConfig < ApplicationRecord
   default_scope { order(created_at: :desc) }
   scope :editable, -> { where(locked: false) }
 
-  after_commit :clear_cache
+  after_destroy :invalidate_cache_after_commit
+  after_save :invalidate_cache_after_commit, if: -> { saved_change_to_name? || saved_change_to_serialized_value? }
 
   def value
     serialized_value[:value]
@@ -74,8 +75,12 @@ class InstallationConfig < ApplicationRecord
     self.locked = true if locked.nil?
   end
 
-  def clear_cache
-    GlobalConfig.clear_cache
+  def invalidate_cache_after_commit
+    config_names = destroyed? ? [name_in_database] : (saved_change_to_name || [name])
+    config_names = config_names.compact
+    return if config_names.empty?
+
+    self.class.current_transaction.after_commit { GlobalConfig.invalidate_cache(*config_names) }
   end
 
   def saml_sso_users_check

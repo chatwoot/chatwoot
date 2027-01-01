@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_25_100456) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_15_125127) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -201,6 +201,18 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_25_100456) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["embedding"], name: "index_article_embeddings_on_embedding", using: :ivfflat
+  end
+
+  create_table "article_versions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "article_id", null: false
+    t.bigint "user_id"
+    t.string "title"
+    t.text "content"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_article_versions_on_account_id"
+    t.index ["article_id", "created_at"], name: "index_article_versions_on_article_id_and_created_at"
   end
 
   create_table "articles", force: :cascade do |t|
@@ -419,6 +431,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_25_100456) do
     t.text "content"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.integer "visibility", default: 0, null: false
+    t.bigint "created_by_id"
   end
 
   create_table "captain_assistant_responses", force: :cascade do |t|
@@ -826,6 +840,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_25_100456) do
     t.index ["name", "account_id"], name: "index_companies_on_name_and_account_id"
   end
 
+  create_table "contact_identity_signing_keys", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "inbox_id", null: false
+    t.string "secret", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_contact_identity_signing_keys_on_account_id"
+    t.index ["inbox_id"], name: "index_contact_identity_signing_keys_on_inbox_id"
+  end
+
   create_table "contact_inboxes", force: :cascade do |t|
     t.bigint "contact_id"
     t.bigint "inbox_id"
@@ -834,6 +858,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_25_100456) do
     t.datetime "updated_at", null: false
     t.boolean "hmac_verified", default: false
     t.string "pubsub_token"
+    t.string "verified_identifier"
     t.index ["contact_id"], name: "index_contact_inboxes_on_contact_id"
     t.index ["contact_id", "inbox_id"], name: "index_contact_inboxes_on_contact_id_and_inbox_id"
     t.index ["inbox_id", "source_id"], name: "index_contact_inboxes_on_inbox_id_and_source_id", unique: true
@@ -860,6 +885,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_25_100456) do
     t.string "country_code", default: ""
     t.boolean "blocked", default: false, null: false
     t.bigint "company_id"
+    t.jsonb "verified_attributes", default: {}, null: false
     t.index "lower((email)::text), account_id", name: "index_contacts_on_lower_email_account_id"
     t.index ["account_id", "contact_type"], name: "index_contacts_on_account_id_and_contact_type"
     t.index ["account_id", "email", "phone_number", "identifier"], name: "index_contacts_on_nonempty_fields", where: "(((email)::text <> ''::text) OR ((phone_number)::text <> ''::text) OR ((identifier)::text <> ''::text))"
@@ -1251,6 +1277,20 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_25_100456) do
     t.index ["user_id"], name: "index_dashboard_apps_on_user_id"
   end
 
+  create_table "data_export_batches", force: :cascade do |t|
+    t.bigint "data_export_id", null: false
+    t.string "run_id", null: false
+    t.integer "group_position", null: false
+    t.integer "page_position", null: false
+    t.bigint "conversation_ids", array: true
+    t.jsonb "start_cursor"
+    t.string "storage_prefix"
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["data_export_id", "run_id", "group_position", "page_position"], name: "index_data_export_batches_on_run_and_position", unique: true
+  end
+
   create_table "data_exports", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "initiated_by_id"
@@ -1268,6 +1308,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_25_100456) do
     t.datetime "artifacts_expired_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["account_id", "id"], name: "index_active_data_exports_on_account_and_id", where: "(status = ANY (ARRAY[0, 1]))"
     t.index ["account_id", "id"], name: "index_data_exports_on_account_id_and_id"
     t.index ["completed_at"], name: "index_data_exports_on_unexpired_completion", where: "(artifacts_expired_at IS NULL)"
     t.index ["initiated_by_id"], name: "index_data_exports_on_initiated_by_id"
@@ -1453,6 +1494,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_25_100456) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.jsonb "settings", default: {}
+    t.text "shopify_refresh_token"
   end
 
   create_table "labels", force: :cascade do |t|
@@ -1642,6 +1684,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_25_100456) do
     t.boolean "archived", default: false
     t.bigint "channel_web_widget_id"
     t.jsonb "ssl_settings", default: {}, null: false
+    t.string "password_digest"
     t.index ["channel_web_widget_id"], name: "index_portals_on_channel_web_widget_id"
     t.index ["custom_domain"], name: "index_portals_on_custom_domain", unique: true
     t.index ["slug"], name: "index_portals_on_slug", unique: true
@@ -1902,6 +1945,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_25_100456) do
   add_foreign_key "conversation_monitor_work_items", "conversations", on_delete: :cascade
   add_foreign_key "conversation_monitors", "accounts", on_delete: :cascade
   add_foreign_key "conversation_monitors", "users", on_delete: :nullify
+  add_foreign_key "data_export_batches", "data_exports", on_delete: :cascade
   add_foreign_key "data_exports", "accounts"
   add_foreign_key "data_exports", "users", column: "initiated_by_id", on_delete: :nullify
   add_foreign_key "inboxes", "portals"

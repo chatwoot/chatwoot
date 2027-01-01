@@ -17,6 +17,12 @@
 #To learn more, please read the Rails Internationalization guide
 #available at https://guides.rubyonrails.org/i18n.html.
 ko:
+  mailers:
+    data_export:
+      subject: "Your %{type} export is ready"
+      types:
+        contacts: 연락처
+        conversations: 대화
   instagram:
     no_accounts: 'No Instagram accounts were shared. Connect again and select an Instagram professional account.'
     connection_expired: 'This Instagram connection has expired. Please start again.'
@@ -93,6 +99,11 @@ ko:
     sessions:
       cannot_revoke_current: You cannot revoke the current session.
   errors:
+    agents:
+      shared_name_update: 'This agent belongs to multiple accounts. Their name can only be changed from their profile.'
+    installation_config:
+      invalid_dpa_signing_url: 'DPA Signing URL must be an HTTPS link to %{host}.'
+      invalid_billing_help: 'Billing Help must be a JSON object of markdown by locale, e.g. {"en": "..."}.'
     bandwidth:
       token_request_failed: "Unable to reach Bandwidth authentication. Please try again later."
       invalid_configuration: 'Provide a valid Bandwidth account ID, application ID, client ID, and client secret.'
@@ -142,6 +153,7 @@ ko:
       not_found: 배정 정책을 찾을 수 없습니다
     attachments:
       invalid: 유효하지 않은 첨부 파일
+      too_many: 'cannot be more than %{limit}'
     upload:
       missing_input: 'No file or URL provided'
       invalid_url: 'Invalid URL provided'
@@ -156,6 +168,11 @@ ko:
       feature_not_enabled: 이 계정에서는 SAML 기능이 활성화되지 않았습니다
       sso_not_enabled: 이 설치에서는 SAML SSO가 활성화되지 않았습니다
       multi_account_invitation_not_allowed: Users associated with another account cannot be added while SAML is enabled
+      saml_user_invitation_not_allowed: This user signs in with SAML through another account and cannot be added to this account
+    csat_survey:
+      expired:
+        other: 'You cannot update the CSAT survey after %{count} days'
+      invalid_response_window: 'Response window must be a positive whole number of days'
     conversations:
       anonymous_caller_reply: 'Messages cannot be sent because this caller’s phone number is unavailable.'
       resolved: Conversation is resolved and does not accept new messages
@@ -166,6 +183,9 @@ ko:
         invalid: 유효하지 않은 데이터 유형
       csv:
         blank_format_marker: 'Record %{row_number} has a blank %{column} value. Keep %{version} in this column for every row. Import new contacts in a separate CSV without this column.'
+    contact_identity:
+      signing_key:
+        limit_reached: 'An inbox can have at most %{limit} signing keys'
     contacts:
       import:
         failed: 파일이 비어 있습니다
@@ -190,6 +210,9 @@ ko:
     messages:
       search:
         time_range_limit_exceeded: '검색은 최근 %{days}일로 제한됩니다'
+      message_type:
+        unsupported: 'Invalid message_type "%{message_type}". Use one of: outgoing, incoming.'
+        incoming_api_inbox_only: 'message_type "incoming" is only allowed in API inboxes.'
     categories:
       locale:
         unique: 카테고리와 포털에서 고유해야 합니다
@@ -209,6 +232,7 @@ ko:
         verification_failed: 'Could not verify Cloudflare RealtimeKit credentials right now. Please try again.'
     slack:
       invalid_channel_id: '유효하지 않은 Slack 채널입니다. 다시 시도하십시오'
+      invalid_oauth_state: 'The Slack connection attempt could not be verified. Click Connect to try again.'
     whatsapp:
       token_exchange_failed: '액세스 토큰 교환에 실패했습니다. 다시 시도하십시오.'
       invalid_token_permissions: '액세스 토큰에 WhatsApp에 필요한 권한이 없습니다.'
@@ -233,12 +257,17 @@ ko:
         already_accepted: 'Call already accepted by another agent'
         no_recording: 'No recording file provided'
         recording_disabled: 'Call recording is disabled for this inbox'
-        no_message: 'Call has no associated message'
         sdp_offer_required: 'sdp_offer is required'
         contact_phone_required: 'Contact phone number is required'
         permission_request_failed: 'Failed to send call permission request'
+        permission_window_closed: "This contact hasn't allowed calls and hasn't messaged you in the last 24 hours, so a call permission request can't be sent. Send them a message template first."
+    dialogflow:
+      invalid_credentials: 'Enter a JSON key from a Google Cloud service account for Dialogflow.'
+      invalid_region: 'Select a supported Dialogflow region.'
     google_translate:
       invalid_credentials: 'This Google Cloud key is not working. Check the project ID and key file and try again.'
+    leadsquared:
+      invalid_endpoint_url: 'Endpoint URL must be a LeadSquared API URL.'
     openai:
       invalid_api_key: 'OpenAI API key is invalid or revoked. Please check your key in your OpenAI dashboard.'
     inboxes:
@@ -249,6 +278,8 @@ ko:
         host_unreachable_error: 호스트에 연결할 수 없습니다. IMAP 주소, IMAP 포트를 확인하고 다시 시도하십시오.
         connection_timed_out_error: '%{address}:%{port} 연결 시간이 초과되었습니다'
         connection_closed_error: 연결이 종료되었습니다.
+        connection_error: Could not connect to IMAP server. Please check the IMAP address and port.
+        ssl_error: SSL/TLS 오류가 발생했습니다. 암호화 설정을 확인하십시오.
       smtp:
         authentication_error: SMTP 인증에 실패했습니다. 로그인 자격 증명을 확인하십시오.
         connection_error: SMTP 서버에 연결할 수 없습니다. 서버 주소와 포트를 확인하십시오.
@@ -382,15 +413,6 @@ ko:
   conversations:
     captain:
       handoff: '추가 지원을 위해 다른 에이전트로 전환합니다.'
-    unverified_contact_match:
-      note: |-
-        This visitor entered contact details that belong to an existing contact. We couldn't verify the visitor's identity, so we didn't link this conversation to that contact or save these details.
-
-        %{matches}
-
-        If you confirm this visitor is the same person, merge the contacts from the contact panel.
-      email: '- Email: `%{value}`, matches [`%{contact_name}`](%{contact_url})'
-      phone_number: '- Phone: `%{value}`, matches [`%{contact_name}`](%{contact_url})'
     messages:
       instagram_story_content: '%{story_sender}님이 스토리에서 회원님을 언급했습니다: '
       instagram_deleted_story_content: 이 스토리는 더 이상 사용할 수 없습니다.
@@ -567,6 +589,8 @@ ko:
     upgrade: 'Captain AI를 활성화하려면 플랜을 업그레이드하십시오'
     disabled: '이 계정에서 Captain AI가 비활성화되어 있습니다.'
     api_key_missing: 'Captain AI API 키가 구성되지 않았습니다.'
+    reply_suggestion:
+      failed: 'Could not write a reply suggestion. Please try again.'
     copilot:
       using_tool: '도구 %{function_name} 사용 중'
       approval_superseded: 'The agent sent a new message instead of approving this change.'
@@ -594,6 +618,7 @@ ko:
         display: 'Preparing the results'
         get_report: 'Reading the reports'
         get_account_directory: 'Looking up agents, inboxes and teams'
+        search_chatwoot_docs: 'Searching the Chatwoot docs'
     documents:
       limit_exceeded: '문서 한도 초과'
       pdf_format_error: 'PDF 파일이어야 합니다'
@@ -889,6 +914,7 @@ ko:
         editor: 'Editor'
         assistant: '어시스턴트'
         copilot_workflows: 'Copilot'
+        scenario_tool_suggestion: 'Scenario tool suggestions'
         document_faq_generation: 'Document FAQ generation'
         conversation_faq_generation: 'Conversation FAQ generation'
         conversation_faq_matching: 'Conversation FAQ matching'

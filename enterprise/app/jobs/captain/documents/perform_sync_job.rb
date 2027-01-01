@@ -43,9 +43,16 @@ class Captain::Documents::PerformSyncJob < MutexApplicationJob
   discard_on ActiveJob::DeserializationError
   discard_on ActiveRecord::RecordNotFound
 
-  def perform(document)
+  # Scheduled syncs wait up to a few days in the queue, so they recheck that auto-sync is still on when they run.
+  # Manual and bulk syncs leave scheduled false and always run.
+  def perform(document, scheduled: false)
     start_time = Time.current
     return unless document.syncable?
+
+    if scheduled && !document.auto_sync_enabled?
+      log_sync_outcome(document, result: :auto_sync_turned_off)
+      return
+    end
 
     with_lock(lock_key(document), LOCK_TIMEOUT) do
       perform_sync(document, start_time)

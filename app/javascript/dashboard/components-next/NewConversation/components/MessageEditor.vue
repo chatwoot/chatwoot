@@ -17,6 +17,8 @@ const props = defineProps({
   copilot: { type: Object, default: null },
 });
 
+const emit = defineEmits(['attachCannedFiles']);
+
 const editorKey = computed(() => `editor-${props.channelType}-${props.medium}`);
 
 const { t } = useI18n();
@@ -55,6 +57,7 @@ const executeCopilotAction = (action, data) => {
           :show-copilot-editor="copilot.showEditor.value"
           :is-generating-content="copilot.isGenerating.value"
           :generated-content="copilot.generatedContent.value"
+          :agent-note="copilot.agentNote.value"
           class="!mb-0"
           @focus="() => {}"
           @blur="() => {}"
@@ -89,6 +92,7 @@ const executeCopilotAction = (action, data) => {
           :channel-type="channelType"
           :medium="medium"
           @execute-copilot-action="executeCopilotAction"
+          @attach-canned-files="emit('attachCannedFiles', $event)"
         />
       </div>
     </Transition>

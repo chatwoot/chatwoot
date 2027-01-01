@@ -33,8 +33,13 @@ class Shopify::StorefrontWidget
     }
   GRAPHQL
 
-  def initialize(hook:)
+  def initialize(hook:, refresh: true)
     @hook = hook
+    @refresh = refresh
+  end
+
+  def refresh_access_token!
+    with_token_errors { Shopify::OfflineToken.new(hook: @hook).access_token }
   end
 
   def website_token
@@ -96,10 +101,14 @@ class Shopify::StorefrontWidget
   end
 
   def client
-    @client ||= begin
-      Shopify::ApiContext.setup!
-      session = ShopifyAPI::Auth::Session.new(shop: @hook.reference_id, access_token: @hook.access_token)
-      ShopifyAPI::Clients::Graphql::Admin.new(session: session, api_version: Shopify::ApiContext::API_VERSION)
-    end
+    @client ||= with_token_errors { Shopify::ApiContext.admin_client(hook: @hook, refresh: @refresh) }
+  end
+
+  def with_token_errors
+    yield
+  rescue Shopify::OfflineToken::ReauthorizationRequired => e
+    raise ReauthorizationRequired, e.message
+  rescue Shopify::OfflineToken::Error => e
+    raise ProviderError, "Shopify storefront widget request failed (#{e.class.name})"
   end
 end

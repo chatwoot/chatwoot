@@ -5,6 +5,7 @@ import {
   useBreakpoints,
   breakpointsTailwind,
   useEventListener,
+  useTimeoutFn,
 } from '@vueuse/core';
 import { useDropdownPosition } from 'dashboard/composables/useDropdownPosition';
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
@@ -28,13 +29,34 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  openOnHover: {
+    type: Boolean,
+    default: false,
+  },
+  // For content that grows while open, so it stays on the side of the trigger it opened on.
+  lockPlacement: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const emit = defineEmits(['show', 'hide']);
 
+// The frame scales in from the corner nearest its trigger.
+const TRANSFORM_ORIGIN_CLASSES = {
+  'top-left': 'origin-top-left',
+  'top-right': 'origin-top-right',
+  'bottom-left': 'origin-bottom-left',
+  'bottom-right': 'origin-bottom-right',
+};
+
 defineOptions({ inheritAttrs: false });
 
 const isActive = ref(false);
+// A popover opened by click stays open when the pointer leaves. Hover opens it unpinned.
+const isPinned = ref(false);
+// Set once the pointer rests on the content, so it can show more without a click.
+const hasPointerRested = ref(false);
 const triggerRef = ref(null);
 const popoverRef = ref(null);
 const mobileContentRef = ref(null);
@@ -48,13 +70,27 @@ const { fixedPosition, updatePosition } = useDropdownPosition(
   triggerRef,
   popoverRef,
   showPopover,
-  { align: props.align }
+  { align: props.align, lockPlacement: props.lockPlacement }
 );
 
+const transformOriginClass = computed(() => {
+  const { style } = fixedPosition.value;
+  const vertical = style.bottom ? 'bottom' : 'top';
+  const horizontal = style.right ? 'right' : 'left';
+  return TRANSFORM_ORIGIN_CLASSES[`${vertical}-${horizontal}`];
+});
+
 const SCROLL_CLOSE_THRESHOLD = 24;
+// Gives the pointer time to cross the gap between the trigger and the popover.
+const HOVER_CLOSE_DELAY = 150;
+// The pointer counts as resting on the content once it stays within this distance for this long.
+// A pointer that only crosses the content on its way elsewhere never rests.
+const REST_DELAY = 160;
+const REST_TOLERANCE = 6;
 const triggerTopAtOpen = ref(0);
 
-const show = async () => {
+const show = async ({ pinned = true } = {}) => {
+  isPinned.value = pinned;
   isActive.value = true;
   triggerTopAtOpen.value = triggerRef.value?.getBoundingClientRect().top ?? 0;
   if (!isMobile.value) {
@@ -67,6 +103,8 @@ const show = async () => {
 const hide = () => {
   if (!isActive.value) return;
   isActive.value = false;
+  isPinned.value = false;
+  hasPointerRested.value = false;
   emit('hide');
 };
 
@@ -89,6 +127,73 @@ useEventListener(
 const toggle = async () => {
   if (isActive.value) hide();
   else await show();
+};
+
+const { start: scheduleHoverHide, stop: cancelHoverHide } = useTimeoutFn(
+  hide,
+  HOVER_CLOSE_DELAY,
+  { immediate: false }
+);
+
+// Touch and pen keep the click behaviour, so a tap does not open and close at once.
+// The mobile modal covers the trigger, so leaving the trigger would close it; it opens on click.
+const isMouseHover = event =>
+  props.openOnHover && !isMobile.value && event.pointerType === 'mouse';
+
+const onPointerEnter = async event => {
+  if (!isMouseHover(event)) return;
+  cancelHoverHide();
+  if (!isActive.value) await show({ pinned: false });
+};
+
+const onPointerLeave = event => {
+  if (!isMouseHover(event) || isPinned.value) return;
+  scheduleHoverHide();
+};
+
+const restAnchor = { x: 0, y: 0 };
+const { start: startRestTimer, stop: stopRestTimer } = useTimeoutFn(
+  () => {
+    hasPointerRested.value = true;
+  },
+  REST_DELAY,
+  { immediate: false }
+);
+
+const restartRestTimer = event => {
+  restAnchor.x = event.clientX;
+  restAnchor.y = event.clientY;
+  startRestTimer();
+};
+
+const onContentPointerEnter = async event => {
+  await onPointerEnter(event);
+  if (isMouseHover(event)) restartRestTimer(event);
+};
+
+const onContentPointerMove = event => {
+  if (!isMouseHover(event) || hasPointerRested.value) return;
+  const distance = Math.hypot(
+    event.clientX - restAnchor.x,
+    event.clientY - restAnchor.y
+  );
+  if (distance > REST_TOLERANCE) restartRestTimer(event);
+};
+
+const onContentPointerLeave = event => {
+  stopRestTimer();
+  onPointerLeave(event);
+};
+
+const pin = () => {
+  cancelHoverHide();
+  isPinned.value = true;
+};
+
+// A click on a popover that hover opened pins it, so it does not close under the cursor.
+const onTriggerClick = async () => {
+  if (isActive.value && !isPinned.value) pin();
+  else await toggle();
 };
 
 // Recalculate position when switching from mobile to desktop while open
@@ -130,12 +235,19 @@ useKeyboardEvents({
   },
 });
 
-defineExpose({ show, hide, toggle });
+defineExpose({ show, hide, toggle, pin });
 </script>
 
 <template>
-  <span ref="triggerRef" v-bind="$attrs" class="inline-flex" @click="toggle">
-    <slot :is-open="isActive" />
+  <span
+    ref="triggerRef"
+    v-bind="$attrs"
+    class="inline-flex"
+    @click="onTriggerClick"
+    @pointerenter="onPointerEnter"
+    @pointerleave="onPointerLeave"
+  >
+    <slot :is-open="isActive" :is-pinned="isPinned" />
   </span>
 
   <TeleportWithDirection to="body">
@@ -157,27 +269,52 @@ defineExpose({ show, hide, toggle });
         <div
           class="flex-1 min-h-0 overflow-y-auto overscroll-contain rounded-xl"
         >
-          <slot name="content" :hide="hide" />
+          <slot
+            name="content"
+            :hide="hide"
+            :pin="pin"
+            :is-pinned="isPinned"
+            :has-pointer-rested="hasPointerRested"
+          />
         </div>
       </div>
     </div>
 
     <!-- Desktop: fixed popover -->
-    <div
-      v-else-if="showPopover"
-      ref="popoverRef"
-      v-on-click-outside="[handleClickOutside, { ignore: clickOutsideIgnore }]"
-      data-popover-content
-      :class="fixedPosition.class"
-      :style="fixedPosition.style"
-      class="flex flex-col bg-n-alpha-3 backdrop-blur-[100px] shadow-xl rounded-xl"
+    <Transition
+      enter-active-class="transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity"
+      enter-from-class="opacity-0 scale-[0.97] motion-reduce:scale-100"
+      leave-active-class="transition-opacity duration-100 ease-out"
+      leave-to-class="opacity-0"
     >
       <div
-        class="flex-1 min-h-0 overflow-y-auto overscroll-contain rounded-xl"
-        :class="{ 'border border-n-strong': showContentBorder }"
+        v-if="showPopover"
+        ref="popoverRef"
+        v-on-click-outside="[
+          handleClickOutside,
+          { ignore: clickOutsideIgnore },
+        ]"
+        data-popover-content
+        :class="[fixedPosition.class, transformOriginClass]"
+        :style="fixedPosition.style"
+        class="flex flex-col bg-n-alpha-3 backdrop-blur-[100px] shadow-xl rounded-xl"
+        @pointerenter="onContentPointerEnter"
+        @pointermove="onContentPointerMove"
+        @pointerleave="onContentPointerLeave"
       >
-        <slot name="content" :hide="hide" />
+        <div
+          class="flex-1 min-h-0 overflow-y-auto overscroll-contain rounded-xl"
+          :class="{ 'border border-n-strong': showContentBorder }"
+        >
+          <slot
+            name="content"
+            :hide="hide"
+            :pin="pin"
+            :is-pinned="isPinned"
+            :has-pointer-rested="hasPointerRested"
+          />
+        </div>
       </div>
-    </div>
+    </Transition>
   </TeleportWithDirection>
 </template>

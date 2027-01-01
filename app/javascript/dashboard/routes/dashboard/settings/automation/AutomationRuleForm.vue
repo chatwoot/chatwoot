@@ -2,7 +2,10 @@
 import { ref, computed, h, shallowRef, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { useTrialStatus } from 'dashboard/composables/useTrialStatus';
+import TrialCardCallout from 'dashboard/components-next/paywall/TrialCardCallout.vue';
 import { useConfig } from 'dashboard/composables/useConfig';
+import { useMapGetter } from 'dashboard/composables/store';
 import { useOperators } from 'dashboard/components-next/filter/operators';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
@@ -90,6 +93,7 @@ const { t } = useI18n();
 const { accountId, isCloudFeatureEnabled, isOnChatwootCloud } = useAccount();
 const { isEnterprise } = useConfig();
 const { operators } = useOperators();
+const whatsAppInboxes = useMapGetter('inboxes/getWhatsAppInboxes');
 
 provideDropdownTeleport();
 
@@ -120,6 +124,10 @@ const allowsMonitorEvents = computed(
 );
 const allowsCaptainConditions = computed(() =>
   isCloudFeatureEnabled(FEATURE_FLAGS.CAPTAIN_CLASSIFIER)
+);
+const { isTrialWithoutCard } = useTrialStatus();
+const captainConditionsNeedCard = computed(
+  () => isTrialWithoutCard.value && !allowsCaptainConditions.value
 );
 
 // The wait lives here rather than in the wait section so that switching between the two run
@@ -246,6 +254,9 @@ const usesCaptainCondition = computed(() =>
     condition => condition.attribute_key === CAPTAIN_CONDITION.key
   )
 );
+const isBlockedByMissingCard = computed(
+  () => captainConditionsNeedCard.value && usesCaptainCondition.value
+);
 
 const filterTypes = computed(() => {
   const event = eventName.value;
@@ -254,7 +265,9 @@ const filterTypes = computed(() => {
   // A type the account can no longer use stays while the rule still has it, so the saved row
   // renders, but it cannot be picked again.
   const isUnavailable = attr =>
-    attr.key === CAPTAIN_CONDITION.key && !allowsCaptainConditions.value;
+    attr.key === CAPTAIN_CONDITION.key &&
+    !allowsCaptainConditions.value &&
+    !captainConditionsNeedCard.value;
   const attributes = getTranslatedAttributes(
     props.automationTypes,
     event
@@ -322,10 +335,22 @@ const hasAutomationMutated = computed(() => {
   );
 });
 
+// Rules that already send a template keep the type, so their saved row still renders.
+const isActionTypeAvailable = key => {
+  if (key === 'add_sla') return isCloudFeatureEnabled('sla');
+  if (key === 'send_whatsapp_template') {
+    return (
+      whatsAppInboxes.value.length > 0 ||
+      automation.value?.actions.some(action => action.action_name === key)
+    );
+  }
+  return true;
+};
+
 const automationActionTypes = computed(() => {
-  const actionTypes = isCloudFeatureEnabled('sla')
-    ? AUTOMATION_ACTION_TYPES
-    : AUTOMATION_ACTION_TYPES.filter(({ key }) => key !== 'add_sla');
+  const actionTypes = AUTOMATION_ACTION_TYPES.filter(({ key }) =>
+    isActionTypeAvailable(key)
+  );
 
   return actionTypes.map(action => ({
     ...action,
@@ -518,6 +543,12 @@ defineExpose({ open, close });
           @retry="fetchMonitors"
         />
       </AutomationInstantTrigger>
+      <TrialCardCallout
+        v-if="isBlockedByMissingCard"
+        :title="$t('AUTOMATION.TRIAL_PAYWALL.TITLE')"
+        :description="$t('AUTOMATION.TRIAL_PAYWALL.DESCRIPTION')"
+        :button-label="$t('AUTOMATION.TRIAL_PAYWALL.BUTTON')"
+      />
       <AutomationActions
         v-model="automation.actions"
         :action-types="automationActionTypes"
@@ -544,6 +575,7 @@ defineExpose({ open, close });
           blue
           type="button"
           :label="$t(submitKey)"
+          :disabled="isBlockedByMissingCard"
           @click="emitSaveAutomation"
         />
       </div>

@@ -4,7 +4,9 @@ class Api::V1::Accounts::Captain::AssistantsController < Api::V1::Accounts::Base
   before_action :set_assistant, only: [:show, :update, :destroy, :avatar, :playground, :metrics, :faq_stats, :summary, :drilldown]
 
   def index
-    @assistants = account_assistants.ordered.with_attached_avatar
+    @assistants = account_assistants.ordered.with_attached_avatar.includes(:captain_inboxes)
+    # One grouped count, so the Copilot settings page does not request faq_stats once per assistant
+    @approved_response_counts = Captain::AssistantResponse.approved.where(assistant_id: @assistants.map(&:id)).group(:assistant_id).count
   end
 
   def show; end
@@ -134,7 +136,7 @@ class Api::V1::Accounts::Captain::AssistantsController < Api::V1::Accounts::Base
   def assistant_params
     assistant_config_attributes = [
       :product_name, :feature_faq, :feature_memory, :feature_citation,
-      :feature_contact_attributes, :welcome_message, :handoff_message,
+      :feature_contact_attributes, :feature_document_auto_sync, :welcome_message, :handoff_message,
       :resolution_message, :instructions, :temperature, :auto_resolve_mode,
       :response_window
     ]

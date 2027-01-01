@@ -5,7 +5,7 @@ RSpec.describe Webhooks::LineEventsJob do
 
   let!(:line_channel) { create(:channel_line) }
   let!(:params) { { :line_channel_id => line_channel.line_channel_id, 'line' => { test: 'test' } } }
-  let(:post_body) { params.to_json }
+  let(:post_body) { params['line'].to_json }
   let(:signature) { Base64.strict_encode64(OpenSSL::HMAC.digest(OpenSSL::Digest.new('SHA256'), line_channel.line_channel_secret, post_body)) }
 
   it 'enqueues the job' do
@@ -33,6 +33,16 @@ RSpec.describe Webhooks::LineEventsJob do
                                                                  params: params['line'].with_indifferent_access)
       expect(process_service).to receive(:perform)
       described_class.perform_now(params: params, post_body: post_body, signature: signature)
+    end
+
+    it 'processes the signed request body instead of the params' do
+      process_service = instance_double(Line::IncomingMessageService, perform: nil)
+      allow(Line::IncomingMessageService).to receive(:new).and_return(process_service)
+      other_params = params.merge('line' => { test: 'other' })
+
+      described_class.perform_now(params: other_params, post_body: post_body, signature: signature)
+
+      expect(Line::IncomingMessageService).to have_received(:new).with(inbox: line_channel.inbox, params: { 'test' => 'test' })
     end
   end
 end

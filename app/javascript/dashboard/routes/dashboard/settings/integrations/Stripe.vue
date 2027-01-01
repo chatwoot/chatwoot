@@ -4,15 +4,27 @@ import { useEventListener } from '@vueuse/core';
 import { useRoute } from 'vue-router';
 import { useStore, useFunctionGetter } from 'dashboard/composables/store';
 import { useBranding } from 'shared/composables/useBranding';
+import { useAccount } from 'dashboard/composables/useAccount';
+import { useCaptain } from 'dashboard/composables/useCaptain';
+import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import StripeAPI from 'dashboard/api/integrations/stripe';
 import IntegrationsAPI from 'dashboard/api/integrations';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Label from 'dashboard/components-next/label/Label.vue';
+import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
+import SettingsToggleSection from 'dashboard/components-next/Settings/SettingsToggleSection.vue';
 import SettingsLayout from '../SettingsLayout.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
+import StripeCaptainSettings from './StripeCaptainSettings.vue';
 
 const store = useStore();
 const { replaceInstallationName } = useBranding();
+const { captainEnabled } = useCaptain();
+const { isCloudFeatureEnabled } = useAccount();
+const captainStripeEnabled = computed(
+  () =>
+    captainEnabled.value && isCloudFeatureEnabled(FEATURE_FLAGS.CAPTAIN_STRIPE)
+);
 const route = useRoute();
 const integration = useFunctionGetter('integrations/getIntegration', 'stripe');
 const loading = ref(true);
@@ -21,6 +33,7 @@ const available = ref(false);
 const busy = ref(false);
 const error = ref(!!route.query.error);
 const account = ref(null);
+const disconnectDialogRef = ref(null);
 let refreshVersion = 0;
 const STRIPE_LOGO = '/dashboard/images/integrations/stripe.svg';
 const STRIPE_LOGO_DARK = '/dashboard/images/integrations/stripe-dark.svg';
@@ -87,6 +100,11 @@ const disconnect = async () => {
   }
 };
 
+const confirmDisconnect = async () => {
+  await disconnect();
+  disconnectDialogRef.value?.close();
+};
+
 useEventListener(window, 'focus', async () => {
   if (!loaded.value || busy.value) return;
 
@@ -134,7 +152,67 @@ onMounted(async () => {
             :disabled="busy"
             @click="connect"
           />
-          <div class="rounded-xl border border-n-weak bg-n-solid-1">
+          <template v-if="available && captainStripeEnabled">
+            <div
+              class="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 rounded-xl outline outline-1 -outline-offset-1 outline-n-weak"
+            >
+              <img :src="STRIPE_LOGO" alt="Stripe" class="w-12 dark:hidden" />
+              <img
+                :src="STRIPE_LOGO_DARK"
+                alt="Stripe"
+                class="w-12 hidden dark:block"
+              />
+              <span class="text-body-main break-all text-n-slate-12">
+                {{ account.account_id }}
+              </span>
+              <span class="text-body-main text-n-slate-11">
+                {{
+                  account.mode === 'live'
+                    ? $t('STRIPE_INTEGRATION.LIVE')
+                    : $t('STRIPE_INTEGRATION.SANDBOX')
+                }}
+              </span>
+              <Label
+                v-if="account.reauthorization_required"
+                :label="$t('STRIPE_INTEGRATION.REAUTHORIZATION_REQUIRED')"
+                color="amber"
+                compact
+              />
+              <Label
+                v-else
+                :label="$t('STRIPE_INTEGRATION.CONNECTED')"
+                color="teal"
+                compact
+              />
+              <a
+                :href="dashboardURL"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-sm ms-auto text-n-brand hover:underline"
+              >
+                {{ $t('STRIPE_INTEGRATION.OPEN_STRIPE') }}
+              </a>
+            </div>
+            <SettingsToggleSection
+              :header="$t('STRIPE_INTEGRATION.SIDEBAR.BILLING_CARD.TITLE')"
+              :description="$t('STRIPE_INTEGRATION.SIDEBAR.BILLING_CARD.NOTE')"
+              hide-toggle
+            >
+              <template #hiddenToggle>
+                <Label
+                  :label="$t('STRIPE_INTEGRATION.SIDEBAR.BILLING_CARD.VISIBLE')"
+                  color="teal"
+                  compact
+                />
+              </template>
+            </SettingsToggleSection>
+            <StripeCaptainSettings
+              v-if="!account.reauthorization_required"
+              :key="`${account.account_id}-${account.connected_at}`"
+              @conflict="loadIntegration"
+            />
+          </template>
+          <div v-else class="rounded-xl border border-n-weak bg-n-solid-1">
             <div
               class="flex flex-wrap items-center justify-between gap-4 p-6 border-b border-n-weak"
             >
@@ -200,6 +278,35 @@ onMounted(async () => {
             </div>
           </div>
           <div
+            v-if="captainStripeEnabled"
+            class="flex flex-col gap-3 justify-between px-4 py-3 rounded-xl outline outline-1 -outline-offset-1 outline-n-weak sm:flex-row sm:items-center"
+          >
+            <div class="flex flex-col gap-1 min-w-0">
+              <span class="text-heading-3 text-n-slate-12">
+                {{ $t('STRIPE_INTEGRATION.DISCONNECT_TITLE') }}
+              </span>
+              <p class="mb-0 text-body-main text-n-slate-11">
+                {{
+                  replaceInstallationName(
+                    $t('STRIPE_INTEGRATION.DISCONNECT_NOTE')
+                  )
+                }}
+              </p>
+            </div>
+            <Button
+              :label="
+                replaceInstallationName($t('STRIPE_INTEGRATION.DISCONNECT'))
+              "
+              :disabled="busy"
+              size="sm"
+              variant="outline"
+              color="ruby"
+              class="shrink-0"
+              @click="disconnectDialogRef.open()"
+            />
+          </div>
+          <div
+            v-else
             class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-n-weak p-6"
           >
             <p class="m-0 text-sm text-n-slate-11 max-w-xl">
@@ -216,9 +323,23 @@ onMounted(async () => {
               :disabled="busy"
               variant="outline"
               color="ruby"
-              @click="disconnect"
+              @click="disconnectDialogRef.open()"
             />
           </div>
+          <Dialog
+            ref="disconnectDialogRef"
+            type="alert"
+            :title="$t('STRIPE_INTEGRATION.DISCONNECT_TITLE')"
+            :description="
+              replaceInstallationName($t('STRIPE_INTEGRATION.DISCONNECT_NOTE'))
+            "
+            :confirm-button-label="
+              replaceInstallationName($t('STRIPE_INTEGRATION.DISCONNECT'))
+            "
+            :is-loading="busy"
+            :disable-close="busy"
+            @confirm="confirmDisconnect"
+          />
         </template>
         <div
           v-else-if="loaded && available"

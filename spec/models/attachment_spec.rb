@@ -78,7 +78,7 @@ RSpec.describe Attachment do
       expect(attachment.thumb_url).to be_present
     end
 
-    %w[image/bmp image/vnd.microsoft.icon image/vnd.adobe.photoshop].each do |content_type|
+    %w[image/bmp image/vnd.microsoft.icon image/vnd.adobe.photoshop image/tiff image/avif image/heic image/heif].each do |content_type|
       it "preserves the original download without a thumbnail for #{content_type}" do
         attachment = message.attachments.create!(account_id: message.account_id, file_type: :image)
         attachment.file.attach(

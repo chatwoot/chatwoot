@@ -67,6 +67,13 @@ class DashboardController < ActionController::Base
     @portal = Portal.find_by(custom_domain: domain)
     return unless @portal
 
+    if @portal.account.suspended?
+      no_store
+      return head :not_found
+    end
+
+    return redirect_to("/hc/#{@portal.slug}") if @portal.password_protected?
+
     @locale = @portal.default_locale
     request.variant = :documentation if @portal.layout == 'documentation'
     load_home_data

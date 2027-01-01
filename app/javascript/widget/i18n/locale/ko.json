@@ -117,6 +117,7 @@
   "CSAT": {
     "TITLE": "대화를 평가해주세요.",
     "SUBMITTED_TITLE": "평가해주셔서 감사합니다!",
+    "EXPIRED_TITLE": "This survey has expired and is no longer accepting ratings",
     "PLACEHOLDER": "더 알려주세요..."
   },
   "EMAIL_TRANSCRIPT": {

@@ -145,7 +145,8 @@ RSpec.describe 'DeviseOverrides::OmniauthCallbacksController', type: :request do
 
       it 'allows a valid installation when public signup is disabled and uses the Shopify service' do
         with_modified_env ENABLE_ACCOUNT_SIGNUP: 'false', FRONTEND_URL: 'http://www.example.com' do
-          get '/omniauth/google_oauth2/callback', params: { state: redirect_url }
+          post '/omniauth/google_oauth2', params: { redirect_url: redirect_url }
+          get '/omniauth/google_oauth2/callback'
           follow_redirect!
 
           expect(Shopify::SignupService).to have_received(:new).with(hash_including(shopify_pending_install_token: pending_token))
@@ -156,7 +157,8 @@ RSpec.describe 'DeviseOverrides::OmniauthCallbacksController', type: :request do
 
       it 'uses the Shopify service when public signup is enabled too' do
         with_modified_env ENABLE_ACCOUNT_SIGNUP: 'true', FRONTEND_URL: 'http://www.example.com' do
-          get '/omniauth/google_oauth2/callback', params: { state: redirect_url }
+          post '/omniauth/google_oauth2', params: { redirect_url: redirect_url }
+          get '/omniauth/google_oauth2/callback'
           follow_redirect!
 
           expect(Shopify::SignupService).to have_received(:new).with(hash_including(shopify_pending_install_token: pending_token))
@@ -168,7 +170,8 @@ RSpec.describe 'DeviseOverrides::OmniauthCallbacksController', type: :request do
         allow(Shopify::PendingInstallation).to receive(:pending?).with(token: pending_token).and_return(false)
 
         with_modified_env ENABLE_ACCOUNT_SIGNUP: 'false', FRONTEND_URL: 'http://www.example.com' do
-          get '/omniauth/google_oauth2/callback', params: { state: redirect_url }
+          post '/omniauth/google_oauth2', params: { redirect_url: redirect_url }
+          get '/omniauth/google_oauth2/callback'
           follow_redirect!
 
           expect(Shopify::SignupService).not_to have_received(:new)
@@ -180,12 +183,42 @@ RSpec.describe 'DeviseOverrides::OmniauthCallbacksController', type: :request do
         allow(Shopify::FeatureGate).to receive(:enabled?).and_return(false)
 
         with_modified_env ENABLE_ACCOUNT_SIGNUP: 'false', FRONTEND_URL: 'http://www.example.com' do
-          get '/omniauth/google_oauth2/callback', params: { state: redirect_url }
+          post '/omniauth/google_oauth2', params: { redirect_url: redirect_url }
+          get '/omniauth/google_oauth2/callback'
           follow_redirect!
 
           expect(Shopify::SignupService).not_to have_received(:new)
           expect(response).to redirect_to(%r{/app/login\?error=no-account-found$})
         end
+      end
+    end
+
+    it 'carries the redirect url and SSO account id from the sign in request to the login page' do
+      with_modified_env FRONTEND_URL: 'http://www.example.com' do
+        create(:user, email: 'test@example.com')
+        set_omniauth_config('test@example.com')
+        redirect_url = 'settings/integrations/shopify'
+
+        post '/omniauth/google_oauth2', params: { redirect_url: redirect_url, sso_account_id: '42' }
+        get '/omniauth/google_oauth2/callback'
+        follow_redirect!
+
+        query = URI.decode_www_form(URI.parse(response.location).query).to_h
+        expect(query).to include('redirect_url' => redirect_url, 'sso_account_id' => '42')
+      end
+    end
+
+    it 'drops a redirect url and SSO account id that are not allowed' do
+      with_modified_env FRONTEND_URL: 'http://www.example.com' do
+        create(:user, email: 'test@example.com')
+        set_omniauth_config('test@example.com')
+
+        post '/omniauth/google_oauth2', params: { redirect_url: 'https://example.com/redirect', sso_account_id: '0' }
+        get '/omniauth/google_oauth2/callback'
+        follow_redirect!
+
+        query = URI.decode_www_form(URI.parse(response.location).query).to_h
+        expect(query).not_to include('redirect_url', 'sso_account_id')
       end
     end
 
@@ -276,6 +309,95 @@ RSpec.describe 'DeviseOverrides::OmniauthCallbacksController', type: :request do
         expect(user).to be_confirmed
         expect(user.encrypted_password).not_to eq(original_password_digest)
       end
+    end
+  end
+
+  describe 'Google sign in state' do
+    let(:token_url) { 'https://oauth2.googleapis.com/token' }
+
+    before do
+      allow(OmniAuth.config).to receive(:test_mode).and_return(false)
+      stub_request(:post, token_url).to_return(
+        status: 400, body: { error: 'invalid_grant' }.to_json, headers: { 'Content-Type' => 'application/json' }
+      )
+    end
+
+    def start_sign_in
+      post '/omniauth/google_oauth2'
+      Rack::Utils.parse_query(URI.parse(response.location).query)
+    end
+
+    it 'redirects to Google with a random state stored in the session' do
+      query = start_sign_in
+
+      expect(response.location).to start_with('https://accounts.google.com/o/oauth2/auth')
+      expect(query['state']).to match(/\A\h{48}\z/)
+      expect(session['omniauth.state']).to eq(query['state'])
+      expect(query['redirect_uri']).to end_with('/omniauth/google_oauth2/callback')
+      expect(query).to include('access_type' => 'online', 'scope' => 'email profile')
+    end
+
+    it 'ignores a state sent with the sign in request' do
+      post '/omniauth/google_oauth2', params: { state: 'chosen-state' }
+
+      expect(session['omniauth.state']).not_to eq('chosen-state')
+    end
+
+    it 'rejects a callback when no sign in was started in this session' do
+      get '/omniauth/google_oauth2/callback', params: { code: 'code', state: 'a' * 48 }
+
+      expect(response).to redirect_to('http://www.example.com/auth/sign_in')
+      expect(a_request(:post, token_url)).not_to have_been_made
+      expect(session['dta.omniauth.auth']).to be_nil
+    end
+
+    it 'rejects a callback without a state' do
+      start_sign_in
+
+      get '/omniauth/google_oauth2/callback', params: { code: 'code' }
+
+      expect(response).to redirect_to('http://www.example.com/auth/sign_in')
+      expect(a_request(:post, token_url)).not_to have_been_made
+    end
+
+    it 'rejects a callback with a state from a different sign in' do
+      start_sign_in
+
+      get '/omniauth/google_oauth2/callback', params: { code: 'code', state: 'b' * 48 }
+
+      expect(response).to redirect_to('http://www.example.com/auth/sign_in')
+      expect(a_request(:post, token_url)).not_to have_been_made
+    end
+
+    it 'exchanges the code when the state matches the sign in' do
+      query = start_sign_in
+
+      get '/omniauth/google_oauth2/callback', params: { code: 'code', state: query['state'] }
+
+      expect(a_request(:post, token_url)).to have_been_made.once
+    end
+
+    it 'signs in an existing user when Google returns an ID token with the access token' do
+      user = create(:user, email: 'google@example.com')
+      client_id = 'client.apps.googleusercontent.com'
+      configure_client = ->(env) { env['omniauth.strategy'].options.client_id = client_id }
+      allow(OmniAuth.config).to receive(:before_callback_phase).and_return(configure_client)
+
+      claims = { iss: 'https://accounts.google.com', aud: client_id, sub: '123', exp: 1.hour.from_now.to_i }
+      id_token = JWT.encode(claims, OpenSSL::PKey::RSA.generate(2048), 'RS256')
+      profile = { sub: '123', email: user.email, email_verified: true }
+      headers = { 'Content-Type' => 'application/json' }
+      stub_request(:post, token_url).to_return(body: { access_token: 'access-token', id_token: id_token }.to_json, headers: headers)
+      stub_request(:post, 'https://www.googleapis.com/oauth2/v3/tokeninfo').to_return(body: { scope: 'email profile' }.to_json, headers: headers)
+      stub_request(:get, 'https://www.googleapis.com/oauth2/v3/userinfo').to_return(body: profile.to_json, headers: headers)
+      query = start_sign_in
+
+      get '/omniauth/google_oauth2/callback', params: { code: 'code', state: query['state'] }
+
+      expect(response).to redirect_to('http://www.example.com/auth/google_oauth2/callback')
+      expect(session['dta.omniauth.auth'].dig('info', 'email')).to eq(user.email)
+      follow_redirect!
+      expect(response).to redirect_to(%r{/app/login\?email=.+&sso_auth_token=.+$})
     end
   end
 end

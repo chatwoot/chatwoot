@@ -162,7 +162,12 @@
       "TEAM_DROPDOWN_PLACEHOLDER": "팀 선택",
       "EMAIL_INPUT_PLACEHOLDER": "이메일 입력",
       "URL_INPUT_PLACEHOLDER": "URL 입력",
-      "INSERT_CONTACT_EMAIL": "Use contact's email"
+      "INSERT_CONTACT_EMAIL": "Use contact's email",
+      "WHATSAPP_TEMPLATE": {
+        "INBOX_LABEL": "WhatsApp inbox",
+        "INBOX_PLACEHOLDER": "받은 메시지함 선택",
+        "INBOX_HELP": "The template is sent only on conversations in this inbox, even after the 24-hour reply window closes."
+      }
     },
     "TOGGLE": {
       "ACTIVATION_TITLE": "자동화 규칙 활성화",
@@ -190,7 +195,8 @@
       "VALUE_MUST_BE_BETWEEN_1_AND_998": "값은 1에서 998 사이여야 합니다",
       "ACTION_PARAMETERS_REQUIRED": "액션 매개변수가 필요합니다",
       "ATLEAST_ONE_CONDITION_REQUIRED": "최소 하나의 조건이 필요합니다",
-      "ATLEAST_ONE_ACTION_REQUIRED": "최소 하나의 액션이 필요합니다"
+      "ATLEAST_ONE_ACTION_REQUIRED": "최소 하나의 액션이 필요합니다",
+      "WHATSAPP_TEMPLATE_INCOMPLETE": "Select an inbox and a template, and fill in every template value"
     },
     "NONE_OPTION": "없음",
     "LAST_RESPONDING_AGENT": "Last Responding Agent",
@@ -218,6 +224,7 @@
       "SEND_ATTACHMENT": "첨부 파일 보내기",
       "SEND_MESSAGE": "메시지 보내기",
       "ADD_PRIVATE_NOTE": "비공개 노트 추가",
+      "SEND_WHATSAPP_TEMPLATE": "Send a WhatsApp Template",
       "CHANGE_PRIORITY": "우선순위 변경",
       "ADD_SLA": "SLA 추가",
       "OPEN_CONVERSATION": "대화 열기",

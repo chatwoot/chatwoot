@@ -30,6 +30,12 @@
 # available at https://guides.rubyonrails.org/i18n.html.
 
 en:
+  mailers:
+    data_export:
+      subject: "Your %{type} export is ready"
+      types:
+        contacts: contact
+        conversations: conversation
   instagram:
     no_accounts: 'No Instagram accounts were shared. Connect again and select an Instagram professional account.'
     connection_expired: 'This Instagram connection has expired. Please start again.'
@@ -49,6 +55,17 @@ en:
         usage_html: '%{account_name} has used more than 80% of its AI response credits for the current billing period.'
         balance: '%{consumed} credits have been used, and %{remaining} credits remain.'
         action: 'View usage and add credits'
+    trial_ending:
+      subject: 'Your Chatwoot free trial ends on %{date}'
+      greeting: 'Hello there,'
+      ends_html: 'The free %{plan_name} trial for your Chatwoot account %{account_name} ends on %{date}.'
+      cancelled: "You cancelled this trial, so you won't be charged. Your account moves to the free %{free_plan_name} plan when it ends."
+      cancelled_action: 'Review your billing'
+      has_card_html: "Your %{plan_name} plan starts that day, and the first payment is charged to the card you added. If you don't want to continue, cancel before then and you won't be charged."
+      has_card_action: 'Review your plan or cancel'
+      no_card: "To keep %{plan_name}, add a card before then. You won't be charged until the trial ends. Without a card, your account moves to the free %{free_plan_name} plan and paid features switch off."
+      no_card_action: 'Add a card'
+      sign_off: '— The Chatwoot Team'
   inbox:
     reauthorization:
       success: 'Channel reauthorized successfully'
@@ -109,8 +126,11 @@ en:
       cannot_revoke_current: You cannot revoke the current session.
 
   errors:
+    agents:
+      shared_name_update: 'This agent belongs to multiple accounts. Their name can only be changed from their profile.'
     installation_config:
       invalid_dpa_signing_url: 'DPA Signing URL must be an HTTPS link to %{host}.'
+      invalid_billing_help: 'Billing Help must be a JSON object of markdown by locale, e.g. {"en": "..."}.'
     bandwidth:
       token_request_failed: "Unable to reach Bandwidth authentication. Please try again later."
       invalid_configuration: 'Provide a valid Bandwidth account ID, application ID, client ID, and client secret.'
@@ -132,6 +152,7 @@ en:
     account:
       not_authorized: You are not authorized to access this account
       email_limit_exceeded: The daily email limit for this account has been reached
+      suspended: This account is suspended
       reporting_timezone:
         invalid: is not a valid timezone
       support_email:
@@ -160,6 +181,7 @@ en:
       not_found: Assignment policy not found
     attachments:
       invalid: Invalid attachment
+      too_many: 'cannot be more than %{limit}'
     upload:
       missing_input: 'No file or URL provided'
       invalid_url: 'Invalid URL provided'
@@ -174,6 +196,7 @@ en:
       feature_not_enabled: SAML feature not enabled for this account
       sso_not_enabled: SAML SSO is not enabled for this installation
       multi_account_invitation_not_allowed: Users associated with another account cannot be added while SAML is enabled
+      saml_user_invitation_not_allowed: This user signs in with SAML through another account and cannot be added to this account
     csat_survey:
       expired:
         one: 'You cannot update the CSAT survey after %{count} day'
@@ -189,6 +212,9 @@ en:
         invalid: Invalid data type
       csv:
         blank_format_marker: 'Record %{row_number} has a blank %{column} value. Keep %{version} in this column for every row. Import new contacts in a separate CSV without this column.'
+    contact_identity:
+      signing_key:
+        limit_reached: 'An inbox can have at most %{limit} signing keys'
     contacts:
       import:
         failed: File is blank
@@ -213,6 +239,10 @@ en:
     messages:
       search:
         time_range_limit_exceeded: 'Search is limited to the last %{days} days'
+      message_type:
+        unsupported: 'Invalid message_type "%{message_type}". Use one of: outgoing, incoming.'
+        incoming_api_inbox_only: 'message_type "incoming" is only allowed in API inboxes.'
+      email_recipients_limit_exceeded: 'An email can have at most %{count} recipients'
     categories:
       locale:
         unique: should be unique in the category and portal
@@ -232,6 +262,7 @@ en:
         verification_failed: 'Could not verify Cloudflare RealtimeKit credentials right now. Please try again.'
     slack:
       invalid_channel_id: 'Invalid slack channel. Please try again'
+      invalid_oauth_state: 'The Slack connection attempt could not be verified. Click Connect to try again.'
     whatsapp:
       token_exchange_failed: 'Failed to exchange code for access token. Please try again.'
       invalid_token_permissions: 'The access token does not have the required permissions for WhatsApp.'
@@ -265,16 +296,22 @@ en:
       invalid_region: 'Select a supported Dialogflow region.'
     google_translate:
       invalid_credentials: 'This Google Cloud key is not working. Check the project ID and key file and try again.'
+    leadsquared:
+      invalid_endpoint_url: 'Endpoint URL must be a LeadSquared API URL.'
     openai:
       invalid_api_key: 'OpenAI API key is invalid or revoked. Please check your key in your OpenAI dashboard.'
     inboxes:
       bot_provider_conflict: 'Disconnect %{current_provider} before connecting %{requested_provider}'
+      portal:
+        password_protected: cannot be password protected
       imap:
         socket_error: Please check the network connection, IMAP address and try again.
         no_response_error: Please check the IMAP credentials and try again.
         host_unreachable_error: Host unreachable, Please check the IMAP address, IMAP port and try again.
         connection_timed_out_error: Connection timed out for %{address}:%{port}
         connection_closed_error: Connection closed.
+        connection_error: Could not connect to IMAP server. Please check the IMAP address and port.
+        ssl_error: SSL/TLS error. Please verify your encryption settings.
       smtp:
         authentication_error: SMTP authentication failed. Please verify your login credentials.
         connection_error: Could not connect to SMTP server. Please check the server address and port.
@@ -319,6 +356,8 @@ en:
       provider_action_unavailable: This billing action is not available for Shopify-billed accounts
       shopify_pricing_unavailable: Shopify App Pricing is not available right now
       shopify_verification_failed: Shopify billing could not be verified right now
+      trial:
+        not_eligible: A card can only be added here during a free trial
     topup:
       credits_required: Credits amount is required
       invalid_credits: Invalid credits amount
@@ -584,6 +623,8 @@ en:
     upgrade: 'Upgrade your plan to enable Captain AI'
     disabled: 'Captain AI is disabled for this account.'
     api_key_missing: 'Captain AI API key is not configured.'
+    reply_suggestion:
+      failed: 'Could not write a reply suggestion. Please try again.'
     copilot:
       using_tool: 'Using tool %{function_name}'
       approval_superseded: 'The agent sent a new message instead of approving this change.'
@@ -644,6 +685,38 @@ en:
       heading: 'Your verification code'
       instructions: 'Enter this code in your chat with %{inbox_name} to confirm this email address. It expires in %{minutes} minutes.'
       ignore: 'If you did not ask for this code, you can ignore this email. Do not share the code with anyone else.'
+    stripe:
+      refund_note: 'Captain refunded %{amount} in Stripe for payment %{payment_id}. Refund ID: %{refund_id}. Status: %{status}.'
+      refund_status_note: 'Captain requested a refund of %{amount} in Stripe for payment %{payment_id}. Refund ID: %{refund_id}. Status: %{status}.'
+      refund_prompt:
+        pick:
+          one: 'I found 1 payment I can refund. Is this the one you mean?'
+          other: 'I found %{count} payments I can refund. Which one do you mean?'
+        payment: '%{amount}, paid on %{date}'
+        payment_with_description: '%{amount}, paid on %{date}, %{description}'
+        date_with_time: '%{date} at %{time} UTC'
+        none: 'None of these'
+        text_list:
+          one: 'I found 1 payment I can refund. Reply with its number if it is the one you mean.'
+          other: 'I found %{count} payments I can refund. Reply with the number of the one you mean.'
+        text_line: '%{number}. %{payment}'
+        text_none: 'None of these'
+        text_confirm: 'One last check before I refund. Do you mean this payment: %{payment}? The full amount goes back to the payment method you used, and a refund cannot be undone. Reply yes to confirm.'
+        text_confirm_amount_changed: 'The refundable amount for this payment changed to %{payment}. A refund cannot be undone. Reply yes to confirm.'
+        text_confirm_words: 'yes, yes please, confirm'
+        confirm: 'Refund %{payment}? The full amount goes back to the payment method you used. A refund cannot be undone.'
+        confirm_amount_changed: 'The refundable amount for this payment changed to %{payment}. Confirm if you still want to refund it. A refund cannot be undone.'
+        accept: 'Yes, refund %{amount}'
+        decline: 'No, pick another payment'
+        done: 'Your refund of %{amount} is on its way. It usually reaches you in 5 to 10 business days.'
+        refund_pending: 'Your refund of %{amount} has been submitted and is currently pending with Stripe. Once it is processed, it usually reaches you in 5 to 10 business days.'
+        requires_action: 'I started your refund of %{amount}, but Stripe needs more information from you before it can send the money. Please check your email for instructions from Stripe, or tell me if you want to talk to a support agent.'
+        failed: 'I could not complete your refund of %{amount} with Stripe. Tell me if you want to talk to a support agent.'
+        refused: 'I cannot make that refund here, so nothing was refunded. Tell me if you want to talk to a support agent.'
+        pending: 'I do not know yet whether this refund went through. A support agent can check it. Tell me if you want to talk to one.'
+        already_refunded: 'This payment was already refunded in this conversation. A refund usually reaches you in 5 to 10 business days.'
+        expired: 'That request has expired, so nothing was refunded. Ask again if you still want a refund.'
+        verification_expired: 'Your email verification has expired, so nothing was refunded. Ask again and I will send a new verification code.'
     custom_tool:
       slug_generation_failed: 'Unable to generate unique slug after 5 attempts'
       limit_exceeded: 'You can create a maximum of %{limit} custom tools per assistant'
@@ -688,6 +761,12 @@ en:
       invalid_configuration: 'Invalid configuration'
       disabled: 'Installing tools from a manifest is not enabled'
   public_portal:
+    password:
+      title: This help center is password protected
+      description: Enter the password to continue.
+      placeholder: Password
+      submit: Continue
+      invalid: That password is incorrect. Try again.
     search:
       search_placeholder: Search for article by title or body...
       empty_placeholder: No results found.
@@ -813,6 +892,8 @@ en:
   agent_capacity_policy:
     inbox_already_assigned: 'Inbox has already been assigned to this policy'
   portals:
+    password_protected:
+      linked_to_inboxes: Remove this help center from its inboxes before password protecting it
     analytics:
       invalid_configuration: 'Invalid analytics configuration'
     articles:
