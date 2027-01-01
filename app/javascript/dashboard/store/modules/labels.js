@@ -51,6 +51,7 @@ const renameLoadedLabels = ({ commit, state: $state }, labels) => {
     types.RENAME_LOADED_LABELS,
     `conversationLabels/${types.RENAME_LOADED_LABELS}`,
     `contactLabels/${types.RENAME_LOADED_LABELS}`,
+    `contactConversations/${types.RENAME_LOADED_LABELS}`,
   ].forEach(mutation => commit(mutation, newTitles, { root: true }));
 };
 

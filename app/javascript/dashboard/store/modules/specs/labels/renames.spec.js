@@ -4,6 +4,7 @@ import { useConversationLabels } from 'dashboard/composables/useConversationLabe
 import { createStore } from 'vuex';
 import ConversationAPI from '../../../../api/conversations';
 import LabelsAPI from '../../../../api/labels';
+import contactConversations from '../../contactConversations';
 import contactLabels from '../../contactLabels';
 import conversationLabels from '../../conversationLabels';
 import conversations from '../../conversations';
@@ -22,6 +23,12 @@ describe('label renames', () => {
   beforeEach(() => {
     store = createStore({
       modules: {
+        contactConversations: {
+          ...contactConversations,
+          state: {
+            records: { 20: [{ id: 9, labels: ['billing'] }, { id: 8 }] },
+          },
+        },
         contactLabels: { ...contactLabels, state: { records: {} } },
         conversationLabels: {
           ...conversationLabels,
@@ -78,6 +85,14 @@ describe('label renames', () => {
       conversation: ['vip', 'invoices'],
       contact: ['invoices'],
     });
+  });
+
+  it('renames labels in the previous conversations of a contact', async () => {
+    await revalidateWith([invoices, vip]);
+
+    expect(
+      store.getters['contactConversations/getContactConversation'](20)
+    ).toEqual([{ id: 9, labels: ['invoices'] }, { id: 8 }]);
   });
 
   it('renames loaded labels when this tab renames the label', async () => {

@@ -2,7 +2,7 @@ import types from '../../mutation-types';
 import getters, { getSelectedChatConversation } from './getters';
 import actions from './actions';
 import { findPendingMessageIndex } from './helpers';
-import { renameLabels } from '../../utils/renameLabels';
+import { renameConversationLabels } from '../../utils/renameLabels';
 import { MESSAGE_STATUS } from 'shared/constants/messages';
 import wootConstants from 'dashboard/constants/globals';
 import { BUS_EVENTS } from '../../../../shared/constants/busEvents';
@@ -318,11 +318,7 @@ export const mutations = {
   },
 
   [types.RENAME_LOADED_LABELS](_state, newTitles) {
-    _state.allConversations.forEach(chat => {
-      if (chat.labels?.some(title => newTitles.has(title))) {
-        chat.labels = renameLabels(chat.labels, newTitles);
-      }
-    });
+    renameConversationLabels(_state.allConversations, newTitles);
   },
 
   [types.UPDATE_CONVERSATION](_state, conversation) {
