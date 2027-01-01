@@ -1,5 +1,6 @@
 import * as types from '../mutation-types';
 import ConversationAPI from '../../api/conversations';
+import { renameLabelRecords } from '../utils/renameLabels';
 
 // Each update sends the whole label list, so an update waits for the previous
 // one on the same conversation, only the latest one writes its result, and a
@@ -113,6 +114,7 @@ export const mutations = {
 
     $state.records = updatedRecords;
   },
+  [types.default.RENAME_LOADED_LABELS]: renameLabelRecords,
 };
 
 export default {

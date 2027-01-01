@@ -4,6 +4,7 @@ import * as types from '../../../mutation-types';
 import labelsList from './fixtures';
 
 const commit = vi.fn();
+const state = { records: labelsList };
 global.axios = axios;
 vi.mock('axios');
 
@@ -23,7 +24,7 @@ describe('#actions', () => {
 
       axios.get = mockedGet;
 
-      await expect(actions.get({ commit })).resolves.toBe(true);
+      await expect(actions.get({ commit, state })).resolves.toBe(true);
       expect(commit.mock.calls).toEqual([
         [types.default.SET_LABEL_UI_FLAG, { isFetching: true }],
         [types.default.SET_LABELS, labelsList],
@@ -63,7 +64,7 @@ describe('#actions', () => {
   describe('#update', () => {
     it('sends correct actions if API is success', async () => {
       axios.patch.mockResolvedValue({ data: labelsList[0] });
-      await actions.update({ commit }, labelsList[0]);
+      await actions.update({ commit, state }, labelsList[0]);
       expect(commit.mock.calls).toEqual([
         [types.default.SET_LABEL_UI_FLAG, { isUpdating: true }],
         [types.default.EDIT_LABEL, labelsList[0]],
