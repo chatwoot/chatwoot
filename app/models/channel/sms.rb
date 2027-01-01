@@ -27,6 +27,9 @@ class Channel::Sms < ApplicationRecord
   OAUTH_REQUIRED_KEYS = %w[account_id application_id client_id client_secret].freeze
   LEGACY_REQUIRED_KEYS = %w[account_id application_id api_key api_secret].freeze
   CALLBACK_USERNAME = 'chatwoot'.freeze
+  FARAZSMS_PROVIDER = 'farazsms'.freeze
+  FARAZSMS_CONFIG_KEYS = %w[api_key api_base_url number_format].freeze
+  FARAZSMS_REQUIRED_KEYS = %w[api_key].freeze
 
   validates :phone_number, presence: true, uniqueness: true
 
@@ -46,7 +49,13 @@ class Channel::Sms < ApplicationRecord
     'https://messaging.bandwidth.com/api/v2'
   end
 
+  def farazsms?
+    provider == FARAZSMS_PROVIDER
+  end
+
   def send_message(contact_number, message)
+    return Sms::FarazSmsService.new(channel: self).send_message(contact_number, message) if farazsms?
+
     body = message_body(contact_number, message.outgoing_content)
     body['media'] = message.attachments.map(&:download_url) if message.attachments.present?
 
@@ -54,6 +63,8 @@ class Channel::Sms < ApplicationRecord
   end
 
   def send_text_message(contact_number, message_content)
+    return Sms::FarazSmsService.new(channel: self).send_text_message(contact_number, message_content) if farazsms?
+
     body = message_body(contact_number, message_content)
     send_to_bandwidth(body)
   end
@@ -87,12 +98,22 @@ class Channel::Sms < ApplicationRecord
   private
 
   def validate_provider_config
+    return validate_farazsms_provider_config if farazsms?
+
     config = provider_config
     required_keys = oauth? ? OAUTH_REQUIRED_KEYS : LEGACY_REQUIRED_KEYS
     return if config.is_a?(Hash) && (required_keys - config.keys).empty? && (config.keys - CONFIG_KEYS).empty? &&
               valid_provider_config_values?
 
     errors.add(:provider_config, I18n.t('errors.bandwidth.invalid_configuration'))
+  end
+
+  def validate_farazsms_provider_config
+    config = provider_config
+    return if config.is_a?(Hash) && (FARAZSMS_REQUIRED_KEYS - config.keys).empty? &&
+              (config.keys - FARAZSMS_CONFIG_KEYS).empty? && valid_provider_config_values?
+
+    errors.add(:provider_config, 'is invalid for Faraz SMS')
   end
 
   def valid_provider_config_values?
