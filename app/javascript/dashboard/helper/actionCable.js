@@ -63,6 +63,7 @@ class ActionCableConnector extends BaseActionCableConnector {
       'conversation.unread_count_changed':
         this.onConversationUnreadCountChanged,
       'account.cache_invalidated': this.onCacheInvalidate,
+      'custom_filters.updated': this.onCustomFiltersUpdated,
       'account.enrichment_completed': this.onEnrichmentCompleted,
       'account.billing_updated': this.onBillingUpdated,
       'copilot.message.created': this.onCopilotMessageCreated,
@@ -432,6 +433,10 @@ class ActionCableConnector extends BaseActionCableConnector {
       accountId: data.account_id,
       silent: true,
     });
+  };
+
+  onCustomFiltersUpdated = data => {
+    this.app.$store.dispatch('customViews/get', data.filter_type);
   };
 
   onCacheInvalidate = data => {

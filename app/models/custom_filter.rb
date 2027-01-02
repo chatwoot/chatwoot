@@ -27,6 +27,7 @@ class CustomFilter < ApplicationRecord
   after_destroy_commit :invalidate_filtered_unread_count_destroy
 
   def validate_number_of_filters
+    return if persisted? && !will_save_change_to_user_id? && !will_save_change_to_account_id?
     return true if account.custom_filters.where(user_id: user_id).size < Limits::MAX_CUSTOM_FILTERS_PER_USER
 
     errors.add :account_id, I18n.t('errors.custom_filters.number_of_records')
