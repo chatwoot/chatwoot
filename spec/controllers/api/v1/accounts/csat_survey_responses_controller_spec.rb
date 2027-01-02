@@ -210,6 +210,27 @@ RSpec.describe 'CSAT Survey Responses API', type: :request do
         expect(response_data['total_sent_messages_count']).to eq 1
       end
 
+      it 'counts answered and pending surveys for an agent in a single query' do
+        agent = create(:user, account: account, role: :agent)
+        conversation = create(:conversation, account: account, assignee: agent)
+        answered = create(:message, account: account, conversation: conversation, content_type: 'input_csat')
+        create(:csat_survey_response, account: account, conversation: conversation, message: answered, assigned_agent: agent)
+        create(:message, account: account, conversation: conversation, content_type: 'input_csat')
+
+        counts = []
+        subscriber = ->(event) { counts << event.payload[:sql] if event.payload[:name] == 'Message Count' }
+        ActiveSupport::Notifications.subscribed(subscriber, 'sql.active_record') do
+          get "/api/v1/accounts/#{account.id}/csat_survey_responses/metrics",
+              params: { user_ids: [agent.id] },
+              headers: administrator.create_new_auth_token,
+              as: :json
+        end
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body).to include('total_count' => 1, 'total_sent_messages_count' => 2)
+        expect(counts.size).to eq 1
+      end
+
       it 'keeps answered surveys attributed to the responding agent after reassignment' do
         agent = create(:user, account: account, role: :agent)
         other_agent = create(:user, account: account, role: :agent)
