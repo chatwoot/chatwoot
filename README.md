@@ -85,6 +85,23 @@ Publish help articles, FAQs, and guides through the built-in Help Center Portal.
 - Downloadable Reports for offline analysis and reporting.
 
 
+## Local development
+
+To start the services required for local development with Docker Compose:
+
+```bash
+cp .env.example .env
+# Set SECRET_KEY_BASE and POSTGRES_DATABASE=chatwoot in .env
+docker compose run --rm rails bundle exec rails db:chatwoot_prepare
+docker compose up -d
+```
+
+The first command prepares the database before Rails starts. Then start Postgres, Redis, Rails, Sidekiq, Vite and Mailhog with Docker Compose.
+
+The app will be available at [http://localhost:3000](http://localhost:3000).
+
+`REDIS_URL` is required for local development. `.env.example` sets `REDIS_URL=redis://redis:6379`, which points to the Redis service in `docker-compose.yaml`. If you run Rails directly on your host instead of in Docker, set `REDIS_URL=redis://localhost:6379`.
+
 ## Documentation
 
 Detailed documentation is available at [chatwoot.com/help-center](https://www.chatwoot.com/help-center).
