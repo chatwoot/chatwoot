@@ -1,8 +1,12 @@
-import { useWhatsappEmbeddedSignup } from '../useWhatsappEmbeddedSignup';
+import {
+  POST_AUTH_MESSAGE_TIMEOUT_MS,
+  useWhatsappEmbeddedSignup,
+} from '../useWhatsappEmbeddedSignup';
 import {
   setupFacebookSdk,
   initWhatsAppEmbeddedSignup,
   createMessageHandler,
+  isFacebookOrigin,
 } from 'dashboard/routes/dashboard/settings/inbox/channels/whatsapp/utils';
 
 // The event classifier is exercised through the composable rather than stubbed, so
@@ -283,5 +287,43 @@ describe('useWhatsappEmbeddedSignup', () => {
     expect(isAuthenticating.value).toBe(false);
     expect(removeSpy).toHaveBeenCalledWith('message', registeredListener);
     removeSpy.mockRestore();
+  });
+
+  it('rejects and resets state if WA_EMBEDDED_SIGNUP never arrives after FB.login', async () => {
+    vi.useFakeTimers();
+    initWhatsAppEmbeddedSignup.mockResolvedValue('auth-code');
+    const removeSpy = vi.spyOn(window, 'removeEventListener');
+
+    const { isAuthenticating, runEmbeddedSignup } = useWhatsappEmbeddedSignup();
+    const result = runEmbeddedSignup();
+    const assertion = expect(result).rejects.toThrow(
+      'INBOX_MGMT.ADD.WHATSAPP.EMBEDDED_SIGNUP.AUTH_NOT_COMPLETED'
+    );
+
+    await vi.runAllTicks();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(isAuthenticating.value).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(POST_AUTH_MESSAGE_TIMEOUT_MS);
+    await assertion;
+
+    expect(isAuthenticating.value).toBe(false);
+    expect(removeSpy).toHaveBeenCalledWith('message', registeredListener);
+    removeSpy.mockRestore();
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ['https://facebook.com', true],
+    ['https://www.facebook.com', true],
+    ['https://business.facebook.com', true],
+    ['https://evil-facebook.com', false],
+    ['http://www.facebook.com', false],
+    ['https://facebook.com.evil.test', false],
+    ['', false],
+    [null, false],
+  ])('validates Facebook origin %s -> %s', (origin, expected) => {
+    expect(isFacebookOrigin(origin)).toBe(expected);
   });
 });
