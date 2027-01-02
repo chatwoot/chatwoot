@@ -28,9 +28,27 @@ class Api::V1::Accounts::CsatSurveyResponsesController < Api::V1::Accounts::Base
   private
 
   def set_total_sent_messages_count
-    @csat_messages = Current.account.messages.input_csat
-    @csat_messages = @csat_messages.where(created_at: range) if range.present?
-    @total_sent_messages_count = @csat_messages.count
+    messages = sent_surveys
+    messages = messages.joins(:conversation) if params[:team_id].present? || params[:user_ids].present?
+    messages = messages.where(conversations: { team_id: params[:team_id] }) if params[:team_id].present?
+    messages = surveys_for_agents(messages, params[:user_ids]) if params[:user_ids].present?
+
+    @total_sent_messages_count = messages.count
+  end
+
+  def sent_surveys
+    messages = Current.account.messages.input_csat
+    messages = messages.where(created_at: range) if range.present?
+    messages = messages.where(inbox_id: params[:inbox_id]) if params[:inbox_id].present?
+    messages
+  end
+
+  def surveys_for_agents(messages, agent_ids)
+    surveys = messages.left_joins(:csat_survey_response)
+    answered = surveys.where(csat_survey_responses: { assigned_agent_id: agent_ids })
+    pending = surveys.where(csat_survey_responses: { id: nil }, conversations: { assignee_id: agent_ids })
+
+    answered.or(pending)
   end
 
   def set_csat_survey_responses
