@@ -20,6 +20,8 @@ import {
 // rejects on SDK load errors, signup errors, and completions that yield no usable
 // phone number. The window listener is scoped to a single run, so this is safe to
 // call from anywhere without lifecycle wiring.
+export const POST_AUTH_MESSAGE_TIMEOUT_MS = 15000;
+
 export function useWhatsappEmbeddedSignup() {
   const { t } = useI18n();
   const isAuthenticating = ref(false);
@@ -34,19 +36,38 @@ export function useWhatsappEmbeddedSignup() {
       let isCoexistence = false;
       let settled = false;
       let messageHandler;
+      let postAuthTimer = null;
 
       const settle = (fn, value) => {
         if (settled) return;
         settled = true;
+        if (postAuthTimer !== null) {
+          clearTimeout(postAuthTimer);
+          postAuthTimer = null;
+        }
         window.removeEventListener('message', messageHandler);
         isAuthenticating.value = false;
         fn(value);
       };
 
       // Both the auth code and the business data arrive asynchronously and in
-      // no fixed order; only resolve once we're holding both.
+      // no fixed order; only resolve once we're holding both. If FB.login has
+      // already returned a code without a follow-up WA_EMBEDDED_SIGNUP event
+      // (for example, blocked postMessage or a popup closed before finishing),
+      // fail cleanly instead of leaving isAuthenticating stuck forever.
       const resolveIfReady = () => {
-        if (!authCode || !businessData) return;
+        if (!authCode) return;
+        if (!businessData) {
+          if (postAuthTimer === null) {
+            postAuthTimer = setTimeout(() => {
+              const notCompleted = t(
+                'INBOX_MGMT.ADD.WHATSAPP.EMBEDDED_SIGNUP.AUTH_NOT_COMPLETED'
+              );
+              settle(reject, new Error(notCompleted));
+            }, POST_AUTH_MESSAGE_TIMEOUT_MS);
+          }
+          return;
+        }
         settle(resolve, {
           code: authCode,
           business_id: businessData.business_id || '',

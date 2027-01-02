@@ -91,9 +91,21 @@ export const classifySignupEvent = data => {
   return { type: SIGNUP_RESULT.IGNORE };
 };
 
+export const isFacebookOrigin = origin => {
+  try {
+    const { protocol, hostname } = new URL(origin);
+    return (
+      protocol === 'https:' &&
+      (hostname === 'facebook.com' || hostname.endsWith('.facebook.com'))
+    );
+  } catch {
+    return false;
+  }
+};
+
 export const createMessageHandler = onEmbeddedSignupData => {
   return event => {
-    if (!event.origin.endsWith('facebook.com')) return;
+    if (!isFacebookOrigin(event.origin)) return;
 
     try {
       let data;
