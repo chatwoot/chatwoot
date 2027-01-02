@@ -25,6 +25,24 @@ describe Labels::UpdateService do
       expect(contact.reload.label_list).to eq(['updated-label-title'])
     end
 
+    it 'does not run conversation automations for a label rename' do
+      condition = { 'attribute_key' => 'labels', 'filter_operator' => 'equal_to', 'values' => [label.title] }
+      action = { 'action_name' => 'send_message', 'action_params' => ['Thanks!'] }
+      rule = create(:automation_rule, account: account, event_name: 'conversation_updated', conditions: [condition], actions: [action])
+      service = instance_double(AutomationRules::ActionService, perform: true)
+      allow(AutomationRules::ActionService).to receive(:new).and_return(service)
+
+      perform_enqueued_jobs(only: EventDispatcherJob) { rename_label }
+
+      expect(rule.reload.conditions.first['values']).to eq(['updated-label-title'])
+      expect(conversation.reload.label_list).to eq(['updated-label-title'])
+      expect(service).not_to have_received(:perform)
+
+      perform_enqueued_jobs(only: EventDispatcherJob) { conversation.update!(priority: :high) }
+
+      expect(service).to have_received(:perform).once
+    end
+
     it 'renames only label conditions and actions in this account' do
       condition = { 'attribute_key' => 'labels', 'filter_operator' => 'equal_to', 'values' => [label.title, 'other'] }
       action = { 'action_name' => 'add_label', 'action_params' => [label.title] }
