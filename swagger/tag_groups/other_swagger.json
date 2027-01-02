@@ -774,7 +774,7 @@
           },
           "unread_count": {
             "type": "number",
-            "description": "The number of unread messages"
+            "description": "The number of unread incoming messages, capped at 10. A value of 10 means 10 or more unread messages, so summing this field across conversations gives a lower bound."
           },
           "last_non_activity_message": {
             "oneOf": [
